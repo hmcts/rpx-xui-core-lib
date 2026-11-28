@@ -7,6 +7,7 @@ const commands = [
   ['node_modules/eslint/bin/eslint.js', '.'],
   ['node_modules/typescript/bin/tsc', '-p', 'projects/core-lib/tsconfig.lib.json', '--noEmit'],
   ['node_modules/typescript/bin/tsc', '-p', 'projects/core-lib/forms/tsconfig.strict.json'],
+  ['node_modules/typescript/bin/tsc', '-p', 'projects/core-lib/i18n/tsconfig.strict.json'],
   ['node_modules/typescript/bin/tsc', '-p', 'projects/core-lib/node/tsconfig.json', '--noEmit'],
   ['node_modules/typescript/bin/tsc', '-p', 'tests/node/tsconfig.json', '--noEmit'],
   ['node_modules/typescript/bin/tsc', '-p', 'tests/i18n/tsconfig.json', '--noEmit'],

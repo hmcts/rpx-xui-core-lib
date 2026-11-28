@@ -52,6 +52,12 @@ function lockedVersion(lock, name, declaration) {
   return [...versions][0];
 }
 
+export function deriveCoreToolchain(manifest, lock) {
+  const declaration = manifest.devDependencies?.['@angular/compiler'];
+  assert.ok(declaration, 'Pinned Core source must declare the Angular compiler used by translation identity checks');
+  return { '@angular/compiler': lockedVersion(lock, '@angular/compiler', declaration) };
+}
+
 export function deriveConsumerProjection(id, sha, manifest, lock, config, angular, prospective, providers, managerBytes) {
   const dependencies = { ...manifest.dependencies, ...manifest.devDependencies };
   const graph = new Set([...Object.keys(prospective.dependencies), ...Object.keys(prospective.peerDependencies), ...Object.keys(providers), 'rpx-xui-translation', '@ngrx/router-store']);
@@ -96,10 +102,18 @@ export function verifySourceProjections(contract, profiles, prospective, provide
   const ngPackage = json('core', 'projects/core-lib/ng-package.json');
   assert.match(ngPackage.$schema, /ng-packagr/);
   const coreManifest = json('core', 'package.json');
+  const coreLock = yml('core', 'yarn.lock');
   const coreConfig = yml('core', '.yarnrc.yml');
   const coreManager = /^\.yarn\/releases\/yarn-(.+)\.cjs$/.exec(coreConfig.yarnPath)?.[1];
   const coreSettings = { ...coreConfig }; delete coreSettings.yarnPath;
-  compareSourceProjection(byId.core, contract.profiles.core, { id: 'core', gitHead: sources.core.sha, manager: coreManager, manager_sha256: hash(readSource('core', sources.core.sha, coreConfig.yarnPath)), manifest_packageManager: coreManifest.packageManager, engine: coreManifest.engines, builder_family: 'ng-packagr', actual_requirements: {}, locked_peer_versions: {}, locked_toolchain: {}, install_settings: coreSettings, host_resolutions: {}, scope: 'Synthetic prospective core host; runner installs the candidate and frozen peer providers, not the repository development graph.' });
+  compareSourceProjection(byId.core, contract.profiles.core, {
+    id: 'core', gitHead: sources.core.sha, manager: coreManager,
+    manager_sha256: hash(readSource('core', sources.core.sha, coreConfig.yarnPath)),
+    manifest_packageManager: coreManifest.packageManager, engine: coreManifest.engines,
+    builder_family: 'ng-packagr', actual_requirements: {}, locked_peer_versions: {},
+    locked_toolchain: deriveCoreToolchain(coreManifest, coreLock), install_settings: coreSettings,
+    host_resolutions: {}, scope: 'Synthetic prospective core host; runner installs the candidate and frozen peer providers, not the repository development graph.'
+  });
   assert.equal(hash(managerBytes), '293632d8a095d8ea4786eb2c5798c83c37544abed17ed31186a3ec4549a07c06', 'Unapproved synthetic manager hash');
   const api = json('rpx-xui-webapp', 'api/package.json');
   const lock = yml('rpx-xui-webapp', 'yarn.lock');

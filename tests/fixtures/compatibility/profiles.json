@@ -520,7 +520,9 @@
     "builder_family": "ng-packagr",
     "actual_requirements": {},
     "locked_peer_versions": {},
-    "locked_toolchain": {},
+    "locked_toolchain": {
+      "@angular/compiler": "20.3.35"
+    },
     "install_settings": {
       "nodeLinker": "node-modules",
       "npmPreapprovedPackages": [
