@@ -21,6 +21,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/service-messages', start: () => import('./service-messages').then(({ startServiceMessagesGallery }) => startServiceMessagesGallery()) },
   { matches: path => path === '/commonlib-primitives', start: () => import('./commonlib-primitives').then(({ startCommonLibPrimitivesGallery }) => startCommonLibPrimitivesGallery()) },
   { matches: path => path === '/hmcts-shell', start: () => import('./hmcts-shell').then(({ startHmctsShellGallery }) => startHmctsShellGallery()) },
+  { matches: path => path === '/toolkit-tabs', start: () => import('./toolkit-tabs').then(({ startToolkitTabsGallery }) => startToolkitTabsGallery()) },
   { matches: path => path === '/commonlib-shell' || path === '/commonlib-shell-no-back', start: () => import('./commonlib-shell').then(({ startCommonlibShellGallery }) => startCommonlibShellGallery()) },
   { matches: path => path === '/commonlib-checkbox', start: () => import('./commonlib-checkbox').then(({ startCommonlibCheckboxGallery }) => startCommonlibCheckboxGallery()) },
   { matches: path => path === '/runtime-services', start: () => import('./runtime-services').then(({ startRuntimeServicesGallery }) => startRuntimeServicesGallery()) },

@@ -3211,6 +3211,24 @@
           "package.hmcts-primary-navigation-graph"
         ]
       }
+    },
+    {
+      "feature": "Toolkit editor tabs",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit editor tabs default to the first panel for absent and invalid fragments",
+            "feature": "toolkit-shell"
+          }
+        ],
+        "package": ["package.editor-tabs-selective-entry"]
+      }
     }
   ],
   "suiteGroups": [

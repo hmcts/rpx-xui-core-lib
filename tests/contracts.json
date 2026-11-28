@@ -312,6 +312,16 @@
       },
       {
         "projectName": "chromium",
+        "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit editor tabs default to the first panel for absent and invalid fragments",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
         "title": "a corrupt dismissal cookie does not hide service messages",
         "feature": "service-messages"
       },
@@ -1594,6 +1604,7 @@
       "package.cookie-banner-behavior",
       "package.cookie-banner-graph",
       "package.editor-source-case-viewer-api-and-loading",
+      "package.editor-tabs-selective-entry",
       "package.gov-controls-behavior",
       "package.gov-controls-browser",
       "package.gov-controls-types",

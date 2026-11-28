@@ -378,6 +378,10 @@ addedBrowserJourneys.push(
   'accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent',
   'rejecting analytics consent persists false and does not enable Dynatrace',
 );
+addedBrowserJourneys.push(
+  'Toolkit editor tabs select the route fragment and keep tab and panel state aligned',
+  'Toolkit editor tabs default to the first panel for absent and invalid fragments',
+);
 const cacheJourneys = [
   "baseline: legacy to core preserves valid cached translation",
   "baseline: core to legacy preserves valid cached translation",
@@ -417,6 +421,7 @@ const packageIds = [
   "package.restored-runtime-graph",
 
 ];
+packageIds.push('package.editor-tabs-selective-entry');
 
 packageIds.push("package.session-storage-behavior", "package.session-storage-graph", "package.task-data-behavior", "package.task-data-graph", "package.case-sharing-state-graph", "package.case-sharing-state-behavior", "package.cookie-behavior", "package.cookie-graph", "package.cookie-banner-behavior", "package.cookie-banner-graph", "package.terms-type", "package.terms-graph", "package.window-behavior", "package.window-graph", "package.locations-behavior", "package.locations-graph", "package.ref-data-behavior", "package.ref-data-graph");
 
@@ -794,6 +799,17 @@ test('CommonLib single checkbox required checks are assigned to the selective en
       'Invitation preserves the checkbox public API by re-exporting the shared class',
     ],
     package: ['package.commonlib-checkbox-graphs', 'package.commonlib-checkbox-identity', 'package.strict-commonlib-checkbox-types'],
+  });
+});
+
+test('Toolkit editor tab checks are assigned to their feature report', () => {
+  const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  assert.deepEqual(map.features.find(row => row.feature === 'Toolkit editor tabs')?.contracts, {
+    browser: [
+      { projectName: 'chromium', title: 'Toolkit editor tabs select the route fragment and keep tab and panel state aligned', feature: 'toolkit-shell' },
+      { projectName: 'chromium', title: 'Toolkit editor tabs default to the first panel for absent and invalid fragments', feature: 'toolkit-shell' },
+    ],
+    package: ['package.editor-tabs-selective-entry'],
   });
 });
 

@@ -401,6 +401,22 @@ try {
     report.package.caseViewerLoading = measured;
     await writeFile(join(evidence, 'case-viewer-loading.json'), JSON.stringify(measured, null, 2) + '\n');
   });
+  await check('package.editor-tabs-selective-entry', async () => {
+    const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+    assert.deepEqual(installedManifest.exports['./case/editor-tabs'], {
+      types: './case/editor-tabs/index.d.ts',
+      default: './fesm2022/hmcts-rpx-xui-core-lib-case-editor-tabs.mjs'
+    });
+    const declarations = await readFile(join(installed, 'case/editor-tabs/index.d.ts'), 'utf8');
+    for (const symbol of ['TabComponent', 'TabsComponent', 'TabsModule']) {
+      assert.match(declarations, new RegExp(`\\b${symbol}\\b`), `Packed editor-tabs declarations must expose ${symbol}`);
+    }
+    const measured = await probeLoading(installed, 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-tabs.mjs', 'TabsModule');
+    assert.ok(!measured.payment && !measured.mediaViewer, 'The Toolkit tabs entry must exclude payment and Media Viewer dependencies');
+    assert.ok(!measured.externalImports.some(item => item.includes('case/editor-source')), 'The Toolkit tabs entry must not depend on the full editor/viewer entry');
+    report.package.editorTabsLoading = measured;
+    await writeFile(join(evidence, 'editor-tabs-loading.json'), JSON.stringify(measured, null, 2) + '\n');
+  });
   assert.equal(JSON.parse(await readFile(join(installed, 'node/package.json'), 'utf8')).type, 'commonjs', 'Packed Node marker must survive installation');
   const compiler = join(consumer, 'node_modules/typescript/bin/tsc');
   await check('package.strict-node', () => run('strict-node', [compiler, '-p', 'tsconfig.node.json'], consumer));
