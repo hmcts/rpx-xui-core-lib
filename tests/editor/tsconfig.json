@@ -16,6 +16,9 @@
       "@hmcts/rpx-xui-core-lib/case/editor-source": [
         "../../projects/core-lib/case/editor-source/public-api.ts"
       ],
+      "@hmcts/rpx-xui-core-lib/case/editor-tabs": [
+        "../../projects/core-lib/case/editor-tabs/public-api.ts"
+      ],
       "@hmcts/rpx-xui-core-lib/browser/session-storage": [
         "../../projects/core-lib/browser/session-storage/public-api.ts"
       ],
