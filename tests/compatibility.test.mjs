@@ -3,7 +3,7 @@ import yaml from 'js-yaml';
 import { test } from 'node:test';
 import * as compatibility from '../scripts/check-compatibility.mjs';
 import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -540,7 +540,7 @@ test('source verification requires every fixed repository and mandatory file', (
 test('Core translation identity toolchain is independently derived from the pinned package and lock', () => {
   const source = fixture('source-contract.json');
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const readPinned = (path) => spawnSync('/usr/bin/git', ['-C', root, 'show', `${source.sources.core.gitHead}:${path}`], { encoding: 'utf8' }).stdout;
+  const readPinned = (path) => execFileSync('/usr/bin/git', ['-C', root, 'show', `${source.sources.core.gitHead}:${path}`], { encoding: 'utf8' });
   const coreManifest = JSON.parse(readPinned('package.json'));
   const coreLock = yaml.load(readPinned('yarn.lock'));
   const toolchain = sourceVerification.deriveCoreToolchain(coreManifest, coreLock);
