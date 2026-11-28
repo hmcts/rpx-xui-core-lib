@@ -49,6 +49,8 @@ hmcts-shell|main wrapper uses a route link when configured and still emits its b
 hmcts-shell|main wrapper renders its banner input and action buttons as keyboard-operable controls
 hmcts-shell|primary navigation is limited to signed-in users and exposes active and inactive route links
 hmcts-shell|main wrapper and primary navigation have no serious automated accessibility violations
+toolkit-shell|Toolkit editor tabs select the route fragment and keep tab and panel state aligned
+toolkit-shell|Toolkit editor tabs default to the first panel for absent and invalid fragments
 service-messages|a corrupt dismissal cookie does not hide service messages
 service-messages|renders sanitized message and dismisses it with the keyboard across reloads
 service-messages|service messages have no automated accessibility violations
