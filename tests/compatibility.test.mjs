@@ -346,6 +346,7 @@ test('matrix CLI rejects invalid decisions and profiles before any host install'
     symlinkSync(fileURLToPath(new URL('../node_modules', import.meta.url)), join(dir, 'node_modules'));
 
     for (const file of ['package.json', 'yarn.lock', '.yarnrc.yml', 'projects/core-lib/package.json', 'projects/core-lib/ng-package.json', 'projects/core-lib/node/package.json']) cpSync(new URL(`../${file}`, import.meta.url), join(dir, file));
+    writeFileSync(join(dir, 'projects/core-lib/ng-package.json'), JSON.stringify(fixture('core-current-contract.json').ngPackage));
     cpSync(new URL('../scripts/check-compatibility.mjs', import.meta.url), join(dir, 'scripts/check-compatibility.mjs'));
     cpSync(new URL('./fixtures/compatibility', import.meta.url), join(dir, 'tests/fixtures/compatibility'), { recursive: true });
     writeFileSync(join(dir, 'dist/core-lib/package.json'), '{}');
