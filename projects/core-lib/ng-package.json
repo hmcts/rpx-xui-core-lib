@@ -228,6 +228,11 @@
       "output": "case/editor-notification-banner"
     },
     {
+      "input": "case/editor-source",
+      "glob": "LICENCE",
+      "output": "case/editor-footer"
+    },
+    {
       "input": "case/session-error",
       "glob": "LICENCE",
       "output": "case/session-error"

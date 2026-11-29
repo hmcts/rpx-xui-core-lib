@@ -28,6 +28,9 @@
       "@hmcts/rpx-xui-core-lib/case/editor-notification-banner": [
         "../../projects/core-lib/case/editor-notification-banner/public-api.ts"
       ],
+      "@hmcts/rpx-xui-core-lib/case/editor-footer": [
+        "../../projects/core-lib/case/editor-footer/public-api.ts"
+      ],
       "@hmcts/rpx-xui-core-lib/browser/session-storage": [
         "../../projects/core-lib/browser/session-storage/public-api.ts"
       ],

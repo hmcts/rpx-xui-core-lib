@@ -383,6 +383,8 @@ addedBrowserJourneys.push(
   'Toolkit editor tabs default to the first panel for absent and invalid fragments',
   'Toolkit editor tabs expose accessible semantics and support keyboard navigation',
   'Toolkit body entry renders its projected content',
+  'Toolkit footer renders solicitor content, projected links and the content information landmark',
+  'Toolkit footer renders case-worker contact values and projected links',
   'Toolkit alert entry renders its configured state and notification banner emits its link action',
   'Toolkit shell entries have no serious automated accessibility violations',
 );
@@ -825,6 +827,8 @@ test('Toolkit editor shell checks are assigned to their feature report', () => {
   assert.deepEqual(map.features.find(row => row.feature === 'Toolkit editor shell modules')?.contracts, {
     browser: [
       { projectName: 'chromium', title: 'Toolkit body entry renders its projected content', feature: 'toolkit-shell' },
+      { projectName: 'chromium', title: 'Toolkit footer renders solicitor content, projected links and the content information landmark', feature: 'toolkit-shell' },
+      { projectName: 'chromium', title: 'Toolkit footer renders case-worker contact values and projected links', feature: 'toolkit-shell' },
       { projectName: 'chromium', title: 'Toolkit alert entry renders its configured state and notification banner emits its link action', feature: 'toolkit-shell' },
       { projectName: 'chromium', title: 'Toolkit shell entries have no serious automated accessibility violations', feature: 'toolkit-shell' },
     ],

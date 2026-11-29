@@ -3256,6 +3256,16 @@
           },
           {
             "projectName": "chromium",
+            "title": "Toolkit footer renders solicitor content, projected links and the content information landmark",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit footer renders case-worker contact values and projected links",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
             "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
             "feature": "toolkit-shell"
           },

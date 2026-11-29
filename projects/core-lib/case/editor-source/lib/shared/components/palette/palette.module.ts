@@ -20,7 +20,7 @@ import { HeadersModule } from '../../../components';
 import { TabsModule } from '@hmcts/rpx-xui-core-lib/case/editor-tabs';
 import { BannersModule } from '../../../components/banners/banners.module';
 import { BodyModule } from '@hmcts/rpx-xui-core-lib/case/editor-body';
-import { FootersModule } from '../../../components/footer/footers.module';
+import { FootersModule } from '@hmcts/rpx-xui-core-lib/case/editor-footer';
 import { FormModule } from '../../../components/form/form.module';
 import { CaseEditDataModule } from '../../commons/case-edit-data';
 import { LabelSubstitutorModule } from '../../directives/substitutor';

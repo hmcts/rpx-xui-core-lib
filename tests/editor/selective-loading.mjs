@@ -9,7 +9,8 @@ const probes = [
   ['viewer', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs', 'CaseViewerModule'],
   ['editor-body', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-body.mjs', 'BodyModule'],
   ['editor-alert', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-alert.mjs', 'AlertModule'],
-  ['editor-notification-banner', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-notification-banner.mjs', 'NotificationBannerModule']
+  ['editor-notification-banner', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-notification-banner.mjs', 'NotificationBannerModule'],
+  ['editor-footer', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-footer.mjs', 'FootersModule']
 ];
 const results = [];
 for (const [name, file, symbol] of probes) results.push({ name, ...await probeLoading(directory, file, symbol) });
@@ -25,7 +26,8 @@ if (viewer?.payment || viewer?.mediaViewer) {
 const toolkitEntries = {
   'editor-body': [],
   'editor-alert': ['@hmcts/rpx-xui-core-lib/i18n'],
-  'editor-notification-banner': []
+  'editor-notification-banner': [],
+  'editor-footer': ['@hmcts/rpx-xui-core-lib/i18n']
 };
 for (const [name, expected] of Object.entries(toolkitEntries)) {
   const result = results.find(entry => entry.name === name);

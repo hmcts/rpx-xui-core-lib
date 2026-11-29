@@ -8,6 +8,30 @@ test('Toolkit body entry renders its projected content', async ({ page }) => {
   await expect(page.getByText('Right slot')).toBeVisible();
 });
 
+test('Toolkit footer renders solicitor content, projected links and the content information landmark', async ({ page }) => {
+  await page.goto('/toolkit-shell-entries');
+  await page.getByRole('button', { name: 'Solicitor footer' }).click();
+
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'Solicitor navigation' })).toHaveAttribute('href', '/solicitor');
+  await expect(footer.getByRole('link', { name: 'Open Government Licence', exact: true })).toBeVisible();
+  await expect(footer.getByText('Crown copyright')).toBeVisible();
+  expect((await new AxeBuilder({ page }).include('footer').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze()).violations).toEqual([]);
+});
+
+test('Toolkit footer renders case-worker contact values and projected links', async ({ page }) => {
+  await page.goto('/toolkit-shell-entries');
+  await page.getByRole('button', { name: 'Case-worker footer' }).click();
+
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'help@example.test' })).toHaveAttribute('href', 'mailto:help@example.test');
+  await expect(footer.getByText('01234 567890')).toBeVisible();
+  await expect(footer.getByText('Monday to Friday, 9am to 5pm')).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'Case-worker navigation' })).toHaveAttribute('href', '/caseworker');
+});
+
 test('Toolkit alert entry renders its configured state and notification banner emits its link action', async ({ page }) => {
   await page.goto('/toolkit-shell-entries');
 
