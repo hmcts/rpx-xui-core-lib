@@ -99,6 +99,12 @@
       ],
       "@hmcts/rpx-xui-core-lib/ui/ccd-pagination": [
         "../../projects/core-lib/ui/ccd-pagination/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/definitions": [
+        "../../projects/core-lib/case/definitions/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/create-case-filters": [
+        "../../projects/core-lib/case/create-case-filters/public-api.ts"
       ]
     },
     "outDir": "../../test-results/i18n-compiled"

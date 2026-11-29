@@ -740,6 +740,16 @@
         "input": "case/file-view-read",
         "glob": "LICENCE",
         "output": "case/file-view-read"
+      },
+      {
+        "input": "case/definitions",
+        "glob": "LICENCE",
+        "output": "case/definitions"
+      },
+      {
+        "input": "case/create-case-filters",
+        "glob": "LICENCE",
+        "output": "case/create-case-filters"
       }
     ],
     "allowedNonPeerDependencies": [

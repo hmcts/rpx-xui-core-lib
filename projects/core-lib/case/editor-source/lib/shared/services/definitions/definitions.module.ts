@@ -1,10 +1,1 @@
-import { NgModule } from '@angular/core';
-import { DefinitionsService } from './definitions.service';
-
-@NgModule({
-    providers: [
-        DefinitionsService
-    ]
-})
-
-export class DefinitionsModule {}
+export { DefinitionsModule } from '@hmcts/rpx-xui-core-lib/case/definitions';

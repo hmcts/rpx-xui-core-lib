@@ -43,3 +43,41 @@ test('local translations preserve mapped phrases and unknown values', async (t) 
   assert.equal(response.statusCode, 200);
   assert.deepEqual(JSON.parse(responseBody), { translations: { Saved: 'Wedi cadw', 'Case name': 'Enw achos', TODAY: 'HEDDIW', unknown: 'unknown' } });
 });
+
+test('local intake definitions include eligible and ineligible events for the real form', async (t) => {
+  const request = new IncomingMessage(new Socket());
+  t.after(() => request.destroy());
+  request.method = 'GET';
+  request.url = '/create-case-filters-fixture/caseworkers/:uid/jurisdictions?access=create';
+  const response = new ServerResponse(request);
+  let body;
+  response.end = function (value) { body = value; return this; };
+  await proxy['/create-case-filters-fixture'].bypass(request, response);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.getHeader('Content-Type'), 'application/json');
+  const definitions = JSON.parse(body);
+  assert.deepEqual(definitions.map(({ id }) => id), ['Family', 'Tribunal']);
+  const events = definitions[0].caseTypes.find(({ id }) => id === 'Applications').events;
+  assert.equal(events.find(({ id }) => id === 'DeniedApplication').acls[0].create, false);
+  assert.ok(events.some(({ pre_states }) => pre_states.length > 0));
+  assert.ok(events.some(({ acls }) => acls.some(({ role, create }) => role === 'fixture-caseworker-create' && create)));
+});
+
+test('local intake definitions reject writes and requests outside the create fixture', async (t) => {
+  for (const [method, url] of [
+    ['POST', '/create-case-filters-fixture/caseworkers/:uid/jurisdictions?access=create'],
+    ['GET', '/create-case-filters-fixture/caseworkers/:uid/jurisdictions?access=read'],
+    ['GET', '/create-case-filters-fixture/unknown?access=create']
+  ]) {
+    const request = new IncomingMessage(new Socket());
+    t.after(() => request.destroy());
+    request.method = method;
+    request.url = url;
+    const response = new ServerResponse(request);
+    let body;
+    response.end = function (value) { body = value; return this; };
+    await proxy['/create-case-filters-fixture'].bypass(request, response);
+    assert.equal(response.statusCode, 404);
+    assert.deepEqual(JSON.parse(body), { error: 'Unknown local intake request' });
+  }
+});

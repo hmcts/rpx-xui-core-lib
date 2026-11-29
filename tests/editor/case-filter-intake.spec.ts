@@ -1,0 +1,290 @@
+import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import {
+  CreateCaseFiltersComponent, CreateCaseFiltersModule, CreateCaseFiltersSelection
+} from '@hmcts/rpx-xui-core-lib/case/create-case-filters';
+import { DefinitionsModule, DefinitionsService } from '@hmcts/rpx-xui-core-lib/case/definitions';
+import {
+  AbstractAppConfig, AuthService, HttpErrorService, HttpService, LoadingService, OrderService
+} from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import type { CaseEvent, CaseTypeLite, Jurisdiction } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { firstValueFrom, of } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  CreateCaseFiltersComponent as LegacyCreateCaseFiltersComponent,
+  CreateCaseFiltersModule as LegacyCreateCaseFiltersModule,
+  CreateCaseFiltersSelection as LegacyCreateCaseFiltersSelection
+} from '../../projects/core-lib/case/editor-source/lib/shared/components/create-case-filters';
+import {
+  DefinitionsModule as LegacyDefinitionsModule, DefinitionsService as LegacyDefinitionsService
+} from '../../projects/core-lib/case/editor-source/lib/shared/services/definitions';
+
+const CREATE_ROLE = 'fixture-caseworker-create';
+const USER_DETAILS_KEY = 'userDetails';
+const API = '/test-definition-api';
+
+function event(id: string, overrides: Partial<CaseEvent> = {}): CaseEvent {
+  return {
+    id, name: id, pre_states: [], post_state: 'Created', case_fields: [], description: '',
+    acls: [{ role: CREATE_ROLE, create: true, read: false, update: false, delete: false }],
+    ...overrides
+  };
+}
+
+function type(id: string, events: CaseEvent[]): CaseTypeLite {
+  return { id, name: id, events, states: [], description: '' };
+}
+
+function jurisdiction(id: string, caseTypes: CaseTypeLite[]): Jurisdiction {
+  return { id, name: id, caseTypes, description: '' };
+}
+
+@Component({
+  imports: [CreateCaseFiltersModule],
+  template: `
+    <ccd-create-case-filters [isDisabled]="disabled" startButtonText="Start a fixture case"
+      (selectionChanged)="changes.push($event)" (selectionSubmitted)="submissions.push($event)">
+    </ccd-create-case-filters>
+  `
+})
+class IntakeHost {
+  disabled = false;
+  changes: unknown[] = [];
+  submissions: CreateCaseFiltersSelection[] = [];
+}
+
+function renderIntake(): ComponentFixture<IntakeHost> {
+  const fixture = TestBed.createComponent(IntakeHost);
+  fixture.detectChanges();
+  return fixture;
+}
+
+function controls(fixture: ComponentFixture<IntakeHost>) {
+  const container = fixture.nativeElement as HTMLElement;
+  return {
+    jurisdiction: container.querySelector<HTMLSelectElement>('#cc-jurisdiction')!,
+    type: container.querySelector<HTMLSelectElement>('#cc-case-type')!,
+    event: container.querySelector<HTMLSelectElement>('#cc-event')!,
+    start: container.querySelector<HTMLButtonElement>('button[type=submit]')!
+  };
+}
+
+function select(fixture: ComponentFixture<IntakeHost>, control: HTMLSelectElement, value: string): void {
+  control.value = value;
+  control.dispatchEvent(new Event('change', { bubbles: true }));
+  fixture.detectChanges();
+}
+
+describe('Case filter intake', () => {
+  let previousUserDetails: string | null;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    previousUserDetails = sessionStorage.getItem(USER_DETAILS_KEY);
+    sessionStorage.setItem(USER_DETAILS_KEY, JSON.stringify({ roles: [CREATE_ROLE] }));
+    TestBed.configureTestingModule({
+      imports: [IntakeHost],
+      providers: [
+        provideHttpClient(withInterceptors([(request, next) => next(request.clone({ setHeaders: { 'X-Definition-Host': 'fixture' } }))])),
+        provideHttpClientTesting(), HttpService, HttpErrorService, AuthService, LoadingService, OrderService, JurisdictionService,
+        { provide: AbstractAppConfig, useValue: { getApiUrl: () => API } },
+        { provide: RpxTranslationService, useValue: { getTranslation$: (label: string) => of(label) } }
+      ]
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    if (previousUserDetails === null) {
+      sessionStorage.removeItem(USER_DETAILS_KEY);
+    } else {
+      sessionStorage.setItem(USER_DETAILS_KEY, previousUserDetails);
+    }
+    try {
+      http.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('reuses the original declaration, definition token and host jurisdiction instance', () => {
+    expect(LegacyDefinitionsService).toBe(DefinitionsService);
+    expect(LegacyDefinitionsModule).toBe(DefinitionsModule);
+    expect(LegacyCreateCaseFiltersModule).toBe(CreateCaseFiltersModule);
+    expect(LegacyCreateCaseFiltersComponent).toBe(CreateCaseFiltersComponent);
+    expect(LegacyCreateCaseFiltersSelection).toBe(CreateCaseFiltersSelection);
+
+    const fixture = renderIntake();
+    const intake = fixture.debugElement.query(By.directive(CreateCaseFiltersComponent));
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([]);
+    expect(intake.injector.get(DefinitionsService)).toBe(fixture.debugElement.injector.get(DefinitionsService));
+    expect(intake.injector.get(JurisdictionService)).toBe(TestBed.inject(JurisdictionService));
+  });
+
+  it('uses the host HTTP chain for both read-access jurisdictions and the requested case types', async () => {
+    const definitions = TestBed.inject(DefinitionsService);
+    const open = type('Open', []);
+    const family = jurisdiction('Family', [open]);
+
+    const jurisdictions = firstValueFrom(definitions.getJurisdictions('read'));
+    const read = http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=read`);
+    expect(read.request.method).toBe('GET');
+    expect(read.request.withCredentials).toBe(true);
+    expect(read.request.headers.get('X-Definition-Host')).toBe('fixture');
+    read.flush([family]);
+    await expect(jurisdictions).resolves.toEqual([family]);
+
+    const caseTypes = firstValueFrom(definitions.getCaseTypes('Family', 'create'));
+    const create = http.expectOne(`${API}/caseworkers/:uid/jurisdictions/Family/case-types?access=create`);
+    expect(create.request.method).toBe('GET');
+    expect(create.request.headers.get('X-Definition-Host')).toBe('fixture');
+    create.flush([open]);
+    await expect(caseTypes).resolves.toEqual([open]);
+  });
+
+  it('propagates a definition transport error through the host HTTP handler', async () => {
+    const fixture = renderIntake();
+    const intake = fixture.debugElement.query(By.directive(CreateCaseFiltersComponent));
+    const definitions = intake.injector.get(DefinitionsService);
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([]);
+
+    const loading = TestBed.inject(LoadingService);
+    loading.addSharedSpinner(loading.register());
+    expect(await firstValueFrom(loading.isLoading)).toBe(true);
+
+    const result = firstValueFrom(definitions.getCaseTypes('Family', 'create'));
+    const request = http.expectOne(`${API}/caseworkers/:uid/jurisdictions/Family/case-types?access=create`);
+    expect(request.request.headers.get('X-Definition-Host')).toBe('fixture');
+    request.flush({ message: 'Definition provider unavailable', path: '/definitions' }, {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    });
+
+    await expect(result).rejects.toMatchObject({
+      status: 503, message: 'Definition provider unavailable', path: '/definitions'
+    });
+    expect(loading.hasSharedSpinner()).toBe(false);
+    expect(await firstValueFrom(loading.isLoading)).toBe(false);
+  });
+
+  it('filters to eligible events, sorts them and resets dependent choices on upstream changes', async () => {
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    expect(fields.start.disabled).toBe(true);
+    expect(fields.start.textContent?.trim()).toBe('Start a fixture case');
+    expect(fields.type.disabled).toBe(true);
+    expect(fields.event.disabled).toBe(true);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([]);
+
+    const allowed = event('Unordered');
+    const allowedLater = event('Later', { order: 4 });
+    const allowedFirst = event('First', { order: 0 });
+    const laterStateOnly = event('Requires existing case', { pre_states: ['Open'] });
+    const denied = event('Denied', { acls: [{ ...allowed.acls![0], create: false }] });
+    const anotherRole = event('Different role', { acls: [{ ...allowed.acls![0], role: `${CREATE_ROLE}-other` }] });
+    const open = type('Open', [allowed, laterStateOnly, allowedLater, denied, anotherRole, allowedFirst]);
+    const closed = type('Other', [denied, laterStateOnly]);
+    const family = jurisdiction('Family', [open, closed]);
+    const tribunal = jurisdiction('Tribunal', [type('Appeal', [event('Start appeal')])]);
+    const request = http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.headers.get('X-Definition-Host')).toBe('fixture');
+    request.flush([family, tribunal]);
+    // Multiple jurisdictions set the options without a FormControl change to notify the zoneless fixture.
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    select(fixture, fields.jurisdiction, 'Family');
+    expect(fields.type.disabled).toBe(false);
+    expect(fields.event.disabled).toBe(true);
+    expect(fields.start.disabled).toBe(true);
+    select(fixture, fields.type, 'Open');
+    expect(Array.from(fields.event.options, option => option.value)).toEqual(['', 'First', 'Later', 'Unordered']);
+    select(fixture, fields.event, 'Later');
+    expect(fields.start.disabled).toBe(false);
+    await vi.waitFor(() => expect(fixture.componentInstance.changes.length).toBeGreaterThan(0));
+    expect(fixture.componentInstance.changes.every(value => value === undefined)).toBe(true);
+    expect(fixture.componentInstance.submissions).toEqual([]);
+
+    select(fixture, fields.type, 'Other');
+    expect(Array.from(fields.event.options, option => option.value)).toEqual(['']);
+    expect(fields.event.value).toBe('');
+    expect(fields.start.disabled).toBe(true);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([]);
+
+    select(fixture, fields.jurisdiction, '');
+    expect(fields.type.disabled).toBe(true);
+    expect(fields.event.disabled).toBe(true);
+    expect(fields.event.value).toBe('');
+    expect(fields.start.disabled).toBe(true);
+
+    select(fixture, fields.jurisdiction, 'Tribunal');
+    expect(fields.type.value).toBe('Appeal');
+    expect(fields.event.value).toBe('Start appeal');
+    expect(fields.start.disabled).toBe(false);
+  });
+
+  it.each([
+    ['missing', null],
+    ['malformed', '{"roles":']
+  ])('keeps Start disabled when user details are %s', (_state, userDetails) => {
+    if (userDetails === null) {
+      sessionStorage.removeItem(USER_DETAILS_KEY);
+    } else {
+      sessionStorage.setItem(USER_DETAILS_KEY, userDetails);
+    }
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const createType = type('Application', [event('Create')]);
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([jurisdiction('Family', [createType])]);
+    fixture.detectChanges();
+
+    expect([fields.jurisdiction.value, fields.type.value]).toEqual(['Family', 'Application']);
+    expect(Array.from(fields.event.options, option => option.value)).toEqual(['']);
+    expect(fields.start.disabled).toBe(true);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([]);
+    expect(TestBed.inject(JurisdictionService).getSelectedJurisdiction().getValue()).toBeNull();
+  });
+
+  it('auto-selects a single eligible path and announces it before the exact Start output', () => {
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const createType = type('Application', [event('Create')]);
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([jurisdiction('Family', [createType])]);
+    fixture.detectChanges();
+    expect([fields.jurisdiction.value, fields.type.value, fields.event.value]).toEqual(['Family', 'Application', 'Create']);
+    expect(fields.start.disabled).toBe(false);
+
+    const state = TestBed.inject(JurisdictionService);
+    const announce = vi.fn(() => expect(fixture.componentInstance.submissions).toEqual([]));
+    const subscription = state.selectedJurisdiction.subscribe(announce);
+    fixture.componentInstance.disabled = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fields.start.disabled).toBe(true);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([]);
+    expect(announce).not.toHaveBeenCalled();
+
+    fixture.componentInstance.disabled = false;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([
+      { jurisdictionId: 'Family', caseTypeId: 'Application', eventId: 'Create' }
+    ]);
+    const selected = state.getSelectedJurisdiction().getValue();
+    expect(selected.currentCaseType).toBe(selected.caseTypes[0]);
+    expect(announce).toHaveBeenCalledExactlyOnceWith(selected);
+    subscription.unsubscribe();
+  });
+});

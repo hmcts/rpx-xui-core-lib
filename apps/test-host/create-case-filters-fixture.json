@@ -1,0 +1,197 @@
+[
+  {
+    "id": "Family",
+    "name": "Family",
+    "description": "",
+    "caseTypes": [
+      {
+        "id": "Applications",
+        "name": "Applications",
+        "description": "",
+        "states": [],
+        "events": [
+          {
+            "id": "UnorderedApplication",
+            "name": "Unordered application",
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": true,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          },
+          {
+            "id": "DeniedApplication",
+            "name": "Denied application",
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": false,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          },
+          {
+            "id": "LaterApplication",
+            "name": "Later application",
+            "order": 5,
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": true,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          },
+          {
+            "id": "ExistingCaseOnly",
+            "name": "Existing cases only",
+            "pre_states": [
+              "Open"
+            ],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": true,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          },
+          {
+            "id": "DifferentRole",
+            "name": "Different role",
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create-other",
+                "create": true,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          },
+          {
+            "id": "FirstApplication",
+            "name": "First application",
+            "order": 0,
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": true,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Unavailable",
+        "name": "Unavailable",
+        "description": "",
+        "states": [],
+        "events": [
+          {
+            "id": "DeniedApplication",
+            "name": "Denied application",
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": false,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Tribunal",
+    "name": "Tribunal",
+    "description": "",
+    "caseTypes": [
+      {
+        "id": "Appeals",
+        "name": "Appeals",
+        "description": "",
+        "states": [],
+        "events": [
+          {
+            "id": "StartAppeal",
+            "name": "Start appeal",
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": true,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          },
+          {
+            "id": "DeniedAppeal",
+            "name": "Denied appeal",
+            "pre_states": [],
+            "post_state": "Created",
+            "description": "",
+            "case_fields": [],
+            "acls": [
+              {
+                "role": "fixture-caseworker-create",
+                "create": false,
+                "read": false,
+                "update": false,
+                "delete": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

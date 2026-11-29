@@ -1,4 +1,7 @@
 // This proxy is used only by the loopback development gallery.
+import { readFileSync } from 'node:fs';
+
+const intakeDefinitions = JSON.parse(readFileSync(new URL('./create-case-filters-fixture.json', import.meta.url), 'utf8'));
 const welsh = new Map([
   ['Synthetic name', 'Enw synthetig'],
   ['Synthetic hint', 'Awgrym synthetig'],
@@ -47,6 +50,20 @@ const welsh = new Map([
 ]);
 
 export default {
+  '/create-case-filters-fixture': {
+    target: 'http://127.0.0.1:9',
+    /** @param {import('node:http').IncomingMessage} request @param {import('node:http').ServerResponse} response */
+    bypass(request, response) {
+      const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+      response.setHeader('Content-Type', 'application/json');
+      if (request.method !== 'GET' || url.pathname !== '/create-case-filters-fixture/caseworkers/:uid/jurisdictions' || url.search !== '?access=create') {
+        response.writeHead(404).end(JSON.stringify({ error: 'Unknown local intake request' }));
+        return '/';
+      }
+      response.writeHead(200).end(JSON.stringify(intakeDefinitions));
+      return '/';
+    },
+  },
   '/translations': {
     target: 'http://127.0.0.1:9',
     /** @param {import('node:http').IncomingMessage} request @param {import('node:http').ServerResponse} response */

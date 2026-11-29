@@ -1,4 +1,5 @@
 import { verifyInstalledSearchResults } from './search-results/verify.mjs';
+import { verifyInstalledCaseIntake } from './case-intake/verify.mjs';
 import assert from 'node:assert/strict';
 import { prepareTranslationCounterpart } from '../../scripts/translation-counterpart.mjs';
 import { currentIdentity } from '../../scripts/evidence-identity.mjs';
@@ -97,6 +98,7 @@ try {
   const sourceLicenceEntries = [
     ...filterLicenceEntries,
     'case/activity', 'case/read-fields', 'case/search-data', 'case/search-results',
+    'case/definitions', 'case/create-case-filters',
     'case/history-read', 'case/query-read', 'case/linked-cases-read', 'case/flags-read',
     'case/payment-read', 'case/file-view-read',
     'ui/find-task-name', 'ui/find-work-type', 'ui/search-work-type', 'ui/find-person', 'ui/checkbox-list',
@@ -1253,6 +1255,7 @@ try {
     }
   });
   await check('package.search-results-installed', () => verifyInstalledSearchResults({ root, consumer, candidate, evidence, env }));
+  await check('package.case-intake-installed', () => verifyInstalledCaseIntake({ root, consumer, candidate, evidence, env }));
   await check('package.root-runtime-empty', () => run('root-runtime-empty', ['runtime-root.mjs'], consumer));
   await check('package.validation-graph', async () => {
     await writeFile(join(evidence, 'validation-metafile.json'), JSON.stringify(graph(), null, 2));

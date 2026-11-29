@@ -518,6 +518,16 @@ Case selection now has translated checkbox names. Each result table owns its che
 
 Run `yarn test:browser search-results/search-results.spec.mjs` for the gallery journeys. The focused native checks run with `yarn ng run editor-tests:vitest --watch=false --include="**/search-result*.spec.ts" --include="**/search-read*.spec.ts" --include="**/search-advanced-read.spec.ts"`. The package gate (`yarn build` followed by `yarn test:package`) installs the archive, compiles both Manage Case template shapes and checks cold requests, a history-only route, explicit vendor wiring, and the missing-payment-peer build outcome. Application cutover, live transport and the four-library compatibility gate require separate consumer evidence.
 
+### Case creation intake
+
+Run `yarn start` and open `http://localhost:4307/create-case-filters`. Family shows role and event eligibility, ordering and dependent-field resets; Tribunal shows the single-option defaults and the selected jurisdiction passed to Start. The gallery uses synthetic definitions from its local HTTP fixture and never creates a case.
+
+Import `CreateCaseFiltersModule` and its selection contract from `@hmcts/rpx-xui-core-lib/case/create-case-filters`. The form retains the original `ccd-create-case-filters` selector and emits the jurisdiction, case-type and event IDs. `@hmcts/rpx-xui-core-lib/case/definitions` also exports the canonical `DefinitionsService` and `DefinitionsModule` for direct consumers. The module provides the service in its importing scope; it does not require one application-wide instance. Missing or malformed stored user details produce no eligible create event and no Start output.
+
+Configure the host's HTTP, translation, configuration and shared jurisdiction providers as shown in `apps/test-host/create-case-filters.ts`. Toolkit installed an HTTP client indirectly through its translation module; the Core intake uses the host's configured client. In a mixed Manage Case application, bind Core's `JurisdictionService` to the existing Toolkit instance so the retained wizard reads the jurisdiction and current case type announced by intake. Merely importing the two classes does not share their state. Application cutover, supported peers and registry release still need their own evidence.
+
+Run `yarn test:browser create-case-filters/create-case-filters.spec.mjs` for the gallery or `yarn ng run editor-tests:vitest --watch=false --include="**/case-filter-intake.spec.ts"` for the component and service contracts. `yarn build` followed by `yarn test:package` checks the installed public entries, production Angular output and browser journeys from one candidate archive.
+
 ### Case editor activity polling
 
 Activity requests remain batched by case ID, while each rendered activity row now owns its own completion subject. Removing one row stops only the batch with no remaining rows; it cannot cancel another page's polling, and duplicate rows for one case remain independent. The migration contract covers batch teardown, same-case subscribers, timer cleanup and recovery after terminal polling errors. Consumer-side activity rendering and polling load still need integration verification.
