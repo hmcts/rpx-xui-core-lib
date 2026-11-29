@@ -506,6 +506,12 @@ The Core rich-text editor has Chromium journeys for text entry and ordered-list 
 
 Core error-summary links use a route-relative Angular fragment. In consumer apps with `<base href="/">`, a raw `href="#fieldId"` can resolve to the application root instead of the current case route. The local Chromium journey starts from a nested route and checks that the error target, route and unsaved form value survive. Consumer-app routing and provider integration still need acceptance.
 
+### Document required-file feedback and submission integrity
+
+Core corrects an inherited document-field feedback issue: leaving an empty mandatory secure upload with Tab now shows `File required`, as the non-secure upload does. The legacy check incorrectly depended on an invalid hash control, although that control has no required validator. The three existing required document-reference validators still determine validity; hashes remain optional, and upload payloads and secure/non-secure response shapes are unchanged. Consumers that assert the absence of this error must update that expectation.
+
+The native editor suite exercises actual document form registration, route/cache precedence, secure error recovery and upload teardown, together with hidden-field purging, wizard visibility overrides and rich-text validity/content retention. Run `node scripts/core-yarn.mjs build`, then `node scripts/core-yarn.mjs test:editor` for the source checks; `test:editor:packed` repeats the native contracts through the installed package after `test:package`. `test:all` remains the complete local gate. These controlled local checks do not establish live document-service or application adoption acceptance.
+
 ### Case browser data and accessibility corrections
 
 Core intentionally corrects these legacy failure paths:
