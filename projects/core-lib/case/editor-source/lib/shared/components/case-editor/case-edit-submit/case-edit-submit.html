@@ -108,6 +108,7 @@
     </div>
     <ccd-case-event-completion *ngIf="caseEdit.isEventCompletionChecksRequired"
       [eventCompletionParams]="caseEdit.eventCompletionParams"
+      (taskCheckFailed)="caseEdit.onTaskCheckFailed()"
       (eventCanBeCompleted)="onEventCanBeCompleted($event)">
     </ccd-case-event-completion>
     <div class="form-group form-group-related">

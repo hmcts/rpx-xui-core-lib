@@ -9,8 +9,8 @@ import { MatTabGroup } from '@angular/material/tabs';
 import { ActivatedRoute, NavigationEnd, Params, Router } from '@angular/router';
 import { plainToClass } from 'class-transformer';
 import { RpxTranslatePipe } from '@hmcts/rpx-xui-core-lib/i18n';
-import { Observable, Subscription } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { EMPTY, Observable, Subscription } from 'rxjs';
+import { filter, finalize, switchMap, take } from 'rxjs/operators';
 import {
   NotificationBannerConfig,
   NotificationBannerHeaderClass,
@@ -234,8 +234,6 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       return;
     }
     this.isEventButtonClicked = true;
-    const spinner = this.loadingService.register();
-    this.loadingService.addSharedSpinner(spinner);
     this.errorNotifierService.announceError(null);
     const theQueryParams: Params = {};
 
@@ -245,21 +243,33 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
 
     // we may need to take care of different triggers in the future
     if (trigger.id === CaseViewEventIds.QueryManagementRaiseQuery) {
-      await this.router.navigate([`/query-management/query/${this.caseDetails.case_id}`]);
-      this.loadingService.unregister(spinner);
-    } else if (trigger.id === CaseViewEventIds.DELETE) {
+      const spinner = this.loadingService.register();
+      try {
+        await this.router.navigate([`/query-management/query/${this.caseDetails.case_id}`]);
+      } finally {
+        this.loadingService.unregister(spinner);
+        this.isEventButtonClicked = false;
+      }
+      return;
+    }
+    if (trigger.id === CaseViewEventIds.DELETE) {
       const dialogRef = this.dialog.open(DeleteOrCancelDialogComponent, this.dialogConfig);
-      dialogRef.afterClosed().subscribe((result) => {
-        if (result === 'Delete') {
-          this.draftService.deleteDraft(this.caseDetails.case_id)
-            .subscribe(() => {
-              this.navigationNotifierService.announceNavigation({ action: NavigationOrigin.DRAFT_DELETED });
-            }, () => {
-              this.navigationNotifierService.announceNavigation({ action: NavigationOrigin.ERROR_DELETING_DRAFT });
-            });
-        }
+      dialogRef.afterClosed().pipe(
+        take(1),
+        switchMap(result => {
+          if (result !== 'Delete') return EMPTY;
+          const spinner = this.loadingService.register();
+          return this.draftService.deleteDraft(this.caseDetails.case_id).pipe(finalize(() => this.loadingService.unregister(spinner)));
+        }),
+        finalize(() => { this.isEventButtonClicked = false; })
+      ).subscribe({
+        next: () => this.navigationNotifierService.announceNavigation({ action: NavigationOrigin.DRAFT_DELETED }),
+        error: () => this.navigationNotifierService.announceNavigation({ action: NavigationOrigin.ERROR_DELETING_DRAFT })
       });
-    } else if (this.isDraft() && trigger.id !== CaseViewEventIds.DELETE) {
+      return;
+    }
+    this.loadingService.addSharedSpinner(this.loadingService.register());
+    if (this.isDraft()) {
       theQueryParams[DRAFT_QUERY_PARAM] = this.caseDetails.case_id;
       theQueryParams[CaseFullAccessViewComponent.ORIGIN_QUERY_PARAM] = 'viewDraft';
       this.navigationNotifierService.announceNavigation(

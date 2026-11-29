@@ -624,6 +624,11 @@ export class CaseEditComponent implements OnInit, OnDestroy {
     }
   }
 
+  public onTaskCheckFailed(): void {
+    this.isSubmitting = false;
+    this.isEventCompletionChecksRequired = false;
+  }
+
   public onEventCanBeCompleted({ eventTrigger, eventCanBeCompleted, caseDetails, form, submit }: CaseEditonEventCanBeCompleted): void {
     if (eventCanBeCompleted) {
       // Submit

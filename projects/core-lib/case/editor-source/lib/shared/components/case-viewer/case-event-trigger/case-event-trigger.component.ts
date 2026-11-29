@@ -142,20 +142,13 @@ export class CaseEventTriggerComponent implements OnInit, OnDestroy {
   }
 
   public cancel(): Promise<boolean> {
-    let previousUrl = this.routerCurrentNavigation?.previousNavigation?.finalUrl?.toString();
+    const previousUrl = this.routerCurrentNavigation?.previousNavigation?.finalUrl;
     if (previousUrl) {
-      previousUrl = this.getNavigationUrl(previousUrl);
-      if (previousUrl.indexOf('#') > -1) {
-        const url = previousUrl.split('#')[0];
-        const fragment = previousUrl.split('#')[1].replace(/%20/g, ' ');
-        return this.router.navigate([url], { fragment: fragment });
-      } else {
-        return this.router.navigate([previousUrl]);
-      }
-    } else {
-      const updatedUrl = this.getNavigationUrl(this.parentUrl);
-      return this.router.navigate([updatedUrl]);
+      const url = previousUrl.toString();
+      const path = url.split(/[?#]/, 1)[0];
+      return this.router.navigateByUrl(this.getNavigationUrl(path) + url.slice(path.length));
     }
+    return this.router.navigate([this.getNavigationUrl(this.parentUrl)]);
   }
 
   public isDataLoaded(): boolean {

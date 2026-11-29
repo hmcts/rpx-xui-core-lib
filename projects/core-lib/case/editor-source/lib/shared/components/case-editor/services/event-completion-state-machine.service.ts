@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { State, StateMachine } from '@edium/fsm';
-import { throwError } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { AbstractAppConfig } from '../../../../app.config';
 import { TaskState } from '../../../domain/work-allocation/Task';
 import { FieldsUtils } from '../../../services';
@@ -85,7 +85,7 @@ export class EventCompletionStateMachineService {
 
   public entryActionForStateCheckTasksCanBeCompleted = (state: State, context: EventCompletionStateMachineContext): void => {
     const assignNeeded = context.sessionStorageService.getItem('assignNeeded');
-    context.workAllocationService.getTask(context.task.id).subscribe(
+    context.workAllocationService.getTask(context.task.id).pipe(take(1)).subscribe(
       taskResponse => {
         this.abstractConfig?.logMessage?.(`entryActionForStateCheckTasksCanBeCompleted: task_state ${taskResponse?.task?.task_state} for task id ${context?.task?.id}`);
         if (taskResponse?.task?.task_state) {
@@ -124,16 +124,23 @@ export class EventCompletionStateMachineService {
           context.alertService.setPreserveAlerts(true);
           context.alertService.warning({ phrase: 'Task statecheck : no task available for completion', replacements: {} });
           this.abstractConfig?.logMessage?.(`Task statecheck : no task available for completion`);
+          this.finishFailedTaskCheck(state, context);
         } else {
           context.alertService.setPreserveAlerts(true);
           context.alertService.warning({ phrase: 'Task statecheck : no task state available for completion', replacements: {} });
           this.abstractConfig?.logMessage?.(`Task statecheck : no task state available for completion`);
+          this.finishFailedTaskCheck(state, context);
         }
       },
       error => {
         context.alertService.error({ phrase: error.message });
-        return throwError(error);
+        this.finishFailedTaskCheck(state, context);
       });
+  }
+
+  private finishFailedTaskCheck(state: State, context: EventCompletionStateMachineContext): void {
+    state.trigger(EventCompletionStates.Final);
+    context.component.taskCheckFailed?.emit();
   }
 
   public entryActionForStateTaskCompletedOrCancelled(state: State, context: EventCompletionStateMachineContext): void {
@@ -191,6 +198,7 @@ export class EventCompletionStateMachineService {
   }
 
   public addTransitionsForStateCheckTasksCanBeCompleted(): void {
+    this.stateCheckTasksCanBeCompleted.addTransition(EventCompletionStates.Final, this.stateFinal);
     // Complete event and task
     this.stateCheckTasksCanBeCompleted.addTransition(
       EventCompletionStates.CompleteEventAndTask,

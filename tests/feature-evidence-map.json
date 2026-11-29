@@ -1588,6 +1588,14 @@
       "feature": "Case editor: case state and events",
       "contracts": {
         "editorUnit": [
+          "Case event lifecycle restores an enabled submit button after an immediately unavailable task check",
+          "Case event lifecycle retains the form for manual retry after task preflight failures and submits the case only once",
+          "Case event lifecycle continues an optional event with no task when the explicit task disappeared",
+          "Case event lifecycle selects the owned task independently of row order and absent identity aliases",
+          "Case event lifecycle honours valid explicit task selection and redirects required events and ambiguous optional lists",
+          "Case event lifecycle releases only the deletion spinner on draft delete success or error",
+          "Case event lifecycle releases draft and query loading on exit while preserving other operations and the ordinary handoff",
+          "Case event lifecycle preserves prior query parameters and fragments when cancelling an event",
           "Event completion migration contract initialises the state machine and emits only a non-completable result",
           "Event completion migration contract retains the existing client context storage key",
           "Case notifier migration contract propagates failed loads without replacing the last case",

@@ -441,6 +441,12 @@ The Core rich-text editor has Chromium journeys for text entry and ordered-list 
 ### Case editor error-summary navigation
 
 Core error-summary links use a route-relative Angular fragment. In consumer apps with `<base href="/">`, a raw `href="#fieldId"` can resolve to the application root instead of the current case route. The local Chromium journey starts from a nested route and checks that the error target, route and unsaved form value survive. Consumer-app routing and provider integration still need acceptance.
+### Case event submission and return navigation
+
+When a work-allocation task lookup fails before submission, the editor keeps the form values, displays the existing alert and enables Submit for a manual retry. Once CCD accepts the event, a subsequent task-completion failure confirms the saved event and displays the existing manual-completion warning. An optional event opened from an obsolete task link continues without a task. Automatic selection uses the signed-in user’s assigned task regardless of its position in the response.
+
+Cancelling an event restores the previous query parameters and fragment, including when upgrading a legacy case-details path. Dismissing draft deletion enables the event button again. Query navigation and draft deletion release their own loading indicators when they finish. Normal event navigation continues to hand its indicator to the destination.
+
 ### Case editor activity polling
 
 Activity requests remain batched by case ID, while each rendered activity row now owns its own completion subject. Removing one row stops only the batch with no remaining rows; it cannot cancel another page's polling, and duplicate rows for one case remain independent. The migration contract covers batch teardown, same-case subscribers, timer cleanup and recovery after terminal polling errors. Consumer-side activity rendering and polling load still need integration verification.

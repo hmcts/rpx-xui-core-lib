@@ -23,6 +23,10 @@ export class CaseEventCompletionComponent implements OnChanges, EventCompletionC
   @Output()
   public eventCanBeCompleted: EventEmitter<boolean> = new EventEmitter();
 
+  @Output()
+  // A disabled WA service can answer synchronously during the parent's change-detection pass.
+  public taskCheckFailed = new EventEmitter<void>(true);
+
   eventCompletionTaskStates = EventCompletionTaskStates;
 
   public stateMachine: StateMachine;
