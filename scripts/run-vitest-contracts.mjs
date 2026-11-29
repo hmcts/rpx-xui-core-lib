@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { vitestOutcomes } from './check-contracts.mjs';
 import { renderFeatureReport } from '../tests/editor/feature-report.mjs';
+import { prepareSourceCoverage, recordSourceCoverage } from './source-coverage-runner.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const lane = process.argv[2];
@@ -17,19 +18,23 @@ if (!config || process.argv.length !== 3) throw new Error('Expected i18n or edit
 const inventory = JSON.parse(readFileSync(resolve(root, 'tests/contracts.json'), 'utf8'))[config.inventoryKey];
 assert.equal(inventory.report, config.receipt, `${lane} report path differs from contract`);
 const receipt = resolve(root, config.receipt);
+const coverage = process.env.CORE_SOURCE_COVERAGE === '1'
+  ? prepareSourceCoverage({ root, layer: lane }) : null;
 mkdirSync(resolve(root, config.dir), { recursive: true });
 rmSync(receipt, { force: true });
 if (lane === 'editor') rmSync(resolve(root, 'test-results/editor/features.html'), { force: true });
-const result = spawnSync(process.execPath, [resolve(root, 'node_modules/@angular/cli/bin/ng.js'), 'run', config.target, '--watch=false'], {
+const target = coverage ? `${config.target}:coverage` : config.target;
+const result = spawnSync(process.execPath, [resolve(root, 'node_modules/@angular/cli/bin/ng.js'), 'run', target, '--watch=false'], {
   cwd: root,
   env: { ...process.env, XUI_VITEST_RECEIPT: receipt },
   stdio: 'inherit'
 });
 if (result.error) throw result.error;
-if (result.status !== 0) throw new Error(`${config.target} exited ${result.status ?? result.signal}`);
+if (result.status !== 0) throw new Error(`${target} exited ${result.status ?? result.signal}`);
 const reportText = readFileSync(receipt, 'utf8');
 const actual = vitestOutcomes(reportText).map(item => item.id);
 const compareIds = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 assert.deepEqual([...actual].sort(compareIds), [...inventory.required].sort(compareIds), `${lane} Vitest contracts differ from inventory`);
 if (lane === 'editor') writeFileSync(resolve(root, 'test-results/editor/features.html'), renderFeatureReport(JSON.parse(reportText)));
+if (coverage) recordSourceCoverage({ root, layer: lane, preparation: coverage });
 console.log(`${lane} native Vitest contracts passed: ${actual.length}`);
