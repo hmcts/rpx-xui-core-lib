@@ -1,3 +1,5 @@
+import { normaliseBlockFormatting, normaliseOrderedListStyles, normaliseSupportedInlineFormatting } from './rich-text-formatting';
+
 const SUPPORTED_RICH_TEXT_TAGS = new Set([
   'b',
   'blockquote',
@@ -201,12 +203,19 @@ export function sanitiseRichTextDocument(documentElement: Document): string {
 export function sanitiseRichTextValue(value: string): string {
   const template = document.createElement('template');
   template.innerHTML = value || '';
-  sanitiseRichTextRoot(template.content);
+  sanitiseRichTextRoot(template.content, true);
   return template.innerHTML;
 }
 
-function sanitiseRichTextRoot(root: ParentNode): void {
+function sanitiseRichTextRoot(root: ParentNode, preserveInlineStyles = false): void {
   removeUnsafeRichTextElementsFrom(root);
+
+  if (preserveInlineStyles) {
+    // Convert supported formats while the template is inert, then strip raw attributes.
+    normaliseOrderedListStyles(root);
+    normaliseSupportedInlineFormatting(root);
+    normaliseBlockFormatting(root);
+  }
 
   const elements = Array.prototype.slice.call(root.querySelectorAll('*')) as HTMLElement[];
   elements.forEach((element) => {

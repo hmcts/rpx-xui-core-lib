@@ -2093,6 +2093,22 @@
       },
       {
         "projectName": "chromium",
+        "title": "preserves supported inline formatting from the rich-text initial value"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves supported inline formatting from the rich-text callback"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves legal citations pasted as plain text"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves legal citations pasted as HTML"
+      },
+      {
+        "projectName": "chromium",
         "title": "does not apply Word date-range spacing to text typed into the editor"
       },
       {

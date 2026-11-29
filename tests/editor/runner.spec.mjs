@@ -160,6 +160,42 @@ test('does not stack the rich-text sanitizer when a parent control is reused', a
   expect(await page.evaluate(() => globalThis.readRichTextSetValueId())).toBe(firstSetValueId);
 });
 
+for (const source of ['initial value', 'callback']) {
+  test(`preserves supported inline formatting from the rich-text ${source}`, async ({ page }) => {
+    const paragraphHtml = '<p style="text-align:center;margin-left:80px;text-transform:uppercase">' +
+      '<span style="font-weight:bold;font-style:italic;text-decoration:underline">Respondent</span></p>';
+    const listHtml = '<ol style="list-style-type:lower-alpha"><li><p>First option</p></li></ol>';
+    const ruleHtml = '<p style="border-bottom:1px solid">Direction</p>';
+
+    await page.goto('/');
+    await page.evaluate(
+      ({ paragraphHtml, source }) => globalThis.createRichTextHost(source === 'callback', source === 'initial value' ? paragraphHtml : ''),
+      { paragraphHtml, source }
+    );
+    if (source === 'callback') {
+      await page.evaluate(html => globalThis.setRichTextValue(html), paragraphHtml + listHtml + ruleHtml);
+    }
+    const editor = page.getByRole('textbox', { name: 'Notes' });
+    const paragraph = editor.locator('p').filter({ hasText: 'RESPONDENT' });
+
+    await expect(paragraph).toHaveCSS('text-align', 'center');
+    await expect(paragraph).toHaveAttribute('data-indent', '2');
+    for (const mark of ['b', 'i', 'u']) {
+      await expect(paragraph.locator(mark)).toHaveText('RESPONDENT');
+    }
+    const saved = await page.evaluate(() => globalThis.readRichTextValue());
+    expect(saved).toContain('align="center"');
+    expect(saved).toContain('data-indent="2"');
+    if (source === 'callback') {
+      await expect(editor.locator('ol')).toHaveAttribute('type', 'a');
+      await expect(editor.locator('hr')).toHaveCount(1);
+      expect(saved).toContain('<ol type="a">');
+      expect(saved).toContain('<hr>');
+    }
+    expect(saved).not.toMatch(/\sstyle=/i);
+  });
+}
+
 test('preserves legal citations when entered as ordinary text', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createRichTextHost());
@@ -170,6 +206,27 @@ test('preserves legal citations when entered as ordinary text', async ({ page })
   await expect(editor).toHaveText('[12](b) [2023][EWCA]');
   await expect.poll(() => page.evaluate(() => globalThis.readRichTextValue())).toContain('[12](b) [2023][EWCA]');
 });
+
+for (const [format, mime] of [['plain text', 'text/plain'], ['HTML', 'text/html']]) {
+  test(`preserves legal citations pasted as ${format}`, async ({ page }) => {
+    const citations = 'paragraph [12](b) and Smith v Jones [2023][EWCA] Civ 1';
+    const clipboardText = `${citations} [View source](https://example.invalid/decision)`;
+    const pasted = mime === 'text/html' ? `<p>${clipboardText}</p>` : clipboardText;
+    await page.goto('/');
+    await page.evaluate(() => globalThis.createRichTextHost());
+    const editor = page.getByRole('textbox', { name: 'Notes' });
+    await editor.click();
+    await editor.evaluate((target, { mime, pasted }) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData(mime, pasted);
+      target.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+    }, { mime, pasted });
+
+    await expect(editor).toHaveText(`${citations} View source`);
+    await expect(editor.locator('a')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => globalThis.readRichTextValue())).toContain(`${citations} View source`);
+  });
+}
 
 test('does not apply Word date-range spacing to text typed into the editor', async ({ page }) => {
   await page.goto('/');
