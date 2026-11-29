@@ -39,6 +39,9 @@ export class SearchFiltersComponent implements OnInit {
   @Input()
   public autoApply: boolean;
 
+  @Input()
+  public resultsHeadingId?: string | null;
+
   @Output()
   // Preserve the Toolkit output type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -153,8 +156,8 @@ export class SearchFiltersComponent implements OnInit {
         if (localStorageJurisdiction) {
           return localStorageJurisdiction;
         }
-      } catch {
-        this.logger.error('Failed to retrieve jurisdiction from local storage.', { error: e });
+      } catch (error) {
+        this.logger.error('Failed to retrieve jurisdiction from local storage.', { error });
         this.windowService.setLocalStorage(JURISDICTION_LOC_STORAGE, null)
       }
     }
@@ -229,7 +232,7 @@ export class SearchFiltersComponent implements OnInit {
 
   private getQueryParams() {
     // Save filters as query parameters for current route
-    const queryParams = {};
+    const queryParams: Record<string, string> = {};
     if (this.selected?.jurisdiction) {
       queryParams[this.PARAM_JURISDICTION] = this.selected.jurisdiction.id;
     }
@@ -265,7 +268,7 @@ export class SearchFiltersComponent implements OnInit {
   private setFocusToTop() {
     window.scrollTo(0, 0);
 
-    const topContainer = document.getElementById('search-result-heading__text');
+    const topContainer = document.getElementById(this.resultsHeadingId ?? 'search-result-heading__text');
     if (topContainer) {
       topContainer.focus();
     }

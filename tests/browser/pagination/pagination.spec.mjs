@@ -50,6 +50,7 @@ test('CCD pagination only hides one-page controls when autoHide is enabled', asy
 
 test('CCD pagination has no automated accessibility violations', async ({ page }) => {
   await page.goto('/pagination');
+  await expect(page.locator('[aria-label="CCD list paging"]')).toBeVisible();
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   const result = await new AxeBuilder({ page }).include('[aria-label="CCD list paging"]').analyze();
 

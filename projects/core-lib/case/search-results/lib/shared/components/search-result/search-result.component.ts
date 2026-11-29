@@ -38,6 +38,10 @@ export class SearchResultComponent implements OnChanges, OnInit {
   private static nextTableId = 0;
   public readonly tableId = `ccd-search-result-${++SearchResultComponent.nextTableId}`;
 
+  public get headingId(): string {
+    return `${this.tableId}-heading`;
+  }
+
   public static readonly PARAM_JURISDICTION = 'jurisdiction';
   public static readonly PARAM_CASE_TYPE = 'case-type';
   public static readonly PARAM_CASE_STATE = 'case-state';

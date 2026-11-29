@@ -4,6 +4,7 @@ const role = 'fixture-caseworker-create';
 const jurisdictionPath = '/fixture/ccd/caseworkers/:uid/jurisdictions';
 const caseTypesPath = `${jurisdictionPath}/Family/case-types`;
 
+/** @param {string} id @param {{ order?: number, preStates?: string[], grantedRole?: string, create?: boolean }} [options] */
 function event(id, { order, preStates = [], grantedRole = role, create = true } = {}) {
   return {
     id, name: id, order, pre_states: preStates, post_state: 'Created', case_fields: [], description: '',
@@ -100,7 +101,10 @@ test('installed Create Case intake chooses the single eligible path and announce
   const disable = page.getByLabel('Disable Start', { exact: true });
   await disable.check();
   await expect(start).toBeDisabled();
-  await start.evaluate(button => button.click());
+  await start.evaluate(button => {
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected the native Start button');
+    button.click();
+  });
   await output(page.getByTestId('actions')).toEqual([]);
 
   await disable.uncheck();

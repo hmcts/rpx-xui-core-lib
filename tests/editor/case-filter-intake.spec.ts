@@ -255,6 +255,66 @@ describe('Case filter intake', () => {
     expect(TestBed.inject(JurisdictionService).getSelectedJurisdiction().getValue()).toBeNull();
   });
 
+  it.each([
+    ['string roles', JSON.stringify({ roles: CREATE_ROLE }), false],
+    ['object roles', JSON.stringify({ roles: {} }), false],
+    ['null roles', JSON.stringify({ roles: null }), false],
+    ['missing roles', JSON.stringify({}), false],
+    ['null profile', JSON.stringify(null), false],
+    ['array profile', JSON.stringify([]), false],
+    ['string profile', JSON.stringify('not-an-object'), false],
+    ['non-string role entries', JSON.stringify({ roles: [null, 42, {}] }), false],
+    ['mixed non-string and valid role entries', JSON.stringify({ roles: [null, 42, CREATE_ROLE] }), true]
+  ])('handles %s in stored user details without throwing or changing ACL results', async (_shape, userDetails, canCreate) => {
+    sessionStorage.setItem(USER_DETAILS_KEY, userDetails as string);
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const createType = type('Application', [event('Create')]);
+    const runtimeErrors: unknown[] = [];
+    const recordRuntimeError = (event: ErrorEvent) => {
+      runtimeErrors.push(event.error);
+      event.preventDefault();
+    };
+    window.addEventListener('error', recordRuntimeError);
+
+    try {
+      http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`).flush([jurisdiction('Family', [createType])]);
+      fixture.detectChanges();
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      expect(runtimeErrors).toEqual([]);
+      expect([fields.jurisdiction.value, fields.type.value]).toEqual(['Family', 'Application']);
+      expect(Array.from(fields.event.options, option => option.value)).toEqual(canCreate ? ['', 'Create'] : ['']);
+      expect(fields.start.disabled).toBe(!canCreate);
+      fields.start.click();
+      expect(fixture.componentInstance.submissions).toEqual(canCreate
+        ? [{ jurisdictionId: 'Family', caseTypeId: 'Application', eventId: 'Create' }]
+        : []);
+      expect(TestBed.inject(JurisdictionService).getSelectedJurisdiction().getValue()?.id ?? null)
+        .toBe(canCreate ? 'Family' : null);
+    } finally {
+      window.removeEventListener('error', recordRuntimeError);
+      fixture.destroy();
+    }
+  });
+
+  it('does not grant an empty-string session role when the definition ACL is also empty', () => {
+    sessionStorage.setItem(USER_DETAILS_KEY, JSON.stringify({ roles: [''] }));
+    const fixture = renderIntake();
+    const fields = controls(fixture);
+    const blankRole = event('Blank role', {
+      acls: [{ role: '', create: true, read: false, update: false, delete: false }]
+    });
+    http.expectOne(`${API}/caseworkers/:uid/jurisdictions?access=create`)
+      .flush([jurisdiction('Family', [type('Application', [blankRole])])]);
+    fixture.detectChanges();
+
+    expect(fields.event.options).toHaveLength(1);
+    expect(fields.start.disabled).toBe(true);
+    fields.start.click();
+    expect(fixture.componentInstance.submissions).toEqual([]);
+  });
+
   it('auto-selects a single eligible path and announces it before the exact Start output', () => {
     const fixture = renderIntake();
     const fields = controls(fixture);

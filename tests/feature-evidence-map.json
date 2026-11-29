@@ -3503,7 +3503,17 @@
           "Case filter intake auto-selects a single eligible path and announces it before the exact Start output",
           "Case filter intake propagates a definition transport error through the host HTTP handler",
           "Case filter intake keeps Start disabled when user details are missing",
-          "Case filter intake keeps Start disabled when user details are malformed"
+          "Case filter intake keeps Start disabled when user details are malformed",
+          "Case filter intake handles string roles in stored user details without throwing or changing ACL results",
+          "Case filter intake handles object roles in stored user details without throwing or changing ACL results",
+          "Case filter intake handles null roles in stored user details without throwing or changing ACL results",
+          "Case filter intake handles missing roles in stored user details without throwing or changing ACL results",
+          "Case filter intake handles null profile in stored user details without throwing or changing ACL results",
+          "Case filter intake handles array profile in stored user details without throwing or changing ACL results",
+          "Case filter intake handles string profile in stored user details without throwing or changing ACL results",
+          "Case filter intake handles non-string role entries in stored user details without throwing or changing ACL results",
+          "Case filter intake handles mixed non-string and valid role entries in stored user details without throwing or changing ACL results",
+          "Case filter intake does not grant an empty-string session role when the definition ACL is also empty"
         ],
         "package": [
           "package.case-intake-installed"
@@ -3518,6 +3528,32 @@
             "projectName": "chromium",
             "title": "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
             "feature": "create-case-filters"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Case Search filter writers and saved selections",
+      "contracts": {
+        "editorUnit": [
+          "Case Search filters renders ordered CCD writers with a conditional nested control and preserves Apply and Reset",
+          "Case Search filters restores a compressed jurisdiction, saved case type and dotted text value",
+          "Case Search filters recovers from malformed compressed jurisdiction storage",
+          "Case Search filters keeps Apply disabled when search input metadata fails and accepts a later selection",
+          "Case Search filters applies fixed-list and multi-select values from CCD search metadata",
+          "Case Search filters applies an edited text collection through the expanded search writer",
+          "Case Search filters focuses only the explicitly chosen Core results heading on keyboard Apply"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Case Search gallery applies list choices and clears stored filters on Reset",
+            "feature": "search-filters"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Case Search gallery applies a collection item and focuses the chosen result heading",
+            "feature": "search-filters"
           }
         ]
       }

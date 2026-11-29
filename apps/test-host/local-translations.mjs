@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 const intakeDefinitions = JSON.parse(readFileSync(new URL('./create-case-filters-fixture.json', import.meta.url), 'utf8'));
+const searchDefinitions = JSON.parse(readFileSync(new URL('./search-filters-fixture.json', import.meta.url), 'utf8'));
 const welsh = new Map([
   ['Synthetic name', 'Enw synthetig'],
   ['Synthetic hint', 'Awgrym synthetig'],
@@ -50,6 +51,26 @@ const welsh = new Map([
 ]);
 
 export default {
+  '/search-filters-fixture': {
+    target: 'http://127.0.0.1:9',
+    /** @param {import('node:http').IncomingMessage} request @param {import('node:http').ServerResponse} response */
+    bypass(request, response) {
+      const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+      response.setHeader('Content-Type', 'application/json');
+      if (request.method === 'GET') {
+        if (url.pathname === '/search-filters-fixture/ccd/caseworkers/:uid/jurisdictions' && url.search === '?access=read') {
+          response.writeHead(200).end(JSON.stringify(searchDefinitions.jurisdictions));
+          return '/';
+        }
+        if (['CivilSearch', 'TribunalSearch'].some(id => url.pathname === `/search-filters-fixture/data/internal/case-types/${id}/search-inputs`) && !url.search) {
+          response.writeHead(200).end(JSON.stringify({ searchInputs: searchDefinitions.searchInputs }));
+          return '/';
+        }
+      }
+      response.writeHead(404).end(JSON.stringify({ error: 'Unknown local search request' }));
+      return '/';
+    },
+  },
   '/create-case-filters-fixture': {
     target: 'http://127.0.0.1:9',
     /** @param {import('node:http').IncomingMessage} request @param {import('node:http').ServerResponse} response */

@@ -135,11 +135,11 @@ export class CreateCaseFiltersComponent implements OnInit {
 
   private retainEventsWithCreateRights(events: CaseEvent[]): CaseEvent[] {
     const userProfile = safeJsonParse<{ roles?: unknown[] }>(this.sessionStorageService.getItem(USER_DETAILS), null);
-    return events.filter(event => userProfile && userProfile.roles &&
-      !!userProfile.roles.find(role => this.hasCreateAccess(event, role)));
+    const roles = userProfile && Array.isArray(userProfile.roles) ? userProfile.roles : [];
+    return events.filter(event => !!roles.find(role => typeof role === 'string' && this.hasCreateAccess(event, role)));
   }
 
-  private hasCreateAccess(caseEvent: CaseEvent, role: unknown): boolean {
+  private hasCreateAccess(caseEvent: CaseEvent, role: string): boolean {
     return !!caseEvent.acls.find(acl => acl.role === role && acl.create === true);
   }
 

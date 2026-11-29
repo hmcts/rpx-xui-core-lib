@@ -295,7 +295,11 @@ workbasket-filters|Workbasket filters renders its selectors and host fields acce
 workbasket-filters|Workbasket filters applies the selected state with its query parameters and resets
 search-results|search results gallery renders synthetic cases and selects only shareable cases
 search-results|search results gallery sorts locally and changes pages
-search-results|search results gallery emits delegated sort and page changes`.split('\n').map(row => {
+search-results|search results gallery emits delegated sort and page changes
+create-case-filters|Create Case gallery loads real definitions and resets ineligible selections
+create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
+search-filters|Case Search gallery applies list choices and clears stored filters on Reset
+search-filters|Case Search gallery applies a collection item and focuses the chosen result heading`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

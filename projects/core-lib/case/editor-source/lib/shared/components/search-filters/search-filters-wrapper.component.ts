@@ -14,6 +14,9 @@ export class SearchFiltersWrapperComponent implements OnInit {
     @Input()
     public autoApply: boolean;
 
+    @Input()
+    public resultsHeadingId?: string | null;
+
     @Output()
     // Preserve the Toolkit public event contract until consumer migration.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -47,15 +50,15 @@ export class SearchFiltersWrapperComponent implements OnInit {
             });
     }
 
-    public onWrapperApply(value) {
+    public onWrapperApply(value: unknown) {
         this.onApply.emit(value);
     }
 
-    public onWrapperReset(value) {
+    public onWrapperReset(value: unknown) {
         this.onReset.emit(value);
     }
 
-    public onWrapperJurisdiction(value) {
+    public onWrapperJurisdiction(value: unknown) {
         this.onJurisdiction.emit(value);
     }
 }

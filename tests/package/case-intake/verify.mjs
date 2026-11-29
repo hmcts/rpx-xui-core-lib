@@ -18,6 +18,13 @@ const browserCases = [
   'installed Create Case intake chooses the single eligible path and announces it before Start output',
   'installed Definitions reports a failed lookup through the host HTTP and spinner'
 ];
+
+/** @param {ReadonlyArray<{ id: string, passed: boolean }>} outcomes */
+export function assertInstalledIntakeOutcomes(outcomes) {
+  const byId = (left, right) => left.id.localeCompare(right.id);
+  const expected = browserCases.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  assert.deepEqual([...outcomes].sort(byId), expected.sort(byId));
+}
 const readJson = async file => JSON.parse(await readFile(file, 'utf8'));
 const hash = async file => createHash('sha256').update(await readFile(file)).digest('hex');
 
@@ -131,8 +138,7 @@ export async function verifyInstalledCaseIntake({ root, consumer, candidate, evi
     });
     const report = await readJson(browserReport);
     assert.equal(report.config?.metadata?.caseIntakeInvocation, browserInvocation, 'Browser report must match the intake host');
-    assert.deepEqual(browserOutcomes(report).map(({ id, passed }) => [id, passed]).sort(),
-      browserCases.map(title => [JSON.stringify(['chromium', title]), true]).sort());
+    assertInstalledIntakeOutcomes(browserOutcomes(report));
 
     assert.equal(requireBuiltSourceSnapshot(root), sourceSnapshot, 'Core source changed during intake verification');
     assert.equal(await hash(candidate), candidateSha256, 'Candidate changed during intake verification');

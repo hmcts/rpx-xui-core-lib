@@ -8,10 +8,29 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { checkContracts } from '../scripts/check-contracts.mjs';
 import { assertInstalledSearchOutcomes } from './package/search-results/verify.mjs';
+import { assertInstalledIntakeOutcomes } from './package/case-intake/verify.mjs';
 import { makeLaneReceipt } from '../scripts/evidence-lane-receipts.mjs';
 import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 
 const contractInventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+
+test('installed intake requires each passing Chromium case exactly once', () => {
+  const titles = [
+    'installed Create Case intake shows eligible events in order and resets dependent selections',
+    'installed Create Case intake chooses the single eligible path and announces it before Start output',
+    'installed Definitions reports a failed lookup through the host HTTP and spinner'
+  ];
+  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  assertInstalledIntakeOutcomes(Object.freeze([...cases].reverse()));
+  const [first, ...rest] = cases;
+  for (const invalid of [
+    rest, [...cases, first], [rest[0], ...rest],
+    [{ ...first, passed: false }, ...rest],
+    [{ id: JSON.stringify(['firefox', titles[0]]), passed: true }, ...rest]
+  ]) {
+    assert.throws(() => assertInstalledIntakeOutcomes(invalid), assert.AssertionError);
+  }
+});
 
 function assertPlaywrightVersionAlignment(packageJson, workflow) {
   const versions = ['@playwright/test', 'playwright', 'playwright-core'].map(name => packageJson.devDependencies[name]);
@@ -636,6 +655,7 @@ addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
 packageIds.push('package.workbasket-filters-graph');
 packageIds.push('package.search-results-installed');
+packageIds.push('package.case-intake-installed');
 test('registers HMCTS primary navigation across behavior, browser and selective package contracts', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.features.find(row => row.feature === 'HMCTS primary navigation')?.contracts, {
@@ -879,7 +899,11 @@ addedBrowserJourneys.push(...[
   "Workbasket filters applies the selected state with its query parameters and resets",
   "search results gallery renders synthetic cases and selects only shareable cases",
   "search results gallery sorts locally and changes pages",
-  "search results gallery emits delegated sort and page changes"
+  "search results gallery emits delegated sort and page changes",
+  "Create Case gallery loads real definitions and resets ineligible selections",
+  "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
+  "Case Search gallery applies list choices and clears stored filters on Reset",
+  "Case Search gallery applies a collection item and focuses the chosen result heading"
 ]);
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

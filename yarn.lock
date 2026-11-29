@@ -1923,6 +1923,35 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch":
+  version: 4.2.49
+  resolution: "@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch::version=4.2.49&hash=0fea68"
+  dependencies:
+    "@swimlane/ngx-datatable": "npm:^23.0.1"
+    moment-timezone: "npm:^0.6.2"
+    mutable-div: "npm:^2.0.0"
+    pdfjs-dist: "npm:^4.10.38"
+    socket.io-client: "npm:^4.8.0"
+    tslib: "npm:^2.3.0"
+    uuid: "npm:^11.1.1"
+  peerDependencies:
+    "@angular/animations": ^20.0.0
+    "@angular/cdk": ^20.0.0
+    "@angular/common": ^20.0.0
+    "@angular/core": ^20.0.0
+    "@angular/forms": ^20.0.0
+    "@angular/platform-browser": ^20.0.0
+    "@angular/router": ^20.0.0
+    "@ngrx/effects": ^20
+    "@ngrx/store": ^20
+    "@ngrx/store-devtools": ^20
+    ngx-chips: 3.0.0
+    rpx-xui-translation: 1.2.18
+    rxjs: ^7.8.2
+  checksum: 10c0/2023224e13f8fea0c1d9a6e39e4fbd0428c6eb1727b930a38a98a46388201ca4f8176162a08332431b9f5b67698812c5afb5511a5ba262c89af49e2710660dc3
+  languageName: node
+  linkType: hard
+
 "@hmcts/rpx-xui-core-lib@workspace:.":
   version: 0.0.0-use.local
   resolution: "@hmcts/rpx-xui-core-lib@workspace:."
@@ -3285,6 +3314,22 @@ __metadata:
     "@angular/material": ^20.0.0
     "@angular/platform-browser": ^20.0.0
   checksum: 10c0/56ef6e466821be42beebf22282c7eca5254567b319c347764d05328bdac2540b27227594f8c7eb1d01c35b75e731555bbc8e80eee2a73899348c3d98943c6f80
+  languageName: node
+  linkType: hard
+
+"@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch":
+  version: 20.1.0
+  resolution: "@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch::version=20.1.0&hash=ac4deb"
+  dependencies:
+    tslib: "npm:^2.3.0"
+  peerDependencies:
+    "@angular/cdk": ^20.0.0
+    "@angular/common": ^20.0.0
+    "@angular/core": ^20.0.0
+    "@angular/forms": ^20.0.0
+    "@angular/material": ^20.0.0
+    "@angular/platform-browser": ^20.0.0
+  checksum: 10c0/87055cfc1ae47ebc834bffc43c9655d64b9c612d09fd6f1c68310f60347154baf137aed6340afed06b81600e1b1192b4eb8671ec5e879b05d46a2c1f541b512b
   languageName: node
   linkType: hard
 

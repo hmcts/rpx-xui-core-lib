@@ -43,6 +43,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/case-list', start: () => import('./case-list').then(({ startCaseListGallery }) => startCaseListGallery()) },
   { matches: path => path === '/search-results', start: () => import('./search-results').then(({ startSearchResultsGallery }) => startSearchResultsGallery()) },
   { matches: path => path === '/create-case-filters', start: () => import('./create-case-filters').then(({ startCreateCaseFiltersGallery }) => startCreateCaseFiltersGallery()) },
+  { matches: path => path === '/search-filters', start: () => import('./search-filters').then(({ startSearchFiltersGallery }) => startSearchFiltersGallery()) },
   { matches: path => path === '/workbasket-filters', start: () => import('./workbasket-filters').then(({ startWorkbasketFiltersGallery }) => startWorkbasketFiltersGallery()) },
   { matches: path => path === '/pagination', start: () => import('./pagination').then(({ startPaginationGallery }) => startPaginationGallery()) },
   { matches: path => path === '/address', start: () => import('./address').then(({ startAddressGallery }) => startAddressGallery()) },

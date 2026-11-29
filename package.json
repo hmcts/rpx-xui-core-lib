@@ -123,6 +123,8 @@
     "zone.js": "0.15.1"
   },
   "resolutions": {
+    "@hmcts/media-viewer@npm:4.2.49": "patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch",
+    "@ngxmc/datetime-picker@npm:20.1.0": "patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch",
     "express@npm:5.3.0/body-parser": "^2.4.0",
     "eslint@npm:10.15.0/minimatch": "11.0.9",
     "@eslint/config-array@npm:0.23.6/minimatch": "11.0.9",
