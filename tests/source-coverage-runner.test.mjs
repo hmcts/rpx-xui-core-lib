@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
@@ -87,6 +87,36 @@ test('preparation invalidates completion even when the prior native path is not 
   mkdirSync(join(root, nativePaths.editor), { recursive: true });
   assert.throws(() => prepareSourceCoverage({ root, layer: 'editor' }), /regular native/i);
   assert.equal(existsSync(join(root, 'test-results/source-coverage/editor/receipt.json')), false);
+});
+
+test('coercive layer input cannot delete or write outside the allowed producer directories', t => {
+  const root = fixture(t);
+  const outside = realpathSync(mkdtempSync(join(tmpdir(), 'coverage-layer-outside-')));
+  t.after(() => rmSync(outside, { recursive: true, force: true }));
+  json(outside, 'receipt.json', { preserved: true });
+  const outsideLayer = relative(join(root, 'test-results/source-coverage'), outside);
+  let coercions = 0, failure;
+  const layer = { [Symbol.toPrimitive]() { coercions += 1; return coercions === 2 ? outsideLayer : 'editor'; } };
+  try { prepareSourceCoverage({ root, layer }); } catch (error) { failure = error; }
+  assert.equal(existsSync(join(outside, 'receipt.json')), true, 'coercive layer deleted an outside receipt');
+  assert.deepEqual(read(outside, 'receipt.json'), { preserved: true });
+  assert.equal(existsSync(join(outside, 'preparation.json')), false, 'coercive layer wrote outside preparation');
+  assert.equal(coercions, 0, 'layer must be rejected before string coercion');
+  assert.match(failure?.message ?? '', /unknown source coverage layer/i);
+});
+
+test('both producer APIs reject non-string and unknown layers before touching existing receipts', t => {
+  const root = fixture(t);
+  const marker = 'test-results/source-coverage/editor/receipt.json';
+  json(root, marker, { preserved: true });
+  let coercions = 0;
+  const poison = { [Symbol.toPrimitive]() { coercions += 1; throw new Error('must not coerce'); } };
+  for (const layer of [undefined, null, false, 1, [], {}, Object('editor'), poison, '../editor', '__proto__', 'constructor', '']) {
+    assert.throws(() => prepareSourceCoverage({ root, layer }), /unknown source coverage layer/i);
+    assert.throws(() => recordSourceCoverage({ root, layer, preparation: {} }), /unknown source coverage layer/i);
+    assert.deepEqual(read(root, marker), { preserved: true });
+  }
+  assert.equal(coercions, 0);
 });
 
 for (const layer of ['editor', 'i18n', 'node']) {

@@ -12,20 +12,19 @@ import { vitestOutcomes } from './check-contracts.mjs';
 import { isOwnedSourceCandidate, summarizeSourceCoverage } from './source-coverage-data.mjs';
 
 const layers = {
-  editor: { inventory: 'editorUnit', native: 'test-results/editor/vitest.json', expected: 'projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.ts' },
-  i18n: { inventory: 'i18nUnit', native: 'test-results/i18n/vitest.json', expected: 'projects/core-lib/i18n/lib/rpx-translation.service.ts' },
-  node: { inventory: 'nodeServerUnit', native: 'test-results/node-server.json', expected: 'projects/core-lib/node/server/auth/models/strategy.class.ts' },
+  editor: { directory: 'test-results/source-coverage/editor', raw: 'coverage/coverage-final.json',
+    preparation: 'test-results/source-coverage/editor/preparation.json', receipt: 'test-results/source-coverage/editor/receipt.json', inventory: 'editorUnit', native: 'test-results/editor/vitest.json', expected: 'projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.ts' },
+  i18n: { directory: 'test-results/source-coverage/i18n', raw: 'coverage/coverage-final.json',
+    preparation: 'test-results/source-coverage/i18n/preparation.json', receipt: 'test-results/source-coverage/i18n/receipt.json', inventory: 'i18nUnit', native: 'test-results/i18n/vitest.json', expected: 'projects/core-lib/i18n/lib/rpx-translation.service.ts' },
+  node: { directory: 'test-results/source-coverage/node', raw: 'test-results/source-coverage/node/raw/coverage-final.json',
+    preparation: 'test-results/source-coverage/node/preparation.json', receipt: 'test-results/source-coverage/node/receipt.json', inventory: 'nodeServerUnit', native: 'test-results/node-server.json', expected: 'projects/core-lib/node/server/auth/models/strategy.class.ts' },
 };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const bytes = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 function config(root, layer) {
-  assert.ok(Object.hasOwn(layers, layer), 'Unknown source coverage layer');
-  root = realpathSync(root);
-  const directory = `test-results/source-coverage/${layer}`;
-  return { root, ...layers[layer], directory,
-    raw: layer === 'node' ? `${directory}/raw/coverage-final.json` : 'coverage/coverage-final.json',
-    preparation: `${directory}/preparation.json`, receipt: `${directory}/receipt.json` };
+  assert.ok(typeof layer === 'string' && Object.hasOwn(layers, layer), 'Unknown source coverage layer');
+  return { root: realpathSync(root), ...layers[layer] };
 }
 function regular(root, path, label) {
   const file = resolve(root, path);

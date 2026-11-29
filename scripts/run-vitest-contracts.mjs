@@ -10,16 +10,16 @@ import { prepareSourceCoverage, recordSourceCoverage } from './source-coverage-r
 const root = fileURLToPath(new URL('../', import.meta.url));
 const lane = process.argv[2];
 const config = lane === 'i18n'
-  ? { inventoryKey: 'i18nUnit', dir: 'test-results/i18n', receipt: 'test-results/i18n/vitest.json', target: 'translation-tests:vitest' }
+  ? { coverageLayer: 'i18n', inventoryKey: 'i18nUnit', dir: 'test-results/i18n', receipt: 'test-results/i18n/vitest.json', target: 'translation-tests:vitest' }
   : lane === 'editor'
-    ? { inventoryKey: 'editorUnit', dir: 'test-results/editor', receipt: 'test-results/editor/vitest.json', target: 'editor-tests:vitest' }
+    ? { coverageLayer: 'editor', inventoryKey: 'editorUnit', dir: 'test-results/editor', receipt: 'test-results/editor/vitest.json', target: 'editor-tests:vitest' }
     : null;
 if (!config || process.argv.length !== 3) throw new Error('Expected i18n or editor lane');
 const inventory = JSON.parse(readFileSync(resolve(root, 'tests/contracts.json'), 'utf8'))[config.inventoryKey];
 assert.equal(inventory.report, config.receipt, `${lane} report path differs from contract`);
 const receipt = resolve(root, config.receipt);
 const coverage = process.env.CORE_SOURCE_COVERAGE === '1'
-  ? prepareSourceCoverage({ root, layer: lane }) : null;
+  ? prepareSourceCoverage({ root, layer: config.coverageLayer }) : null;
 mkdirSync(resolve(root, config.dir), { recursive: true });
 rmSync(receipt, { force: true });
 if (lane === 'editor') rmSync(resolve(root, 'test-results/editor/features.html'), { force: true });
@@ -36,5 +36,5 @@ const actual = vitestOutcomes(reportText).map(item => item.id);
 const compareIds = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 assert.deepEqual([...actual].sort(compareIds), [...inventory.required].sort(compareIds), `${lane} Vitest contracts differ from inventory`);
 if (lane === 'editor') writeFileSync(resolve(root, 'test-results/editor/features.html'), renderFeatureReport(JSON.parse(reportText)));
-if (coverage) recordSourceCoverage({ root, layer: lane, preparation: coverage });
+if (coverage) recordSourceCoverage({ root, layer: config.coverageLayer, preparation: coverage });
 console.log(`${lane} native Vitest contracts passed: ${actual.length}`);
