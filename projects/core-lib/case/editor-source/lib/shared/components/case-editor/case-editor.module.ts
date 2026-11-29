@@ -1,9 +1,10 @@
 import { PortalModule } from '@angular/cdk/portal';
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { NgModule, Provider } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+import { HEADER_PROFILE_CACHE, HEADER_PROFILE_NOTIFIER } from '@hmcts/rpx-xui-core-lib/case/editor-header';
 import { PaletteModule } from '../palette/palette.module';
 import { BannersModule } from '../../../components/banners/banners.module';
 import { CaseEditDataModule, CaseEditDataService } from '../../commons/case-edit-data';
@@ -54,6 +55,11 @@ import { CaseworkerService } from './services/case-worker.service';
 import { ValidPageListCaseFieldsService } from './services/valid-page-list-caseFields.service';
 import { MultipageComponentStateService } from '../../services';
 import { FocusService } from '../../services/window/focus.service';
+
+export const headerProfileProviders: Provider[] = [
+  { provide: HEADER_PROFILE_CACHE, useExisting: ProfileService },
+  { provide: HEADER_PROFILE_NOTIFIER, useExisting: ProfileNotifier },
+];
 
 @NgModule({
   imports: [
@@ -109,6 +115,7 @@ import { FocusService } from '../../services/window/focus.service';
     EventTriggerService,
     ProfileService,
     ProfileNotifier,
+    ...headerProfileProviders,
     ProfileResolver,
     AddressesService,
     DocumentManagementService,

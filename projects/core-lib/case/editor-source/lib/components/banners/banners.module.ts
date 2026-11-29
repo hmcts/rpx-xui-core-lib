@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { AlertModule } from './alert/alert.module';
-import { NotificationBannerModule } from './notification-banner/notification-banner.module';
+import { AlertModule } from '@hmcts/rpx-xui-core-lib/case/editor-alert';
+import { NotificationBannerModule } from '@hmcts/rpx-xui-core-lib/case/editor-notification-banner';
 
 @NgModule({
   imports: [

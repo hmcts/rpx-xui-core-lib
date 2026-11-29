@@ -312,6 +312,56 @@
       },
       {
         "projectName": "chromium",
+        "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit editor tabs default to the first panel for absent and invalid fragments",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit editor tabs expose accessible semantics and support keyboard navigation",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit body entry renders its projected content",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit Header entry renders solicitor branding and projected navigation accessibly",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit Header entry preserves case-worker title and clears profile state before sign-out output",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit footer renders solicitor content, projected links and the content information landmark",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit footer renders case-worker contact values and projected links",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit shell entries have no serious automated accessibility violations",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
         "title": "a corrupt dismissal cookie does not hide service messages",
         "feature": "service-messages"
       },
@@ -1620,6 +1670,9 @@
       "package.cookie-banner-behavior",
       "package.cookie-banner-graph",
       "package.editor-source-case-viewer-api-and-loading",
+      "package.editor-tabs-selective-entry",
+      "package.toolkit-shell-types",
+      "package.toolkit-shell-selective-entry-graphs",
       "package.gov-controls-behavior",
       "package.gov-controls-browser",
       "package.gov-controls-types",
@@ -2611,6 +2664,11 @@
       "SessionStorageGuard redirects malformed user details without logging the stored value",
       "SessionStorageGuard uses the configured error route and logger for JSON null",
       "SessionStorageGuard reuses the same guard class through its editor compatibility entry",
+      "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries",
+      "Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances",
+      "Editor Header profile integration clears cache then profile state when sign-out is requested",
+      "Editor Header profile integration still handles sign-out when the optional profile providers are absent",
+      "Editor Header profile integration preserves cleanup failure order by stopping when cache cleanup throws",
       "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract",
       "selective Workbasket Filters entry uses URL query values ahead of configured defaults",
       "selective Workbasket Filters entry falls back to route query values when saved query JSON is malformed",
