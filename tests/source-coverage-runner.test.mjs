@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
-import { prepareSourceCoverage, recordSourceCoverage } from '../scripts/source-coverage-runner.mjs';
+import { prepareSourceCoverage, recordSourceCoverage, runNodeTests } from '../scripts/source-coverage-runner.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const nativePaths = { editor: 'test-results/editor/vitest.json', i18n: 'test-results/i18n/vitest.json', node: 'test-results/node-server.json' };
@@ -155,6 +155,45 @@ test('changed source or invocation cannot be rebound to otherwise passing covera
   preparation = prepareSourceCoverage({ root, layer: 'node' });
   produced(root, 'node'); process.env.CORE_EVIDENCE_RUN_ID = randomUUID();
   assert.throws(() => recordSourceCoverage({ root, layer: 'node', preparation }), /identity/i);
+  assert.equal(existsSync(join(root, 'test-results/source-coverage/node/receipt.json')), false);
+});
+
+function nodeProducer(root) {
+  write(root, 'scripts/core-yarn.mjs', `
+    import { mkdirSync, writeFileSync } from 'node:fs';
+    mkdirSync('test-results', { recursive: true });
+    writeFileSync('test-results/workspace-call.json', JSON.stringify(process.argv.slice(2)));
+    if (process.env.COVERAGE_FIXTURE_EXIT) process.exit(Number(process.env.COVERAGE_FIXTURE_EXIT));
+    writeFileSync(${JSON.stringify(nativePaths.node)}, ${JSON.stringify(JSON.stringify(native('node')))});
+    if (process.env.CORE_SOURCE_COVERAGE === '1') {
+      mkdirSync('test-results/source-coverage/node/raw', { recursive: true });
+      writeFileSync(${JSON.stringify(rawPath('node'))}, ${JSON.stringify(JSON.stringify(coverage(root, 'node')))});
+    }
+  `);
+}
+test('Node wrapper invokes the unchanged workspace command once with coverage off by default', t => {
+  const root = fixture(t), before = process.env.CORE_SOURCE_COVERAGE;
+  t.after(() => { if (before === undefined) delete process.env.CORE_SOURCE_COVERAGE; else process.env.CORE_SOURCE_COVERAGE = before; });
+  delete process.env.CORE_SOURCE_COVERAGE;
+  nodeProducer(root); write(root, nativePaths.node, 'stale');
+  assert.equal(runNodeTests({ root }), 0);
+  assert.deepEqual(read(root, 'test-results/workspace-call.json'), ['workspace', '@hmcts/rpx-xui-core-node-workspace', 'test:server']);
+  assert.deepEqual(read(root, nativePaths.node), native('node'));
+  assert.equal(existsSync(join(root, 'test-results/source-coverage/node/receipt.json')), false);
+});
+test('Node wrapper captures only successful opt-in runs and propagates a failing workspace status', t => {
+  const root = fixture(t), before = process.env.CORE_SOURCE_COVERAGE, oldExit = process.env.COVERAGE_FIXTURE_EXIT;
+  t.after(() => {
+    if (before === undefined) delete process.env.CORE_SOURCE_COVERAGE; else process.env.CORE_SOURCE_COVERAGE = before;
+    if (oldExit === undefined) delete process.env.COVERAGE_FIXTURE_EXIT; else process.env.COVERAGE_FIXTURE_EXIT = oldExit;
+  });
+  process.env.CORE_SOURCE_COVERAGE = '1'; delete process.env.COVERAGE_FIXTURE_EXIT;
+  nodeProducer(root);
+  assert.equal(runNodeTests({ root }), 0);
+  assert.equal(read(root, 'test-results/source-coverage/node/receipt.json').completed, true);
+  process.env.COVERAGE_FIXTURE_EXIT = '7';
+  assert.equal(runNodeTests({ root }), 7);
+  assert.equal(existsSync(join(root, nativePaths.node)), false);
   assert.equal(existsSync(join(root, 'test-results/source-coverage/node/receipt.json')), false);
 });
 

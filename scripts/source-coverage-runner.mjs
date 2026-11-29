@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -137,11 +138,28 @@ export function recordSourceCoverage({ root, layer, preparation }) {
   return receipt;
 }
 
+export function runNodeTests({ root }) {
+  root = realpathSync(root);
+  mkdirSync(resolve(root, 'test-results'), { recursive: true });
+  const preparation = process.env.CORE_SOURCE_COVERAGE === '1'
+    ? prepareSourceCoverage({ root, layer: 'node' }) : null;
+  rmSync(resolve(root, layers.node.native), { force: true });
+  const result = spawnSync(process.execPath, [resolve(root, 'scripts/core-yarn.mjs'),
+    'workspace', '@hmcts/rpx-xui-core-node-workspace', 'test:server'], { cwd: root, env: process.env, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) return result.status ?? 1;
+  if (preparation) recordSourceCoverage({ root, layer: 'node', preparation });
+  return 0;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [action, ...extra] = process.argv.slice(2);
-  if (extra.length || !['prepare-node', 'record-node'].includes(action)) throw new Error('Expected prepare-node or record-node only');
-  if (process.env.CORE_SOURCE_COVERAGE !== '1') throw new Error('Node source coverage capture requires CORE_SOURCE_COVERAGE=1');
+  if (extra.length || !['run-node', 'prepare-node', 'record-node'].includes(action)) throw new Error('Expected run-node, prepare-node or record-node only');
   const root = fileURLToPath(new URL('../', import.meta.url));
-  if (action === 'prepare-node') prepareSourceCoverage({ root, layer: 'node' });
-  else recordSourceCoverage({ root, layer: 'node', preparation: JSON.parse(regular(root, 'test-results/source-coverage/node/preparation.json', 'preparation')) });
+  if (action === 'run-node') process.exitCode = runNodeTests({ root });
+  else {
+    if (process.env.CORE_SOURCE_COVERAGE !== '1') throw new Error('Node source coverage capture requires CORE_SOURCE_COVERAGE=1');
+    if (action === 'prepare-node') prepareSourceCoverage({ root, layer: 'node' });
+    else recordSourceCoverage({ root, layer: 'node', preparation: JSON.parse(regular(root, 'test-results/source-coverage/node/preparation.json', 'preparation')) });
+  }
 }
