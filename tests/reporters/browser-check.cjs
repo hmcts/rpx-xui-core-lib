@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
@@ -6,9 +7,18 @@ const featureMapping = require('../feature-evidence-map.json');
 
 async function main() {
   const report = path.resolve(process.argv[2] ?? 'test-results/odhin/browser/index.html');
+  const traceDirectory = path.resolve(__dirname, '../../test-results/reporter-failure-traces');
+  const tracePath = path.join(traceDirectory, `${path.basename(path.dirname(report))}-browser-check-failure.zip`);
+  fs.mkdirSync(traceDirectory, { recursive: true });
+  fs.rmSync(tracePath, { force: true });
   const browser = await chromium.launch();
+  let context;
+  let tracing = false;
   try {
     const page = await browser.newPage();
+    context = page.context();
+    await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
+    tracing = true;
     const errors = [];
     const unsafeRequests = [];
     page.on('request', request => {
@@ -198,6 +208,18 @@ async function main() {
     }
     assert.deepEqual(errors, [], 'report JavaScript has no console or page errors');
     assert.deepEqual(unsafeRequests, [], 'metadata cannot initiate network requests');
+    await context.tracing.stop();
+    tracing = false;
+  } catch (error) {
+    if (tracing) {
+      try {
+        await context.tracing.stop({ path: tracePath });
+        console.error(`Odhín browser-check trace: ${tracePath}`);
+      } catch (traceError) {
+        console.error(`Unable to save Odhín browser-check trace: ${traceError.message}`);
+      }
+    }
+    throw error;
   } finally {
     await browser.close();
   }

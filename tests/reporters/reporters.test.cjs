@@ -5,6 +5,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
 const { parse } = require('node-html-parser');
+const { chromium } = require('@playwright/test');
 const OdhinReporter = require('odhin-reports-playwright').default;
 const AdaptiveReporter = require('./odhin-adaptive.reporter.cjs');
 const { deriveFeatureName, enhanceGeneratedReport } = require('./odhin-report-enhancer.cjs');
@@ -248,6 +249,63 @@ test('steps without source locations escape metadata and preserve literal text',
   const parsed = parse(html);
   assert.equal(parsed.querySelector('#report-injected'), null);
   assert.ok(parsed.textContent.includes(hostileText));
+});
+
+test('nested step disclosures have unique targets and expand independently', { timeout: 20_000 }, async () => {
+  const Help = require('odhin-reports-playwright/lib/help').default;
+  const helper = Reflect.construct(Help, [{}]);
+  const roots = Array.from({ length: 9 }, (_, index) => ({ title: `root ${index}`, duration: 0, steps: [] }));
+  roots[4] = { title: 'root four', duration: 0, steps: Array.from({ length: 5 }, (_, index) => ({ title: `four child ${index}`, duration: 0, steps: [] })) };
+  roots[4].steps[4] = { title: 'collision alpha', duration: 0, steps: [{ title: 'alpha detail', duration: 0, steps: [] }] };
+  roots[8] = { title: 'root eight', duration: 0, steps: [{ title: 'collision beta', duration: 0, steps: [{ title: 'beta detail', duration: 0, steps: [] }] }] };
+  const markup = roots.map((step, index) => helper.printStep('fixture', index, step, 10)).join('');
+  const parsedMarkup = parse(markup);
+  const generatedIds = parsedMarkup.querySelectorAll('[id]').map((element) => element.getAttribute('id'));
+  assert.equal(new Set(generatedIds).size, generatedIds.length, 'all generated step and accordion IDs must be unique');
+  const alphaControl = parsedMarkup.querySelectorAll('button[aria-controls]').find((button) => button.text.includes('collision alpha'));
+  const betaControl = parsedMarkup.querySelectorAll('button[aria-controls]').find((button) => button.text.includes('collision beta'));
+  assert.ok(alphaControl && betaControl);
+  assert.notEqual(alphaControl.getAttribute('aria-controls'), betaControl.getAttribute('aria-controls'), 'different nested paths must have different disclosure IDs');
+  const bootstrap = fs.readFileSync(path.join(path.dirname(require.resolve('odhin-reports-playwright/lib/help')), 'html/assets/js/bootstrap.min.js'), 'utf8');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const traceDirectory = path.join(root, 'test-results/reporter-failure-traces');
+    const tracePath = path.join(traceDirectory, 'nested-step-disclosures-failure.zip');
+    fs.mkdirSync(traceDirectory, { recursive: true });
+    fs.rmSync(tracePath, { force: true });
+    await page.context().tracing.start({ screenshots: true, snapshots: true, sources: true });
+    try {
+      await page.setContent(`<style>.collapse:not(.show){display:none}.collapsing{height:0;overflow:hidden}</style>${markup}<script>${bootstrap}</script>`);
+      await page.getByRole('button', { name: /root four/ }).click();
+      await page.getByRole('button', { name: /root eight/ }).click();
+      const alpha = page.getByRole('button', { name: /collision alpha/ });
+      const beta = page.getByRole('button', { name: /collision beta/ });
+      const alphaTarget = await alpha.getAttribute('aria-controls');
+      const betaTarget = await beta.getAttribute('aria-controls');
+      assert.ok(alphaTarget && betaTarget);
+      assert.equal(await page.locator(`#${alphaTarget}`).count(), 1, 'alpha aria-controls resolves to one panel');
+      assert.equal(await page.locator(`#${betaTarget}`).count(), 1, 'beta aria-controls resolves to one panel');
+      assert.match(await page.locator(`#${alphaTarget}`).innerText(), /alpha detail/);
+      assert.match(await page.locator(`#${betaTarget}`).innerText(), /beta detail/);
+      await alpha.click();
+      await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('show'), alphaTarget);
+      assert.equal(await page.locator(`#${betaTarget}`).evaluate((element) => element.classList.contains('show')), false, 'opening alpha leaves beta closed');
+      await beta.click();
+      await page.waitForFunction((id) => document.getElementById(id)?.classList.contains('show'), betaTarget);
+      assert.equal(await page.locator(`#${alphaTarget}`).evaluate((element) => element.classList.contains('show')), true, 'opening beta leaves alpha open');
+      await alpha.click();
+      await page.waitForFunction((id) => !document.getElementById(id)?.classList.contains('show'), alphaTarget);
+      assert.equal(await page.locator(`#${betaTarget}`).evaluate((element) => element.classList.contains('show')), true, 'closing alpha leaves beta open');
+      await page.context().tracing.stop();
+    } catch (error) {
+      await page.context().tracing.stop({ path: tracePath });
+      console.error(`Nested step disclosure trace: ${tracePath}`);
+      throw error;
+    }
+  } finally {
+    await browser.close();
+  }
 });
 
 test('comparison attachment filenames remain text and cannot create event handlers', () => {
