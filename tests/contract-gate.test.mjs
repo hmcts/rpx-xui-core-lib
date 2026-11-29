@@ -397,6 +397,7 @@ const validationJourneys = [
   'validation valid exposes accessible roles and passes axe',
   'validation axe detects the label rule when a checkbox label is removed',
 ];
+addedBrowserJourneys.push('Approve Org nested role validation updates parent invite validity and submitted errors');
 const packageIds = [
   'package.physical-secondary-declaration', 'package.strict-node', 'package.strict-bundler',
   'package.installed-runtime', 'package.missing-declaration-fault', 'package.restored-node',
@@ -405,6 +406,7 @@ const packageIds = [
   'package.physical-i18n',
   "package.root-runtime-empty",
   "package.validation-graph",
+  "package.validation-ao-reinvite",
   "package.sharing-graph",
       "package.loading-state-graph",
       "package.loading-state-behavior",
