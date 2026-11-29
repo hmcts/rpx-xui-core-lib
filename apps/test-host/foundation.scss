@@ -1,0 +1,6 @@
+// Private developer-gallery baseline. Applications keep ownership of their own foundation and assets.
+@use 'govuk-frontend' with (
+  $govuk-global-styles: true,
+  $govuk-assets-path: '/assets/'
+);
+@use '@angular/material/prebuilt-themes/indigo-pink.css';
