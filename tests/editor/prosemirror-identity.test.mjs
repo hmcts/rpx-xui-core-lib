@@ -120,3 +120,12 @@ test('packed ProseMirror peers must intersect ngx-editor runtime ranges', async 
     peerDependencies: { ...coreManifest.peerDependencies, 'prosemirror-state': '^9.0.0' }
   }, editorManifest), /prosemirror-state/);
 });
+
+test('rejects a private optional dependency copy of ProseMirror in the Core manifest', async () => {
+  const coreManifest = JSON.parse(await readFile(new URL('../../projects/core-lib/package.json', import.meta.url), 'utf8'));
+  const editorManifest = JSON.parse(await readFile(new URL('../../node_modules/ngx-editor/package.json', import.meta.url), 'utf8'));
+  assert.throws(() => identity.assertCompatibleProsemirrorPeers({
+    ...coreManifest,
+    optionalDependencies: { 'prosemirror-model': '1.25.13' }
+  }, editorManifest), /prosemirror-model must not be a Core runtime dependency/);
+});

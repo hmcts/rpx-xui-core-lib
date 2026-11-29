@@ -26,6 +26,12 @@
     "@types/passport-oauth2": "^1.4.9",
     "helmet": "8.3.0",
     "@angular/router": "20.3.35",
-    "ngx-pagination": "6.0.3"
+    "ngx-pagination": "6.0.3",
+    "ngx-editor": "19.0.0-beta.1",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-history": "1.5.2",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4"
   }
 }
