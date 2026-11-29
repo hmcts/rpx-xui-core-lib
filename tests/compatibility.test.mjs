@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import yaml from 'js-yaml';
 import { test } from 'node:test';
+import { createRequire } from 'node:module';
 import * as compatibility from '../scripts/check-compatibility.mjs';
 import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -10,28 +11,51 @@ import { fileURLToPath } from 'node:url';
 import { verifySourceHashes } from './fixtures/compatibility/verify-source-contract.mjs';
 import * as sourceVerification from './fixtures/compatibility/verify-source-contract.mjs';
 import { createHash } from 'node:crypto';
+import { bodyParserRange, checkNodeHttpDependencies, expressMinimum } from './package/node-http-dependencies.mjs';
 import { checkInstallResult, validateManifest, hostDependencies, checkMatrixReport, validateHostProfile, hostManifest, hostInstallSettings, hostLockBytes, checkLockedTelemetry, newPeerDiagnostics } from '../scripts/check-compatibility.mjs';
 
+const require = createRequire(import.meta.url);
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/compatibility/${name}`, import.meta.url), 'utf8'));
 const manifest = fixture('prospective-package.json');
 const ledger = fixture('dependency-ledger.json');
 
-test('Core Node dependency floors include the current Node-lib security fixes', () => {
-  const root = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-  const core = JSON.parse(readFileSync(new URL('../projects/core-lib/package.json', import.meta.url), 'utf8'));
-  const nodeWorkspace = JSON.parse(readFileSync(new URL('../projects/core-lib/node/package.json', import.meta.url), 'utf8'));
-  const lock = yaml.load(readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
+test('Core Node metadata and the packed consumer use the current Express minimum', () => {
+  const core = require('../projects/core-lib/package.json');
+  const nodeWorkspace = require('../projects/core-lib/node/package.json');
   assert.equal(core.dependencies.axios, '^1.21.1');
   assert.equal(core.dependencies.joi, '^18.3.2');
   assert.equal(nodeWorkspace.devDependencies.axios, core.dependencies.axios);
   assert.equal(nodeWorkspace.devDependencies.joi, core.dependencies.joi);
-  assert.equal(nodeWorkspace.devDependencies.express, '^5.3.0');
-  assert.equal(root.resolutions['express@npm:^5.3.0/body-parser'], '^2.4.0');
-  assert.equal(lock['express@npm:^5.2.1, express@npm:^5.3.0'].version, '5.3.0');
-  assert.equal(lock['body-parser@npm:^2.3.0'].version, '2.4.0');
-  assert.equal(core.peerDependencies.express, '^5.2.1', 'Keep the optional package peer compatible with current Manage Org until its consumer cutover');
+  assert.equal(core.peerDependencies.express, `^${expressMinimum}`);
+  assert.equal(core.peerDependenciesMeta.express.optional, true);
+  assert.equal(nodeWorkspace.devDependencies.express, core.peerDependencies.express);
   assert.equal(manifest.dependencies.axios, '1.21.1');
   assert.equal(manifest.dependencies.joi, '18.3.2');
+});
+
+test('the packed Node server cohort exercises the advertised Express minimum', () => {
+  const consumer = require('./fixtures/package/package.json');
+  assert.equal(consumer.dependencies.express, expressMinimum);
+});
+
+test('the installed Core Node workspace resolves the parser dependency floors from Express', (t) => {
+  const fromWorkspace = createRequire(new URL('../projects/core-lib/node/package.json', import.meta.url));
+  t.diagnostic(JSON.stringify(checkNodeHttpDependencies(fromWorkspace)));
+});
+
+test('the Core Yarn resolution targets the selected Express locator and applies to its body-parser edge', () => {
+  const root = require('../package.json');
+  const nodeWorkspace = require('../projects/core-lib/node/package.json');
+  const lock = yaml.load(readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
+  const descriptor = `express@npm:${nodeWorkspace.devDependencies.express}`;
+  const express = Object.entries(lock).find(([key]) => key.split(', ').includes(descriptor))?.[1];
+  assert.ok(express?.resolution, `Missing Express lock selection for ${descriptor}`);
+  const locator = `${express.resolution}/body-parser`;
+  assert.equal(root.resolutions[locator], bodyParserRange, `Missing root resolution for ${locator}`);
+  // Yarn retains the package's declared dependency in the Express record. The override changes the selected descriptor.
+  const parserDescriptor = `body-parser@npm:${bodyParserRange}`;
+  assert.ok(Object.keys(lock).some(key => key.split(', ').includes(parserDescriptor)),
+    `Missing effective Express body-parser descriptor ${parserDescriptor}`);
 });
 
 test('current core projection resolves a Yarn patched package without changing its locked version', () => {
@@ -670,20 +694,20 @@ test('prospective concrete peer selections must satisfy the current declared ran
 });
 
 test('current artifact mode preserves built metadata while prospective mode overlays the planned graph', () => {
-  const built = { name: '@hmcts/rpx-xui-core-lib', exports: { './node': './node/index.js' }, peerDependencies: { express: '^5.2.1' } };
-  const planned = { peerDependencies: { express: '5.2.1', '@angular/upgrade': '20.3.35' } };
+  const built = { name: '@hmcts/rpx-xui-core-lib', exports: { './node': './node/index.js' }, peerDependencies: { express: '^5.3.0' } };
+  const planned = { peerDependencies: { express: '5.3.0', '@angular/upgrade': '20.3.35' } };
   assert.deepEqual(compatibility.matrixArtifactManifest(built, planned, 'current'), built);
   assert.deepEqual(compatibility.matrixArtifactManifest(built, planned, 'prospective'), { ...built, ...planned });
   assert.throws(() => compatibility.matrixArtifactManifest(built, planned, 'other'), /mode/i);
 });
 
 test('current artifact host uses delivered peers without injecting prospective-only providers', () => {
-  const built = { peerDependencies: { express: '^5.2.1' } };
-  const planned = { peerDependencies: { express: '5.2.1', '@angular/upgrade': '20.3.35' } };
+  const built = { peerDependencies: { express: '^5.3.0' } };
+  const planned = { peerDependencies: { express: '5.3.0', '@angular/upgrade': '20.3.35' } };
   const actual = compatibility.matrixArtifactManifest(built, planned, 'current');
   const core = { id: 'core', actual_requirements: {}, locked_peer_versions: {}, locked_toolchain: {} };
   const host = hostManifest(actual, core);
-  assert.equal(host.dependencies.express, '^5.2.1');
+  assert.equal(host.dependencies.express, '^5.3.0');
   assert.equal(host.dependencies['@angular/upgrade'], undefined);
   assert.equal(hostManifest(actual, core, {}, false).dependencies['@hmcts/rpx-xui-core-lib'], undefined);
   assert.equal(host.dependencies['@hmcts/rpx-xui-core-lib'], 'file:./prospective.tgz');
