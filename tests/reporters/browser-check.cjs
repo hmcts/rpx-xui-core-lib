@@ -152,14 +152,14 @@ async function main() {
       const rows = coverage.locator('tbody tr');
       const layers = [...Object.entries(summary.layers).map(([name, result]) => [name, result.aggregate]), ['Combined', summary.aggregate]];
       assert.deepEqual(await rows.locator('th').allTextContents(), layers.map(([name]) => name));
-      for (const [index, [, aggregate]] of layers.entries()) {
-        const cells = ['lines', 'statements', 'functions', 'branches'].map(key =>
-          `${aggregate[key].pct === null ? 'Unknown' : aggregate[key].pct + '%'} (${aggregate[key].covered}/${aggregate[key].total})`);
-        assert.deepEqual(await rows.nth(index).locator('td').allTextContents(), cells, 'displayed metrics match the verified summary');
-      }
+      const expectedCells = layers.map(([, aggregate]) => ['lines', 'statements', 'functions', 'branches'].map(key =>
+        `${aggregate[key].pct === null ? 'Unknown' : aggregate[key].pct + '%'} (${aggregate[key].covered}/${aggregate[key].total})`));
+      const actualCells = await rows.evaluateAll(items => items.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)));
+      assert.deepEqual(actualCells, expectedCells, 'displayed metrics match the verified summary');
       await page.setViewportSize({ width: 390, height: 844 });
       const region = coverage.getByRole('region', { name: 'Source coverage metrics' });
       await region.focus();
+      // Ordered key presses prove real keyboard scrolling through the coverage columns.
       for (let attempt = 0; attempt < 60; attempt += 1) await page.keyboard.press('ArrowRight', { delay: 20 });
       await page.waitForFunction(element => element.scrollLeft + element.clientWidth >= element.scrollWidth - 2,
         await region.elementHandle(), { timeout: 3000 });

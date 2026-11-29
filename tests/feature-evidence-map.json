@@ -3704,7 +3704,8 @@
           "Markdown caller-owned opaque tokenizer preserves a public Tokenizer subclass with private state",
           "Markdown service-owned provider policy keeps inherited root policy despite child token overrides and gives a configured child its own service",
           "Markdown service-owned provider policy reports the required adapter for an unregistered stock service before displaying HTML",
-          "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration"
+          "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration",
+          "Markdown explicit-link presence compatibility preserves legacy edge cases and scans long bracket-only content without backtracking"
         ]
       }
     }
