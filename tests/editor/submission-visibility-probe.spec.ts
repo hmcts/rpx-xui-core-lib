@@ -5,10 +5,18 @@ import type { FieldTypeEnum } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { FieldsPurger, Wizard } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { FieldTypeSanitiser, FormValueService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { WizardPageFieldToCaseFieldMapper } from '../../projects/core-lib/case/notifier/lib/shared/components/case-editor/services/wizard-page-field-to-case-field.mapper';
+import { CaseField as SourceCaseField } from '../../projects/core-lib/case/notifier/lib/shared/domain/definition/case-field.model';
+import { FieldType as SourceFieldType } from '../../projects/core-lib/case/notifier/lib/shared/domain/definition/field-type.model';
+import { WizardPageField as SourceWizardPageField } from '../../projects/core-lib/case/notifier/lib/shared/components/case-editor/domain/wizard-page-field.model';
 
 function field(id: string, type: FieldTypeEnum = 'Text', children: CaseField[] = []): CaseField {
   return Object.assign(new CaseField(), { id, label: id, display_context: 'OPTIONAL', retain_hidden_value: false,
     field_type: Object.assign(new FieldType(), { id: type, type, complex_fields: children }) });
+}
+// The internal mapper owns source model identities; public purger fixtures above must stay installed-capable.
+function sourceField(id: string, type: FieldTypeEnum = 'Text', children: SourceCaseField[] = []): SourceCaseField {
+  return Object.assign(new SourceCaseField(), { id, label: id, display_context: 'OPTIONAL', retain_hidden_value: false,
+    field_type: Object.assign(new SourceFieldType(), { id: type, type, complex_fields: children }) });
 }
 function page(id: string, fields: CaseField[], condition?: string): WizardPage {
   return Object.assign(new WizardPage(), { id, case_fields: fields, show_condition: condition,
@@ -140,10 +148,10 @@ describe('Submission visibility contracts', () => {
   });
 
   it('applies nested override visibility and labels while retaining the canonical field and safe sibling', () => {
-    const first = field('First'), second = field('Second'), safe = field('Safe');
+    const first = sourceField('First'), second = sourceField('Second'), safe = sourceField('Safe');
     first.show_condition = 'Switch="Yes"';
-    const parent = field('Address', 'Complex', [first, second, safe]);
-    const metadata = Object.assign(new WizardPageField(), { case_field_id: 'Address', order: 7, complex_field_overrides: [
+    const parent = sourceField('Address', 'Complex', [first, second, safe]);
+    const metadata = Object.assign(new SourceWizardPageField(), { case_field_id: 'Address', order: 7, complex_field_overrides: [
       { complex_field_element_id: 'Address.First', display_context: 'HIDDEN' },
       { complex_field_element_id: 'Address.Second', display_context: 'MANDATORY', label: 'Cyfeiriad', hint_text: 'Rhowch gyfeiriad', show_condition: 'Eligibility="Yes"' }
     ] });
@@ -165,9 +173,9 @@ describe('Submission visibility contracts', () => {
   });
 
   it('temporarily hides an all-hidden nested parent while leaving the visible root sibling available', () => {
-    const leaf = field('Reference'), nested = field('Link', 'Complex', [leaf]);
-    const parent = field('Details', 'Complex', [nested]), safe = field('Safe');
-    const metadata = Object.assign(new WizardPageField(), { case_field_id: 'Details', complex_field_overrides: [
+    const leaf = sourceField('Reference'), nested = sourceField('Link', 'Complex', [leaf]);
+    const parent = sourceField('Details', 'Complex', [nested]), safe = sourceField('Safe');
+    const metadata = Object.assign(new SourceWizardPageField(), { case_field_id: 'Details', complex_field_overrides: [
       { complex_field_element_id: 'Details.Link.Reference', display_context: 'HIDDEN' }
     ] });
 
@@ -181,9 +189,9 @@ describe('Submission visibility contracts', () => {
   });
 
   it('temporarily hides collection parents when every complex item field is hidden', () => {
-    const leaf = field('Description'), collection = field('Rows', 'Collection');
-    collection.field_type.collection_field_type = Object.assign(new FieldType(), { id: 'Row', type: 'Complex', complex_fields: [leaf] });
-    const metadata = Object.assign(new WizardPageField(), { case_field_id: 'Rows', complex_field_overrides: [
+    const leaf = sourceField('Description'), collection = sourceField('Rows', 'Collection');
+    collection.field_type.collection_field_type = Object.assign(new SourceFieldType(), { id: 'Row', type: 'Complex', complex_fields: [leaf] });
+    const metadata = Object.assign(new SourceWizardPageField(), { case_field_id: 'Rows', complex_field_overrides: [
       { complex_field_element_id: 'Rows.Description', display_context: 'HIDDEN' }
     ] });
 
@@ -195,9 +203,9 @@ describe('Submission visibility contracts', () => {
   });
 
   it('rejects a missing override leaf without erasing values in safe sibling fields', () => {
-    const child = field('Existing'), parent = field('Details', 'Complex', [child]), safe = field('Safe');
+    const child = sourceField('Existing'), parent = sourceField('Details', 'Complex', [child]), safe = sourceField('Safe');
     safe.value = 'keep';
-    const metadata = Object.assign(new WizardPageField(), { case_field_id: 'Details', complex_field_overrides: [
+    const metadata = Object.assign(new SourceWizardPageField(), { case_field_id: 'Details', complex_field_overrides: [
       { complex_field_element_id: 'Details.Missing', display_context: 'HIDDEN' }
     ] });
 
