@@ -90,7 +90,10 @@ export const legacySessionCloseType: IsAny<SessionCloseValue> = true;
 
 import { HmctsBannerComponent, BannerModule } from '@hmcts/rpx-xui-core-lib/ui/banner';
 import { GovUkLabelComponent, FormLabelModule } from '@hmcts/rpx-xui-core-lib/ui/form-label';
+import type { GovUkLabelComponent as InputLabelComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 export { HmctsBannerComponent, BannerModule, GovUkLabelComponent, FormLabelModule };
+export const formLabelIdIsRequired: GovUkLabelComponent['config']['id'] extends string ? true : false = true;
+export const inputLabelIdIsRequired: InputLabelComponent['config']['id'] extends string ? true : false = true;
 
 import { LoadingService, HasLoadingState } from '@hmcts/rpx-xui-core-lib/ui/loading-state';
 class DefaultLoadingState extends HasLoadingState {}

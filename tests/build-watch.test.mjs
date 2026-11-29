@@ -42,6 +42,9 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
       if (name !== 'rpx-xui-core-lib') await symlink(resolve(root, 'node_modules/@hmcts', name), join(fixture, 'node_modules/@hmcts', name));
     }
     await symlink(resolve(root, 'projects/core-lib/node/node_modules'), join(fixture, 'projects/core-lib/node/node_modules'));
+    const buildReceipt = join(fixture, 'dist/core-build-source.json');
+    await mkdir(join(fixture, 'dist'));
+    await writeFile(buildReceipt, JSON.stringify({ mode: 'normal', sourceSnapshot: 'a'.repeat(64) }));
     child = spawn(process.execPath, ['scripts/build.mjs', '--watch'], { cwd: fixture, stdio: ['ignore', 'pipe', 'pipe'] });
     child.on('error', (error) => { childError = error; });
     child.stdout.on('data', (chunk) => { log += chunk; });
@@ -63,6 +66,7 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     const original = await readFile(nodeFile, 'utf8');
     const angularOriginal = await readFile(angularFile, 'utf8');
     await untilAlive(() => countReady() >= 1, 'initial build', 120_000);
+    await assert.rejects(readFile(buildReceipt), { code: 'ENOENT' });
     await writeFile(nodeFile, `${original}\nexport const WATCH_TEST = true;\n`);
     await untilAlive(() => includes(output, 'WATCH_TEST'), 'Node rebuild');
     const util = join(fixture, 'projects/core-lib/node/util');
@@ -99,6 +103,7 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     child.stdout.on('data', (chunk) => { log += chunk; });
     child.stderr.on('data', (chunk) => { log += chunk; });
     await untilAlive(() => countReady() > previousReady, 'second watcher startup', 120_000);
+    await assert.rejects(readFile(buildReceipt), { code: 'ENOENT' });
     const stopped = new Promise((resolvePromise) => child.once('exit', (...args) => resolvePromise(args)));
     await rename(join(fixture, 'projects/core-lib/node'), join(fixture, 'projects/core-lib/node-removed'));
     let timeout;

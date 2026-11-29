@@ -20,3 +20,19 @@ export function sourceSnapshot(root) {
   }
   return hash.digest('hex');
 }
+
+export function requireBuiltSourceSnapshot(root) {
+  const receiptPath = resolve(root, 'dist/core-build-source.json');
+  let receipt;
+  try {
+    if (!lstatSync(receiptPath).isFile()) throw new Error('Expected a regular build receipt file');
+    receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
+  } catch (error) {
+    throw new Error('Missing or invalid normal Core build receipt. Run yarn build before yarn test:package.', { cause: error });
+  }
+  if (receipt?.mode !== 'normal' || typeof receipt.sourceSnapshot !== 'string' || !/^[a-f0-9]{64}$/.test(receipt.sourceSnapshot)) {
+    throw new Error('Missing or invalid normal Core build receipt. Run yarn build before yarn test:package.');
+  }
+  if (sourceSnapshot(root) !== receipt.sourceSnapshot) throw new Error('Core build source is stale. Run yarn build before yarn test:package.');
+  return receipt.sourceSnapshot;
+}

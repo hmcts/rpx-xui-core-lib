@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { prepareTranslationCounterpart } from '../../scripts/translation-counterpart.mjs';
 import { currentIdentity } from '../../scripts/evidence-identity.mjs';
-import { sourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
+import { requireBuiltSourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
 import { browserOutcomes } from '../../scripts/check-contracts.mjs';
 import { buildSync } from 'esbuild';
 import { inspectLoadingGraph, assertPackedBytes, assertEagerDateFailure } from '../packed-loading/graph.mjs';
@@ -83,6 +83,7 @@ async function availableLocalPort() {
 
 try {
   assert.equal(process.versions.node, '24.22.2', 'Run with the pinned Node 24.22.2');
+  const builtSnapshot = requireBuiltSourceSnapshot(root);
   scratch = await realpath(await mkdtemp(join(tmpdir(), 'core-lib-package-')));
   env.YARN_GLOBAL_FOLDER = join(scratch, 'yarn-global');
   env.YARN_CACHE_FOLDER = join(scratch, 'cache');
@@ -226,7 +227,7 @@ try {
   report.package = {
     sha256: createHash('sha256').update(await readFile(candidate)).digest('hex'),
     ...currentIdentity(root),
-    sourceSnapshot: sourceSnapshot(root),
+    sourceSnapshot: builtSnapshot,
     node: process.versions.node,
     yarn: '4.19.0',
     angular: '20.3.35',
@@ -588,7 +589,7 @@ try {
     const mapBytes = await readFile(mapFile);
     try { await rm(mapFile); assert.throws(() => inspectLoadingGraph(directory), /ENOENT/); } finally { await writeFile(mapFile, mapBytes); }
     await cp(join(consumer, 'loading-dist'), join(evidence, 'loading-dist'), { recursive: true });
-    await writeFile(join(evidence, 'loading-graph.json'), JSON.stringify({ ...graph, ...currentIdentity(root), sourceSnapshot: sourceSnapshot(root), candidateSha256: report.package.sha256 }) + '\n');
+    await writeFile(join(evidence, 'loading-graph.json'), JSON.stringify({ ...graph, ...currentIdentity(root), sourceSnapshot: builtSnapshot, candidateSha256: report.package.sha256 }) + '\n');
     for (const entry of ['forms-validation', 'case-editor-date', 'case-session-error', 'case-logging', 'case-session-guard']) {
       const name = 'fesm2022/hmcts-rpx-xui-core-lib-' + entry + '.mjs';
       const extracted = spawnSync('/usr/bin/tar', ['-xOf', candidate, 'package/' + name]);

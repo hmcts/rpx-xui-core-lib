@@ -42,7 +42,7 @@ Start the package watcher and gallery:
 node scripts/core-yarn.mjs start
 ```
 
-Wait for `Validation diagnostic build ready` and `http://127.0.0.1:4307`. The watcher builds Core before serving the gallery, then rebuilds after source, template or style edits. Use the gallery's synthetic examples to exercise the built package. Stop the process with Ctrl+C. Stop the gallery before browser suites that use port 4307.
+Wait for `Validation diagnostic build ready` and `http://127.0.0.1:4307`. The watcher builds Core before serving the gallery, then rebuilds after source, template or style edits. Use the gallery's synthetic examples to exercise the built package. Stop the process with Ctrl+C before a normal build, package checks or the full gate: they share the same build output, and the browser suites also need port 4307. Use separate checkouts for concurrent development.
 
 ### Verify changes locally
 
@@ -52,7 +52,7 @@ Run the full gate before sharing a change:
 node scripts/core-yarn.mjs test:all
 ```
 
-This builds and lints Core, runs the component and Node contracts, checks the packed package, runs the browser suites and compares reports with the required test inventory. It includes editor tests against source and a freshly packed artifact. The CI `build` job uses the same gate. The full run deletes previous `test-results/` and uses shared local ports; preserve reports you need and do not run another browser suite in the same checkout at the same time.
+This builds and lints Core, runs the component and Node contracts, checks the packed package, runs the browser suites and compares reports with the required test inventory. It reuses the verified package archive for the controls and packed-editor checks. The CI `build` job uses the same gate; a separate manual build is unnecessary. The full run deletes previous `test-results/` and uses shared local ports; preserve reports you need and do not run another browser suite in the same checkout at the same time.
 
 Review `test-results/odhin/browser/index.html`, `test-results/odhin/cache-upgrade/index.html`, `test-results/editor/features.html`, `test-results/editor-packed/features.html` and `test-results/lane-provenance/run.json`. Feature rows count required test outcomes; they are not code-coverage percentages or proof of consumer adoption. A local pass is repository evidence, not CI, release or application acceptance. Local Playwright uses its host default worker count; the default CI setting reserves one CPU and caps shared and editor browser suites at six workers. `PLAYWRIGHT_WORKERS` overrides that default for a measured run. For an explicit eight-worker browser run:
 
@@ -61,6 +61,16 @@ PLAYWRIGHT_WORKERS=8 node scripts/core-yarn.mjs playwright test -c tests/browser
 ```
 
 For a focused editor investigation, run `node scripts/core-yarn.mjs test:editor`; the full gate also runs `test:editor:loading` and `test:editor:packed`. The loading check inspects built entry-point graphs; the packed check requires a successful `test:package` from the current source and reinstalls that exact tarball with the recorded consumer lock. Tests importing the public editor entry exercise that installed runtime. Internal specs with direct source imports still exercise copied source with the installed public dependencies. The check verifies that the installed Core editor and `ngx-editor` resolve the same consumer-provided ProseMirror packages.
+
+For focused package validation, stop the watcher and build after your last edit:
+
+```sh
+node scripts/core-yarn.mjs build
+node scripts/core-yarn.mjs test:package
+node scripts/core-yarn.mjs test:editor:packed
+```
+
+The package check rejects a missing, stale or watch build instead of labelling old output as current source. Rebuild normally when that check fails; do not update its recorded identity by hand.
 
 For agent-assisted setup, testing and failure diagnosis, ask your repository-aware agent to read [the core local test skill](.agents/skills/core-local-test/SKILL.md). For example: “Use `core-local-test` to run the full local gate for this checkout, inspect the feature report and explain any failures.” It uses these repository commands and keeps local evidence separate from remote and consumer acceptance.
 
