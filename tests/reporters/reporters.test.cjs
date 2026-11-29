@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -13,6 +14,7 @@ const { publishReport, slugifyBranch, validateSource } = require('./odhin-site-p
 
 const root = path.resolve(__dirname, '../..');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'core-odhin-self-check-'));
+let missingMatrixFailureTrace;
 
 test('generated Odhín test tables use 100 rows without restoring a saved smaller page size', () => {
   const output = path.join(workspace, 'generated-page-size-report');
@@ -121,10 +123,17 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
     }
     const browser = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), ...(failing ? ['--diagnostic-matrix', '--failure-artifacts'] : ['--browser-only'])], { cwd: root, encoding: 'utf8', timeout: 35_000 });
     assert.equal(browser.status, 0, browser.error ? String(browser.error) : browser.stdout + browser.stderr);
+    if (failing) {
+      assert.ok(missingMatrixFailureTrace, 'the earlier browser-check assertion retained its trace path');
+      assert.ok(fs.existsSync(missingMatrixFailureTrace), 'a later successful browser check must not remove an earlier failure trace');
+    }
     if (!failing) {
       const missingMatrix = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html')], { cwd: root, encoding: 'utf8', timeout: 20_000 });
       assert.equal(missingMatrix.status, 1, 'a pre-aggregate report cannot pass the complete browser check');
       assert.match(missingMatrix.stderr, /Feature evidence/);
+      missingMatrixFailureTrace = missingMatrix.stderr.match(/Odhín browser-check trace: (.+\.zip)/)?.[1];
+      assert.ok(missingMatrixFailureTrace, 'browser-check failure reports its retained trace path');
+      assert.ok(fs.existsSync(missingMatrixFailureTrace), 'browser-check failure writes its trace to disk');
     }
     console.log(`Retained ${failing ? 'failed' : 'passed'} reporter self-check at ${fixture}`);
   });
@@ -271,9 +280,8 @@ test('nested step disclosures have unique targets and expand independently', { t
   try {
     const page = await browser.newPage();
     const traceDirectory = path.join(root, 'test-results/reporter-failure-traces');
-    const tracePath = path.join(traceDirectory, 'nested-step-disclosures-failure.zip');
+    const tracePath = path.join(traceDirectory, `nested-step-disclosures-failure-${randomUUID()}.zip`);
     fs.mkdirSync(traceDirectory, { recursive: true });
-    fs.rmSync(tracePath, { force: true });
     await page.context().tracing.start({ screenshots: true, snapshots: true, sources: true });
     try {
       await page.setContent(`<style>.collapse:not(.show){display:none}.collapsing{height:0;overflow:hidden}</style>${markup}<script>${bootstrap}</script>`);

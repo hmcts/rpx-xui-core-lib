@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -8,9 +9,8 @@ const featureMapping = require('../feature-evidence-map.json');
 async function main() {
   const report = path.resolve(process.argv[2] ?? 'test-results/odhin/browser/index.html');
   const traceDirectory = path.resolve(__dirname, '../../test-results/reporter-failure-traces');
-  const tracePath = path.join(traceDirectory, `${path.basename(path.dirname(report))}-browser-check-failure.zip`);
+  const tracePath = path.join(traceDirectory, `${path.basename(path.dirname(report))}-browser-check-failure-${randomUUID()}.zip`);
   fs.mkdirSync(traceDirectory, { recursive: true });
-  fs.rmSync(tracePath, { force: true });
   const browser = await chromium.launch();
   let context;
   let tracing = false;
