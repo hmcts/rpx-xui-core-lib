@@ -7,7 +7,11 @@ import istanbul from 'istanbul-lib-coverage';
 const { createCoverageMap } = istanbul;
 
 const metrics = ['lines', 'statements', 'functions', 'branches'];
-const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
+function compare(left, right) {
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value) &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const within = (root, path) => path === root || path.startsWith(root + sep);
@@ -45,33 +49,50 @@ function validateFile(file) {
     }
   };
   for (const [mapName, counterName] of [['statementMap', 's'], ['fnMap', 'f'], ['branchMap', 'b']]) {
-    const map = file[mapName], counters = file[counterName];
-    assert.ok(object(map) && object(counters), `Missing coverage ${mapName}/${counterName}`);
-    const ids = Object.keys(map);
-    assert.ok(ids.length === Object.keys(counters).length && ids.every(id => /^\d+$/.test(id) && Object.hasOwn(counters, id)),
-      `Coverage map/counter IDs differ: ${counterName}`);
-    for (const id of ids) {
-      const entry = map[id];
-      const hits = counterName === 'b' ? counters[id] : [counters[id]];
-      assert.ok(Array.isArray(hits) && Array.from(hits).every(hit => Number.isSafeInteger(hit) && hit >= 0), 'Invalid coverage counter');
-      if (counterName === 's') inspect(entry, id, 'statement');
-      else if (counterName === 'f') {
-        assert.ok(object(entry) && typeof entry.name === 'string', 'Invalid function coverage');
-        inspect(entry.decl, id, 'function declaration'); inspect(entry.loc, id, 'function body');
-      } else {
-        assert.ok(object(entry) && typeof entry.type === 'string' && Array.isArray(entry.locations) &&
-          entry.locations.length === hits.length, 'Invalid branch coverage slots');
-        inspect(entry.loc, id, 'branch');
-        for (const [index, alternative] of Array.from(entry.locations).entries()) {
-          // Istanbul leaves the implicit else source position unknown; its counter still counts.
-          if (object(alternative) && object(alternative.start) && object(alternative.end) &&
-            Object.keys(alternative.start).length === 0 && Object.keys(alternative.end).length === 0) continue;
-          inspect(alternative, id, `branch alternative ${index}`);
-        }
-      }
-    }
+    validateCounters(file[mapName], file[counterName], mapName, counterName, inspect);
   }
   return warnings;
+}
+function implicitAlternative(alternative) {
+  return object(alternative) && object(alternative.start) && object(alternative.end) &&
+    Object.keys(alternative.start).length === 0 && Object.keys(alternative.end).length === 0;
+}
+function validateEntry(entry, hits, id, counterName, inspect) {
+  if (counterName === 's') {
+    inspect(entry, id, 'statement');
+    return;
+  }
+  if (counterName === 'f') {
+    assert.ok(object(entry) && typeof entry.name === 'string', 'Invalid function coverage');
+    inspect(entry.decl, id, 'function declaration'); inspect(entry.loc, id, 'function body');
+    return;
+  }
+  assert.ok(object(entry) && typeof entry.type === 'string' && Array.isArray(entry.locations) &&
+    entry.locations.length === hits.length, 'Invalid branch coverage slots');
+  inspect(entry.loc, id, 'branch');
+  for (const [index, alternative] of Array.from(entry.locations).entries()) {
+    // Istanbul leaves the implicit else source position unknown; its counter still counts.
+    if (!implicitAlternative(alternative)) inspect(alternative, id, `branch alternative ${index}`);
+  }
+}
+function validateCounters(map, counters, mapName, counterName, inspect) {
+  assert.ok(object(map) && object(counters), `Missing coverage ${mapName}/${counterName}`);
+  const ids = Object.keys(map);
+  assert.ok(ids.length === Object.keys(counters).length && ids.every(id => /^\d+$/.test(id) && Object.hasOwn(counters, id)),
+    `Coverage map/counter IDs differ: ${counterName}`);
+  for (const id of ids) {
+    const hits = counterName === 'b' ? counters[id] : [counters[id]];
+    assert.ok(Array.isArray(hits) && Array.from(hits).every(hit => Number.isSafeInteger(hit) && hit >= 0), 'Invalid coverage counter');
+    validateEntry(map[id], hits, id, counterName, inspect);
+  }
+}
+function exclusionReason(root, key, path) {
+  if (vendor(resolve(root, key)) || vendor(path)) return 'dependency';
+  if (!path.endsWith('.ts')) return 'not TypeScript source';
+  if (!eligible(path)) return 'specification or declaration';
+  assert.ok(within(root, path), 'Mapped TypeScript source outside root');
+  if (!within(resolve(root, 'projects/core-lib'), path)) return 'outside Core';
+  if (!isOwnedSourceCandidate(root, path)) return 'internal test fixture';
 }
 const hasHits = file => [...Object.values(file.s), ...Object.values(file.f), ...Object.values(file.b).flat()].some(hit => hit > 0);
 const summary = value => Object.fromEntries(metrics.map(name => [name,
@@ -85,7 +106,6 @@ export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expecte
   assert.ok(Object.keys(rawCoverage).length > 0, 'Empty coverage map');
   assert.ok(Array.isArray(ownedFiles) && ownedFiles.length > 0, 'Owned source list is empty');
   assert.ok(Array.isArray(expectedSources), 'Expected source witnesses must be an array');
-  const core = resolve(root, 'projects/core-lib');
   const sources = new Map();
   for (const file of ownedFiles) {
     const path = canonical(root, file);
@@ -100,20 +120,12 @@ export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expecte
     const warnings = validateFile(file);
     const path = canonical(root, key);
     assert.equal(canonical(root, file.path), path, 'Coverage key/path mismatch');
-    let reason;
-    if (vendor(resolve(root, key)) || vendor(path)) reason = 'dependency';
-    else if (!path.endsWith('.ts')) reason = 'not TypeScript source';
-    else if (!eligible(path)) reason = 'specification or declaration';
-    else {
-      assert.ok(within(root, path), 'Mapped TypeScript source outside root');
-      if (!within(core, path)) reason = 'outside Core';
-      else if (!isOwnedSourceCandidate(root, path)) reason = 'internal test fixture';
-      else {
-        assert.ok(sources.has(path), 'Unknown owned Core source mapping');
-        assert.ok(!Object.hasOwn(ownedCoverage, path), 'Duplicate canonical coverage path');
-        ownedCoverage[path] = { ...structuredClone(file), path };
-        mappingWarnings.push(...warnings.map(warning => ({ path: relative(root, path).split(sep).join('/'), ...warning })));
-      }
+    const reason = exclusionReason(root, key, path);
+    if (!reason) {
+      assert.ok(sources.has(path), 'Unknown owned Core source mapping');
+      assert.ok(!Object.hasOwn(ownedCoverage, path), 'Duplicate canonical coverage path');
+      ownedCoverage[path] = { ...structuredClone(file), path };
+      mappingWarnings.push(...warnings.map(warning => ({ path: relative(root, path).split(sep).join('/'), ...warning })));
     }
     if (reason) excluded.push({ path: key, reason });
   }

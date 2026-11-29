@@ -20,11 +20,51 @@ const layers = {
 };
 const hash = value => createHash('sha256').update(value).digest('hex');
 const bytes = value => JSON.stringify(value, null, 2) + '\n';
-const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+function compare(a, b) {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
 const identityKeys = ['sourceSha', 'runId', 'attempt', 'invocationId', 'dirty'];
 const scope = 'Mapped owned TypeScript only; unmeasured candidates are excluded from these percentages. This is not whole-library or semantic coverage.';
 function sameIdentity(actual, expected) {
   for (const key of identityKeys) assert.equal(actual[key], expected[key], `Source coverage identity differs: ${key}`);
+}
+
+function verifyLayer({ root, layer, contract, nativePath, witness, json, bound, expected, snapshot, invocations, inventory, inventoryHash, contracts }) {
+  const directory = `test-results/source-coverage/${layer}`;
+  const receipt = json(`${directory}/receipt.json`), preparation = json(`${directory}/preparation.json`);
+  assert.ok(receipt.schemaVersion === 1 && receipt.layer === layer && receipt.completed === true, 'Incomplete source coverage receipt');
+  sameIdentity(receipt, expected);
+  assert.equal(receipt.sourceSnapshot, snapshot, 'Receipt source snapshot differs');
+  assert.match(receipt.coverageInvocationId, /^[0-9a-f]{8}-[0-9a-f-]{27}$/i, 'Invalid layer invocation');
+  assert.ok(!invocations.has(receipt.coverageInvocationId), 'Repeated layer invocation');
+  invocations.add(receipt.coverageInvocationId);
+  assert.ok(preparation.schemaVersion === 1 && preparation.layer === layer && preparation.completed === false, 'Invalid coverage preparation');
+  sameIdentity(preparation, expected);
+  assert.equal(preparation.sourceSnapshot, snapshot, 'Preparation source snapshot differs');
+  assert.equal(preparation.coverageInvocationId, receipt.coverageInvocationId, 'Preparation invocation differs');
+  const version = path => json(path).version;
+  const runnerVersion = version(layer === 'node' ? 'projects/core-lib/node/node_modules/jest/package.json' : 'node_modules/vitest/package.json');
+  const provider = layer === 'node' ? { runner: 'jest', runnerVersion, name: 'babel', version: runnerVersion }
+    : { runner: 'vitest', runnerVersion, name: 'v8', version: version('node_modules/@vitest/coverage-v8/package.json') };
+  assert.equal(provider.version, runnerVersion, 'Coverage provider version differs');
+  assert.deepEqual(receipt.provider, provider, 'Coverage provider differs');
+  assert.deepEqual(preparation.provider, provider, 'Preparation provider differs');
+  const native = bound(receipt.native, nativePath);
+  if (layer !== 'node') assert.equal(JSON.parse(native.toString('utf8')).vitestVersion, runnerVersion, 'Native provider version differs');
+  const outcomes = layer === 'node' ? jestOutcomes(native.toString()) : vitestOutcomes(native.toString());
+  assert.equal(contracts[contract]?.report, nativePath, 'Native inventory report differs');
+  assert.ok(outcomes.every(item => item.passed), 'Native source coverage tests failed');
+  assert.deepEqual(outcomes.map(item => item.id).sort(compare), [...contracts[contract].required].sort(compare), 'Native source coverage inventory differs');
+  assert.equal(bound(receipt.ownedInventory, `${directory}/owned-inventory.json`).toString(), bytes(inventory), 'Owned inventory differs');
+  assert.equal(receipt.ownedInventorySha256, inventoryHash, 'Owned inventory hash differs');
+  const raw = gunzipSync(bound(receipt.raw, `${directory}/raw.json.gz`));
+  assert.equal(hash(raw), receipt.raw.jsonSha256, 'Decompressed coverage hash differs');
+  const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root, rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles: inventory, expectedSources: [witness] });
+  assert.deepEqual(JSON.parse(bound(receipt.owned, `${directory}/owned.json`).toString('utf8')), ownedCoverage, 'Owned coverage differs from raw');
+  assert.deepEqual(JSON.parse(bound(receipt.summary, `${directory}/summary.json`).toString('utf8')), { schemaVersion: 1, layer, ...summary }, 'Coverage summary differs from raw');
+  return { ownedCoverage, summary, provider };
 }
 
 export function writeSourceCoverageReport(root, expected) {
@@ -73,43 +113,14 @@ export function writeSourceCoverageReport(root, expected) {
     const merged = coverage.createCoverageMap({});
     const results = {}, warnings = [], invocations = new Set();
     for (const [layer, [contract, nativePath, witness]] of Object.entries(layers)) {
-      const directory = `test-results/source-coverage/${layer}`;
-      const receipt = json(`${directory}/receipt.json`), preparation = json(`${directory}/preparation.json`);
-      assert.ok(receipt.schemaVersion === 1 && receipt.layer === layer && receipt.completed === true, 'Incomplete source coverage receipt');
-      sameIdentity(receipt, expected);
-      assert.equal(receipt.sourceSnapshot, snapshot, 'Receipt source snapshot differs');
-      assert.match(receipt.coverageInvocationId, /^[0-9a-f]{8}-[0-9a-f-]{27}$/i, 'Invalid layer invocation');
-      assert.ok(!invocations.has(receipt.coverageInvocationId), 'Repeated layer invocation');
-      invocations.add(receipt.coverageInvocationId);
-      assert.ok(preparation.schemaVersion === 1 && preparation.layer === layer && preparation.completed === false, 'Invalid coverage preparation');
-      sameIdentity(preparation, expected);
-      assert.equal(preparation.sourceSnapshot, snapshot, 'Preparation source snapshot differs');
-      assert.equal(preparation.coverageInvocationId, receipt.coverageInvocationId, 'Preparation invocation differs');
-      const version = path => json(path).version;
-      const runnerVersion = version(layer === 'node' ? 'projects/core-lib/node/node_modules/jest/package.json' : 'node_modules/vitest/package.json');
-      const provider = layer === 'node' ? { runner: 'jest', runnerVersion, name: 'babel', version: runnerVersion }
-        : { runner: 'vitest', runnerVersion, name: 'v8', version: version('node_modules/@vitest/coverage-v8/package.json') };
-      assert.equal(provider.version, runnerVersion, 'Coverage provider version differs');
-      assert.deepEqual(receipt.provider, provider, 'Coverage provider differs');
-      assert.deepEqual(preparation.provider, provider, 'Preparation provider differs');
-      const native = bound(receipt.native, nativePath);
-      if (layer !== 'node') assert.equal(JSON.parse(native.toString('utf8')).vitestVersion, runnerVersion, 'Native provider version differs');
-      const outcomes = layer === 'node' ? jestOutcomes(native.toString()) : vitestOutcomes(native.toString());
-      assert.equal(contracts[contract]?.report, nativePath, 'Native inventory report differs');
-      assert.ok(outcomes.every(item => item.passed), 'Native source coverage tests failed');
-      assert.deepEqual(outcomes.map(item => item.id).sort(compare), [...contracts[contract].required].sort(compare), 'Native source coverage inventory differs');
-      assert.equal(bound(receipt.ownedInventory, `${directory}/owned-inventory.json`).toString(), bytes(inventory), 'Owned inventory differs');
-      assert.equal(receipt.ownedInventorySha256, inventoryHash, 'Owned inventory hash differs');
-      const raw = gunzipSync(bound(receipt.raw, `${directory}/raw.json.gz`));
-      assert.equal(hash(raw), receipt.raw.jsonSha256, 'Decompressed coverage hash differs');
-      const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root, rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles: inventory, expectedSources: [witness] });
-      assert.deepEqual(JSON.parse(bound(receipt.owned, `${directory}/owned.json`).toString('utf8')), ownedCoverage, 'Owned coverage differs from raw');
-      assert.deepEqual(JSON.parse(bound(receipt.summary, `${directory}/summary.json`).toString('utf8')), { schemaVersion: 1, layer, ...summary }, 'Coverage summary differs from raw');
+      const { ownedCoverage, summary, provider } = verifyLayer({ root, layer, contract, nativePath, witness,
+        json, bound, expected, snapshot, invocations, inventory, inventoryHash, contracts });
       merged.merge(ownedCoverage);
       results[layer] = { aggregate: summary.aggregate, mappedOwnedFiles: summary.mappedOwnedFiles, unmappedOwnedFiles: summary.unmappedOwnedFiles, provider };
       warnings.push(...summary.mappingWarnings.map(warning => ({ layer, ...warning })));
     }
-    const mergedData = JSON.parse(JSON.stringify(merged));
+    // Istanbul maps contain FileCoverage instances: serialize through their public API.
+    const mergedData = Object.fromEntries(merged.files().map(path => [path, merged.fileCoverageFor(path).toJSON()]));
     const { ownedCoverage, ...combined } = summarizeSourceCoverage({ root, rawCoverage: mergedData, ownedFiles: inventory });
     const summary = { schemaVersion: 1, ...expected, sourceSnapshot: snapshot, scope, ownedInventorySha256: inventoryHash, layers: results, ...combined, mappingWarnings: warnings };
     const publicMap = coverage.createCoverageMap({});
@@ -123,7 +134,9 @@ export function writeSourceCoverageReport(root, expected) {
       assert.equal(hash(source), summary.sourceHashes[path], 'Published source hash differs');
       return source.toString();
     } });
-    for (const kind of ['html', 'lcovonly', 'json']) reports.create(kind, kind === 'json' ? { file: 'coverage-final.json' } : kind === 'lcovonly' ? { file: 'lcov.info' } : {}).execute(context);
+    reports.create('html').execute(context);
+    reports.create('lcovonly', { file: 'lcov.info' }).execute(context);
+    reports.create('json', { file: 'coverage-final.json' }).execute(context);
     writeFileSync(resolve(staging, 'summary.json'), bytes(summary));
     const index = resolve(staging, 'index.html');
     writeFileSync(index, readFileSync(index, 'utf8').replace('<body>', `<body><p>${scope} Zero-total metrics in the authoritative summary are Unknown; standard Istanbul detail pages use their own empty-metric convention.</p>`));
@@ -142,8 +155,17 @@ export function writeSourceCoverageReport(root, expected) {
 }
 
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+function renderCells(aggregate) {
+  return ['lines', 'statements', 'functions', 'branches'].map(key => {
+    const metric = aggregate[key];
+    let percentage = 'Unknown';
+    if (metric.pct !== null) percentage = escape(metric.pct) + '%';
+    return `<td>${percentage} (${metric.covered}/${metric.total})</td>`;
+  }).join('');
+}
 export function renderCoverageSection(summary) {
-  const cells = aggregate => ['lines', 'statements', 'functions', 'branches'].map(key => `<td>${aggregate[key].pct === null ? 'Unknown' : `${escape(aggregate[key].pct)}%`} (${aggregate[key].covered}/${aggregate[key].total})</td>`).join('');
-  const rows = Object.entries(summary.layers || {}).map(([layer, result]) => `<tr><th scope="row">${escape(layer)}</th>${cells(result.aggregate)}</tr>`).join('');
-  return `<section id="source-coverage-evidence"><h2>Source coverage</h2><p>${escape(summary.scope || scope)}</p><p>${summary.mappedOwnedFiles.length} mapped owned files; ${summary.unmappedOwnedFiles.length} unmeasured candidates. Unmeasured includes type-only and barrel files; no executable denominator is invented.</p><div class="feature-evidence-scroll" role="region" aria-label="Source coverage metrics" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Lines</th><th scope="col">Statements</th><th scope="col">Functions</th><th scope="col">Branches</th></tr></thead><tbody>${rows}<tr><th scope="row">Combined</th>${cells(summary.aggregate)}</tr></tbody></table></div>${summary.mappingWarnings.length ? `<p>Provider remapping warnings; inspect details (${summary.mappingWarnings.length}). Counts are provider-mapped, not proof of precise source ranges.</p>` : ''}<p><a href="source-coverage/index.html">Open source coverage</a></p></section>`;
+  const rows = Object.entries(summary.layers || {}).map(([layer, result]) => `<tr><th scope="row">${escape(layer)}</th>${renderCells(result.aggregate)}</tr>`).join('');
+  let warnings = '';
+  if (summary.mappingWarnings.length) warnings = `<p>Provider remapping warnings; inspect details (${summary.mappingWarnings.length}). Counts are provider-mapped, not proof of precise source ranges.</p>`;
+  return `<section id="source-coverage-evidence"><h2>Source coverage</h2><p>${escape(summary.scope || scope)}</p><p>${summary.mappedOwnedFiles.length} mapped owned files; ${summary.unmappedOwnedFiles.length} unmeasured candidates. Unmeasured includes type-only and barrel files; no executable denominator is invented.</p><div class="feature-evidence-scroll" role="region" aria-label="Source coverage metrics" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Lines</th><th scope="col">Statements</th><th scope="col">Functions</th><th scope="col">Branches</th></tr></thead><tbody>${rows}<tr><th scope="row">Combined</th>${renderCells(summary.aggregate)}</tr></tbody></table></div>${warnings}<p><a href="source-coverage/index.html">Open source coverage</a></p></section>`;
 }
