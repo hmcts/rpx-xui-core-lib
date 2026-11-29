@@ -26,5 +26,5 @@ export async function probeLoading(root, file, symbol) {
   });
   const imports = Object.values(result.metafile.outputs).flatMap(output => output.imports.map(item => item.path));
   const output = result.outputFiles[0].contents;
-  return { bytes: output.length, gzipBytes: gzipSync(output).length, externalImports: imports, coreEntries: [...coreEntries].sort(), payment: imports.some(item => item === '@hmcts/ccpay-web-component' || item.startsWith('@hmcts/ccpay-web-component/')), mediaViewer: imports.some(item => item === '@hmcts/media-viewer' || item.startsWith('@hmcts/media-viewer/')) };
+  return { bytes: output.length, gzipBytes: gzipSync(output).length, externalImports: imports, coreEntries: [...coreEntries].sort((left, right) => left < right ? -1 : left > right ? 1 : 0), payment: imports.some(item => item === '@hmcts/ccpay-web-component' || item.startsWith('@hmcts/ccpay-web-component/')), mediaViewer: imports.some(item => item === '@hmcts/media-viewer' || item.startsWith('@hmcts/media-viewer/')) };
 }

@@ -409,7 +409,7 @@ try {
     });
     const declarations = await readFile(join(installed, 'case/editor-tabs/index.d.ts'), 'utf8');
     for (const symbol of ['TabComponent', 'TabsComponent', 'TabsModule']) {
-      assert.match(declarations, new RegExp(`\\b${symbol}\\b`), `Packed editor-tabs declarations must expose ${symbol}`);
+      assert.match(declarations, new RegExp(String.raw`\b${symbol}\b`), `Packed editor-tabs declarations must expose ${symbol}`);
     }
     const measured = await probeLoading(installed, 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-tabs.mjs', 'TabsModule');
     assert.ok(!measured.payment && !measured.mediaViewer, 'The Toolkit tabs entry must exclude payment and Media Viewer dependencies');
@@ -432,21 +432,22 @@ try {
       ['editor-alert', 'AlertModule', ['@hmcts/rpx-xui-core-lib/i18n']],
       ['editor-notification-banner', 'NotificationBannerModule', []],
     ];
-    const measuredEntries = {};
-    for (const [entry, symbol, allowedCoreImports] of entries) {
+    const measuredEntries = Object.fromEntries(await Promise.all(entries.map(async ([entry, symbol, allowedCoreImports]) => {
       const stem = `case-${entry}`;
       const manifestEntry = `./case/${entry}`;
       const expectedFile = `fesm2022/hmcts-rpx-xui-core-lib-${stem}.mjs`;
       assert.deepEqual(installedManifest.exports[manifestEntry], {
         types: `./case/${entry}/index.d.ts`, default: `./${expectedFile}`,
       });
-      const declarations = await readFile(join(installed, 'case', entry, 'index.d.ts'), 'utf8');
-      assert.match(declarations, new RegExp(`\\b${symbol}\\b`), `${entry} must expose ${symbol}`);
-      const measured = await probeLoading(installed, expectedFile, symbol);
+      const [declarations, measured] = await Promise.all([
+        readFile(join(installed, 'case', entry, 'index.d.ts'), 'utf8'),
+        probeLoading(installed, expectedFile, symbol),
+      ]);
+      assert.match(declarations, new RegExp(String.raw`\b${symbol}\b`), `${entry} must expose ${symbol}`);
       assert.deepEqual(measured.coreEntries, allowedCoreImports, `${entry} must load only its declared Core dependencies`);
       assert.ok(!measured.payment && !measured.mediaViewer, `${entry} must exclude payment and Media Viewer`);
-      measuredEntries[entry] = measured;
-    }
+      return [entry, measured];
+    })));
     report.package.toolkitShellLoading = measuredEntries;
     await writeFile(join(evidence, 'toolkit-shell-loading.json'), JSON.stringify(measuredEntries, null, 2) + '\n');
   });
