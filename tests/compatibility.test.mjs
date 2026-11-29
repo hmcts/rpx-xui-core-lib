@@ -702,3 +702,13 @@ test('Core viewer peer accepts only the two artifact-verified patch versions', (
   assert.equal(library.peerDependencies['@hmcts/media-viewer'], '4.2.48 || 4.2.49');
   assert.equal(library.peerDependenciesMeta['@hmcts/media-viewer'].optional, true);
 });
+
+
+test('native numeric peer summaries cannot be hidden by an identical baseline', () => {
+  const warning = JSON.stringify({ type: 'warning', name: 86, data: 'Some peer dependencies are incorrectly met' });
+  assert.deepEqual(newPeerDiagnostics(warning, warning), []);
+  assert.deepEqual(compatibility.peerDiagnostics(warning), ['Some peer dependencies are incorrectly met']);
+  for (const output of [{ stdout: warning, stderr: '' }, { stdout: '', stderr: warning }]) {
+    assert.throws(() => checkInstallResult({ status: 0, ...output }), /peer/);
+  }
+});
