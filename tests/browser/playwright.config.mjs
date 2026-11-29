@@ -7,10 +7,13 @@ import { configuredWorkerCount } from './worker-count.mjs';
 delete process.env.CORE_CSP_HOST_MODULE;
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+if (process.env.CI && process.argv.some(arg => arg.startsWith('-u') || arg.startsWith('--update-snapshots'))) throw new Error('CI compares reviewed visual baselines; update snapshots locally and review them.');
 export default defineConfig({
   globalSetup: '../evidence-host/setup.mjs',
   outputDir: `${root}/test-results/browser`,
   testDir: '.',
+  snapshotPathTemplate: `${root}/tests/visual/baselines/{arg}-{projectName}-{platform}{ext}`,
+  updateSnapshots: process.env.CI ? 'none' : undefined,
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   fullyParallel: true,
   workers: configuredWorkerCount(),

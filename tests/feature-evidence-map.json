@@ -1650,6 +1650,16 @@
           "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
           "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
           "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover"
+        ],
+        "unit": [
+          "Activity polling public disposal cancels pending work before its batch is sent",
+          "Activity polling public disposal cancels the last active poll without emitting completion",
+          "Activity polling public disposal preserves another row for the same case",
+          "Activity polling public disposal preserves another row for a different case",
+          "Activity polling public disposal closes before reentrant transport teardown",
+          "Activity polling public disposal releases ownership even when transport teardown throws",
+          "Activity polling public disposal keeps complete cleanup single-use before later unsubscribe",
+          "Activity polling public disposal keeps error cleanup single-use before later unsubscribe"
         ]
       }
     },
@@ -1724,7 +1734,15 @@
           "Document control initialization and teardown renders secure 500 malformed embedded JSON and recovers through the next real upload",
           "Document control initialization and teardown renders secure 500 JSON without an error message and recovers through the next real upload",
           "Document control initialization and teardown renders extracted secure error text without interpreting it as markup",
-          "Document control initialization and teardown destroys only its own pending upload and keeps a sibling document active and unchanged until completion"
+          "Document control initialization and teardown destroys only its own pending upload and keeps a sibling document active and unchanged until completion",
+          "Document control initialization and teardown keeps an accepted mandatory document intact when only its sibling upload can be cancelled",
+          "Document control initialization and teardown keeps an accepted optional document intact when only its sibling upload can be cancelled",
+          "Document control initialization and teardown cancels only its own pending mandatory replacement and preserves the legacy reset contract",
+          "Document control initialization and teardown cancels only its own pending optional replacement and preserves the legacy reset contract",
+          "Document control initialization and teardown does not offer Cancel after a synchronous successful upload",
+          "Document control initialization and teardown keeps only the replacement owner active and isolates an upload failure from its pending sibling",
+          "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query",
+          "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"
         ],
         "editorDrivers": [
           {
@@ -3749,6 +3767,37 @@
           "Markdown service-owned provider policy reports the required adapter for an unregistered stock service before displaying HTML",
           "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration",
           "Markdown explicit-link presence compatibility preserves legacy edge cases and scans long bracket-only content without backtracking"
+        ]
+      }
+    },
+    {
+      "feature": "Private gallery: input visual baselines",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "preserves en normal label, hint and control layout"
+          },
+          {
+            "projectName": "chromium",
+            "title": "preserves en focus label, hint and control layout"
+          },
+          {
+            "projectName": "chromium",
+            "title": "preserves en error label, hint and control layout"
+          },
+          {
+            "projectName": "chromium",
+            "title": "preserves cy normal label, hint and control layout"
+          },
+          {
+            "projectName": "chromium",
+            "title": "preserves cy focus label, hint and control layout"
+          },
+          {
+            "projectName": "chromium",
+            "title": "preserves cy error label, hint and control layout"
+          }
         ]
       }
     }

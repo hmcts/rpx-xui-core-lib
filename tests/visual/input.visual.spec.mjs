@@ -3,6 +3,9 @@ import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: 'light',
   timezoneId: 'Europe/London', reducedMotion: 'reduce', video: 'off', trace: 'retain-on-failure' });
 
+// Keep this file sequential when imported by the parallel main browser suite.
+test.describe.configure({ mode: 'default' });
+
 test.beforeAll(async ({ browser }, testInfo) => {
   const profile = `${process.platform}-${process.arch}`;
   expect(['darwin-arm64', 'linux-x64'], 'Use an approved OS/architecture baseline; never reuse another platform PNG').toContain(profile);

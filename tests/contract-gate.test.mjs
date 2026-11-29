@@ -922,6 +922,27 @@ addedBrowserJourneys.push(...[
   "gallery foundation loads its declared font and image assets locally"
 ]);
 
+const visualInputJourneys = [
+  'preserves en normal label, hint and control layout',
+  'preserves en focus label, hint and control layout',
+  'preserves en error label, hint and control layout',
+  'preserves cy normal label, hint and control layout',
+  'preserves cy focus label, hint and control layout',
+  'preserves cy error label, hint and control layout'
+];
+addedBrowserJourneys.push(...visualInputJourneys);
+
+unitNames.push(...[
+  "Activity polling public disposal cancels pending work before its batch is sent",
+  "Activity polling public disposal cancels the last active poll without emitting completion",
+  "Activity polling public disposal preserves another row for the same case",
+  "Activity polling public disposal preserves another row for a different case",
+  "Activity polling public disposal closes before reentrant transport teardown",
+  "Activity polling public disposal releases ownership even when transport teardown throws",
+  "Activity polling public disposal keeps complete cleanup single-use before later unsubscribe",
+  "Activity polling public disposal keeps error cleanup single-use before later unsubscribe"
+]);
+
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
 
 function nativeTap(names) {
@@ -1629,3 +1650,17 @@ test('installed search requires every passing Chromium case once in any order', 
     assert.throws(() => assertInstalledSearchOutcomes(invalid), assert.AssertionError);
   }
 });
+
+
+for (const title of visualInputJourneys) {
+  test(`rejects a missing required visual contract: ${title}`, t => {
+    const files = reports();
+    files['browser.json'].suites[0].specs = files['browser.json'].suites[0].specs.filter(spec => spec.title !== title);
+    assert.throws(checkFixture(t, files), /browser required contract must occur exactly once/);
+  });
+  test(`rejects a failed required visual contract: ${title}`, t => {
+    const files = reports();
+    files['browser.json'].suites[0].specs.find(spec => spec.title === title).tests[0].results[0].status = 'failed';
+    assert.throws(checkFixture(t, files), /browser contract did not pass/);
+  });
+}
