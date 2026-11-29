@@ -164,7 +164,7 @@ Translation input is a data boundary: send only approved static UI text to the c
 
 The browser and installed-package/cache lanes use common-lib’s patched Odhín 1.1.8 reporter and responsive presentation. Their reports are `test-results/odhin/browser/index.html` and `test-results/odhin/cache-upgrade/index.html`. These describe browser tests; native JSON, JUnit, unit-test and package evidence under `test-results/`, plus the Actions result, establish the full validation result. Reporter provenance is recorded in [tests/reporters/PROVENANCE.md](tests/reporters/PROVENANCE.md).
 
-The browser report places required browser-contract outcomes on the main Dashboard. Its test-results table starts at 100 rows per page (with 10, 25 and 50 still available); a previously saved smaller page size does not override that default.
+The browser report opens on Dashboard. Tests starts at 100 rows per page, with 10, 25 and 50 also available. Browser contracts shows required browser outcomes. Feature evidence shows the aggregate matrix once the evidence gate has run. Cache-upgrade reports have Dashboard and Tests.
 
 The existing native HTML, JSON and JUnit reports remain enabled by default. `PLAYWRIGHT_DEFAULT_REPORTER` changes the terminal reporter (`list` locally, `dot` in CI); `PLAYWRIGHT_REPORTERS=list,odhin` selects an explicit set for a standalone run. Use `PW_ODHIN_OUTPUT` to change the common output directory (each lane gets its own subdirectory), and `PW_ODHIN_RELEASE` to override the release label, which otherwise follows `package.json`. CI keeps complete passing and failing detail. Local runs default to lightweight passing-test detail; use `PW_ODHIN_LIGHTWEIGHT=false` for full detail or `true` for lightweight output. This does not change the responsive layout. Automatic serving and embedded assets/attachments are explicitly unsupported in the pruned reporter; use the HTTP preview command below.
 
@@ -360,7 +360,7 @@ Core uses the consumer-provided `userDetails.filterOwnerHash` to check ownership
 
 A legacy filter without an owner hash and without a raw ID cannot be attributed safely, so Core keeps it in storage but does not restore it. A migration or cleanup policy for those records still needs consumer agreement.
 
-A source check of the current Web App, Manage Org and Approve Org trees found no producer for `filterOwnerHash`. Until a consumer supplies a privacy-reviewed opaque owner hash, a request for local filter persistence therefore lasts only for the browser session. Core does not substitute the raw user `id` or `uid`. Consumer teams must agree and test the owner-hash contract before relying on filters surviving a browser restart.
+The Web App user-details handler produces `filterOwnerHash` when a user ID is available. Each consumer must supply a matching owner hash and verify filter persistence and legacy-record migration before accepting the Core entry. If the hash is absent, Core uses session storage for new settings and does not substitute the raw user `id` or `uid`. [Web App user-details source](https://github.com/hmcts/rpx-xui-webapp/blob/3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5/api/user/index.ts#L45)
 
 The intentional compatibility improvements are:
 
