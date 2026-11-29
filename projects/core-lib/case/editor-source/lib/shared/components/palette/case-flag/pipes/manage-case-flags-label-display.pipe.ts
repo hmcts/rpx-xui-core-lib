@@ -1,6 +1,7 @@
 import { AsyncPipe } from '@angular/common';
 import { ChangeDetectorRef, Pipe, PipeTransform } from '@angular/core';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { escape } from 'lodash';
 import { Observable, Subscribable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FlagDetail, FlagDetailDisplayWithFormGroupPath } from '../domain';
@@ -40,15 +41,14 @@ export class ManageCaseFlagsLabelDisplayPipe extends AsyncPipe implements PipeTr
             const flagName = this.getFlagName(flagDetail);
             const flagDescription = this.getFlagDescription(flagDetail);
             const flagComment = this.getFlagComments(flagDetail);
-            return flagName === flagDescription
-              ? `<span class="flag-name-and-description">${flagDescription}</span>${flagComment}`
-              : `<span class="flag-name-and-description">${flagName}, ${flagDescription}</span>${flagComment}`;
+            const nameAndDescription = flagName === flagDescription ? String(flagDescription) : `${flagName}, ${flagDescription}`;
+            return `<span class="flag-name-and-description">${escape(nameAndDescription)}</span>${escape(flagComment)}`;
           })
         );
         const combined = combineLatest([partyName$, o$]).pipe(
           map(([partyName, o]) => {
             const roleOnCase = this.getRoleOnCase(value as unknown as FlagDetailDisplayWithFormGroupPath);
-            return `${partyName}${roleOnCase} - ${o}`;
+            return `${escape(`${partyName}${roleOnCase}`)} - ${o}`;
           })
         );
         this.languageObservables.set(languageObservableKey, combined);

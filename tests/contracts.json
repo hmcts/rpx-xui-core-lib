@@ -2751,7 +2751,10 @@
       "Organisation list cache recovery shares active HTTP work and reuses a successful empty response until the configured expiry",
       "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker",
       "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
-      "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+      "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker",
+      "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+      "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+      "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently"
     ]
   },
   "cookieBannerUnit": {

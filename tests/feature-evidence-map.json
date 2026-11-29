@@ -2102,7 +2102,10 @@
           "Case flag interpreter selection keeps reference language values in their own locale fields",
           "Case flag interpreter selection keeps manual entry separate from search text",
           "Case flag writer rendered journey preserves persisted details through the real writer location type and comment stages",
-          "Case flag writer migration contract replaces only a prior unsaved flag when the writer adds another flag"
+          "Case flag writer migration contract replaces only a prior unsaved flag when the writer adds another flag",
+          "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+          "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+          "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently"
         ]
       }
     },

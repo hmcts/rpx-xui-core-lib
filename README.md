@@ -480,6 +480,7 @@ Core intentionally corrects these legacy failure paths:
 - Client-Context responses preserve semicolons after encoded Unicode characters. The base64/numeric-entity wire format stays the same; this correction does not redefine ambiguous literal entity strings.
 - Newly generated query messages omit the unsupported `isHmctsStaff` field, matching current Toolkit. Existing historical markers and their display remain intact. Core previously added the field to new staff queries only; response and followup messages already omitted it.
 - Specific-access help uses the native disclosure state. Linked-case checkboxes have matching labels, and Remove is a keyboard-operable button that cannot submit the enclosing form.
+- Flag labels preserve literal text such as `&copy;` and `<em>text</em>` instead of interpreting it as markup. The trusted label styling and Angular sanitizer remain. Each flag selector has its own native radio group and matching input/label IDs, so keyboard navigation uses one Tab stop without affecting another group. Generated radio IDs now include a per-instance prefix; consumer tests should use the associated label or accessible role rather than `#flag-selection-0`.
 
 The local editor checks exercise the real components and service chains with controlled task, organisation and event responses. Application integration, live CCD acceptance and screen-reader review remain separate gates.
 
