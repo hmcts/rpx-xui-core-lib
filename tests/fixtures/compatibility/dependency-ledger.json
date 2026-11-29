@@ -947,8 +947,8 @@
         }
       ],
       "classification": "dependency",
-      "selection": "1.20.0",
-      "decision": "required owned implementation or public declaration type provider; preserve stated runtime behavior pending explicit adaptations"
+      "selection": "1.21.1",
+      "decision": "Node-lib PR #370 security floor; Core declares ^1.21.1 to exclude the affected follow-redirects range"
     },
     {
       "name": "class-transformer",
@@ -1142,7 +1142,7 @@
       ],
       "classification": "peerDependency",
       "selection": "^5.2.1",
-      "decision": "Core's optional server peer now accepts Express 5.2.1 and 5.3.0 after PR #108; preserve host identity and validate both packed server installs"
+      "decision": "Keep the optional peer compatible with current Manage Org at 5.2.1; local Node server validation uses 5.3.0+. A consumer cutover must raise Express to 5.3.0+ before using Core server entries, then the peer floor can be raised without breaking the current host profile."
     },
     {
       "name": "express-serve-static-core",
@@ -1280,8 +1280,8 @@
         }
       ],
       "classification": "dependency",
-      "selection": "18.3.0",
-      "decision": "required owned implementation or public declaration type provider; preserve stated runtime behavior pending explicit adaptations"
+      "selection": "18.3.2",
+      "decision": "Node-lib PR #370 Joi security floor; Core declares ^18.3.2"
     },
     {
       "name": "jwt-decode",

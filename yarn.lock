@@ -2014,14 +2014,14 @@ __metadata:
     "@types/passport": "npm:^1.0.2"
     "@types/passport-oauth2": "npm:^1.4.9"
     "@types/session-file-store": "npm:^1.2.6"
-    axios: "npm:^1.20.0"
+    axios: "npm:^1.21.1"
     connect-redis: "npm:^9.0.0"
     debug: "npm:^4.4.3"
-    express: "npm:^5.2.1"
+    express: "npm:^5.3.0"
     express-session: "npm:^1.19.0"
     helmet: "npm:8.3.0"
     jest: "npm:30.5.2"
-    joi: "npm:^18.3.0"
+    joi: "npm:^18.3.2"
     jwt-decode: "npm:^4.0.0"
     openid-client: "npm:^5.7.1"
     otplib: "npm:^13.4.0"
@@ -5803,7 +5803,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:^1.20.0":
+"axios@npm:^1.21.1":
   version: 1.21.1
   resolution: "axios@npm:1.21.1"
   dependencies:
@@ -8148,7 +8148,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"express@npm:^5.2.1":
+"express@npm:^5.2.1, express@npm:^5.3.0":
   version: 5.3.0
   resolution: "express@npm:5.3.0"
   dependencies:
@@ -9884,7 +9884,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"joi@npm:^18.3.0":
+"joi@npm:^18.3.2":
   version: 18.3.2
   resolution: "joi@npm:18.3.2"
   dependencies:
