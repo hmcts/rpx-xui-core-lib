@@ -184,7 +184,7 @@ The `ui/loading-state` service tracks overlapping operations with opaque, per-in
 
 `tests/fixtures/compatibility/prospective-package.json` is the concrete eventual dependency/peer/type proposal for all four libraries. Its ownership ledger also includes emitted imports missing from published metadata. It does not widen the current distribution or add unimplemented public entries. Exact source versions, host heads, checked-in manager hashes and locked host toolchains are frozen alongside the proposal.
 
-Run `yarn test:compatibility:contracts` for the deterministic acceptance checks. Run `yarn build` immediately before `yarn test:compatibility`; the matrix packs the existing `dist/core-lib` output and records its SHA-256, so an older build would not represent the checked-out source. It then runs clean and immutable installations under core Yarn4.19.0, MC4.17.1, MO4.9.2, AO4.10.3 and the standalone MC API's declared4.7.0. Actual host framework/tooling versions are retained; MC's existing checked-in minimum-age setting is reproduced. `test-results/compatibility/` retains the candidate, native logs, peer explanations, locks and a report. The temporary fixture paths are printed and retained for inspection. This is an installation-surface rehearsal, not a full application build or completed source migration.
+Run `yarn test:compatibility:contracts` for the deterministic acceptance checks. Run `yarn build` immediately before `yarn test:compatibility`; the matrix packs the existing `dist/core-lib` output and records its SHA-256, so an older build would not represent the checked-out source. It then runs clean and immutable installations under core Yarn4.19.0, MC4.17.1, MO4.9.2, AO4.10.3 and the standalone MC API's declared4.7.0. Actual host framework/tooling versions are retained; MC's existing checked-in minimum-age setting is reproduced. `test-results/compatibility/` retains the candidate, native logs, peer explanations, locks and a report. The temporary fixture paths are printed and retained for inspection. This is an installation-surface rehearsal, not a full application build or completed source migration. The clean and immutable acceptance checks reject native peer warnings (YN0002, YN0060 and YN0086) in either the no-Core baseline or the candidate, even when Yarn exits zero. The baseline diff remains diagnostic: an existing warning is not a compatibility waiver.
 
 When changing a historical profile or its source contract, run `node tests/fixtures/compatibility/verify-source-contract.mjs WORKSPACE CORE_CHECKOUT YARN_4_7_BINARY` with local repositories containing the pinned Git objects and the official standalone Yarn binary. The verifier checks its pinned hash and independently derives profile values from the original manifests, locks, configuration and builder data. It does not accept matching edits to the two profile copies as source evidence. The separate `core-current-contract.json` describes the current build cohort and is checked against live source inputs before the matrix packs a candidate; update it deliberately alongside a coherent core upgrade.
 
@@ -222,6 +222,33 @@ Repository administrators must verify real clean, failing and fork workflow beha
 For every candidate, retain source/run identity, native results, the tested tarball and digest, the dependency report and independent review. The EXUI code owners review engineering changes; name a security champion for weekly alert/update triage and monthly access, exception, toolchain and compatibility reviews. Assign remediation dates under the applicable policy instead of inventing a repository SLA. An escaped defect needs a cause-led regression that fails under the original fault.
 
 Library package publication remains disabled. Before adoption, consumer and release owners must accept real app builds/journeys, supported dependency cohorts, input/privacy and accessibility behaviour, an SBOM/licence review, retained evidence and a rollback rehearsal. A future authorised release must publish the tested bytes and verify the downloaded digest; successful synthetic fixtures alone do not establish those conditions.
+
+### Rehearse a candidate release set offline
+
+Use Node 24.22.2, the installed workspace dependencies and `/usr/bin/tar`. Prepare an expected release set from the independently retained package records, with one `name`, exact `version` and lowercase SHA-256 `sha256` per member. Include each Core, Translation facade, Media Viewer and payment artifact required by the candidate plan. This example shows the record shape for one member of a local preview set.
+
+```json
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "name": "@hmcts/rpx-xui-core-lib",
+      "version": "0.0.0",
+      "sha256": "<SHA-256 from the retained package evidence>"
+    }
+  ]
+}
+```
+
+Pass the expected record and the actual prepacked tarballs being checked. The package lane retains the Core tarball at `test-results/package-evidence/candidate.tgz` and its digest in `test-results/package.json` under `package.sha256`.
+
+```sh
+node scripts/check-release-set.mjs expected.json core.tgz translation.tgz viewer.tgz payment.tgz
+```
+
+The verifier reads the supplied files and writes a JSON confirmation to stdout only when every archive matches its expected digest, name and version. To rehearse partial publication, omit a member, then supply a member from the previous set. Both attempts must fail. Recheck the separately retained previous set, then supply the missing candidate member and verify the complete candidate again.
+
+This checks local package identities and completeness. The release owner still needs to agree the publishable version set, authorize trusted publication, verify the registry-resolved tuple and consumer locks, and rehearse recovery. See the [migration playbook](https://hmcts.atlassian.net/wiki/spaces/EXUI/pages/377619157).
 
 ## Design and contribution
 
