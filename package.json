@@ -123,6 +123,7 @@
     "zone.js": "0.15.1"
   },
   "resolutions": {
+    "express@npm:^5.3.0/body-parser": "^2.4.0",
     "eslint@npm:10.15.0/minimatch": "11.0.9",
     "@eslint/config-array@npm:0.23.6/minimatch": "11.0.9",
     "@typescript-eslint/typescript-estree@npm:8.72.2/minimatch": "11.0.9",

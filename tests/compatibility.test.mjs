@@ -16,6 +16,24 @@ const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/compatibil
 const manifest = fixture('prospective-package.json');
 const ledger = fixture('dependency-ledger.json');
 
+test('Core Node dependency floors include the current Node-lib security fixes', () => {
+  const root = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const core = JSON.parse(readFileSync(new URL('../projects/core-lib/package.json', import.meta.url), 'utf8'));
+  const nodeWorkspace = JSON.parse(readFileSync(new URL('../projects/core-lib/node/package.json', import.meta.url), 'utf8'));
+  const lock = yaml.load(readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
+  assert.equal(core.dependencies.axios, '^1.21.1');
+  assert.equal(core.dependencies.joi, '^18.3.2');
+  assert.equal(nodeWorkspace.devDependencies.axios, core.dependencies.axios);
+  assert.equal(nodeWorkspace.devDependencies.joi, core.dependencies.joi);
+  assert.equal(nodeWorkspace.devDependencies.express, '^5.3.0');
+  assert.equal(root.resolutions['express@npm:^5.3.0/body-parser'], '^2.4.0');
+  assert.equal(lock['express@npm:^5.2.1, express@npm:^5.3.0'].version, '5.3.0');
+  assert.equal(lock['body-parser@npm:^2.3.0'].version, '2.4.0');
+  assert.equal(core.peerDependencies.express, '^5.2.1', 'Keep the optional package peer compatible with current Manage Org until its consumer cutover');
+  assert.equal(manifest.dependencies.axios, '1.21.1');
+  assert.equal(manifest.dependencies.joi, '18.3.2');
+});
+
 test('current core projection resolves a Yarn patched package without changing its locked version', () => {
   const patch = 'patch:@angular/build@npm%3A20.3.43#~/.yarn/patches/build.patch';
   const projection = compatibility.currentCoreProjection(

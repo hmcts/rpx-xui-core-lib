@@ -50,6 +50,8 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
     'mermaid@npm:11.17.2/katex': '0.19.1',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
+    // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
+    'express@npm:^5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
     'lmdb': '3.5.1',
     '@lmdb/lmdb-darwin-arm64': '3.5.1',
