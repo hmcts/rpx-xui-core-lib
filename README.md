@@ -445,7 +445,7 @@ Core error-summary links use a route-relative Angular fragment. In consumer apps
 
 When a work-allocation task lookup fails before submission, the editor keeps the form values, displays the existing alert and enables Submit for a manual retry. Once CCD accepts the event, a subsequent task-completion failure confirms the saved event and displays the existing manual-completion warning. An optional event opened from an obsolete task link continues without a task. Automatic selection uses the signed-in user’s assigned task regardless of its position in the response.
 
-Cancelling an event restores the previous query parameters and fragment, including when upgrading a legacy case-details path. Dismissing draft deletion enables the event button again. Query navigation and draft deletion release their own loading indicators when they finish. Normal event navigation continues to hand its indicator to the destination.
+Cancelling an event restores the previous query parameters and fragment, including when upgrading a legacy case-details path. Dismissing draft deletion enables the event button again. Query navigation and draft deletion release their own loading indicators when they finish. Normal event navigation continues to hand its indicator to the destination. A caller that passes `'caller'` to `deleteDraft` or `HttpService.delete` must release its own loading token. Callers that omit the argument retain the existing shared navigation cleanup on HTTP errors.
 
 ### Case editor activity polling
 

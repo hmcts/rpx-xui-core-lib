@@ -1,11 +1,13 @@
 import { Component, EventEmitter, SimpleChange } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, ActivatedRouteSnapshot, createUrlTreeFromSnapshot, DefaultUrlSerializer, Router, UrlTree } from '@angular/router';
 import { BehaviorSubject, firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { DraftService } from '../../projects/core-lib/case/editor-source/lib/shared/services/draft/draft.service';
 import { AlertService } from '../../projects/core-lib/case/editor-source/lib/shared/services/alert/alert.service';
-import { LoadingService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { HttpErrorService, HttpService, LoadingService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseEditComponent, CaseEventTriggerComponent, CaseFullAccessViewComponent, EventCompletionStateMachineService, viewerRouting } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { WorkAllocationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/work-allocation.service';
 import { CaseEventCompletionComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-event-completion/case-event-completion.component';
@@ -191,6 +193,67 @@ describe('Case event lifecycle', () => {
       expect(active).toBe(false);
     }
     vi.restoreAllMocks();
+  });
+
+  it('keeps independent navigation loading through real draft HTTP failures in either operation order', async () => {
+    for (const status of [401, 500]) {
+      for (const navigationFirst of [false, true]) {
+        const loading = new LoadingService();
+        let active = false;
+        loading.isLoading.subscribe(value => { active = value; });
+        const response = new Subject<object>();
+        const auth = { signIn: vi.fn() };
+        const errors = new HttpErrorService(auth as unknown as ConstructorParameters<typeof HttpErrorService>[0], loading);
+        const http = new HttpService({ delete: () => response } as unknown as HttpClient, errors);
+        const drafts = new DraftService(http, { getViewOrDeleteDraftsUrl: (id: string) => '/drafts/' + id } as unknown as ConstructorParameters<typeof DraftService>[1], errors);
+        const closed = new Subject<string>();
+        const notify = vi.fn();
+        const viewer = Object.assign(Object.create(CaseFullAccessViewComponent.prototype), {
+          caseDetails: { case_id: 'DRAFT101' }, loadingService: loading, dialog: { open: () => ({ afterClosed: () => closed }) },
+          draftService: drafts, errorNotifierService: { announceError: vi.fn() }, navigationNotifierService: { announceNavigation: notify }
+        });
+        function beginNavigation() { loading.addSharedSpinner(loading.register()); }
+        if (navigationFirst) beginNavigation();
+        await viewer.applyTrigger({ id: CaseViewEventIds.DELETE });
+        closed.next('Delete'); closed.complete();
+        if (!navigationFirst) beginNavigation();
+        response.error(new HttpErrorResponse({ status, statusText: 'synthetic failure' }));
+        expect(auth.signIn).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
+        expect(errors.removeError().status).toBe(status);
+        expect(notify).toHaveBeenCalledExactlyOnceWith({ action: NavigationOrigin.ERROR_DELETING_DRAFT });
+        expect(viewer.isEventButtonClicked).toBe(false);
+        expect(loading.hasSharedSpinner()).toBe(true);
+        expect(active).toBe(true);
+        loading.unregisterSharedSpinner();
+        expect(active).toBe(false);
+      }
+    }
+  });
+
+  it('retains default shared-spinner cleanup and sign-in for existing draft and HTTP delete callers', async () => {
+    for (const direct of [true, false]) {
+      const loading = new LoadingService();
+      const response = new Subject<object>();
+      const auth = { signIn: vi.fn() };
+      const errors = new HttpErrorService(auth as unknown as ConstructorParameters<typeof HttpErrorService>[0], loading);
+      const http = new HttpService({ delete: () => response } as unknown as HttpClient, errors);
+      const drafts = new DraftService(http, { getViewOrDeleteDraftsUrl: (id: string) => '/drafts/' + id } as unknown as ConstructorParameters<typeof DraftService>[1], errors);
+      let active = false;
+      loading.isLoading.subscribe(value => { active = value; });
+      const firstToken = loading.register();
+      loading.addSharedSpinner(firstToken);
+      loading.addSharedSpinner(loading.register());
+      const outcome = firstValueFrom(direct ? http.delete('/test') : drafts.deleteDraft('DRAFT101'));
+      response.error(new HttpErrorResponse({ status: 401 }));
+      await expect(outcome).rejects.toMatchObject({ status: 401 });
+      expect(auth.signIn).toHaveBeenCalledOnce();
+      expect(loading.hasSharedSpinner()).toBe(true);
+      loading.unregister(firstToken);
+      expect(active).toBe(true);
+      loading.unregisterSharedSpinner();
+      expect(loading.hasSharedSpinner()).toBe(false);
+      expect(active).toBe(false);
+    }
   });
 
   it('releases draft and query loading on exit while preserving other operations and the ordinary handoff', async () => {

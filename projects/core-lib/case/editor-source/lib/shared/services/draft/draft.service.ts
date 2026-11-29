@@ -72,14 +72,14 @@ export class DraftService {
 
   // Preserve the Toolkit public return type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-empty-object-type
-  public deleteDraft(draftId: string): Observable<{} | any> {
+  public deleteDraft(draftId: string, loadingOwner?: 'caller'): Observable<{} | any> {
     const url = this.appConfig.getViewOrDeleteDraftsUrl(draftId.slice(DRAFT_PREFIX.length));
     const headers = new HttpHeaders()
       .set('experimental', 'true')
       .set('Accept', DraftService.V2_MEDIATYPE_DRAFT_DELETE)
       .set('Content-Type', 'application/json');
     return this.http
-      .delete(url, {headers, observe: 'body'}).pipe(
+      .delete(url, {headers, observe: 'body'}, loadingOwner).pipe(
         catchError((error: Parameters<HttpErrorService['setError']>[0]) => {
           this.errorService.setError(error);
           return throwError(error);

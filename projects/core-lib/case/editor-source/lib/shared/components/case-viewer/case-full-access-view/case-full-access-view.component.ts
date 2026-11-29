@@ -259,7 +259,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
         switchMap(result => {
           if (result !== 'Delete') return EMPTY;
           const spinner = this.loadingService.register();
-          return this.draftService.deleteDraft(this.caseDetails.case_id).pipe(finalize(() => this.loadingService.unregister(spinner)));
+          return this.draftService.deleteDraft(this.caseDetails.case_id, 'caller').pipe(finalize(() => this.loadingService.unregister(spinner)));
         }),
         finalize(() => { this.isEventButtonClicked = false; })
       ).subscribe({

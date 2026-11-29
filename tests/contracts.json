@@ -2535,6 +2535,8 @@
       "Case event lifecycle selects the owned task independently of row order and absent identity aliases",
       "Case event lifecycle honours valid explicit task selection and redirects required events and ambiguous optional lists",
       "Case event lifecycle releases only the deletion spinner on draft delete success or error",
+      "Case event lifecycle keeps independent navigation loading through real draft HTTP failures in either operation order",
+      "Case event lifecycle retains default shared-spinner cleanup and sign-in for existing draft and HTTP delete callers",
       "Case event lifecycle releases draft and query loading on exit while preserving other operations and the ordinary handoff",
       "Case event lifecycle preserves prior query parameters and fragments when cancelling an event",
       "Event completion migration contract initialises the state machine and emits only a non-completable result",

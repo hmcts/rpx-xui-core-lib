@@ -58,8 +58,8 @@ export class HttpErrorService {
 
   // Preserve the Toolkit public type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public handle(error: HttpErrorResponse | any, redirectIfNotAuthorised = true): Observable<never> {
-    if (this.loadingService.hasSharedSpinner()){
+  public handle(error: HttpErrorResponse | any, redirectIfNotAuthorised = true, loadingOwner?: 'caller'): Observable<never> {
+    if (loadingOwner !== 'caller' && this.loadingService.hasSharedSpinner()) {
       this.loadingService.unregisterSharedSpinner();
     }
     const httpError: HttpError = HttpErrorService.convertToHttpError(error);

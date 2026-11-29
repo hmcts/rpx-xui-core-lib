@@ -93,12 +93,12 @@ export class HttpService {
    */
   // Preserve the Toolkit public type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public delete(url: string, options?: OptionsType): Observable<any> {
+  public delete(url: string, options?: OptionsType, loadingOwner?: 'caller'): Observable<any> {
     return this.httpclient
       .delete(url, this.setDefaultValue(options))
       .pipe(
         catchError((res: HttpErrorResponse) => {
-          return this.httpErrorService.handle(res);
+          return this.httpErrorService.handle(res, true, loadingOwner);
         })
       );
   }
