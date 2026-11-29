@@ -25,25 +25,79 @@ async function main() {
     await testListLength.waitFor({ state: 'attached' });
     assert.equal(await testListLength.inputValue(), '100', 'test pagination defaults to 100 rows');
     assert.equal(await page.evaluate("jQuery('#test-list-table').DataTable().page.len()"), 100, 'the active DataTable defaults to 100 rows');
-    const requiredEvidence = page.locator('#required-browser-evidence');
-    if (await requiredEvidence.count()) {
-      assert.equal(await requiredEvidence.evaluate((section) => Boolean(section.closest('#TabDashboard'))), true, 'required browser evidence appears on the Dashboard');
-      assert.equal(await requiredEvidence.evaluate((section) => Boolean(section.closest('#TabTests'))), false, 'required browser evidence is not hidden in the Tests tab');
-      assert.equal(await requiredEvidence.evaluate((section) => section.parentElement?.classList.contains('container-fluid')), true, 'required browser evidence uses the main dashboard container');
-      assert.equal(await page.evaluate(() => {
-        const metrics = document.querySelector('#TabDashboard .report-metrics');
-        const evidence = document.querySelector('#required-browser-evidence');
-        const dashboardRow = document.querySelector('#TabDashboard > .container-fluid > .row');
-        return Boolean(metrics && evidence && dashboardRow && metrics.compareDocumentPosition(evidence) & Node.DOCUMENT_POSITION_FOLLOWING && evidence.compareDocumentPosition(dashboardRow) & Node.DOCUMENT_POSITION_FOLLOWING);
-      }), true, 'required browser evidence follows the test summary and precedes dashboard feature cards');
-      assert.equal(await requiredEvidence.evaluate((section) => section.classList.contains('required-browser-evidence-card')), true, 'required browser evidence uses the report card layout');
-      assert.equal(await requiredEvidence.evaluate((section) => getComputedStyle(section).borderRadius !== '0px'), true, 'required browser evidence has the report card styling');
-    }
+    const cache = path.basename(path.dirname(report)) === 'cache-upgrade';
     const diagnosticMatrix = process.argv.includes('--diagnostic-matrix');
-    if (process.argv.includes('--feature-matrix') || diagnosticMatrix) {
-      const matrix = page.locator('#feature-evidence-matrix');
-      assert.equal(await matrix.count(), 1, 'feature evidence matrix is rendered once');
-      assert.equal(await matrix.isVisible(), true, 'feature evidence matrix is visible');
+    const withMatrix = !cache && !process.argv.includes('--browser-only');
+    const expectedTabs = ['Dashboard', 'Tests'];
+    if (!cache) expectedTabs.push('Browser contracts');
+    if (withMatrix) expectedTabs.push('Feature evidence');
+    const tabs = page.getByRole('tablist', { name: 'Report views' });
+    assert.deepEqual(await tabs.getByRole('tab').allTextContents().then(texts => texts.map(text => text.trim())), expectedTabs);
+    assert.equal(await tabs.locator('.report-density, .report-reset').count(), 0, 'layout controls stay outside the view tabs');
+    assert.equal(await tabs.evaluate(list => list.parentElement.firstElementChild === list), true, 'view tabs precede layout controls');
+    const dashboard = tabs.getByRole('tab', { name: 'Dashboard', exact: true });
+    assert.equal(await dashboard.getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#TabDashboard #required-browser-evidence, #TabDashboard #feature-evidence-matrix').count(), 0);
+    const metrics = page.locator('#TabDashboard .report-metrics');
+    const initialMetrics = await metrics.boundingBox();
+    assert.ok(initialMetrics && initialMetrics.y >= 0 && initialMetrics.y < page.viewportSize().height, 'Dashboard metrics are initially in view');
+    await dashboard.focus();
+    const lastTab = expectedTabs[expectedTabs.length - 1];
+    for (const [key, label] of [['End', lastTab], ['Home', 'Dashboard'], ['ArrowLeft', lastTab], ['Home', 'Dashboard']]) {
+      await page.keyboard.press(key);
+      const selected = tabs.getByRole('tab', { name: label, exact: true });
+      assert.equal(await selected.getAttribute('aria-selected'), 'true');
+      assert.equal(await selected.evaluate(button => document.activeElement === button), true);
+      assert.equal(await page.getByRole('tabpanel', { name: label, exact: true }).isVisible(), true);
+    }
+    const requiredEvidence = page.locator('#required-browser-evidence');
+    const matrix = page.locator('#feature-evidence-matrix');
+    assert.equal(await requiredEvidence.count(), cache ? 0 : 1);
+    assert.equal(await matrix.count(), withMatrix ? 1 : 0);
+    if (!cache) {
+      assert.equal(await requiredEvidence.isVisible(), false);
+      await dashboard.focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await tabs.getByRole('tab', { name: 'Tests', exact: true }).getAttribute('aria-selected'), 'true');
+      await page.keyboard.press('ArrowRight');
+      const panel = page.getByRole('tabpanel', { name: 'Browser contracts' });
+      assert.equal(await panel.locator('#required-browser-evidence').isVisible(), true);
+      assert.equal(await requiredEvidence.evaluate(section => getComputedStyle(section).borderRadius), '16px');
+      const identity = requiredEvidence.locator('details', { has: page.getByText('Run identity and provenance', { exact: true }) });
+      assert.equal(await identity.count(), 1);
+      assert.equal(await identity.locator('p').isVisible(), false);
+      const contracts = requiredEvidence.getByRole('region');
+      if (!await contracts.count()) {
+        assert.ok(diagnosticMatrix, 'a complete browser report must include its required outcome table');
+        assert.equal(await requiredEvidence.locator('.required-browser-evidence-unavailable').isVisible(), true);
+      } else {
+        assert.equal(await contracts.locator('thead th').first().evaluate(cell => getComputedStyle(cell).position), 'sticky');
+        assert.equal(await contracts.locator('tbody th').first().evaluate(cell => getComputedStyle(cell).position), 'sticky');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await contracts.focus();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(element => element.scrollLeft > 0, await contracts.elementHandle(), { timeout: 3000 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+      }
+    }
+    if (withMatrix) {
+      await tabs.getByRole('tab', { name: 'Feature evidence' }).click();
+      assert.equal(await page.getByRole('tabpanel', { name: 'Feature evidence' }).locator('#feature-evidence-matrix').isVisible(), true);
+      assert.equal(await requiredEvidence.isVisible(), false);
+      assert.equal(await matrix.evaluate(section => getComputedStyle(section).borderRadius), '16px');
+      assert.equal(await matrix.locator('thead th').first().evaluate(cell => getComputedStyle(cell).position), 'sticky');
+      assert.equal(await matrix.locator('tbody th').first().evaluate(cell => getComputedStyle(cell).position), 'sticky');
+      const provenance = matrix.locator('details', { has: page.getByText('Run identity and provenance', { exact: true }) });
+      assert.equal(await provenance.count(), 1);
+      assert.equal(await provenance.locator('p').isVisible(), false);
+      await provenance.locator('summary').click();
+      assert.match(await provenance.innerText(), /source snapshot .*run .*attempt/i);
+      await provenance.locator('summary').click();
+      const scope = matrix.locator('details', { has: page.getByText('Migration scope and remaining gaps', { exact: true }) });
+      assert.equal(await scope.getAttribute('open'), null);
+      await scope.locator('summary').click();
+      assert.equal(await scope.locator('p').textContent(), featureMapping.unmigrated.join(' '));
+      await scope.locator('summary').click();
       const rows = matrix.locator('tbody tr');
       const expectedFeatures = [...featureMapping.features, ...featureMapping.suiteGroups, ...featureMapping.fallbacks].map(row => row.feature);
       assert.deepEqual(await rows.locator('th[scope="row"]').allTextContents(), expectedFeatures, 'mapped features are rendered in order');
@@ -72,6 +126,10 @@ async function main() {
       assert.ok(after.left + after.width >= after.content - 2, 'last column is reachable with keyboard');
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await dashboard.click();
+    const returnedMetrics = await metrics.boundingBox();
+    assert.ok(returnedMetrics && returnedMetrics.y >= 0 && returnedMetrics.y < page.viewportSize().height, 'returning to Dashboard shows its metrics');
     assert.equal(await page.locator('#report-injected').count(), 0, 'metadata cannot inject HTML elements');
     assert.equal(await page.evaluate(() => Boolean(globalThis['__reportInjected'])), false, 'metadata cannot execute scripts');
     await page.locator('.report-metric').first().waitFor();
@@ -111,6 +169,27 @@ async function main() {
     assert.ok(await modal.locator('.result-tabcontent[style*="display: block"] .stepLine').count(), 'native test steps render');
     if ((await page.locator('#test-list-table').textContent()).includes('axe label')) {
       assert.ok((await modal.locator('.stepLine').allTextContents()).some(text => text.includes('</body>') && text.includes('<script')), 'hostile step metadata remains literal text');
+    }
+    if (process.argv.includes('--failure-artifacts')) {
+      await modal.getByRole('button', { name: 'Errors', exact: true }).click();
+      const failure = modal.locator('[id^="TabErrors-"]');
+      assert.equal(await failure.isVisible(), true);
+      assert.match(await failure.innerText(), /Expected: 2/);
+      await modal.getByRole('button', { name: 'Screenshots', exact: true }).click();
+      const screenshot = modal.locator('[id^="TabScreenshots-"] img').first();
+      await screenshot.waitFor();
+      assert.ok(await screenshot.evaluate(image => image instanceof HTMLImageElement && image.naturalWidth > 0));
+      await modal.getByRole('button', { name: 'Trace', exact: true }).click();
+      const trace = modal.locator('[id^="TabTrace-"]');
+      const download = trace.locator('a[download]');
+      assert.equal(await download.isVisible(), true);
+      const downloaded = page.waitForEvent('download');
+      await download.click();
+      assert.equal((await downloaded).suggestedFilename(), 'trace.zip');
+      const viewer = trace.getByRole('link', { name: 'Open in Playwright Trace Viewer' });
+      assert.equal(await viewer.isVisible(), true);
+      assert.equal(new URL(await viewer.getAttribute('href')).origin, 'https://trace.playwright.dev');
+      assert.equal(await modal.getByRole('button', { name: 'Video', exact: true }).count(), 0);
     }
     await modal.locator('[data-bs-dismiss="modal"]').first().click();
     for (const width of [390, 1280]) {

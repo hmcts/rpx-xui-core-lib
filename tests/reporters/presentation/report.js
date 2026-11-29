@@ -573,15 +573,86 @@ document.querySelectorAll('[id^="TabTrace-"]').forEach((panel) => {
   download.parentElement.append(note);
 });
 
-// Keep required browser evidence with the dashboard summary instead of after the tabbed report.
+// The aggregate gate appends feature evidence after this script in the completed HTML.
 if (window.jQuery)
   $(document).ready(() => {
-    const evidence = document.querySelector('#required-browser-evidence');
-    const dashboard = document.querySelector('#TabDashboard > .container-fluid');
-    const metrics = dashboard?.querySelector('.report-metrics');
-    const dashboardRow = dashboard?.querySelector(':scope > .row');
-    if (!evidence || !dashboard) return;
-    if (metrics) metrics.after(evidence);
-    else if (dashboardRow) dashboard.insertBefore(evidence, dashboardRow);
-    else dashboard.prepend(evidence);
+    const testPanel = document.getElementById('TabTests');
+    const navigation = document.querySelector('.main-tablinks')?.parentElement;
+    if (!testPanel || !navigation) return;
+    const nativeTabs = document.createElement('div');
+    nativeTabs.setAttribute('role', 'tablist');
+    nativeTabs.setAttribute('aria-label', 'Report views');
+    navigation.prepend(nativeTabs);
+    nativeTabs.append(...navigation.querySelectorAll('.main-tablinks'));
+    const panels = ['TabDashboard', 'TabTests'];
+
+    for (const [id, label, sectionId] of [
+      ['TabBrowserContracts', 'Browser contracts', 'required-browser-evidence'],
+      ['TabFeatureEvidence', 'Feature evidence', 'feature-evidence-matrix']
+    ]) {
+      const section = document.getElementById(sectionId);
+      if (!section) continue;
+      const panel = document.createElement('div');
+      panel.id = id;
+      panel.className = 'main-tabcontent report-evidence-panel';
+      panel.style.display = 'none';
+      testPanel.parentElement.append(panel);
+      panel.append(section);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'main-tablinks';
+      button.textContent = label;
+      button.addEventListener('click', event => window.openMainTab(event, id));
+      nativeTabs.append(button);
+      panels.push(id);
+    }
+
+    const disclose = (paragraph, label) => {
+      if (!paragraph) return;
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = label;
+      paragraph.before(details);
+      details.append(summary, paragraph);
+    };
+    disclose(document.querySelector('#required-browser-evidence .required-browser-evidence-run'), 'Run identity and provenance');
+    const matrix = document.getElementById('feature-evidence-matrix');
+    if (matrix) {
+      const [, identity, scope] = matrix.querySelectorAll(':scope > p');
+      disclose(identity, 'Run identity and provenance');
+      disclose(scope, 'Migration scope and remaining gaps');
+      for (const heading of matrix.querySelectorAll('thead th:not(:first-child)')) {
+        const lane = heading.textContent.trim();
+        heading.title = lane;
+        heading.textContent = lane.charAt(0).toUpperCase() + lane.slice(1).replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+      }
+    }
+
+    const buttons = [...nativeTabs.querySelectorAll('.main-tablinks')];
+    for (const [index, button] of buttons.entries()) {
+      const panel = document.getElementById(panels[index]);
+      button.id = panels[index] + '-tab';
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-controls', panel.id);
+      button.setAttribute('aria-selected', String(index === 0));
+      button.tabIndex = index === 0 ? 0 : -1;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', button.id);
+      button.addEventListener('click', () => {
+        for (const other of buttons) {
+          other.setAttribute('aria-selected', String(other === button));
+          other.tabIndex = other === button ? 0 : -1;
+        }
+        // A tall evidence panel can leave the next view scrolled past its summary.
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+      button.addEventListener('keydown', event => {
+        const next = { ArrowLeft: (index + buttons.length - 1) % buttons.length, ArrowRight: (index + 1) % buttons.length,
+          Home: 0, End: buttons.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        buttons[next].focus();
+        buttons[next].click();
+      });
+    }
   });
