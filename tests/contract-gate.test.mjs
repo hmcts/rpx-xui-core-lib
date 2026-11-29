@@ -382,6 +382,9 @@ addedBrowserJourneys.push(
   'Toolkit editor tabs select the route fragment and keep tab and panel state aligned',
   'Toolkit editor tabs default to the first panel for absent and invalid fragments',
   'Toolkit editor tabs expose accessible semantics and support keyboard navigation',
+  'Toolkit body entry renders its projected content',
+  'Toolkit alert entry renders its configured state and notification banner emits its link action',
+  'Toolkit shell entries have no serious automated accessibility violations',
 );
 const cacheJourneys = [
   "baseline: legacy to core preserves valid cached translation",
@@ -423,6 +426,7 @@ const packageIds = [
 
 ];
 packageIds.push('package.editor-tabs-selective-entry');
+packageIds.push('package.toolkit-shell-types', 'package.toolkit-shell-selective-entry-graphs');
 
 packageIds.push("package.session-storage-behavior", "package.session-storage-graph", "package.task-data-behavior", "package.task-data-graph", "package.case-sharing-state-graph", "package.case-sharing-state-behavior", "package.cookie-behavior", "package.cookie-graph", "package.cookie-banner-behavior", "package.cookie-banner-graph", "package.terms-type", "package.terms-graph", "package.window-behavior", "package.window-graph", "package.locations-behavior", "package.locations-graph", "package.ref-data-behavior", "package.ref-data-graph");
 
@@ -813,6 +817,19 @@ test('Toolkit editor tab checks are assigned to their feature report', () => {
       { projectName: 'chromium', title: 'Toolkit editor tabs expose accessible semantics and support keyboard navigation', feature: 'toolkit-shell' },
     ],
     package: ['package.editor-tabs-selective-entry'],
+  });
+});
+
+test('Toolkit editor shell checks are assigned to their feature report', () => {
+  const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  assert.deepEqual(map.features.find(row => row.feature === 'Toolkit editor shell modules')?.contracts, {
+    browser: [
+      { projectName: 'chromium', title: 'Toolkit body entry renders its projected content', feature: 'toolkit-shell' },
+      { projectName: 'chromium', title: 'Toolkit alert entry renders its configured state and notification banner emits its link action', feature: 'toolkit-shell' },
+      { projectName: 'chromium', title: 'Toolkit shell entries have no serious automated accessibility violations', feature: 'toolkit-shell' },
+    ],
+    editorUnit: ['Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries'],
+    package: ['package.toolkit-shell-types', 'package.toolkit-shell-selective-entry-graphs'],
   });
 });
 

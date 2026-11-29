@@ -19,7 +19,7 @@ import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { HeadersModule } from '../../../components';
 import { TabsModule } from '@hmcts/rpx-xui-core-lib/case/editor-tabs';
 import { BannersModule } from '../../../components/banners/banners.module';
-import { BodyModule } from '../../../components/body/body.module';
+import { BodyModule } from '@hmcts/rpx-xui-core-lib/case/editor-body';
 import { FootersModule } from '../../../components/footer/footers.module';
 import { FormModule } from '../../../components/form/form.module';
 import { CaseEditDataModule } from '../../commons/case-edit-data';

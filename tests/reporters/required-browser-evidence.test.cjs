@@ -52,6 +52,9 @@ hmcts-shell|main wrapper and primary navigation have no serious automated access
 toolkit-shell|Toolkit editor tabs select the route fragment and keep tab and panel state aligned
 toolkit-shell|Toolkit editor tabs default to the first panel for absent and invalid fragments
 toolkit-shell|Toolkit editor tabs expose accessible semantics and support keyboard navigation
+toolkit-shell|Toolkit body entry renders its projected content
+toolkit-shell|Toolkit alert entry renders its configured state and notification banner emits its link action
+toolkit-shell|Toolkit shell entries have no serious automated accessibility violations
 service-messages|a corrupt dismissal cookie does not hide service messages
 service-messages|renders sanitized message and dismisses it with the keyboard across reloads
 service-messages|service messages have no automated accessibility violations

@@ -1,4 +1,10 @@
 .govuk-notification-banner {
+  color: #fff;
+
+  .govuk-notification-banner__link,
+  .govuk-notification-banner__link:visited {
+    color: #fff;
+  }
 
   .govuk-notification-banner__content {
 

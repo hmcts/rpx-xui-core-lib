@@ -3244,6 +3244,30 @@
         ],
         "package": ["package.editor-tabs-selective-entry"]
       }
+    },
+    {
+      "feature": "Toolkit editor shell modules",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit body entry renders its projected content",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit shell entries have no serious automated accessibility violations",
+            "feature": "toolkit-shell"
+          }
+        ],
+        "editorUnit": ["Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries"],
+        "package": ["package.toolkit-shell-types", "package.toolkit-shell-selective-entry-graphs"]
+      }
     }
   ],
   "suiteGroups": [

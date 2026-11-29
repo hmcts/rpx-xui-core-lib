@@ -417,6 +417,39 @@ try {
     report.package.editorTabsLoading = measured;
     await writeFile(join(evidence, 'editor-tabs-loading.json'), JSON.stringify(measured, null, 2) + '\n');
   });
+  await cp(join(root, 'tests/package/toolkit-shell-types.ts'), join(consumer, 'toolkit-shell-types.ts'));
+  await check('package.toolkit-shell-types', async () => {
+    const toolkitCompiler = join(consumer, 'node_modules/typescript/bin/tsc');
+    const options = [toolkitCompiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022', '--module', 'ESNext'];
+    await run('toolkit-shell-types-node', [...options, '--moduleResolution', 'node', 'toolkit-shell-types.ts'], consumer);
+    await run('toolkit-shell-types-bundler', [...options, '--moduleResolution', 'bundler', 'toolkit-shell-types.ts'], consumer);
+  });
+  await check('package.toolkit-shell-selective-entry-graphs', async () => {
+    const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+    /** @type {[string, string, string[]][]} */
+    const entries = [
+      ['editor-body', 'BodyModule', []],
+      ['editor-alert', 'AlertModule', ['@hmcts/rpx-xui-core-lib/i18n']],
+      ['editor-notification-banner', 'NotificationBannerModule', []],
+    ];
+    const measuredEntries = {};
+    for (const [entry, symbol, allowedCoreImports] of entries) {
+      const stem = `case-${entry}`;
+      const manifestEntry = `./case/${entry}`;
+      const expectedFile = `fesm2022/hmcts-rpx-xui-core-lib-${stem}.mjs`;
+      assert.deepEqual(installedManifest.exports[manifestEntry], {
+        types: `./case/${entry}/index.d.ts`, default: `./${expectedFile}`,
+      });
+      const declarations = await readFile(join(installed, 'case', entry, 'index.d.ts'), 'utf8');
+      assert.match(declarations, new RegExp(`\\b${symbol}\\b`), `${entry} must expose ${symbol}`);
+      const measured = await probeLoading(installed, expectedFile, symbol);
+      assert.deepEqual(measured.coreEntries, allowedCoreImports, `${entry} must load only its declared Core dependencies`);
+      assert.ok(!measured.payment && !measured.mediaViewer, `${entry} must exclude payment and Media Viewer`);
+      measuredEntries[entry] = measured;
+    }
+    report.package.toolkitShellLoading = measuredEntries;
+    await writeFile(join(evidence, 'toolkit-shell-loading.json'), JSON.stringify(measuredEntries, null, 2) + '\n');
+  });
   assert.equal(JSON.parse(await readFile(join(installed, 'node/package.json'), 'utf8')).type, 'commonjs', 'Packed Node marker must survive installation');
   const compiler = join(consumer, 'node_modules/typescript/bin/tsc');
   await check('package.strict-node', () => run('strict-node', [compiler, '-p', 'tsconfig.node.json'], consumer));

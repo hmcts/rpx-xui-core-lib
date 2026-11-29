@@ -327,6 +327,21 @@
       },
       {
         "projectName": "chromium",
+        "title": "Toolkit body entry renders its projected content",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit shell entries have no serious automated accessibility violations",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
         "title": "a corrupt dismissal cookie does not hide service messages",
         "feature": "service-messages"
       },
@@ -1620,6 +1635,8 @@
       "package.cookie-banner-graph",
       "package.editor-source-case-viewer-api-and-loading",
       "package.editor-tabs-selective-entry",
+      "package.toolkit-shell-types",
+      "package.toolkit-shell-selective-entry-graphs",
       "package.gov-controls-behavior",
       "package.gov-controls-browser",
       "package.gov-controls-types",
@@ -2608,7 +2625,8 @@
       "SessionStorageGuard allows navigation when user details are absent or valid JSON",
       "SessionStorageGuard redirects malformed user details without logging the stored value",
       "SessionStorageGuard uses the configured error route and logger for JSON null",
-      "SessionStorageGuard reuses the same guard class through its editor compatibility entry"
+      "SessionStorageGuard reuses the same guard class through its editor compatibility entry",
+      "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries"
     ]
   },
   "cookieBannerUnit": {

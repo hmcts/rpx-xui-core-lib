@@ -15,7 +15,7 @@ import {
   NotificationBannerConfig,
   NotificationBannerHeaderClass,
   NotificationBannerType
-} from '../../../../components/banners/notification-banner';
+} from '@hmcts/rpx-xui-core-lib/case/editor-notification-banner';
 import { ShowCondition } from '../../../directives';
 import { Activity, CaseField, CaseTab, CaseView, CaseViewTrigger, DRAFT_QUERY_PARAM, DisplayMode, Draft } from '../../../domain';
 import { CaseViewEventIds } from '../../../domain/case-view/case-view-event-ids.enum';
