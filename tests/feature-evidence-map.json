@@ -100,7 +100,8 @@
           "radio group validator rejects use on a non-group control with a clear error"
         ],
         "package": [
-          "package.validation-graph"
+          "package.validation-graph",
+          "package.validation-ao-reinvite"
         ]
       }
     },
@@ -395,6 +396,11 @@
           {
             "projectName": "chromium",
             "title": "validation axe detects the label rule when a checkbox label is removed",
+            "feature": "validation"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Approve Org nested role validation updates parent invite validity and submitted errors",
             "feature": "validation"
           }
         ]

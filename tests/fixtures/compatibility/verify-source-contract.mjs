@@ -8,10 +8,10 @@ import yaml from 'js-yaml';
 import { constructProfiles } from '../../../scripts/check-compatibility.mjs';
 
 const sources = {
-  core: { sha: '0d8830eef906dd21eac98680b19a3a20077bde91', manager: '4.19.0' },
-  'rpx-xui-webapp': { sha: '1a986f4dc87e6ea4598e30c042bf2b3072122b75', manager: '4.17.1' },
-  'rpx-xui-manage-organisations': { sha: '54fbc51bfe18eb03d8afdd988f58c73dddef8c18', manager: '4.9.2' },
-  'rpx-xui-approve-org': { sha: 'cb14ae0c048ad509bd5e71a58e4ba645592b9267', manager: '4.10.3' },
+  core: { sha: 'e2a51f94e30e19ef447533cc03f4adb89c6eb284', manager: '4.19.0' },
+  'rpx-xui-webapp': { sha: '3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5', manager: '4.17.1' },
+  'rpx-xui-manage-organisations': { sha: 'a2f8580f0815818e041650a4cce397c86789f9ca', manager: '4.9.2' },
+  'rpx-xui-approve-org': { sha: 'cc8a3ea8e06c49caee89e63214c1ea07cd6070e1', manager: '4.10.3' },
 };
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 

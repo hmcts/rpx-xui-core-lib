@@ -357,6 +357,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "Approve Org nested role validation updates parent invite validity and submitted errors",
+        "feature": "validation"
+      },
+      {
+        "projectName": "chromium",
         "title": "locale switches reuse persisted translations across English and page reloads",
         "feature": "i18n"
       },
@@ -1476,6 +1481,7 @@
       "package.physical-i18n",
       "package.root-runtime-empty",
       "package.validation-graph",
+      "package.validation-ao-reinvite",
       "package.sharing-graph",
       "package.loading-state-graph",
       "package.loading-state-behavior",
