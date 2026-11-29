@@ -223,6 +223,33 @@ For every candidate, retain source/run identity, native results, the tested tarb
 
 Library package publication remains disabled. Before adoption, consumer and release owners must accept real app builds/journeys, supported dependency cohorts, input/privacy and accessibility behaviour, an SBOM/licence review, retained evidence and a rollback rehearsal. A future authorised release must publish the tested bytes and verify the downloaded digest; successful synthetic fixtures alone do not establish those conditions.
 
+### Rehearse a candidate release set offline
+
+Use Node 24.22.2, the installed workspace dependencies and `/usr/bin/tar`. Prepare an expected release set from the independently retained package records, with one `name`, exact `version` and lowercase SHA-256 `sha256` per member. Include each Core, Translation facade, Media Viewer and payment artifact required by the candidate plan. This example shows the record shape for one member of a local preview set.
+
+```json
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "name": "@hmcts/rpx-xui-core-lib",
+      "version": "0.0.0",
+      "sha256": "<SHA-256 from the retained package evidence>"
+    }
+  ]
+}
+```
+
+Pass the expected record and the actual prepacked tarballs being checked. The package lane retains the Core tarball at `test-results/package-evidence/candidate.tgz` and its digest in `test-results/package.json` under `package.sha256`.
+
+```sh
+node scripts/check-release-set.mjs expected.json core.tgz translation.tgz viewer.tgz payment.tgz
+```
+
+The verifier reads the supplied files and writes a JSON confirmation to stdout only when every archive matches its expected digest, name and version. To rehearse partial publication, omit a member, then supply a member from the previous set. Both attempts must fail. Recheck the separately retained previous set, then supply the missing candidate member and verify the complete candidate again.
+
+This checks local package identities and completeness. The release owner still needs to agree the publishable version set, authorize trusted publication, verify the registry-resolved tuple and consumer locks, and rehearse recovery. See the [migration playbook](https://hmcts.atlassian.net/wiki/spaces/EXUI/pages/377619157).
+
 ## Design and contribution
 
 - [EXUI-5327](https://hmcts.atlassian.net/browse/EXUI-5327)
