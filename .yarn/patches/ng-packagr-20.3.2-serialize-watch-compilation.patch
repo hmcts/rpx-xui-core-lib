@@ -1,0 +1,39 @@
+diff --git a/src/lib/ng-package/package.transform.js b/src/lib/ng-package/package.transform.js
+--- a/src/lib/ng-package/package.transform.js
++++ b/src/lib/ng-package/package.transform.js
+@@ -113,4 +113,25 @@
+         graph.watcher = watcher;
+-        return onFileChange.pipe((0, rxjs_1.map)(fileChange => (0, file_watcher_1.invalidateEntryPointsAndCacheOnFileChange)(graph, [fileChange.filePath], sourcesFileCache)), (0, rxjs_1.filter)(isChanged => isChanged), (0, rxjs_1.debounceTime)(100), (0, rxjs_1.tap)(() => log.msg(FileChangeDetected)), (0, rxjs_1.startWith)(undefined), (0, rxjs_1.map)(() => graph));
+-    }), (0, rxjs_1.switchMap)(graph => {
++        const pendingPaths = new Set();
++        let notificationQueued = false;
++        return onFileChange.pipe(
++            (0, rxjs_1.tap)(change => pendingPaths.add(change.filePath)),
++            (0, rxjs_1.debounceTime)(100),
++            (0, rxjs_1.filter)(() => !notificationQueued),
++            (0, rxjs_1.tap)(() => { notificationQueued = true; }),
++            (0, rxjs_1.startWith)(null),
++            (0, rxjs_1.concatMap)(change => {
++                notificationQueued = false;
++                if (change !== null) {
++                    const paths = [...pendingPaths];
++                    pendingPaths.clear();
++                    if (!paths.length || !(0, file_watcher_1.invalidateEntryPointsAndCacheOnFileChange)(graph, paths, sourcesFileCache)) {
++                        return rxjs_1.EMPTY;
++                    }
++                    log.msg(FileChangeDetected);
++                }
++                return compile(graph);
++            })
++        );
++    }));
++    function compile(graph) {
+         const startTime = Date.now();
+@@ -123,5 +144,5 @@
+             log.msg(FailedWaitingForFileChange);
+-            return rxjs_1.NEVER;
++            return rxjs_1.EMPTY;
+         }), (0, rxjs_1.tap)(() => log.msg(CompleteWaitingForFileChange)));
+-    }));
++    }
+ };
