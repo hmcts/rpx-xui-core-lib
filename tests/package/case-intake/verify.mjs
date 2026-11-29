@@ -60,7 +60,11 @@ async function inspectOutput(workspace, evidence) {
     const map = await readJson(join(directory, `${basename(file)}.map`));
     for (const name of map.sources) sources.add(name);
   }
-  const graph = { inputs: [...inputs].sort(), sourceMaps: [...sources].sort() };
+  const byPath = (left, right) => {
+    if (left === right) return 0;
+    return left < right ? -1 : 1;
+  };
+  const graph = { inputs: [...inputs].sort(byPath), sourceMaps: [...sources].sort(byPath) };
   await cp(statsFile, join(evidence, 'angular-stats.json'));
   await writeFile(join(evidence, 'graph.json'), JSON.stringify(graph, null, 2) + '\n');
 
