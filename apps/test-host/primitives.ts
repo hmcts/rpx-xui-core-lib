@@ -17,6 +17,7 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
     <button type="button" (click)="showBanner = !showBanner">Toggle banner</button>
     <xuilib-hmcts-banner [message]="showBanner ? 'Saved' : ''" type="success" title="Update" [showMessageIcon]="true" [messageBoldText]="true" />
     <xuilib-gov-label [config]="{label:'Case name', name:'caseName', id:'caseName', isPageHeading:heading, classes:'govuk-label--m', optional:'yes'}" />
+    <input id="caseName" />
     <xuilib-gov-uk-fieldset [config]="{legend:'Shared choices', id:'shared-choices', isPageHeading:false, classes:'govuk-fieldset__legend--m'}">
       <xuilib-gov-label [config]="{label:'Shared field', name:'sharedField', id:'shared-field', isPageHeading:false, classes:'govuk-label'}" />
       <input id="shared-field" />

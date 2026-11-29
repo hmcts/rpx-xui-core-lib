@@ -2,6 +2,17 @@ import { test, expect } from '@playwright/test';
 
 test('the combined form entries render one shared fieldset and label implementation', async ({ page }) => {
   await page.goto('/primitives');
+  const caseName = page.getByRole('textbox', { name: /Case name/ });
+  await expect(caseName).toBeVisible();
+  await expect(caseName).toHaveAttribute('id', 'caseName');
+  await expect(page.locator('label[for="caseName"]')).toContainText('Case name');
+  await expect(page.getByRole('heading', { level: 1, name: /Case name/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle label heading' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Case name/ })).toHaveCount(0);
+  await expect(caseName).toBeVisible();
+  await expect(page.locator('label[for="caseName"]')).toHaveAttribute('for', 'caseName');
+  await page.getByRole('button', { name: 'Toggle label heading' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Case name/ })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Shared choices' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Shared field', exact: true })).toBeVisible();
   await expect(page.locator('xuilib-gov-uk-fieldset')).toHaveCount(1);
