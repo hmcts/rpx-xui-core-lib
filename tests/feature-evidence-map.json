@@ -2966,6 +2966,16 @@
             "projectName": "chromium",
             "title": "migrated controls support form reset and have no automated accessibility violations",
             "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "the standalone GOV.UK radio entry binds the configured radio to its reactive control",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "radio group error descriptions follow the rendered error message state",
+            "feature": "gov-controls"
           }
         ],
         "package": [
