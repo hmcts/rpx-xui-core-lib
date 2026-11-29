@@ -277,7 +277,9 @@ hmcts-main-wrapper|HMCTS main wrapper translates its shell, projects content, an
 hmcts-main-wrapper|event-only navigation and configured actions use keyboard-operable buttons
 hmcts-main-wrapper|HMCTS main wrapper forwards summary errors and warning mode, and omits unset content accessibly
 hmcts-primary-navigation|primary navigation is hidden from signed-out users and its links follow their routes
-hmcts-primary-navigation|primary navigation translates links and renders the optional branded header accessibly`.split('\n').map(row => {
+hmcts-primary-navigation|primary navigation translates links and renders the optional branded header accessibly
+workbasket-filters|Workbasket filters renders its selectors and host fields accessibly
+workbasket-filters|Workbasket filters applies the selected state with its query parameters and resets`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
