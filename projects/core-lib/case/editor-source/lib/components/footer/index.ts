@@ -1,1 +1,1 @@
-export * from './footer.component';
+export * from '@hmcts/rpx-xui-core-lib/case/editor-footer';

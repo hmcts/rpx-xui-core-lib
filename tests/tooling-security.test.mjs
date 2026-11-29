@@ -357,12 +357,24 @@ for (const scenario of ['advisory', 'deprecation']) {
     const captured = await readFile(join(root, 'test-results/dependency-audit.jsonl'), 'utf8');
     if (scenario === 'advisory') assert.equal(JSON.parse(captured).children.ID, 123);
     else assert.equal(captured, '');
+    assert.equal((await readFile(join(root, 'test-results/dependency-audit.exit-code'), 'utf8')).trim(), String(audit.status));
     const raw = spawnSync('/bin/bash', ['-e', '-c', maintenance.run], { cwd: root, encoding: 'utf8' });
     assert.equal(raw.status, 0, raw.stderr);
     assert.deepEqual(JSON.parse(await readFile(join(root, 'test-results/dependency-maintenance.jsonl'), 'utf8')), entry);
     assert.equal((await readFile(join(root, 'test-results/dependency-maintenance.exit-code'), 'utf8')).trim(), '1');
     const retained = steps.find(step => step.name === 'Retain dependency audit');
     assert.match(retained.with.path, /dependency-maintenance/);
+    assert.match(retained.with.path, /dependency-audit\.exit-code/);
+    const link = steps.find(step => step.name === 'Link dependency audit report');
+    assert.equal(link.env.AUDIT_URL, '${{ steps.' + retained.id + '.outputs.artifact-url }}');
+    assert.match(link.if, /always\(\)/);
+    const url = 'https://github.com/example/repo/actions/runs/42/artifacts/123';
+    const summary = join(root, 'summary');
+    const linked = spawnSync('/bin/bash', ['-e', '-c', link.run], {
+      cwd: root, encoding: 'utf8', env: { ...process.env, AUDIT_URL: url, GITHUB_STEP_SUMMARY: summary },
+    });
+    assert.equal(linked.status, 0, linked.stderr);
+    assert.ok((await readFile(summary, 'utf8')).includes('](' + url + ')'));
   });
 }
 

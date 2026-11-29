@@ -4,7 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterModule } from '@angular/router';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { AlertModule } from '../../../components/banners/alert/alert.module';
+import { AlertModule } from '@hmcts/rpx-xui-core-lib/case/editor-alert';
 import { BannersModule } from '../../../components/banners/banners.module';
 import { ConditionalShowModule, LabelSubstitutorModule } from '../../directives';
 import { CaseReferencePipe } from '../../pipes';
