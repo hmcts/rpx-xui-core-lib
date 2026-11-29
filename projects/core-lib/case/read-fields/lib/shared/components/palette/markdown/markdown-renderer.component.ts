@@ -3,6 +3,7 @@ import { Hooks, Marked, Renderer, Tokenizer } from 'marked';
 import type { MarkedOptions, Tokens } from 'marked';
 import { MarkdownService } from 'ngx-markdown';
 import { markdownPolicy } from './provide-core-markdown';
+import { hasExplicitMarkdownLink, parserContext } from './markdown-parser-context';
 import { Subscription } from 'rxjs';
 
 @Component({ selector: 'markdown', template: '', standalone: false })
@@ -54,7 +55,10 @@ export class MarkdownRendererComponent implements OnChanges, AfterViewInit, OnDe
   private parseStock(content: string): string | Promise<string> {
     const policy = markdownPolicy(this.markdownService);
     const parser = new Marked();
-    if (this.renderUrlToTextFeature) parser.use({ renderer: { link: token => this.link(token, content) } });
+    if (this.renderUrlToTextFeature) {
+      const hasExplicitLink = hasExplicitMarkdownLink(content);
+      parser.use({ renderer: { link: token => this.link(token, hasExplicitLink) } });
+    }
     if (policy.extensions?.length) parser.use(...policy.extensions);
     const { renderer, tokenizer, hooks, ...options } = this.markdownService.options;
     if (renderer) {
@@ -64,17 +68,8 @@ export class MarkdownRendererComponent implements OnChanges, AfterViewInit, OnDe
       parser.use({ renderer: callbacks });
     }
     const parseOptions: MarkedOptions = { ...options };
-    // Opaque caller subclasses retain their own state; private brands cannot be copied.
-    if (tokenizer) {
-      const prototype = Object.getPrototypeOf(tokenizer);
-      parseOptions.tokenizer = prototype === Tokenizer.prototype ? Object.assign(new Tokenizer(), tokenizer)
-        : prototype === Object.prototype || prototype === null ? Object.assign(Object.create(prototype), tokenizer) : tokenizer;
-    }
-    if (hooks) {
-      const prototype = Object.getPrototypeOf(hooks);
-      parseOptions.hooks = prototype === Hooks.prototype ? Object.assign(new Hooks(), hooks)
-        : prototype === Object.prototype || prototype === null ? Object.assign(Object.create(prototype), hooks) : hooks;
-    }
+    if (tokenizer) parseOptions.tokenizer = parserContext(tokenizer, Tokenizer);
+    if (hooks) parseOptions.hooks = parserContext(hooks, Hooks);
     const parsed = parser.parse(this.trimIndentation(content), parseOptions);
     return typeof parsed === 'string' ? this.sanitizeHtml(parsed) : parsed.then(html => this.sanitizeHtml(html));
   }
@@ -85,14 +80,14 @@ export class MarkdownRendererComponent implements OnChanges, AfterViewInit, OnDe
     return sanitize === SecurityContext.NONE ? html : sanitizer.sanitize(sanitize, html) ?? '';
   }
 
-  private link({ href, tokens }: Tokens.Link, content: string): string {
+  private link({ href, tokens }: Tokens.Link, hasExplicitLink: boolean): string {
     const url = href || '';
     const text = tokens?.map(token => token.raw).join('') || url;
     if (!text || text === url) {
       const origin = new URL(url, window.location.href).origin;
       return origin === window.location.origin || url.startsWith('/') ? `<a href="${url}">${url}</a>` : url;
     }
-    return /\[([^\]]+)\]\(?([^ )]+)\)/g.test(content) ? `<a href="${url}">${text}</a>` : text;
+    return hasExplicitLink ? `<a href="${url}">${text}</a>` : text;
   }
 
   private trimIndentation(content: string): string {

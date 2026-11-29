@@ -11,6 +11,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import * as marked from 'marked';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FieldReadModule, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { hasExplicitMarkdownLink } from '../../projects/core-lib/case/read-fields/lib/shared/components/palette/markdown/markdown-parser-context';
 
 export const registered = true;
 
@@ -454,5 +455,21 @@ describe('Markdown service-owned provider policy', () => {
     expect(TestBed.inject(MarkdownService)).toBe(custom);
     expect((fixture.nativeElement as HTMLElement).querySelector('markdown')?.textContent).toBe('Factory notice');
     expect(custom.parse).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe('Markdown explicit-link presence compatibility', () => {
+  it('preserves legacy edge cases and scans long bracket-only content without backtracking', () => {
+    const cases: [string, boolean][] = [
+      ['[Label](https://example.com)', true], ['[Label]url)', true], ['[[]url)', true],
+      ['[]url)', false], ['[Label]()', true], ['[Label] url)', false],
+      ['[Label]url with space)', false], ['[Label]url]tail)', true], ['[Label]\n)', true],
+      ['[😀]文)', true], ['[Label]\t)', true], ['[Label]url', false],
+      ['] [later](url)', true], ['[Label](url) trailing', true]
+    ];
+    for (const [content, expected] of cases) expect(hasExplicitMarkdownLink(content), content).toBe(expected);
+    expect(hasExplicitMarkdownLink('['.repeat(300_000))).toBe(false);
+    expect(hasExplicitMarkdownLink('['.repeat(300_000) + ']url)')).toBe(true);
   });
 });
