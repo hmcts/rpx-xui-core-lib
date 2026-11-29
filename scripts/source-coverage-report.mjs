@@ -44,7 +44,7 @@ export function writeSourceCoverageReport(root, expected) {
     observed.set(file, hash(data));
     return data;
   }
-  const json = path => JSON.parse(read(path));
+  const json = path => JSON.parse(read(path).toString('utf8'));
   function bound(artifact, path) {
     assert.equal(artifact?.path, path, 'Coverage artifact path differs');
     const data = read(path);
@@ -93,7 +93,7 @@ export function writeSourceCoverageReport(root, expected) {
       assert.deepEqual(receipt.provider, provider, 'Coverage provider differs');
       assert.deepEqual(preparation.provider, provider, 'Preparation provider differs');
       const native = bound(receipt.native, nativePath);
-      if (layer !== 'node') assert.equal(JSON.parse(native).vitestVersion, runnerVersion, 'Native provider version differs');
+      if (layer !== 'node') assert.equal(JSON.parse(native.toString('utf8')).vitestVersion, runnerVersion, 'Native provider version differs');
       const outcomes = layer === 'node' ? jestOutcomes(native.toString()) : vitestOutcomes(native.toString());
       assert.equal(contracts[contract]?.report, nativePath, 'Native inventory report differs');
       assert.ok(outcomes.every(item => item.passed), 'Native source coverage tests failed');
@@ -102,9 +102,9 @@ export function writeSourceCoverageReport(root, expected) {
       assert.equal(receipt.ownedInventorySha256, inventoryHash, 'Owned inventory hash differs');
       const raw = gunzipSync(bound(receipt.raw, `${directory}/raw.json.gz`));
       assert.equal(hash(raw), receipt.raw.jsonSha256, 'Decompressed coverage hash differs');
-      const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root, rawCoverage: JSON.parse(raw), ownedFiles: inventory, expectedSources: [witness] });
-      assert.deepEqual(JSON.parse(bound(receipt.owned, `${directory}/owned.json`)), ownedCoverage, 'Owned coverage differs from raw');
-      assert.deepEqual(JSON.parse(bound(receipt.summary, `${directory}/summary.json`)), { schemaVersion: 1, layer, ...summary }, 'Coverage summary differs from raw');
+      const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root, rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles: inventory, expectedSources: [witness] });
+      assert.deepEqual(JSON.parse(bound(receipt.owned, `${directory}/owned.json`).toString('utf8')), ownedCoverage, 'Owned coverage differs from raw');
+      assert.deepEqual(JSON.parse(bound(receipt.summary, `${directory}/summary.json`).toString('utf8')), { schemaVersion: 1, layer, ...summary }, 'Coverage summary differs from raw');
       merged.merge(ownedCoverage);
       results[layer] = { aggregate: summary.aggregate, mappedOwnedFiles: summary.mappedOwnedFiles, unmappedOwnedFiles: summary.unmappedOwnedFiles, provider };
       warnings.push(...summary.mappingWarnings.map(warning => ({ layer, ...warning })));

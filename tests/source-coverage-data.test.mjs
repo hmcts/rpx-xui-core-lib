@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { summarizeSourceCoverage } from '../scripts/source-coverage-data.mjs';
 
 const location = (line, endColumn = 1) => ({ start: { line, column: 0 }, end: { line, column: endColumn } });
+/** @returns {Record<string, any>} Deliberately mutable wire data for malformed-artifact controls. */
 function record(path) {
   return {
     path,
@@ -80,7 +81,8 @@ test('excludes vendor, generated JavaScript, specs, declarations and application
   assert.equal(result.aggregate.functions.total, 2);
 });
 
-for (const [name, mutate, message] of [
+/** @type {Array<[string, (options: any) => void, RegExp]>} */
+const invalidArtifacts = [
   ['empty map', o => { o.rawCoverage = {}; }, /empty/i],
   ['array payload', o => { o.rawCoverage = []; }, /object/i],
   ['fake file payload', o => { o.rawCoverage[Object.keys(o.rawCoverage)[0]] = {}; }, /path|coverage/i],
@@ -94,7 +96,8 @@ for (const [name, mutate, message] of [
   ['mismatched file path', o => { o.rawCoverage[Object.keys(o.rawCoverage)[0]].path = join(o.root, 'other.ts'); }, /path/i],
   ['missing executed witness', o => { o.expectedSources = [o.ownedFiles[1]]; }, /witness/i],
   ['all zero counters', o => { const c = o.rawCoverage[Object.keys(o.rawCoverage)[0]]; c.s = { 0: 0, 1: 0 }; c.f = { 0: 0, 1: 0 }; c.b = { 0: [0, 0] }; }, /hits|executed/i],
-]) {
+];
+for (const [name, mutate, message] of invalidArtifacts) {
   test(`rejects ${name}`, t => {
     const { options } = fixture(t);
     mutate(options);

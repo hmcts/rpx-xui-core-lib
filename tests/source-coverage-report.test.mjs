@@ -63,7 +63,7 @@ function fixture(t) {
   return root;
 }
 function alterReceipt(root, layer, mutate) { const value = read(root, receiptPath(layer)); mutate(value); json(root, receiptPath(layer), value); }
-function files(root) { return readdirSync(root, { recursive: true }).filter(name => lstatSync(join(root, name)).isFile()); }
+function files(root) { return readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(name => lstatSync(join(root, name)).isFile()); }
 
 test('writes standard owned HTML/lcov/JSON only after all three same-run receipts verify', t => {
   const root = fixture(t);
@@ -82,7 +82,8 @@ test('writes standard owned HTML/lcov/JSON only after all three same-run receipt
   assert.deepEqual(read(root, 'test-results/source-coverage/summary.json'), summary);
 });
 
-for (const [name, mutate, message] of [
+/** @type {Array<[string, (root: string) => void, RegExp]>} */
+const invalidReceipts = [
   ['missing layer', root => rmSync(join(root, receiptPath('i18n'))), /missing|ENOENT/i],
   ['incomplete receipt', root => alterReceipt(root, 'editor', r => { r.completed = false; }), /completed|receipt/i],
   ['different run', root => alterReceipt(root, 'node', r => { r.runId = randomUUID(); }), /identity|run/i],
@@ -93,7 +94,8 @@ for (const [name, mutate, message] of [
   ['provider changed', root => json(root, 'node_modules/@vitest/coverage-v8/package.json', { version: '0.0.0' }), /provider|version/i],
   ['source snapshot changed', root => write(root, witnesses.node, source + '// changed\n'), /source|snapshot/i],
   ['unsafe artifact path', root => alterReceipt(root, 'editor', r => { r.owned.path = '../outside.json'; }), /path/i],
-]) {
+];
+for (const [name, mutate, message] of invalidReceipts) {
   test(`rejects ${name} and removes stale public coverage`, t => {
     const root = fixture(t);
     write(root, 'test-results/odhin/browser/source-coverage/stale.html', 'old passing report');
@@ -121,11 +123,13 @@ test('rendered section labels unknown metrics, unmeasured source and provider ma
   assert.match(html, /Provider remapping warnings/); assert.doesNotMatch(html, /<unsafe>/);
 });
 
-for (const [name, path, mutate, receiptKey, message] of [
+/** @type {Array<[string, string, (value: any) => void, string, RegExp]>} */
+const fabricatedArtifacts = [
   ['owned counters', 'test-results/source-coverage/editor/owned.json', value => { Object.values(value)[0].s[0] = 999; }, 'owned', /owned coverage/i],
   ['native outcomes', nativePaths.editor, value => { value.tests[0].status = 'fail'; }, 'native', /native|passed|failed|failure|vitest/i],
   ['owned inventory', 'test-results/source-coverage/editor/owned-inventory.json', value => { value.pop(); }, 'ownedInventory', /inventory/i],
-]) {
+];
+for (const [name, path, mutate, receiptKey, message] of fabricatedArtifacts) {
   test(`rejects rehashed fabricated ${name}`, t => {
     const root = fixture(t), value = read(root, path); mutate(value); json(root, path, value);
     alterReceipt(root, 'editor', receipt => { receipt[receiptKey].sha256 = hash(readFileSync(join(root, path))); });
