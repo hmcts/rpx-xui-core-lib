@@ -5,7 +5,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { RpxTranslationPipeModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { MarkdownModule } from 'ngx-markdown';
+import { MarkdownRendererComponent } from './lib/shared/components/palette/markdown/markdown-renderer.component';
 import { CcdCollectionTableCaseFieldsFilterPipe } from './lib/shared/pipes/complex/ccd-collection-table-value-case-fields.pipe';
 import { DatePipe } from './lib/shared/components/palette/utils/date.pipe';
 import { DynamicListPipe } from './lib/shared/components/palette/dynamic-list/dynamic-list.pipe';
@@ -99,8 +99,8 @@ const declarations = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, MarkdownModule, CaseReferenceModule, RpxTranslationPipeModule],
-  declarations,
+  imports: [CommonModule, RouterModule, CaseReferenceModule, RpxTranslationPipeModule],
+  declarations: [...declarations, MarkdownRendererComponent],
   exports: declarations
 })
 export class FieldReadModule {}

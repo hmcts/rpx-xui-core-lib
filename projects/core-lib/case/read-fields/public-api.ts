@@ -89,3 +89,4 @@ export { CaseType } from './lib/shared/domain/definition/case-type.model';
 export { ErrorMessage } from './lib/shared/domain/error-message.model';
 export { FlagType } from './lib/shared/domain/case-flag/flag-type.model';
 export { ReadFieldServicesModule } from './read-field-services.module';
+export { provideCoreMarkdown } from './lib/shared/components/palette/markdown/provide-core-markdown';
