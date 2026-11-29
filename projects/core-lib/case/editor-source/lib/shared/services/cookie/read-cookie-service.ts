@@ -14,10 +14,10 @@ export class ReadCookieService {
   }
 
   public getCookie(key: string): string {
-    const cookieValue = this.document.cookie
-      .split('; ')
-      .find(row => row.startsWith(`${key}=`))
-      .split('=')[1];
-    return cookieValue;
+    const prefix = `${key}=`;
+    return this.document?.cookie?.split(';')
+      .map(row => row.trimStart())
+      .find(row => row.startsWith(prefix))
+      ?.slice(prefix.length) ?? '';
   }
 }

@@ -441,6 +441,18 @@ The Core rich-text editor has Chromium journeys for text entry and ordered-list 
 ### Case editor error-summary navigation
 
 Core error-summary links use a route-relative Angular fragment. In consumer apps with `<base href="/">`, a raw `href="#fieldId"` can resolve to the application root instead of the current case route. The local Chromium journey starts from a nested route and checks that the error target, route and unsaved form value survive. Consumer-app routing and provider integration still need acceptance.
+### Case browser data and accessibility corrections
+
+Core intentionally corrects these legacy failure paths:
+
+- A missing preference cookie returns an empty string instead of throwing. Task context defaults an absent or empty language to `en`; an explicit `cy` remains Welsh. Cookie values keep embedded equals signs.
+- A failed organisation lookup returns `[]` for that attempt and allows a later subscription to retry. Concurrent callers share the request. Successful results, including a genuine empty list, retain the configured cache lifetime; expiry also works with a synchronously cached HTTP response.
+- Client-Context responses preserve semicolons after encoded Unicode characters. The base64/numeric-entity wire format stays the same; this correction does not redefine ambiguous literal entity strings.
+- Newly generated query messages omit the unsupported `isHmctsStaff` field, matching current Toolkit. Existing historical markers and their display remain intact. Core previously added the field to new staff queries only; response and followup messages already omitted it.
+- Specific-access help uses the native disclosure state. Linked-case checkboxes have matching labels, and Remove is a keyboard-operable button that cannot submit the enclosing form.
+
+The local editor checks exercise the real components and service chains with controlled task, organisation and event responses. Application integration, live CCD acceptance and screen-reader review remain separate gates.
+
 ### Case editor activity polling
 
 Activity requests remain batched by case ID, while each rendered activity row now owns its own completion subject. Removing one row stops only the batch with no remaining rows; it cannot cancel another page's polling, and duplicate rows for one case remain independent. The migration contract covers batch teardown, same-case subscribers, timer cleanup and recovery after terminal polling errors. Consumer-side activity rendering and polling load still need integration verification.

@@ -193,7 +193,7 @@ export class EventStartStateMachineService {
 
     this.abstractConfig?.logMessage?.(`entryActionForStateOneTaskAssignedToUser: task_state ${task?.task_state} for task id ${task?.id}`);
     // Store task to session
-    const currentLanguage = context.cookieService.getCookie('exui-preferred-language');
+    const currentLanguage = context.cookieService.getCookie('exui-preferred-language') || 'en';
     const clientContext = {
       client_context: {
         user_task: {

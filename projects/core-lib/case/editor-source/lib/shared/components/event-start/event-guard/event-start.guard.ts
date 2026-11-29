@@ -176,7 +176,7 @@ export class EventStartGuard implements CanActivate {
       taskId: task.id,
       createdTimestamp: Date.now()
     };
-    const currentLanguage = this.cookieService.getCookie('exui-preferred-language');
+    const currentLanguage = this.cookieService.getCookie('exui-preferred-language') || 'en';
     const storeClientContext = {
       client_context: {
         user_task: {
