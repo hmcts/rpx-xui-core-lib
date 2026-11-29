@@ -441,9 +441,10 @@ The Core rich-text editor has Chromium journeys for text entry and ordered-list 
 ### Case editor error-summary navigation
 
 Core error-summary links use a route-relative Angular fragment. In consumer apps with `<base href="/">`, a raw `href="#fieldId"` can resolve to the application root instead of the current case route. The local Chromium journey starts from a nested route and checks that the error target, route and unsaved form value survive. Consumer-app routing and provider integration still need acceptance.
+
 ### Case viewer route resolution
 
-The resolver reuses a cached case only when its ID matches the route. A matching child route keeps the current view without emitting another case notification. Returning to the matching root route announces it again. For a different ID, the resolver loads the requested case or draft and writes its ID, jurisdiction and case type to `caseInfo` after a successful load. Redirected lookup failures return an empty result and leave `caseInfo` untouched.
+The resolver reuses a cached case only when its ID matches the route. A matching child route keeps the current view without emitting another case notification. Returning to the matching root route announces it again. For a different ID, the resolver loads the requested case or draft and writes its ID, jurisdiction and case type to `caseInfo` after a successful load. Lookups that redirect on a 403 or 404 resolve to `null` and leave `caseInfo` untouched. A 401 still rejects the lookup.
 
 ### Case editor activity polling
 
