@@ -1,7 +1,18 @@
-@use '../../../components/typography.scss' as *;
-
 div select {
-  @include core-12pt;
+  font-family: 'nta', Arial, sans-serif;
+  font-weight: 400;
+  text-transform: none;
+  font-size: 11pt;
+  line-height: calc(14 / 11);
+
+  @media (min-width: 641px) {
+    font-size: 12pt;
+    line-height: calc(16 / 12);
+  }
+
+  @media print {
+    font-size: 10pt;
+  }
 }
 
 .form-group {

@@ -3221,6 +3221,32 @@
           "package.hmcts-primary-navigation-graph"
         ]
       }
+    },
+    {
+      "feature": "Workbasket filters",
+      "contracts": {
+        "editorUnit": [
+          "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract",
+          "selective Workbasket Filters entry uses URL query values ahead of configured defaults",
+          "selective Workbasket Filters entry falls back to route query values when saved query JSON is malformed",
+          "selective Workbasket Filters entry ignores a late field response after the selection changes"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Workbasket filters renders its selectors and host fields accessibly",
+            "feature": "workbasket-filters"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Workbasket filters applies the selected state with its query parameters and resets",
+            "feature": "workbasket-filters"
+          }
+        ],
+        "package": [
+          "package.workbasket-filters-graph"
+        ]
+      }
     }
   ],
   "suiteGroups": [
