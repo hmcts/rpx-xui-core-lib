@@ -14,6 +14,9 @@ import { MySessionData } from './sessionData.interface'
 import { jwtDecode } from 'jwt-decode'
 
 export abstract class Strategy extends events.EventEmitter {
+    protected static readonly REDACTED_LOG_VALUE = '[REDACTED]'
+    private static readonly SENSITIVE_LOG_KEY_PATTERN = /(clientSecret|client_secret|password|token|authorization)/i
+
     public readonly strategyName: string
 
     protected readonly router: Router
@@ -86,6 +89,14 @@ export abstract class Strategy extends events.EventEmitter {
             throw error
         }
         return true
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- retain the legacy protected JSON replacer signature for existing Strategy subclasses; default diagnostics never serialize caller values.
+    protected redactingLogReplacer = (key: string, value: any): any => {
+        if (key && Strategy.SENSITIVE_LOG_KEY_PATTERN.test(key)) {
+            return Strategy.REDACTED_LOG_VALUE
+        }
+        return value
     }
 
     protected getSafeErrorName = (error: unknown): string => error instanceof Error ? error.name : 'Unknown error'
