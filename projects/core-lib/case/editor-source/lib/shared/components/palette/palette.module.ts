@@ -1,4 +1,5 @@
 import { HistoryReadModule } from '@hmcts/rpx-xui-core-lib/case/history-read';
+import { QueryQualificationModule } from '@hmcts/rpx-xui-core-lib/case/query-qualification';
 import { QueryReadModule } from '@hmcts/rpx-xui-core-lib/case/query-read';
 import { LinkedCasesReadModule } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
 import { FlagsReadModule } from '@hmcts/rpx-xui-core-lib/case/flags-read';
@@ -35,7 +36,6 @@ import { FootersModule } from '@hmcts/rpx-xui-core-lib/case/editor-footer';
 import { FormModule } from '../../../components/form/form.module';
 import { CaseEditDataModule } from '../../commons/case-edit-data';
 import { LabelSubstitutorModule } from '../../directives/substitutor';
-import { TranslatedMarkdownModule } from '../../directives/welsh-translated-markdown';
 import { PipesModule } from '../../pipes/pipes.module';
 import { CaseFlagRefdataService } from '../../services/case-flag/case-flag-refdata.service';
 import { FormValidatorsService } from '../../services/form/form-validators.service';
@@ -98,8 +98,6 @@ import { PaletteService } from './palette.service';
 import { PALETTE_PROVIDER } from './palette-provider';
 import { WritePhoneUKFieldComponent } from './phone-uk';
 import {
-  QualifyingQuestionDetailComponent,
-  QualifyingQuestionOptionsComponent,
   QueryCaseDetailsHeaderComponent,
   QueryCheckYourAnswersComponent,
   QueryEventCompletionComponent,
@@ -109,7 +107,7 @@ import {
   QueryWriteRespondToQueryComponent,
   CloseQueryComponent
 } from './query-management';
-import { QualifyingQuestionService, QueryManagementService } from './query-management/services';
+import { QueryManagementService } from './query-management/services';
 import { WriteTextFieldComponent } from './text';
 import { WriteTextAreaFieldComponent } from './text-area';
 import { PaletteUtilsModule } from './utils';
@@ -188,8 +186,6 @@ const PALETTE_COMPONENTS = [
   QueryCheckYourAnswersComponent,
   QueryWriteAddDocumentsComponent,
   QueryWriteDateInputComponent,
-  QualifyingQuestionOptionsComponent,
-  QualifyingQuestionDetailComponent,
   QueryEventCompletionComponent,
   QueryConfirmationComponent,
   CloseQueryComponent,
@@ -205,6 +201,7 @@ const PALETTE_COMPONENTS = [
     ReadFieldServicesModule,
     HistoryReadModule,
     QueryReadModule,
+    QueryQualificationModule,
     LinkedCasesReadModule,
     FlagsReadModule,
     FileViewReadModule,
@@ -224,7 +221,6 @@ const PALETTE_COMPONENTS = [
     FormModule,
     TabsModule,
     LabelSubstitutorModule,
-    TranslatedMarkdownModule,
     MarkdownModule.forChild(),
     NgxMatDatepickerActions,
     NgxMatDatepickerApply,
@@ -269,6 +265,7 @@ const PALETTE_COMPONENTS = [
   exports: [
     HistoryReadModule,
     QueryReadModule,
+    QueryQualificationModule,
     LinkedCasesReadModule,
     FlagsReadModule,
     FileViewReadModule,
@@ -294,7 +291,6 @@ const PALETTE_COMPONENTS = [
     FileUploadStateService,
     FileUploadProgressGuard,
     LinkedCasesService,
-    QualifyingQuestionService,
     QueryManagementUtils,
     QueryManagementService,
     {provide: MAT_DATE_LOCALE, useValue: 'en-GB'}

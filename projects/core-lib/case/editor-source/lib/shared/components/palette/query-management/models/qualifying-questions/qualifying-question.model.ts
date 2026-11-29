@@ -1,5 +1,1 @@
-export interface QualifyingQuestion {
-  name: string;
-  markdown: string;
-  url: string;
-}
+export type { QualifyingQuestion } from '@hmcts/rpx-xui-core-lib/case/query-qualification';

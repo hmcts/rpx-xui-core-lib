@@ -8,11 +8,22 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { checkContracts } from '../scripts/check-contracts.mjs';
 import { assertInstalledSearchOutcomes } from './package/search-results/verify.mjs';
+import { assertQualificationOutcomes } from './package/query-qualification/verify.mjs';
 import { assertInstalledIntakeOutcomes } from './package/case-intake/verify.mjs';
 import { makeLaneReceipt } from '../scripts/evidence-lane-receipts.mjs';
 import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 
 const contractInventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+
+test('installed qualification requires both passing Chromium journeys exactly once', () => {
+  const options = { id: JSON.stringify(['chromium', 'public qualification controls raise the required error and restore the stored selection']), passed: true };
+  const markdown = { id: JSON.stringify(['chromium', 'public qualification Markdown responds to Welsh and preserves the English-only fallback']), passed: true };
+  assertQualificationOutcomes(Object.freeze([markdown, options]));
+  for (const invalid of [[options], [markdown, markdown], [options, markdown, options], [options, { ...markdown, passed: false }],
+    [options, { ...markdown, id: JSON.stringify(['firefox', JSON.parse(markdown.id)[1]]) }]]) {
+    assert.throws(() => assertQualificationOutcomes(invalid), assert.AssertionError);
+  }
+});
 
 test('installed intake requires each passing Chromium case exactly once', () => {
   const titles = [
@@ -655,7 +666,7 @@ addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
 packageIds.push('package.workbasket-filters-graph');
 packageIds.push('package.search-results-installed');
-packageIds.push('package.case-intake-installed');
+packageIds.push('package.case-intake-installed', 'package.query-qualification-installed');
 test('registers HMCTS primary navigation across behavior, browser and selective package contracts', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.features.find(row => row.feature === 'HMCTS primary navigation')?.contracts, {

@@ -1,0 +1,26 @@
+{
+  "name": "qualification-installed-proof",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "yarn@4.19.0",
+  "dependencies": {
+    "@angular/common": "20.3.35",
+    "@angular/compiler": "20.3.35",
+    "@angular/core": "20.3.35",
+    "@angular/forms": "20.3.35",
+    "@angular/platform-browser": "20.3.35",
+    "@angular/router": "20.3.35",
+    "@hmcts/rpx-xui-core-lib": "file:./candidate.tgz",
+    "marked": "16.4.2",
+    "ngx-markdown": "20.1.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "zone.js": "0.15.1"
+  },
+  "devDependencies": {
+    "@angular/build": "20.3.43",
+    "@angular/cli": "20.3.43",
+    "@angular/compiler-cli": "20.3.35",
+    "typescript": "5.9.3"
+  }
+}

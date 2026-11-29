@@ -10,6 +10,11 @@ const probes = [
   ['viewer', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs', 'CaseViewerModule'],
   ['editor-body', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-body.mjs', 'BodyModule'],
   ['editor-alert', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-alert.mjs', 'AlertModule'],
+  ['feedback-alert', 'fesm2022/hmcts-rpx-xui-core-lib-case-feedback.mjs', 'AlertService'],
+  ['feedback-error-notifier', 'fesm2022/hmcts-rpx-xui-core-lib-case-feedback-state.mjs', 'ErrorNotifierService'],
+  ['feedback-navigation-notifier', 'fesm2022/hmcts-rpx-xui-core-lib-case-feedback-state.mjs', 'NavigationNotifierService'],
+  ['feedback-focus', 'fesm2022/hmcts-rpx-xui-core-lib-case-feedback-state.mjs', 'FocusService'],
+  ['query-qualification', 'fesm2022/hmcts-rpx-xui-core-lib-case-query-qualification.mjs', 'QueryQualificationModule'],
   ['editor-notification-banner', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-notification-banner.mjs', 'NotificationBannerModule'],
   ['editor-footer', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-footer.mjs', 'FootersModule'],
   ['editor-header', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-header.mjs', 'HeadersModule']
@@ -17,7 +22,7 @@ const probes = [
 const results = [];
 for (const [name, file, symbol] of probes) results.push({ name, ...await probeLoading(directory, file, symbol) });
 console.log(JSON.stringify(results, null, 2));
-if (results.some(result => ['session', 'notifier', 'workbasket-filters'].includes(result.name) &&
+if (results.some(result => ['session', 'notifier', 'workbasket-filters', 'feedback-alert', 'feedback-error-notifier', 'feedback-navigation-notifier', 'feedback-focus'].includes(result.name) &&
   (result.payment || result.mediaViewer || result.editorSource || result.ngxEditor))) {
   console.error('Selective loading failed: a standalone capability pulls in editor, payment, Media Viewer or ngx-editor dependencies.');
   process.exitCode = 1;
@@ -29,6 +34,20 @@ if (viewer?.payment || viewer?.mediaViewer) {
 const toolkitEntries = {
   'editor-body': [],
   'editor-alert': ['@hmcts/rpx-xui-core-lib/i18n'],
+  'feedback-alert': ['@hmcts/rpx-xui-core-lib/i18n'],
+  'feedback-error-notifier': [],
+  'feedback-navigation-notifier': [],
+  'feedback-focus': [],
+  'query-qualification': [
+    '@hmcts/rpx-xui-core-lib/browser/session-storage',
+    '@hmcts/rpx-xui-core-lib/case/logging',
+    '@hmcts/rpx-xui-core-lib/case/models',
+    '@hmcts/rpx-xui-core-lib/case/notifier',
+    '@hmcts/rpx-xui-core-lib/case/read-fields',
+    '@hmcts/rpx-xui-core-lib/case/reference',
+    '@hmcts/rpx-xui-core-lib/i18n',
+    '@hmcts/rpx-xui-core-lib/util/json',
+  ],
   'editor-notification-banner': [],
   'editor-footer': ['@hmcts/rpx-xui-core-lib/i18n'],
   'editor-header': ['@hmcts/rpx-xui-core-lib/i18n']

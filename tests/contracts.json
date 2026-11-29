@@ -1735,7 +1735,8 @@
       "package.hmcts-primary-navigation-types",
       "package.workbasket-filters-graph",
       "package.search-results-installed",
-      "package.case-intake-installed"
+      "package.case-intake-installed",
+      "package.query-qualification-installed"
     ]
   },
   "nodeUnit": {
@@ -1809,7 +1810,7 @@
       "RpxTranslationService language changes does not replace English with a stale failed-request fallback",
       "RpxTranslationService language changes returns English for phrases matching inherited Object property names",
       "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing",
-      "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
+      "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request",
       "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata",
       "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
       "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate",
@@ -2839,7 +2840,12 @@
       "Case Search filters keeps Apply disabled when search input metadata fails and accepts a later selection",
       "Case Search filters applies fixed-list and multi-select values from CCD search metadata",
       "Case Search filters applies an edited text collection through the expanded search writer",
-      "Case Search filters focuses only the explicitly chosen Core results heading on keyboard Apply"
+      "Case Search filters focuses only the explicitly chosen Core results heading on keyboard Apply",
+      "Public feedback entry identity shares one alert and notifier injection token with existing editor-source imports",
+      "Query qualification renders the required option error and emits the selected radio option",
+      "Query qualification renders Welsh detail and English fallback with the host Markdown renderer",
+      "Query qualification keeps independent qualification module selections",
+      "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
     ]
   },
   "cookieBannerUnit": {

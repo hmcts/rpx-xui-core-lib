@@ -1,13 +1,55 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ErrorNotifierService } from '../../projects/core-lib/case/editor-source/lib/shared/services/error/error-notifier.service';
-import { NavigationNotifierService } from '../../projects/core-lib/case/editor-source/lib/shared/services/navigation/navigation-notifier.service';
-import { ActivatedRouteSnapshot, convertToParamMap, NavigationStart } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, convertToParamMap, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
-import { AlertService } from '../../projects/core-lib/case/editor-source/lib/shared/services/alert/alert.service';
+import { Alert, AlertService } from '@hmcts/rpx-xui-core-lib/case/feedback';
+import {
+  ErrorNotifierService,
+  FocusService,
+  NavigationNotifierService,
+  NavigationOrigin
+} from '@hmcts/rpx-xui-core-lib/case/feedback/state';
+import type { AlertLevel, AlertStatusParams } from '@hmcts/rpx-xui-core-lib/case/feedback';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { Alert as SourceAlert } from '../../projects/core-lib/case/editor-source/lib/shared/domain/alert/alert.model';
+import { AlertService as SourceAlertService } from '../../projects/core-lib/case/editor-source/lib/shared/services/alert/alert.service';
+import { ErrorNotifierService as SourceErrorNotifierService } from '../../projects/core-lib/case/editor-source/lib/shared/services/error/error-notifier.service';
+import { NavigationNotifierService as SourceNavigationNotifierService } from '../../projects/core-lib/case/editor-source/lib/shared/services/navigation/navigation-notifier.service';
+import { FocusService as SourceFocusService } from '../../projects/core-lib/case/editor-source/lib/shared/services/window/focus.service';
 
 import { EventTriggerResolver } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/services/event-trigger.resolver';
 
 export const registered = true;
+
+describe('Public feedback entry identity', () => {
+  it('shares one alert and notifier injection token with existing editor-source imports', () => {
+    const translationService = { getTranslation$: (phrase: string) => of(phrase) };
+    TestBed.configureTestingModule({
+      providers: [
+        AlertService,
+        ErrorNotifierService,
+        NavigationNotifierService,
+        FocusService,
+        { provide: Router, useValue: { events: new Subject<NavigationStart>(), url: '/case' } },
+        { provide: RpxTranslationService, useValue: translationService }
+      ]
+    });
+
+    expect(AlertService).toBe(SourceAlertService);
+    expect(ErrorNotifierService).toBe(SourceErrorNotifierService);
+    expect(NavigationNotifierService).toBe(SourceNavigationNotifierService);
+    expect(FocusService).toBe(SourceFocusService);
+    expect(Alert).toBe(SourceAlert);
+    expect(TestBed.inject(AlertService)).toBe(TestBed.inject(SourceAlertService));
+    expect(TestBed.inject(ErrorNotifierService)).toBe(TestBed.inject(SourceErrorNotifierService));
+    expect(TestBed.inject(NavigationNotifierService)).toBe(TestBed.inject(SourceNavigationNotifierService));
+    expect(TestBed.inject(FocusService)).toBe(TestBed.inject(SourceFocusService));
+
+    const status: AlertStatusParams = { phrase: 'Case {id} saved', replacements: { id: '123' }, preserve: true };
+    const level: AlertLevel = 'success';
+    expect([status.phrase, level, NavigationOrigin.DRAFT_DELETED]).toEqual(['Case {id} saved', 'success', 0]);
+  });
+});
 
 describe('Editor alert migration contract', () => {
   it('shows the event-trigger failure message and preserves its rejection', async () => {

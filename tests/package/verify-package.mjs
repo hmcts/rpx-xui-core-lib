@@ -1,4 +1,5 @@
 import { verifyInstalledSearchResults } from './search-results/verify.mjs';
+import { verifyInstalledQualification } from './query-qualification/verify.mjs';
 import { verifyInstalledCaseIntake } from './case-intake/verify.mjs';
 import assert from 'node:assert/strict';
 import { prepareTranslationCounterpart } from '../../scripts/translation-counterpart.mjs';
@@ -98,7 +99,7 @@ try {
   const sourceLicenceEntries = [
     ...filterLicenceEntries,
     'case/activity', 'case/read-fields', 'case/search-data', 'case/search-results',
-    'case/definitions', 'case/create-case-filters',
+    'case/definitions', 'case/create-case-filters', 'case/feedback', 'case/feedback/state', 'case/query-qualification',
     'case/history-read', 'case/query-read', 'case/linked-cases-read', 'case/flags-read',
     'case/payment-read', 'case/file-view-read',
     'ui/find-task-name', 'ui/find-work-type', 'ui/search-work-type', 'ui/find-person', 'ui/checkbox-list',
@@ -445,16 +446,32 @@ try {
   });
   await check('package.toolkit-shell-selective-entry-graphs', async () => {
     const installedManifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
+    const nodeManifest = JSON.parse(await readFile(join(root, 'projects/core-lib/node/package.json'), 'utf8'));
+    const serverPackages = Object.keys({ ...nodeManifest.dependencies, ...nodeManifest.devDependencies, ...nodeManifest.peerDependencies });
     /** @type {[string, string, string[]][]} */
     const entries = [
       ['editor-body', 'BodyModule', []],
       ['editor-alert', 'AlertModule', ['@hmcts/rpx-xui-core-lib/i18n']],
+      ['feedback', 'AlertService', ['@hmcts/rpx-xui-core-lib/i18n']],
+      ['feedback/state', 'ErrorNotifierService', []],
+      ['feedback/state', 'NavigationNotifierService', []],
+      ['feedback/state', 'FocusService', []],
+      ['query-qualification', 'QueryQualificationModule', [
+        '@hmcts/rpx-xui-core-lib/browser/session-storage',
+        '@hmcts/rpx-xui-core-lib/case/logging',
+        '@hmcts/rpx-xui-core-lib/case/models',
+        '@hmcts/rpx-xui-core-lib/case/notifier',
+        '@hmcts/rpx-xui-core-lib/case/read-fields',
+        '@hmcts/rpx-xui-core-lib/case/reference',
+        '@hmcts/rpx-xui-core-lib/i18n',
+        '@hmcts/rpx-xui-core-lib/util/json',
+      ]],
       ['editor-notification-banner', 'NotificationBannerModule', []],
       ['editor-footer', 'FootersModule', ['@hmcts/rpx-xui-core-lib/i18n']],
       ['editor-header', 'HeadersModule', ['@hmcts/rpx-xui-core-lib/i18n']],
     ];
     const measuredEntries = Object.fromEntries(await Promise.all(entries.map(async ([entry, symbol, allowedCoreImports]) => {
-      const stem = `case-${entry}`;
+      const stem = `case-${entry.replaceAll('/', '-')}`;
       const manifestEntry = `./case/${entry}`;
       const expectedFile = `fesm2022/hmcts-rpx-xui-core-lib-${stem}.mjs`;
       assert.deepEqual(installedManifest.exports[manifestEntry], {
@@ -467,7 +484,21 @@ try {
       assert.match(declarations, new RegExp(String.raw`\b${symbol}\b`), `${entry} must expose ${symbol}`);
       assert.deepEqual(measured.coreEntries, allowedCoreImports, `${entry} must load only its declared Core dependencies`);
       assert.ok(!measured.payment && !measured.mediaViewer, `${entry} must exclude payment and Media Viewer`);
-      return [entry, measured];
+      if (entry === 'editor-alert') {
+        assert.ok(!measured.externalImports.includes('@angular/router'), 'The presentation-only AlertModule must exclude Angular Router');
+      }
+      if (entry === 'feedback/state') {
+        assert.ok(measured.externalImports.includes('@angular/core'));
+        assert.ok(measured.externalImports.every(name => name === '@angular/core' || name === 'rxjs'), 'Feedback state must load only Angular core and RxJS');
+      }
+      if (entry === 'feedback') {
+        assert.ok(measured.externalImports.includes('@angular/router') && measured.externalImports.includes('dexie'), 'Translated alerts require Router and the translation store');
+      }
+      if (entry === 'feedback' || entry === 'feedback/state' || entry === 'query-qualification') {
+        assert.ok(!measured.editorSource && !measured.ngxEditor, `${entry} must exclude the editor and rich-text writer`);
+        assert.deepEqual(findForbiddenExternalImports(measured.externalImports, serverPackages, []), [], `${entry} must exclude Node dependencies`);
+      }
+      return [entry === 'feedback/state' ? `${entry}/${symbol}` : entry, measured];
     })));
     report.package.toolkitShellLoading = measuredEntries;
     await writeFile(join(evidence, 'toolkit-shell-loading.json'), JSON.stringify(measuredEntries, null, 2) + '\n');
@@ -1256,6 +1287,7 @@ try {
   });
   await check('package.search-results-installed', () => verifyInstalledSearchResults({ root, consumer, candidate, evidence, env }));
   await check('package.case-intake-installed', () => verifyInstalledCaseIntake({ root, consumer, candidate, evidence, env }));
+  await check('package.query-qualification-installed', () => verifyInstalledQualification({ root, candidate, evidence, env, availableLocalPort }));
   await check('package.root-runtime-empty', () => run('root-runtime-empty', ['runtime-root.mjs'], consumer));
   await check('package.validation-graph', async () => {
     await writeFile(join(evidence, 'validation-metafile.json'), JSON.stringify(graph(), null, 2));

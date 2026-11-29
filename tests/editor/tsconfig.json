@@ -105,6 +105,15 @@
       ],
       "@hmcts/rpx-xui-core-lib/case/create-case-filters": [
         "../../projects/core-lib/case/create-case-filters/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/feedback": [
+        "../../projects/core-lib/case/feedback/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/query-qualification": [
+        "../../projects/core-lib/case/query-qualification/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/feedback/state": [
+        "../../projects/core-lib/case/feedback/state/public-api.ts"
       ]
     },
     "outDir": "../../test-results/i18n-compiled"

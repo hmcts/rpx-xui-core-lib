@@ -1,3 +1,1 @@
-export enum QualifyingQuestionsErrorMessage {
-  SELECT_AN_OPTION = 'Select an option'
-}
+export { QualifyingQuestionsErrorMessage } from '@hmcts/rpx-xui-core-lib/case/query-qualification';

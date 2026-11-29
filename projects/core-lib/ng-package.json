@@ -363,7 +363,10 @@
     { "input": "case/payment-read", "glob": "LICENCE", "output": "case/payment-read" },
     { "input": "case/file-view-read", "glob": "LICENCE", "output": "case/file-view-read" },
     { "input": "case/definitions", "glob": "LICENCE", "output": "case/definitions" },
-    { "input": "case/create-case-filters", "glob": "LICENCE", "output": "case/create-case-filters" }
+    { "input": "case/create-case-filters", "glob": "LICENCE", "output": "case/create-case-filters" },
+    { "input": "case/feedback", "glob": "LICENCE", "output": "case/feedback" },
+    { "input": "case/feedback/state", "glob": "LICENCE", "output": "case/feedback/state" },
+    { "input": "case/query-qualification", "glob": "LICENCE", "output": "case/query-qualification" }
   ],
   "allowedNonPeerDependencies": [
     "dexie",
