@@ -42,7 +42,7 @@ function write(root, path, content) {
 }
 function provider(root, layer) {
   const version = path => {
-    const result = JSON.parse(regular(root, path, 'tool version')).version;
+    const result = JSON.parse(regular(root, path, 'tool version').toString('utf8')).version;
     assert.ok(typeof result === 'string' && result.trim(), 'Missing source coverage tool version');
     return result;
   };
@@ -93,7 +93,7 @@ export function prepareSourceCoverage({ root, layer }) {
 export function recordSourceCoverage({ root, layer, preparation }) {
   const paths = config(root, layer);
   assert.ok(!existsSync(resolve(paths.root, paths.receipt)), 'Source coverage already recorded');
-  assert.deepEqual(JSON.parse(regular(paths.root, paths.preparation, 'preparation')), preparation, 'Source coverage preparation differs');
+  assert.deepEqual(JSON.parse(regular(paths.root, paths.preparation, 'preparation').toString('utf8')), preparation, 'Source coverage preparation differs');
   assert.equal(preparation?.schemaVersion, 1, 'Invalid coverage preparation');
   assert.equal(preparation.layer, layer, 'Coverage preparation layer differs');
   const identity = currentIdentity(paths.root);
@@ -103,7 +103,7 @@ export function recordSourceCoverage({ root, layer, preparation }) {
   }
   assert.deepEqual(provider(paths.root, layer), preparation.provider, 'Source coverage tools changed during run');
   const native = regular(paths.root, paths.native, 'native report');
-  const report = JSON.parse(native);
+  const report = JSON.parse(native.toString('utf8'));
   if (layer !== 'node') assert.equal(report.vitestVersion, preparation.provider.runnerVersion, 'Native runner version differs');
   const outcomes = layer === 'node' ? jestOutcomes(native.toString()) : vitestOutcomes(native.toString());
   const inventory = JSON.parse(readFileSync(resolve(paths.root, 'tests/contracts.json'), 'utf8'))[paths.inventory];
@@ -113,7 +113,7 @@ export function recordSourceCoverage({ root, layer, preparation }) {
   const raw = regular(paths.root, paths.raw, 'raw coverage');
   const ownedFiles = sourceCoverageInventory(paths.root);
   const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root: paths.root,
-    rawCoverage: JSON.parse(raw), ownedFiles, expectedSources: [paths.expected] });
+    rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles, expectedSources: [paths.expected] });
   const compressed = gzipSync(raw, { level: 6 });
   const retained = { schemaVersion: 1, layer, ...summary };
   const rawArtifact = write(paths.root, `${paths.directory}/raw.json.gz`, compressed);
@@ -160,6 +160,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   else {
     if (process.env.CORE_SOURCE_COVERAGE !== '1') throw new Error('Node source coverage capture requires CORE_SOURCE_COVERAGE=1');
     if (action === 'prepare-node') prepareSourceCoverage({ root, layer: 'node' });
-    else recordSourceCoverage({ root, layer: 'node', preparation: JSON.parse(regular(root, 'test-results/source-coverage/node/preparation.json', 'preparation')) });
+    else recordSourceCoverage({ root, layer: 'node', preparation: JSON.parse(regular(root, 'test-results/source-coverage/node/preparation.json', 'preparation').toString('utf8')) });
   }
 }
