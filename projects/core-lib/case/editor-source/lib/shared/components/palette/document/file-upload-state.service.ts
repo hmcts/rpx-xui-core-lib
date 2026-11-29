@@ -33,6 +33,10 @@ export class FileUploadStateService {
         return this.uploadInProgress;
     }
 
+    public isUploadInProgressFor(owner: object): boolean {
+        return this.activeUploads.has(owner);
+    }
+
     public beginUpload(owner: object): void {
         this.setUploadInProgress(true, owner);
     }
