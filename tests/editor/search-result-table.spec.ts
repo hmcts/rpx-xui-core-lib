@@ -1,6 +1,6 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ChangeDetectorRef, Component, ViewChild, ViewContainerRef } from '@angular/core';
+import { ChangeDetectorRef, Component, DebugElement, ViewChild, ViewContainerRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -34,14 +34,14 @@ const locked = '5555666677778888';
     @for (id of tables; track id) {
       <ccd-search-result [selectionEnabled]="true" [consumerSortingEnabled]="pages[id]?.delegated ?? true" [page]="pages[id]?.page ?? 1"
         [jurisdiction]="jurisdiction" [caseType]="caseType" caseLinkUrlTemplate="/cases/case_id"
-        [paginationMetadata]="pages[id]?.metadata ?? pagination" [resultView]="view"></ccd-search-result>
+        [paginationMetadata]="pages[id]?.metadata ?? pagination" [resultView]="pages[id]?.view ?? view"></ccd-search-result>
     }
   `
 })
 class ResultsHost {
   @ViewChild('writer', { read: ViewContainerRef, static: true }) writer: ViewContainerRef;
   tables = [0];
-  pages: { page: number; delegated: boolean; metadata: { totalPagesCount: number; totalResultsCount: number } }[] = [];
+  pages: { page: number; delegated: boolean; metadata: { totalPagesCount: number; totalResultsCount: number }; view?: SearchResultView }[] = [];
   jurisdiction = { id: 'TEST' } as SearchResultComponent['jurisdiction'];
   caseType = { id: 'Sample' } as SearchResultComponent['caseType'];
   pagination = { totalPagesCount: 1, totalResultsCount: 2 };
@@ -115,6 +115,63 @@ describe('Search result table accessibility', () => {
     const inputs = fixtures.flatMap(fixture => [...fixture.nativeElement.querySelectorAll('input[type=checkbox]')] as HTMLInputElement[]);
     expect(new Set(inputs.map(input => input.id)).size).toBe(inputs.length);
     for (const input of inputs) expect(input.labels?.[0]?.control).toBe(input);
+  });
+});
+
+describe('Search result pagination summary', () => {
+  const rows = (count: number, draftCount = 0) => Array.from({ length: count }, (_, index) => ({
+    case_id: index < draftCount ? `DRAFT${index + 1}` : `LOCAL${String(index - draftCount + 1).padStart(4, '0')}`,
+    case_fields: {},
+    supplementary_data: { orgs_assigned_users: [] as string[] }
+  }));
+  const viewWith = (items: ReturnType<typeof rows>) => Object.assign(new SearchResultView(), {
+    columns: [{ case_field_id: 'reference', case_field_type: { id: 'Text', type: 'Text' }, label: 'Reference', order: 1 }],
+    results: items
+  });
+  const summary = (fixture: DebugElement) =>
+    (fixture.nativeElement as HTMLElement).querySelector('[data-test="search-result-summary__text"]')?.textContent.replace(/\s+/g, ' ').trim();
+
+  it('uses the sliced local page window and does not count an included draft twice', async () => {
+    const fullResults = viewWith(rows(26, 1));
+    const [firstPage, lastPage] = await createTables({ count: 2, pages: [
+      { page: 1, delegated: false, metadata: { totalResultsCount: 26, totalPagesCount: 2 }, view: fullResults },
+      { page: 2, delegated: false, metadata: { totalResultsCount: 26, totalPagesCount: 2 }, view: fullResults }
+    ] });
+    expect((firstPage.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(25);
+    expect(summary(firstPage)).toBe('Showing 1 to 25 of 26 results');
+    expect((lastPage.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(1);
+    expect(summary(lastPage)).toBe('Showing 26 to 26 of 26 results');
+  });
+
+  it('reports the final local page for a result set without drafts', async () => {
+    const fullResults = viewWith(rows(27));
+    const tables = await createTables({ pages: [
+      { page: 2, delegated: false, metadata: { totalResultsCount: 27, totalPagesCount: 2 }, view: fullResults }
+    ] });
+    const [table] = tables;
+    expect((table.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(2);
+    expect(summary(table)).toBe('Showing 26 to 27 of 27 results');
+  });
+
+  it('retains the server draft offset on a delegated partial final page', async () => {
+    const tables = await createTables({ pages: [
+      { page: 2, delegated: true, metadata: { totalResultsCount: 49, totalPagesCount: 2 }, view: viewWith(rows(24)) }
+    ] });
+    const [table] = tables;
+    // This count was retained from the first delegated page, where drafts are additional to the server total.
+    table.componentInstance.draftsCount = 1;
+    table.injector.get(ChangeDetectorRef).detectChanges();
+    expect((table.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(24);
+    expect(summary(table)).toBe('Showing 27 to 50 of 50 results');
+  });
+
+  it('does not display a range for an empty delegated result', async () => {
+    const tables = await createTables({ pages: [
+      { page: 1, delegated: true, metadata: { totalResultsCount: 0, totalPagesCount: 0 }, view: viewWith([]) }
+    ] });
+    const [table] = tables;
+    expect(summary(table)).toBeUndefined();
+    expect((table.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(0);
   });
 });
 

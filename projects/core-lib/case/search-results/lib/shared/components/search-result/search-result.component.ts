@@ -438,16 +438,21 @@ export class SearchResultComponent implements OnChanges, OnInit {
 
   public getFirstResult(): number {
     const currentPage = (this.selected.page ? this.selected.page : 1);
-    return ((currentPage - 1) * this.paginationPageSize) + 1 + this.getDraftsCountIfNotPageOne(currentPage);
+    const firstResult = ((currentPage - 1) * this.paginationPageSize) + 1;
+    return this.isLocallyPaginated() ? firstResult : firstResult + this.getDraftsCountIfNotPageOne(currentPage);
   }
 
   public getLastResult(): number {
     const currentPage = (this.selected.page ? this.selected.page : 1);
-    return ((currentPage - 1) * this.paginationPageSize) + this.resultView.results.length + this.getDraftsCountIfNotPageOne(currentPage);
+    const pageOffset = (currentPage - 1) * this.paginationPageSize;
+    if (this.isLocallyPaginated()) {
+      return Math.min(pageOffset + this.paginationPageSize, this.resultView.results.length);
+    }
+    return pageOffset + this.resultView.results.length + this.getDraftsCountIfNotPageOne(currentPage);
   }
 
   public getTotalResults(): number {
-    const total = this.paginationMetadata.totalResultsCount + this.draftsCount;
+    const total = this.isLocallyPaginated() ? this.resultView.results.length : this.paginationMetadata.totalResultsCount + this.draftsCount;
 
     return total >= this.PAGINATION_MAX_ITEM_RESULT ? this.PAGINATION_MAX_ITEM_RESULT : total;
   }
@@ -463,6 +468,10 @@ export class SearchResultComponent implements OnChanges, OnInit {
 
   private getDraftsCountIfNotPageOne(currentPage: number): number {
     return currentPage > 1 ? this.draftsCount : 0;
+  }
+
+  private isLocallyPaginated(): boolean {
+    return !this.resultTotal || this.resultTotal === this.resultView.results.length;
   }
 
   private numberOfDrafts(): number {

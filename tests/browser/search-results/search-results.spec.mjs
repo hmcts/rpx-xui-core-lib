@@ -29,6 +29,7 @@ test('search results gallery sorts locally and changes pages', async ({ page }) 
   const result = page.locator('ccd-search-result');
   const rows = result.locator('tbody > tr');
   await expect(rows).toHaveCount(25);
+  await expect(result.locator('[data-test="search-result-summary__text"]')).toHaveText('Showing 1 to 25 of 26 results');
   await expect(rows.first()).toContainText('Zulu party');
 
   await result.getByRole('link', { name: 'Sort Party', exact: true }).press('Enter');
@@ -42,6 +43,7 @@ test('search results gallery sorts locally and changes pages', async ({ page }) 
   await expect.poll(() => readJson(page, 'page-change')).toEqual({ page: 2, totalResults: 26 });
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Synthetic party 23');
+  await expect(result.locator('[data-test="search-result-summary__text"]')).toHaveText('Showing 26 to 26 of 26 results');
 });
 
 test('search results gallery emits delegated sort and page changes', async ({ page }) => {
@@ -58,4 +60,5 @@ test('search results gallery emits delegated sort and page changes', async ({ pa
   await expect.poll(() => readJson(page, 'page-change')).toEqual({ page: 2, totalResults: 49 });
   await expect(rows.first()).toContainText('Server party 26');
   await expect(rows).toHaveCount(24);
+  await expect(result.locator('[data-test="search-result-summary__text"]')).toHaveText('Showing 26 to 49 of 49 results');
 });
