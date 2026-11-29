@@ -1,0 +1,223 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { WorkbasketFiltersComponent, WorkbasketFiltersModule, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+import type { WorkbasketFilterAlerts, WorkbasketFilterStorage, WorkbasketInput, WorkbasketInputSource, WorkbasketJurisdictionAnnouncer } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import { of, Subject } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const workbasketInput = {
+  label: 'Case reference',
+  order: 1,
+  metadata: true,
+  field: { id: 'caseReference', label: 'Case reference', metadata: true, field_type: { id: 'Text', type: 'Text' }, value: '' }
+};
+
+function jurisdictions() {
+  return [
+    { id: 'PROBATE', name: 'Probate', caseTypes: [{ id: 'Grant', name: 'Grant', states: [{ id: 'Open', name: 'Open', order: 1 }] }] },
+    { id: 'DIVORCE', name: 'Divorce', caseTypes: [{ id: 'Divorce', name: 'Divorce', states: [{ id: 'Issued', name: 'Issued', order: 1 }] }] }
+  ];
+}
+
+function testProviders(source: WorkbasketInputSource, queryParams: Record<string, string> = {}, storage: WorkbasketFilterStorage = {
+  getLocalStorage: () => null,
+  setLocalStorage: () => undefined,
+  removeLocalStorage: () => undefined
+}) {
+  const alerts: WorkbasketFilterAlerts = { isPreserveAlerts: () => false, setPreserveAlerts: () => undefined };
+  const jurisdiction: WorkbasketJurisdictionAnnouncer = { announceSelectedJurisdiction: () => undefined };
+  return [
+    { provide: ActivatedRoute, useValue: { queryParams: of(queryParams), snapshot: { queryParams } } },
+    { provide: WORKBASKET_INPUT_SOURCE, useValue: source },
+    { provide: WORKBASKET_FILTER_STORAGE, useValue: storage },
+    { provide: WORKBASKET_ALERTS, useValue: alerts },
+    { provide: WORKBASKET_JURISDICTION, useValue: jurisdiction }
+  ];
+}
+
+@Component({
+  standalone: true,
+  imports: [WorkbasketFiltersModule],
+  template: `
+    <rpx-workbasket-filters
+      [jurisdictions]="jurisdictions"
+      [defaults]="defaults"
+      (onApply)="applied.push($event)"
+      (onReset)="resets.push($event)">
+      <ng-template let-inputs>
+        <section id="dynamic-inputs" [attr.data-count]="inputs.length">
+          <label for="dynamic-case-reference">{{inputs[0]?.label}}</label>
+          <span id="dynamic-case-reference"></span>
+        </section>
+      </ng-template>
+    </rpx-workbasket-filters>`
+})
+class WorkbasketFiltersHost {
+  public jurisdictions = jurisdictions();
+  public defaults = { jurisdiction_id: 'PROBATE', case_type_id: 'Grant', state_id: 'Open' };
+  public applied: unknown[] = [];
+  public resets: unknown[] = [];
+}
+
+describe('selective Workbasket Filters entry', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    TestBed.resetTestingModule();
+    vi.restoreAllMocks();
+  });
+
+  it('renders host-provided fields and preserves the filter apply contract', async () => {
+    const storage = new Map<string, string>();
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([{ ...workbasketInput, field: { ...workbasketInput.field } }])) };
+    const storagePort: WorkbasketFilterStorage = {
+      getLocalStorage: key => storage.get(key) ?? null,
+      setLocalStorage: (key, value) => { storage.set(key, value); },
+      removeLocalStorage: key => { storage.delete(key); }
+    };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, {}, storagePort)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+
+    const host = fixture.componentInstance;
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    expect(fixture.nativeElement.querySelector('#dynamic-inputs')?.getAttribute('data-count')).toBe('1');
+    expect(fixture.nativeElement.querySelector('label[for="wb-jurisdiction"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('label[for="wb-case-type"]')).not.toBeNull();
+    expect(source.getWorkbasketInputs).toHaveBeenCalledWith('PROBATE', 'Grant');
+
+    host.applied.length = 0;
+    fixture.nativeElement.querySelector('.workbasket-filters-apply').click();
+    fixture.detectChanges();
+    expect(host.applied).toHaveLength(1);
+    expect(host.applied[0]).toMatchObject({
+      selected: { jurisdiction: host.jurisdictions[0], caseType: host.jurisdictions[0].caseTypes[0], caseState: host.jurisdictions[0].caseTypes[0].states[0], metadataFields: ['caseReference'] },
+      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }
+    });
+    expect(component.formGroup).toBeInstanceOf(FormGroup);
+  });
+
+  it('uses URL query values ahead of configured defaults', async () => {
+    const routeParams: Record<string, string> = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': 'Issued' };
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, routeParams)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+
+    expect(component.selected.jurisdiction?.id).toBe('DIVORCE');
+    expect(component.selected.caseType?.id).toBe('Divorce');
+    expect(component.selected.caseState?.id).toBe('Issued');
+  });
+
+  it('falls back to route query values when saved query JSON is malformed', async () => {
+    const routeParams: Record<string, string> = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': 'Issued' };
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+    const storage: WorkbasketFilterStorage = {
+      getLocalStorage: key => key === 'savedQueryParams' ? '{' : null,
+      setLocalStorage: () => undefined,
+      removeLocalStorage: () => undefined
+    };
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, routeParams, storage)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+
+    expect(component.selected.jurisdiction?.id).toBe('DIVORCE');
+    expect(component.selected.caseType?.id).toBe('Divorce');
+    expect(component.selected.caseState?.id).toBe('Issued');
+  });
+
+  it('keeps dynamic field defaults when stored form JSON is malformed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const source: WorkbasketInputSource = {
+      getWorkbasketInputs: vi.fn(() => of([{ ...workbasketInput, field: { ...workbasketInput.field } }]))
+    };
+    const storage: WorkbasketFilterStorage = {
+      getLocalStorage: key => key === 'workbasket-filter-form-group-value' ? '{' : null,
+      setLocalStorage: () => undefined,
+      removeLocalStorage: () => undefined
+    };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, {}, storage)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    vi.runAllTimers();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+
+    expect(component.workbasketInputs[0].field.value).toBe('');
+  });
+
+  it('ignores saved dynamic fields that are absent from the current form schema', async () => {
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+    const storage: WorkbasketFilterStorage = {
+      getLocalStorage: key => key === 'workbasket-filter-form-group-value'
+        ? JSON.stringify({ regionList: 'previous', removedField: 'saved value' })
+        : null,
+      setLocalStorage: () => undefined,
+      removeLocalStorage: () => undefined
+    };
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, {}, storage)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    component.formGroup = new FormGroup({ regionList: new FormControl('current') });
+
+    component.updateFormGroupFilters();
+
+    expect(component.formGroup.get('regionList')?.value).toBe('current');
+  });
+
+  it('ignores a late field response after the selection changes', async () => {
+    const pending = [new Subject<WorkbasketInput[]>(), new Subject<WorkbasketInput[]>(), new Subject<WorkbasketInput[]>()];
+    let requestIndex = 0;
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => pending[requestIndex++] as Subject<WorkbasketInput[]>) };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    component.selected.caseType = { id: 'Divorce', name: 'Divorce', states: [] };
+    component.onCaseTypeIdChange();
+    pending[1].next([{ ...workbasketInput, label: 'Latest response', field: { ...workbasketInput.field } }]);
+    pending[1].complete();
+    pending[0].next([{ ...workbasketInput, label: 'Stale response', field: { ...workbasketInput.field } }]);
+    pending[0].complete();
+    fixture.detectChanges(false);
+
+    expect(component.workbasketInputs[0].label).toBe('Latest response');
+
+    component.selected.caseType = { id: 'Grant', name: 'Grant', states: [] };
+    component.onCaseTypeIdChange();
+    component.selected.jurisdiction = null;
+    component.onJurisdictionIdChange();
+    pending[2].next([{ ...workbasketInput, label: 'Response after deselection', field: { ...workbasketInput.field } }]);
+    pending[2].complete();
+    expect(component.workbasketInputs).toEqual([]);
+    expect(Object.keys(component.formGroup.controls)).toEqual([]);
+  });
+});

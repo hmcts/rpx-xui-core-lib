@@ -1,17 +1,19 @@
 <main>
   <h1>Validation diagnostic pilot</h1>
-  <p>Angular 20 form using the built validation entry point.</p>
+  <p>Local Core validation of the nested Approve Org reinvite permission-group contract.</p>
   <form [formGroup]="form" (ngSubmit)="submitted = true">
-    <fieldset [attr.aria-describedby]="submitted && form.invalid ? 'roles-error' : null">
-      <legend>Select at least one role</legend>
-      <label><input type="checkbox" formControlName="first" [attr.aria-invalid]="submitted && form.invalid ? 'true' : null"> First role</label>
-      <label><input type="checkbox" formControlName="second" [attr.aria-invalid]="submitted && form.invalid ? 'true' : null"> Second role</label>
+    <fieldset formGroupName="roles" [attr.aria-describedby]="submitted && form.controls.roles.invalid ? 'roles-error' : null">
+      <legend>User permissions</legend>
+      <label><input type="checkbox" formControlName="pui-case-manager" [attr.aria-invalid]="submitted && form.controls.roles.invalid ? 'true' : null"> Manage cases</label>
+      <label><input type="checkbox" formControlName="pui-user-manager" [attr.aria-invalid]="submitted && form.controls.roles.invalid ? 'true' : null"> Manage users</label>
+      <label><input type="checkbox" formControlName="pui-organisation-manager" [attr.aria-invalid]="submitted && form.controls.roles.invalid ? 'true' : null"> Manage organisations</label>
+      <label><input type="checkbox" formControlName="pui-finance-manager" [attr.aria-invalid]="submitted && form.controls.roles.invalid ? 'true' : null"> Manage finances</label>
     </fieldset>
-    @if (submitted && form.hasError('requireOneCheckboxToBeChecked')) {
-      <p id="roles-error" role="alert">Select at least one role</p>
+    @if (submitted && form.controls.roles.hasError('requireOneCheckboxToBeChecked')) {
+      <p id="roles-error" role="alert">You must select at least one action</p>
     }
-    <p data-testid="validity">{{ form.valid ? 'Valid' : 'Invalid' }}</p>
-    <p data-testid="values">First: {{ form.controls.first.value }}; Second: {{ form.controls.second.value }}</p>
+    <p data-testid="invite-form-validity">{{ form.valid ? 'Valid' : 'Invalid' }}</p>
+    <p data-testid="roles-validity">{{ form.controls.roles.valid ? 'Valid' : 'Invalid' }}</p>
     <button type="submit">Submit</button>
   </form>
 </main>

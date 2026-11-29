@@ -58,6 +58,7 @@ validation|validation initial exposes accessible roles and passes axe
 validation|validation invalid-submit exposes accessible roles and passes axe
 validation|validation valid exposes accessible roles and passes axe
 validation|validation axe detects the label rule when a checkbox label is removed
+validation|Approve Org nested role validation updates parent invite validity and submitted errors
 i18n|locale switches reuse persisted translations across English and page reloads
 i18n|a translation HTTP failure returns the source fallback without caching and retries successfully
 i18n|a malformed Welsh response falls back without caching and retries successfully
@@ -277,7 +278,9 @@ hmcts-main-wrapper|HMCTS main wrapper translates its shell, projects content, an
 hmcts-main-wrapper|event-only navigation and configured actions use keyboard-operable buttons
 hmcts-main-wrapper|HMCTS main wrapper forwards summary errors and warning mode, and omits unset content accessibly
 hmcts-primary-navigation|primary navigation is hidden from signed-out users and its links follow their routes
-hmcts-primary-navigation|primary navigation translates links and renders the optional branded header accessibly`.split('\n').map(row => {
+hmcts-primary-navigation|primary navigation translates links and renders the optional branded header accessibly
+workbasket-filters|Workbasket filters renders its selectors and host fields accessibly
+workbasket-filters|Workbasket filters applies the selected state with its query parameters and resets`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

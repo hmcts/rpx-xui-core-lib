@@ -1,0 +1,427 @@
+import { Component, ContentChild, EventEmitter, Inject, Input, OnInit, Output, TemplateRef } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
+import { take } from 'rxjs/operators';
+import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
+import { safeJsonParse } from '@hmcts/rpx-xui-core-lib/util/json';
+import {
+  WORKBASKET_ALERTS,
+  WORKBASKET_FILTER_STORAGE,
+  WORKBASKET_INPUT_SOURCE,
+  WORKBASKET_JURISDICTION,
+  WorkbasketApplyEvent,
+  WorkbasketCaseState,
+  WorkbasketCaseType,
+  WorkbasketDefaults,
+  WorkbasketFilterRendererContext,
+  WorkbasketInput,
+  WorkbasketJurisdiction,
+  WorkbasketSelectedFilters
+} from './workbasket-filter.contracts';
+
+const FORM_GROUP_VAL_LOC_STORAGE = 'workbasket-filter-form-group-value';
+const SAVED_QUERY_PARAM_LOC_STORAGE = 'savedQueryParams';
+const REGION_LIST_AND_FRC_FILTER = 'regionList';
+
+function compareOrder(a: { order?: number }, b: { order?: number }): number {
+  const aOrdered = a.order === 0 || a.order;
+  const bOrdered = b.order === 0 || b.order;
+  if (!aOrdered) return !bOrdered ? 0 : 1;
+  if (!bOrdered) return -1;
+  return a.order - b.order;
+}
+
+@Component({
+  selector: 'rpx-workbasket-filters',
+  templateUrl: './workbasket-filters.component.html',
+  styleUrls: ['./workbasket-filters.component.scss'],
+  standalone: false
+})
+export class WorkbasketFiltersComponent implements OnInit {
+  public static readonly PARAM_JURISDICTION = 'jurisdiction';
+  public static readonly PARAM_CASE_TYPE = 'case-type';
+  public static readonly PARAM_CASE_STATE = 'case-state';
+  private readonly logger = new StructuredLoggerService();
+
+  @ContentChild(TemplateRef)
+  public fieldRenderer?: TemplateRef<WorkbasketFilterRendererContext>;
+
+  private inputRequestId = 0;
+  public readonly applyFromRenderer = (init: boolean | null): void => this.apply(init);
+
+  @Input()
+  public jurisdictions: WorkbasketJurisdiction[];
+
+  @Input()
+  public defaults?: WorkbasketDefaults;
+
+  @Output()
+  public onApply: EventEmitter<WorkbasketApplyEvent> = new EventEmitter();
+
+  @Output()
+  public onReset: EventEmitter<boolean> = new EventEmitter();
+
+  public workbasketInputs: WorkbasketInput[] = [];
+  public workbasketInputsReady: boolean;
+
+  public workbasketDefaults: boolean;
+
+  public selected: WorkbasketSelectedFilters = {};
+
+  public formGroup: FormGroup = new FormGroup({});
+
+  public selectedJurisdictionCaseTypes?: WorkbasketCaseType[] | null;
+  public selectedCaseTypeStates?: WorkbasketCaseState[] | null;
+
+  public initialised = false;
+
+  constructor(
+    private readonly route: ActivatedRoute,
+    @Inject(WORKBASKET_INPUT_SOURCE) private readonly workbasketInputFilterService: import('./workbasket-filter.contracts').WorkbasketInputSource,
+    @Inject(WORKBASKET_JURISDICTION) private readonly jurisdictionService: import('./workbasket-filter.contracts').WorkbasketJurisdictionAnnouncer,
+    @Inject(WORKBASKET_ALERTS) private readonly alertService: import('./workbasket-filter.contracts').WorkbasketFilterAlerts,
+    @Inject(WORKBASKET_FILTER_STORAGE) private readonly windowService: import('./workbasket-filter.contracts').WorkbasketFilterStorage) {
+  }
+
+  public scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private getDefaultJurisdiction(): WorkbasketJurisdiction | null | undefined {
+    if (!this.jurisdictions || this.jurisdictions.length === 0) {
+      return null;
+    }
+    return this.defaults.jurisdiction_id
+      ? this.jurisdictions.find(j => this.defaults.jurisdiction_id === j.id)
+      : this.jurisdictions[0];
+  }
+  private getDefaultCaseType(): WorkbasketCaseType | null | undefined {
+    return this.defaults.case_type_id
+      ? this.getDefaultJurisdiction()?.caseTypes.find(ct => this.defaults.case_type_id === ct.id)
+      : this.getDefaultJurisdiction()?.caseTypes[0];
+  }
+
+  public ngOnInit(): void {
+    this.selected = {
+      jurisdiction: null,
+      caseType: null,
+      formGroup: null,
+      caseState: undefined,
+      page: 1,
+      metadataFields: []
+    };
+    // EXUI-3162 - do not use defaults unless present
+    if (this.defaults) {
+      const j = this.getDefaultJurisdiction();
+      const ct = this.getDefaultCaseType();
+      if (j) j.currentCaseType = ct;
+      this.selected.jurisdiction = j ? j : null;
+      this.selected.caseType = ct ? ct : null;
+    }
+    this.jurisdictionService.announceSelectedJurisdiction(this.selected.jurisdiction);
+    this.route.queryParams.subscribe(params => {
+      if (!this.initialised || !params || !Object.keys(params).length) {
+        this.initFilters(false);
+        this.initialised = true;
+      }
+    });
+  }
+
+  public apply(init: boolean | null): void {
+    // Save filters as query parameters for current route
+    const queryParams: Record<string, string> = {};
+    if (this.selected.jurisdiction) {
+      queryParams[WorkbasketFiltersComponent.PARAM_JURISDICTION] = this.selected.jurisdiction.id;
+    }
+    if (this.selected.caseType) {
+      queryParams[WorkbasketFiltersComponent.PARAM_CASE_TYPE] = this.selected.caseType.id;
+    }
+    if (this.selected.caseState) {
+      queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] = this.selected.caseState.id;
+    }
+    // without explicitly preserving alerts any message on the page
+    // would be cleared out because of this initial navigation.
+    // The above is only true if no alerts were set prior to loading case list page.
+    if (!this.alertService.isPreserveAlerts()) {
+      this.alertService.setPreserveAlerts(!this.initialised);
+    }
+    if (Object.keys(this.formGroup.controls).length === 0) {
+      const storedFormGroup = safeJsonParse<unknown>(
+        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+        null
+      );
+      this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup as object).length > 0 ? storedFormGroup as FormGroup : null;
+    } else {
+      // Update form group filters
+      this.updateFormGroupFilters();
+
+      this.selected.formGroup = this.formGroup;
+    }
+    this.selected.init = init;
+    this.selected.page = 1;
+    this.selected.metadataFields = this.getMetadataFields();
+    if (init) {
+      this.windowService.setLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE, JSON.stringify(queryParams));
+      if (Object.keys(this.formGroup.controls).length > 0) {
+        // Find all "special case" JudicialUser FormControl keys and remove the corresponding values from the
+        // FormGroup value because these values are not intended to be stored and subsequently passed as query string
+        // parameters when calling searchCases API endpoint
+        const judicialUserControlValuesToRemove =
+          Object.keys(this.formGroup.controls).filter((key) => key.endsWith('_judicialUserControl'));
+        judicialUserControlValuesToRemove.forEach((controlKey) => delete this.formGroup.value[controlKey]);
+        this.windowService.setLocalStorage(FORM_GROUP_VAL_LOC_STORAGE, JSON.stringify(this.formGroup.value));
+      }
+    }
+    // Announce selected jurisdiction via JurisdictionService
+    if (this.selected.jurisdiction) {
+      // Set the selected case type as the current case type of the selected jurisdiction
+      this.selected.jurisdiction.currentCaseType = this.selected.caseType;
+      this.jurisdictionService.announceSelectedJurisdiction(this.selected.jurisdiction);
+    }
+    // Apply filters
+    this.onApply.emit({ selected: this.selected, queryParams });
+    this.setFocusToTop();
+  }
+
+  public reset(): void {
+    this.windowService.removeLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
+    this.windowService.removeLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE);
+    setTimeout(() => {
+      this.resetFieldsWhenNoDefaults();
+      this.onReset.emit(true);
+    }, 500);
+  }
+
+  public getMetadataFields(): string[] | undefined {
+    if (this.workbasketInputs) {
+      return this.workbasketInputs
+        .filter(workbasketInput => workbasketInput.field.metadata === true)
+        .map(workbasketInput => workbasketInput.field.id);
+    }
+  }
+
+  public onJurisdictionIdChange() {
+    this.clearStoredWorkbasketFilterValues();
+    if (this.selected.jurisdiction) {
+      this.jurisdictionService.announceSelectedJurisdiction(this.selected.jurisdiction);
+      this.selectedJurisdictionCaseTypes = this.selected.jurisdiction.caseTypes.length > 0
+        ? this.selected.jurisdiction.caseTypes : null;
+      // Line was too long for linting so refactored it.
+      if (this.workbasketDefaults && this.selectedJurisdictionCaseTypes) {
+        this.selected.caseType = this.selectedJurisdictionCaseTypes[0];
+      } else {
+        this.selected.caseType = null;
+      }
+
+      this.selected.caseState = null;
+      this.clearWorkbasketInputs();
+
+      if (!this.isApplyButtonDisabled()) {
+        this.onCaseTypeIdChange(false);
+      }
+    } else {
+      this.clearWorkbasketInputs();
+      this.resetCaseType();
+      this.resetCaseState();
+    }
+  }
+
+  public onCaseTypeIdChange(clearStoredValues = true): void {
+    if (clearStoredValues) {
+      this.clearStoredWorkbasketFilterValues();
+    }
+    if (this.selected.caseType) {
+      this.selectedCaseTypeStates = this.sortStates(this.selected.caseType.states ?? []);
+      this.selected.caseState = null;
+      this.clearWorkbasketInputs();
+      if (!this.isApplyButtonDisabled()) {
+        const requestId = ++this.inputRequestId;
+        this.workbasketInputFilterService.getWorkbasketInputs(this.selected.jurisdiction.id, this.selected.caseType.id).pipe(
+          take(1)
+        ).subscribe(workbasketInputs => {
+          if (requestId !== this.inputRequestId) return;
+          this.workbasketInputsReady = true;
+          this.workbasketInputs = [...workbasketInputs].sort(compareOrder);
+          const formValue = this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
+          const savedFormValues = safeJsonParse<unknown>(formValue);
+          const savedFormValuesObject = savedFormValues && typeof savedFormValues === 'object' && !Array.isArray(savedFormValues)
+            ? savedFormValues as Record<string, unknown>
+            : null;
+
+          workbasketInputs.forEach(item => {
+            if (item.field.elementPath) {
+              item.field.id = `${item.field.id}.${item.field.elementPath}`;
+            }
+            item.field.label = item.label;
+            if (savedFormValuesObject) {
+              item.field.value = savedFormValuesObject[item.field.id];
+            }
+          });
+        }, error => {
+          if (requestId === this.inputRequestId) {
+            this.logger.error('Workbasket input fields request will be discarded.', { error });
+          }
+        });
+      }
+    } else {
+      this.clearWorkbasketInputs();
+      this.formGroup = new FormGroup({});
+      this.resetCaseState();
+    }
+  }
+
+  public isCaseTypesDropdownDisabled(): boolean {
+    return !this.selectedJurisdictionCaseTypes;
+  }
+
+  public isCaseStatesDropdownDisabled(): boolean {
+    return !this.selected.caseType || !(this.selected.caseType.states && this.selected.caseType.states.length > 0);
+  }
+
+  public isApplyButtonDisabled(): boolean {
+    return !(this.selected.jurisdiction && this.selected.caseType);
+  }
+
+  public isSearchableAndWorkbasketInputsReady(): boolean {
+    return this.selected.jurisdiction && this.selected.caseType && this.workbasketInputsReady;
+  }
+
+  /**
+   * This method is used to clear the previously used
+   * form group control filter values to make sure only the
+   * currently selected form group control filter values are present.
+   *
+   * Has been implemented for 'Region and FRC filters' and can be extended
+   * in future to incorporate other dynamic filters.
+   */
+  public updateFormGroupFilters(): void {
+    // Read the form group from local storage
+    const formGroupLS = safeJsonParse<Record<string, unknown>>(
+      this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+      null
+    );
+
+    // Form group local storage is available and contains regionList property
+    if (formGroupLS && Object.prototype.hasOwnProperty.call(formGroupLS, REGION_LIST_AND_FRC_FILTER)) {
+      const regionListControl = this.formGroup.get(REGION_LIST_AND_FRC_FILTER);
+      if (regionListControl) {
+        // If regionList value does not match between local storage and form group
+        // then the filter value has been changed and we need to clear the old filter values
+        if (formGroupLS[REGION_LIST_AND_FRC_FILTER] !== regionListControl.value) {
+          for (const key in formGroupLS) {
+            if (Object.prototype.hasOwnProperty.call(formGroupLS, key)) {
+              const value = formGroupLS[key];
+              // Clear the filter form group control values if it has a value in local storage
+              // The regionList form group control value should be ignored as it always contain the latest value
+              if (key !== REGION_LIST_AND_FRC_FILTER && value !== null) {
+                this.formGroup.get(key)?.setValue(null);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private sortStates(states: WorkbasketCaseState[]): WorkbasketCaseState[] {
+    return [...states].sort(compareOrder);
+  }
+
+  /**
+   * Try to initialise filters based on query parameters or workbasket defaults.
+   * Query parameters, when available, take precedence over workbasket defaults.
+   */
+  private initFilters(init: boolean) {
+    const savedQueryParams = safeJsonParse<unknown>(this.windowService.getLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE));
+    const routeSnapshot: ActivatedRouteSnapshot = this.route.snapshot;
+    if (savedQueryParams && typeof savedQueryParams === 'object' && !Array.isArray(savedQueryParams)) {
+      routeSnapshot.queryParams = savedQueryParams as Record<string, string>;
+    }
+    const selectedJurisdictionId = routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_JURISDICTION] ||
+      (this.defaults && this.defaults.jurisdiction_id);
+    if (selectedJurisdictionId) {
+      this.selected.jurisdiction = this.jurisdictions.find(j => selectedJurisdictionId === j.id);
+      if (this.selected.jurisdiction && this.selected.jurisdiction.caseTypes.length > 0) {
+        this.selectedJurisdictionCaseTypes = this.selected.jurisdiction.caseTypes;
+        this.selected.caseType = this.selectCaseType(this.selected, this.selectedJurisdictionCaseTypes, routeSnapshot);
+        if (this.selected.caseType) {
+          this.onCaseTypeIdChange(false);
+          this.selected.caseState = this.selectCaseState(this.selected.caseType, routeSnapshot);
+        }
+        this.workbasketDefaults = true;
+      }
+    } else {
+      this.selected.jurisdiction = null;
+      this.selected.caseType = null;
+    }
+    this.apply(init);
+  }
+
+  private selectCaseState(caseType: WorkbasketCaseType, routeSnapshot: ActivatedRouteSnapshot): WorkbasketCaseState | null {
+    let caseState;
+    if (caseType) {
+      const selectedCaseStateId = this.selectCaseStateIdFromQueryOrDefaults(routeSnapshot, (this.defaults && this.defaults.state_id));
+      caseState = caseType.states?.find(ct => selectedCaseStateId === ct.id);
+    }
+    return caseState ? caseState : null;
+  }
+
+  private selectCaseStateIdFromQueryOrDefaults(routeSnapshot: ActivatedRouteSnapshot, defaultCaseStateId?: string | null): string {
+    return routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_CASE_STATE] || defaultCaseStateId;
+  }
+
+  private selectCaseType(selected: { jurisdiction?: WorkbasketJurisdiction | null }, caseTypes: WorkbasketCaseType[], routeSnapshot: ActivatedRouteSnapshot): WorkbasketCaseType | null {
+    let caseType;
+    if (selected.jurisdiction) {
+      const selectedCaseTypeId = this.selectCaseTypeIdFromQueryOrDefaults(routeSnapshot, (this.defaults && this.defaults.case_type_id));
+      caseType = caseTypes.find(ct => selectedCaseTypeId === ct.id);
+    }
+    return caseType ? caseType : caseTypes[0];
+  }
+
+  private selectCaseTypeIdFromQueryOrDefaults(routeSnapshot: ActivatedRouteSnapshot, defaultCaseTypeId?: string): string {
+    return routeSnapshot.queryParams[WorkbasketFiltersComponent.PARAM_CASE_TYPE] || defaultCaseTypeId;
+  }
+
+  private resetFieldsWhenNoDefaults() {
+    this.resetCaseState();
+    this.resetCaseType();
+    this.clearWorkbasketInputs();
+    this.workbasketDefaults = false;
+    this.selected.jurisdiction = null;
+    this.initialised = false;
+    this.initFilters(true);
+  }
+
+  private clearWorkbasketInputs() {
+    this.inputRequestId += 1;
+    this.workbasketInputsReady = false;
+    this.workbasketInputs = [];
+    this.formGroup = new FormGroup({});
+  }
+
+  private clearStoredWorkbasketFilterValues() {
+    this.windowService.removeLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
+  }
+
+  private resetCaseState() {
+    if (this.defaults) this.defaults.state_id = null;
+    this.selected.caseState = null;
+    this.selectedCaseTypeStates = null;
+  }
+
+  private resetCaseType() {
+    this.selected.caseType = undefined; // option should be blank rather than "Select a value" in case of reset.
+    this.selectedJurisdictionCaseTypes = null;
+  }
+
+  private setFocusToTop() {
+    window.scrollTo(0, 0);
+
+    const topContainer = document.getElementById('search-result-heading__text');
+    if (topContainer) {
+      topContainer.focus();
+    }
+  }
+
+}
