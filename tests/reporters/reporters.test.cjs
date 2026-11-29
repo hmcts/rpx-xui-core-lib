@@ -14,7 +14,6 @@ const { publishReport, slugifyBranch, validateSource } = require('./odhin-site-p
 
 const root = path.resolve(__dirname, '../..');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'core-odhin-self-check-'));
-let missingMatrixFailureTrace;
 
 test('generated Odhín test tables use 100 rows without restoring a saved smaller page size', () => {
   const output = path.join(workspace, 'generated-page-size-report');
@@ -123,17 +122,16 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
     }
     const browser = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), ...(failing ? ['--diagnostic-matrix', '--failure-artifacts'] : ['--browser-only'])], { cwd: root, encoding: 'utf8', timeout: 35_000 });
     assert.equal(browser.status, 0, browser.error ? String(browser.error) : browser.stdout + browser.stderr);
-    if (failing) {
-      assert.ok(missingMatrixFailureTrace, 'the earlier browser-check assertion retained its trace path');
-      assert.ok(fs.existsSync(missingMatrixFailureTrace), 'a later successful browser check must not remove an earlier failure trace');
-    }
     if (!failing) {
       const missingMatrix = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html')], { cwd: root, encoding: 'utf8', timeout: 20_000 });
       assert.equal(missingMatrix.status, 1, 'a pre-aggregate report cannot pass the complete browser check');
       assert.match(missingMatrix.stderr, /Feature evidence/);
-      missingMatrixFailureTrace = missingMatrix.stderr.match(/Odhín browser-check trace: (.+\.zip)/)?.[1];
-      assert.ok(missingMatrixFailureTrace, 'browser-check failure reports its retained trace path');
-      assert.ok(fs.existsSync(missingMatrixFailureTrace), 'browser-check failure writes its trace to disk');
+      const failureTrace = missingMatrix.stderr.match(/Odhín browser-check trace: (.+\.zip)/)?.[1];
+      assert.ok(failureTrace, 'browser-check failure reports its retained trace path');
+      assert.ok(fs.existsSync(failureTrace), 'browser-check failure writes its trace to disk');
+      const followup = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), '--browser-only'], { cwd: root, encoding: 'utf8', timeout: 35_000 });
+      assert.equal(followup.status, 0, followup.error ? String(followup.error) : followup.stdout + followup.stderr);
+      assert.ok(fs.existsSync(failureTrace), 'a later successful browser check must not remove the earlier failure trace');
     }
     console.log(`Retained ${failing ? 'failed' : 'passed'} reporter self-check at ${fixture}`);
   });
