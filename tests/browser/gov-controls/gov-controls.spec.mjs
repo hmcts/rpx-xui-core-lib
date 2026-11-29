@@ -60,3 +60,23 @@ test('migrated controls support form reset and have no automated accessibility v
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([]);
 });
+
+test('the standalone GOV.UK radio entry binds the configured radio to its reactive control', async ({ page }) => {
+  await page.goto('/gov-controls');
+  const radio = page.getByRole('radio', { name: 'Standalone yes', exact: true });
+  await expect(radio).toHaveAttribute('id', 'standalone-yes');
+  await radio.check();
+  await expect(page.getByTestId('standalone-radio-value')).toHaveText('yes');
+});
+
+test('radio group error descriptions follow the rendered error message state', async ({ page }) => {
+  await page.goto('/gov-controls');
+  const fieldset = page.getByRole('group', { name: 'Answer' });
+  await expect(fieldset).toHaveAttribute('aria-describedby', 'answer-hint');
+  await page.getByRole('button', { name: 'Show errors', exact: true }).click();
+  await expect(fieldset).toHaveAttribute('aria-describedby', 'answer-hint answer-error');
+  await expect(page.locator('#answer-error')).toContainText('Required');
+  await page.getByRole('button', { name: 'Empty errors', exact: true }).click();
+  await expect(fieldset).toHaveAttribute('aria-describedby', 'answer-hint');
+  await expect(page.locator('#answer-error')).toHaveCount(0);
+});

@@ -252,6 +252,8 @@ gov-controls|remaining GOV.UK controls update their reactive form values through
 gov-controls|textarea instances have unique existing hint and error targets
 gov-controls|migrated controls expose errors and remove missing error descriptions when messages clear
 gov-controls|migrated controls support form reset and have no automated accessibility violations
+gov-controls|the standalone GOV.UK radio entry binds the configured radio to its reactive control
+gov-controls|radio group error descriptions follow the rendered error message state
 pagination|generic pagination disables next after the final result page
 pagination|HMCTS paginator reflects the final page and its visible result range
 pagination|HMCTS paginator hides page controls and result count for a single-page list
