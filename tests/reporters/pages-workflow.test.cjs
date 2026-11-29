@@ -7,7 +7,31 @@ const { test } = require('node:test');
 const yaml = require('js-yaml');
 
 const workflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/odhin-pages.yml'), 'utf8'));
+const locateArtifact = workflow.jobs.publish.steps.find((step) => step.name === "Locate this run's report artifact");
 const wait = workflow.jobs.publish.steps.find((step) => step.name === 'Wait for Pages artifact visibility');
+
+test('Pages publisher is limited to master and excludes cancelled source runs', () => {
+  assert.deepEqual(workflow.on.workflow_run.branches, ['master']);
+  assert.match(workflow.jobs.publish.if, /workflow_run\.conclusion != 'cancelled'/);
+});
+
+test('eligible source runs fail visibly when the Odhín artifact is missing', () => {
+  assert.ok(locateArtifact, 'Pages workflow needs an artifact lookup step');
+  const dir = mkdtempSync(join(tmpdir(), 'core-pages-missing-report-'));
+  try {
+    writeFileSync(join(dir, 'gh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+    const summary = join(dir, 'summary');
+    const result = spawnSync('bash', ['-c', locateArtifact.run], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_STEP_SUMMARY: summary, GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'hmcts/rpx-xui-core-lib', SOURCE_RUN: '42' },
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /::error::.*Odhín artifact/i);
+    assert.match(readFileSync(summary, 'utf8'), /Open source run/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 function runWait(foundAfter, errorBefore = 0) {
   const dir = mkdtempSync(join(tmpdir(), 'core-pages-wait-'));

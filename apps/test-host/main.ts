@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
 
 @Component({
@@ -11,9 +11,16 @@ import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/vali
 })
 class ValidationGallery {
   readonly form = new FormGroup({
-    first: new FormControl(false, { nonNullable: true }),
-    second: new FormControl(false, { nonNullable: true }),
-  }, checkboxesBeCheckedValidator());
+    firstName: new FormControl('Alex', Validators.required),
+    lastName: new FormControl('Example', Validators.required),
+    email: new FormControl('alex@example.test', [Validators.email, Validators.required]),
+    roles: new FormGroup({
+      'pui-case-manager': new FormControl<string | boolean>(''),
+      'pui-user-manager': new FormControl<string | boolean>(''),
+      'pui-organisation-manager': new FormControl<string | boolean>(''),
+      'pui-finance-manager': new FormControl<string | boolean>(''),
+    }, checkboxesBeCheckedValidator()),
+  });
   submitted = false;
 }
 
@@ -34,6 +41,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/user-list', start: () => import('./user-list').then(({ startUserListGallery }) => startUserListGallery()) },
   { matches: path => path === '/user-details', start: () => import('./user-details').then(({ startUserDetailsGallery }) => startUserDetailsGallery()) },
   { matches: path => path === '/case-list', start: () => import('./case-list').then(({ startCaseListGallery }) => startCaseListGallery()) },
+  { matches: path => path === '/workbasket-filters', start: () => import('./workbasket-filters').then(({ startWorkbasketFiltersGallery }) => startWorkbasketFiltersGallery()) },
   { matches: path => path === '/pagination', start: () => import('./pagination').then(({ startPaginationGallery }) => startPaginationGallery()) },
   { matches: path => path === '/address', start: () => import('./address').then(({ startAddressGallery }) => startAddressGallery()) },
   { matches: path => path === '/task-lookups', start: () => import('./task-lookups').then(({ startTaskLookupsGallery }) => startTaskLookupsGallery()) },

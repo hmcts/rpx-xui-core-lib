@@ -238,6 +238,11 @@
       "output": "case/editor-header"
     },
     {
+      "input": "case/workbasket-filters",
+      "glob": "LICENCE",
+      "output": "case/workbasket-filters"
+    },
+    {
       "input": "case/session-error",
       "glob": "LICENCE",
       "output": "case/session-error"

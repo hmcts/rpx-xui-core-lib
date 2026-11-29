@@ -409,6 +409,7 @@ const validationJourneys = [
   'validation valid exposes accessible roles and passes axe',
   'validation axe detects the label rule when a checkbox label is removed',
 ];
+addedBrowserJourneys.push('Approve Org nested role validation updates parent invite validity and submitted errors');
 const packageIds = [
   'package.physical-secondary-declaration', 'package.strict-node', 'package.strict-bundler',
   'package.installed-runtime', 'package.missing-declaration-fault', 'package.restored-node',
@@ -417,6 +418,7 @@ const packageIds = [
   'package.physical-i18n',
   "package.root-runtime-empty",
   "package.validation-graph",
+  "package.validation-ao-reinvite",
   "package.sharing-graph",
       "package.loading-state-graph",
       "package.loading-state-behavior",
@@ -630,6 +632,7 @@ const hmctsPrimaryNavigationBrowserJourneys = [
 unitNames.push('primary navigation preserves the logged-in visibility input');
 addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
+packageIds.push('package.workbasket-filters-graph');
 test('registers HMCTS primary navigation across behavior, browser and selective package contracts', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.features.find(row => row.feature === 'HMCTS primary navigation')?.contracts, {
@@ -868,7 +871,9 @@ addedBrowserJourneys.push(...[
   "generic pagination disables next after the final result page",
   "HMCTS paginator reflects the final page and its visible result range",
   "HMCTS paginator hides page controls and result count for a single-page list",
-  "runtime services load their own external tags once and retain browser event contracts"
+  "runtime services load their own external tags once and retain browser event contracts",
+  "Workbasket filters renders its selectors and host fields accessibly",
+  "Workbasket filters applies the selected state with its query parameters and resets"
 ]);
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

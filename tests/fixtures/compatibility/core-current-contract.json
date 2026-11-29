@@ -25,14 +25,14 @@
       "@types/passport": "^1.0.2",
       "@types/passport-oauth2": "^1.4.9",
       "@types/session-file-store": "^1.2.6",
-      "axios": "^1.20.0",
+      "axios": "^1.21.1",
       "connect-redis": "^9.0.0",
       "debug": "^4.4.3",
-      "express": "^5.2.1",
+      "express": "^5.3.0",
       "express-session": "^1.19.0",
       "helmet": "8.3.0",
       "jest": "30.5.2",
-      "joi": "^18.3.0",
+      "joi": "^18.3.2",
       "jwt-decode": "^4.0.0",
       "openid-client": "^5.7.1",
       "otplib": "^13.4.0",
@@ -70,6 +70,7 @@
     "prosemirror-state": "1.4.4"
   },
   "resolutions": {
+    "express@npm:^5.3.0/body-parser": "^2.4.0",
     "eslint@npm:10.15.0/minimatch": "11.0.9",
     "@eslint/config-array@npm:0.23.6/minimatch": "11.0.9",
     "@typescript-eslint/typescript-estree@npm:8.72.2/minimatch": "11.0.9",
@@ -205,10 +206,10 @@
     "connect-redis": "^9.0.0",
     "debug": "^4.4.3",
     "dexie": "4.4.7",
-    "joi": "^18.3.0",
+    "joi": "^18.3.2",
     "jwt-decode": "^4.0.0",
     "luxon": "2.5.2",
-    "axios": "^1.20.0",
+    "axios": "^1.21.1",
     "express-session": "^1.19.0",
     "openid-client": "^5.7.1",
     "otplib": "^13.4.0",
@@ -544,6 +545,11 @@
         "input": "case/editor-date",
         "glob": "LICENCE",
         "output": "case/editor-date"
+      },
+      {
+        "input": "case/workbasket-filters",
+        "glob": "LICENCE",
+        "output": "case/workbasket-filters"
       },
       {
         "input": "case/session-error",

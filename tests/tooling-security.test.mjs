@@ -50,6 +50,8 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
     'mermaid@npm:11.17.2/katex': '0.19.1',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
+    // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
+    'express@npm:^5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
     'lmdb': '3.5.1',
     '@lmdb/lmdb-darwin-arm64': '3.5.1',
@@ -355,12 +357,24 @@ for (const scenario of ['advisory', 'deprecation']) {
     const captured = await readFile(join(root, 'test-results/dependency-audit.jsonl'), 'utf8');
     if (scenario === 'advisory') assert.equal(JSON.parse(captured).children.ID, 123);
     else assert.equal(captured, '');
+    assert.equal((await readFile(join(root, 'test-results/dependency-audit.exit-code'), 'utf8')).trim(), String(audit.status));
     const raw = spawnSync('/bin/bash', ['-e', '-c', maintenance.run], { cwd: root, encoding: 'utf8' });
     assert.equal(raw.status, 0, raw.stderr);
     assert.deepEqual(JSON.parse(await readFile(join(root, 'test-results/dependency-maintenance.jsonl'), 'utf8')), entry);
     assert.equal((await readFile(join(root, 'test-results/dependency-maintenance.exit-code'), 'utf8')).trim(), '1');
     const retained = steps.find(step => step.name === 'Retain dependency audit');
     assert.match(retained.with.path, /dependency-maintenance/);
+    assert.match(retained.with.path, /dependency-audit\.exit-code/);
+    const link = steps.find(step => step.name === 'Link dependency audit report');
+    assert.equal(link.env.AUDIT_URL, '${{ steps.' + retained.id + '.outputs.artifact-url }}');
+    assert.match(link.if, /always\(\)/);
+    const url = 'https://github.com/example/repo/actions/runs/42/artifacts/123';
+    const summary = join(root, 'summary');
+    const linked = spawnSync('/bin/bash', ['-e', '-c', link.run], {
+      cwd: root, encoding: 'utf8', env: { ...process.env, AUDIT_URL: url, GITHUB_STEP_SUMMARY: summary },
+    });
+    assert.equal(linked.status, 0, linked.stderr);
+    assert.ok((await readFile(summary, 'utf8')).includes('](' + url + ')'));
   });
 }
 
