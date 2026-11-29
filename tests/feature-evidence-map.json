@@ -2950,9 +2950,20 @@
           "file upload retains legacy label sizing and reload default",
           "radios preserves the caller-owned option model",
           "invitation and standalone form-group entries share their wrapper and fieldset classes",
+          "date, form-group, form-label and input entries share their canonical fieldset and label classes",
           "the standalone host-removal directive preserves the existing selector"
         ],
         "browser": [
+          {
+            "projectName": "chromium",
+            "title": "the combined form entries render one shared fieldset and label implementation",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "the shared label supports the legacy raw and translated label modes",
+            "feature": "gov-controls"
+          },
           {
             "projectName": "chromium",
             "title": "remaining GOV.UK controls update their reactive form values through real browser input",
