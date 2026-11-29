@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
 
 @Component({
@@ -11,9 +11,16 @@ import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/vali
 })
 class ValidationGallery {
   readonly form = new FormGroup({
-    first: new FormControl(false, { nonNullable: true }),
-    second: new FormControl(false, { nonNullable: true }),
-  }, checkboxesBeCheckedValidator());
+    firstName: new FormControl('Alex', Validators.required),
+    lastName: new FormControl('Example', Validators.required),
+    email: new FormControl('alex@example.test', [Validators.email, Validators.required]),
+    roles: new FormGroup({
+      'pui-case-manager': new FormControl<string | boolean>(''),
+      'pui-user-manager': new FormControl<string | boolean>(''),
+      'pui-organisation-manager': new FormControl<string | boolean>(''),
+      'pui-finance-manager': new FormControl<string | boolean>(''),
+    }, checkboxesBeCheckedValidator()),
+  });
   submitted = false;
 }
 
