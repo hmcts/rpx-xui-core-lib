@@ -85,7 +85,7 @@ try {
     'ui/find-task-name', 'ui/find-work-type', 'ui/search-work-type', 'ui/find-person', 'ui/checkbox-list',
     'ui/gov-date', 'ui/gov-select', 'ui/search-location', 'ui/search-judicials', 'ui/search-venue',
     'ui/pagination', 'ui/hmcts-pagination', 'terms/display', 'terms/confirmation', 'ui/gov-input',
-    'case/session-error', 'case/session-guard', 'case/logging', 'case/editor-date',
+    'case/session-error', 'case/session-guard', 'case/logging', 'case/editor-date', 'case/workbasket-filters',
     'browser/window', 'browser/session-storage', 'reference/locations', 'reference/ref-data', 'terms/models', 'util/json',
     'ui/cookie', 'ui/cookie-banner', 'ui/feature-toggle', 'ui/feature-toggle-directive', 'ui/feature-toggle-guard',
     'ui/role-state', 'ui/role-guard', 'ui/task-data', 'case/sharing-state', 'ui/contact-details', 'ui/page-wrapper',
@@ -891,6 +891,7 @@ try {
     ['case-list', 'case-list-graph.mjs', ['ui-case-list', 'ui-ccd-pagination', 'browser-user-agent', 'i18n']],
     ['ccd-pagination', 'ccd-pagination-graph.mjs', ['ui-ccd-pagination', 'i18n']],
     ['user-agent', 'user-agent-graph.mjs', ['browser-user-agent']],
+    ['workbasket-filters', 'workbasket-filters-graph.mjs', ['case-workbasket-filters', 'case-logging', 'util-json', 'i18n']],
     ['invitation', 'invitation-graph.mjs', ['ui-invitation', 'ui-gov-input', 'ui-gov-checkbox', 'ui-form-group', 'i18n']],
     ['page-wrapper', 'page-wrapper-graph.mjs', ['ui-page-wrapper', 'i18n']],
     ['hmcts-main-wrapper', 'hmcts-main-wrapper-graph.mjs', ['ui-hmcts-main-wrapper', 'ui-hmcts-error-summary', 'ui-banner', 'i18n']],
@@ -932,7 +933,9 @@ try {
         assert.equal(core.length, entries.length, 'Unexpected Core entries in graph');
         for (const entry of entries) assert.ok(core.some(input => input.endsWith('/fesm2022/hmcts-rpx-xui-core-lib-' + entry + '.mjs')));
         assert.ok(!used.some(input => /(?:^|\/)node(?:\/|$)|^node:/.test(input)));
-        if (['selected-case', 'share-case', 'user-details', 'user-list', 'invitation'].includes(id)) assert.ok(!used.some(input => /@hmcts\/(media-viewer|ccpay-web-component)/.test(input)));
+        if (['selected-case', 'share-case', 'user-details', 'user-list', 'invitation', 'workbasket-filters'].includes(id)) {
+          assert.ok(!used.some(input => /@hmcts\/(media-viewer|ccpay-web-component)|ngx-editor|hmcts-rpx-xui-core-lib-case-editor-source/.test(input)), 'Selective entries must not pull the editor, Media Viewer, payment or rich-text editor');
+        }
         if (id === 'hmcts-error-summary' || id === 'hmcts-sub-navigation' || id === 'hmcts-primary-navigation' || id === 'hmcts-main-wrapper') {
           assert.ok(used.some(input => input.includes('@angular/router')), 'HMCTS navigation controls must retain their RouterLink contract');
           assert.ok(!used.some(input => /@hmcts\/(?:media-viewer|ccpay-web-component)|hmcts-rpx-xui-core-lib-(?:case-editor-source|case-notifier)/.test(input)), 'HMCTS shell entries must not pull editor, Media Viewer or payment code');

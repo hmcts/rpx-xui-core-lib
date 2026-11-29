@@ -208,6 +208,11 @@
       "output": "case/editor-date"
     },
     {
+      "input": "case/workbasket-filters",
+      "glob": "LICENCE",
+      "output": "case/workbasket-filters"
+    },
+    {
       "input": "case/session-error",
       "glob": "LICENCE",
       "output": "case/session-error"

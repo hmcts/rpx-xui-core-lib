@@ -444,6 +444,14 @@ Core declares its direct ProseMirror imports (`prosemirror-commands`, `prosemirr
 
 ### Case editor migration status
 
+### Workbasket Filters selective entry (in progress)
+
+`@hmcts/rpx-xui-core-lib/case/workbasket-filters` provides the jurisdiction, case-type and state selection, query/default precedence, apply/reset events and storage ports. Import this entry directly; it does not require the case-editor entry. Hosts provide the filter data, storage, alert-preservation and jurisdiction-announcement ports, and project their own field renderer through `ng-template`. The Toolkit compatibility component keeps its `ccd-workbasket-filters` selector and supplies the existing conditional-show directive and field writer.
+
+Provide `WORKBASKET_INPUT_SOURCE`, `WORKBASKET_FILTER_STORAGE`, `WORKBASKET_ALERTS` and `WORKBASKET_JURISDICTION` in the host injector. The projected template receives `workbasketInputs`, `formGroup`, `selected` and an `apply(init)` callback. The Core module has no default providers, so applications keep control of their HTTP and browser-storage services.
+
+The migration ignores late field responses after a newer selection, clears dynamic fields when the case type is removed and falls back to route values if saved query JSON is corrupt. Malformed saved field JSON keeps the field defaults, and values for fields removed from the current schema are ignored. Select controls retain Toolkit's responsive typography. Run `yarn test:editor`, `yarn test:editor:loading`, `yarn test:package` and `yarn test:browser --grep 'Workbasket filters'` to check the Core contracts, installed package graph and local Chromium journeys; these checks do not establish consumer adoption or release acceptance.
+
 The base Toolkit case-editor migration merged in PR [#73](https://github.com/hmcts/rpx-xui-core-lib/pull/73). The interpreter-language and flag-title pipes update when their input objects change; unit and rendered-host tests cover both behaviors. The field-control replacement logic also recalculates validity after inheriting validators. These are merged Core behaviors; they do not prove application adoption or release acceptance.
 
 The open PR [#114](https://github.com/hmcts/rpx-xui-core-lib/pull/114) adds case-flag lifecycle fixes: a new flag remains selectable when no persisted detail exists, submission preserves existing `partyFlags.details` while excluding the `FlagLauncher`, failed submission retains the original snapshot for retry, and successful completion clears it. Unit contracts exercise the real selector-to-`CaseEditComponent.submitForm()` payload mapping. The Chromium host currently mounts only `ManageCaseFlagsComponent` with synthetic data; it does not exercise the production writer, full flag wizard, CYA navigation or application provider wiring. A complete browser journey through those real components remains a concrete test gap.

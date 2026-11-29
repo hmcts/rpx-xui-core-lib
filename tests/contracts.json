@@ -1459,6 +1459,16 @@
         "projectName": "chromium",
         "title": "primary navigation translates links and renders the optional branded header accessibly",
         "feature": "hmcts-primary-navigation"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Workbasket filters renders its selectors and host fields accessibly",
+        "feature": "workbasket-filters"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Workbasket filters applies the selected state with its query parameters and resets",
+        "feature": "workbasket-filters"
       }
     ]
   },
@@ -1623,7 +1633,8 @@
       "package.commonlib-primitives-graphs",
       "package.commonlib-primitives-packed-browser",
       "package.hmcts-main-wrapper-types",
-      "package.hmcts-primary-navigation-types"
+      "package.hmcts-primary-navigation-types",
+      "package.workbasket-filters-graph"
     ]
   },
   "nodeUnit": {
@@ -2598,7 +2609,13 @@
       "SessionStorageGuard allows navigation when user details are absent or valid JSON",
       "SessionStorageGuard redirects malformed user details without logging the stored value",
       "SessionStorageGuard uses the configured error route and logger for JSON null",
-      "SessionStorageGuard reuses the same guard class through its editor compatibility entry"
+      "SessionStorageGuard reuses the same guard class through its editor compatibility entry",
+      "selective Workbasket Filters entry renders host-provided fields and preserves the filter apply contract",
+      "selective Workbasket Filters entry uses URL query values ahead of configured defaults",
+      "selective Workbasket Filters entry falls back to route query values when saved query JSON is malformed",
+      "selective Workbasket Filters entry keeps dynamic field defaults when stored form JSON is malformed",
+      "selective Workbasket Filters entry ignores saved dynamic fields that are absent from the current form schema",
+      "selective Workbasket Filters entry ignores a late field response after the selection changes"
     ]
   },
   "cookieBannerUnit": {
