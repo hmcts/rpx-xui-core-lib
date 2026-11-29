@@ -647,6 +647,11 @@ try {
     }
   });
 
+  await check('package.validation-ao-reinvite', async () => {
+    await cp(join(root, 'tests/fixtures/package/validation-ao-reinvite.mjs'), join(consumer, 'validation-ao-reinvite.mjs'));
+    await run('validation-ao-reinvite', ['validation-ao-reinvite.mjs'], consumer);
+  });
+
   const graph = () => {
     const result = buildSync({ entryPoints: ['validation-graph.mjs'], absWorkingDir: consumer, bundle: true, platform: 'browser', format: 'esm', metafile: true, write: false, logLevel: 'silent' });
     const used = Object.values(result.metafile.outputs).flatMap((output) => Object.entries(output.inputs).filter(([, value]) => value.bytesInOutput > 0).map(([path]) => path.replaceAll('\\', '/')));
