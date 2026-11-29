@@ -596,3 +596,89 @@ test('writes a new case flag through the real wizard while preserving persisted 
   expect((await evidence()).submission.caseCacheRemovals).toBe(1);
   expect(errors).toEqual([]);
 });
+
+async function openWelshInterpreter(page) {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.mountFlagWriterHost('cy'));
+  const host = page.locator('#flag-writer-journey');
+  const next = host.getByRole('button', { name: 'Continue flag journey' });
+  await host.getByRole('radio', { name: 'Fictional party' }).check();
+  await next.click();
+  await host.getByRole('radio', { name: 'Dehonglydd iaith' }).check();
+  await next.click();
+  return { host, next, language: host.getByRole('combobox'), summary: host.locator('.govuk-error-summary') };
+}
+
+async function submitInterpreterFlag(host, next) {
+  await next.click();
+  await host.locator('textarea').fill('Synthetic interpreter request');
+  await next.click();
+  await host.getByRole('button', { name: 'Submit flag', exact: true }).click();
+  const report = JSON.parse(await host.locator('#flag-writer-evidence').textContent());
+  expect(report).toMatchObject({ reviewRequested: true, valid: true });
+  expect(report.submission.payloads).toHaveLength(1);
+  expect(report.submission.payloads[0].data.partyFlags.details).toEqual(report.details);
+  return report.details.at(-1).value;
+}
+
+test('blocks typed interpreter search and submits the selected English fallback in Welsh', async ({ page }) => {
+  const { host, next, language, summary } = await openWelshInterpreter(page);
+  await language.fill('Arabic');
+  await expect(page.getByRole('option', { name: 'Arabic' })).toBeVisible();
+  await language.press('Escape');
+  await next.click();
+  await expect(language).toBeVisible();
+  await expect(language).toHaveAccessibleName('Dehonglydd iaith');
+  const location = page.url();
+  const errorLink = summary.getByRole('link', { name: 'Select a language from the list, or enter it manually' });
+  await expect(errorLink).toBeVisible();
+  await errorLink.press('Enter');
+  await expect(language).toBeFocused();
+  await expect(page).toHaveURL(location);
+  await language.fill('Ara');
+  await page.getByRole('option', { name: 'Arabic' }).click();
+  expect(await submitInterpreterFlag(host, next)).toMatchObject({
+    subTypeKey: 'AR', subTypeValue: 'Arabic', subTypeValue_cy: null
+  });
+});
+
+test('displays and submits a bilingual interpreter option in Welsh', async ({ page }) => {
+  const { host, next, language, summary } = await openWelshInterpreter(page);
+  await language.fill('Ara');
+  await page.getByRole('option', { name: 'Arabic' }).click();
+  await language.fill('Cym');
+  await expect(page.getByRole('option', { name: 'Cymraeg' })).toBeVisible();
+  await language.press('Escape');
+  await next.click();
+  await expect(summary).toContainText('Select a language from the list, or enter it manually');
+  await language.fill('');
+  await next.click();
+  await expect(summary).toContainText('Enter the language that will need to be interpreted');
+
+  await language.fill('Cym');
+  await page.getByRole('option', { name: 'Cymraeg' }).click();
+  await expect(language).toHaveValue('Cymraeg');
+  const switchLanguage = host.getByRole('button', { name: 'Switch language' });
+  await switchLanguage.click();
+  await expect(language).toHaveValue('Welsh');
+  await switchLanguage.click();
+  await expect(language).toHaveValue('Cymraeg');
+  expect(await submitInterpreterFlag(host, next)).toMatchObject({
+    subTypeKey: 'CY', subTypeValue: null, subTypeValue_cy: 'Cymraeg'
+  });
+});
+
+test('links the interpreter summary to manual entry and submits the manual text', async ({ page }) => {
+  const { host, next, summary } = await openWelshInterpreter(page);
+  await host.getByRole('checkbox', { name: 'Enter the language manually' }).check();
+  const manual = host.getByRole('textbox', { name: 'Enter the language', exact: true });
+  await next.click();
+  const errorLink = summary.getByRole('link', { name: 'Enter the language that will need to be interpreted' });
+  await expect(errorLink).toBeVisible();
+  await errorLink.press('Enter');
+  await expect(manual).toBeFocused();
+  await manual.fill('Portuguese');
+  expect(await submitInterpreterFlag(host, next)).toMatchObject({
+    subTypeKey: null, subTypeValue: null, subTypeValue_cy: 'Portuguese'
+  });
+});
