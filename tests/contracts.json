@@ -322,6 +322,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "Toolkit editor tabs expose accessible semantics and support keyboard navigation",
+        "feature": "toolkit-shell"
+      },
+      {
+        "projectName": "chromium",
         "title": "a corrupt dismissal cookie does not hide service messages",
         "feature": "service-messages"
       },

@@ -1,7 +1,9 @@
 <div
   class="tabs-panel"
-  [id]="id"
+  [id]="id + '-panel'"
   role="tabpanel"
+  [attr.aria-labelledby]="id + '-tab'"
+  [attr.tabindex]="selected ? 0 : -1"
   [ngClass]="{
           'js-hidden': !selected
         }"

@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, ContentChildren, ElementRef, QueryList, ViewChildren } from '@angular/core';
+import { AfterContentInit, Component, ContentChildren, ElementRef, Input, QueryList, ViewChildren } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TabComponent } from './tab.component';
 
@@ -11,6 +11,8 @@ import { TabComponent } from './tab.component';
   standalone: false
 })
 export class TabsComponent implements AfterContentInit {
+
+  @Input() public ariaLabel = 'Sections';
 
   @ViewChildren('tab') public tabs!: QueryList<ElementRef>;
 
@@ -38,5 +40,26 @@ export class TabsComponent implements AfterContentInit {
     }
 
     panels.forEach((panel) => panel.selected = id === panel.id);
+  }
+
+  public onKeydown(event: KeyboardEvent, index: number): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const tabs = this.tabs.toArray();
+    const count = tabs.length;
+    if (count === 0 || index >= count) return;
+    let nextIndex: number;
+
+    switch (event.key) {
+      case 'ArrowRight': nextIndex = (index + 1) % count; break;
+      case 'ArrowLeft': nextIndex = (index + count - 1) % count; break;
+      case 'Home': nextIndex = 0; break;
+      case 'End': nextIndex = count - 1; break;
+      default: return;
+    }
+
+    event.preventDefault();
+    tabs[nextIndex].nativeElement.focus();
+    tabs[nextIndex].nativeElement.click();
   }
 }

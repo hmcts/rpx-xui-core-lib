@@ -3235,6 +3235,11 @@
             "projectName": "chromium",
             "title": "Toolkit editor tabs default to the first panel for absent and invalid fragments",
             "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit editor tabs expose accessible semantics and support keyboard navigation",
+            "feature": "toolkit-shell"
           }
         ],
         "package": ["package.editor-tabs-selective-entry"]

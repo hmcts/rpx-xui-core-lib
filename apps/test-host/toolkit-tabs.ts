@@ -9,7 +9,7 @@ import { TabsModule } from '@hmcts/rpx-xui-core-lib/case/editor-tabs';
   imports: [TabsModule],
   template: `<main>
     <h1>Toolkit tabs</h1>
-    <cut-tabs>
+    <cut-tabs ariaLabel="Case sections">
       <cut-tab id="details" title="Details"><p>Details content</p></cut-tab>
       <cut-tab id="history" title="History"><p>History content</p></cut-tab>
     </cut-tabs>

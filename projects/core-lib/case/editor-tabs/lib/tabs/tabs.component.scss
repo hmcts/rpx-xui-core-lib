@@ -26,6 +26,14 @@ $module: "tabs";
     a {
       color: #005ea5;
     }
+
+    &:focus {
+      background-color: $focus-colour;
+      color: #000;
+      outline: 3px solid transparent;
+      text-decoration: none;
+      box-shadow: 0 -2px $focus-colour, 0 4px #000;
+    }
   }
 
   // mobile
@@ -38,11 +46,6 @@ $module: "tabs";
 
     &-toggle {
       border-top: 1px solid $border-colour;
-
-      &:focus {
-        color: $text-colour;
-        outline: none;
-      }
     }
   }
 

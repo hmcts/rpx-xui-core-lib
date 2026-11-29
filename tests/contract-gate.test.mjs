@@ -381,6 +381,7 @@ addedBrowserJourneys.push(
 addedBrowserJourneys.push(
   'Toolkit editor tabs select the route fragment and keep tab and panel state aligned',
   'Toolkit editor tabs default to the first panel for absent and invalid fragments',
+  'Toolkit editor tabs expose accessible semantics and support keyboard navigation',
 );
 const cacheJourneys = [
   "baseline: legacy to core preserves valid cached translation",
@@ -809,6 +810,7 @@ test('Toolkit editor tab checks are assigned to their feature report', () => {
     browser: [
       { projectName: 'chromium', title: 'Toolkit editor tabs select the route fragment and keep tab and panel state aligned', feature: 'toolkit-shell' },
       { projectName: 'chromium', title: 'Toolkit editor tabs default to the first panel for absent and invalid fragments', feature: 'toolkit-shell' },
+      { projectName: 'chromium', title: 'Toolkit editor tabs expose accessible semantics and support keyboard navigation', feature: 'toolkit-shell' },
     ],
     package: ['package.editor-tabs-selective-entry'],
   });
