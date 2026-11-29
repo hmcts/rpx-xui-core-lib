@@ -75,6 +75,15 @@ export async function verifyInstalledQualification({ root, candidate, evidence, 
       memberHashes[member] = await sha256(path);
     }
 
+    await cp(join(fixture, 'public-types.ts'), join(workspace, 'public-types.ts'));
+    const compiler = join(modules, 'typescript/bin/tsc');
+    for (const resolution of ['node', 'bundler']) {
+      await run('qualification-types-' + resolution, [
+        compiler, '--strict', '--skipLibCheck', 'false', '--noEmit', '--target', 'ES2022',
+        '--module', 'ESNext', '--moduleResolution', resolution, 'public-types.ts'
+      ]);
+    }
+
     await mkdir(app);
     const source = join(root, 'apps/test-host/query-qualification.ts');
     const staged = join(app, 'query-qualification.ts');
@@ -89,7 +98,6 @@ export async function verifyInstalledQualification({ root, candidate, evidence, 
     Object.assign(angular.projects['loading-host'].architect.build.options, { optimization: true, statsJson: true, polyfills: ['zone.js'] });
     await writeFile(join(workspace, 'angular.json'), JSON.stringify(angular));
 
-    const compiler = join(modules, 'typescript/bin/tsc');
     const original = await readFile(packageFile);
     delete installedManifest.exports['./case/query-qualification'];
     try {
