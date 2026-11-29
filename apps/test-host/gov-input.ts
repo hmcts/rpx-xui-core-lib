@@ -6,7 +6,9 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 import type { ErrorMessagesModel, GovUiConfigModel } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 @Component({selector:'core-test-host', imports:[GovInputModule], template:`
  <main><button type="button" (click)="translations.language = 'cy'">Cymraeg</button><button type="button" (click)="invalid()">Show error</button><button type="button" (click)="multiple()">Show two errors</button><button type="button" (click)="emptyError()">Show empty error</button><button type="button" (click)="hideHint()">Hide hint</button><button type="button" (click)="clear()">Clear error</button>
+ <div data-testid="input-visual-region" style="padding: 4px">
  <xuilib-gov-uk-input [config]="config" [group]="form" [errorMessage]="error" />
+ </div>
  <output data-testid="form-value">{{form.controls.name.value}}</output></main>`})
 class GovInputGallery {
  form = new FormGroup({name: new FormControl('', {nonNullable:true})});
