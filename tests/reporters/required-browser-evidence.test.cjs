@@ -49,6 +49,16 @@ hmcts-shell|main wrapper uses a route link when configured and still emits its b
 hmcts-shell|main wrapper renders its banner input and action buttons as keyboard-operable controls
 hmcts-shell|primary navigation is limited to signed-in users and exposes active and inactive route links
 hmcts-shell|main wrapper and primary navigation have no serious automated accessibility violations
+toolkit-shell|Toolkit editor tabs select the route fragment and keep tab and panel state aligned
+toolkit-shell|Toolkit editor tabs default to the first panel for absent and invalid fragments
+toolkit-shell|Toolkit editor tabs expose accessible semantics and support keyboard navigation
+toolkit-shell|Toolkit body entry renders its projected content
+toolkit-shell|Toolkit Header entry renders solicitor branding and projected navigation accessibly
+toolkit-shell|Toolkit Header entry preserves case-worker title and clears profile state before sign-out output
+toolkit-shell|Toolkit footer renders solicitor content, projected links and the content information landmark
+toolkit-shell|Toolkit footer renders case-worker contact values and projected links
+toolkit-shell|Toolkit alert entry renders its configured state and notification banner emits its link action
+toolkit-shell|Toolkit shell entries have no serious automated accessibility violations
 service-messages|a corrupt dismissal cookie does not hide service messages
 service-messages|renders sanitized message and dismisses it with the keyboard across reloads
 service-messages|service messages have no automated accessibility violations

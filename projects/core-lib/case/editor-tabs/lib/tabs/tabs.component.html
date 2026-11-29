@@ -1,0 +1,28 @@
+<div class="tabs">
+
+  <ul class="tabs-list" role="tablist" [attr.aria-label]="ariaLabel | rpxTranslate">
+    <li class="tabs-list-item" role="presentation" *ngFor="let panel of panels; let index = index">
+      <a
+        class="tabs-toggle"
+        [id]="panel.id + '-tab'"
+        [routerLink]="['.']"
+        [fragment]="panel.id"
+        role="tab"
+        (click)="show(panel.id)"
+        (keydown)="onKeydown($event, index)"
+        [attr.aria-controls]="panel.id + '-panel'"
+        [attr.aria-selected]="panel.selected"
+        [attr.tabindex]="panel.selected ? 0 : -1"
+        [ngClass]="{
+          'tabs-toggle-selected': panel.selected
+        }"
+        #tab
+      >{{panel.title | rpxTranslate}}</a>
+    </li>
+  </ul>
+
+  <div class="tabs-content">
+    <ng-content></ng-content>
+  </div>
+
+</div>
