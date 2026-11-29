@@ -108,9 +108,12 @@ test('actual host requirements retain their real conflicting versions', () => {
   assert.equal('rxjs-compat' in dependencies, false);
 });
 
-test('the synthetic Core profile provides its own declared peer cohort', () => {
-  const dependencies = hostDependencies(manifest, { id: 'core', actual_requirements: {}, locked_peer_versions: {}, locked_toolchain: {} });
+test('the synthetic Core profile provides its own peer cohort and translation identity compiler', () => {
+  const profile = fixture('profiles.json').core;
+  const dependencies = hostDependencies(manifest, profile);
   assert.equal(dependencies['@angular/upgrade'], manifest.peerDependencies['@angular/upgrade']);
+  assert.equal(typeof profile.locked_toolchain['@angular/compiler'], 'string', 'Core identity probe requires its locked Angular compiler');
+  assert.equal(dependencies['@angular/compiler'], profile.locked_toolchain['@angular/compiler']);
 });
 
 test('the standalone API profile receives no undeclared UI test dependencies', () => {
@@ -532,6 +535,20 @@ test('source verification requires every fixed repository and mandatory file', (
   const missingFile = structuredClone(contract);
   delete missingFile.sources['rpx-xui-webapp'].files['yarn.lock'];
   assert.throws(() => sourceVerification.validateSourceInventory(missingFile), /source/i);
+});
+
+test('Core translation identity derives its compiler pin from the manifest and lock', () => {
+  const source = fixture('source-contract.json');
+  const coreManifest = { devDependencies: { '@angular/compiler': '20.3.35' } };
+  const coreLock = { '@angular/compiler@npm:20.3.35': { version: '20.3.35' } };
+  const toolchain = sourceVerification.deriveCoreToolchain(coreManifest, coreLock);
+  assert.deepEqual(toolchain, source.profiles.core.locked_toolchain);
+  sourceVerification.compareSourceProjection(fixture('profiles.json').core, source.profiles.core, { locked_toolchain: toolchain });
+  assert.throws(() => sourceVerification.compareSourceProjection(
+    { ...fixture('profiles.json').core, locked_toolchain: {} },
+    { ...source.profiles.core, locked_toolchain: {} },
+    { locked_toolchain: toolchain }
+  ), /locked_toolchain/i);
 });
 
 test('prospective exact dependency must satisfy the declared current core range', () => {

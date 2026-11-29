@@ -5,10 +5,10 @@ import { TranslatedData } from './models/translated-data.model';
 
 export class Translation {
   id?: number;
-  phrase: string;
-  lang: RpxLanguage;
-  translation: TranslatedData;
-  validity: string;
+  phrase!: string;
+  lang!: RpxLanguage;
+  translation!: TranslatedData;
+  validity!: string;
 
   public static create(phrase: string, lang: RpxLanguage, translation: TranslatedData, validity: string): Translation {
     const t = new Translation();
@@ -25,7 +25,7 @@ export class Translation {
 }
 
 export class TranslationDB extends Dexie {
-  translations: Table<Translation, number>;
+  translations!: Table<Translation, number>;
 
   constructor() {
     super('RpxTranslations');

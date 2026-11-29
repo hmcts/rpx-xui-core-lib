@@ -35,7 +35,7 @@ export class RpxTranslationService implements OnDestroy {
   private cacheSubscriptions: { [phrase: string]: Subscription } = Object.create(null);
   private requesting: { [lang: string]: string[] } = {};
   private inFlight: { [lang: string]: Set<string> } = {};
-  private requestTimerSubscription: Subscription | null;
+  private requestTimerSubscription: Subscription | null = null;
   private languageSource: BehaviorSubject<RpxLanguage> = new BehaviorSubject<RpxLanguage>(this.currentLanguage);
   public language$: Observable<RpxLanguage>;
 
