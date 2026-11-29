@@ -713,3 +713,13 @@ test('native numeric peer summaries cannot be hidden by an identical baseline', 
     assert.throws(() => checkInstallResult({ status: 0, ...output }), /peer/);
   }
 });
+
+test('the current Core contract matches its actual source manifests, lock and build configuration', () => {
+  const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+  const json = name => JSON.parse(read(name));
+  const actual = compatibility.currentCoreProjection(
+    json('package.json'), json('projects/core-lib/package.json'), json('projects/core-lib/ng-package.json'),
+    yaml.load(read('.yarnrc.yml')), yaml.load(read('yarn.lock')), json('projects/core-lib/node/package.json')
+  );
+  compatibility.validateCurrentCore(actual, fixture('core-current-contract.json'), manifest);
+});
