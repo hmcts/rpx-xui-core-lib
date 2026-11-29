@@ -17,8 +17,10 @@ test('failed, interrupted or source-changing producers cannot leave a completed 
   execFileSync('/usr/bin/git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '--allow-empty', '-qm', 'fixture'], { cwd: root });
   const sha = execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   writeFileSync(join(root, '.gitignore'), 'test-results/\n');
+  mkdirSync(join(root, 'tests'), { recursive: true });
+  writeFileSync(join(root, 'tests/contracts.json'), JSON.stringify({ unit: { report: 'test-results/validation.tap', required: ['fixture passes'] } }));
   mkdirSync(join(root, '.yarn/releases'), { recursive: true });
-  writeFileSync(join(root, '.yarn/releases/yarn-4.19.0.cjs'), `const fs = require('node:fs'); fs.writeFileSync('test-results/validation.tap', 'receipt'); if (process.env.MUTATE) fs.writeFileSync('mutated-source', 'changed'); if (process.env.SIGNAL) process.kill(process.pid, 'SIGTERM'); process.exit(process.env.FAIL ? 1 : 0);`);
+  writeFileSync(join(root, '.yarn/releases/yarn-4.19.0.cjs'), `const fs = require('node:fs'); fs.writeFileSync('test-results/validation.tap', 'TAP version 13\\nok 1 - fixture passes\\n1..1\\n# tests 1\\n# pass 1\\n# fail 0\\n'); fs.writeFileSync('test-results/native-junit/unit.xml', '<testsuites><testcase classname="native" name="fixture passes"/></testsuites>'); if (process.env.MUTATE) fs.writeFileSync('mutated-source', 'changed'); if (process.env.SIGNAL) process.kill(process.pid, 'SIGTERM'); process.exit(process.env.FAIL ? 1 : 0);`);
   mkdirSync(join(root, 'test-results/lane-provenance'), { recursive: true });
   const run = { sourceSha: sha, runId: uuid, attempt: '1', invocationId: uuid, sourceSnapshot: sourceSnapshot(root) };
   writeFileSync(join(root, 'test-results/lane-provenance/run.json'), JSON.stringify(run));

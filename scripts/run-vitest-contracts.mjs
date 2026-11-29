@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { vitestOutcomes } from './check-contracts.mjs';
 import { renderFeatureReport } from '../tests/editor/feature-report.mjs';
 import { prepareSourceCoverage, recordSourceCoverage } from './source-coverage-runner.mjs';
+import { prepareNativeJUnit, recordNativeJUnit } from './native-junit.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const lane = process.argv[2];
@@ -18,6 +19,7 @@ if (!config || process.argv.length !== 3) throw new Error('Expected i18n or edit
 const inventory = JSON.parse(readFileSync(resolve(root, 'tests/contracts.json'), 'utf8'))[config.inventoryKey];
 assert.equal(inventory.report, config.receipt, `${lane} report path differs from contract`);
 const receipt = resolve(root, config.receipt);
+const junit = prepareNativeJUnit(root, config.inventoryKey);
 const coverage = process.env.CORE_SOURCE_COVERAGE === '1'
   ? prepareSourceCoverage({ root, layer: config.coverageLayer }) : null;
 mkdirSync(resolve(root, config.dir), { recursive: true });
@@ -35,6 +37,7 @@ const reportText = readFileSync(receipt, 'utf8');
 const actual = vitestOutcomes(reportText).map(item => item.id);
 const compareIds = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 assert.deepEqual([...actual].sort(compareIds), [...inventory.required].sort(compareIds), `${lane} Vitest contracts differ from inventory`);
+recordNativeJUnit(root, junit);
 if (lane === 'editor') writeFileSync(resolve(root, 'test-results/editor/features.html'), renderFeatureReport(JSON.parse(reportText)));
 if (coverage) recordSourceCoverage({ root, layer: config.coverageLayer, preparation: coverage });
 console.log(`${lane} native Vitest contracts passed: ${actual.length}`);
