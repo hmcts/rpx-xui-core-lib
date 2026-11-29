@@ -91,6 +91,7 @@ try {
   const dist = join(root, 'dist/core-lib');
   const declaration = 'forms/validation/index.d.ts';
   const filterLicenceEntries = ['ui/filter-state', 'ui/find-location', 'ui/find-service', 'ui/search-service', 'ui/capitalize', 'ui/generic-filter'];
+  const commonlibControlLicences = ['ui/form-group', 'ui/gov-checkboxes', 'ui/gov-file-upload', 'ui/gov-radio', 'ui/gov-radios', 'ui/gov-textarea'];
   const sourceLicenceEntries = [
     ...filterLicenceEntries,
     'ui/find-task-name', 'ui/find-work-type', 'ui/search-work-type', 'ui/find-person', 'ui/checkbox-list',
@@ -101,7 +102,7 @@ try {
     'ui/cookie', 'ui/cookie-banner', 'ui/feature-toggle', 'ui/feature-toggle-directive', 'ui/feature-toggle-guard',
     'ui/role-state', 'ui/role-guard', 'ui/task-data', 'case/sharing-state', 'ui/contact-details', 'ui/page-wrapper',
     'ui/hmcts-main-wrapper', 'ui/hmcts-primary-navigation',
-    'ui/gov-checkbox',
+    'ui/gov-checkbox', ...commonlibControlLicences,
     'ui/let', 'ui/tabs',
     'ui/gov-uk-table', 'ui/hmcts-identity-bar',
     'ui/loading-spinner', 'ui/loading-state', 'ui/due-date', 'ui/accessibility', 'ui/session-dialog',
@@ -225,12 +226,19 @@ try {
   report.package = {
     sha256: createHash('sha256').update(await readFile(candidate)).digest('hex'),
     ...currentIdentity(root),
+    sourceSnapshot: sourceSnapshot(root),
     node: process.versions.node,
     yarn: '4.19.0',
     angular: '20.3.35',
     typescript: '5.9.3',
   };
   await cp(candidate, join(evidence, 'candidate.tgz'));
+  for (const entry of commonlibControlLicences) {
+    const path = `${entry}/LICENCE`;
+    const licence = spawnSync('/usr/bin/tar', ['-xOzf', candidate, `package/${path}`], { encoding: 'utf8' });
+    assert.equal(licence.status, 0, `Candidate archive is missing ${path}: ${licence.stderr}`);
+    assert.equal(licence.stdout, await readFile(join(root, 'projects/core-lib', path), 'utf8'), `Candidate archive changed ${path}`);
+  }
 
   await check('package.node-only-peer-install', async () => {
     const nodeConsumer = join(scratch, 'node-only-consumer');
@@ -379,6 +387,7 @@ try {
   // Freeze this build's tarball checksum without re-resolving the committed cohort.
   await run('candidate-lock', [yarn, 'install', '--mode=update-lockfile'], consumer);
   const locked = await readFile(join(consumer, 'yarn.lock'), 'utf8');
+  report.package = { ...report.package, consumerLockSha256: createHash('sha256').update(locked).digest('hex') };
   await cp(join(consumer, 'package.json'), join(evidence, 'package.json'));
   await cp(join(consumer, 'yarn.lock'), join(evidence, 'yarn.lock'));
   await run('install-immutable', [yarn, 'install', '--immutable'], consumer);
@@ -796,8 +805,13 @@ try {
   await cp(join(root, 'tests/form-primitives/controls.test.mjs'), join(consumer, 'gov-controls.test.mjs'));
   await cp(join(root, 'tests/form-primitives/identity.test.mjs'), join(consumer, 'form-primitives.test.mjs'));
   await check('package.gov-controls-behavior', () => run('gov-controls-behavior', ['--test', 'gov-controls.test.mjs', 'form-primitives.test.mjs'], consumer));
-  await check('package.gov-controls-browser', () => run('gov-controls-browser', [join(root, 'tests/form-primitives/packed-browser.mjs')], root));
+  await check('package.gov-controls-browser', async () => run('gov-controls-browser', [
+    join(root, 'tests/form-primitives/packed-browser.mjs'), consumer, report.package.sha256, await availableLocalPort()
+  ], root));
   await check('package.commonlib-primitives-packed-browser', async () => {
+    const controlsEvidence = JSON.parse(await readFile(join(output, 'form-controls-packed/artifact.json'), 'utf8'));
+    assert.equal(controlsEvidence.sha256, report.package.sha256, 'Packed controls must use the verified package artifact');
+    assert.equal(controlsEvidence.sourceSnapshot, report.package.sourceSnapshot, 'Packed controls must match the package source snapshot');
     const packedReport = JSON.parse(await readFile(join(output, 'form-controls-packed/browser.json'), 'utf8'));
     const inventory = JSON.parse(await readFile(join(root, 'tests/contracts.json'), 'utf8'));
     const expected = inventory.browser.required.filter(row => row.feature === 'commonlib-primitives').map(row => row.title).sort((a, b) => a.localeCompare(b));
@@ -824,7 +838,7 @@ try {
     const graph = contents => buildSync({ stdin: { contents, resolveDir: consumer }, absWorkingDir: consumer, bundle: true, platform: 'browser', format: 'esm', metafile: true, write: false, logLevel: 'silent' });
     const verify = (result, entry) => {
       const used = Object.values(result.metafile.outputs).flatMap(output => Object.entries(output.inputs).filter(([, value]) => value.bytesInOutput > 0).map(([path]) => path.replaceAll('\\', '/')));
-      const allowed = new Set(['i18n', 'ui-gov-input', `ui-${entry}`]);
+      const allowed = new Set(['i18n', 'ui-gov-input', 'ui-form-label', `ui-${entry}`]);
       if (['gov-radio', 'gov-radios'].includes(entry)) allowed.add('ui-form-group');
       if (entry === 'gov-radios') allowed.add('ui-gov-radio');
       const core = used.filter(path => path.includes('/@hmcts/rpx-xui-core-lib/')).map(path => path.split('/').at(-1));
@@ -840,7 +854,7 @@ try {
     const verify = result => {
       const used = Object.values(result.metafile.outputs).flatMap(output => Object.entries(output.inputs).filter(([, value]) => value.bytesInOutput > 0).map(([path]) => path.replaceAll('\\', '/')));
       const core = used.filter(path => path.includes('/@hmcts/rpx-xui-core-lib/')).map(path => path.split('/').at(-1));
-      const allowed = new Set(['hmcts-rpx-xui-core-lib-i18n.mjs', 'hmcts-rpx-xui-core-lib-ui-gov-checkbox.mjs', 'hmcts-rpx-xui-core-lib-ui-gov-input.mjs', 'hmcts-rpx-xui-core-lib-ui-form-group.mjs']);
+      const allowed = new Set(['hmcts-rpx-xui-core-lib-i18n.mjs', 'hmcts-rpx-xui-core-lib-ui-gov-checkbox.mjs', 'hmcts-rpx-xui-core-lib-ui-gov-input.mjs', 'hmcts-rpx-xui-core-lib-ui-form-group.mjs', 'hmcts-rpx-xui-core-lib-ui-form-label.mjs']);
       assert.ok(core.includes('hmcts-rpx-xui-core-lib-ui-gov-checkbox.mjs'), 'Checkbox entry must be in the runtime graph');
       assert.ok(core.every(name => allowed.has(name)), `Checkbox entry must exclude unrelated Core entries: ${core.join(', ')}`);
     };
@@ -949,12 +963,12 @@ try {
     ['ccd-pagination', 'ccd-pagination-graph.mjs', ['ui-ccd-pagination', 'i18n']],
     ['user-agent', 'user-agent-graph.mjs', ['browser-user-agent']],
     ['workbasket-filters', 'workbasket-filters-graph.mjs', ['case-workbasket-filters', 'case-logging', 'util-json', 'i18n']],
-    ['invitation', 'invitation-graph.mjs', ['ui-invitation', 'ui-gov-input', 'ui-gov-checkbox', 'ui-form-group', 'i18n']],
+    ['invitation', 'invitation-graph.mjs', ['ui-invitation', 'ui-gov-input', 'ui-gov-checkbox', 'ui-form-group', 'ui-form-label', 'i18n']],
     ['page-wrapper', 'page-wrapper-graph.mjs', ['ui-page-wrapper', 'i18n']],
     ['hmcts-main-wrapper', 'hmcts-main-wrapper-graph.mjs', ['ui-hmcts-main-wrapper', 'ui-hmcts-error-summary', 'ui-banner', 'i18n']],
     ['hmcts-primary-navigation', 'hmcts-primary-navigation-graph.mjs', ['ui-hmcts-primary-navigation', 'i18n']],
     ['selected-case', 'selected-case-graph.mjs', ['case-selected-case', 'case-sharing-state', 'i18n']],
-    ['share-case', 'share-case-graph.mjs', ['case-share-case', 'case-selected-case', 'case-sharing-state', 'case-sharing', 'ui-gov-input', 'i18n']],
+    ['share-case', 'share-case-graph.mjs', ['case-share-case', 'case-selected-case', 'case-sharing-state', 'case-sharing', 'ui-gov-input', 'ui-form-label', 'i18n']],
     ['find-task-name', 'find-task-name-graph.mjs', ['ui-find-task-name', 'ui-task-data', 'browser-session-storage', 'i18n']],
     ['search-work-type', 'search-work-type-graph.mjs', ['ui-search-work-type', 'ui-task-data', 'browser-session-storage', 'i18n']],
     ['find-work-type', 'find-work-type-graph.mjs', ['ui-find-work-type', 'ui-search-work-type', 'ui-task-data', 'browser-session-storage', 'i18n']],
@@ -967,10 +981,10 @@ try {
     ['search-venue', 'search-venue-graph.mjs', ['ui-search-venue', 'reference-locations', 'i18n']],
     ['hmcts-error-summary', 'hmcts-error-summary-graph.mjs', ['ui-hmcts-error-summary', 'i18n']],
     ['hmcts-sub-navigation', 'hmcts-sub-navigation-graph.mjs', ['ui-hmcts-sub-navigation', 'i18n']],
-    ['gov-input', 'gov-input-graph.mjs', ['ui-gov-input', 'i18n']],
+    ['gov-input', 'gov-input-graph.mjs', ['ui-gov-input', 'ui-form-label', 'i18n']],
     ['checkbox-list', 'checkbox-list-graph.mjs', ['ui-checkbox-list', 'i18n']],
-    ['gov-date', 'gov-date-graph.mjs', ['ui-gov-date', 'ui-gov-input', 'i18n']],
-    ['gov-select', 'gov-select-graph.mjs', ['ui-gov-select', 'ui-gov-input', 'i18n']],
+    ['gov-date', 'gov-date-graph.mjs', ['ui-gov-date', 'ui-gov-input', 'ui-form-group', 'ui-form-label', 'i18n']],
+    ['gov-select', 'gov-select-graph.mjs', ['ui-gov-select', 'ui-gov-input', 'ui-form-label', 'i18n']],
     ['locations', 'location-graph.mjs', ['reference-locations']],
     ['ref-data', 'ref-data-graph.mjs', ['reference-ref-data']],
     ['service-messages', 'service-messages-graph.mjs', ['ui-service-messages', 'ui-feature-toggle', 'i18n']],
