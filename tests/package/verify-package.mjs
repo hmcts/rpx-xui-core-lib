@@ -80,6 +80,7 @@ try {
   const dist = join(root, 'dist/core-lib');
   const declaration = 'forms/validation/index.d.ts';
   const filterLicenceEntries = ['ui/filter-state', 'ui/find-location', 'ui/find-service', 'ui/search-service', 'ui/capitalize', 'ui/generic-filter'];
+  const commonlibControlLicences = ['ui/form-group', 'ui/gov-checkboxes', 'ui/gov-file-upload', 'ui/gov-radio', 'ui/gov-radios', 'ui/gov-textarea'];
   const sourceLicenceEntries = [
     ...filterLicenceEntries,
     'ui/find-task-name', 'ui/find-work-type', 'ui/search-work-type', 'ui/find-person', 'ui/checkbox-list',
@@ -90,7 +91,7 @@ try {
     'ui/cookie', 'ui/cookie-banner', 'ui/feature-toggle', 'ui/feature-toggle-directive', 'ui/feature-toggle-guard',
     'ui/role-state', 'ui/role-guard', 'ui/task-data', 'case/sharing-state', 'ui/contact-details', 'ui/page-wrapper',
     'ui/hmcts-main-wrapper', 'ui/hmcts-primary-navigation',
-    'ui/gov-checkbox',
+    'ui/gov-checkbox', ...commonlibControlLicences,
     'ui/let', 'ui/tabs',
     'ui/gov-uk-table', 'ui/hmcts-identity-bar',
     'ui/loading-spinner', 'ui/loading-state', 'ui/due-date', 'ui/accessibility', 'ui/session-dialog',
@@ -214,12 +215,19 @@ try {
   report.package = {
     sha256: createHash('sha256').update(await readFile(candidate)).digest('hex'),
     ...currentIdentity(root),
+    sourceSnapshot: sourceSnapshot(root),
     node: process.versions.node,
     yarn: '4.19.0',
     angular: '20.3.35',
     typescript: '5.9.3',
   };
   await cp(candidate, join(evidence, 'candidate.tgz'));
+  for (const entry of commonlibControlLicences) {
+    const path = `${entry}/LICENCE`;
+    const licence = spawnSync('/usr/bin/tar', ['-xOzf', candidate, `package/${path}`], { encoding: 'utf8' });
+    assert.equal(licence.status, 0, `Candidate archive is missing ${path}: ${licence.stderr}`);
+    assert.equal(licence.stdout, await readFile(join(root, 'projects/core-lib', path), 'utf8'), `Candidate archive changed ${path}`);
+  }
 
   await check('package.node-only-peer-install', async () => {
     const nodeConsumer = join(scratch, 'node-only-consumer');
@@ -377,6 +385,7 @@ try {
   // Freeze this build's tarball checksum without re-resolving the committed cohort.
   await run('candidate-lock', [yarn, 'install', '--mode=update-lockfile'], consumer);
   const locked = await readFile(join(consumer, 'yarn.lock'), 'utf8');
+  report.package = { ...report.package, consumerLockSha256: createHash('sha256').update(locked).digest('hex') };
   await cp(join(consumer, 'package.json'), join(evidence, 'package.json'));
   await cp(join(consumer, 'yarn.lock'), join(evidence, 'yarn.lock'));
   await run('install-immutable', [yarn, 'install', '--immutable'], consumer);
@@ -792,8 +801,13 @@ try {
   await cp(join(root, 'tests/form-primitives/controls.test.mjs'), join(consumer, 'gov-controls.test.mjs'));
   await cp(join(root, 'tests/form-primitives/identity.test.mjs'), join(consumer, 'form-primitives.test.mjs'));
   await check('package.gov-controls-behavior', () => run('gov-controls-behavior', ['--test', 'gov-controls.test.mjs', 'form-primitives.test.mjs'], consumer));
-  await check('package.gov-controls-browser', () => run('gov-controls-browser', [join(root, 'tests/form-primitives/packed-browser.mjs')], root));
+  await check('package.gov-controls-browser', async () => run('gov-controls-browser', [
+    join(root, 'tests/form-primitives/packed-browser.mjs'), consumer, report.package.sha256, await availableLocalPort()
+  ], root));
   await check('package.commonlib-primitives-packed-browser', async () => {
+    const controlsEvidence = JSON.parse(await readFile(join(output, 'form-controls-packed/artifact.json'), 'utf8'));
+    assert.equal(controlsEvidence.sha256, report.package.sha256, 'Packed controls must use the verified package artifact');
+    assert.equal(controlsEvidence.sourceSnapshot, report.package.sourceSnapshot, 'Packed controls must match the package source snapshot');
     const packedReport = JSON.parse(await readFile(join(output, 'form-controls-packed/browser.json'), 'utf8'));
     const inventory = JSON.parse(await readFile(join(root, 'tests/contracts.json'), 'utf8'));
     const expected = inventory.browser.required.filter(row => row.feature === 'commonlib-primitives').map(row => row.title).sort((a, b) => a.localeCompare(b));
