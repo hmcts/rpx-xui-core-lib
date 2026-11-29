@@ -138,8 +138,13 @@ test('token request failures do not log authorization or password grant credenti
     })
     const post = jest.spyOn(http, 'post').mockRejectedValue(error)
 
-    await strategy.generateToken()
+    const request = { path: '/', headers: {}, app: { get: jest.fn(), set: jest.fn() } } as unknown as Request
+    const next = jest.fn()
+    await strategy.setHeaders(request, {} as Response, next)
 
+    expect(post).toHaveBeenCalledWith(expect.any(String), expect.any(String), expect.objectContaining({ timeout: 15000 }))
+    expect(request.headers.Authorization).toBeUndefined()
+    expect(next.mock.calls).toEqual([[]])
     const diagnostic = JSON.stringify((logger.error as jest.Mock).mock.calls)
     for (const secret of ['synthetic-basic', 'synthetic-client-secret', 'synthetic-password']) {
         expect(diagnostic).not.toContain(secret)
