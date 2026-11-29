@@ -114,6 +114,18 @@
       ],
       "@hmcts/rpx-xui-core-lib/case/feedback/state": [
         "../../projects/core-lib/case/feedback/state/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/form-group": [
+        "../../projects/core-lib/ui/form-group/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/testing": [
+        "../../projects/core-lib/case/testing/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/gov-input": [
+        "../../projects/core-lib/ui/gov-input/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/form-label": [
+        "../../projects/core-lib/ui/form-label/public-api.ts"
       ]
     },
     "outDir": "../../test-results/i18n-compiled"

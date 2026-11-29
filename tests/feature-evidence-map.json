@@ -171,7 +171,7 @@
           "RpxTranslationService language changes does not replace English with a stale failed-request fallback",
           "RpxTranslationService language changes returns English for phrases matching inherited Object property names",
           "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing",
-          "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request",
+          "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
           "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata",
           "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
           "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate",
@@ -3582,6 +3582,72 @@
         ],
         "package": [
           "package.query-qualification-installed"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit basic-access viewer lifecycle",
+      "contracts": {
+        "editorUnit": [
+          "Basic-access viewer lookup lifecycle keeps the pending indicator until the real court-name lookup returns",
+          "Basic-access viewer lookup lifecycle finishes an empty lookup without inventing a court name",
+          "Basic-access viewer lookup lifecycle clears the pending indicator after a failed court lookup without navigating",
+          "Basic-access viewer lookup lifecycle releases a pending lookup on destroy so late results cannot update the viewer",
+          "Basic-access viewer lookup lifecycle does not request reference data when the case has no base location",
+          "Basic-access viewer lookup lifecycle returns to My work on cancellation without requesting case access",
+          "Basic-access viewer lookup lifecycle keeps challenged and specific access on their respective request routes"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit profile resolver lifecycle",
+      "contracts": {
+        "editorUnit": [
+          "Profile resolver and notifier lifecycle announces the same resolved profile before delivering it to the route subscriber",
+          "Profile resolver and notifier lifecycle propagates a failed resolution without announcing a replacement for the retained profile",
+          "Profile resolver and notifier lifecycle allows the route subscriber to cancel a pending resolution without announcing late data",
+          "Profile resolver and notifier lifecycle clears the notified profile explicitly and exposes the cleared value to later subscribers"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit case timeline loading",
+      "contracts": {
+        "editorUnit": [
+          "Case timeline loading contract loads the requested case and announces its complete view without replacing event identities",
+          "Case timeline loading contract treats an empty event list as loaded rather than leaving the timeline pending",
+          "Case timeline loading contract reports a failed case fetch without announcing an incomplete view"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit public source API ownership",
+      "contracts": {
+        "package": [
+          "package.toolkit-public-contracts"
+        ]
+      }
+    },
+    {
+      "feature": "Node Strategy protected extension compatibility",
+      "contracts": {
+        "nodeServerUnit": [
+          "projects/core-lib/node/server/auth/models/strategy-extension.contract.spec.ts Node Strategy protected extension compatibility subclasses retain the legacy redaction marker and JSON replacer semantics",
+          "projects/core-lib/node/server/auth/models/strategy-extension.contract.spec.ts Node Strategy protected extension compatibility restoring the optional helper does not restore default option-value logging"
+        ],
+        "package": [
+          "package.strict-node-strategy-extension-types"
+        ]
+      }
+    },
+    {
+      "feature": "CommonLib GovUiService compatibility token",
+      "contracts": {
+        "editorUnit": [
+          "CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity"
+        ],
+        "package": [
+          "package.strict-commonlib-gov-ui-types"
         ]
       }
     }

@@ -673,3 +673,20 @@ The public inputs, selectors, translated text, projected content, summary-error 
 Run `yarn start` and open `http://localhost:4307/query-qualification` to try the required option, return to a saved selection and switch a Markdown detail to Welsh. Use `QueryQualificationModule` from `@hmcts/rpx-xui-core-lib/case/query-qualification` with the host HTTP, router, Markdown and Core translation providers. The gallery uses synthetic questions, including one with English-only guidance.
 
 After `yarn build`, `yarn test:package` installs the archive in a separate Angular host and checks those two journeys against its production build. Its dependencies omit the editor, media viewer, payment component and NgRx. The package receipt records the gallery source, archive and resolved lockfile hashes.
+
+### Source compatibility and local verification
+
+Core keeps feature imports separate. Consolidating the repositories does not require an application to import the whole library. Use the entry that owns the required contract; matching class names do not always mean matching APIs.
+
+| Previous contract | Core entry and migration note |
+| --- | --- |
+| Toolkit writer, workflow and shared services | `case/editor-source`; smaller existing feature entries remain available. |
+| Toolkit test builders and mocks, including `createCaseEventTrigger` | `case/testing`; keep this entry out of application production imports. |
+| Toolkit `AddressModel`, `AddressOption`, `WriteAddressFieldComponent`, `LoadingSpinnerModule` and `WorkbasketInput` | Use the Toolkit-compatible editor owner. CommonLib and standalone entries contain distinct contracts with some of the same names. Legacy `WorkbasketInput` wraps `workbasketInputs`; the standalone interface describes one item. |
+| CommonLib `GovUiService` | `ui/form-group`; retains its empty public constructor and root injection identity. |
+| CommonLib aggregate module and component arrays | Compose the existing selective feature modules instead of `ExuiCommonLibModule`, `COMMON_COMPONENTS` or `GOV_UI_COMPONENTS`. These aggregates are deliberately not recreated. |
+| Node `Strategy` protected extensions | The legacy redaction marker and JSON replacer remain available to subclasses. Default Core diagnostics still avoid option, profile and error payloads. The compatibility helper does not guarantee that arbitrary caller-added logs are safe. |
+
+Workbasket filtering has an intentional API split. The `case/workbasket-filters` controller exposes programmatic filtering, selection, form state and `PARAM_*` constants through `rpx-workbasket-filters`, with explicit service ports and a projected field renderer. The `case/editor-source` adapter retains `ccd-workbasket-filters`, `jurisdictions`, `defaults`, `onApply`, `onReset`, the converted `caseFields` cache and `getCaseFields`. Callers using one legacy component for both roles must adapt imports, template projection and provider bindings. This is not a drop-in single-class replacement.
+
+Use Node 24.22.2 and the repository's pinned Yarn. Run `yarn build`, `yarn lint`, `yarn test:node:server` and `yarn test:editor` for focused feedback; run `yarn test:all` for the complete local acceptance workflow before pushing. `yarn test:package` installs the built archive and checks public declarations and selective loading. `yarn test:editor:packed` then replays editor contracts against that installed package. The Toolkit public-contract check compiles all 513 names in the recorded Toolkit API inventory under strict Node and bundler resolution; it checks import ownership, test-helper identity and production/test graph separation. API counts do not establish complete behavioural coverage or application adoption.

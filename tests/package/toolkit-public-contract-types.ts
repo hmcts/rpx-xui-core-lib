@@ -1,3 +1,4 @@
+// Inventory: @hmcts/ccd-case-ui-toolkit 7.4.27 and source ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22 (513 public names).
 import { WorkbasketFiltersComponent as WorkbasketFilterController } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 // Published Toolkit production contracts use their canonical Core entry owners.
 import { BrowserService } from '@hmcts/rpx-xui-core-lib/browser/user-agent';

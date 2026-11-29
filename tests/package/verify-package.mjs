@@ -1,3 +1,4 @@
+import { verifyToolkitPublicContracts } from './toolkit-public-contract/verify.mjs';
 import { verifyInstalledSearchResults } from './search-results/verify.mjs';
 import { verifyInstalledQualification } from './query-qualification/verify.mjs';
 import { verifyInstalledCaseIntake } from './case-intake/verify.mjs';
@@ -511,6 +512,13 @@ try {
       compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022',
       '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', ...(entry === 'node' ? ['--types', 'node'] : []), `node-${entry}-types.ts`,
     ], consumer));
+  }
+  await check('package.toolkit-public-contracts', () => verifyToolkitPublicContracts({ root, consumer, installed, evidence, run }));
+  for (const [id, fixture, resolution] of [
+    ['package.strict-node-strategy-extension-types', 'node-strategy-extension-types.ts', 'node'],
+    ['package.strict-commonlib-gov-ui-types', 'form-group-gov-ui-types.ts', 'bundler'],
+  ]) {
+    await check(id, () => run(id, [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', resolution, '--noEmit', fixture], consumer));
   }
   await check('package.strict-commonlib-shell-types', () => run('strict-commonlib-shell-types', [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'bundler', '--noEmit', 'commonlib-shell-types.ts'], consumer));
   await cp(join(root, 'tests/fixtures/package/commonlib-checkbox-types.ts'), join(consumer, 'commonlib-checkbox-types.ts'));

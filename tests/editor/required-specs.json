@@ -506,5 +506,20 @@
   "Query qualification renders the required option error and emits the selected radio option",
   "Query qualification renders Welsh detail and English fallback with the host Markdown renderer",
   "Query qualification keeps independent qualification module selections",
-  "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+  "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission",
+  "CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity",
+  "Basic-access viewer lookup lifecycle keeps the pending indicator until the real court-name lookup returns",
+  "Basic-access viewer lookup lifecycle finishes an empty lookup without inventing a court name",
+  "Basic-access viewer lookup lifecycle clears the pending indicator after a failed court lookup without navigating",
+  "Basic-access viewer lookup lifecycle releases a pending lookup on destroy so late results cannot update the viewer",
+  "Basic-access viewer lookup lifecycle does not request reference data when the case has no base location",
+  "Basic-access viewer lookup lifecycle returns to My work on cancellation without requesting case access",
+  "Basic-access viewer lookup lifecycle keeps challenged and specific access on their respective request routes",
+  "Profile resolver and notifier lifecycle announces the same resolved profile before delivering it to the route subscriber",
+  "Profile resolver and notifier lifecycle propagates a failed resolution without announcing a replacement for the retained profile",
+  "Profile resolver and notifier lifecycle allows the route subscriber to cancel a pending resolution without announcing late data",
+  "Profile resolver and notifier lifecycle clears the notified profile explicitly and exposes the cleared value to later subscribers",
+  "Case timeline loading contract loads the requested case and announces its complete view without replacing event identities",
+  "Case timeline loading contract treats an empty event list as loaded rather than leaving the timeline pending",
+  "Case timeline loading contract reports a failed case fetch without announcing an incomplete view"
 ]

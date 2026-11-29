@@ -667,6 +667,7 @@ packageIds.push('package.hmcts-primary-navigation-types');
 packageIds.push('package.workbasket-filters-graph');
 packageIds.push('package.search-results-installed');
 packageIds.push('package.case-intake-installed', 'package.query-qualification-installed');
+packageIds.push('package.strict-node-strategy-extension-types', 'package.strict-commonlib-gov-ui-types', 'package.toolkit-public-contracts');
 test('registers HMCTS primary navigation across behavior, browser and selective package contracts', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.features.find(row => row.feature === 'HMCTS primary navigation')?.contracts, {
