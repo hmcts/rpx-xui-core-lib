@@ -1,3 +1,1 @@
-export * from './alert.component';
-export * from './alert.module';
-export * from './alert-icon-class.pipe';
+export * from '@hmcts/rpx-xui-core-lib/case/editor-alert';
