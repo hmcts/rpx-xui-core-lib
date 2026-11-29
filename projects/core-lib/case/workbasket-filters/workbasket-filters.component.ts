@@ -243,15 +243,18 @@ export class WorkbasketFiltersComponent implements OnInit {
           this.workbasketInputsReady = true;
           this.workbasketInputs = [...workbasketInputs].sort(compareOrder);
           const formValue = this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
+          const savedFormValues = safeJsonParse<unknown>(formValue);
+          const savedFormValuesObject = savedFormValues && typeof savedFormValues === 'object' && !Array.isArray(savedFormValues)
+            ? savedFormValues as Record<string, unknown>
+            : null;
 
           workbasketInputs.forEach(item => {
             if (item.field.elementPath) {
               item.field.id = `${item.field.id}.${item.field.elementPath}`;
             }
             item.field.label = item.label;
-            if (formValue) {
-              const searchFormValueObject = JSON.parse(formValue);
-              item.field.value = searchFormValueObject[item.field.id];
+            if (savedFormValuesObject) {
+              item.field.value = savedFormValuesObject[item.field.id];
             }
           });
         }, error => {
@@ -293,21 +296,25 @@ export class WorkbasketFiltersComponent implements OnInit {
    */
   public updateFormGroupFilters(): void {
     // Read the form group from local storage
-    const formGroupLS = safeJsonParse(this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE), null);
+    const formGroupLS = safeJsonParse<Record<string, unknown>>(
+      this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+      null
+    );
 
     // Form group local storage is available and contains regionList property
-    if (!!formGroupLS && formGroupLS.hasOwnProperty(REGION_LIST_AND_FRC_FILTER)) {
-      if (this.formGroup.get(REGION_LIST_AND_FRC_FILTER)) {
+    if (formGroupLS && Object.prototype.hasOwnProperty.call(formGroupLS, REGION_LIST_AND_FRC_FILTER)) {
+      const regionListControl = this.formGroup.get(REGION_LIST_AND_FRC_FILTER);
+      if (regionListControl) {
         // If regionList value does not match between local storage and form group
         // then the filter value has been changed and we need to clear the old filter values
-        if (formGroupLS[REGION_LIST_AND_FRC_FILTER] !== this.formGroup.get(REGION_LIST_AND_FRC_FILTER).value) {
+        if (formGroupLS[REGION_LIST_AND_FRC_FILTER] !== regionListControl.value) {
           for (const key in formGroupLS) {
-            if (formGroupLS.hasOwnProperty(key)) {
+            if (Object.prototype.hasOwnProperty.call(formGroupLS, key)) {
               const value = formGroupLS[key];
               // Clear the filter form group control values if it has a value in local storage
               // The regionList form group control value should be ignored as it always contain the latest value
               if (key !== REGION_LIST_AND_FRC_FILTER && value !== null) {
-                this.formGroup.get(key).setValue(null);
+                this.formGroup.get(key)?.setValue(null);
               }
             }
           }

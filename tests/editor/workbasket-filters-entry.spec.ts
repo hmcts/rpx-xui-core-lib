@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormGroup } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { WorkbasketFiltersComponent, WorkbasketFiltersModule, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
@@ -65,6 +65,7 @@ class WorkbasketFiltersHost {
 
 describe('selective Workbasket Filters entry', () => {
   afterEach(() => {
+    vi.useRealTimers();
     TestBed.resetTestingModule();
     vi.restoreAllMocks();
   });
@@ -140,6 +141,52 @@ describe('selective Workbasket Filters entry', () => {
     expect(component.selected.jurisdiction?.id).toBe('DIVORCE');
     expect(component.selected.caseType?.id).toBe('Divorce');
     expect(component.selected.caseState?.id).toBe('Issued');
+  });
+
+  it('keeps dynamic field defaults when stored form JSON is malformed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const source: WorkbasketInputSource = {
+      getWorkbasketInputs: vi.fn(() => of([{ ...workbasketInput, field: { ...workbasketInput.field } }]))
+    };
+    const storage: WorkbasketFilterStorage = {
+      getLocalStorage: key => key === 'workbasket-filter-form-group-value' ? '{' : null,
+      setLocalStorage: () => undefined,
+      removeLocalStorage: () => undefined
+    };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, {}, storage)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    vi.runAllTimers();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+
+    expect(component.workbasketInputs[0].field.value).toBe('');
+  });
+
+  it('ignores saved dynamic fields that are absent from the current form schema', async () => {
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+    const storage: WorkbasketFilterStorage = {
+      getLocalStorage: key => key === 'workbasket-filter-form-group-value'
+        ? JSON.stringify({ regionList: 'previous', removedField: 'saved value' })
+        : null,
+      setLocalStorage: () => undefined,
+      removeLocalStorage: () => undefined
+    };
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, {}, storage)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    component.formGroup = new FormGroup({ regionList: new FormControl('current') });
+
+    component.updateFormGroupFilters();
+
+    expect(component.formGroup.get('regionList')?.value).toBe('current');
   });
 
   it('ignores a late field response after the selection changes', async () => {
