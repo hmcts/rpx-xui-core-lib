@@ -53,6 +53,8 @@ toolkit-shell|Toolkit editor tabs select the route fragment and keep tab and pan
 toolkit-shell|Toolkit editor tabs default to the first panel for absent and invalid fragments
 toolkit-shell|Toolkit editor tabs expose accessible semantics and support keyboard navigation
 toolkit-shell|Toolkit body entry renders its projected content
+toolkit-shell|Toolkit Header entry renders solicitor branding and projected navigation accessibly
+toolkit-shell|Toolkit Header entry preserves case-worker title and clears profile state before sign-out output
 toolkit-shell|Toolkit footer renders solicitor content, projected links and the content information landmark
 toolkit-shell|Toolkit footer renders case-worker contact values and projected links
 toolkit-shell|Toolkit alert entry renders its configured state and notification banner emits its link action

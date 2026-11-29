@@ -10,7 +10,8 @@ const probes = [
   ['editor-body', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-body.mjs', 'BodyModule'],
   ['editor-alert', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-alert.mjs', 'AlertModule'],
   ['editor-notification-banner', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-notification-banner.mjs', 'NotificationBannerModule'],
-  ['editor-footer', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-footer.mjs', 'FootersModule']
+  ['editor-footer', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-footer.mjs', 'FootersModule'],
+  ['editor-header', 'fesm2022/hmcts-rpx-xui-core-lib-case-editor-header.mjs', 'HeadersModule']
 ];
 const results = [];
 for (const [name, file, symbol] of probes) results.push({ name, ...await probeLoading(directory, file, symbol) });
@@ -27,7 +28,8 @@ const toolkitEntries = {
   'editor-body': [],
   'editor-alert': ['@hmcts/rpx-xui-core-lib/i18n'],
   'editor-notification-banner': [],
-  'editor-footer': ['@hmcts/rpx-xui-core-lib/i18n']
+  'editor-footer': ['@hmcts/rpx-xui-core-lib/i18n'],
+  'editor-header': ['@hmcts/rpx-xui-core-lib/i18n']
 };
 for (const [name, expected] of Object.entries(toolkitEntries)) {
   const result = results.find(entry => entry.name === name);

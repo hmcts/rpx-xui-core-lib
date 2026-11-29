@@ -3,9 +3,11 @@ import { AlertModule as CoreAlertModule } from '@hmcts/rpx-xui-core-lib/case/edi
 import { BodyModule as CoreBodyModule } from '@hmcts/rpx-xui-core-lib/case/editor-body';
 import { NotificationBannerModule as CoreNotificationBannerModule } from '@hmcts/rpx-xui-core-lib/case/editor-notification-banner';
 import { FootersModule as CoreFootersModule } from '@hmcts/rpx-xui-core-lib/case/editor-footer';
+import { HeaderBarComponent as CoreHeaderBarComponent, HeadersModule as CoreHeadersModule } from '@hmcts/rpx-xui-core-lib/case/editor-header';
 import { AlertModule as EditorAlertModule } from '../../projects/core-lib/case/editor-source/lib/components/banners/alert';
 import { NotificationBannerModule as EditorNotificationBannerModule } from '../../projects/core-lib/case/editor-source/lib/components/banners/notification-banner';
 import { FootersModule as EditorFootersModule } from '../../projects/core-lib/case/editor-source/lib/components/footer/footers.module';
+import { HeaderBarComponent as EditorHeaderBarComponent, HeadersModule as EditorHeadersModule } from '../../projects/core-lib/case/editor-source/lib/components/header';
 import { BodyModule as EditorBodyModule } from '../../projects/core-lib/case/editor-source/lib/components/body';
 
 export const registered = true;
@@ -16,5 +18,7 @@ describe('Toolkit shell entry identity', () => {
     expect(EditorAlertModule).toBe(CoreAlertModule);
     expect(EditorNotificationBannerModule).toBe(CoreNotificationBannerModule);
     expect(EditorFootersModule).toBe(CoreFootersModule);
+    expect(EditorHeadersModule).toBe(CoreHeadersModule);
+    expect(EditorHeaderBarComponent).toBe(CoreHeaderBarComponent);
   });
 });

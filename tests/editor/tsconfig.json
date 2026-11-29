@@ -31,6 +31,9 @@
       "@hmcts/rpx-xui-core-lib/case/editor-footer": [
         "../../projects/core-lib/case/editor-footer/public-api.ts"
       ],
+      "@hmcts/rpx-xui-core-lib/case/editor-header": [
+        "../../projects/core-lib/case/editor-header/public-api.ts"
+      ],
       "@hmcts/rpx-xui-core-lib/browser/session-storage": [
         "../../projects/core-lib/browser/session-storage/public-api.ts"
       ],

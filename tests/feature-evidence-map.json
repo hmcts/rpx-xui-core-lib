@@ -3256,6 +3256,16 @@
           },
           {
             "projectName": "chromium",
+            "title": "Toolkit Header entry renders solicitor branding and projected navigation accessibly",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit Header entry preserves case-worker title and clears profile state before sign-out output",
+            "feature": "toolkit-shell"
+          },
+          {
+            "projectName": "chromium",
             "title": "Toolkit footer renders solicitor content, projected links and the content information landmark",
             "feature": "toolkit-shell"
           },
@@ -3275,7 +3285,13 @@
             "feature": "toolkit-shell"
           }
         ],
-        "editorUnit": ["Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries"],
+        "editorUnit": [
+          "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries",
+          "Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances",
+          "Editor Header profile integration clears cache then profile state when sign-out is requested",
+          "Editor Header profile integration still handles sign-out when the optional profile providers are absent",
+          "Editor Header profile integration preserves cleanup failure order by stopping when cache cleanup throws"
+        ],
         "package": ["package.toolkit-shell-types", "package.toolkit-shell-selective-entry-graphs"]
       }
     }

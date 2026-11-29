@@ -1,5 +1,5 @@
-@use '../../typography.scss' as *;
-@use '../../govuk-toolkit-shim' as conditionals;
+@use 'components/typography' as *;
+@use 'components/govuk-toolkit-shim' as conditionals;
 
 $black: #000000;
 $white: #FFFFFF;

@@ -397,5 +397,9 @@
   "SessionStorageGuard redirects malformed user details without logging the stored value",
   "SessionStorageGuard uses the configured error route and logger for JSON null",
   "SessionStorageGuard reuses the same guard class through its editor compatibility entry",
-  "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries"
+  "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries",
+  "Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances",
+  "Editor Header profile integration clears cache then profile state when sign-out is requested",
+  "Editor Header profile integration still handles sign-out when the optional profile providers are absent",
+  "Editor Header profile integration preserves cleanup failure order by stopping when cache cleanup throws"
 ]

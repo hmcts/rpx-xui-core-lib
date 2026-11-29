@@ -2,6 +2,7 @@ import { AlertComponent, AlertIconClassPipe, AlertMessageType, AlertModule } fro
 import { BodyComponent, BodyModule } from '@hmcts/rpx-xui-core-lib/case/editor-body';
 import { NotificationBannerComponent, NotificationBannerConfig, NotificationBannerHeaderClass, NotificationBannerModule, NotificationBannerType } from '@hmcts/rpx-xui-core-lib/case/editor-notification-banner';
 import { FooterComponent, FootersModule } from '@hmcts/rpx-xui-core-lib/case/editor-footer';
+import { HEADER_PROFILE_CACHE, HEADER_PROFILE_NOTIFIER, HeaderBarComponent, HeadersModule, NavigationComponent, NavigationItemComponent, PhaseComponent } from '@hmcts/rpx-xui-core-lib/case/editor-header';
 
 const notification: NotificationBannerConfig = {
   bannerType: NotificationBannerType.INFORMATION,
@@ -16,6 +17,8 @@ const publicEntries = [
   AlertComponent, AlertIconClassPipe, AlertMessageType, AlertModule,
   NotificationBannerComponent, NotificationBannerModule, notification,
   FooterComponent, FootersModule,
+  HeaderBarComponent, HeadersModule, NavigationComponent, NavigationItemComponent, PhaseComponent,
+  HEADER_PROFILE_CACHE, HEADER_PROFILE_NOTIFIER,
 ];
 
 export { publicEntries };

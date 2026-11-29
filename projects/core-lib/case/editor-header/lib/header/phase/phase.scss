@@ -1,5 +1,5 @@
 @use 'sass:math';
-@use '../../typography' as *;
+@use 'components/typography' as *;
 
 @mixin phase-banner() {
   padding-top: 10px;

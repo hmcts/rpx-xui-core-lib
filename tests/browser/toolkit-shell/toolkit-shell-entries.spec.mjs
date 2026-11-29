@@ -8,6 +8,31 @@ test('Toolkit body entry renders its projected content', async ({ page }) => {
   await expect(page.getByText('Right slot')).toBeVisible();
 });
 
+test('Toolkit Header entry renders solicitor branding and projected navigation accessibly', async ({ page }) => {
+  await page.goto('/toolkit-shell-entries');
+  await page.getByRole('button', { name: 'Solicitor footer' }).click();
+
+  const header = page.getByRole('banner');
+  const govUkLink = header.getByRole('link', { name: 'GOV.UK' });
+  await expect(govUkLink).toHaveAttribute('href', 'https://www.gov.uk');
+  await expect(govUkLink).toHaveAttribute('title', 'Go to the GOV.UK homepage');
+  await expect(header.getByText('Case service')).toBeVisible();
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Case list' })).toHaveAttribute('href', '/cases');
+  await expect(page.getByRole('link', { name: 'feedback' })).toHaveAttribute('target', '_blank');
+  expect((await new AxeBuilder({ page }).include('#toolkit-shell-host').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze()).violations).toEqual([]);
+});
+
+test('Toolkit Header entry preserves case-worker title and clears profile state before sign-out output', async ({ page }) => {
+  await page.goto('/toolkit-shell-entries');
+
+  const header = page.getByRole('banner');
+  await expect(header).toContainText('Case service');
+  await expect(header).toContainText('A. Example');
+  await expect(header.getByRole('link', { name: 'Go to the GOV.UK homepage' })).toHaveCount(0);
+  await header.getByRole('button', { name: 'Sign Out' }).click();
+  await expect(page.getByTestId('header-evidence')).toHaveText('cache,notifier|emitted');
+});
+
 test('Toolkit footer renders solicitor content, projected links and the content information landmark', async ({ page }) => {
   await page.goto('/toolkit-shell-entries');
   await page.getByRole('button', { name: 'Solicitor footer' }).click();

@@ -16,7 +16,7 @@ import { MediaViewerModule } from '@hmcts/media-viewer';
 import { NgxEditorModule } from 'ngx-editor';
 import { MarkdownModule } from 'ngx-markdown';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { HeadersModule } from '../../../components';
+import { HeadersModule } from '@hmcts/rpx-xui-core-lib/case/editor-header';
 import { TabsModule } from '@hmcts/rpx-xui-core-lib/case/editor-tabs';
 import { BannersModule } from '../../../components/banners/banners.module';
 import { BodyModule } from '@hmcts/rpx-xui-core-lib/case/editor-body';

@@ -97,7 +97,7 @@ try {
     'ui/banner', 'ui/form-label', 'case/models', 'case/reference', 'case/sharing', 'browser/user-agent',
     'ui/ccd-pagination', 'ui/case-list', 'address/normalization', 'ui/address',
     'ui/google-analytics', 'ui/google-tag-manager', 'ui/manage-session', 'ui/timeout-notifications', 'ui/launch-darkly',
-    'case/editor-footer'
+    'case/editor-footer', 'case/editor-header'
   ];
 
   // Fail before dependency setup when the legacy TypeScript entry point is absent.
@@ -433,6 +433,7 @@ try {
       ['editor-alert', 'AlertModule', ['@hmcts/rpx-xui-core-lib/i18n']],
       ['editor-notification-banner', 'NotificationBannerModule', []],
       ['editor-footer', 'FootersModule', ['@hmcts/rpx-xui-core-lib/i18n']],
+      ['editor-header', 'HeadersModule', ['@hmcts/rpx-xui-core-lib/i18n']],
     ];
     const measuredEntries = Object.fromEntries(await Promise.all(entries.map(async ([entry, symbol, allowedCoreImports]) => {
       const stem = `case-${entry}`;

@@ -1,6 +1,5 @@
-import { Component, EventEmitter, Input, Optional, Output } from '@angular/core';
-import { ProfileNotifier } from '../../../shared/services/profile/profile.notifier';
-import { ProfileService } from '../../../shared/services/profile/profile.service';
+import { Component, EventEmitter, Inject, Input, Optional, Output } from '@angular/core';
+import { HEADER_PROFILE_CACHE, HEADER_PROFILE_NOTIFIER, HeaderProfileCache, HeaderProfileNotifier } from '../header-profile.tokens';
 
 @Component({
   selector: 'cut-header-bar',
@@ -11,8 +10,8 @@ import { ProfileService } from '../../../shared/services/profile/profile.service
 export class HeaderBarComponent {
 
   constructor(
-    @Optional() private readonly profileService: ProfileService,
-    @Optional() private readonly profileNotifier: ProfileNotifier
+    @Optional() @Inject(HEADER_PROFILE_CACHE) private readonly profileService: HeaderProfileCache | null,
+    @Optional() @Inject(HEADER_PROFILE_NOTIFIER) private readonly profileNotifier: HeaderProfileNotifier | null
   ) {}
 
   @Input()

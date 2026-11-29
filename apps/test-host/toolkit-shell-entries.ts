@@ -5,12 +5,20 @@ import { AlertMessageType, AlertModule } from '@hmcts/rpx-xui-core-lib/case/edit
 import { BodyModule } from '@hmcts/rpx-xui-core-lib/case/editor-body';
 import { NotificationBannerConfig, NotificationBannerHeaderClass, NotificationBannerModule, NotificationBannerType } from '@hmcts/rpx-xui-core-lib/case/editor-notification-banner';
 import { FootersModule } from '@hmcts/rpx-xui-core-lib/case/editor-footer';
+import { HEADER_PROFILE_CACHE, HEADER_PROFILE_NOTIFIER, HeadersModule } from '@hmcts/rpx-xui-core-lib/case/editor-header';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+
+const headerCleanupCalls: string[] = [];
 
 @Component({
   selector: 'core-test-host',
-  imports: [BodyModule, AlertModule, NotificationBannerModule, FootersModule],
+  imports: [BodyModule, AlertModule, NotificationBannerModule, FootersModule, HeadersModule],
   template: `<div id="toolkit-shell-host">
+    <cut-header-bar [title]="headerTitle" [username]="username" [isSolicitor]="isSolicitor" (signOutRequest)="signOutAction = 'emitted'"></cut-header-bar>
+    <cut-nav-bar [isSolicitor]="isSolicitor">
+      <cut-nav-item leftNavLinks label="Case list" link="/cases"></cut-nav-item>
+    </cut-nav-bar>
+    <cut-phase-bar phaseLabel="Beta" phaseLink="/feedback"></cut-phase-bar>
     <main>
       <h1>Toolkit shell entries</h1>
       <cut-body>
@@ -27,6 +35,7 @@ import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
       <a footerSolsNavLinks href="/solicitor">Solicitor navigation</a>
       <a footerCaseWorkerNavLinks href="/caseworker">Case-worker navigation</a>
     </cut-footer-bar>
+    <output data-testid="header-evidence">{{ headerCleanupCalls.join(',') }}|{{ signOutAction }}</output>
   </div>`,
 })
 class ToolkitShellEntriesGallery {
@@ -36,6 +45,10 @@ class ToolkitShellEntriesGallery {
   isSolicitor = false;
   phone = '01234 567890';
   workhours = 'Monday to Friday, 9am to 5pm';
+  headerTitle = 'Case service';
+  username = 'A. Example';
+  signOutAction = '';
+  readonly headerCleanupCalls = headerCleanupCalls;
   readonly banner: NotificationBannerConfig = {
     bannerType: NotificationBannerType.INFORMATION,
     headingText: 'Profile update',
@@ -53,6 +66,9 @@ export function startToolkitShellEntriesGallery() {
     providers: [importProvidersFrom(
       RouterModule.forRoot([{ path: 'toolkit-shell-entries', component: ToolkitShellEntriesGallery }]),
       RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }),
-    )],
+    ),
+      { provide: HEADER_PROFILE_CACHE, useValue: { clearProfileCache: () => headerCleanupCalls.push('cache') } },
+      { provide: HEADER_PROFILE_NOTIFIER, useValue: { clearProfile: () => headerCleanupCalls.push('notifier') } },
+    ],
   });
 }
