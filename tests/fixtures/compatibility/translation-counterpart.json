@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/hmcts/rpx-xui-translation.git",
-  "commit": "d3849920763534504d42a8fb6f639b08830d4ab8",
+  "commit": "556370a00c517aeef0c5d3c328426978e1788323",
   "files": {
     "scripts/pack-core-facade.mjs": "0cfc89064d4b99e799651aae6e6ab3b40dfbb74397ea282a232c343dabb4e424",
     "LICENCE": "2dfcf3934777a2c65fe3e19907ea91cdfacb28fca5d811bdd2032d82f958a460",

@@ -547,6 +547,36 @@
         "output": "case/editor-date"
       },
       {
+        "input": "case/editor-source",
+        "glob": "LICENCE",
+        "output": "case/editor-tabs"
+      },
+      {
+        "input": "case/editor-source",
+        "glob": "LICENCE",
+        "output": "case/editor-body"
+      },
+      {
+        "input": "case/editor-source",
+        "glob": "LICENCE",
+        "output": "case/editor-alert"
+      },
+      {
+        "input": "case/editor-source",
+        "glob": "LICENCE",
+        "output": "case/editor-notification-banner"
+      },
+      {
+        "input": "case/editor-source",
+        "glob": "LICENCE",
+        "output": "case/editor-footer"
+      },
+      {
+        "input": "case/editor-source",
+        "glob": "LICENCE",
+        "output": "case/editor-header"
+      },
+      {
         "input": "case/workbasket-filters",
         "glob": "LICENCE",
         "output": "case/workbasket-filters"

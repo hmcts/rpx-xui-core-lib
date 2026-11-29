@@ -2,15 +2,15 @@
   {
     "id": "pagination",
     "selection": "6.0.3",
-    "conflict": "common^3.2.1 vs toolkit6.0.3",
-    "required_proof": "Both pagination APIs/pipe/event bounds and facade metadata require proof before range adaptation",
+    "conflict": "CommonLib 3.2.29 workspace peer ^3.2.1 excludes Toolkit/Core 6.0.3, the version locked by all three host profiles",
+    "required_proof": "Core has local pagination API, event and bounds checks. Old-name facade peer metadata and native consumer pipe and event compatibility still require proof",
     "status": "blocked"
   },
   {
     "id": "translation",
     "selection": "core/i18n; coordinated direct external cutover preferred",
-    "conflict": "current viewer requires old-name1.2.18; current common/toolkit require1.2.14",
-    "required_proof": "The real private owning-repository counterpart proves installed root/child/cache identity locally; approved immutable viewer/payment/facade release set, real case path and application adoption remain required",
+    "conflict": "Viewer 4.2.49 requires old-name 1.2.18. Current CommonLib, Toolkit and the three pinned host roots require 1.2.19",
+    "required_proof": "The private preview archive has local installed root/child/cache identity evidence. An approved immutable viewer/payment/facade release set, real case path and application adoption remain required",
     "status": "blocked"
   },
   {
@@ -30,14 +30,14 @@
   {
     "id": "editor",
     "selection": "19.0.0-beta.1 retained for Core's Angular20 cohort",
-    "conflict": "ngx-editor19.1.1 declares Angular common/core/forms/platform-browser >=22.0.0 while frozen Core and consumer profiles use Angular20.3.31; Approve Org's 19.1.1 pairing is an existing out-of-range peer mismatch",
+    "conflict": "Approve Org locks ngx-editor 19.1.1, whose Angular common/core/forms/platform-browser peers require >=22.0.0. The frozen hosts lock Angular 20.3.35; Webapp and Manage Org use Core's 19.0.0-beta.1 editor",
     "required_proof": "Align the consumer and Core Angular cohort with ngx-editor's declared peer requirements, or use an upstream-compatible editor release; rerun packed compatibility and real rich-text browser checks",
     "status": "blocked"
   },
   {
     "id": "host-angular",
     "selection": "20.3.35 library cohort",
-    "conflict": "Core peers now allow ^20.3.27 and the packed 20.3.31 cohort passes; frozen hosts still mix framework/compiler/router patches, Zone and NgRx generations",
+    "conflict": "Core peers allow ^20.3.27 and its synthetic packed 20.3.31 cohort passes. Frozen hosts lock framework/compiler/router 20.3.35 and CLI/builder 20.3.42. Zone and NgRx cohort differences and missing prospective providers still need application validation",
     "required_proof": "A coherent supported host framework/compiler/Zone/NgRx cohort with real app build, runtime and owner acceptance; the former exact Core20.3.35 pin conflict is resolved",
     "status": "blocked"
   },
@@ -57,22 +57,22 @@
   },
   {
     "id": "viewer-metadata",
-    "selection": "retained external4.2.48",
-    "conflict": "root FESM imports undeclared lodash; asset has optional Node canvas import",
+    "selection": "Core optional 4.2.48 || 4.2.49; prospective and frozen Webapp/MO select 4.2.49",
+    "conflict": "Viewer 4.2.49 FESM imports undeclared lodash and its PDF asset retains a Node canvas path",
     "required_proof": "External source/metadata ownership and asset/runtime proof; root hoisting does not repair metadata",
     "status": "blocked"
   },
   {
     "id": "node-types",
-    "selection": "explicit public @types providers",
+    "selection": "Prospective explicit public @types providers; current packed declarations use fixture-provided types",
     "conflict": "published Node public imports expose dev-only Express/session/OAuth2/core type providers",
-    "required_proof": "Clean installed current-Core declaration closure passes; actual host Passport/Express/session identity, startup and owner acceptance remain required",
+    "required_proof": "Strict current-Core packed declarations pass with explicit fixture providers. Verify the selected package and actual host type closure, Passport/Express/session identity, startup and owner acceptance",
     "status": "blocked"
   },
   {
     "id": "moment-timezone",
     "selection": "0.6.2 prospective host target",
-    "conflict": "toolkit peer^0.5.31 excludes viewer/host^0.6.2",
+    "conflict": "Toolkit 7.4.27 root uses ^0.6.2 while its published workspace peer ^0.5.31 excludes viewer ^0.6.2. Prospective 0.6.2 also differs from frozen Webapp 0.6.6 and Manage Org 0.6.4",
     "required_proof": "Direct date/timezone/format tests and explicit metadata/API adaptation",
     "status": "blocked"
   },
@@ -86,14 +86,14 @@
   {
     "id": "mutable-div",
     "selection": "external owner must provide compatible release",
-    "conflict": "retained viewer4.2.48 depends on mutable-div2.0.0 whose immutable Angular peers^16.2.12 exclude20",
+    "conflict": "Viewer 4.2.48 and selected 4.2.49 depend on mutable-div ^2.0.0. The installed 2.0.0 Angular peers ^16.2.12 exclude Angular 20",
     "required_proof": "Compatible real viewer/mutable-div release with clean native graph and real viewer behavior",
     "status": "blocked"
   },
   {
     "id": "marked",
-    "selection": "core-owned18.0.5, host peer-provider16.4.2 for ngx-markdown20.1.0",
-    "conflict": "ngx-markdown20 peer^15||^16 excludes root actualMC18; independent owned parser18 may coexist as normal nested dependency",
+    "selection": "Core current and prospective own 16.4.2; synthetic ngx-markdown 20.1.0 host provider also selects 16.4.2",
+    "conflict": "ngx-markdown 20.1.0 peer ^15 || ^16 excludes Webapp root 18.1.3. Toolkit root declares ^18.0.5. Core ownership alone does not determine which parser ngx-markdown resolves",
     "required_proof": "Actual host parser API/metadata adaptation; no forced resolutions or compatibility claim from installation alone",
     "status": "blocked"
   }
