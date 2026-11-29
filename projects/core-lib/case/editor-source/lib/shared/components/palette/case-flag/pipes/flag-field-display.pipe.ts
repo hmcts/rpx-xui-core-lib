@@ -26,8 +26,13 @@ export class FlagFieldDisplayPipe extends AsyncPipe implements PipeTransform {
   public transform<T>(obj: null|undefined): null;
   public transform<T>(obj: Observable<T>|Subscribable<T>|PromiseLike<T>|null|undefined): T|null;
   public transform<T = FlagType | FlagDetail>(value: T, fieldName: string): string|null;
-  public transform<T = FlagType | FlagDetail>(value: T, fieldName: string = ''): string|null {
-    if (typeof value === 'object' && value.hasOwnProperty(fieldName)) {
+  public transform<T = FlagType | FlagDetail>(value: T, fieldName: string = ''): T|string|null {
+    const asyncSource = value as (Subscribable<T> & PromiseLike<T>) | null | undefined;
+    if (arguments.length === 1 &&
+      (asyncSource == null || typeof asyncSource.then === 'function' || typeof asyncSource.subscribe === 'function')) {
+      return super.transform(asyncSource);
+    }
+    if (value !== null && typeof value === 'object' && Object.hasOwn(value, fieldName)) {
       const fields = value as Record<string, string>;
       // Use a map from FlagType code + fieldName + fieldName_cy to an Observable returned by RpxTranslationService,
       // to keep track of which Observables exist already. This is to avoid problems with the async pipe, caused by a
@@ -45,6 +50,6 @@ export class FlagFieldDisplayPipe extends AsyncPipe implements PipeTransform {
       }
       return super.transform<string>(this.languageObservables.get(languageObservableKey));
     }
-    return null;
+    return super.transform(null);
   }
 }

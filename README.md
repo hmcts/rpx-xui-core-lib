@@ -472,6 +472,8 @@ The full local suite now runs the editor source, selective-loading and packed ch
 
 The case editor's conditional-show parser is generated from its checked-in Peggy grammar. After editing the grammar, run `yarn generate:condition-parser`; `yarn test:editor` verifies that the generated file matches it.
 
+The case-flag display pipe follows the [Toolkit async contract fix](https://github.com/hmcts/ccd-case-ui-toolkit/pull/2360). It releases the previous subscription when the input is cleared or the requested field is absent. When a different field's translation emits synchronously, its value or language fallback now appears on the first evaluation.
+
 The editor preserves the Toolkit's broad public `FormGroup` types. Its submit template uses Angular type escapes for the existing assumption that the `data` control is a form group; those escapes do not validate arbitrary host-provided controls at runtime.
 
 Core's callback-errors component unsubscribes its own error stream when it is destroyed; the Toolkit component left that subscription active. Events emitted after destruction therefore no longer update the old component.
