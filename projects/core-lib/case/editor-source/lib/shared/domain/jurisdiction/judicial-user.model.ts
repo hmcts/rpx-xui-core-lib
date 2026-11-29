@@ -1,12 +1,1 @@
-export interface JudicialUserModel {
-  emailId: string;
-  fullName: string;
-  idamId: string;
-  isJudge: string;
-  isMagistrate: string;
-  isPanelMember: string;
-  knownAs: string;
-  personalCode: string;
-  surname: string;
-  title: string;
-}
+export { JudicialUserModel } from '@hmcts/rpx-xui-core-lib/case/read-fields';

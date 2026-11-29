@@ -1,4 +1,1 @@
-export class PaginationMetadata {
-  public totalResultsCount: number;
-  public totalPagesCount: number;
-}
+export { PaginationMetadata } from '@hmcts/rpx-xui-core-lib/case/search-data';

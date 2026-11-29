@@ -1,5 +1,1 @@
-export enum PaletteContext {
-  DEFAULT = 'DEFAULT',
-  CHECK_YOUR_ANSWER = 'CHECK_YOUR_ANSWER',
-  TABLE_VIEW = 'TABLE_VIEW',
-}
+export { PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';

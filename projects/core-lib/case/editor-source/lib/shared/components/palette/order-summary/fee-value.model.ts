@@ -1,5 +1,1 @@
-import { Fee } from './fee.model';
-
-export class FeeValue {
-    public value: Fee;
-}
+export { FeeValue } from '@hmcts/rpx-xui-core-lib/case/read-fields';

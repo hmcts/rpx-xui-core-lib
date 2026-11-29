@@ -1,17 +1,1 @@
-export class ActivityInfo {
-  public forename: string;
-  public surname: string;
-}
-
-export class Activity {
-  public caseId: string;
-  public viewers: ActivityInfo[];
-  public editors: ActivityInfo[];
-  public unknownViewers: number;
-  public unknownEditors: number;
-}
-
-export enum DisplayMode {
-  BANNER,
-  ICON
-}
+export { ActivityInfo, Activity, DisplayMode } from '@hmcts/rpx-xui-core-lib/case/activity';

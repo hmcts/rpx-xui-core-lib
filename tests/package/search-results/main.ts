@@ -22,7 +22,8 @@ class CaseDetailsPage {
       <a routerLink="/cases">Case list</a>
       <a routerLink="/cases/case-search">Case search</a>
       <a routerLink="/requests">Search requests</a>
-      <a routerLink="/advanced/1111222233334444">Advanced reader</a>
+      <a routerLink="/history/1111222233334444">History reader</a>
+      <a routerLink="/vendor/1111222233334444">Host vendor scope</a>
     </nav>
     <router-outlet />
   `
@@ -41,7 +42,8 @@ void bootstrapApplication(SearchResultsProof, {
         { path: 'case-details/:jurisdiction/:caseType/:caseId', component: CaseDetailsPage }
       ] },
       { path: 'requests', loadComponent: () => import('./requests-page').then(module => module.RequestsPage) },
-      { path: 'advanced/:caseId', loadChildren: () => import('./advanced').then(module => module.advancedRoutes) }
+      { path: 'history/:caseId', loadComponent: () => import('./history').then(module => module.HistoryPage) },
+      { path: 'vendor/:caseId', loadChildren: () => import('./vendor-host').then(module => module.vendorRoutes) }
     ], withHashLocation())
   ]
 });

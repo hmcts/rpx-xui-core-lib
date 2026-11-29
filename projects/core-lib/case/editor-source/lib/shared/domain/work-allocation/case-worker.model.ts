@@ -1,9 +1,1 @@
-export interface Caseworker {
-  firstName: string;
-  lastName: string;
-  idamId: string;
-  email: string;
-  location: Location;
-  roleCategories: string[];
-  service?: string;
-}
+export { Caseworker } from '@hmcts/rpx-xui-core-lib/case/read-fields';

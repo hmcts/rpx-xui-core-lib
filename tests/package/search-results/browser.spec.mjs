@@ -9,6 +9,9 @@ const postPath = '/fixture/data/internal/searchCases';
 const metadataPath = '/fixture/data/caseworkers/:uid/jurisdictions/TEST/case-types/Sample/cases/pagination_metadata';
 const params = [['case.party', "O'Neill"], ['page', '2'], ['state', 'Open'], ['view', 'WORKBASKET']];
 
+/** @param {import('@playwright/test').Locator} locator */
+const outputJson = locator => expect.poll(async () => JSON.parse((await locator.textContent()) ?? 'null'));
+
 test.beforeEach(async ({ page, baseURL }) => {
   await page.context().route('**/*', route => new URL(route.request().url()).origin === baseURL
     ? route.fallback()
@@ -23,41 +26,41 @@ test('installed Case list retains keyboard selection, consumer sorting and pagin
   const selected = page.getByTestId('selected-cases');
   const shareable = result.getByRole('checkbox', { name: `Select case ${shared}`, exact: true });
   await expect(shareable).toBeChecked();
-  await expect(selected).toHaveText(JSON.stringify([shared]));
+  await outputJson(selected).toEqual([shared]);
   await expect(result.getByRole('checkbox', { name: `Select case ${excluded}`, exact: true })).toBeDisabled();
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('eventUrl'))).toBeNull();
   await expect(result.getByRole('link', { name: /go to case.*1111-2222-3333-4444/i })).toHaveAttribute('href', /#\/cases\/case-details\/TEST\/Sample\/1111222233334444$/);
   await expect(result.getByRole('link', { name: /go to case.*DRAFT/i })).toHaveText('DRAFT');
 
   await shareable.press('Space');
-  await expect(selected).toHaveText('[]');
+  await outputJson(selected).toEqual([]);
   await result.getByRole('checkbox', { name: 'Select all cases in this list' }).press('Space');
-  await expect(selected).toHaveText(JSON.stringify([shared]));
+  await outputJson(selected).toEqual([shared]);
   await result.getByRole('link', { name: 'Reset case selection' }).click();
-  await expect(selected).toHaveText('[]');
+  await outputJson(selected).toEqual([]);
 
   const sort = result.getByRole('link', { name: 'Sort Party', exact: true });
   const events = page.getByTestId('sort-events');
   const descending = { column: 'party', order: 1, type: 'Text' };
   await sort.press('Enter');
-  await expect(events).toHaveText(JSON.stringify([descending]));
+  await outputJson(events).toEqual([descending]);
   await expect(result.getByRole('columnheader', { name: /Party/ })).toHaveAttribute('aria-sort', 'descending');
   await sort.press('Enter');
   const ascending = { ...descending, order: 0 };
-  await expect(events).toHaveText(JSON.stringify([descending, ascending]));
+  await outputJson(events).toEqual([descending, ascending]);
   await page.getByRole('button', { name: 'Reset list sort' }).click();
   await expect.poll(() => result.getByRole('columnheader', { name: /Party/ }).getAttribute('aria-sort')).toBeNull();
   await sort.press('Enter');
-  await expect(events).toHaveText(JSON.stringify([descending, ascending, descending]));
+  await outputJson(events).toEqual([descending, ascending, descending]);
 
-  await result.getByLabel('Page 2', { exact: true }).press('Enter');
-  await expect(page.getByTestId('page-change')).toHaveText(JSON.stringify({
+  await result.getByLabel('Next page', { exact: true }).press('Enter');
+  await outputJson(page.getByTestId('page-change')).toEqual({
     init: false,
     page: 2,
     form: { party: 'Searched person' },
     metadataFields: ['[CASE_REFERENCE]'],
     queryParams: { jurisdiction: 'TEST', 'case-type': 'Sample', 'case-state': 'Open' }
-  }));
+  });
   await expect(page.getByRole('heading', { name: 'Case list fixture' })).toBeFocused();
 });
 
@@ -70,7 +73,7 @@ test('installed Case search sorts rows locally, follows the case route and handl
   await expect(rows.first()).toContainText('Zulu party');
   await result.getByRole('link', { name: 'Sort Party', exact: true }).press('Enter');
   await expect(rows.first()).toContainText('Alpha party');
-  await expect(page.getByTestId('sort-events')).toHaveText('[]');
+  await outputJson(page.getByTestId('sort-events')).toEqual([]);
 
   await result.getByRole('link', { name: /go to case.*5555-6666-7777-8888/i }).click();
   await expect(page.getByRole('heading', { name: 'Opened case 5555666677778888' })).toBeVisible();
@@ -81,8 +84,9 @@ test('installed Case search sorts rows locally, follows the case route and handl
 
 test('installed search client and pagination builder preserve host HTTP and loading contracts', async ({ page }) => {
   const requests = [];
-  let releaseLegacy;
-  const heldLegacy = new Promise(resolve => { releaseLegacy = resolve; });
+  /** @type {() => void} */
+  let releaseLegacy = () => { throw new Error('Legacy request gate was not initialized'); };
+  const heldLegacy = new Promise(resolve => { releaseLegacy = () => resolve(undefined); });
   let postCount = 0;
   await page.route('**/fixture/**', async route => {
     const request = route.request();
@@ -140,8 +144,10 @@ test('installed search client and pagination builder preserve host HTTP and load
   ]);
 });
 
-test('ordinary installed results defer the advanced and vendor chunks until the host opens its advanced route', async ({ page }, testInfo) => {
-  const graph = JSON.parse(readFileSync(process.env.CORE_SEARCH_RESULTS_GRAPH, 'utf8'));
+test('ordinary installed results defer advanced readers and history loads without sibling or host vendor chunks', async ({ page }, testInfo) => {
+  const graphPath = process.env.CORE_SEARCH_RESULTS_GRAPH;
+  if (!graphPath) throw new Error('Installed search-results chunk graph is required');
+  const graph = JSON.parse(readFileSync(graphPath, 'utf8'));
   const requested = new Set();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -157,17 +163,30 @@ test('ordinary installed results defer the advanced and vendor chunks until the 
   expect(cold.filter(name => graph.forbiddenCold.includes(name))).toEqual([]);
   expect(cold.some(name => graph.results.includes(name))).toBe(true);
 
-  await page.getByRole('link', { name: 'Advanced reader' }).click();
-  await expect(page.getByRole('heading', { name: 'Advanced read fixture' })).toBeVisible();
+  await page.getByRole('link', { name: 'History reader' }).click();
+  await expect(page.getByRole('heading', { name: 'History read fixture' })).toBeVisible();
   const history = page.locator('ccd-case-history-viewer-field');
-  await expect(history.getByRole('link', { name: /open event Case opened link/i })).toHaveAttribute('href', /\/event\/opened\/history$/);
-  const activated = [...requested].filter(name => !cold.includes(name));
-  expect(activated.some(name => graph.advanced.includes(name))).toBe(true);
-  expect(activated.some(name => graph.hostVendors.includes(name))).toBe(true);
-  expect(activated.filter(name => graph.editors.includes(name))).toEqual([]);
+  const event = history.getByRole('link', { name: /open event Case opened link/i });
+  await expect(event).toHaveAttribute('href', /\/event\/opened\/history$/);
+  const historyRequests = [...requested].filter(name => !cold.includes(name));
+  const { 'history-read': historyChunks, ...siblings } = graph.readLeaves;
+  const siblingChunks = Object.values(siblings).flat();
+  const vendorChunks = Object.values(graph.hostVendors).flat();
+  expect(historyRequests.some(name => historyChunks.includes(name))).toBe(true);
+  expect(historyRequests.filter(name => [...siblingChunks, ...vendorChunks, ...graph.editors].includes(name))).toEqual([]);
+
+  await page.getByRole('link', { name: 'Host vendor scope' }).click();
+  await expect(page).toHaveURL(/#\/vendor\/1111222233334444$/);
+  await expect(event).toHaveAttribute('href', /\/event\/opened\/history$/);
+  const vendorRequests = [...requested].filter(name => !cold.includes(name) && !historyRequests.includes(name));
+  for (const chunks of Object.values(graph.hostVendors)) {
+    expect(vendorRequests.some(name => chunks.includes(name))).toBe(true);
+  }
+  expect(vendorRequests.filter(name => [...siblingChunks, ...graph.editors].includes(name))).toEqual([]);
   expect(errors).toEqual([]);
-  await testInfo.attach('requested browser chunks', {
-    body: JSON.stringify({ cold, activated }, null, 2),
+  const sizeByRequest = names => Object.fromEntries(names.map(name => [name, graph.outputs[name].sizes]));
+  await testInfo.attach('requested browser chunks and compressed sizes', {
+    body: JSON.stringify({ cold: sizeByRequest(cold), history: sizeByRequest(historyRequests), hostVendors: sizeByRequest(vendorRequests) }, null, 2),
     contentType: 'application/json'
   });
 });

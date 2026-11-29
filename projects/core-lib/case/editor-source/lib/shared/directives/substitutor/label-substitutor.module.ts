@@ -1,13 +1,13 @@
+import { FieldReadModule } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CurrencyPipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FieldsUtils } from '../../services/fields/fields.utils';
-import { LabelSubstitutorDirective } from './label-substitutor.directive';
-import { PlaceholderService } from './services/placeholder.service';
+import { LabelSubstitutorDirective } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { PlaceholderService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 @NgModule({
-  declarations: [
-    LabelSubstitutorDirective
-  ],
+  imports: [FieldReadModule],
+
   exports: [
     LabelSubstitutorDirective
   ],

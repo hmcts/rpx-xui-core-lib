@@ -5,6 +5,7 @@ import { cp, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from 'n
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { basename, dirname, join } from 'node:path';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { browserOutcomes } from '../../../scripts/check-contracts.mjs';
 import { preparePackedWorkspace } from '../../editor/packed-workspace.mjs';
 
@@ -12,7 +13,7 @@ const expectedCases = [
   'installed Case list retains keyboard selection, consumer sorting and paging outputs',
   'installed Case search sorts rows locally, follows the case route and handles empty results',
   'installed search client and pagination builder preserve host HTTP and loading contracts',
-  'ordinary installed results defer the advanced and vendor chunks until the host opens its advanced route'
+  'ordinary installed results defer advanced readers and history loads without sibling or host vendor chunks'
 ];
 
 const payment = '@hmcts/ccpay-web-component';
@@ -68,24 +69,45 @@ async function inspectChunks(workspace, evidence) {
       .filter(([, input]) => input.bytesInOutput > 0)
       .map(([name]) => name);
     const map = await readJson(join(directory, `${name}.map`));
+    const bytes = await readFile(join(directory, name));
     outputs[name] = {
+      sizes: {
+        raw: bytes.length,
+        gzip: gzipSync(bytes).length,
+        brotli: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length
+      },
       imports: record.imports.filter(item => !item.external).map(item => ({ name: basename(item.path), kind: item.kind })),
+      inputs,
+      sourceMap: map.sources,
       sources: [...new Set([...inputs, ...map.sources])]
     };
   }
   assert.ok(Object.keys(outputs).length > 1, 'The installed app must emit real lazy chunks');
 
   const contains = pattern => Object.entries(outputs).filter(([, record]) => record.sources.some(source => pattern.test(source))).map(([name]) => name);
-  const editors = contains(/(?:case-editor-source|case-editor\.component|case-editor\.module|\/write-[^/]+|\/field-write\.|\/(?:ngx-editor|prosemirror-[^/]+)\/|hmcts-rpx-xui-core-lib-node(?:-|\.)|\/core-lib\/node\/)/);
-  const advanced = contains(/case-advanced-read\.mjs|case-history-viewer-field\.component/);
-  const hostVendors = contains(/\/(?:ccpay-web-component|media-viewer)\//);
+  const emits = input => Object.entries(outputs).filter(([, record]) => record.inputs.some(input)).map(([name]) => name);
+  const editorSource = /(?:case-editor-source|case-editor\.component|case-editor\.module|\/write-[^/]+\.component\.|\/field-write\.|\/(?:ngx-editor|prosemirror-[^/]+)\/|hmcts-rpx-xui-core-lib-node(?:-|\.)|\/core-lib\/node\/)/;
+  const editors = contains(editorSource);
+  const readNames = ['history-read', 'query-read', 'linked-cases-read', 'flags-read', 'file-view-read', 'payment-read'];
+  const readLeaves = Object.fromEntries(readNames.map(name => [name,
+    emits(input => basename(input) === `hmcts-rpx-xui-core-lib-case-${name}.mjs`)]));
+  const hostVendors = Object.fromEntries([payment, viewer].map(name => [name,
+    emits(input => input.includes(`/node_modules/${name}/`) || input.startsWith(`node_modules/${name}/`))]));
   const results = contains(/case-search-results\.mjs|search-result\.component/);
-  const forbiddenCold = [...new Set([...editors, ...advanced, ...hostVendors, ...contains(/case-(?:file-view-read|payment-read)\.mjs/)])];
-  assert.ok(results.length && advanced.length && hostVendors.length, 'Graph must retain results, real advanced readers and real host peers');
-  assert.deepEqual(editors, [], 'Search fixture compiled writer, full editor or Node code');
-  const graph = { outputs, editors, advanced, hostVendors, results, forbiddenCold };
+  const forbiddenCold = [...new Set([...editors, ...Object.values(readLeaves).flat(), ...Object.values(hostVendors).flat()])];
+  const graph = { outputs, editors, readLeaves, hostVendors, results, forbiddenCold,
+    compression: 'gzip default level and Brotli quality 5'
+  };
   await cp(statsFile, join(evidence, 'angular-stats.json'));
   await writeFile(join(evidence, 'chunks.json'), JSON.stringify(graph, null, 2) + '\n');
+  const unexpectedSources = editors.flatMap(name => outputs[name].sources.filter(source => editorSource.test(source)));
+  assert.deepEqual(unexpectedSources, [], 'Search fixture compiled writer, full editor or Node code');
+  assert.deepEqual(emits(input => basename(input) === 'hmcts-rpx-xui-core-lib-case-advanced-read.mjs'), [],
+    'Search fixture must resolve the individual reader entries');
+  assert.ok(results.length, 'Graph must retain the results renderer');
+  for (const [name, chunks] of Object.entries({ ...readLeaves, ...hostVendors })) {
+    assert.ok(chunks.length, `Graph must emit code for ${name}`);
+  }
   return directory;
 }
 
@@ -93,11 +115,11 @@ async function availablePort() {
   const server = createServer();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen({ host: '127.0.0.1', port: 0 }, resolve);
+    server.listen({ host: '127.0.0.1', port: 0 }, () => resolve(undefined));
   });
   const address = server.address();
   assert.ok(address && typeof address === 'object');
-  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve(undefined)));
   return String(address.port);
 }
 
@@ -178,7 +200,7 @@ export async function verifyInstalledSearchResults({ root, consumer, candidate, 
       browserCases: expectedCases,
       coverage: {
         transport: 'Search client and host pagination caller',
-        advanced: 'History rendering and deferred assets in the host vendor route'
+        advanced: 'History rendering and deferred assets before and after the host loads its separate vendor providers'
       },
       recordedJsFiles: (await readdir(browserHost)).filter(file => file.endsWith('.js')).length,
       omittedPeer: { name: payment, buildStatus: 1, source: 'installed Core payment-read FESM' }

@@ -634,6 +634,7 @@ unitNames.push('primary navigation preserves the logged-in visibility input');
 addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
 packageIds.push('package.workbasket-filters-graph');
+packageIds.push('package.search-results-installed');
 test('registers HMCTS primary navigation across behavior, browser and selective package contracts', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.features.find(row => row.feature === 'HMCTS primary navigation')?.contracts, {
@@ -874,7 +875,10 @@ addedBrowserJourneys.push(...[
   "HMCTS paginator hides page controls and result count for a single-page list",
   "runtime services load their own external tags once and retain browser event contracts",
   "Workbasket filters renders its selectors and host fields accessibly",
-  "Workbasket filters applies the selected state with its query parameters and resets"
+  "Workbasket filters applies the selected state with its query parameters and resets",
+  "search results gallery renders synthetic cases and selects only shareable cases",
+  "search results gallery sorts locally and changes pages",
+  "search results gallery emits delegated sort and page changes"
 ]);
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

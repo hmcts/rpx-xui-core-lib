@@ -8,16 +8,9 @@ import { AlertModule } from '@hmcts/rpx-xui-core-lib/case/editor-alert';
 import { BannersModule } from '../../../components/banners/banners.module';
 import { ConditionalShowModule, LabelSubstitutorModule } from '../../directives';
 import { CaseReferencePipe } from '../../pipes';
-import {
-  ActivityPollingService,
-  ActivityService,
-  DraftService,
-  ErrorNotifierService,
-  HttpService,
-  NavigationNotifierService,
-  OrderService
-} from '../../services';
-import { ActivityModule } from '../activity';
+import { ActivityPollingService, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
+import { DraftService, ErrorNotifierService, HttpService, NavigationNotifierService, OrderService } from '../../services';
+import { ActivityModule } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { CaseEditorModule } from '../case-editor/case-editor.module';
 import { CaseNotifier } from '../case-editor/services/case.notifier';
 import { ConvertHrefToRouterService } from '../case-editor/services/convert-href-to-router.service';

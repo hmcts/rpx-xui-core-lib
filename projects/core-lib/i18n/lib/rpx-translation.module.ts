@@ -4,8 +4,14 @@ import { RpxTranslatePipe } from './rpx-translate.pipe';
 import { RpxTranslationConfig } from './rpx-translation.config';
 import { RpxTranslationService } from './rpx-translation.service';
 
-@NgModule({ declarations: [RpxTranslatePipe],
-  exports: [RpxTranslatePipe], imports: [], providers: [provideHttpClient(withInterceptorsFromDi())] })
+@NgModule({ declarations: [RpxTranslatePipe], exports: [RpxTranslatePipe] })
+export class RpxTranslationPipeModule {}
+
+@NgModule({
+  imports: [RpxTranslationPipeModule],
+  exports: [RpxTranslationPipeModule],
+  providers: [provideHttpClient(withInterceptorsFromDi())]
+})
 export class RpxTranslationModule {
   public static forRoot(config: RpxTranslationConfig): ModuleWithProviders<RpxTranslationModule> {
     return {

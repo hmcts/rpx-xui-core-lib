@@ -17,12 +17,12 @@ import { LabelSubstitutorModule } from '../../directives/substitutor/label-subst
 import { AddressesService } from '../../services/addresses';
 import { CaseFieldService } from '../../services/case-fields/case-field.service';
 import { FormatTranslatorService } from '../../services/case-fields/format-translator.service';
-import { DocumentManagementService } from '../../services/document-management';
+import { DocumentManagementService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { FieldsPurger } from '../../services/fields/fields.purger';
 import { FieldsUtils } from '../../services/fields/fields.utils';
-import { FieldTypeSanitiser } from '../../services/form/field-type-sanitiser';
+import { FieldTypeSanitiser } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { FormErrorService } from '../../services/form/form-error.service';
-import { FormValueService } from '../../services/form/form-value.service';
+import { FormValueService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { HttpService } from '../../services/http/http.service';
 import { OrderService } from '../../services/order/order.service';
 import { ProfileNotifier } from '../../services/profile/profile.notifier';
@@ -50,8 +50,8 @@ import {
   WorkAllocationService
 } from './services';
 import { CaseEditWizardGuard } from './services/case-edit-wizard.guard';
-import { CaseFlagStateService } from './services/case-flag-state.service';
-import { CaseworkerService } from './services/case-worker.service';
+import { CaseFlagStateService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { CaseworkerService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { ValidPageListCaseFieldsService } from './services/valid-page-list-caseFields.service';
 import { MultipageComponentStateService } from '../../services';
 import { FocusService } from '../../services/window/focus.service';

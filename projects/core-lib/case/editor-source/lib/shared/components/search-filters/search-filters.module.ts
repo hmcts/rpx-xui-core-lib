@@ -4,10 +4,10 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { ConditionalShowModule } from '../../directives/conditional-show/conditional-show.module';
 import { DefinitionsService } from '../../services/definitions/definitions.service';
-import { JurisdictionService } from '../../services/jurisdiction/jurisdiction.service';
+import { JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { OrderService } from '../../services/order/order.service';
-import { SearchService } from '../../services/search/search.service';
-import { WindowService } from '../../services/window/window.service';
+import { SearchService } from '@hmcts/rpx-xui-core-lib/case/search-data';
+import { WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { PaletteModule } from '../palette/palette.module';
 
 import { SearchFiltersWrapperComponent } from './search-filters-wrapper.component';

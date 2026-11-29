@@ -1,4 +1,1 @@
-export enum CaseFileViewSortColumns {
-  DOCUMENT_NAME,
-  DOCUMENT_UPLOAD_TIMESTAMP
-}
+export { CaseFileViewSortColumns } from '@hmcts/rpx-xui-core-lib/case/read-fields';

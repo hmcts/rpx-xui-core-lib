@@ -9,8 +9,8 @@ import {
   WorkbasketFiltersModule as CoreWorkbasketFiltersModule
 } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { AlertService } from '../../services/alert/alert.service';
-import { JurisdictionService } from '../../services/jurisdiction/jurisdiction.service';
-import { WindowService } from '../../services/window/window.service';
+import { JurisdictionService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { WorkbasketInputFilterService } from '../../services/workbasket/workbasket-input-filter.service';
 import { ConditionalShowModule } from '../../directives/conditional-show/conditional-show.module';
 import { PaletteModule } from '../palette/palette.module';

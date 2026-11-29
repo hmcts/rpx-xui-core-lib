@@ -1,10 +1,12 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { importProvidersFrom } from '@angular/core';
+import { provideMarkdown } from 'ngx-markdown';
 import { AbstractAppConfig, AuthService, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { RequestOptionsBuilder, SearchService } from '@hmcts/rpx-xui-core-lib/case/search-results';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 
 export const hostProviders = [
+  provideMarkdown(),
   importProvidersFrom(RpxTranslationModule.forRoot({
     baseUrl: '/fixture/translation',
     debounceTimeMs: 20,

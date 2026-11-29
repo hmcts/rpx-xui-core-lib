@@ -3313,7 +3313,9 @@
             "feature": "toolkit-shell"
           }
         ],
-        "package": ["package.editor-tabs-selective-entry"]
+        "package": [
+          "package.editor-tabs-selective-entry"
+        ]
       }
     },
     {
@@ -3363,7 +3365,10 @@
           "Editor Header profile integration still handles sign-out when the optional profile providers are absent",
           "Editor Header profile integration preserves cleanup failure order by stopping when cache cleanup throws"
         ],
-        "package": ["package.toolkit-shell-types", "package.toolkit-shell-selective-entry-graphs"]
+        "package": [
+          "package.toolkit-shell-types",
+          "package.toolkit-shell-selective-entry-graphs"
+        ]
       }
     },
     {
@@ -3434,6 +3439,53 @@
           "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker",
           "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
           "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit search results and field rendering",
+      "contracts": {
+        "editorUnit": [
+          "Advanced search readers uses the original full-editor constructors and shared service tokens",
+          "Advanced search readers resolves two file readers through the owning host and retains transport and viewer state on teardown",
+          "Advanced search readers renders real event history through the exported read scope",
+          "Advanced search readers reports the missing caller provider when a host requests file view without it",
+          "Advanced search readers shows the host linked-case reason in both existing table directions",
+          "Scoped field read resolution discards an older delayed read when a surviving table cell receives another field",
+          "Scoped field read resolution forwards an active rejected read and ignores a rejection after disposal",
+          "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor",
+          "Search and editor field registry preserves first-custom-token precedence and legacy malformed launcher handling",
+          "Search result data transport keeps classic search GET filters and releases its loading token on response",
+          "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error",
+          "Search result table accessibility names case selection and disables ineligible rows",
+          "Search result table accessibility emits one consumer sort for one keyboard activation",
+          "Search result table accessibility keeps selection labels local to each result table",
+          "Search result field rendering renders structured, rich text, linked case and document values using the real field outlets",
+          "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity",
+          "Search result field rendering uses the caller HTTP interceptor and Markdown configuration inside a standalone results table",
+          "Search result field rendering keeps current pages and navigation independent between local and delegated results tables",
+          "Search result field rendering provides the translatable page label and emits the selected filters on pagination",
+          "Search results beside the full-editor writer keeps both table resolvers local while a sibling editor writes through the original palette"
+        ],
+        "package": [
+          "package.search-results-installed"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "search results gallery renders synthetic cases and selects only shareable cases",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery sorts locally and changes pages",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery emits delegated sort and page changes",
+            "feature": "search-results"
+          }
         ]
       }
     }

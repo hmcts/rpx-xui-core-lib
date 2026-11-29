@@ -1,4 +1,1 @@
-export enum CaseFlagSummaryListDisplayMode {
-  CREATE,
-  MANAGE
-}
+export { CaseFlagSummaryListDisplayMode } from '@hmcts/rpx-xui-core-lib/case/flags-read';

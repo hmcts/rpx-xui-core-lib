@@ -292,7 +292,10 @@ hmcts-main-wrapper|HMCTS main wrapper forwards summary errors and warning mode, 
 hmcts-primary-navigation|primary navigation is hidden from signed-out users and its links follow their routes
 hmcts-primary-navigation|primary navigation translates links and renders the optional branded header accessibly
 workbasket-filters|Workbasket filters renders its selectors and host fields accessibly
-workbasket-filters|Workbasket filters applies the selected state with its query parameters and resets`.split('\n').map(row => {
+workbasket-filters|Workbasket filters applies the selected state with its query parameters and resets
+search-results|search results gallery renders synthetic cases and selects only shareable cases
+search-results|search results gallery sorts locally and changes pages
+search-results|search results gallery emits delegated sort and page changes`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

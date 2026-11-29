@@ -351,7 +351,17 @@
       "input": "ui/gov-textarea",
       "glob": "LICENCE",
       "output": "ui/gov-textarea"
-    }
+    },
+    { "input": "case/activity", "glob": "LICENCE", "output": "case/activity" },
+    { "input": "case/read-fields", "glob": "LICENCE", "output": "case/read-fields" },
+    { "input": "case/search-data", "glob": "LICENCE", "output": "case/search-data" },
+    { "input": "case/search-results", "glob": "LICENCE", "output": "case/search-results" },
+    { "input": "case/history-read", "glob": "LICENCE", "output": "case/history-read" },
+    { "input": "case/query-read", "glob": "LICENCE", "output": "case/query-read" },
+    { "input": "case/linked-cases-read", "glob": "LICENCE", "output": "case/linked-cases-read" },
+    { "input": "case/flags-read", "glob": "LICENCE", "output": "case/flags-read" },
+    { "input": "case/payment-read", "glob": "LICENCE", "output": "case/payment-read" },
+    { "input": "case/file-view-read", "glob": "LICENCE", "output": "case/file-view-read" }
   ],
   "allowedNonPeerDependencies": [
     "dexie",

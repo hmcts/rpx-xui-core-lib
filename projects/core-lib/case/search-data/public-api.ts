@@ -1,0 +1,13 @@
+export { Field } from './field.model';
+export { SearchResultViewColumn } from './search-result-view-column.model';
+export { SearchResultViewItem } from './search-result-view-item.model';
+export { SearchResultView } from './search-result-view.model';
+export { PaginationMetadata } from './pagination-metadata.model';
+export { SearchInput } from './search-input.model';
+export { RequestOptionsBuilder, SearchView } from './request.options.builder';
+export { SearchService } from './search.service';
+export { SearchResultViewItemComparator } from './search-result-view-item-comparator';
+export { SearchResultViewItemComparatorFactory } from './search-result-view-item-comparator-factory';
+export { SortParameters } from './sort-parameters';
+export { SortSearchResultPipe } from './sort-search-result.pipe';
+export { SearchResultSortModule } from './search-result-sort.module';

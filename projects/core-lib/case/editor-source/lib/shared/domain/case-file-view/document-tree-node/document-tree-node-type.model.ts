@@ -1,4 +1,1 @@
-export enum DocumentTreeNodeType {
-  FOLDER = 'folder',
-  DOCUMENT = 'document',
-}
+export { DocumentTreeNodeType } from '@hmcts/rpx-xui-core-lib/case/read-fields';
