@@ -49,7 +49,8 @@ for (const failing of [false, true]) {
     fs.mkdirSync(validationDir, { recursive: true });
     fs.mkdirSync(i18nDir, { recursive: true });
     fs.writeFileSync(path.join(validationDir, 'report<metadata>.spec.cjs'), `const {test, expect} = require(${JSON.stringify(require.resolve('@playwright/test'))});
-test(${JSON.stringify('representative report case ' + hostileText)}, async ({}, testInfo) => {
+test(${JSON.stringify('representative report case ' + hostileText)}, async ({ page }, testInfo) => {
+  await page.setContent('<main><h1>Reporter fixture</h1></main>');
   testInfo.annotations.push({ type: ${JSON.stringify(hostileText)}, description: ${JSON.stringify(hostileText)} });
   await test.step(${JSON.stringify('check expected result ' + hostileText)}, async () => { console.log('self-check output'); expect(1, ${JSON.stringify(hostileText)}).toBe(${failing ? 2 : 1}); });
 });\n`);
@@ -72,7 +73,7 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({}, 
         ...(options.outputFile ? { outputFile: path.join(fixture, 'native', path.basename(options.outputFile)) } : {}),
       }];
     });
-    fs.writeFileSync(path.join(fixture, 'playwright.config.cjs'), `module.exports = {testDir: ${JSON.stringify(fixture)}, retries: 0, outputDir: ${JSON.stringify(path.join(fixture, 'artifacts'))}, projects: [{name: ${JSON.stringify('Chromium "quoted" ' + hostileText)}}], reporter: ${JSON.stringify(productionReporters)}};`);
+    fs.writeFileSync(path.join(fixture, 'playwright.config.cjs'), `module.exports = {testDir: ${JSON.stringify(fixture)}, retries: 0, use: {trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'off'}, outputDir: ${JSON.stringify(path.join(fixture, 'artifacts'))}, projects: [{name: ${JSON.stringify('Chromium "quoted" ' + hostileText)}}], reporter: ${JSON.stringify(productionReporters)}};`);
     const run = spawnSync(process.execPath, [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', path.join(fixture, 'playwright.config.cjs')], { cwd: root, encoding: 'utf8', timeout: 40_000, env: { ...process.env, CI: 'true', PW_ODHIN_LIGHTWEIGHT: 'false' } });
     assert.equal(run.status, failing ? 1 : 0, run.stdout + run.stderr);
     assert.deepEqual(validateSource(path.join(fixture, 'report')), ['browser']);
@@ -85,7 +86,7 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({}, 
     assert.ok(!html.includes('data:image/'));
     const evidence = parse(html).querySelector('#required-browser-evidence');
     assert.ok(evidence);
-    assert.equal(evidence.classList.contains('required-browser-evidence-card'), true, 'required browser evidence is rendered as a dashboard report card');
+    assert.equal(evidence.classList.contains('required-browser-evidence-card'), true, 'required browser evidence is rendered as a report card');
     assert.equal(evidence.querySelector('.info-box-header h2')?.text.trim(), 'Required browser-contract evidence');
     assert.ok(evidence.querySelector('.required-browser-evidence-content table.table'), 'required browser evidence uses the report table treatment');
     const validation = evidence.querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text.trim() === 'validation').querySelectorAll('td').map(cell => Number(cell.text));
@@ -99,9 +100,31 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({}, 
       const logs = fs.readdirSync(path.join(fixture, 'report/browser/logs'));
       assert.equal(logs.length, 1);
       assert.match(fs.readFileSync(path.join(fixture, 'report/browser/logs', logs[0]), 'utf8'), /self-check output/);
+      const artifacts = fs.readdirSync(path.join(fixture, 'artifacts'), { recursive: true }).map(String);
+      const retained = fs.readdirSync(path.join(fixture, 'report/browser'), { recursive: true }).map(String);
+      for (const [folder, suffix] of [['traces', 'trace.zip'], ['screenshots', '.png']]) {
+        const source = artifacts.find(file => file.endsWith(suffix));
+        const copy = retained.find(file => file.startsWith(folder + path.sep) && file.endsWith(suffix));
+        assert.ok(source && copy, 'report retains the original ' + folder);
+        assert.deepEqual(fs.readFileSync(path.join(fixture, 'report/browser', copy)), fs.readFileSync(path.join(fixture, 'artifacts', source)));
+      }
+      assert.equal([...artifacts, ...retained].some(file => /\.(webm|mp4)$/i.test(file)), false);
+      // Exercise the aggregate writer after the reporter has finished, as in CI.
+      fs.mkdirSync(path.join(fixture, 'test-results'));
+      fs.symlinkSync(path.join(fixture, 'report'), path.join(fixture, 'test-results/odhin'), 'dir');
+      for (const file of ['feature-evidence-map.json', 'contracts.json']) {
+        fs.copyFileSync(path.join(root, 'tests', file), path.join(fixture, 'tests', file));
+      }
+      const { writeFeatureMatrix } = await import('../../scripts/feature-evidence-matrix.mjs');
+      writeFeatureMatrix(fixture, { runId: 'reporter-self-check' }, false);
     }
-    const browser = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html')], { cwd: root, encoding: 'utf8', timeout: 20_000 });
+    const browser = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), ...(failing ? ['--diagnostic-matrix', '--failure-artifacts'] : ['--browser-only'])], { cwd: root, encoding: 'utf8', timeout: 35_000 });
     assert.equal(browser.status, 0, browser.error ? String(browser.error) : browser.stdout + browser.stderr);
+    if (!failing) {
+      const missingMatrix = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html')], { cwd: root, encoding: 'utf8', timeout: 20_000 });
+      assert.equal(missingMatrix.status, 1, 'a pre-aggregate report cannot pass the complete browser check');
+      assert.match(missingMatrix.stderr, /Feature evidence/);
+    }
     console.log(`Retained ${failing ? 'failed' : 'passed'} reporter self-check at ${fixture}`);
   });
 }
