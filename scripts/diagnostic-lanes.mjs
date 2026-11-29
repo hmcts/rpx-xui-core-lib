@@ -12,7 +12,7 @@ export const steps = [
   ['editor-loading', 'yarn', 'test:editor:loading'], ['editor-packed', 'yarn', 'test:editor:packed'],
   ['contracts-gate', 'yarn', 'check:contracts'],
   ['publisher-check', 'node', 'tests/reporters/odhin-site-publisher.cjs --check-source test-results/odhin'],
-  ['browser-report', 'node', 'tests/reporters/browser-check.cjs test-results/odhin/browser/index.html'],
+  ['browser-report', 'node', 'tests/reporters/browser-check.cjs test-results/odhin/browser/index.html --browser-only'],
   ['cache-report', 'node', 'tests/reporters/browser-check.cjs test-results/odhin/cache-upgrade/index.html']
 ];
 
