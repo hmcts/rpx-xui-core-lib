@@ -11,7 +11,9 @@ import { DefinitionsService } from '../../services/definitions/definitions.servi
 export class CaseListFiltersComponent implements OnInit {
 
   @Input()
-  public defaults;
+  // Preserve the published Toolkit input contract.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public defaults: any;
 
   @Output()
   // Preserve the Toolkit public contract until consumer migration.
@@ -41,11 +43,11 @@ export class CaseListFiltersComponent implements OnInit {
       });
   }
 
-  public onWrapperApply(value) {
+  public onWrapperApply(value: unknown) {
     this.onApply.emit(value);
   }
 
-  public onWrapperReset(value) {
+  public onWrapperReset(value: unknown) {
     this.onReset.emit(value);
   }
 

@@ -5,3 +5,7 @@ export type { CaseTypeQualifyingQuestions } from './lib/models/qualifying-questi
 export type { QualifyingQuestion } from './lib/models/qualifying-questions/qualifying-question.model';
 export { QualifyingQuestionService } from './lib/services/qualifying-question.service';
 export { QueryQualificationModule } from './query-qualification.module';
+
+// Preserve the published Toolkit contracts using their existing Core implementations.
+export { TranslatedMarkdownDirective } from './lib/directives/welsh-translated-markdown/welsh-translated-markdown.directive';
+export { TranslatedMarkdownModule } from './lib/directives/welsh-translated-markdown/welsh-translated-markdown.module';

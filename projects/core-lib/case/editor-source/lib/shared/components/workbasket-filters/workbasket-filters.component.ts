@@ -10,10 +10,14 @@ import { WorkbasketInput } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters
 })
 export class WorkbasketFiltersComponent {
   @Input()
-  public jurisdictions;
+  // Preserve the published Toolkit input contract.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public jurisdictions: any;
 
   @Input()
-  public defaults;
+  // Preserve the published Toolkit input contract.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public defaults: any;
 
   @Output()
   // Preserve the Toolkit public event contract until consumer migration.
@@ -26,7 +30,7 @@ export class WorkbasketFiltersComponent {
   public onReset: EventEmitter<any> = new EventEmitter();
 
   private lastInputs: WorkbasketInput[];
-  private caseFields: CaseField[] = [];
+  public caseFields: CaseField[] = [];
 
   public getCaseFields(inputs: WorkbasketInput[]): CaseField[] {
     if (inputs !== this.lastInputs) {
