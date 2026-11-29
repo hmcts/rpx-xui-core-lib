@@ -1,5 +1,32 @@
 import { test, expect } from '@playwright/test';
 
+test('the combined form entries render one shared fieldset and label implementation', async ({ page }) => {
+  await page.goto('/primitives');
+  const caseName = page.getByRole('textbox', { name: /Case name/ });
+  await expect(caseName).toBeVisible();
+  await expect(caseName).toHaveAttribute('id', 'caseName');
+  await expect(page.locator('label[for="caseName"]')).toContainText('Case name');
+  await expect(page.getByRole('heading', { level: 1, name: /Case name/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle label heading' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Case name/ })).toHaveCount(0);
+  await expect(caseName).toBeVisible();
+  await expect(page.locator('label[for="caseName"]')).toHaveAttribute('for', 'caseName');
+  await page.getByRole('button', { name: 'Toggle label heading' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Case name/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Shared choices' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Shared field', exact: true })).toBeVisible();
+  await expect(page.locator('xuilib-gov-uk-fieldset')).toHaveCount(1);
+  await expect(page.locator('xuilib-gov-uk-fieldset xuilib-gov-label')).toHaveCount(1);
+});
+
+test('the shared label supports the legacy raw and translated label modes', async ({ page }) => {
+  await page.goto('/primitives');
+  await page.getByRole('button', { name: 'Cymraeg' }).click();
+  await expect(page.locator('label[for="raw-label"]')).toHaveText('Synthetic name');
+  await expect(page.locator('label[for="translated-label"]')).toHaveText('Enw synthetig');
+  await expect(page.getByRole('textbox', { name: 'Enw synthetig', exact: true })).toHaveCount(2);
+});
+
 test('remaining GOV.UK controls update their reactive form values through real browser input', async ({ page }) => {
   await page.goto('/gov-controls');
   await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Synthetic notes');

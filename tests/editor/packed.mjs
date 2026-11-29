@@ -1,10 +1,12 @@
+import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { preparePackedWorkspace } from './packed-workspace.mjs';
-import { assertCompatibleProsemirrorPeers, assertSharedProsemirrorResolution } from './prosemirror-identity.mjs';
+import { assertCompatibleProsemirrorPeers, assertSharedProsemirrorResolution, prosemirrorPackages } from './prosemirror-identity.mjs';
 import { sourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
 import { vitestOutcomes } from '../../scripts/check-contracts.mjs';
 import { renderFeatureReport } from './feature-report.mjs';
@@ -18,20 +20,41 @@ function run(command, args, options = {}) {
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${command} exited ${result.status ?? result.signal}`);
 }
-run(process.execPath, ['.yarn/releases/yarn-4.19.0.cjs', 'build']);
-if (sourceSnapshot(root) !== initialSnapshot) throw new Error('Source changed during the packed editor build');
-const workspace = await preparePackedWorkspace(root);
+const evidence = join(root, 'test-results/package-evidence');
+const packageReport = JSON.parse(await readFile(join(root, 'test-results/package.json'), 'utf8'));
+assert.ok(packageReport.tests.some(test => test.id === 'package.installed-runtime') && packageReport.tests.every(test => test.status === 'passed'),
+  'Run test:package successfully before the packed editor check');
+assert.equal(packageReport.package.sourceSnapshot, initialSnapshot, 'Packed editor needs a package run from the current source snapshot');
+const { sha256, consumerLockSha256: lockSha256, translationCounterpart } = packageReport.package;
+
+/** @param {string} name @param {string} expected */
+async function verifyRetainedFile(name, expected) {
+  const bytes = await readFile(join(evidence, name));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, `Packed editor ${name} must match the verified package run`);
+  return bytes;
+}
+
+const consumer = await realpath(await mkdtemp(join(tmpdir(), 'core-editor-installed-')));
+let workspace;
 try {
-  const npm = join(dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js');
-  const pack = spawnSync(process.execPath, [npm, 'pack', join(root, 'dist/core-lib'), '--pack-destination', workspace, '--ignore-scripts', '--json'], {
-    cwd: workspace, encoding: 'utf8', env: { ...process.env, npm_config_cache: join(workspace, 'npm-cache') }
-  });
-  if (pack.error) throw pack.error;
-  if (pack.status !== 0) throw new Error(`npm pack failed: ${pack.stderr}`);
-  const artifact = JSON.parse(pack.stdout)[0].filename;
+  await writeFile(join(consumer, 'candidate.tgz'), await verifyRetainedFile('candidate.tgz', sha256));
+  await writeFile(join(consumer, 'yarn.lock'), await verifyRetainedFile('yarn.lock', lockSha256));
+  await cp(join(evidence, 'package.json'), join(consumer, 'package.json'));
+  await cp(join(root, 'tests/fixtures/package/.yarnrc.yml'), join(consumer, '.yarnrc.yml'));
+  const translationArchive = 'translation-counterpart/rpx-xui-translation-0.0.0-core-preview.0.tgz';
+  await writeFile(join(consumer, 'translation-counterpart.tgz'), await verifyRetainedFile(translationArchive, translationCounterpart.sha256));
+  run(process.execPath, [join(root, '.yarn/releases/yarn-4.19.0.cjs'), 'install', '--immutable'], { cwd: consumer });
+  const consumerManifest = JSON.parse(await readFile(join(consumer, 'package.json'), 'utf8'));
+  const installedVersions = {};
+  for (const name of ['ngx-editor', ...prosemirrorPackages]) {
+    const path = join(consumer, 'node_modules', name);
+    assert.equal(await realpath(path), path, `${name} must be installed in the packed consumer`);
+    const manifest = JSON.parse(await readFile(join(path, 'package.json'), 'utf8'));
+    assert.equal(manifest.version, consumerManifest.dependencies[name], `${name} must be supplied by the consumer`);
+    installedVersions[name] = manifest.version;
+  }
+  workspace = await preparePackedWorkspace(root, consumer);
   const packageDirectory = join(workspace, 'node_modules/@hmcts/rpx-xui-core-lib');
-  await mkdir(packageDirectory, { recursive: true });
-  run('/usr/bin/tar', ['-xzf', join(workspace, artifact), '--strip-components=1', '-C', packageDirectory], { cwd: workspace });
   const metadata = JSON.parse(await readFile(join(packageDirectory, 'package.json'), 'utf8'));
   if (metadata.name !== '@hmcts/rpx-xui-core-lib') throw new Error('Packed package has an unexpected name');
   const editorManifestPath = join(workspace, 'node_modules/ngx-editor/package.json');
@@ -57,17 +80,19 @@ try {
   await writeFile(join(workspace, 'test-results/editor/features.html'), renderFeatureReport(JSON.parse(reportText)));
   run(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '-c', 'tests/editor/playwright.config.mjs'], { cwd: workspace });
   if (sourceSnapshot(root) !== initialSnapshot) throw new Error('Source changed during the packed editor run');
-  const sha256 = createHash('sha256').update(await readFile(join(workspace, artifact))).digest('hex');
   await mkdir(output, { recursive: true });
-  await writeFile(join(output, 'artifact.json'), JSON.stringify({ sha256, sourceSnapshot: initialSnapshot }) + '\n');
+  await writeFile(join(output, 'artifact.json'), JSON.stringify({ sha256, lockSha256, versions: installedVersions, sourceSnapshot: initialSnapshot }) + '\n');
 } finally {
   try {
-    const report = join(workspace, 'test-results/editor');
-    await mkdir(output, { recursive: true });
-    await cp(report, output, { recursive: true, force: true }).catch(error => {
-      if (error.code !== 'ENOENT') throw error;
-    });
+    if (workspace) {
+      const report = join(workspace, 'test-results/editor');
+      await mkdir(output, { recursive: true });
+      await cp(report, output, { recursive: true, force: true }).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+      });
+    }
   } finally {
-    await rm(workspace, { recursive: true, force: true });
+    if (workspace) await rm(workspace, { recursive: true, force: true });
+    await rm(consumer, { recursive: true, force: true });
   }
 }

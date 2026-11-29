@@ -19,7 +19,7 @@ export const steps = [
 /** @type {Record<string, string[]>} */
 export const prerequisites = {
   refDataUnit: ['build'], locationUnit: ['build'], windowUnit: ['build'], cookieUnit: ['build'], featureToggleUnit: ['build'], roleUnit: ['build'], unit: ['build'], nodeUnit: ['build'], nodeServerUnit: ['build'], i18nUnit: ['build'], editorUnit: ['build'],
-  package: ['build'], 'host-build': ['build'], 'editor-loading': ['build'], 'editor-packed': ['build'],
+  package: ['build'], 'host-build': ['build'], 'editor-loading': ['build'], 'editor-packed': ['package'],
   browser: ['host-build', 'browser-support'],
   cacheBrowser: ['package', 'host-build', 'browser-support'],
   'contracts-gate': ['refDataUnit', 'locationUnit', 'windowUnit', 'cookieUnit', 'featureToggleUnit', 'roleUnit', 'unit', 'nodeUnit', 'nodeServerUnit', 'i18nUnit', 'editorUnit', 'editor-loading', 'editor-packed', 'package', 'browser', 'cacheBrowser'],

@@ -1,9 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { ngPackagr } from 'ng-packagr';
-import { copyFile, mkdir, symlink, realpath, writeFile } from 'node:fs/promises';
-import { readdirSync, watch } from 'node:fs';
+import { copyFile, mkdir, symlink, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { existsSync, readdirSync, watch } from 'node:fs';
 import { join } from 'node:path';
 
+const buildReceipt = 'dist/core-build-source.json';
+await rm(buildReceipt, { force: true });
+
+const { ngPackagr } = await import('ng-packagr');
 const packager = ngPackagr()
   .forProject('projects/core-lib/ng-package.json')
   .withTsConfig('projects/core-lib/tsconfig.lib.json');
@@ -110,6 +113,15 @@ if (process.argv.includes('--watch')) {
     process.on(signal, () => { stopping = true; closeWatchers(); subscription.unsubscribe(); process.exit(); });
   }
 } else {
+  // The isolated historical cache build has no Git checkout and is never packaged.
+  const snapshot = existsSync('.git') ? (await import('./evidence-source-snapshot.mjs')).sourceSnapshot : undefined;
+  const source = snapshot?.(process.cwd());
   await packager.build();
   await stage();
+  if (snapshot) {
+    if (snapshot(process.cwd()) !== source) throw new Error('Core source changed during build. Run yarn build again.');
+    const temporaryReceipt = buildReceipt + '.tmp';
+    await writeFile(temporaryReceipt, JSON.stringify({ mode: 'normal', sourceSnapshot: source }) + '\n');
+    await rename(temporaryReceipt, buildReceipt);
+  }
 }

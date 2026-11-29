@@ -7,6 +7,7 @@ export interface EventStartStateMachineContext {
   caseId: string;
   eventId: string;
   taskId: string;
+  selectedTask?: Task;
   router: Router;
   route: ActivatedRoute;
   sessionStorageService: SessionStorageService;

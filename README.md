@@ -42,7 +42,7 @@ Start the package watcher and gallery:
 node scripts/core-yarn.mjs start
 ```
 
-Wait for `Validation diagnostic build ready` and `http://127.0.0.1:4307`. The watcher builds Core before serving the gallery, then rebuilds after source, template or style edits. Use the gallery's synthetic examples to exercise the built package. Stop the process with Ctrl+C. Stop the gallery before browser suites that use port 4307.
+Wait for `Validation diagnostic build ready` and `http://127.0.0.1:4307`. The watcher builds Core before serving the gallery, then rebuilds after source, template or style edits. Use the gallery's synthetic examples to exercise the built package. Stop the process with Ctrl+C before a normal build, package checks or the full gate: they share the same build output, and the browser suites also need port 4307. Use separate checkouts for concurrent development.
 
 ### Verify changes locally
 
@@ -52,7 +52,7 @@ Run the full gate before sharing a change:
 node scripts/core-yarn.mjs test:all
 ```
 
-This builds and lints Core, runs the component and Node contracts, checks the packed package, runs the browser suites and compares reports with the required test inventory. It includes editor tests against source and a freshly packed artifact. The CI `build` job uses the same gate. The full run deletes previous `test-results/` and uses shared local ports; preserve reports you need and do not run another browser suite in the same checkout at the same time.
+This builds and lints Core, runs the component and Node contracts, checks the packed package, runs the browser suites and compares reports with the required test inventory. It reuses the verified package archive for the controls and packed-editor checks. The CI `build` job uses the same gate; a separate manual build is unnecessary. The full run deletes previous `test-results/` and uses shared local ports; preserve reports you need and do not run another browser suite in the same checkout at the same time.
 
 Review `test-results/odhin/browser/index.html`, `test-results/odhin/cache-upgrade/index.html`, `test-results/editor/features.html`, `test-results/editor-packed/features.html` and `test-results/lane-provenance/run.json`. Feature rows count required test outcomes; they are not code-coverage percentages or proof of consumer adoption. A local pass is repository evidence, not CI, release or application acceptance. Local Playwright uses its host default worker count; the default CI setting reserves one CPU and caps shared and editor browser suites at six workers. `PLAYWRIGHT_WORKERS` overrides that default for a measured run. For an explicit eight-worker browser run:
 
@@ -60,7 +60,17 @@ Review `test-results/odhin/browser/index.html`, `test-results/odhin/cache-upgrad
 PLAYWRIGHT_WORKERS=8 node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mjs
 ```
 
-For a focused editor investigation, run `node scripts/core-yarn.mjs test:editor`; the full gate also runs `test:editor:loading` and `test:editor:packed`. The loading check inspects built entry-point graphs; the packed check runs unit and browser contracts against the tarball in an isolated consumer workspace.
+For a focused editor investigation, run `node scripts/core-yarn.mjs test:editor`; the full gate also runs `test:editor:loading` and `test:editor:packed`. The loading check inspects built entry-point graphs; the packed check requires a successful `test:package` from the current source and reinstalls that exact tarball with the recorded consumer lock. Tests importing the public editor entry exercise that installed runtime. Internal specs with direct source imports still exercise copied source with the installed public dependencies. The check verifies that the installed Core editor and `ngx-editor` resolve the same consumer-provided ProseMirror packages.
+
+For focused package validation, stop the watcher and build after your last edit:
+
+```sh
+node scripts/core-yarn.mjs build
+node scripts/core-yarn.mjs test:package
+node scripts/core-yarn.mjs test:editor:packed
+```
+
+The package check rejects a missing, stale or watch build instead of labelling old output as current source. Rebuild normally when that check fails; do not update its recorded identity by hand.
 
 For agent-assisted setup, testing and failure diagnosis, ask your repository-aware agent to read [the core local test skill](.agents/skills/core-local-test/SKILL.md). For example: “Use `core-local-test` to run the full local gate for this checkout, inspect the feature report and explain any failures.” It uses these repository commands and keeps local evidence separate from remote and consumer acceptance.
 
@@ -471,6 +481,25 @@ The Core rich-text editor has Chromium journeys for text entry and ordered-list 
 
 Core error-summary links use a route-relative Angular fragment. In consumer apps with `<base href="/">`, a raw `href="#fieldId"` can resolve to the application root instead of the current case route. The local Chromium journey starts from a nested route and checks that the error target, route and unsaved form value survive. Consumer-app routing and provider integration still need acceptance.
 
+### Case browser data and accessibility corrections
+
+Core intentionally corrects these legacy failure paths:
+
+- A missing preference cookie returns an empty string instead of throwing. Task context defaults an absent or empty language to `en`; an explicit `cy` remains Welsh. Cookie values keep embedded equals signs.
+- A failed organisation lookup returns `[]` for that attempt and allows a later subscription to retry. Concurrent callers share the request. Successful results, including a genuine empty list, retain the configured cache lifetime; expiry also works with a synchronously cached HTTP response.
+- Client-Context responses preserve semicolons after encoded Unicode characters. The base64/numeric-entity wire format stays the same; this correction does not redefine ambiguous literal entity strings.
+- Newly generated query messages omit the unsupported `isHmctsStaff` field, matching current Toolkit. Existing historical markers and their display remain intact. Core previously added the field to new staff queries only; response and followup messages already omitted it.
+- Specific-access help uses the native disclosure state. Linked-case checkboxes have matching labels, and Remove is a keyboard-operable button that cannot submit the enclosing form.
+- Flag labels preserve literal text such as `&copy;` and `<em>text</em>` instead of interpreting it as markup. The trusted label styling and Angular sanitizer remain. Each flag selector has its own native radio group and matching input/label IDs, so keyboard navigation uses one Tab stop without affecting another group. Generated radio IDs now include a per-instance prefix; consumer tests should use the associated label or accessible role rather than `#flag-selection-0`.
+
+The local editor checks exercise the real components and service chains with controlled task, organisation and event responses. Application integration, live CCD acceptance and screen-reader review remain separate gates.
+
+### Case event submission and return navigation
+
+When a work-allocation task lookup fails before submission, the editor keeps the form values, displays the existing alert and enables Submit for a manual retry. Once CCD accepts the event, a subsequent task-completion failure confirms the saved event and displays the existing manual-completion warning. An optional event opened from an obsolete task link continues without a task. Automatic selection uses the signed-in user’s assigned task regardless of its position in the response.
+
+Cancelling an event restores the previous query parameters and fragment, including when upgrading a legacy case-details path. Dismissing draft deletion enables the event button again. Query navigation and draft deletion release their own loading indicators when they finish. Normal event navigation continues to hand its indicator to the destination. A caller that passes `'caller'` to `deleteDraft` or `HttpService.delete` must release its own loading token. Callers that omit the argument retain the existing shared navigation cleanup on HTTP errors.
+
 ### Case viewer route resolution
 
 The resolver reuses a cached case only when its ID matches the route. A matching child route keeps the current view without emitting another case notification. Returning to the matching root route announces it again. For a different ID, the resolver loads the requested case or draft and writes its ID, jurisdiction and case type to `caseInfo` after a successful load. Lookups that redirect on a 403 or 404 resolve to `null` and leave `caseInfo` untouched. A 401 still rejects the lookup.
@@ -482,7 +511,7 @@ Activity requests remain batched by case ID, while each rendered activity row no
 
 Core retains `ngx-editor` **19.0.0-beta.1** for its Angular 20 cohort. Version **19.1.1** declares `@angular/common`, `@angular/core`, `@angular/forms` and `@angular/platform-browser` peers at `>=22.0.0`, which does not match Core or the frozen Web App, Manage Organisations and Approve Org profiles at Angular 20.3.31. Approve Org's existing `19.1.1` selection with Angular 20 is recorded as an unresolved peer mismatch; it is not evidence that Core supports that combination. Revisit the editor upgrade after the host Angular cohort and package peer metadata agree, then rerun the packed compatibility matrix and rich-text browser journeys.
 
-Core declares its direct ProseMirror imports (`prosemirror-commands`, `prosemirror-history`, `prosemirror-model`, `prosemirror-schema-list` and `prosemirror-state`) as optional peers. This lets the host share one ProseMirror package graph with `ngx-editor`, avoiding duplicate model classes that can break editor transactions. The accepted peer ranges are `^1.7.1`, `^1.5.0`, `^1.25.0`, `^1.5.1` and `^1.4.3`, respectively, and match the Web App and Manage Organisations lock selections inspected for this decision. Core's root development lock remains pinned for reproducible local builds; those exact versions are not published runtime dependencies. A synthetic consumer-resolution contract now verifies Core and `ngx-editor` resolve the same `prosemirror-model` path. Application packed-install and browser checks remain required before consumer adoption.
+Core declares its direct ProseMirror imports (`prosemirror-commands`, `prosemirror-history`, `prosemirror-model`, `prosemirror-schema-list` and `prosemirror-state`) as optional peers. Hosts using the editor entry provide these packages directly and resolve one graph with `ngx-editor`, avoiding duplicate model classes that can break editor transactions. The accepted peer ranges are `^1.7.1`, `^1.5.0`, `^1.25.0`, `^1.5.1` and `^1.4.3`, respectively, and match the Web App and Manage Organisations lock selections inspected for this decision. Core's root development lock remains pinned for reproducible local builds; those exact versions are not published runtime dependencies. The installed editor check records the consumer peer versions and verifies matching ESM paths for all five packages. Actual consumer builds and journeys remain required before adoption.
 
 ### Case editor migration status
 
@@ -578,11 +607,11 @@ Manage Org's CommonLib `Pagination` model is available as a type-only export fro
 
 ### Remaining GOV.UK controls (local migration candidate)
 
-Focused entries `ui/gov-radio`, `ui/gov-radios`, `ui/gov-checkboxes`, `ui/gov-checkbox`, `ui/gov-textarea` and `ui/gov-file-upload` preserve CommonLib selectors and input contracts. `ui/gov-checkbox` is independently importable for Manage Org permission forms; `ui/invitation` reexports the same checkbox class and module so existing invitation imports keep their identity. The shared wrapper, fieldset and host-removal directive live in `ui/form-group`; invitation reexports the same wrapper/fieldset classes. The textarea intentionally fixes CommonLib's hardcoded `more-detail-hint` ID: hints now use each configured control ID and render only when present. This corrects missing described-by targets and duplicate hint IDs when several textareas appear together. Consumer markup/CSS and assistive-technology acceptance remain required. These entries are being validated locally and are not yet a completed consumer cutover.
+Focused entries `ui/gov-radio`, `ui/gov-radios`, `ui/gov-checkboxes`, `ui/gov-checkbox`, `ui/gov-textarea` and `ui/gov-file-upload` preserve CommonLib selectors and input contracts. `ui/gov-checkbox` is independently importable for Manage Org permission forms; `ui/invitation` reexports the same checkbox class and module so existing invitation imports keep their identity. The shared wrapper, fieldset and host-removal directive live in `ui/form-group`; invitation and `ui/gov-date` forward the same fieldset class, so importing both entries does not register competing fieldsets. `ui/form-label` owns the single label class and `ui/gov-input` reexports it. Standalone form-label text stays raw by default except page headings; GOV.UK input and control templates explicitly request translated labels. **Intentional compatibility change:** consumers that render `xuilib-gov-label` directly from `ui/gov-input` must add `[translateLabel]="true"` to preserve the old always-translated label text. This opt-in keeps one class and selector across entries; it requires consumer review during cutover. The textarea intentionally fixes CommonLib's hardcoded `more-detail-hint` ID: hints now use each configured control ID and render only when present. This corrects missing described-by targets and duplicate hint IDs when several textareas appear together. Consumer markup/CSS and assistive-technology acceptance remain required. These entries are being validated locally and are not yet a completed consumer cutover.
 
 The new textarea, file-upload and checkbox controls also explicitly expose `aria-invalid` from the parent error state and omit error description IDs when no error messages render. CommonLib showed an error class without the invalid attribute and could reference a missing error node. These are intentional accessibility corrections; the controls still use parent-owned error state rather than introducing new validators or changing submitted values.
 
-Run the focused native controls checks with `node --test tests/form-primitives/*.test.mjs` after a build. For the installed-artifact browser check, run `node tests/form-primitives/packed-browser.mjs` on Node 24.22.2: it builds Core, creates the npm archive, installs its bytes into an isolated host, and runs the registered controls and invitation journeys. It records the artifact/source hashes and rejects missing, skipped or flaky journeys. `test:package` and `test:all` require this packed browser proof.
+Run the focused native controls checks with `node --test tests/form-primitives/*.test.mjs` after a build. After building, run `node scripts/core-yarn.mjs test:package` on Node 24.22.2 for the packed controls, invitation and CommonLib primitives browser journeys. The browser workspace uses the package gate’s installed consumer files, with existing repository tooling and external fixture packages linked where needed. The recorded archive digest must match the package gate’s digest, and the check rejects missing, skipped or flaky journeys.
 
 ### CommonLib HMCTS shell: main wrapper and primary navigation
 

@@ -1,6 +1,6 @@
 <div [formGroup]="group"
 class="govuk-form-group" [ngClass]="{'govuk-form-group--error': errorMessage?.isInvalid}">
-<xuilib-gov-label [config]="config"></xuilib-gov-label>
+<xuilib-gov-label [config]="config" [translateLabel]="true"></xuilib-gov-label>
 <span *ngIf="config.hint" [id]="config.id + '-hint'" class="govuk-hint">
   {{config.hint | rpxTranslate}}
 </span>

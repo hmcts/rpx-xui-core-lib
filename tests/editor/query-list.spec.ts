@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FormControl, FormGroup } from '@angular/forms';
-import { QueryManagementUtils } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/utils/query-management.utils';
+import { QueryCreateContext, QueryListItem } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/models';
+import { QueryManagementService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/services/query-management.service';
 import { QueryListComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/query-list/query-list.component';
 
 export const registered = true;
@@ -20,19 +21,61 @@ describe('Query list migration contract', () => {
     component.sortTable(date);
     expect(component.queryListData.queries.map(query => query.subject)).toEqual(['B', 'A']);
   });
-  it('preserves Toolkit staff markers only on new staff queries', () => {
-    const form = new FormGroup({ attachments: new FormControl([]), subject: new FormControl('Subject'), body: new FormControl('Body'), isHearingRelated: new FormControl(false) });
-    const user = { id: 'user', name: 'User' };
-    expect(QueryManagementUtils.getNewQueryData(form, user, ' Yes ').isHmctsStaff).toBe(' Yes ');
-    expect(QueryManagementUtils.getNewQueryData(form, user, 'No').isHmctsStaff).toBeUndefined();
-    expect(QueryManagementUtils.getNewQueryData(form, user, '').isHmctsStaff).toBeUndefined();
-  });
+  it.each([
+    { label: 'a new query', context: QueryCreateContext.NEW_QUERY, messageType: QueryCreateContext.FOLLOWUP },
+    { label: 'a response', context: QueryCreateContext.RESPOND, messageType: QueryCreateContext.RESPOND },
+    { label: 'a followup', context: QueryCreateContext.FOLLOWUP, messageType: QueryCreateContext.FOLLOWUP },
+  ])('writes the supported collection payload for $label and retains the historical staff marker', ({ context, messageType }) => {
+    const isNew = context === QueryCreateContext.NEW_QUERY;
+    const user = { id: 'staff-user', name: 'Staff author', roles: ['caseworker-example'] };
+    const session = { getItem: (key: string) => key === 'userDetails' ? JSON.stringify(user) : null };
+    const service = new QueryManagementService(...[{}, session] as unknown as ConstructorParameters<typeof QueryManagementService>);
+    expect(service.isInternalUser()).toBe(true);
+    const original = Object.assign(new QueryListItem(), {
+      id: 'existing-message', subject: 'Original subject', body: 'Original body', isHmctsStaff: 'Yes', name: 'Original author',
+      isHearingRelated: 'Yes', hearingDate: '2026-12-02', createdBy: 'original-user', createdOn: new Date('2026-11-28T00:00:00Z'),
+    });
+    const previous = { id: 'existing-collection-item', value: original };
+    service.fieldId = 'caseQueries';
+    service.caseQueriesCollections = [{ partyName: 'Original party', roleOnCase: 'Applicant', caseMessages: [previous] }];
+    const form = new FormGroup({
+      subject: new FormControl(' New subject '), body: new FormControl(' New body '),
+      isHearingRelated: new FormControl(true), hearingDate: new FormControl('2026-12-03'),
+      closeQuery: new FormControl(context === QueryCreateContext.RESPOND),
+      attachments: new FormControl([{
+        originalDocumentName: 'attachment.txt',
+        _links: { self: { href: 'https://example.invalid/document' }, binary: { href: 'https://example.invalid/document/binary' } },
+      }]),
+    });
 
-  it('preserves the absent staff marker on query responses', () => {
-    const form = new FormGroup({ attachments: new FormControl([]), body: new FormControl('Body'), closeQuery: new FormControl(false) });
-    const query = { id: 'query', subject: 'Subject' } as Parameters<typeof QueryManagementUtils.getRespondOrFollowupQueryData>[1];
-    const result = QueryManagementUtils.getRespondOrFollowupQueryData(form, query, { id: 'user' }, 'RESPOND', 'Yes');
-    expect(result.isHmctsStaff).toBeUndefined();
+    const payload = service.generateCaseQueriesCollectionData(form, context, original, original.id);
+    expect(Object.keys(payload)).toEqual(['caseQueries']);
+    const collection = payload.caseQueries;
+    expect(collection.partyName).toBe('Original party');
+    expect(collection.roleOnCase).toBe(isNew ? '' : 'Applicant');
+    const [submitted, retained] = isNew ? collection.caseMessages : [...collection.caseMessages].reverse();
+    expect(collection.caseMessages).toHaveLength(2);
+    expect(retained).toBe(previous);
+    expect(retained.value.isHmctsStaff).toBe('Yes');
+    expect(QueryListItem.isHmctsStaffUser(original)).toBe(true);
+    expect(submitted.id).toBeNull();
+    expect(submitted.value.id).not.toBe(original.id);
+    expect(Object.hasOwn(submitted.value, 'isHmctsStaff')).toBe(false);
+    expect(submitted.value).toEqual({
+      id: expect.stringMatching(/^[a-f0-9-]{36}$/i),
+      subject: isNew ? 'New subject' : 'Original subject',
+      name: 'Staff author',
+      body: 'New body',
+      attachments: [{ id: null, value: {
+        document_filename: 'attachment.txt', document_url: 'https://example.invalid/document',
+        document_binary_url: 'https://example.invalid/document/binary',
+      } }],
+      isHearingRelated: 'Yes',
+      hearingDate: isNew ? '2026-12-03' : '2026-12-02',
+      createdOn: expect.any(Date),
+      createdBy: 'staff-user',
+      messageType,
+      ...(isNew ? {} : { parentId: original.id, isClosed: context === QueryCreateContext.RESPOND ? 'Yes' : 'No' }),
+    });
   });
-
 });

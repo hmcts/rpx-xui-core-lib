@@ -1,4 +1,5 @@
 import {Component, Input} from '@angular/core';
+import type { GovUiConfigModel } from './gov-ui-config-model';
 
 /*
 * Gov UK Label component
@@ -14,6 +15,7 @@ import {Component, Input} from '@angular/core';
 })
 export class GovUkLabelComponent {
   constructor() { }
-  @Input() public config: { label: string, name: string; id: string, isPageHeading: boolean, classes: string, optional?: string };
+  @Input() public config: { label?: string, name?: string; id: string, isPageHeading?: boolean, classes?: string, optional?: string } | GovUiConfigModel;
+  @Input() public translateLabel = false;
 
 }

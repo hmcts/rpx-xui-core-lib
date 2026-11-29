@@ -20,6 +20,9 @@ type UpdateFlagDetails = (details: MutableFlagDetail[], valueAccessor?: ((detail
   standalone: false
 })
 export class ManageCaseFlagsComponent extends AbstractJourneyComponent implements OnInit, Journey {
+  private static nextRadioGroupId = 0;
+  public readonly radioGroupName = `flag-selection-${ManageCaseFlagsComponent.nextRadioGroupId++}`;
+
   @Input() public formGroup: FormGroup;
   @Input() public flagsData: FlagsWithFormGroupPath[];
   @Input() public caseTitle: string;

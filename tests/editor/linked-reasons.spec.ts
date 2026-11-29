@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -59,6 +60,48 @@ describe('Linked case reasons migration contract', () => {
     expect(component.selectedCases).toEqual([{ caseReference: 'B' }]);
     expect(component.linkedCasesService.caseFieldValue).toEqual([{ value: { CaseReference: 'B' } }]);
     expect(component.linkedCasesService.linkedCases).toEqual([{ caseReference: 'B' }]);
+  });
+
+  it('removes only the focused proposed link by keyboard without submitting the form', async () => {
+    const service = {
+      hasNavigatedInJourney: true,
+      linkedCases: [{ caseReference: 'A' }, { caseReference: 'B' }],
+      caseFieldValue: [{ value: { CaseReference: 'A' } }, { value: { CaseReference: 'B' } }],
+      initialCaseLinkRefs: [] as string[],
+      linkCaseReasons: [] as string[]
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule],
+      declarations: [LinkCasesComponent, CaseReferenceStub, LinkReasonStub],
+      providers: [FormBuilder, ValidatorsUtils, { provide: CasesService, useValue: {} },
+        { provide: LinkedCasesService, useValue: service },
+        MultipageComponentStateService]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(LinkCasesComponent);
+    const form = document.createElement('form');
+    document.body.appendChild(form);
+    form.appendChild(fixture.nativeElement);
+    let submissions = 0;
+    form.addEventListener('submit', event => { event.preventDefault(); submissions++; });
+    try {
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const propose = Array.from(root.querySelectorAll('button')).find(button => button.textContent.includes('Propose case link'));
+      propose.focus();
+      await userEvent.keyboard('[Tab]');
+      expect(document.activeElement).toBe(root.querySelector('[id="A"]'));
+      await userEvent.keyboard('[Tab]');
+      expect(document.activeElement).toBe(root.querySelector('[id="B"]'));
+      await userEvent.keyboard('[Enter]');
+
+      expect(fixture.componentInstance.selectedCases.map(link => link.caseReference)).toEqual(['A']);
+      expect(service.linkedCases.map(link => link.caseReference)).toEqual(['A']);
+      expect(service.caseFieldValue.map(link => link.value.CaseReference)).toEqual(['A']);
+      expect(submissions).toBe(0);
+    } finally {
+      fixture.destroy();
+      form.remove();
+    }
   });
 
 });

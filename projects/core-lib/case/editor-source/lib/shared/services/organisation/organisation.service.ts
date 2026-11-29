@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { catchError, map, publishReplay, refCount, take } from 'rxjs/operators';
+import { defer, Observable, of } from 'rxjs';
+import { catchError, map, share, take, tap } from 'rxjs/operators';
 import { AbstractAppConfig } from '../../../app.config';
 import { StructuredLoggerService } from '../logging';
 
@@ -56,7 +56,27 @@ export class OrganisationService {
     constructor(private readonly http: HttpClient,
                 private readonly appconfig: AbstractAppConfig) {}
 
-    private organisations$: Observable<OrganisationVm[]>;
+    private cachedOrganisations?: { value: OrganisationVm[]; expiresAt: number };
+    private readonly request$ = defer(() => this.http.get<Organisation[]>(this.appconfig.getPrdUrl())).pipe(
+        take(1),
+        map(OrganisationService.mapOrganisation),
+        tap({
+            next: value => {
+                const timeout = this.appconfig.getCacheTimeOut();
+                const windowTime = timeout === undefined ? Infinity : Math.max(1, timeout);
+                this.cachedOrganisations = { value, expiresAt: Date.now() + windowTime };
+            },
+            error: error => this.logger.error('Error while retrieving active organisations.', { error }),
+        }),
+        share(),
+        catchError(() => of([]))
+    );
+
+    private readonly organisations$ = defer(() => {
+        const cached = this.cachedOrganisations;
+        return cached && Date.now() < cached.expiresAt ? of(cached.value) : this.request$;
+    });
+
     public static mapOrganisation(organisations: Organisation[]): OrganisationVm [] {
         const organisationsVm = new Array<OrganisationVm>();
         organisations.forEach(org => {
@@ -80,17 +100,6 @@ export class OrganisationService {
     }
 
     public getActiveOrganisations(): Observable<OrganisationVm[]> {
-        if (!this.organisations$) {
-            const url = this.appconfig.getPrdUrl();
-            const cacheTimeOut = this.appconfig.getCacheTimeOut();
-            this.organisations$ = this.http.get<Organisation[]>(url)
-            .pipe(map((orgs) => OrganisationService.mapOrganisation(orgs)),
-            publishReplay(1, cacheTimeOut), refCount(), take(1), catchError(e => {
-                this.logger.error('Error while retrieving active organisations.', { error: e });
-                // Handle error and return blank Observable array
-                return of([]);
-            }));
-        }
         return this.organisations$;
     }
 }

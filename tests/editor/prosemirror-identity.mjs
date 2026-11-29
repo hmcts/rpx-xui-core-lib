@@ -46,7 +46,7 @@ export function assertCompatibleProsemirrorPeers(coreManifest, editorManifest) {
   for (const dependency of prosemirrorPackages) {
     const coreRange = coreManifest.peerDependencies?.[dependency];
     const editorRange = editorManifest.dependencies?.[dependency] ?? editorManifest.peerDependencies?.[dependency];
-    if (coreManifest.dependencies?.[dependency]) {
+    if (coreManifest.dependencies?.[dependency] || coreManifest.optionalDependencies?.[dependency]) {
       throw new Error(`${dependency} must not be a Core runtime dependency`);
     }
     if (coreManifest.peerDependenciesMeta?.[dependency]?.optional !== true) {

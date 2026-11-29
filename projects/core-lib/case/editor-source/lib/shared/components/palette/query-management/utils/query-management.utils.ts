@@ -35,9 +35,9 @@ export class QueryManagementUtils {
     };
   }
 
-  // Preserve the Toolkit public type until consumers migrate.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public static getNewQueryData(formGroup: FormGroup, currentUserDetails: any, isHmctsStaff: string): CaseMessage {
+  // Preserve the Toolkit public type and callback signature until consumers migrate.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+  public static getNewQueryData(formGroup: FormGroup, currentUserDetails: any, _isHmctsStaff: string): CaseMessage {
     const attachments = formGroup.get('attachments').value;
     const formDocument = attachments.map((document: Document) => this.documentToCollectionFormDocument(document));
     const currentUserId = currentUserDetails?.uid || currentUserDetails?.id;
@@ -61,10 +61,6 @@ export class QueryManagementUtils {
       createdBy: currentUserId,
       messageType: QueryCreateContext.FOLLOWUP // Default to value new queries will be FOLLOWUP
     };
-
-    if (typeof isHmctsStaff === 'string' && isHmctsStaff.trim().toLowerCase() === 'yes') {
-      message.isHmctsStaff = isHmctsStaff;
-    }
 
     return message;
   }

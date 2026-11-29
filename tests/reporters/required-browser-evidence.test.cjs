@@ -259,6 +259,8 @@ cookie-banner|cookie consent banner has a translated accessible name and a worki
 cookie-banner|cookie details route loads directly in the cookie banner gallery
 cookie-banner|accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent
 cookie-banner|rejecting analytics consent persists false and does not enable Dynatrace
+gov-controls|the combined form entries render one shared fieldset and label implementation
+gov-controls|the shared label supports the legacy raw and translated label modes
 gov-controls|remaining GOV.UK controls update their reactive form values through real browser input
 gov-controls|textarea instances have unique existing hint and error targets
 gov-controls|migrated controls expose errors and remove missing error descriptions when messages clear

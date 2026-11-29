@@ -29,13 +29,12 @@ export class CaseEditUtils {
     let rawString = revertedCharacterList[0];
     for (let index = 1; index < revertedCharacterList.length; index++) {
       const currentSection = revertedCharacterList[index];
-      if (!currentSection.includes(CaseEditUtils.SUFFIX)) {
+      const suffix = currentSection.indexOf(CaseEditUtils.SUFFIX);
+      if (suffix < 0) {
         return rawString.concat(currentSection);
-      } else {
-        const suffixSplitList = currentSection.split(CaseEditUtils.SUFFIX);
-        const characterCode = Number(suffixSplitList[0]);
-        rawString = rawString.concat(String.fromCharCode(characterCode), suffixSplitList[1]);
       }
+      const characterCode = Number(currentSection.slice(0, suffix));
+      rawString = rawString.concat(String.fromCharCode(characterCode), currentSection.slice(suffix + CaseEditUtils.SUFFIX.length));
     }
     return rawString;
   }
