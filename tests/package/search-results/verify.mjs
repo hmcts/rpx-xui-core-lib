@@ -16,6 +16,13 @@ const expectedCases = [
   'ordinary installed results defer advanced readers and history loads without sibling or host vendor chunks'
 ];
 
+/** @param {ReadonlyArray<{ id: string, passed: boolean }>} outcomes */
+export function assertInstalledSearchOutcomes(outcomes) {
+  const byId = (left, right) => left.id.localeCompare(right.id);
+  const expected = expectedCases.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  assert.deepEqual([...outcomes].sort(byId), expected.sort(byId));
+}
+
 const payment = '@hmcts/ccpay-web-component';
 const viewer = '@hmcts/media-viewer';
 const core = '@hmcts/rpx-xui-core-lib';
@@ -165,9 +172,7 @@ export async function verifyInstalledSearchResults({ root, consumer, candidate, 
       '-c', join(root, 'tests/package/search-results/playwright.config.mjs')
     ], root, browserEnv);
     assert.equal(browser.status, 0, browser.log);
-    const outcomes = browserOutcomes(await readJson(report));
-    assert.deepEqual(outcomes.map(({ id, passed }) => [id, passed]).sort(),
-      expectedCases.map(title => [JSON.stringify(['chromium', title]), true]).sort());
+    assertInstalledSearchOutcomes(browserOutcomes(await readJson(report)));
 
     const vendor = join(workspace, 'node_modules', payment);
     const removed = join(workspace, 'omitted-payment-peer');

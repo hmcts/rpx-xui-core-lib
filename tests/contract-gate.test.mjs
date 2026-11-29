@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { checkContracts } from '../scripts/check-contracts.mjs';
+import { assertInstalledSearchOutcomes } from './package/search-results/verify.mjs';
 import { makeLaneReceipt } from '../scripts/evidence-lane-receipts.mjs';
 import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 
@@ -1565,4 +1566,26 @@ test('new browser cases require inventory and feature review before the gate can
   extra.title = 'new unreviewed browser case';
   files['browser.json'].suites[0].specs.push(extra);
   assert.throws(checkFixture(t, files), /browser unregistered contract/);
+});
+
+test('installed search requires every passing Chromium case once in any order', () => {
+  const titles = [
+    'installed Case list retains keyboard selection, consumer sorting and paging outputs',
+    'installed Case search sorts rows locally, follows the case route and handles empty results',
+    'installed search client and pagination builder preserve host HTTP and loading contracts',
+    'ordinary installed results defer advanced readers and history loads without sibling or host vendor chunks'
+  ];
+  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  const reversed = Object.freeze([...cases].reverse());
+  assertInstalledSearchOutcomes(reversed);
+  const [first, ...rest] = cases;
+  for (const invalid of [
+    rest,
+    [...cases, first],
+    [rest[0], ...rest],
+    [{ ...first, passed: false }, ...rest],
+    [{ id: JSON.stringify(['firefox', titles[0]]), passed: true }, ...rest]
+  ]) {
+    assert.throws(() => assertInstalledSearchOutcomes(invalid), assert.AssertionError);
+  }
 });
