@@ -101,7 +101,6 @@ export abstract class Strategy extends events.EventEmitter {
 
     protected getSafeErrorName = (error: unknown): string => error instanceof Error ? error.name : 'Unknown error'
 
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public initialiseStrategy = async (options: any): Promise<void> => {
         this.options = options
@@ -145,19 +144,14 @@ export abstract class Strategy extends events.EventEmitter {
      * @param res Response
      * @param next NextFunction
      */
-    /* istanbul ignore next */
     public loginHandler = async (req: Request, res: Response, next: NextFunction): Promise<RequestHandler | void> => {
         this.logger.log('Base loginHandler Hit')
         const reqSession = req.session as MySessionData
         const { promise, state } = this.saveStateInSession(reqSession)
-        /* istanbul ignore next */
         try {
-            /* istanbul ignore next */
             await promise
-            /* istanbul ignore next */
             this.logger.log('calling passport authenticate')
             const loginHint = this.getLoginHint(req)
-            /* istanbul ignore next */
             return passport.authenticate(
                 this.strategyName,
                 {
@@ -169,16 +163,13 @@ export abstract class Strategy extends events.EventEmitter {
                 } as any,
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
                 (error: any, user: any, info: any) => {
-                    /* istanbul ignore next */
                     if (error) {
                         this.logger.error('passport authenticate error', this.getSafeErrorName(error))
                         return next(new Error('Authentication service error'))
                     }
-                    /* istanbul ignore next */
                     if (info) {
                         this.logger.info('passport authenticate returned info')
                     }
-                    /* istanbul ignore next */
                     if (!user) {
                         const message = 'No user details returned by the authentication service, redirecting to login'
                         this.logger.log(message)
@@ -188,14 +179,12 @@ export abstract class Strategy extends events.EventEmitter {
                     }
                 },
             )(req, res, next)
-            /* istanbul ignore next */
         } catch (error) {
                         this.logger.error('Exception in passport.authenticate', this.getSafeErrorName(error), this.strategyName)
             next(error)
         }
     }
 
-    /* istanbul ignore next */
    public setCallbackURL = (req: Request, _res: Response, next: NextFunction): void => {
         const reqSession = req.session as MySessionData
 
@@ -233,7 +222,6 @@ export abstract class Strategy extends events.EventEmitter {
         next()
     }
 
-    /* istanbul ignore next */
     public logout = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         const reqSession = req.session as MySessionData
 
@@ -309,12 +297,10 @@ export abstract class Strategy extends events.EventEmitter {
         return `${this.options.ssoLogoutURL}?${params.toString()}`
     }
 
-    /* istanbul ignore next */
     public authRouteHandler = (req: Request, res: Response): Response => {
         return res.send(req.isAuthenticated())
     }
 
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public destroySession = async (req: Request): Promise<any> => {
         if (!req.session) {
@@ -331,7 +317,6 @@ export abstract class Strategy extends events.EventEmitter {
         })
     }
 
-    /* istanbul ignore next */
     public accessDenied = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         req.logout({ keepSessionInfo: false }, async (err) => {
             if (err) {
@@ -347,12 +332,10 @@ export abstract class Strategy extends events.EventEmitter {
         })
     }
 
-    /* istanbul ignore next */
     public keepAliveHandler = (_req: Request, _res: Response, next: NextFunction): void | Promise<void> => {
         next()
     }
 
-    /* istanbul ignore next */
     public configure = (options: AuthOptions): RequestHandler => {
         const configuredOptions = { ...this.options, ...options }
         this.validateOptions(configuredOptions)
@@ -384,7 +367,6 @@ export abstract class Strategy extends events.EventEmitter {
         return this.router
     }
 
-    /* istanbul ignore next */
     public callbackHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         this.logger.log('in callbackHandler')
         const reqSession = req.session as MySessionData
@@ -484,14 +466,12 @@ export abstract class Strategy extends events.EventEmitter {
         )(req, res, next)
     }
 
-    /* istanbul ignore next */
     public isTokenExpired = (token: string): boolean => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
         const jwtData = jwtDecode<any>(token)
         return this.jwTokenExpired(jwtData)
     }
 
-    /* istanbul ignore next */
     public authenticate = (
         req: Request,
         _res: Response,
@@ -505,11 +485,9 @@ export abstract class Strategy extends events.EventEmitter {
         next()
     }
 
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public makeAuthorization = (passport: any) => `Bearer ${passport.user.tokenset.accessToken}`
 
-    /* istanbul ignore next */
     public setHeaders = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
         const reqSession = req.session as MySessionData
 
@@ -526,12 +504,10 @@ export abstract class Strategy extends events.EventEmitter {
         next()
     }
 
-    /* istanbul ignore next */
     public isRouteCredentialNeeded = (url: string, options: AuthOptions): boolean | undefined => {
         return options.routeCredential && options.routeCredential.routes && options.routeCredential.routes.includes(url)
     }
 
-    /* istanbul ignore next */
     public setCredentialToken = async (req: Request) => {
         let routeCredentialToken
         const cachedToken = req.app.get('routeCredentialToken')
@@ -546,7 +522,6 @@ export abstract class Strategy extends events.EventEmitter {
         }
     }
 
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public generateToken = async (): Promise<any | undefined> => {
         const url = this.getUrlFromOptions(this.options)
@@ -564,7 +539,6 @@ export abstract class Strategy extends events.EventEmitter {
         }
     }
 
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public verifyLogin = (req: Request, user: any, next: NextFunction, res: Response): void => {
         req.logIn(user, (err) => {
@@ -596,22 +570,18 @@ export abstract class Strategy extends events.EventEmitter {
         })
     }
 
-    /* istanbul ignore next */
     public initializePassport = (): void => {
         this.router.use(passport.initialize())
     }
 
-    /* istanbul ignore next */
     public initializeSession = (): void => {
         this.router.use(passport.session())
     }
 
-    /* istanbul ignore next */
     public initializeKeepAlive = (): void => {
         this.router.use(this.keepAliveHandler)
     }
 
-    /* istanbul ignore next */
     public initializeTrustProxy = (): void => {
         this.router.use((req, _res, next) => {
             if (req.app.get('trust proxy') !== true) {
@@ -625,7 +595,6 @@ export abstract class Strategy extends events.EventEmitter {
     /**
      * helper method to store csrf token into session
      */
-    /* istanbul ignore next */
     public initialiseCSRF = (): void => {
         if (this.options.useCSRF) {
             this.logger.log('initialising CSRF middleware')
@@ -638,7 +607,6 @@ export abstract class Strategy extends events.EventEmitter {
                 sameSite: 'strict',
                 secure: true,
             }
-            /* istanbul ignore next */
             this.router.use(csrfProtection, (req, res, next) => {
                 res.cookie('XSRF-TOKEN', req.csrfToken(), cookieOptions)
                 next()
@@ -647,7 +615,6 @@ export abstract class Strategy extends events.EventEmitter {
     }
 
     /** Read submitted CSRF tokens from request bodies or headers; the XSRF cookie is client-side token material only. */
-    /* istanbul ignore next */
     public getCSRFValue = (req: Request): string => {
         return (
             (req.body && req.body._csrf) ||
@@ -659,12 +626,10 @@ export abstract class Strategy extends events.EventEmitter {
         )
     }
 
-    /* istanbul ignore next */
     public addHeaders = (): void => {
         this.router.use(this.setHeaders)
     }
 
-    /* istanbul ignore next */
     public serializeUser = (): void => {
         passport.serializeUser((user, done) => {
             this.logger.log(`${this.strategyName} serializeUser`)
@@ -672,14 +637,12 @@ export abstract class Strategy extends events.EventEmitter {
         })
     }
 
-    /* istanbul ignore next */
     public deserializeUser = (): void => {
         passport.deserializeUser((id, done) => {
             this.emitIfListenersExist(AUTH.EVENT.DESERIALIZE_USER, id, done)
         })
     }
 
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public jwTokenExpired = (jwtData: any): boolean => {
         const expires = new Date(jwtData.exp * 1000).getTime()
@@ -691,7 +654,6 @@ export abstract class Strategy extends events.EventEmitter {
      * Get session URL
      * @return {string}
      */
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public urlFromToken = (url: string | undefined, token: any): string => {
         return `${url}/session/${token}`
@@ -701,7 +663,6 @@ export abstract class Strategy extends events.EventEmitter {
      * Get authorization from ClientID and secret
      * @return {string}
      */
-    /* istanbul ignore next */
     public getAuthorization = (clientID: string, clientSecret: string, encoding: BufferEncoding = 'base64'): string => {
         return `Basic ${Buffer.from(`${clientID}:${clientSecret}`).toString(encoding)}`
     }
@@ -710,7 +671,6 @@ export abstract class Strategy extends events.EventEmitter {
      * Get all the events that this strategy emits
      * @return {string[]} - ['auth.authenticate.success']
      */
-    /* istanbul ignore next */
     public getEvents = (): string[] => {
         return Object.values<string>(AUTH.EVENT)
     }
@@ -718,7 +678,6 @@ export abstract class Strategy extends events.EventEmitter {
     /**
      * emit Events if any subscriptions available
      */
-    /* istanbul ignore next */
     public emitIfListenersExist = (
         eventName: string,
         eventObject: unknown,
@@ -732,7 +691,6 @@ export abstract class Strategy extends events.EventEmitter {
         }
     }
 
-    /* istanbul ignore next */
     public getRequestBody = (options: AuthOptions): string => {
         if (options.routeCredential) {
             return new URLSearchParams({
@@ -748,7 +706,6 @@ export abstract class Strategy extends events.EventEmitter {
         throw new Error(msg)
     }
 
-    /* istanbul ignore next */
     public getUrlFromOptions = (options: AuthOptions): string => {
         if (options.routeCredential) {
             return `${options.logoutURL}/o/token`

@@ -5,14 +5,14 @@ import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { FormGroup } from '@angular/forms';
-import { MARKED_OPTIONS, MarkdownService, provideMarkdown } from 'ngx-markdown';
+import { MARKED_OPTIONS, MarkdownService } from 'ngx-markdown';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { AbstractAppConfig, AuthService, CaseField, CasesService, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { DocumentManagementService, PALETTE_REGISTRY, READ_FIELD_RESOLVER, WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { DocumentManagementService, PALETTE_REGISTRY, READ_FIELD_RESOLVER, WindowService, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CaseReferencePipe } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { ActivityPollingService, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
@@ -274,7 +274,7 @@ describe('Search result field rendering', () => {
         provideRouter([]), provideHttpClient(withInterceptors([(request, next) =>
           next(request.clone({ setHeaders: { 'X-Table-Host': 'caller' } }))
         ])), provideHttpClientTesting(),
-        provideMarkdown({ markedOptions: { provide: MARKED_OPTIONS, useValue: options } }),
+        provideCoreMarkdown({ markedOptions: { provide: MARKED_OPTIONS, useValue: options } }),
         AuthService, HttpService, HttpErrorService, LoadingService,
         { provide: AbstractAppConfig, useValue: { getPaginationPageSize: () => 25, getActivityUrl: () => '' } },
         { provide: RpxTranslationService, useValue: { language$: new BehaviorSubject('en'), getTranslation$: (text: string) => of(text) } }

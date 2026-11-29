@@ -12,7 +12,7 @@ import { SearchResultModule, SearchResultView } from '@hmcts/rpx-xui-core-lib/ca
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { provideMarkdown } from 'ngx-markdown';
+import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 type AppliedFilters = {
   queryParams: Record<string, string>;
@@ -29,8 +29,10 @@ type AppliedFilters = {
       <h1>Case Search filters</h1>
       <p>Choose a jurisdiction and edit the sample filters. Apply shows the selection and focuses the chosen sample table.</p>
       <ccd-search-filters-wrapper [resultsHeadingId]="chosen.headingId"
-        (onApply)="showSelection($event)" (onReset)="applied.set(null)">
+        (onApply)="showSelection($event)" (onReset)="applied.set(null)"
+        (onJurisdiction)="announcedJurisdiction.set($event)">
       </ccd-search-filters-wrapper>
+      <p>Jurisdiction output: <span data-testid="search-filters-jurisdiction">{{ announcedJurisdiction()?.id ?? 'None' }}</span></p>
       <div data-testid="search-filters-selection" role="status">
         @if (applied(); as selection) {
           <pre>{{ selection | json }}</pre>
@@ -56,6 +58,7 @@ type AppliedFilters = {
 })
 class SearchFiltersGallery {
   readonly applied = signal<AppliedFilters | null>(null);
+  readonly announcedJurisdiction = signal<Jurisdiction | null>(null);
   readonly jurisdiction: Jurisdiction = { id: 'Family', name: 'Family', description: '', caseTypes: [] };
   readonly caseType: CaseType = {
     id: 'CivilSearch', name: 'Civil search', description: '', jurisdiction: this.jurisdiction,
@@ -88,7 +91,7 @@ class SearchFiltersGallery {
   declarations: [SearchFiltersGallery],
   providers: [
     provideRouter([{ path: 'search-filters', component: SearchFiltersGallery }], withDisabledInitialNavigation()),
-    provideMarkdown(),
+    provideCoreMarkdown(),
     provideHttpClient(withInterceptors([(request, next) => next(request.clone({
       setHeaders: { 'X-Search-Filters-Gallery': 'host' }
     }))])),

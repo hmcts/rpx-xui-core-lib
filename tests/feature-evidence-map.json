@@ -3536,7 +3536,11 @@
           "Case Search filters keeps Apply disabled when search input metadata fails and accepts a later selection",
           "Case Search filters applies fixed-list and multi-select values from CCD search metadata",
           "Case Search filters applies an edited text collection through the expanded search writer",
-          "Case Search filters focuses only the explicitly chosen Core results heading on keyboard Apply"
+          "Case Search filters focuses only the explicitly chosen Core results heading on keyboard Apply",
+          "Case Search filters ignores an unavailable saved jurisdiction without deleting it and accepts a current selection",
+          "Case Search filters uses the sole current jurisdiction when its saved jurisdiction is unavailable",
+          "Case Search filters keeps an empty jurisdiction list usable when a saved jurisdiction is unavailable",
+          "Case Search filters forwards a user jurisdiction selection through the public wrapper output"
         ],
         "browser": [
           {
@@ -3547,6 +3551,11 @@
           {
             "projectName": "chromium",
             "title": "Case Search gallery applies a collection item and focuses the chosen result heading",
+            "feature": "search-filters"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",
             "feature": "search-filters"
           }
         ]
@@ -3650,6 +3659,54 @@
           "package.strict-commonlib-gov-ui-types"
         ]
       }
+    },
+    {
+      "feature": "Host-owned gallery foundation",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "gallery foundation styles the public input focus and validation states",
+            "feature": "style-contract"
+          },
+          {
+            "projectName": "chromium",
+            "title": "gallery foundation loads its declared font and image assets locally",
+            "feature": "style-contract"
+          }
+        ],
+        "package": [
+          "package.host-foundation-packed"
+        ]
+      }
+    },
+    {
+      "feature": "Markdown instance rendering and service-owned policy",
+      "contracts": {
+        "editorUnit": [
+          "Actual shared-service Markdown probe keeps an explicit link when another enabled instance renders plain URL content and the first rerenders",
+          "Actual shared-service Markdown probe keeps the real ngx default URL rendering for an opted-out instance after a policy-enabled sibling initializes",
+          "Rendered Markdown caller and lifecycle contracts preserves raw HTML anchors while suppressing a bare external Markdown URL in the same content",
+          "Rendered Markdown caller and lifecycle contracts keeps host renderer and extension callbacks without mutating their objects",
+          "Rendered Markdown caller and lifecycle contracts preserves configured line breaks and ngx indentation normalization with private mutable parser contexts",
+          "Rendered Markdown caller and lifecycle contracts calls the configured sanitizer once before placing its result in the actual Markdown element",
+          "Rendered Markdown caller and lifecycle contracts retains the default HTML sanitizer and the explicitly selected NONE context",
+          "Rendered Markdown caller and lifecycle contracts re-renders on the same root service reload and preserves Prism highlighting, then unsubscribes on destroy",
+          "Rendered Markdown caller and lifecycle contracts keeps an explicit host parse override authoritative with the existing parse flags",
+          "Rendered Markdown caller and lifecycle contracts ignores stale custom parser results and errors, clears a current failure and prevents writes after destroy",
+          "Rendered Markdown caller and lifecycle contracts does not change the global parser while processing Core URL policy and new content",
+          "Markdown public custom parser and error boundary accepts an explicit custom service without requiring the stock SANITIZE or MARKED_OPTIONS providers",
+          "Markdown public custom parser and error boundary forwards the original current render failure to the host ErrorHandler",
+          "Isolated stock Markdown parser updates uses the latest stock asynchronous parse result and leaves caller hook state unchanged",
+          "Isolated stock Markdown parser updates updates the instance URL policy when its public flag changes without replacing the content",
+          "Isolated stock Markdown parser updates stays isolated from another global renderer without resetting that caller-owned global parser",
+          "Markdown caller-owned opaque parser context preserves a public Hooks subclass with private state",
+          "Markdown caller-owned opaque tokenizer preserves a public Tokenizer subclass with private state",
+          "Markdown service-owned provider policy keeps inherited root policy despite child token overrides and gives a configured child its own service",
+          "Markdown service-owned provider policy reports the required adapter for an unregistered stock service before displaying HTML",
+          "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration"
+        ]
+      }
     }
   ],
   "suiteGroups": [
@@ -3658,7 +3715,8 @@
       "lane": "nodeServerUnit",
       "suiteTokens": [
         "projects/core-lib/node/server/auth/models/strategy.class.spec.ts",
-        "projects/core-lib/node/server/auth/models/csrf-provenance.spec.ts"
+        "projects/core-lib/node/server/auth/models/csrf-provenance.spec.ts",
+        "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts"
       ]
     },
     {
@@ -3722,7 +3780,7 @@
   "fallbacks": [],
   "unmigrated": [
     "This report does not establish migration completeness, consumer adoption, production coverage or a release decision.",
-    "Case editor, stateful Node migration and other source-library capabilities remain incomplete or unverified.",
+    "The four source-library implementations have Core owners; source inventories and required outcomes do not establish every branch, supported application integration or release readiness.",
     "Filter state and Generic Filter have Core-only evidence. Each consuming application still needs to validate token identity, owner-hash delivery, storage lifecycle and its cutover.",
     "Find person retains identity without user details. Selection cancels pending and active lookups. Default instances receive distinct input, hint and error IDs. Caller-supplied idValue values must be unique; consumer-owned focus links need an explicit stable idValue because generated defaults can change after component recreation. The accessible name uses a translated phrase with an English fallback; pending names include an English translation-in-progress marker; real Welsh content and screen-reader acceptance are unverified. Multiple instances sharing one parent FormGroup still share a control and can issue duplicate lookups; replacing the parent group after initialization is unverified. Hint and error DOM IDs are scoped to the component's effective ID, so external references require cutover verification. Consumer adoption requires application identity, accessibility and provider integration validation.",
     "Task and work-type lookup default IDs can collide; task-name hint and error IDs are scoped when consumers provide distinct idValue values. Incompatible task-name cache data causes subsequent searches for that service to bypass cache without writing until picker recreation, increasing requests; recreation can encounter the same cache again. Real consumer dependency injection, Welsh error copy and assistive-technology acceptance remain unverified.",

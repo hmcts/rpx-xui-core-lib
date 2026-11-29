@@ -19,7 +19,7 @@ import type { QmCaseQueriesCollection } from '@hmcts/rpx-xui-core-lib/case/query
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
-import { provideMarkdown } from 'ngx-markdown';
+import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CaseEditorModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-editor.module';
@@ -160,7 +160,7 @@ describe('Query qualification', () => {
     const language$ = new BehaviorSubject<'en' | 'cy'>('en');
     TestBed.configureTestingModule({
       imports: [QualificationHostModule],
-      providers: [provideRouter([]), provideMarkdown(), ...translationProviders(language$)]
+      providers: [provideRouter([]), provideCoreMarkdown(), ...translationProviders(language$)]
     });
     const fixture = TestBed.createComponent(QualificationHost);
     fixture.componentInstance.detail = bilingual;

@@ -62,7 +62,7 @@ test('rendered lookup report exposes inherited accessibility and cache limitatio
 });
 
 test('all migrated Node server cases have named feature groups', () => {
-  assert.equal(inventory.nodeServerUnit.required.length, 180);
+  assert.equal(inventory.nodeServerUnit.required.length, 183);
   assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 9);
   const html = renderMatrix('verified', mapping, {}, inventory);
   for (const feature of ['Node logger namespaces', 'Node HTTP session middleware', 'Node content security policy', 'Node authentication strategy', 'Node login handler failure completion', 'Node OIDC authentication', 'Node token refresh integration',
@@ -72,4 +72,6 @@ test('all migrated Node server cases have named feature groups', () => {
   assert.match(html, /<th scope="col">nodeServerUnit<\/th>/);
   assert.match(html, /57 required cases passed/);
   assert.match(html, /21 required cases passed/);
+  const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
+  assert.match(auth.text, /18 required cases passed/);
 });

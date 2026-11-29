@@ -160,6 +160,7 @@ describe('Rendered Markdown caller and lifecycle contracts', () => {
   });
 
   it('retains the default HTML sanitizer and the explicitly selected NONE context', async () => {
+    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const fixture = await create({ first: 'Initial' });
     const sanitizer = vi.spyOn(TestBed.inject(DomSanitizer), 'sanitize');
     fixture.componentInstance.first = '<span onclick="alert(1)">Safe text</span>';
@@ -171,6 +172,7 @@ describe('Rendered Markdown caller and lifecycle contracts', () => {
     TestBed.resetTestingModule();
     const trusted = await create({ first: '<span data-core-test="trusted">Trusted markup</span>' }, { sanitize: SecurityContext.NONE });
     expect((trusted.nativeElement as HTMLElement).querySelector('span')?.getAttribute('data-core-test')).toBe('trusted');
+    expect(warnings).toHaveBeenCalledExactlyOnceWith('WARNING: sanitizing HTML stripped some content, see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss');
   });
 
   it('re-renders on the same root service reload and preserves Prism highlighting, then unsubscribes on destroy', async () => {
@@ -282,6 +284,7 @@ describe('Markdown public custom parser and error boundary', () => {
   });
 
   it('forwards the original current render failure to the host ErrorHandler', async () => {
+    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const handleError = vi.fn();
     const fixture = await create({}, {}, [{ provide: ErrorHandler, useValue: { handleError } }]);
     const failure = new Error('Synthetic highlighter failure');
@@ -293,6 +296,7 @@ describe('Markdown public custom parser and error boundary', () => {
     const element = (fixture.nativeElement as HTMLElement).querySelector('markdown') as HTMLElement;
     expect(element.textContent?.trim()).toBe('Changed content');
     expect(element.querySelector('span')?.hasAttribute('onclick')).toBe(false);
+    expect(warnings).toHaveBeenCalledExactlyOnceWith('WARNING: sanitizing HTML stripped some content, see https://angular.dev/best-practices/security#preventing-cross-site-scripting-xss');
   });
 });
 

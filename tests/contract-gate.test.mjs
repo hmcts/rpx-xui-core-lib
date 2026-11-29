@@ -668,6 +668,7 @@ packageIds.push('package.workbasket-filters-graph');
 packageIds.push('package.search-results-installed');
 packageIds.push('package.case-intake-installed', 'package.query-qualification-installed');
 packageIds.push('package.strict-node-strategy-extension-types', 'package.strict-commonlib-gov-ui-types', 'package.toolkit-public-contracts');
+packageIds.push('package.host-foundation-packed');
 test('registers HMCTS primary navigation across behavior, browser and selective package contracts', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.features.find(row => row.feature === 'HMCTS primary navigation')?.contracts, {
@@ -915,7 +916,10 @@ addedBrowserJourneys.push(...[
   "Create Case gallery loads real definitions and resets ineligible selections",
   "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
   "Case Search gallery applies list choices and clears stored filters on Reset",
-  "Case Search gallery applies a collection item and focuses the chosen result heading"
+  "Case Search gallery applies a collection item and focuses the chosen result heading",
+  "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",
+  "gallery foundation styles the public input focus and validation states",
+  "gallery foundation loads its declared font and image assets locally"
 ]);
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

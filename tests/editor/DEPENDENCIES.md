@@ -1,5 +1,7 @@
 # Editor dependency and consumer compatibility evidence
 
+> The dated investigations below are historical. Use the [README](../../README.md) and freshly generated `test-results/` receipts for the current build, commands and remaining acceptance gates. Earlier failed experiments are not current blockers.
+
 ## Current repository validation
 
 Use Node 24.22.2 from `.nvmrc` and run `node scripts/core-yarn.mjs test:all` for the complete local gate. It builds and lints Core, checks the packed package and selective-loading graphs, runs the Core, translation, Node and editor tests, and validates the feature inventory and reports. Each run replaces `test-results/`; inspect `test-results/lane-provenance/run.json`, the Odhín browser report, and both editor feature reports before sharing the result. `test:all` proves only the tested local source/package contracts; it does not establish application adoption, consumer dependency compatibility, release readiness or remote CI status.

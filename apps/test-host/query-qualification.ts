@@ -6,7 +6,7 @@ import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
 import { QualifyingQuestionService, QueryQualificationModule } from '@hmcts/rpx-xui-core-lib/case/query-qualification';
 import type { QualifyingQuestion } from '@hmcts/rpx-xui-core-lib/case/query-qualification';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { provideMarkdown } from 'ngx-markdown';
+import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { of } from 'rxjs';
 
 @Component({
@@ -56,7 +56,7 @@ export function startQualificationGallery() {
     providers: [
       provideHttpClient(),
       provideRouter([], withDisabledInitialNavigation()),
-      provideMarkdown(),
+      provideCoreMarkdown(),
       importProvidersFrom(RpxTranslationModule.forRoot({
         baseUrl: '/translations', debounceTimeMs: 10, validity: { days: 1 }, testMode: false
       }))

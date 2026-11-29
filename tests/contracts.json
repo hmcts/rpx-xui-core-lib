@@ -1565,6 +1565,21 @@
         "projectName": "chromium",
         "title": "Case Search gallery applies a collection item and focuses the chosen result heading",
         "feature": "search-filters"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",
+        "feature": "search-filters"
+      },
+      {
+        "projectName": "chromium",
+        "title": "gallery foundation styles the public input focus and validation states",
+        "feature": "style-contract"
+      },
+      {
+        "projectName": "chromium",
+        "title": "gallery foundation loads its declared font and image assets locally",
+        "feature": "style-contract"
       }
     ]
   },
@@ -1739,7 +1754,8 @@
       "package.query-qualification-installed",
       "package.strict-node-strategy-extension-types",
       "package.strict-commonlib-gov-ui-types",
-      "package.toolkit-public-contracts"
+      "package.toolkit-public-contracts",
+      "package.host-foundation-packed"
     ]
   },
   "nodeUnit": {
@@ -2157,7 +2173,10 @@
       "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger reuses the same emitted namespace and color across custom delimiters",
       "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger resolves console instrumentation installed after its creation",
       "projects/core-lib/node/server/auth/models/strategy-extension.contract.spec.ts Node Strategy protected extension compatibility subclasses retain the legacy redaction marker and JSON replacer semantics",
-      "projects/core-lib/node/server/auth/models/strategy-extension.contract.spec.ts Node Strategy protected extension compatibility restoring the optional helper does not restore default option-value logging"
+      "projects/core-lib/node/server/auth/models/strategy-extension.contract.spec.ts Node Strategy protected extension compatibility restoring the optional helper does not restore default option-value logging",
+      "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts logout forwards a session-store destruction failure without reporting success",
+      "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts accessDenied forwards a session-store destruction failure without reporting success",
+      "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts authenticated credential routes reuse the application token and ordinary routes keep the user token"
     ]
   },
   "editorDrivers": {
@@ -2870,7 +2889,32 @@
       "Profile resolver and notifier lifecycle clears the notified profile explicitly and exposes the cleared value to later subscribers",
       "Case timeline loading contract loads the requested case and announces its complete view without replacing event identities",
       "Case timeline loading contract treats an empty event list as loaded rather than leaving the timeline pending",
-      "Case timeline loading contract reports a failed case fetch without announcing an incomplete view"
+      "Case timeline loading contract reports a failed case fetch without announcing an incomplete view",
+      "Case Search filters ignores an unavailable saved jurisdiction without deleting it and accepts a current selection",
+      "Case Search filters uses the sole current jurisdiction when its saved jurisdiction is unavailable",
+      "Case Search filters keeps an empty jurisdiction list usable when a saved jurisdiction is unavailable",
+      "Case Search filters forwards a user jurisdiction selection through the public wrapper output",
+      "Actual shared-service Markdown probe keeps an explicit link when another enabled instance renders plain URL content and the first rerenders",
+      "Actual shared-service Markdown probe keeps the real ngx default URL rendering for an opted-out instance after a policy-enabled sibling initializes",
+      "Rendered Markdown caller and lifecycle contracts preserves raw HTML anchors while suppressing a bare external Markdown URL in the same content",
+      "Rendered Markdown caller and lifecycle contracts keeps host renderer and extension callbacks without mutating their objects",
+      "Rendered Markdown caller and lifecycle contracts preserves configured line breaks and ngx indentation normalization with private mutable parser contexts",
+      "Rendered Markdown caller and lifecycle contracts calls the configured sanitizer once before placing its result in the actual Markdown element",
+      "Rendered Markdown caller and lifecycle contracts retains the default HTML sanitizer and the explicitly selected NONE context",
+      "Rendered Markdown caller and lifecycle contracts re-renders on the same root service reload and preserves Prism highlighting, then unsubscribes on destroy",
+      "Rendered Markdown caller and lifecycle contracts keeps an explicit host parse override authoritative with the existing parse flags",
+      "Rendered Markdown caller and lifecycle contracts ignores stale custom parser results and errors, clears a current failure and prevents writes after destroy",
+      "Rendered Markdown caller and lifecycle contracts does not change the global parser while processing Core URL policy and new content",
+      "Markdown public custom parser and error boundary accepts an explicit custom service without requiring the stock SANITIZE or MARKED_OPTIONS providers",
+      "Markdown public custom parser and error boundary forwards the original current render failure to the host ErrorHandler",
+      "Isolated stock Markdown parser updates uses the latest stock asynchronous parse result and leaves caller hook state unchanged",
+      "Isolated stock Markdown parser updates updates the instance URL policy when its public flag changes without replacing the content",
+      "Isolated stock Markdown parser updates stays isolated from another global renderer without resetting that caller-owned global parser",
+      "Markdown caller-owned opaque parser context preserves a public Hooks subclass with private state",
+      "Markdown caller-owned opaque tokenizer preserves a public Tokenizer subclass with private state",
+      "Markdown service-owned provider policy keeps inherited root policy despite child token overrides and gives a configured child its own service",
+      "Markdown service-owned provider policy reports the required adapter for an unregistered stock service before displaying HTML",
+      "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration"
     ]
   },
   "cookieBannerUnit": {

@@ -40,7 +40,6 @@ export class OpenID extends AuthStrategy {
      * Helper function to customise GOT defaults and hooks to provide debug information
      * @param options
      */
-    /* istanbul ignore next */
     public setHttpOptionsDefaults = (options: HttpOptions): void => {
         const defaults = {
             timeout: 15000,
@@ -82,7 +81,6 @@ export class OpenID extends AuthStrategy {
 
     // TODO: this.client should be passed in
     // This function is hard to mock, come back to once we've mocked out easier prod code.
-    /* istanbul ignore next */
     public keepAliveHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         const path = typeof req.path === 'string' ? req.path : ''
         const recoveryPath = path.replace(/\/+$/, '')
@@ -219,7 +217,6 @@ export class OpenID extends AuthStrategy {
     // TODO: Don't throw errors from inside functions as it's side effecting,
     // get the function to return and throw the error in the caller function.
     // Why? - this makes the function more pure, and allows it to be easily testable.
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public createNewStrategy = async (authOptions: AuthOptions): Promise<Strategy<any, any>> => {
         this.issuer = await this.discover()
@@ -234,7 +231,6 @@ export class OpenID extends AuthStrategy {
         }
         return this.getNewStrategy(options, this.client)
     }
-    /* istanbul ignore next */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public getNewStrategy = (options: OpenIDMetadata, client: Client): Strategy<any, Client> => {
         return new Strategy(
@@ -264,7 +260,6 @@ export class OpenID extends AuthStrategy {
      * @param res Response
      * @param next NextFunction
      */
-    /* istanbul ignore next */
     public loginHandler = async (req: Request, res: Response, next: NextFunction): Promise<RequestHandler> => {
         this.logger.log('OIDC loginHandler Hit')
 
@@ -310,11 +305,9 @@ export class OpenID extends AuthStrategy {
                         this.logger.error('loginHandler error', this.getSafeErrorName(error))
                         return next(new Error('Authentication service error'))
                     }
-                    /* istanbul ignore next */
                     if (info) {
                         this.logger.info('loginHandler returned info')
                     }
-                    /* istanbul ignore next */
                     if (user) {
                         const message = 'loginHandler User details returned by passport authenticate'
                         this.logger.log(message)

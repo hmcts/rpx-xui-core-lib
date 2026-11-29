@@ -854,6 +854,13 @@ try {
   await check('package.gov-controls-browser', async () => run('gov-controls-browser', [
     join(root, 'tests/form-primitives/packed-browser.mjs'), consumer, report.package.sha256, await availableLocalPort()
   ], root));
+  await check('package.host-foundation-packed', async () => {
+    const proof = JSON.parse(await readFile(join(root, 'test-results/form-controls-packed/artifact.json'), 'utf8'));
+    assert.equal(proof.sha256, report.package.sha256);
+    assert.equal(proof.sourceSnapshot, builtSnapshot);
+    assert.equal(proof.foundationSourceSha256, createHash('sha256').update(await readFile(join(root, 'apps/test-host/foundation.scss'))).digest('hex'));
+    assert.equal(proof.govukVersion, JSON.parse(await readFile(join(root, 'node_modules/govuk-frontend/package.json'), 'utf8')).version);
+  });
   await check('package.commonlib-primitives-packed-browser', async () => {
     const controlsEvidence = JSON.parse(await readFile(join(output, 'form-controls-packed/artifact.json'), 'utf8'));
     assert.equal(controlsEvidence.sha256, report.package.sha256, 'Packed controls must use the verified package artifact');

@@ -101,6 +101,9 @@ test('Work Allocation lookup uses scalar and positional codes with booking conte
     url: 'api/locations/getLocations', serviceIds: 'A', type: 'case-management', term: 'court',
     booking: [{ service: 'A', locations: [] }]
   });
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await input.press('Escape');
+  await expect(page.getByRole('listbox')).toBeHidden();
   await page.getByRole('button', { name: 'Use checkbox services' }).click();
   await input.fill('COURT');
   await expectValue(page, 'location-lookup', {
