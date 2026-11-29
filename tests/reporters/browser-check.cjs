@@ -85,8 +85,13 @@ async function main() {
         assert.equal(await contracts.locator('tbody th').first().evaluate(cell => getComputedStyle(cell).position), 'sticky');
         await page.setViewportSize({ width: 390, height: 844 });
         await contracts.focus();
-        await page.keyboard.press('ArrowRight');
-        await page.waitForFunction(element => element.scrollLeft > 0, await contracts.elementHandle(), { timeout: 3000 });
+        const tableRegion = await contracts.elementHandle();
+        await page.keyboard.down('ArrowRight');
+        try {
+          await page.waitForFunction(element => element.scrollLeft > 0, tableRegion, { timeout: 3000 });
+        } finally {
+          await page.keyboard.up('ArrowRight');
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
       }
     }
@@ -111,9 +116,7 @@ async function main() {
       const rows = matrix.locator('tbody tr');
       const expectedFeatures = [...featureMapping.features, ...featureMapping.suiteGroups, ...featureMapping.fallbacks].map(row => row.feature);
       assert.deepEqual(await rows.locator('th[scope="row"]').allTextContents(), expectedFeatures, 'mapped features are rendered in order');
-      for (let index = 0; index < await rows.count(); index += 1) {
-        assert.equal(await rows.nth(index).isVisible(), true, `mapped feature ${index + 1} is visible`);
-      }
+      assert.equal(await rows.filter({ visible: true }).count(), expectedFeatures.length, 'every mapped feature is visible');
       assert.equal(await matrix.getByText('Not mapped', { exact: true }).first().isVisible(), true, 'unmapped layers are visible');
       assert.equal(await matrix.getByText('Required test outcomes only, not coverage or a complete feature inventory. Unclassified groups and unmapped layers make no feature claim. The aggregate contract gate and CI determine acceptance.', { exact: true }).isVisible(), true, 'coverage limitation is visible');
       if (diagnosticMatrix) {
