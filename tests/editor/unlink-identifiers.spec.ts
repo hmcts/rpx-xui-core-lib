@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { page, userEvent } from 'vitest/browser';
+import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
+import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
+import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services/linked-cases.service';
+import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
 import { UnLinkCasesComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component';
 
 export const registered = true;
@@ -38,6 +46,40 @@ describe('Unlink case migration contract', () => {
     expect(component.isServerError).toBe(true);
     expect(emitted).toEqual([true]);
     expect(component.linkedCases).toEqual([{ caseReference: '123' }]);
+  });
+
+  it('selects and clears the intended unlink case by its label or keyboard', async () => {
+    const service = {
+      linkedCases: [{ caseReference: '1111222233334444' }, { caseReference: '5555666677778888' }],
+      casesToUnlink: [] as string[],
+      getCaseName: (response: { case_id: string }) => response.case_id.startsWith('1') ? 'First case' : 'Second case'
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: (ref: string) => of({ case_id: ref }) } },
+        { provide: LinkedCasesService, useValue: service },
+        MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const checkboxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(checkboxes.map(box => box.labels[0]?.textContent.trim())).toEqual([
+      'First case 1111-2222-3333-4444', 'Second case 5555-6666-7777-8888'
+    ]);
+
+    await userEvent.click(page.elementLocator(checkboxes[1].labels[0]));
+    expect(service.casesToUnlink).toEqual(['5555666677778888']);
+    checkboxes[0].focus();
+    await userEvent.keyboard('[Space]');
+    expect(service.casesToUnlink).toEqual(['5555666677778888', '1111222233334444']);
+    await userEvent.click(page.elementLocator(checkboxes[1].labels[0]));
+    expect(service.casesToUnlink).toEqual(['1111222233334444']);
+    expect(checkboxes.map(box => box.checked)).toEqual([true, false]);
+    fixture.destroy();
   });
 
 });
