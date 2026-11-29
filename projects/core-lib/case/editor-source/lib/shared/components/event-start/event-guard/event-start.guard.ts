@@ -5,6 +5,7 @@ import { map, switchMap, tap } from 'rxjs/operators';
 
 import { AbstractAppConfig } from '../../../../app.config';
 import { Task, TaskEventCompletionInfo } from '../../../domain/work-allocation/Task';
+import { isTaskAssignedToUser } from '../models/is-task-assigned-to-user';
 import { TaskPayload } from '../../../domain/work-allocation/TaskPayload';
 import { ReadCookieService, SessionStorageService } from '../../../services';
 import { CaseEditComponent, CaseNotifier, WorkAllocationService } from '../../case-editor';
@@ -108,50 +109,41 @@ export class EventStartGuard implements CanActivate {
   }
 
   public checkTaskInEventNotRequired(payload: TaskPayload, caseId: string, taskId: string, eventId: string, userId: string): boolean {
-    if (!payload || !payload.tasks) {
+    if (taskId) {
+      this.storeExplicitTask(payload, caseId, taskId, eventId, userId);
       return true;
     }
-    const taskNumber = payload.tasks.length;
-    if (taskNumber === 0) {
-      // if there are no tasks just carry on
+    if (!payload?.tasks?.length) {
       return true;
     }
-    // Get number of tasks assigned to user
-    const userInfoStr = this.sessionStorageService.getItem('userDetails');
-    const userInfo = JSON.parse(userInfoStr);
-    const tasksAssignedToUser = payload.tasks.filter(x =>
-      x.task_state !== 'unassigned' && (x.assignee === userInfo.id || x.assignee === userInfo.uid)
-    );
-    if (tasksAssignedToUser.length === 0) {
-      // if no tasks assigned to user carry on
-      return true;
-    } else if (tasksAssignedToUser.length > 1 && !taskId) {
-      // if more than one task assigned to the user then give multiple tasks error
+    const userInfo = JSON.parse(this.sessionStorageService.getItem('userDetails'));
+    const assigned = payload.tasks.filter(task => isTaskAssignedToUser(task, userInfo));
+    if (assigned.length > 1) {
       this.router.navigate([`/cases/case-details/${this.jurisdiction}/${this.caseType}/${caseId}/multiple-tasks-exist`]);
       return false;
-    } else {
-      let task: TaskPayload['tasks'][number];
-      if (taskId) {
-        task = payload.tasks.find(x => x.id === taskId);
-      } else {
-        task = tasksAssignedToUser[0];
-      }
+    }
+    if (assigned.length === 1) {
+      this.setClientContextStorage(assigned[0], caseId, eventId, userId);
+    }
+    return true;
+  }
+
+  private storeExplicitTask(payload: TaskPayload, caseId: string, taskId: string, eventId: string, userId: string): void {
+    const task = payload?.tasks?.find(candidate => candidate.id === taskId);
+    if (task) {
       this.setClientContextStorage(task, caseId, eventId, userId);
-      return true;
+    } else {
+      removeTaskFromClientContext(this.sessionStorageService);
+      this.sessionStorageService.removeItem(CaseEditComponent.TASK_EVENT_COMPLETION_INFO);
     }
   }
 
   private checkForTasks(payload: TaskPayload, caseId: string, eventId: string, taskId: string, userId: string): Observable<boolean> {
     this.abstractConfig.logMessage(`checkForTasks: for caseId ${caseId} and eventId ${eventId} and taskId ${taskId} and userId ${userId}`);
-    if (taskId && payload?.tasks?.length > 0) {
-      const task = payload.tasks.find((t) => t.id == taskId);
-      if (task) {
-        this.setClientContextStorage(task, caseId, eventId, userId);
-      } else {
-        removeTaskFromClientContext(this.sessionStorageService);
-      }
-    }
     if (payload.task_required_for_event) {
+      if (taskId && payload.tasks?.length) {
+        this.storeExplicitTask(payload, caseId, taskId, eventId, userId);
+      }
       // There are some issues in EventTriggerResolver/CaseService and/or CCD for some events
       // which triggers the CanActivate guard again.
       // If event start is initiated again, then we do not need to perform state machine processing again.

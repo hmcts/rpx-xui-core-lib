@@ -7,6 +7,7 @@ import { WorkAllocationService } from '../services/work-allocation.service';
 
 export interface EventCompletionComponentEmitter {
   eventCanBeCompleted: EventEmitter<boolean>;
+  taskCheckFailed?: EventEmitter<void>;
   // Preserve the Toolkit contract until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setTaskState(taskState: number): any;

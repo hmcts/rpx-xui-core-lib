@@ -4,6 +4,7 @@ import { distinctUntilChanged } from 'rxjs/operators';
 
 @Injectable()
 export class LoadingService {
+  private nextSequence = 0;
   private readonly registered = new Map<string, string>();
   private readonly loading = new BehaviorSubject<boolean>(false);
   private readonly sharedSpinners: string[] = [];
@@ -40,6 +41,6 @@ export class LoadingService {
 
   private generateToken(): string {
     const timestamp = window.performance.now();
-    return `toolkit-loading-${timestamp}`; // format: [source-library]-[unique incrementing number]
+    return `toolkit-loading-${timestamp}-${++this.nextSequence}`;
   }
 }

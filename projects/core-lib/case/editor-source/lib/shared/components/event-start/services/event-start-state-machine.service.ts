@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Params } from '@angular/router';
 import { State, StateMachine } from '@edium/fsm';
 import { AbstractAppConfig } from '../../../../app.config';
+import { isTaskAssignedToUser } from '../models/is-task-assigned-to-user';
 import { EventStartStateMachineContext, EventStartStates } from '../models';
 import { TaskEventCompletionInfo } from '../../../domain/work-allocation/Task';
 import { UserInfo } from '../../../domain/user/user-info.model';
@@ -134,32 +135,13 @@ export class EventStartStateMachineService {
     // Get number of tasks assigned to user
     const userInfoStr = context.sessionStorageService.getItem('userDetails');
     const userInfo = JSON.parse(userInfoStr);
-    const tasksAssignedToUser = context.tasks.filter(x =>
-        x.task_state !== 'unassigned' && x.assignee === userInfo.id || x.assignee === userInfo.uid
-      );
-
-    // Check if user initiated the event from task tab
-    const isEventInitiatedFromTaskTab = context.taskId !== undefined && tasksAssignedToUser.findIndex(x => x.id === context.taskId) > -1;
-
-    if (isEventInitiatedFromTaskTab) {
-      // User initiated event from task tab
+    const assigned = context.tasks.filter(task => isTaskAssignedToUser(task, userInfo));
+    const selected = assigned.find(task => task.id === context.taskId) ?? (assigned.length === 1 ? assigned[0] : undefined);
+    if (selected) {
+      context.selectedTask = selected;
       state.trigger(EventStartStates.ONE_TASK_ASSIGNED_TO_USER);
     } else {
-      // User initiated event from dropdown
-      switch (tasksAssignedToUser.length) {
-        case 0:
-          // No tasks assigned to user, trigger state task unassigned
-          state.trigger(EventStartStates.TASK_UNASSIGNED);
-          break;
-        case 1:
-          // One task assigned to user
-          state.trigger(EventStartStates.ONE_TASK_ASSIGNED_TO_USER);
-          break;
-        default:
-          // Multiple tasks assigned to user, trigger state multiple tasks assigned to user
-          state.trigger(EventStartStates.MULTIPLE_TASKS_ASSIGNED_TO_USER);
-          break;
-      }
+      state.trigger(assigned.length ? EventStartStates.MULTIPLE_TASKS_ASSIGNED_TO_USER : EventStartStates.TASK_UNASSIGNED);
     }
   }
 
@@ -186,11 +168,7 @@ export class EventStartStateMachineService {
     state.trigger(EventStartStates.FINAL);
 
     // Get task assigned to user
-    let task = context.tasks.find(x => x.id === context.taskId);
-    if (!task) {
-      task = context.tasks[0];
-    }
-
+    const task = context.selectedTask;
     this.abstractConfig?.logMessage?.(`entryActionForStateOneTaskAssignedToUser: task_state ${task?.task_state} for task id ${task?.id}`);
     // Store task to session
     const currentLanguage = context.cookieService.getCookie('exui-preferred-language') || 'en';
