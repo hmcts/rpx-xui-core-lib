@@ -299,7 +299,10 @@ search-results|search results gallery emits delegated sort and page changes
 create-case-filters|Create Case gallery loads real definitions and resets ineligible selections
 create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
 search-filters|Case Search gallery applies list choices and clears stored filters on Reset
-search-filters|Case Search gallery applies a collection item and focuses the chosen result heading`.split('\n').map(row => {
+search-filters|Case Search gallery applies a collection item and focuses the chosen result heading
+search-filters|Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection
+style-contract|gallery foundation styles the public input focus and validation states
+style-contract|gallery foundation loads its declared font and image assets locally`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
