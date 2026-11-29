@@ -42,14 +42,16 @@ export function validateManifest(manifest, ledger) {
 
 export function checkInstallResult(result) {
   assert.equal(result.status, 0, `Native install failed: ${result.status}`);
-  assert.doesNotMatch(`${result.stdout ?? ''}${result.stderr ?? ''}`, /YN0002|YN0060|YN0086/, 'Native peer errors block compatibility even when Yarn exits zero');
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  assert.doesNotMatch(output, /YN0002|YN0060|YN0086/, 'Native peer errors block compatibility even when Yarn exits zero');
+  assert.deepEqual(peerDiagnostics(output), [], 'Native peer errors block compatibility even when Yarn exits zero');
 }
 
 export function peerDiagnostics(output) {
   return output.split(/\r?\n/).flatMap((line) => {
     try {
       const item = JSON.parse(line);
-      if (item.type !== 'warning' || ![2, 60].includes(item.name)) return [];
+      if (item.type !== 'warning' || ![2, 60, 86].includes(item.name)) return [];
       return [String(item.data).replace(/\s*\(p[a-z0-9]+\)/gi, '').trim()];
     } catch {
       return [];
@@ -333,9 +335,10 @@ async function runMatrix(mode = 'prospective') {
       function createRow() { return { id: profile.id, manager: profile.manager, gitHead: profile.gitHead ?? null, hostResolutionCount: Object.keys(profile.host_resolutions ?? {}).length, hostResolutionSource: profile.source_contract ?? null, hostLockSource: profile.lock_source_url ?? null, lockedTelemetryVerified: null, translationIdentityRequired, baselineNativeStatus: baseline.status, baselineImmutableNativeStatus: baselineImmutable.status, baselinePeerDiagnostics: peerDiagnostics(baselineWarnings), nativeStatus: installed.status, immutableNativeStatus: null, elapsedMs: Date.now() - started, candidatePeerDiagnostics: peerDiagnostics(`${installed.stdout ?? ''}${installed.stderr ?? ''}`), newPeerDiagnostics: [], cleanInstall: false, immutableInstall: false, identity: translationIdentityRequired ? false : null, issues: [] }; }
       if (baseline.status !== 0 || baselineImmutable.status !== 0) row.issues.push('No-Core source-host baseline did not install immutably');
       try {
-        assert.equal(installed.status, 0, `Native install failed: ${installed.status}`);
         row.newPeerDiagnostics = newPeerDiagnostics(`${installed.stdout ?? ''}${installed.stderr ?? ''}`, baselineWarnings);
         assert.deepEqual(row.newPeerDiagnostics, [], 'Candidate adds peer diagnostics not present in the no-Core baseline');
+        checkInstallResult(baseline);
+        checkInstallResult(installed);
         row.cleanInstall = true;
       } catch (error) { row.issues.push(error.message); }
       await verifyInstalled();
@@ -359,7 +362,8 @@ async function runMatrix(mode = 'prospective') {
           const immutable = await command(`${profile.id}-immutable`, [manager, 'install', '--immutable', '--json'], cwd);
           row.immutableNativeStatus = immutable.status;
           try {
-            assert.equal(immutable.status, 0, `Immutable native install failed: ${immutable.status}`);
+            checkInstallResult(baselineImmutable);
+            checkInstallResult(immutable);
             const immutableNewPeerDiagnostics = newPeerDiagnostics(`${immutable.stdout ?? ''}${immutable.stderr ?? ''}`, baselineImmutableWarnings);
             assert.deepEqual(immutableNewPeerDiagnostics, [], 'Immutable candidate adds peer diagnostics not present in the no-Core baseline');
             row.immutableInstall = true;

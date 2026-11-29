@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { Observable } from 'rxjs';
@@ -34,6 +35,7 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
   public caseFlagStateEmitter: EventEmitter<CaseFlagState> = new EventEmitter<CaseFlagState>();
 
   public readonly minSearchCharacters = 3;
+  public readonly manualLanguageInputId = 'manual-language-entry';
   public filteredLanguages$: Observable<Language[]>;
   public searchTerm = '';
   public isCheckboxEnabled = false;
@@ -44,6 +46,7 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
   public languageCharLimitErrorMessage = '';
   public languageEnteredInBothFieldsErrorMessage = '';
   public noResults = false;
+  private readonly destroyRef = inject(DestroyRef);
   private readonly languageMaxCharLimit = 80;
   private readonly signLanguageFlagCode = 'RA0042';
 
@@ -59,10 +62,9 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
     this.formGroup.addControl(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM, new FormControl());
     this.formGroup.addControl(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY, new FormControl());
     this.multipageComponentStateService.getJourneyCollectionMainObject().journeyPageNumber = CaseFlagFieldState.FLAG_LANGUAGE_INTERPRETER;
-    this.filteredLanguages$ = this.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM).valueChanges.pipe(
-      // Need to check type of input because it changes to object (i.e. Language) when a value is selected from the
-      // autocomplete panel, instead of string when a value is being typed in
-      map(input => typeof input === 'string' ? input : input.value),
+    const searchControl = this.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM);
+    this.filteredLanguages$ = searchControl.valueChanges.pipe(
+      map(input => typeof input === 'string' ? input : this.displayLanguage(input) ?? ''),
       map(searchTerm => {
         // Update the current search term
         this.searchTerm = searchTerm;
@@ -70,6 +72,13 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
       }),
       tap(languages => this.noResults = languages.length === 0)
     );
+    this.rpxTranslationService.language$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const selection = searchControl.value;
+      if (selection && typeof selection !== 'string') {
+        // Refresh Material's displayed label while keeping the selected reference object.
+        searchControl.setValue(selection, { emitEvent: false });
+      }
+    });
   }
 
   public onNext(): void {
@@ -92,9 +101,10 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
     }
   }
 
-  public displayLanguage(language?: Language): string | undefined {
-    return language ? language.value : undefined;
-  }
+  public readonly displayLanguage = (language?: Language): string | undefined =>
+    this.rpxTranslationService.language === 'cy'
+      ? language?.value_cy || language?.value
+      : language?.value || language?.value_cy;
 
   private validateLanguageEntry(): void {
     this.languageNotSelectedErrorMessage = null;
@@ -102,32 +112,36 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
     this.languageCharLimitErrorMessage = null;
     this.languageEnteredInBothFieldsErrorMessage = null;
     this.errorMessages = [];
-    // Checkbox not enabled means the user has opted to search for and select the language
-    if (!this.isCheckboxEnabled && !this.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM).value) {
-      this.languageNotSelectedErrorMessage = SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED;
-      this.errorMessages.push({
-        title: '',
-        description: SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED,
-        fieldId: SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM
-      });
-    }
-    // Checkbox enabled means the user has opted to enter the language manually
-    if (this.isCheckboxEnabled) {
-      if (!this.formGroup.get(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY).value) {
+    const searchValue = this.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM).value;
+    if (!this.isCheckboxEnabled) {
+      const selectedKey = typeof searchValue === 'object' ? searchValue?.key : null;
+      if (!selectedKey || !this.flagType.listOfValues?.some(language => language.key === selectedKey)) {
+        this.languageNotSelectedErrorMessage = searchValue
+          ? SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_SELECTED
+          : SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED;
+        this.errorMessages.push({
+          title: '',
+          description: this.languageNotSelectedErrorMessage,
+          fieldId: SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM
+        });
+      }
+    } else {
+      const manualValue = this.formGroup.get(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY).value;
+      if (!manualValue) {
         this.languageNotEnteredErrorMessage = SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED;
         this.errorMessages.push({
           title: '',
           description: SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED,
-          fieldId: SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY
+          fieldId: this.manualLanguageInputId
         });
-      } else if (this.formGroup.get(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY).value.length > this.languageMaxCharLimit) {
+      } else if (manualValue.length > this.languageMaxCharLimit) {
         this.languageCharLimitErrorMessage = SearchLanguageInterpreterErrorMessage.LANGUAGE_CHAR_LIMIT_EXCEEDED;
         this.errorMessages.push({
           title: '',
           description: SearchLanguageInterpreterErrorMessage.LANGUAGE_CHAR_LIMIT_EXCEEDED,
-          fieldId: SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY
+          fieldId: this.manualLanguageInputId
         });
-      } else if (this.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM).value) {
+      } else if (searchValue) {
         // Language entry is permitted in only one field at a time
         this.languageEnteredInBothFieldsErrorMessage = SearchLanguageInterpreterErrorMessage.LANGUAGE_ENTERED_IN_BOTH_FIELDS;
         this.errorMessages.push({
@@ -144,19 +158,8 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
       return [];
     }
 
-    return this.flagType.listOfValues
-      ? this.flagType.listOfValues.filter(language =>
-        // If a language has both English and Welsh values, match only on the value appropriate for the page language,
-        // i.e. if RpxTranslationService.language is 'cy' then match on the value_cy property only. This is to prevent
-        // cross-matches, where a user enters a search term in English and sees the corresponding Welsh value (because
-        // the page language is Welsh) and vice versa
-        this.rpxTranslationService.language === 'cy' && language.value && language.value_cy &&
-        language.value_cy.toLowerCase().includes(searchTerm.toLowerCase(), 0) ||
-        this.rpxTranslationService.language !== 'cy' && language.value && language.value_cy &&
-        language.value.toLowerCase().includes(searchTerm.toLowerCase(), 0) ||
-        !language.value_cy && language.value.toLowerCase().includes(searchTerm.toLowerCase(), 0) ||
-        !language.value && language.value_cy.toLowerCase().includes(searchTerm.toLowerCase(), 0))
-      : [];
+    const query = searchTerm.toLowerCase();
+    return this.flagType.listOfValues?.filter(language => this.displayLanguage(language)?.toLowerCase().includes(query)) ?? [];
   }
 
   public next() {

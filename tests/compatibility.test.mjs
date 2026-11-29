@@ -727,3 +727,23 @@ test('Core viewer peer accepts only the two artifact-verified patch versions', (
   assert.equal(library.peerDependencies['@hmcts/media-viewer'], '4.2.48 || 4.2.49');
   assert.equal(library.peerDependenciesMeta['@hmcts/media-viewer'].optional, true);
 });
+
+
+test('native numeric peer summaries cannot be hidden by an identical baseline', () => {
+  const warning = JSON.stringify({ type: 'warning', name: 86, data: 'Some peer dependencies are incorrectly met' });
+  assert.deepEqual(newPeerDiagnostics(warning, warning), []);
+  assert.deepEqual(compatibility.peerDiagnostics(warning), ['Some peer dependencies are incorrectly met']);
+  for (const output of [{ stdout: warning, stderr: '' }, { stdout: '', stderr: warning }]) {
+    assert.throws(() => checkInstallResult({ status: 0, ...output }), /peer/);
+  }
+});
+
+test('the current Core contract matches its actual source manifests, lock and build configuration', () => {
+  const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+  const json = name => JSON.parse(read(name));
+  const actual = compatibility.currentCoreProjection(
+    json('package.json'), json('projects/core-lib/package.json'), json('projects/core-lib/ng-package.json'),
+    yaml.load(read('.yarnrc.yml')), yaml.load(read('yarn.lock')), json('projects/core-lib/node/package.json')
+  );
+  compatibility.validateCurrentCore(actual, fixture('core-current-contract.json'), manifest);
+});

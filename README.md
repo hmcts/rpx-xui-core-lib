@@ -186,7 +186,7 @@ The `ui/loading-state` service tracks overlapping operations with opaque, per-in
 
 `tests/fixtures/compatibility/prospective-package.json` is the concrete eventual dependency/peer/type proposal for all four libraries. Its ownership ledger also includes emitted imports missing from published metadata. It does not widen the current distribution or add unimplemented public entries. Exact source versions, host heads, checked-in manager hashes and locked host toolchains are frozen alongside the proposal.
 
-Run `yarn test:compatibility:contracts` for the deterministic acceptance checks. Run `yarn build` immediately before `yarn test:compatibility`; the matrix packs the existing `dist/core-lib` output and records its SHA-256, so an older build would not represent the checked-out source. It then runs clean and immutable installations under core Yarn4.19.0, MC4.17.1, MO4.9.2, AO4.10.3 and the standalone MC API's declared4.7.0. Actual host framework/tooling versions are retained; MC's existing checked-in minimum-age setting is reproduced. `test-results/compatibility/` retains the candidate, native logs, peer explanations, locks and a report. The temporary fixture paths are printed and retained for inspection. This is an installation-surface rehearsal, not a full application build or completed source migration.
+Run `yarn test:compatibility:contracts` for the deterministic acceptance checks. Run `yarn build` immediately before `yarn test:compatibility`; the matrix packs the existing `dist/core-lib` output and records its SHA-256, so an older build would not represent the checked-out source. It then runs clean and immutable installations under core Yarn4.19.0, MC4.17.1, MO4.9.2, AO4.10.3 and the standalone MC API's declared4.7.0. Actual host framework/tooling versions are retained; MC's existing checked-in minimum-age setting is reproduced. `test-results/compatibility/` retains the candidate, native logs, peer explanations, locks and a report. The temporary fixture paths are printed and retained for inspection. This is an installation-surface rehearsal, not a full application build or completed source migration. The clean and immutable acceptance checks reject native peer warnings (YN0002, YN0060 and YN0086) in either the no-Core baseline or the candidate, even when Yarn exits zero. The baseline diff remains diagnostic: an existing warning is not a compatibility waiver.
 
 When changing a historical profile or its source contract, run `node tests/fixtures/compatibility/verify-source-contract.mjs WORKSPACE CORE_CHECKOUT YARN_4_7_BINARY` with local repositories containing the pinned Git objects and the official standalone Yarn binary. The verifier checks its pinned hash and independently derives profile values from the original manifests, locks, configuration and builder data. It does not accept matching edits to the two profile copies as source evidence. The separate `core-current-contract.json` describes the current build cohort and is checked against live source inputs before the matrix packs a candidate; update it deliberately alongside a coherent core upgrade.
 
@@ -224,6 +224,33 @@ Repository administrators must verify real clean, failing and fork workflow beha
 For every candidate, retain source/run identity, native results, the tested tarball and digest, the dependency report and independent review. The EXUI code owners review engineering changes; name a security champion for weekly alert/update triage and monthly access, exception, toolchain and compatibility reviews. Assign remediation dates under the applicable policy instead of inventing a repository SLA. An escaped defect needs a cause-led regression that fails under the original fault.
 
 Library package publication remains disabled. Before adoption, consumer and release owners must accept real app builds/journeys, supported dependency cohorts, input/privacy and accessibility behaviour, an SBOM/licence review, retained evidence and a rollback rehearsal. A future authorised release must publish the tested bytes and verify the downloaded digest; successful synthetic fixtures alone do not establish those conditions.
+
+### Rehearse a candidate release set offline
+
+Use Node 24.22.2, the installed workspace dependencies and `/usr/bin/tar`. Prepare an expected release set from the independently retained package records, with one `name`, exact `version` and lowercase SHA-256 `sha256` per member. Include each Core, Translation facade, Media Viewer and payment artifact required by the candidate plan. This example shows the record shape for one member of a local preview set.
+
+```json
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "name": "@hmcts/rpx-xui-core-lib",
+      "version": "0.0.0",
+      "sha256": "<SHA-256 from the retained package evidence>"
+    }
+  ]
+}
+```
+
+Pass the expected record and the actual prepacked tarballs being checked. The package lane retains the Core tarball at `test-results/package-evidence/candidate.tgz` and its digest in `test-results/package.json` under `package.sha256`.
+
+```sh
+node scripts/check-release-set.mjs expected.json core.tgz translation.tgz viewer.tgz payment.tgz
+```
+
+The verifier reads the supplied files and writes a JSON confirmation to stdout only when every archive matches its expected digest, name and version. To rehearse partial publication, omit a member, then supply a member from the previous set. Both attempts must fail. Recheck the separately retained previous set, then supply the missing candidate member and verify the complete candidate again.
+
+This checks local package identities and completeness. The release owner still needs to agree the publishable version set, authorize trusted publication, verify the registry-resolved tuple and consumer locks, and rehearse recovery. See the [migration playbook](https://hmcts.atlassian.net/wiki/spaces/EXUI/pages/377619157).
 
 ## Design and contribution
 
@@ -438,11 +465,16 @@ There are three deliberate accessibility improvements over the legacy CommonLib 
 
 ### Rich-text editor migration coverage
 
-The Core rich-text editor has Chromium journeys for text entry and ordered-list serialization, keyboard indentation and outdentation of nested list items, and sanitising pasted HTML before it reaches the form value. It also sanitizes rich-text values supplied through a parent-owned form control before Angular delivers them to the editor callback: browser coverage verifies unsafe callback markup cannot execute or persist, safe text remains editable, and the stored form value is sanitized. Ordinary typing preserves citation-like text and does not apply Word-specific date-range spacing; that spacing remains part of the paste-normalization path. The checks assert rendered editor state and the stored form payload. Word/Docmosis variants, complete source-library parity, application integration and assistive-technology review remain open.
+The Core rich-text editor has Chromium journeys for text entry and ordered-list serialization, keyboard indentation and outdentation of nested list items, and sanitising pasted HTML before it reaches the form value. Initial and callback HTML keeps supported inline emphasis, alignment, indentation and ordered-list styles as safe markup before Angular delivers it to the editor. Browser coverage verifies unsafe callback markup cannot execute or persist, safe text remains editable, and the stored form value is sanitized. Typing and HTML or plain-text paste preserve legal citation brackets. On paste, explicit Markdown URL links become plain text labels and Word-specific date-range spacing still applies. The checks assert rendered editor state and the stored form payload. Word/Docmosis variants, complete source-library parity, application integration and assistive-technology review remain open.
 
 ### Case editor error-summary navigation
 
 Core error-summary links use a route-relative Angular fragment. In consumer apps with `<base href="/">`, a raw `href="#fieldId"` can resolve to the application root instead of the current case route. The local Chromium journey starts from a nested route and checks that the error target, route and unsaved form value survive. Consumer-app routing and provider integration still need acceptance.
+
+### Case viewer route resolution
+
+The resolver reuses a cached case only when its ID matches the route. A matching child route keeps the current view without emitting another case notification. Returning to the matching root route announces it again. For a different ID, the resolver loads the requested case or draft and writes its ID, jurisdiction and case type to `caseInfo` after a successful load. Lookups that redirect on a 403 or 404 resolve to `null` and leave `caseInfo` untouched. A 401 still rejects the lookup.
+
 ### Case editor activity polling
 
 Activity requests remain batched by case ID, while each rendered activity row now owns its own completion subject. Removing one row stops only the batch with no remaining rows; it cannot cancel another page's polling, and duplicate rows for one case remain independent. The migration contract covers batch teardown, same-case subscribers, timer cleanup and recovery after terminal polling errors. Consumer-side activity rendering and polling load still need integration verification.
@@ -479,6 +511,8 @@ The aggregate feature matrix requires the five editor Playwright drivers as well
 The full local suite now runs the editor source, selective-loading and packed checks before its existing contract gate. Editor feature results are written to `test-results/editor/features.html` and `test-results/editor-packed/features.html`. The source-based editor contracts also appear in the aggregate feature evidence matrix when the complete evidence run succeeds; the packed check remains a separate full-suite gate. A full-suite pass also requires every earlier gate, including lint, to pass.
 
 The case editor's conditional-show parser is generated from its checked-in Peggy grammar. After editing the grammar, run `yarn generate:condition-parser`; `yarn test:editor` verifies that the generated file matches it.
+
+The case-flag display pipe follows the [Toolkit async contract fix](https://github.com/hmcts/ccd-case-ui-toolkit/pull/2360). It releases the previous subscription when the input is cleared or the requested field is absent. When a different field's translation emits synchronously, its value or language fallback now appears on the first evaluation.
 
 The editor preserves the Toolkit's broad public `FormGroup` types. Its submit template uses Angular type escapes for the existing assumption that the `data` control is a form group; those escapes do not validate arbitrary host-provided controls at runtime.
 
@@ -537,6 +571,8 @@ After building, run `node scripts/core-yarn.mjs test:compatibility` for the plan
 Core accepts Media Viewer `4.2.48 || 4.2.49`; the development build stays pinned to 4.2.49. The 4.2.48 immutable artifact has identical declarations and runtime JavaScript apart from Angular compiler-version metadata, and passed the isolated editor native tests and 23 Chromium journeys. This does not establish real document-viewing, annotation or application acceptance. Viewer 4.2.45 and unpublished future versions are outside this verified selection. The legacy Translation class-identity requirement remains a separate cutover gate.
 
 The editor tests include a real rendered case-flag writer journey through location, type, comments and the CYA transition, followed by production submission-method failure and retry checks. It asserts persisted details immediately after type selection and verifies the initial snapshot survives failure and is absent after success. The pre-fix selector fails this browser check by removing the persisted detail. Refdata, translation, callback transport and unrelated service dependencies are synthetic; the external Viewer module is excluded from this flag-only host. This does not prove the routed CYA template, live application API or application provider wiring. Run `node scripts/core-yarn.mjs test:editor` and `node scripts/core-yarn.mjs test:editor:packed` locally on Node 24.22.2.
+
+The case-flag interpreter step requires an option from the Reference Data list before continuing in search mode. Typing the exact language name still requires selecting the option. Manual entry remains available through its checkbox. The selected label follows the page language. When the preferred label is missing, the flag stores the available Reference Data label in its own language field and keeps the option key. Keyboard users can activate the error-summary links to focus either input without leaving the page. These are intentional changes from Toolkit. Local Chromium coverage uses synthetic Reference Data and translation. The new selection error still needs verification against the live Welsh catalogue.
 
 Manage Org's CommonLib `Pagination` model is available as a type-only export from `@hmcts/rpx-xui-core-lib/ui/pagination`. Its required numeric fields remain `itemsPerPage`, `currentPage` and `totalItems`. Packed declaration checks exercise the actual user-table shape and reject missing fields or a string page index. Existing aggregate `ExuiCommonLibModule` imports still need feature-specific module replacements in each consumer; matching exported names alone do not establish template or provider compatibility.
 

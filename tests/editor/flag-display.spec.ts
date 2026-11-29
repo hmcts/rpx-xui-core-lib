@@ -2,24 +2,121 @@ import { describe, expect, it } from 'vitest';
 import { UpdateFlagTitleDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe';
 import { LanguageInterpreterDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/language-interpreter-display.pipe';
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, type Subscribable } from 'rxjs';
 import { FlagFieldDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe';
 
 export const registered = true;
 
+function createFlagDisplayPipe(language$ = new BehaviorSubject('en')): FlagFieldDisplayPipe {
+  return TestBed.runInInjectionContext(() => new FlagFieldDisplayPipe(
+    { language$ } as unknown as ConstructorParameters<typeof FlagFieldDisplayPipe>[0],
+    { markForCheck() {} } as unknown as ConstructorParameters<typeof FlagFieldDisplayPipe>[1]
+  ));
+}
+
 describe('Flag display migration contract', () => {
   it('switches languages and falls back when a translation is absent', () => {
     const language$ = new BehaviorSubject('en');
-    const pipe = TestBed.runInInjectionContext(() => new FlagFieldDisplayPipe({ language$ } as unknown as ConstructorParameters<typeof FlagFieldDisplayPipe>[0], { markForCheck() {} } as unknown as ConstructorParameters<typeof FlagFieldDisplayPipe>[1]));
+    const pipe = createFlagDisplayPipe(language$);
     const value = { flagCode: 'F', name: 'English', name_cy: 'Cymraeg' };
     expect(pipe.transform(value, 'name')).toBe('English');
     language$.next('cy');
     expect(pipe.transform(value, 'name')).toBe('Cymraeg');
     const fallback = { flagCode: 'G', name: 'Fallback', name_cy: '' };
-    expect(pipe.transform(fallback, 'name')).toBeNull();
     expect(pipe.transform(fallback, 'name')).toBe('Fallback');
     pipe.ngOnDestroy();
   });
+
+  it('switches between an observable and a subscribable and disposes the previous source', () => {
+    const pipe = createFlagDisplayPipe();
+    const first = new BehaviorSubject('first');
+    const second = new BehaviorSubject('second');
+    const subscribable: Subscribable<string> = {
+      subscribe: observer => second.subscribe(observer)
+    };
+
+    expect(pipe.transform(first)).toBe('first');
+    expect(first.observed).toBe(true);
+    first.next('updated');
+    expect(pipe.transform(first)).toBe('updated');
+    expect(pipe.transform(subscribable)).toBe('second');
+    expect(first.observed).toBe(false);
+    expect(second.observed).toBe(true);
+    pipe.ngOnDestroy();
+    expect(second.observed).toBe(false);
+  });
+
+  it('returns the resolved value of a non-Promise thenable', async () => {
+    const pipe = createFlagDisplayPipe();
+    const promise = Promise.resolve('resolved');
+    const thenable: PromiseLike<string> = { then: promise.then.bind(promise) };
+
+    expect(pipe.transform(thenable)).toBeNull();
+    await promise;
+    expect(pipe.transform(thenable)).toBe('resolved');
+    pipe.ngOnDestroy();
+  });
+
+  it('ignores a pending thenable after switching to a translated field', async () => {
+    const pipe = createFlagDisplayPipe(new BehaviorSubject('cy'));
+    let resolvePending!: (value: string) => void;
+    const pending = new Promise<string>(resolve => { resolvePending = resolve; });
+    let subscribed = false;
+    const thenable: PromiseLike<string> = {
+      then: (onFulfilled, onRejected) => {
+        subscribed = true;
+        return pending.then(onFulfilled, onRejected);
+      }
+    };
+    const flag = { flagCode: 'F', name: 'English', name_cy: 'Cymraeg' };
+
+    expect(pipe.transform(thenable)).toBeNull();
+    expect(subscribed).toBe(true);
+    expect(pipe.transform(flag, 'name')).toBe('Cymraeg');
+    resolvePending('stale');
+    await pending;
+    expect(pipe.transform(flag, 'name')).toBe('Cymraeg');
+    pipe.ngOnDestroy();
+  });
+
+  it('clears the active translation for null and undefined inputs', () => {
+    const language$ = new BehaviorSubject('en');
+    const pipe = createFlagDisplayPipe(language$);
+    const flag = { flagCode: 'F', name: 'English' };
+
+    expect(pipe.transform(flag, 'name')).toBe('English');
+    expect(language$.observed).toBe(true);
+    expect(pipe.transform(null)).toBeNull();
+    expect(language$.observed).toBe(false);
+    expect(pipe.transform(flag, 'name')).toBe('English');
+    expect(language$.observed).toBe(true);
+    expect(pipe.transform(undefined)).toBeNull();
+    expect(language$.observed).toBe(false);
+    pipe.ngOnDestroy();
+  });
+
+  it('clears missing fields and switches between async and cached bilingual values', () => {
+    const language$ = new BehaviorSubject('en');
+    const pipe = createFlagDisplayPipe(language$);
+    const flag = { flagCode: 'F', name: 'English', name_cy: 'Cymraeg' };
+    const asyncValue = new BehaviorSubject('async');
+
+    expect(pipe.transform(flag, 'name')).toBe('English');
+    expect(pipe.transform(flag, 'missing')).toBeNull();
+    expect(language$.observed).toBe(false);
+    expect(pipe.transform(asyncValue)).toBe('async');
+    expect(asyncValue.observed).toBe(true);
+    expect(pipe.transform(flag, 'name')).toBe('English');
+    expect(asyncValue.observed).toBe(false);
+    language$.next('cy');
+    expect(pipe.transform(flag, 'name')).toBe('Cymraeg');
+    expect(pipe.transform(asyncValue)).toBe('async');
+    expect(language$.observed).toBe(false);
+    expect(pipe.transform(flag, 'missing')).toBeNull();
+    expect(asyncValue.observed).toBe(false);
+    pipe.ngOnDestroy();
+  });
+
   it('shows interpreter language in the selected language with fallback', () => {
     const language$ = new BehaviorSubject('cy');
     const pipe = TestBed.runInInjectionContext(() => new LanguageInterpreterDisplayPipe({ language$ } as unknown as ConstructorParameters<typeof LanguageInterpreterDisplayPipe>[0], { markForCheck() {} } as unknown as ConstructorParameters<typeof LanguageInterpreterDisplayPipe>[1]));
