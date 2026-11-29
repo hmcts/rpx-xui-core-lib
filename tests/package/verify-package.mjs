@@ -8,6 +8,8 @@ import { inspectLoadingGraph, assertPackedBytes, assertEagerDateFailure } from '
 import { probeLoading } from '../editor/selective-loading-lib.mjs';
 import { findForbiddenExternalImports } from './entry-graph-contract.mjs';
 import { createHash, randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { checkNodeHttpDependencies, expressMinimum } from './node-http-dependencies.mjs';
 import { createServer } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
@@ -56,6 +58,15 @@ async function check(id, action) {
   report.tests.push({ id, status: 'passed' });
   console.log(`PASS ${id}`);
   return result;
+}
+
+/** @param {string} label @param {string} consumer @param {'' | '/security'} entry */
+async function checkPackedExpress(label, consumer, entry = '/security') {
+  const fromConsumer = createRequire(join(consumer, 'package.json'));
+  const fromServer = createRequire(fromConsumer.resolve(`@hmcts/rpx-xui-core-lib/node/server${entry}`));
+  const versions = checkNodeHttpDependencies(fromServer);
+  assert.equal(versions.express, expressMinimum);
+  await writeFile(join(evidence, `${label}-node-http-dependencies.json`), JSON.stringify(versions, null, 2) + '\n');
 }
 
 async function availableLocalPort() {
@@ -262,7 +273,7 @@ try {
     const missing = await run('node-security-missing-peer', ['--input-type=module', '-e', "await import('@hmcts/rpx-xui-core-lib/node/server/security');"], nodeOnlyConsumer, 1);
     assert.match(missing, /Cannot find module ['"]helmet['"]/);
     const serverManifest = JSON.parse(await readFile(join(nodeOnlyConsumer, 'package.json'), 'utf8'));
-    serverManifest.dependencies.express = '5.2.1';
+    serverManifest.dependencies.express = expressMinimum;
     await writeFile(join(nodeOnlyConsumer, 'package.json'), JSON.stringify(serverManifest) + '\n');
     await run('node-server-peer-lock', [yarn, 'install', '--mode=update-lockfile'], nodeOnlyConsumer);
     const serverLock = await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8');
@@ -272,16 +283,7 @@ try {
     await run('server-without-helmet', ['--input-type=commonjs', '-e', "const assert=require('node:assert/strict');const {xuiNode,getLogger}=require('@hmcts/rpx-xui-core-lib/node/server');assert.ok(xuiNode);assert.equal(typeof getLogger,'function');assert.ok(!Object.keys(require.cache).some(path=>path.includes('/node_modules/helmet/')));"], nodeOnlyConsumer);
   });
 
-  await check('package.express-5_3_0-peer', async () => {
-    const serverManifest = JSON.parse(await readFile(join(nodeOnlyConsumer, 'package.json'), 'utf8'));
-    serverManifest.dependencies.express = '5.3.0';
-    await writeFile(join(nodeOnlyConsumer, 'package.json'), JSON.stringify(serverManifest) + '\n');
-    await run('node-express-5_3_0-lock', [yarn, 'install', '--mode=update-lockfile'], nodeOnlyConsumer);
-    const serverLock = await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8');
-    await run('node-express-5_3_0-install', [yarn, 'install', '--immutable'], nodeOnlyConsumer);
-    assert.equal(await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8'), serverLock);
-    await run('node-express-5_3_0-import', ['--input-type=commonjs', '-e', "const assert=require('node:assert/strict');const {xuiNode,getLogger}=require('@hmcts/rpx-xui-core-lib/node/server');assert.ok(xuiNode);assert.equal(typeof getLogger,'function');assert.equal(require('express/package.json').version,'5.3.0');"], nodeOnlyConsumer);
-  });
+  await check('package.express-5_3_0-peer', () => checkPackedExpress('node-server', nodeOnlyConsumer, ''));
 
   await check('package.angular-20_3_31-cohort-build', async () => {
     const uiConsumer = join(scratch, 'angular-20.3.31-consumer');
@@ -499,6 +501,7 @@ try {
     const compiled = buildSync({ entryPoints: ['node-security-types.ts'], absWorkingDir: consumer, bundle: true,
       platform: 'node', format: 'cjs', packages: 'external', metafile: true, outfile: join(consumer, 'node-security-config.cjs') });
     for (const app of ['mc', 'mo', 'ao']) assert.ok(Object.keys(compiled.metafile.inputs).some(path => path.endsWith(`node-csp-config/${app}.ts`)));
+    await checkPackedExpress('node-security-consumer', consumer);
     await run('node-security-consumer-runtime', ['node-security-runtime.mjs'], consumer);
   });
 
@@ -546,6 +549,7 @@ try {
       await run(`${label}-version`, ['--input-type=commonjs', '-e', "const assert=require('node:assert/strict');const {createRequire}=require('node:module');const fromCore=createRequire(require.resolve('@hmcts/rpx-xui-core-lib/node/server/security'));assert.equal(fromCore('helmet'),require('helmet'));assert.equal(require('./node_modules/helmet/package.json').version,process.argv[1]);", version], cohort);
       await run(`${label}-types`, [compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022', '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', 'node-security-types.ts'], cohort);
       buildSync({ entryPoints: ['node-security-types.ts'], absWorkingDir: cohort, bundle: true, platform: 'node', format: 'cjs', packages: 'external', outfile: join(cohort, 'node-security-config.cjs') });
+      await checkPackedExpress(label, cohort);
       await run(`${label}-http`, ['node-security-runtime.mjs'], cohort);
       await run(`${label}-audit`, [yarn, 'npm', 'audit', '--all', '--recursive', '--json'], cohort);
       const browserReport = join(evidence, `${label}-browser.json`);

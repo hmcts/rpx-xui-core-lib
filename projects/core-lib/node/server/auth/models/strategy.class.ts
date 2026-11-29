@@ -18,6 +18,8 @@ export abstract class Strategy extends events.EventEmitter {
 
     protected readonly router: Router
 
+    protected callbackRouteRegistered = false
+
     protected readonly logger: XuiLogger
 
     protected options: AuthOptions = {
@@ -363,6 +365,7 @@ export abstract class Strategy extends events.EventEmitter {
             this.router.get(AUTH.ROUTE.KEEPALIVE_ROUTE, this.authRouteHandler)
             this.router.get(AUTH.ROUTE.LOGIN, this.setCallbackURL, this.loginHandler)
             this.router.get(AUTH.ROUTE.OAUTH_CALLBACK, this.callbackHandler)
+            this.callbackRouteRegistered = true
             this.router.get(AUTH.ROUTE.LOGOUT, this.logout)
         }
         this.addHeaders()
@@ -538,6 +541,7 @@ export abstract class Strategy extends events.EventEmitter {
         const url = this.getUrlFromOptions(this.options)
         try {
             const axiosConfig = {
+                timeout: 15000,
                 headers: { 'content-type': 'application/x-www-form-urlencoded' },
             }
 

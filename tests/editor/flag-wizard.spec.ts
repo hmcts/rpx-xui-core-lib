@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createFlagWriterFixture } from './flag-writer-host';
+import { createFlagWriterFixture, interpreterFlagTypes } from './flag-writer-host';
 
 describe('Case flag writer rendered journey', () => {
   it('preserves persisted details through the real writer location type and comment stages', async () => {
@@ -34,6 +34,81 @@ describe('Case flag writer rendered journey', () => {
     expect(flags.value.details[0].id).toBe('existing');
     expect(flags.value.details[1].value.name).toBe('New concern');
     expect(fixture.componentInstance.formGroup.valid).toBe(true);
+    fixture.destroy();
+  });
+});
+
+async function openInterpreter(language: 'en' | 'cy') {
+  const host = await createFlagWriterFixture(language);
+  const { fixture, refdata } = host;
+  const next = (): void => {
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+  };
+  (fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement).click();
+  fixture.detectChanges();
+  next();
+  refdata.next(interpreterFlagTypes());
+  fixture.detectChanges();
+  (fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement).click();
+  fixture.detectChanges();
+  next();
+  return { ...host, next, writer: fixture.componentInstance };
+}
+
+describe('Case flag interpreter selection', () => {
+  it('requires an option even when the search text matches exactly', async () => {
+    const { fixture, writer, next } = await openInterpreter('en');
+    const search = writer.caseFlagParentFormGroup.get('languageSearchTerm');
+    search.setValue('Arabic');
+    next();
+    expect(fixture.nativeElement.querySelector('ccd-search-language-interpreter')).not.toBeNull();
+    expect(writer.errorMessages).toEqual([expect.objectContaining({ fieldId: 'languageSearchTerm' })]);
+    search.setValue(writer.flagType.listOfValues[0]);
+    next();
+    expect(fixture.nativeElement.querySelector('ccd-add-comments')).not.toBeNull();
+    expect(writer.errorMessages).toEqual([]);
+    fixture.destroy();
+  });
+
+  it('keeps reference language values in their own locale fields', async () => {
+    const welsh = await openInterpreter('cy');
+    const search = welsh.writer.caseFlagParentFormGroup.get('languageSearchTerm');
+    search.setValue(welsh.writer.flagType.listOfValues[0]);
+    expect(welsh.writer.populateNewFlagDetailInstance()).toMatchObject({
+      subTypeKey: 'AR', subTypeValue: 'Arabic', subTypeValue_cy: null
+    });
+    search.setValue(welsh.writer.flagType.listOfValues[1]);
+    expect(welsh.writer.populateNewFlagDetailInstance()).toMatchObject({
+      subTypeKey: 'CY', subTypeValue: null, subTypeValue_cy: 'Cymraeg'
+    });
+    welsh.fixture.destroy();
+
+    const english = await openInterpreter('en');
+    english.writer.caseFlagParentFormGroup.get('languageSearchTerm').setValue(english.writer.flagType.listOfValues[2]);
+    expect(english.writer.populateNewFlagDetailInstance()).toMatchObject({
+      subTypeKey: 'TEST-CY-ONLY', subTypeValue: null, subTypeValue_cy: 'Iaith brawf'
+    });
+    english.fixture.destroy();
+  });
+
+  it('keeps manual entry separate from search text', async () => {
+    const { fixture, writer, next } = await openInterpreter('cy');
+    const form = writer.caseFlagParentFormGroup;
+    (fixture.nativeElement.querySelector('#enter-language-manually') as HTMLInputElement).click();
+    fixture.detectChanges();
+    next();
+    expect(writer.errorMessages).toEqual([expect.objectContaining({ fieldId: 'manual-language-entry' })]);
+    form.get('manualLanguageEntry').setValue('Portuguese');
+    form.get('languageSearchTerm').setValue('Arabic');
+    next();
+    expect(writer.errorMessages).toEqual([expect.objectContaining({ fieldId: 'languageSearchTerm' })]);
+    form.get('languageSearchTerm').setValue('');
+    next();
+    expect(writer.errorMessages).toEqual([]);
+    expect(writer.populateNewFlagDetailInstance()).toMatchObject({
+      subTypeKey: null, subTypeValue: null, subTypeValue_cy: 'Portuguese'
+    });
     fixture.destroy();
   });
 });

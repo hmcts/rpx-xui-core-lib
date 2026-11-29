@@ -1,6 +1,7 @@
 
 
 import { createServer } from 'node:http'
+import session from 'express-session'
 import { oidc, OpenID } from './openid.class'
 import passport from 'passport'
 import express, { NextFunction, Request, response, Response, Router } from 'express'
@@ -515,6 +516,69 @@ test('OIDC initialiseStrategy', async () => {
     await oidc.initialiseStrategy(options)
     expect(spyGetNewStrategy).toHaveBeenCalled()
     expect(spyUseStrategy).toHaveBeenCalled()
+})
+
+test('registered OIDC callback validates the new login without refreshing the old session', async () => {
+    const openId = new OpenID(Router())
+    const issuer = new Issuer({
+        issuer: 'https://idam.test', token_endpoint: 'https://idam.test/token', userinfo_endpoint: 'https://idam.test/userinfo',
+    })
+    jest.spyOn(openId, 'discoverIssuer').mockResolvedValue(issuer)
+    jest.spyOn(openId, 'isTokenExpired').mockReturnValue(true)
+    const app = express()
+    app.use(session({ secret: 'synthetic-test-session-secret', resave: false, saveUninitialized: true }))
+    app.use((req, _res, next) => {
+        Object.assign(req.session, {
+            passport: { user: { tokenset: { accessToken: 'old-access', refreshToken: 'old-refresh' } } },
+            recovery: { state: 'new-login-state', nonce: 'new-login-nonce', response_type: 'code' },
+            callbackURL: 'http://service.test/oauth2/callback',
+        })
+        next()
+    })
+    app.use(openId.configure({ ...options, sessionKey: 'recovery', useRoutes: true, responseTypes: ['code'], callbackURL: AUTH.ROUTE.OAUTH_CALLBACK }))
+    await openId.waitUntilReady()
+    const client = openId.getClient()!
+    const refresh = jest.spyOn(client, 'refresh').mockRejectedValue(new Error('expired refresh grant'))
+    const exchange = jest.spyOn(client, 'grant').mockRejectedValue(new Error('synthetic provider unavailable'))
+    const callback = jest.spyOn(client, 'callback')
+    openId.on(AUTH.EVENT.AUTHENTICATE_SUCCESS, (req: Request, res: Response) => {
+        const user = (req.session as MySessionData).passport.user
+        res.json({ subject: user.userinfo.sub, replacedAccessToken: user.tokenset.accessToken === 'new-access' })
+    })
+    app.use((_err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+        void _next
+        res.sendStatus(503)
+    })
+    const server = createServer(app)
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+    try {
+        const address = server.address()
+        if (!address || typeof address === 'string') throw new Error('Test server did not bind a TCP port')
+        const origin = `http://127.0.0.1:${address.port}`
+        const get = (path: string) => fetch(origin + path, { redirect: 'manual' })
+        const rejected = await get('/oauth2/callback?code=test-code&state=mismatched')
+        expect(rejected.headers.get('location')).toBe(AUTH.ROUTE.EXPIRED_LOGIN_LINK)
+        expect(exchange).not.toHaveBeenCalled()
+        const returned = await get('/oauth2/callback?code=test-code&state=new-login-state')
+        expect(returned.status).toBe(302)
+        expect(callback.mock.lastCall?.[2]).toMatchObject({ state: 'new-login-state', nonce: 'new-login-nonce' })
+        expect(exchange).toHaveBeenCalledTimes(1)
+
+        // Model a provider-verified response at the client boundary, then let Passport replace the session.
+        callback.mockResolvedValueOnce(new TokenSet({ access_token: 'new-access' }))
+        const userinfo = { sub: 'new-user', roles: ['caseworker'] }
+        jest.spyOn(client, 'userinfo').mockResolvedValueOnce(userinfo)
+        const accepted = await get('/oauth2/callback?code=test-code&state=new-login-state')
+        expect(accepted.status).toBe(200)
+        expect(await accepted.json()).toEqual({ subject: 'new-user', replacedAccessToken: true })
+        expect(refresh).not.toHaveBeenCalled()
+        expect((await get('/oauth2/callback/other')).status).toBe(503)
+        expect((await fetch(origin + AUTH.ROUTE.OAUTH_CALLBACK, { method: 'POST' })).status).toBe(503)
+        expect(refresh).toHaveBeenCalledTimes(2)
+    } finally {
+        passport.unuse(openId.strategyName)
+        await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+    }
 })
 
 test('OIDC discovery recovers from one transient provider failure with its bounded retry', async () => {
@@ -1075,9 +1139,10 @@ test('generateToken', async () => {
     spyOnGetRequestBody.mockReturnValue('somebody')
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- keep this inherited provider fixture shape; contract-specific tests constrain the runtime behavior.
     const spyHttp = jest.spyOn(http, 'post').mockImplementation(async () => await Promise.resolve({} as any))
-    oidc.generateToken()
+    await oidc.generateToken()
     expect(spyOnGetUrlFromOptions).toHaveBeenCalled()
     const axiosConfig = {
+        timeout: 15000,
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
     }
     expect(spyHttp).toHaveBeenCalledWith('someUrl', 'somebody', axiosConfig)
