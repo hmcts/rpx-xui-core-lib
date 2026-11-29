@@ -86,7 +86,8 @@ export class OpenID extends AuthStrategy {
     public keepAliveHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         const path = typeof req.path === 'string' ? req.path : ''
         const recoveryPath = path.replace(/\/+$/, '')
-        if (recoveryPath === AUTH.ROUTE.LOGIN || recoveryPath === AUTH.ROUTE.LOGOUT) {
+        const isLoginCallback = this.callbackRouteRegistered && req.method === 'GET' && path === AUTH.ROUTE.OAUTH_CALLBACK
+        if (recoveryPath === AUTH.ROUTE.LOGIN || recoveryPath === AUTH.ROUTE.LOGOUT || isLoginCallback) {
             return next()
         }
 
