@@ -2146,6 +2146,22 @@
       },
       {
         "projectName": "chromium",
+        "title": "preserves supported inline formatting from the rich-text initial value"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves supported inline formatting from the rich-text callback"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves legal citations pasted as plain text"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves legal citations pasted as HTML"
+      },
+      {
+        "projectName": "chromium",
         "title": "does not apply Word date-range spacing to text typed into the editor"
       },
       {
@@ -2195,6 +2211,18 @@
       {
         "projectName": "chromium",
         "title": "writes a new case flag through the real wizard while preserving persisted details"
+      },
+      {
+        "projectName": "chromium",
+        "title": "blocks typed interpreter search and submits the selected English fallback in Welsh"
+      },
+      {
+        "projectName": "chromium",
+        "title": "displays and submits a bilingual interpreter option in Welsh"
+      },
+      {
+        "projectName": "chromium",
+        "title": "links the interpreter summary to manual entry and submits the manual text"
       },
       {
         "projectName": "chromium",
@@ -2493,6 +2521,11 @@
       "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts",
       "Case edit page form patch contract reports a required field using its component prefix",
       "Flag display migration contract switches languages and falls back when a translation is absent",
+      "Flag display migration contract switches between an observable and a subscribable and disposes the previous source",
+      "Flag display migration contract returns the resolved value of a non-Promise thenable",
+      "Flag display migration contract ignores a pending thenable after switching to a translated field",
+      "Flag display migration contract clears the active translation for null and undefined inputs",
+      "Flag display migration contract clears missing fields and switches between async and cached bilingual values",
       "Collection field migration contract renders an accessible close button for each migrated dialog",
       "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
       "Collection field migration contract preserves distinct prefixes for complex items and labels",
@@ -2566,6 +2599,10 @@
       "Conditional form migration contract disables a hidden validated field and re-enables it when shown",
       "Page fields migration contract selects current page controls and preserves field ordering",
       "Case view tabs migration contract selects a URL fragment by label and scrolls the selected tab into view",
+      "Case resolver cache identity loads a requested draft through the draft service",
+      "Case resolver cache identity loads the requested child case and records its own case information",
+      "Case resolver cache identity preserves lookup redirects and rejects other failures without writing case information",
+      "Case resolver cache identity reuses a matching child case and announces matching root views",
       "Case resolver fallback migration contract prioritises case manager roles and falls back safely for malformed user details",
       "Case resolver fallback migration contract routes restricted and missing cases without emitting a case",
       "Case view alert migration contract shows a safe message for a case lookup failure and suppresses access errors",
@@ -2591,6 +2628,9 @@
       "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists",
       "Case flag writer migration contract restores matching flag statuses in root and nested details",
       "Case flag writer migration contract submits a selected new flag with persisted details and retains the snapshot for retry",
+      "Case flag interpreter selection requires an option even when the search text matches exactly",
+      "Case flag interpreter selection keeps reference language values in their own locale fields",
+      "Case flag interpreter selection keeps manual entry separate from search text",
       "Case flag writer rendered journey preserves persisted details through the real writer location type and comment stages",
       "Case flag writer migration contract replaces only a prior unsaved flag when the writer adds another flag",
       "Dynamic list sanitiser migration contract preserves list definition order for nested multiselect fields",

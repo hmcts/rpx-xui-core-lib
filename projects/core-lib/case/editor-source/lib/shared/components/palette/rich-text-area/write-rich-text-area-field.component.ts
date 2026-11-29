@@ -12,6 +12,22 @@ import { Subscription } from 'rxjs';
 import { Constants } from '../../../commons/constants';
 import { CaseField } from '../../../domain/definition/case-field.model';
 import { AbstractFieldWriteComponent } from '../base-field/abstract-field-write.component';
+import {
+  cssLengthToPixels,
+  cssMarginLeftLength,
+  cssStyleLength,
+  firstTextNode,
+  hasBoldStyle,
+  normaliseAlign,
+  normaliseBlockFormatting,
+  normaliseDataIndent,
+  normaliseOrderedListStyles,
+  normaliseSupportedInlineFormatting,
+  orderedListTypeFromStyle,
+  removeLeadingIndentWhitespace,
+  transformTextNodes,
+  wrapBoldInlineContents
+} from './rich-text-formatting';
 import { containsUnsafeRichTextMarkup, removeUnsafeRichTextElements, sanitiseRichTextDocument, sanitiseRichTextValue } from './rich-text-sanitizer';
 
 type RichTextToolbarCommand = 'undo' | 'redo' | 'bold' | 'italic' | 'underline' | 'paragraph' | 'heading' | 'indent' | 'outdent' | 'ordered_list' | 'bullet_list';
@@ -63,13 +79,7 @@ function orderedListTypeForStyle(style: RichTextOrderedListStyle): string | null
 const WORD_COLUMN_SPACING = 12;
 const MAX_INDENT = 6;
 const DEFAULT_HEADING_LEVEL: RichTextHeadingLevel = 3;
-const CSS_LENGTH_UNITS = ['rem', 'px', 'pt', 'in', 'cm', 'mm', 'em'];
 const controlsWithRichTextSanitiser = new WeakSet<FormControl>();
-const BLOCK_NODE_NAMES = new Set([
-  'address', 'article', 'aside', 'blockquote', 'div', 'dl', 'fieldset', 'figcaption', 'figure', 'footer', 'form',
-  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'li', 'main', 'nav', 'ol', 'p', 'pre', 'section', 'table', 'ul'
-]);
-
 const richTextNodes = {
   ...editorNodes,
   heading: {
@@ -1146,28 +1156,26 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     const documentElement = new DOMParser().parseFromString(html, 'text/html');
     removeUnsafeRichTextElements(documentElement);
     this.normaliseWordStylesheetFormatting(documentElement);
-    this.normaliseOrderedListStyles(documentElement);
+    normaliseOrderedListStyles(documentElement.body);
     this.removeWordNoise(documentElement);
     this.normaliseWordSpacing(documentElement);
     this.normaliseWordTables(documentElement);
     this.normaliseWordSemanticBlocks(documentElement);
     this.convertWordLists(documentElement);
     this.normaliseNestedListStructure(documentElement);
-    this.normaliseSupportedInlineFormatting(documentElement);
-    this.normaliseBlockFormatting(documentElement);
+    normaliseSupportedInlineFormatting(documentElement.body);
+    normaliseBlockFormatting(documentElement.body, (element) => this.indentLevelFromWordTab(element));
     this.normalisePastedListSpacing(documentElement);
     this.removeUnsupportedMarkup(documentElement);
     this.normaliseDateRangeSpacing(documentElement);
     this.removeUnsupportedAttributes(documentElement);
     this.normaliseDocmosisInlineFormatting(documentElement);
+    transformTextNodes(documentElement.body, (value) => this.normalisePlainTextValue(value));
     const hasMeaningfulContent = this.hasMeaningfulRichTextContent(documentElement);
     if (hasMeaningfulContent) {
       this.preserveDocmosisBlankParagraphs(documentElement);
     }
-    const sanitisedValue = sanitiseRichTextDocument(documentElement);
-    return hasMeaningfulContent
-      ? this.normalisePlainTextValue(sanitisedValue)
-      : '';
+    return hasMeaningfulContent ? sanitiseRichTextDocument(documentElement) : '';
   }
 
   public normaliseRichTextValue(value: string): string {
@@ -1178,12 +1186,12 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     const documentElement = new DOMParser().parseFromString(value, 'text/html');
     removeUnsafeRichTextElements(documentElement);
     this.normaliseWordStylesheetFormatting(documentElement);
-    this.normaliseOrderedListStyles(documentElement);
+    normaliseOrderedListStyles(documentElement.body);
     this.normaliseWordSpacing(documentElement);
     this.normaliseWordTables(documentElement);
     this.normaliseWordSemanticBlocks(documentElement);
-    this.normaliseSupportedInlineFormatting(documentElement);
-    this.normaliseBlockFormatting(documentElement);
+    normaliseSupportedInlineFormatting(documentElement.body);
+    normaliseBlockFormatting(documentElement.body, (element) => this.indentLevelFromWordTab(element));
     this.removeUnsupportedMarkup(documentElement);
     this.removeUnsupportedAttributes(documentElement);
     this.normaliseDocmosisInlineFormatting(documentElement);
@@ -1474,10 +1482,10 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
       const rules = this.stylesheetRules(stylesheet);
 
       rules.forEach(([selectors, declarations]) => {
-        const hasBoldStyle = this.hasBoldStyle(declarations);
+        const bold = hasBoldStyle(declarations);
         const headingLevel = this.wordOutlineLevel(declarations);
-        const orderedListType = this.orderedListTypeFromStyle(declarations);
-        if (!hasBoldStyle && !headingLevel && !orderedListType) {
+        const orderedListType = orderedListTypeFromStyle(declarations);
+        if (!bold && !headingLevel && !orderedListType) {
           return;
         }
 
@@ -1498,8 +1506,8 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
               }
               // A Word heading style is rendered bold by the corresponding h1-h3
               // element. Only retain a strong mark for independently bold text.
-              if (hasBoldStyle && !headingLevel) {
-                this.wrapBoldInlineContents(documentElement, element);
+              if (bold && !headingLevel) {
+                wrapBoldInlineContents(documentElement, element);
               }
             });
           } catch {
@@ -1508,30 +1516,6 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
         });
       });
     });
-  }
-
-  private normaliseOrderedListStyles(documentElement: Document): void {
-    const orderedLists = documentElement.body.querySelectorAll('ol');
-
-    orderedLists.forEach((list: HTMLOListElement) => {
-      const listType = this.orderedListTypeFromStyle(list.getAttribute('style') || '');
-      if (listType) {
-        list.setAttribute('type', listType);
-      }
-    });
-  }
-
-  private orderedListTypeFromStyle(style: string): string | null {
-    const listStyle = (this.cssStyleValue(style, 'list-style-type') || '').toLowerCase();
-    const wordListStyle = (this.cssStyleValue(style, 'mso-level-number-format') || '').toLowerCase();
-
-    if (listStyle === 'lower-alpha' || listStyle === 'lower-latin' || wordListStyle === 'alpha-lower') {
-      return 'a';
-    }
-    if (listStyle === 'lower-roman' || wordListStyle === 'roman-lower') {
-      return 'i';
-    }
-    return null;
   }
 
   private stylesheetRules(stylesheet: string): Array<[string, string]> {
@@ -1661,7 +1645,7 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
 
     const styledElements = [element].concat(Array.prototype.slice.call(element.querySelectorAll('[style]')) as HTMLElement[]);
     const largestFontSize = styledElements.reduce((largestSize, styledElement) => {
-      const fontSize = this.cssLengthToPixels(this.cssStyleLength(styledElement.getAttribute('style') || '', 'font-size'));
+      const fontSize = cssLengthToPixels(cssStyleLength(styledElement.getAttribute('style') || '', 'font-size'));
       return Math.max(largestSize, fontSize);
     }, 0);
     return largestFontSize >= 24 ? 1 : null;
@@ -1756,8 +1740,8 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     const elements = documentElement.body.querySelectorAll('*');
 
     elements.forEach((element: HTMLElement) => {
-      const dataIndent = this.normaliseDataIndent(element.dataset.indent);
-      const align = this.normaliseAlign(element.getAttribute('align'));
+      const dataIndent = normaliseDataIndent(element.dataset.indent);
+      const align = normaliseAlign(element.getAttribute('align'));
       const listStart = element.tagName.toLowerCase() === 'ol'
         ? this.normaliseListStart(element.getAttribute('start'))
         : null;
@@ -1793,72 +1777,6 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     return listStart > 1 ? listStart.toString() : null;
   }
 
-  private normaliseSupportedInlineFormatting(documentElement: Document): void {
-    const elements = documentElement.body.querySelectorAll('*');
-
-    elements.forEach((element) => {
-      const htmlElement = element as HTMLElement;
-      const style = htmlElement.getAttribute('style') || '';
-      if (!style || this.isWordLayoutContainer(htmlElement)) {
-        return;
-      }
-
-      // Heading elements provide their own bold presentation. Do not turn that
-      // semantic heading weight into an independently selected Bold mark.
-      const isHeading = /^h[1-3]$/i.test(htmlElement.tagName);
-      if (this.hasBoldStyle(style) && !isHeading) {
-        this.wrapBoldInlineContents(documentElement, htmlElement);
-      }
-      if (this.hasItalicStyle(style)) {
-        this.wrapInlineContents(documentElement, htmlElement, 'em');
-      }
-      if (this.hasUnderlineStyle(style)) {
-        this.wrapInlineContents(documentElement, htmlElement, 'u');
-      }
-    });
-  }
-
-  private isWordLayoutContainer(element: HTMLElement): boolean {
-    return /^(col|colgroup|table|tbody|td|tfoot|th|thead|tr)$/i.test(element.tagName);
-  }
-
-  private normaliseBlockFormatting(documentElement: Document): void {
-    const blockElements = Array.prototype.slice.call(documentElement.body.querySelectorAll('p, h1, h2, h3, h4, h5, h6, blockquote'));
-
-    blockElements.forEach((element: HTMLElement, index: number) => {
-      const style = element.getAttribute('style') || '';
-      const existingIndent = this.normaliseDataIndent(element.dataset.indent);
-      const styleIndent = this.indentLevelFromStyle(style);
-      const tabIndent = this.indentLevelFromWordTab(element);
-      const indent = this.maximumIndent(existingIndent, styleIndent, tabIndent);
-      const align = this.normaliseAlign(element.getAttribute('align')) || this.normaliseAlign(this.cssStyleValue(style, 'text-align'));
-
-      if (/text-transform\s*:\s*uppercase/i.test(style)) {
-        this.transformTextNodes(element, (value) => value.toUpperCase());
-      }
-      if (this.hasVisibleBottomBorder(style)) {
-        const hasText = !!(element.textContent || '').replace(/[\u200b-\u200d\ufeff\u00a0]/g, ' ').trim();
-        const heading = hasText ? element : this.previousTextBlock(blockElements, index);
-        if (heading) {
-          this.wrapInlineContents(documentElement, heading, 'strong');
-        }
-        const horizontalRule = documentElement.createElement('hr');
-        element.parentNode.insertBefore(horizontalRule, hasText ? element.nextSibling : element);
-        if (!hasText) {
-          element.remove();
-          return;
-        }
-      }
-      if (indent) {
-        element.dataset.indent = indent;
-        this.removeLeadingIndentWhitespace(element);
-      }
-      if (align) {
-        element.setAttribute('align', align);
-      }
-    });
-  }
-
   private normalisePastedListSpacing(documentElement: Document): void {
     const listItems = Array.prototype.slice.call(documentElement.body.querySelectorAll('li')) as HTMLElement[];
 
@@ -1866,233 +1784,10 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
       const paragraphs = Array.prototype.slice.call(listItem.querySelectorAll('p')) as HTMLElement[];
       paragraphs.forEach((paragraph) => {
         delete paragraph.dataset.indent;
-        this.removeLeadingIndentWhitespace(paragraph);
+        removeLeadingIndentWhitespace(paragraph);
       });
-      this.removeLeadingIndentWhitespace(listItem);
+      removeLeadingIndentWhitespace(listItem);
     });
-  }
-
-  private transformTextNodes(element: HTMLElement, transform: (value: string) => string): void {
-    const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    let textNode = walker.nextNode();
-    while (textNode) {
-      textNode.textContent = transform(textNode.textContent || '');
-      textNode = walker.nextNode();
-    }
-  }
-
-  private hasVisibleBottomBorder(style: string): boolean {
-    const border = this.cssStyleValue(style, 'border-bottom') || this.cssStyleValue(style, 'mso-border-bottom-alt');
-    return !!border && !/^(?:none|0(?:px|pt)?)(?:\s|$)/i.test(border) && !/transparent/i.test(border);
-  }
-
-  private previousTextBlock(blockElements: HTMLElement[], index: number): HTMLElement {
-    for (let blockIndex = index - 1; blockIndex >= 0; blockIndex--) {
-      const block = blockElements[blockIndex];
-      if (block.parentNode && (block.textContent || '').replace(/[\u200b-\u200d\ufeff\u00a0]/g, ' ').trim()) {
-        return block;
-      }
-    }
-    return null;
-  }
-
-  private hasBoldStyle(style: string): boolean {
-    const fontWeightMatch = /(?:mso-bidi-)?font-weight\s*:\s*([^;]+)/i.exec(style);
-    if (!fontWeightMatch) {
-      return /(?:^|;)\s*font\s*:[^;]*\bbold\b/i.test(style);
-    }
-
-    const fontWeight = fontWeightMatch[1].trim().toLowerCase();
-    return fontWeight === 'bold' || fontWeight === 'bolder' || Number(fontWeight) >= 600;
-  }
-
-  private hasNormalFontWeight(element: HTMLElement): boolean {
-    const fontWeight = this.cssStyleValue(element.getAttribute('style') || '', 'font-weight');
-    if (!fontWeight) {
-      return false;
-    }
-
-    const normalisedWeight = fontWeight.toLowerCase();
-    return normalisedWeight === 'normal' || Number(normalisedWeight) < 600;
-  }
-
-  private wrapBoldInlineContents(documentElement: Document, element: HTMLElement): void {
-    const walker = documentElement.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const textNodes: Node[] = [];
-    let textNode = walker.nextNode();
-
-    while (textNode) {
-      textNodes.push(textNode);
-      textNode = walker.nextNode();
-    }
-
-    textNodes.forEach((node) => {
-      if (!node.parentNode || this.hasFormattingBoundary(node, element)) {
-        return;
-      }
-
-      const wrapper = documentElement.createElement('strong');
-      node.parentNode.insertBefore(wrapper, node);
-      wrapper.appendChild(node);
-    });
-  }
-
-  private hasFormattingBoundary(node: Node, root: HTMLElement): boolean {
-    let parent = node.parentElement;
-
-    while (parent && parent !== root) {
-      if (this.hasNormalFontWeight(parent) || this.isBlockNode(parent) || /^(b|strong)$/i.test(parent.tagName)) {
-        return true;
-      }
-      parent = parent.parentElement;
-    }
-
-    return false;
-  }
-
-  private hasItalicStyle(style: string): boolean {
-    return /(?:mso-bidi-)?font-style\s*:\s*italic/i.test(style);
-  }
-
-  private hasUnderlineStyle(style: string): boolean {
-    return /text-decoration(?:-line)?[^;]*underline/i.test(style);
-  }
-
-  private wrapInlineContents(documentElement: Document, element: HTMLElement, tagName: string): void {
-    let wrapper: HTMLElement = null;
-    let childNode = element.firstChild;
-
-    while (childNode) {
-      const nextChildNode = childNode.nextSibling;
-
-      if (this.isBlockNode(childNode)) {
-        wrapper = null;
-      } else if (childNode.nodeType === Node.TEXT_NODE || childNode instanceof HTMLElement) {
-        if (!wrapper) {
-          wrapper = documentElement.createElement(tagName);
-          (childNode as ChildNode).before(wrapper);
-        }
-        wrapper.appendChild(childNode);
-      }
-
-      childNode = nextChildNode;
-    }
-  }
-
-  private isBlockNode(node: Node): boolean {
-    if (!(node instanceof HTMLElement)) {
-      return false;
-    }
-
-    return BLOCK_NODE_NAMES.has(node.tagName.toLowerCase());
-  }
-
-  private indentLevelFromStyle(style: string): string {
-    if (!style) {
-      return null;
-    }
-
-    const indentLength = Math.max(
-      this.cssLengthToPixels(this.cssStyleLength(style, 'margin-left')),
-      this.cssLengthToPixels(this.cssStyleLength(style, 'margin-inline-start')),
-      this.cssLengthToPixels(this.cssStyleLength(style, 'mso-para-margin-left')),
-      this.cssLengthToPixels(this.cssStyleLength(style, 'mso-margin-left-alt')),
-      this.cssLengthToPixels(this.cssMarginLeftLength(style)),
-      this.cssLengthToPixels(this.cssStyleLength(style, 'text-indent'))
-    );
-
-    if (indentLength < 20) {
-      return null;
-    }
-
-    return `${Math.min(6, Math.max(1, Math.round(indentLength / 40)))}`;
-  }
-
-  private cssStyleLength(style: string, property: string): string {
-    const value = this.cssStyleValue(style, property);
-    return this.parseCssLength(value) ? value : null;
-  }
-
-  private cssMarginLeftLength(style: string): string {
-    const margin = /(?:^|;)\s*margin\s*:\s*([^;]+)/i.exec(style);
-    if (!margin) {
-      return null;
-    }
-
-    const marginValues = margin[1].trim().split(/\s+/);
-    return marginValues[3] || marginValues[1] || marginValues[0] || null;
-  }
-
-  private cssLengthToPixels(value: string): number {
-    if (!value) {
-      return 0;
-    }
-
-    const parsedLength = this.parseCssLength(value);
-    if (!parsedLength) {
-      return 0;
-    }
-
-    const { amount, unit } = parsedLength;
-    if (amount <= 0) {
-      return 0;
-    }
-
-    switch (unit) {
-      case 'pt':
-        return amount * (96 / 72);
-      case 'in':
-        return amount * 96;
-      case 'cm':
-        return amount * (96 / 2.54);
-      case 'mm':
-        return amount * (96 / 25.4);
-      case 'em':
-      case 'rem':
-        return amount * 16;
-      case 'px':
-      default:
-        return amount;
-    }
-  }
-
-  private parseCssLength(value: string): { amount: number; unit: string } {
-    if (!value) {
-      return null;
-    }
-
-    const normalisedValue = value.trim().toLowerCase();
-    const unit = CSS_LENGTH_UNITS.find((candidate) => normalisedValue.endsWith(candidate)) || 'px';
-    const numericValue = unit === 'px' && !normalisedValue.endsWith('px')
-      ? normalisedValue
-      : normalisedValue.slice(0, -unit.length).trim();
-
-    if (!this.isCssDecimal(numericValue)) {
-      return null;
-    }
-
-    return { amount: Number(numericValue), unit };
-  }
-
-  private isCssDecimal(value: string): boolean {
-    let digitCount = 0;
-    let decimalPointSeen = false;
-
-    for (let index = value.startsWith('-') ? 1 : 0; index < value.length; index++) {
-      const character = value[index];
-      if (character === '.') {
-        if (decimalPointSeen || index === value.length - 1) {
-          return false;
-        }
-        decimalPointSeen = true;
-      } else if (character >= '0' && character <= '9') {
-        digitCount++;
-      } else {
-        return false;
-      }
-    }
-
-    return digitCount > 0;
   }
 
   private indentLevelFromWordTab(element: HTMLElement): string {
@@ -2111,21 +1806,21 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     });
 
     if (tabIndent > 0) {
-      return this.normaliseDataIndent(`${tabIndent}`);
+      return normaliseDataIndent(`${tabIndent}`);
     }
 
-    const textNode = this.firstTextNode(element);
+    const textNode = firstTextNode(element);
     if (!textNode?.textContent) {
       return null;
     }
 
     const leadingTabs = /^\t+/.exec(textNode.textContent);
     if (leadingTabs) {
-      return this.normaliseDataIndent(`${leadingTabs[0].length}`);
+      return normaliseDataIndent(`${leadingTabs[0].length}`);
     }
 
     const leadingSpaces = /^[\u00a0 ]{4,}/.exec(textNode.textContent);
-    return leadingSpaces ? this.normaliseDataIndent(`${Math.round(leadingSpaces[0].length / 4)}`) : null;
+    return leadingSpaces ? normaliseDataIndent(`${Math.round(leadingSpaces[0].length / 4)}`) : null;
   }
 
   private isLeadingWordTab(block: HTMLElement, tabElement: HTMLElement): boolean {
@@ -2136,85 +1831,15 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     return precedingText.length === 0;
   }
 
-  private maximumIndent(...indentValues: string[]): string {
-    const indents = indentValues
-      .map((indent) => Number(this.normaliseDataIndent(indent)))
-      .filter((indent) => indent > 0);
-
-    return indents.length ? `${Math.max.apply(null, indents)}` : null;
-  }
-
-  private normaliseDataIndent(value: string): string {
-    if (!value || !/^\d+$/.test(value)) {
-      return null;
-    }
-
-    const indentValue = Number(value);
-    if (indentValue <= 0) {
-      return null;
-    }
-
-    const indent = Math.min(6, indentValue);
-    return `${indent}`;
-  }
-
-  private normaliseAlign(value: string): string {
-    if (!value || !/^(center|right|justify)$/i.test(value)) {
-      return null;
-    }
-
-    return value.toLowerCase();
-  }
-
-  private cssStyleValue(style: string, property: string): string {
-    const normalisedProperty = property.trim().toLowerCase();
-
-    for (const declaration of style.split(';')) {
-      const separatorIndex = declaration.indexOf(':');
-      if (separatorIndex < 0) {
-        continue;
-      }
-
-      const declarationProperty = declaration.slice(0, separatorIndex).trim().toLowerCase();
-      if (declarationProperty === normalisedProperty) {
-        return declaration.slice(separatorIndex + 1).trim() || null;
-      }
-    }
-
-    return null;
-  }
-
-  private removeLeadingIndentWhitespace(element: HTMLElement): void {
-    while (element.firstChild && this.isLeadingIndentNode(element.firstChild)) {
-      (element.firstChild as ChildNode).remove();
-    }
-
-    const textNode = this.firstTextNode(element);
-    if (textNode?.textContent) {
-      textNode.textContent = textNode.textContent.replace(/^[\s\u00a0]+/, '');
-    }
-  }
-
-  private isLeadingIndentNode(node: Node): boolean {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return /^[\s\u00a0]*$/.test(node.textContent || '');
-    }
-    if (!(node instanceof HTMLElement)) {
-      return false;
-    }
-
-    const style = node.getAttribute('style') || '';
-    return /mso-tab-count/i.test(style) && !((node.textContent || '').replace(/[\t\u00a0 ]/g, '').trim());
-  }
-
   private normalisePlainTextValue(value: string): string {
     if (!value) {
       return value;
     }
 
-    return value
-      .replace(/!?\[([^\]]{0,500})\]\(([^)]{0,500})\)/g, (_match: string, text: string, url: string) => text || url)
-      .replace(/!?\[((?:[^[\]\\]|\\.){0,500})\]\[[^\]]{0,100}\](?!\s*\/)/g, '$1');
+    return value.replace(
+      /!?\[([^\]]{0,500})\]\(((?:https?:\/\/|mailto:|\/|#)[^)\s]{1,500})\)/gi,
+      (_match: string, text: string, url: string) => text || url
+    );
   }
 
   private unwrapElement(element: Element): void {
@@ -2440,11 +2065,11 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
   private wordListIndent(paragraph: HTMLElement): number {
     const style = paragraph.getAttribute('style') || '';
     const indent = Math.max(
-      this.cssLengthToPixels(this.cssStyleLength(style, 'margin-left')),
-      this.cssLengthToPixels(this.cssStyleLength(style, 'margin-inline-start')),
-      this.cssLengthToPixels(this.cssStyleLength(style, 'mso-para-margin-left')),
-      this.cssLengthToPixels(this.cssStyleLength(style, 'mso-margin-left-alt')),
-      this.cssLengthToPixels(this.cssMarginLeftLength(style))
+      cssLengthToPixels(cssStyleLength(style, 'margin-left')),
+      cssLengthToPixels(cssStyleLength(style, 'margin-inline-start')),
+      cssLengthToPixels(cssStyleLength(style, 'mso-para-margin-left')),
+      cssLengthToPixels(cssStyleLength(style, 'mso-margin-left-alt')),
+      cssLengthToPixels(cssMarginLeftLength(style))
     );
 
     return Math.round(indent);
@@ -2508,27 +2133,12 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
   }
 
   private removeLeadingListMarker(listItem: HTMLElement): void {
-    const textNode = this.firstTextNode(listItem);
+    const textNode = firstTextNode(listItem);
     if (!textNode?.textContent) {
       return;
     }
 
     textNode.textContent = textNode.textContent.replace(/^\s*(?:[\u2022\u00b7o-]|\d+\.|[a-z]\.|[ivxlcdm]+\.)\s*/i, '');
-  }
-
-  private firstTextNode(node: Node): Text {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return node as Text;
-    }
-
-    for (const childNode of Array.from(node.childNodes)) {
-      const textNode = this.firstTextNode(childNode);
-      if (textNode) {
-        return textNode;
-      }
-    }
-
-    return null;
   }
 
   private updateToolbarState(): void {
@@ -3128,9 +2738,9 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
       lastChild = listItem.lastChild;
     }
 
-    const firstTextNode = this.firstTextNode(listItem);
-    if (firstTextNode?.textContent) {
-      firstTextNode.textContent = firstTextNode.textContent.trimStart();
+    const firstText = firstTextNode(listItem);
+    if (firstText?.textContent) {
+      firstText.textContent = firstText.textContent.trimStart();
     }
 
     const lastTextNode = this.lastTextNode(listItem);

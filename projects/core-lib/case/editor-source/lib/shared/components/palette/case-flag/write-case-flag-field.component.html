@@ -7,7 +7,8 @@
   <div *ngFor="let errorMessage of errorMessages" class="govuk-error-summary__body">
     <ul class="govuk-list govuk-error-summary__list">
       <li>
-        <a (click)="navigateToErrorElement(errorMessage.fieldId)" class="validation-error">{{errorMessage.description |
+        <a [attr.href]="errorMessage.fieldId ? '#' + errorMessage.fieldId : null"
+          (click)="$event.preventDefault(); navigateToErrorElement(errorMessage.fieldId)" class="validation-error">{{errorMessage.description |
           rpxTranslate}}</a>
       </li>
     </ul>
