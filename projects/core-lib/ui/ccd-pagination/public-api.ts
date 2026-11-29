@@ -1,2 +1,2 @@
 export { PaginationComponent } from './pagination.component';
-export { PaginationModule } from './pagination.module';
+export { PaginationModule, PaginationViewModule } from './pagination.module';

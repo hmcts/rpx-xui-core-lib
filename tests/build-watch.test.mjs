@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
+import { concatMap, identity, of, Subject } from 'rxjs';
 import { basename, join, resolve } from 'node:path';
 
 const root = process.cwd();
@@ -12,28 +14,47 @@ const includes = async (path, text) => {
   catch (error) { if (error.code === 'ENOENT') return false; throw error; }
 };
 
-async function until(predicate, message, timeoutMs = 60_000) {
+async function until(predicate, message, signal, timeoutMs = 60_000) {
   const deadline = Date.now() + timeoutMs;
   do {
+    signal.throwIfAborted();
     if (await predicate()) return;
     await wait(250);
   } while (Date.now() < deadline);
   throw new Error(`Timed out waiting for ${message}`);
 }
 
-test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, async () => {
+test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, async t => {
   const fixture = await mkdtemp(join(tmpdir(), 'core-watch-test-'));
   let child;
   let log = '';
   let childError;
+  let stage = 'stage the real library inputs';
+  let passed = false;
+  let reported = false;
+  function reportFailure() {
+    if (passed || reported) return;
+    reported = true;
+    process.stderr.write(`Build watch failed during ${stage}\n${log.slice(-8192)}\n`);
+  }
+  function abort() {
+    reportFailure();
+    child?.kill('SIGKILL');
+  }
+  t.signal.addEventListener('abort', abort, { once: true });
+  t.after(reportFailure);
   try {
     await mkdir(join(fixture, 'scripts'), { recursive: true });
     await cp(join(root, 'scripts/build.mjs'), join(fixture, 'scripts/build.mjs'));
     for (const file of ['tsconfig.json', 'package.json', 'LICENCE']) await cp(join(root, file), join(fixture, file));
-    await cp(join(root, 'projects/core-lib'), join(fixture, 'projects/core-lib'), {
-      recursive: true,
-      filter: (source) => basename(source) !== 'node_modules',
-    });
+    // Keep the real package metadata, two small Angular entries and the complete Node program.
+    for (const name of ['public-api.ts', 'ng-package.json', 'package.json', 'tsconfig.lib.json', 'browser/window', 'browser/user-agent', 'node']) {
+      const path = join('projects/core-lib', name);
+      await cp(join(root, path), join(fixture, path), {
+        recursive: true,
+        filter: source => basename(source) !== 'node_modules',
+      });
+    }
     await mkdir(join(fixture, 'node_modules/@hmcts'), { recursive: true });
     for (const name of await readdir(join(root, 'node_modules'))) {
       if (name !== '@hmcts') await symlink(resolve(root, 'node_modules', name), join(fixture, 'node_modules', name));
@@ -50,21 +71,32 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     child.stdout.on('data', (chunk) => { log += chunk; });
     child.stderr.on('data', (chunk) => { log += chunk; });
     const countReady = () => (log.match(/Validation diagnostic build ready/g) ?? []).length;
-    const untilAlive = (predicate, message, timeoutMs) => until(async () => {
-      if (childError) throw childError;
-      if (child.exitCode !== null || child.signalCode !== null) throw new Error(`Watcher exited before ${message} (code ${child.exitCode}, signal ${child.signalCode})`);
-      return predicate();
-    }, message, timeoutMs);
+    const untilAlive = (predicate, message, timeoutMs = 60_000) => {
+      stage = message;
+      return until(async () => {
+        if (childError) throw childError;
+        if (child.exitCode !== null || child.signalCode !== null) throw new Error(`Watcher exited before ${message} (code ${child.exitCode}, signal ${child.signalCode})`);
+        return predicate();
+      }, message, t.signal, timeoutMs);
+    };
     async function settled() {
+      stage = 'wait for Node directory changes to settle';
       let previous;
       do { previous = countReady(); await wait(1000); } while (countReady() !== previous);
     }
     const nodeFile = join(fixture, 'projects/core-lib/node/http.ts');
-    const angularFile = join(fixture, 'projects/core-lib/i18n/public-api.ts');
+    const windowSource = join(fixture, 'projects/core-lib/browser/window/public-api.ts');
+    const agentSource = join(fixture, 'projects/core-lib/browser/user-agent/public-api.ts');
     const output = join(fixture, 'dist/core-lib/node/http.js');
-    const angularOutput = join(fixture, 'dist/core-lib/fesm2022/hmcts-rpx-xui-core-lib-i18n.mjs');
+    const nodeTypes = join(fixture, 'dist/core-lib/node/http.d.ts');
+    const windowJs = join(fixture, 'dist/core-lib/fesm2022/hmcts-rpx-xui-core-lib-browser-window.mjs');
+    const windowTypes = join(fixture, 'dist/core-lib/browser/window/index.d.ts');
+    const agentJs = join(fixture, 'dist/core-lib/fesm2022/hmcts-rpx-xui-core-lib-browser-user-agent.mjs');
+    const agentTypes = join(fixture, 'dist/core-lib/browser/user-agent/index.d.ts');
     const original = await readFile(nodeFile, 'utf8');
-    const angularOriginal = await readFile(angularFile, 'utf8');
+    const windowOriginal = await readFile(windowSource, 'utf8');
+    const agentOriginal = await readFile(agentSource, 'utf8');
+    const builds = () => (log.match(/Compilation complete\. Watching for file changes/g) ?? []).length;
     await untilAlive(() => countReady() >= 1, 'initial build', 120_000);
     await assert.rejects(readFile(buildReceipt), { code: 'ENOENT' });
     await writeFile(nodeFile, `${original}\nexport const WATCH_TEST = true;\n`);
@@ -84,14 +116,26 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     const beforeRemove = countReady();
     await rm(added, { recursive: true });
     await untilAlive(() => countReady() > beforeRemove, 'directory removal rebuild');
+    const beforeEdits = builds();
     for (let i = 0; i < 3; i++) {
       await writeFile(nodeFile, `${original}\nexport const WATCH_FINAL_${i} = true;\n`);
-      await writeFile(angularFile, `${angularOriginal}\nexport const WATCH_ANGULAR_${i} = 'watch-angular-${i}';\n`);
+      await writeFile(windowSource, `${windowOriginal}\nexport const WATCH_WINDOW = 'window-${i}';\n`);
+      await writeFile(agentSource, `${agentOriginal}\nexport const WATCH_AGENT = 'agent-${i}';\n`);
     }
-    await untilAlive(async () => await includes(output, 'WATCH_FINAL_2') && await includes(angularOutput, 'watch-angular-2') && log.lastIndexOf('Validation diagnostic build ready') > log.lastIndexOf('Built Angular Package'), 'final Angular and Node builds');
-    await settled();
-    assert.ok(await includes(output, 'WATCH_FINAL_2'));
-    assert.ok(await includes(angularOutput, 'watch-angular-2'));
+    await untilAlive(async () => builds() > beforeEdits &&
+      await includes(output, 'WATCH_FINAL_2') && await includes(nodeTypes, 'WATCH_FINAL_2') &&
+      await includes(windowJs, 'window-2') && await includes(windowTypes, 'window-2') &&
+      await includes(agentJs, 'agent-2') && await includes(agentTypes, 'agent-2'), 'latest Node and Angular JavaScript and declarations');
+
+    await writeFile(windowSource, windowOriginal + '\nexport const WATCH_WINDOW: number = "invalid";\n');
+    await untilAlive(() => log.includes('TS2322') && log.includes('Compilation failed. Watching for file changes'), 'Angular compiler error');
+    const beforeCorrection = builds();
+    await writeFile(windowSource, windowOriginal + '\nexport const WATCH_WINDOW = "window-recovered";\n');
+    await untilAlive(async () => builds() > beforeCorrection &&
+      await includes(windowJs, 'window-recovered') && await includes(windowTypes, 'window-recovered') &&
+      await includes(agentJs, 'agent-2') && await includes(agentTypes, 'agent-2'), 'corrected Angular outputs');
+
+    stage = 'first watcher shutdown';
     child.kill('SIGTERM');
     const [code, signal] = await new Promise((resolvePromise) => child.once('exit', (...args) => resolvePromise(args)));
     assert.equal(signal, null);
@@ -104,20 +148,70 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     child.stderr.on('data', (chunk) => { log += chunk; });
     await untilAlive(() => countReady() > previousReady, 'second watcher startup', 120_000);
     await assert.rejects(readFile(buildReceipt), { code: 'ENOENT' });
+    stage = 'fatal Node source-root removal';
     const stopped = new Promise((resolvePromise) => child.once('exit', (...args) => resolvePromise(args)));
     await rename(join(fixture, 'projects/core-lib/node'), join(fixture, 'projects/core-lib/node-removed'));
     let timeout;
     const fatalExit = await Promise.race([stopped, new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Watcher did not stop after source root removal')), 10_000); })]).finally(() => clearTimeout(timeout));
     assert.equal(fatalExit[0], 1);
     child = undefined;
+    passed = true;
   } catch (error) {
-    error.message += `\nWatcher output:\n${log.slice(-8000)}`;
+    reportFailure();
     throw error;
   } finally {
+    t.signal.removeEventListener('abort', abort);
     if (child && child.exitCode === null && child.signalCode === null) {
       child.kill('SIGKILL');
       await new Promise((resolvePromise) => child.once('exit', resolvePromise));
     }
     await rm(fixture, { recursive: true, force: true });
   }
+});
+
+test('watch batches every changed path once while the previous Angular compilation is active', { timeout: 10_000 }, async t => {
+  // Exercise the installed transform with controlled file notifications and compiler completions.
+  const require = createRequire(import.meta.url);
+  const vendor = join(root, 'node_modules/ng-packagr/src/lib');
+  const { packageTransformFactory } = require(join(vendor, 'ng-package/package.transform.js'));
+  const { BuildGraph } = require(join(vendor, 'graph/build-graph.js'));
+  const { STATE_DONE, STATE_PENDING } = require(join(vendor, 'graph/node.js'));
+  const { isEntryPoint } = require(join(vendor, 'ng-package/nodes.js'));
+  const watcher = require(join(vendor, 'file-system/file-watcher.js'));
+  const discovery = require(join(vendor, 'ng-package/discover-packages.js'));
+  const changes = new Subject();
+  const batches = [];
+  const compilations = [];
+  let completions = 0;
+  t.mock.method(discovery, 'discoverPackages', async () => ({
+    src: 'watch-test', dest: 'watch-test-dist', primary: { moduleId: 'watch-test' }, secondaries: []
+  }));
+  t.mock.method(watcher, 'createFileWatch', () => ({ onFileChange: changes, watcher: {} }));
+  t.mock.method(watcher, 'invalidateEntryPointsAndCacheOnFileChange', (graph, paths) => {
+    batches.push(paths);
+    graph.find(isEntryPoint).state = STATE_PENDING;
+    return true;
+  });
+  const compile = graphs => graphs.pipe(concatMap(async graph => {
+    await new Promise(resolveBuild => compilations.push(resolveBuild));
+    graph.find(isEntryPoint).state = STATE_DONE;
+    return graph;
+  }));
+  const transform = packageTransformFactory('watch-test/ng-package.json', { watch: true }, identity, identity, compile);
+  const subscription = of(new BuildGraph()).pipe(transform).subscribe(() => { completions++; });
+  t.after(() => subscription.unsubscribe());
+  await until(() => compilations.length === 1, 'initial controlled compilation', t.signal);
+  for (const filePath of ['window.ts', 'user-agent.ts', 'window.ts']) {
+    changes.next({ filePath });
+    // Each notification falls outside ng-packagr's 100 ms debounce window.
+    await wait(150);
+  }
+  assert.deepEqual(batches, [], 'an active compiler keeps its current graph');
+  compilations[0]();
+  await until(() => compilations.length === 2, 'one compilation of all pending paths', t.signal);
+  assert.deepEqual(batches, [['window.ts', 'user-agent.ts']]);
+  compilations[1]();
+  await until(() => completions === 2, 'both controlled compilations to finish', t.signal);
+  assert.equal(compilations.length, 2);
+  assert.deepEqual(batches, [['window.ts', 'user-agent.ts']]);
 });

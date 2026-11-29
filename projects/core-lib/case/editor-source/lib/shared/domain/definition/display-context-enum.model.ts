@@ -1,12 +1,1 @@
-export enum DisplayContextParameter {
-  Read = 'READ',
-  Create = 'CREATE',
-  Update = 'UPDATE'
-}
-
-export enum DisplayContextCustomParameter {
-  CaseFileView = 'CaseFileView',
-  LinkedCases = 'LinkedCases',
-  QueryManagement = 'QueryManagement',
-  QueryManagementWriteTest = 'QueryManagementWriteTest'
-}
+export { DisplayContextParameter, DisplayContextCustomParameter } from '@hmcts/rpx-xui-core-lib/case/read-fields';

@@ -1923,6 +1923,35 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch":
+  version: 4.2.49
+  resolution: "@hmcts/media-viewer@patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch::version=4.2.49&hash=0fea68"
+  dependencies:
+    "@swimlane/ngx-datatable": "npm:^23.0.1"
+    moment-timezone: "npm:^0.6.2"
+    mutable-div: "npm:^2.0.0"
+    pdfjs-dist: "npm:^4.10.38"
+    socket.io-client: "npm:^4.8.0"
+    tslib: "npm:^2.3.0"
+    uuid: "npm:^11.1.1"
+  peerDependencies:
+    "@angular/animations": ^20.0.0
+    "@angular/cdk": ^20.0.0
+    "@angular/common": ^20.0.0
+    "@angular/core": ^20.0.0
+    "@angular/forms": ^20.0.0
+    "@angular/platform-browser": ^20.0.0
+    "@angular/router": ^20.0.0
+    "@ngrx/effects": ^20
+    "@ngrx/store": ^20
+    "@ngrx/store-devtools": ^20
+    ngx-chips: 3.0.0
+    rpx-xui-translation: 1.2.18
+    rxjs: ^7.8.2
+  checksum: 10c0/2023224e13f8fea0c1d9a6e39e4fbd0428c6eb1727b930a38a98a46388201ca4f8176162a08332431b9f5b67698812c5afb5511a5ba262c89af49e2710660dc3
+  languageName: node
+  linkType: hard
+
 "@hmcts/rpx-xui-core-lib@workspace:.":
   version: 0.0.0-use.local
   resolution: "@hmcts/rpx-xui-core-lib@workspace:."
@@ -3285,6 +3314,22 @@ __metadata:
     "@angular/material": ^20.0.0
     "@angular/platform-browser": ^20.0.0
   checksum: 10c0/56ef6e466821be42beebf22282c7eca5254567b319c347764d05328bdac2540b27227594f8c7eb1d01c35b75e731555bbc8e80eee2a73899348c3d98943c6f80
+  languageName: node
+  linkType: hard
+
+"@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch":
+  version: 20.1.0
+  resolution: "@ngxmc/datetime-picker@patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch::version=20.1.0&hash=ac4deb"
+  dependencies:
+    tslib: "npm:^2.3.0"
+  peerDependencies:
+    "@angular/cdk": ^20.0.0
+    "@angular/common": ^20.0.0
+    "@angular/core": ^20.0.0
+    "@angular/forms": ^20.0.0
+    "@angular/material": ^20.0.0
+    "@angular/platform-browser": ^20.0.0
+  checksum: 10c0/87055cfc1ae47ebc834bffc43c9655d64b9c612d09fd6f1c68310f60347154baf137aed6340afed06b81600e1b1192b4eb8671ec5e879b05d46a2c1f541b512b
   languageName: node
   linkType: hard
 
@@ -11127,6 +11172,49 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ng-packagr@patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch":
+  version: 20.3.2
+  resolution: "ng-packagr@patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch::version=20.3.2&hash=347bcc"
+  dependencies:
+    "@ampproject/remapping": "npm:^2.3.0"
+    "@rollup/plugin-json": "npm:^6.1.0"
+    "@rollup/wasm-node": "npm:^4.24.0"
+    ajv: "npm:^8.17.1"
+    ansi-colors: "npm:^4.1.3"
+    browserslist: "npm:^4.22.1"
+    chokidar: "npm:^4.0.1"
+    commander: "npm:^14.0.0"
+    dependency-graph: "npm:^1.0.0"
+    esbuild: "npm:^0.25.0"
+    find-cache-directory: "npm:^6.0.0"
+    injection-js: "npm:^2.4.0"
+    jsonc-parser: "npm:^3.3.1"
+    less: "npm:^4.2.0"
+    ora: "npm:^8.2.0"
+    piscina: "npm:^5.0.0"
+    postcss: "npm:^8.4.47"
+    rollup: "npm:^4.24.0"
+    rollup-plugin-dts: "npm:^6.2.0"
+    rxjs: "npm:^7.8.1"
+    sass: "npm:^1.81.0"
+    tinyglobby: "npm:^0.2.12"
+  peerDependencies:
+    "@angular/compiler-cli": ^20.0.0
+    tailwindcss: ^2.0.0 || ^3.0.0 || ^4.0.0
+    tslib: ^2.3.0
+    typescript: ">=5.8 <6.0"
+  dependenciesMeta:
+    rollup:
+      optional: true
+  peerDependenciesMeta:
+    tailwindcss:
+      optional: true
+  bin:
+    ng-packagr: src/cli/main.js
+  checksum: 10c0/11c3e59dfe6196bb80ea350c669e450b6f4b642ac83c461189bc96435200a37b2ae1f04b39286584e9d171630be2a8d8ec41423779e6dcc4a5622c51fcaf744d
+  languageName: node
+  linkType: hard
+
 "ng2-material-dropdown@npm:>=1.0.0":
   version: 1.0.0
   resolution: "ng2-material-dropdown@npm:1.0.0"
@@ -11509,13 +11597,13 @@ __metadata:
 
 "odhin-reports-playwright@file:.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz::locator=%40hmcts%2Frpx-xui-core-lib%40workspace%3A.":
   version: 1.1.8
-  resolution: "odhin-reports-playwright@file:.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz#.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz::hash=e4e2a7&locator=%40hmcts%2Frpx-xui-core-lib%40workspace%3A."
+  resolution: "odhin-reports-playwright@file:.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz#.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz::hash=c5c034&locator=%40hmcts%2Frpx-xui-core-lib%40workspace%3A."
   dependencies:
     ansi-to-html: "npm:^0.7.2"
     fs-extra: "npm:^11.1.1"
     lodash: "npm:^4.17.21"
     picocolors: "npm:^1.0.0"
-  checksum: 10c0/75cc0a243ad54384833fe45bedc0be779b363bfa714f9978a154c8187b4eaca39c2bc3300631d7edc64214e8a2c58e8d93ba46e396e70659e5b8a924851be6a8
+  checksum: 10c0/d51c9e34751338f6c6a35746f814ab27c9e05ce29d9422635d4f3c50a5630afd9dfeb710a454a9f23caaa33892b2fa56a58425ab48bc6541ac54896ad6b0562e
   languageName: node
   linkType: hard
 

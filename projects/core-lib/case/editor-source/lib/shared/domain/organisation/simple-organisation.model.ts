@@ -1,5 +1,1 @@
-export interface SimpleOrganisationModel {
-  organisationIdentifier: string;
-  name: string;
-  address: string;
-}
+export { SimpleOrganisationModel } from '@hmcts/rpx-xui-core-lib/case/read-fields';

@@ -1,0 +1,14 @@
+diff --git a/index.d.ts b/index.d.ts
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -1846,8 +1846,8 @@
+     set max(value: D | null);
+     private readonly _max;
+     /** Function that can be used to filter out dates within the datepicker. */
+-    get dateFilter(): (date: D) => boolean;
+-    set dateFilter(value: (date: D) => boolean);
++    get dateFilter(): NgxDateFilterFn<D>;
++    set dateFilter(value: NgxDateFilterFn<D>);
+     private readonly _dateFilter;
+     /** Whether the datepicker-input is disabled. */
+     get disabled(): boolean;

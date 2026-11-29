@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
@@ -6,9 +8,17 @@ const featureMapping = require('../feature-evidence-map.json');
 
 async function main() {
   const report = path.resolve(process.argv[2] ?? 'test-results/odhin/browser/index.html');
+  const traceDirectory = path.resolve(__dirname, '../../test-results/reporter-failure-traces');
+  const tracePath = path.join(traceDirectory, `${path.basename(path.dirname(report))}-browser-check-failure-${randomUUID()}.zip`);
+  fs.mkdirSync(traceDirectory, { recursive: true });
   const browser = await chromium.launch();
+  let context;
+  let tracing = false;
   try {
     const page = await browser.newPage();
+    context = page.context();
+    await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
+    tracing = true;
     const errors = [];
     const unsafeRequests = [];
     page.on('request', request => {
@@ -75,8 +85,13 @@ async function main() {
         assert.equal(await contracts.locator('tbody th').first().evaluate(cell => getComputedStyle(cell).position), 'sticky');
         await page.setViewportSize({ width: 390, height: 844 });
         await contracts.focus();
-        await page.keyboard.press('ArrowRight');
-        await page.waitForFunction(element => element.scrollLeft > 0, await contracts.elementHandle(), { timeout: 3000 });
+        const tableRegion = await contracts.elementHandle();
+        await page.keyboard.down('ArrowRight');
+        try {
+          await page.waitForFunction(element => element.scrollLeft > 0, tableRegion, { timeout: 3000 });
+        } finally {
+          await page.keyboard.up('ArrowRight');
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
       }
     }
@@ -101,9 +116,7 @@ async function main() {
       const rows = matrix.locator('tbody tr');
       const expectedFeatures = [...featureMapping.features, ...featureMapping.suiteGroups, ...featureMapping.fallbacks].map(row => row.feature);
       assert.deepEqual(await rows.locator('th[scope="row"]').allTextContents(), expectedFeatures, 'mapped features are rendered in order');
-      for (let index = 0; index < await rows.count(); index += 1) {
-        assert.equal(await rows.nth(index).isVisible(), true, `mapped feature ${index + 1} is visible`);
-      }
+      assert.equal(await rows.filter({ visible: true }).count(), expectedFeatures.length, 'every mapped feature is visible');
       assert.equal(await matrix.getByText('Not mapped', { exact: true }).first().isVisible(), true, 'unmapped layers are visible');
       assert.equal(await matrix.getByText('Required test outcomes only, not coverage or a complete feature inventory. Unclassified groups and unmapped layers make no feature claim. The aggregate contract gate and CI determine acceptance.', { exact: true }).isVisible(), true, 'coverage limitation is visible');
       if (diagnosticMatrix) {
@@ -198,6 +211,18 @@ async function main() {
     }
     assert.deepEqual(errors, [], 'report JavaScript has no console or page errors');
     assert.deepEqual(unsafeRequests, [], 'metadata cannot initiate network requests');
+    await context.tracing.stop();
+    tracing = false;
+  } catch (error) {
+    if (tracing) {
+      try {
+        await context.tracing.stop({ path: tracePath });
+        console.error(`Odhín browser-check trace: ${tracePath}`);
+      } catch (traceError) {
+        console.error(`Unable to save Odhín browser-check trace: ${traceError.message}`);
+      }
+    }
+    throw error;
   } finally {
     await browser.close();
   }

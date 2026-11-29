@@ -15,6 +15,8 @@ test('keyboard search presents and selects a location', async ({page}) => {
 // Reproduces the current booking parent's lack of a label; this is a known gap, not an accessibility pass.
 test('unlabelled booking-style host exposes the existing accessible-name gap', async ({page}) => {
   await page.goto('/search-location');
+  await expect(page.locator('#inputLocationSearch')).toBeVisible();
+  await expect(page.locator('#inputLocationSearch')).toHaveAccessibleName('');
   const report = await new AxeBuilder({page}).include('main').withRules(['label']).analyze();
   expect(report.violations.map(violation => violation.id)).toContain('label');
   expect(report.violations.find(violation => violation.id === 'label').nodes.some(node => node.target.includes('#inputLocationSearch'))).toBe(true);

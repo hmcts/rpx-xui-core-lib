@@ -70,6 +70,9 @@
     "prosemirror-state": "1.4.4"
   },
   "resolutions": {
+    "@hmcts/media-viewer@npm:4.2.49": "patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch",
+    "@ngxmc/datetime-picker@npm:20.1.0": "patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch",
+    "ng-packagr@npm:20.3.2": "patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch",
     "express@npm:5.3.0/body-parser": "^2.4.0",
     "eslint@npm:10.15.0/minimatch": "11.0.9",
     "@eslint/config-array@npm:0.23.6/minimatch": "11.0.9",
@@ -690,6 +693,66 @@
         "input": "ui/gov-textarea",
         "glob": "LICENCE",
         "output": "ui/gov-textarea"
+      },
+      {
+        "input": "case/activity",
+        "glob": "LICENCE",
+        "output": "case/activity"
+      },
+      {
+        "input": "case/read-fields",
+        "glob": "LICENCE",
+        "output": "case/read-fields"
+      },
+      {
+        "input": "case/search-data",
+        "glob": "LICENCE",
+        "output": "case/search-data"
+      },
+      {
+        "input": "case/search-results",
+        "glob": "LICENCE",
+        "output": "case/search-results"
+      },
+      {
+        "input": "case/history-read",
+        "glob": "LICENCE",
+        "output": "case/history-read"
+      },
+      {
+        "input": "case/query-read",
+        "glob": "LICENCE",
+        "output": "case/query-read"
+      },
+      {
+        "input": "case/linked-cases-read",
+        "glob": "LICENCE",
+        "output": "case/linked-cases-read"
+      },
+      {
+        "input": "case/flags-read",
+        "glob": "LICENCE",
+        "output": "case/flags-read"
+      },
+      {
+        "input": "case/payment-read",
+        "glob": "LICENCE",
+        "output": "case/payment-read"
+      },
+      {
+        "input": "case/file-view-read",
+        "glob": "LICENCE",
+        "output": "case/file-view-read"
+      },
+      {
+        "input": "case/definitions",
+        "glob": "LICENCE",
+        "output": "case/definitions"
+      },
+      {
+        "input": "case/create-case-filters",
+        "glob": "LICENCE",
+        "output": "case/create-case-filters"
       }
     ],
     "allowedNonPeerDependencies": [

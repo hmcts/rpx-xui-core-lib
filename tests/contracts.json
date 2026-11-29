@@ -1530,6 +1530,41 @@
         "projectName": "chromium",
         "title": "Workbasket filters applies the selected state with its query parameters and resets",
         "feature": "workbasket-filters"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery renders synthetic cases and selects only shareable cases",
+        "feature": "search-results"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery sorts locally and changes pages",
+        "feature": "search-results"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery emits delegated sort and page changes",
+        "feature": "search-results"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Create Case gallery loads real definitions and resets ineligible selections",
+        "feature": "create-case-filters"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
+        "feature": "create-case-filters"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Case Search gallery applies list choices and clears stored filters on Reset",
+        "feature": "search-filters"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Case Search gallery applies a collection item and focuses the chosen result heading",
+        "feature": "search-filters"
       }
     ]
   },
@@ -1698,7 +1733,9 @@
       "package.commonlib-primitives-packed-browser",
       "package.hmcts-main-wrapper-types",
       "package.hmcts-primary-navigation-types",
-      "package.workbasket-filters-graph"
+      "package.workbasket-filters-graph",
+      "package.search-results-installed",
+      "package.case-intake-installed"
     ]
   },
   "nodeUnit": {
@@ -1772,7 +1809,7 @@
       "RpxTranslationService language changes does not replace English with a stale failed-request fallback",
       "RpxTranslationService language changes returns English for phrases matching inherited Object property names",
       "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing",
-      "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request",
+      "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
       "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata",
       "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
       "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate",
@@ -2754,7 +2791,55 @@
       "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker",
       "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
       "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-      "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently"
+      "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently",
+      "Advanced search readers uses the original full-editor constructors and shared service tokens",
+      "Advanced search readers resolves two file readers through the owning host and retains transport and viewer state on teardown",
+      "Advanced search readers renders real event history through the exported read scope",
+      "Advanced search readers reports the missing caller provider when a host requests file view without it",
+      "Advanced search readers shows the host linked-case reason in both existing table directions",
+      "Scoped field read resolution discards an older delayed read when a surviving table cell receives another field",
+      "Scoped field read resolution forwards an active rejected read and ignores a rejection after disposal",
+      "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor",
+      "Search and editor field registry preserves first-custom-token precedence and legacy malformed launcher handling",
+      "Search result data transport keeps classic search GET filters and releases its loading token on response",
+      "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error",
+      "Search result table accessibility names case selection and disables ineligible rows",
+      "Search result table accessibility emits one consumer sort for one keyboard activation",
+      "Search result table accessibility keeps selection labels local to each result table",
+      "Search result pagination summary uses the sliced local page window and does not count an included draft twice",
+      "Search result pagination summary reports the final local page for a result set without drafts",
+      "Search result pagination summary retains the server draft offset on a delegated partial final page",
+      "Search result pagination summary does not display a range for an empty delegated result",
+      "Search result field rendering renders structured, rich text, linked case and document values using the real field outlets",
+      "Search result field rendering renders activity for the matching result after the host authorizes and returns batched case activity",
+      "Search result field rendering uses the caller HTTP interceptor and Markdown configuration inside a standalone results table",
+      "Search result field rendering keeps current pages and navigation independent between local and delegated results tables",
+      "Search result field rendering provides the translatable page label and emits the selected filters on pagination",
+      "Search results beside the full-editor writer keeps both table resolvers local while a sibling editor writes through the original palette",
+      "Case filter intake reuses the original declaration, definition token and host jurisdiction instance",
+      "Case filter intake uses the host HTTP chain for both read-access jurisdictions and the requested case types",
+      "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes",
+      "Case filter intake auto-selects a single eligible path and announces it before the exact Start output",
+      "Case filter intake propagates a definition transport error through the host HTTP handler",
+      "Case filter intake keeps Start disabled when user details are missing",
+      "Case filter intake keeps Start disabled when user details are malformed",
+      "Case filter intake handles string roles in stored user details without throwing or changing ACL results",
+      "Case filter intake handles object roles in stored user details without throwing or changing ACL results",
+      "Case filter intake handles null roles in stored user details without throwing or changing ACL results",
+      "Case filter intake handles missing roles in stored user details without throwing or changing ACL results",
+      "Case filter intake handles null profile in stored user details without throwing or changing ACL results",
+      "Case filter intake handles array profile in stored user details without throwing or changing ACL results",
+      "Case filter intake handles string profile in stored user details without throwing or changing ACL results",
+      "Case filter intake handles non-string role entries in stored user details without throwing or changing ACL results",
+      "Case filter intake handles mixed non-string and valid role entries in stored user details without throwing or changing ACL results",
+      "Case filter intake does not grant an empty-string session role when the definition ACL is also empty",
+      "Case Search filters renders ordered CCD writers with a conditional nested control and preserves Apply and Reset",
+      "Case Search filters restores a compressed jurisdiction, saved case type and dotted text value",
+      "Case Search filters recovers from malformed compressed jurisdiction storage",
+      "Case Search filters keeps Apply disabled when search input metadata fails and accepts a later selection",
+      "Case Search filters applies fixed-list and multi-select values from CCD search metadata",
+      "Case Search filters applies an edited text collection through the expanded search writer",
+      "Case Search filters focuses only the explicitly chosen Core results heading on keyboard Apply"
     ]
   },
   "cookieBannerUnit": {

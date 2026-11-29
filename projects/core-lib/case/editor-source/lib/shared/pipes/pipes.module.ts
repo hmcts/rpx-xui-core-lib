@@ -1,28 +1,27 @@
+import { LinkedCasesReasonPipesModule } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
+import { SearchResultSortModule } from '@hmcts/rpx-xui-core-lib/case/search-data';
+import { FieldReadModule } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { CcdCaseTitlePipe } from './case-title';
-import { CcdCollectionTableCaseFieldsFilterPipe, CcdCYAPageLabelFilterPipe, CcdPageFieldsPipe, CcdTabFieldsPipe, ReadFieldsFilterPipe } from './complex';
+import { CcdCollectionTableCaseFieldsFilterPipe, ReadFieldsFilterPipe } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { CcdCYAPageLabelFilterPipe, CcdPageFieldsPipe, CcdTabFieldsPipe } from './complex';
 import { EnumDisplayDescriptionPipe } from './generic/enum-display-description/enum-display-description.pipe';
-import { LinkCasesFromReasonValuePipe } from './link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe';
-import { LinkCasesReasonValuePipe } from './link-cases-reason-code/ccd-link-cases-reason-code.pipe';
-import { SortSearchResultPipe } from './search-result/sorting/sort-search-result.pipe';
 
 const pipeDeclarations = [
-  SortSearchResultPipe,
   CcdCaseTitlePipe,
-  CcdCollectionTableCaseFieldsFilterPipe,
   CcdCYAPageLabelFilterPipe,
-  ReadFieldsFilterPipe,
   CcdTabFieldsPipe,
   CcdPageFieldsPipe,
-  LinkCasesReasonValuePipe,
-  LinkCasesFromReasonValuePipe,
   EnumDisplayDescriptionPipe
 ];
 
 @NgModule({
   imports: [
+    LinkedCasesReasonPipesModule,
+    SearchResultSortModule,
+    FieldReadModule,
     CommonModule,
     CaseReferenceModule,
   ],
@@ -30,7 +29,10 @@ const pipeDeclarations = [
     ...pipeDeclarations
   ],
   exports: [
+    LinkedCasesReasonPipesModule,
+    SearchResultSortModule,
     ...pipeDeclarations,
+    CcdCollectionTableCaseFieldsFilterPipe, ReadFieldsFilterPipe,
     CaseReferenceModule,
   ]
 })

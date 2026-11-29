@@ -1,0 +1,68 @@
+{
+  "jurisdictions": [
+    {
+      "id": "Family",
+      "name": "Family",
+      "description": "",
+      "caseTypes": [
+        { "id": "CivilSearch", "name": "Civil search", "description": "", "states": [], "events": [] }
+      ]
+    },
+    {
+      "id": "Tribunal",
+      "name": "Tribunal",
+      "description": "",
+      "caseTypes": [
+        { "id": "TribunalSearch", "name": "Tribunal search", "description": "", "states": [], "events": [] }
+      ]
+    }
+  ],
+  "searchInputs": [
+    {
+      "label": "DFJ Area",
+      "order": 1,
+      "field": {
+        "id": "DfjArea",
+        "metadata": false,
+        "field_type": {
+          "id": "FixedList-dfj-area",
+          "type": "FixedList",
+          "fixed_list_items": [
+            { "code": "North", "label": "North", "order": 1 },
+            { "code": "South", "label": "South", "order": 2 }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Local authority",
+      "order": 2,
+      "field": {
+        "id": "LocalAuthority",
+        "metadata": false,
+        "field_type": {
+          "id": "MultiSelectList-local-authority",
+          "type": "MultiSelectList",
+          "fixed_list_items": [
+            { "code": "Authority 1", "label": "Authority 1", "order": 1 },
+            { "code": "Authority 2", "label": "Authority 2", "order": 2 }
+          ]
+        }
+      }
+    },
+    {
+      "label": "Alias",
+      "order": 3,
+      "field": {
+        "id": "Aliases",
+        "metadata": false,
+        "field_type": {
+          "id": "Collection",
+          "type": "Collection",
+          "collection_field_type": { "id": "Text", "type": "Text" }
+        },
+        "value": [{ "id": "alias-1", "value": "Original alias" }]
+      }
+    }
+  ]
+}

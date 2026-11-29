@@ -1,7 +1,1 @@
-// tslint:disable:variable-name
-export class Fee {
-  public FeeCode: string;
-  public FeeAmount: string;
-  public FeeDescription?: string;
-  public FeeVersion: string;
-}
+export { Fee } from '@hmcts/rpx-xui-core-lib/case/read-fields';

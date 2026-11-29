@@ -24,6 +24,8 @@ function run(command, args, cwd = workspace) {
 }
 try {
   await cp(join(root, 'apps/test-host'), join(workspace, 'apps/test-host'), { recursive: true });
+  const resultsData = 'tests/package/search-results/results-data.ts';
+  await cp(join(root, resultsData), join(workspace, resultsData));
   const installed = join(workspace, 'node_modules/@hmcts/rpx-xui-core-lib');
   const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8'));
   if (manifest.name !== '@hmcts/rpx-xui-core-lib') throw new Error('Unexpected packed library identity');

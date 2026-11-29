@@ -1,8 +1,1 @@
-import { Orderable } from '../order';
-
-export class CaseState implements Orderable {
-  public id: string;
-  public name: string;
-  public description: string;
-  public order?: number;
-}
+export { CaseState } from '@hmcts/rpx-xui-core-lib/case/read-fields';

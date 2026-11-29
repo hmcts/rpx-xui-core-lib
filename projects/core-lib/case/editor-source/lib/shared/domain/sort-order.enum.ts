@@ -1,5 +1,1 @@
-export enum SortOrder {
-  ASCENDING,
-  DESCENDING,
-  UNSORTED
-}
+export { SortOrder } from '@hmcts/rpx-xui-core-lib/case/models';

@@ -1,5 +1,1 @@
-import { SearchResultViewItem } from '../search-result-view-item.model';
-
-export interface SearchResultViewItemComparator {
-  compare(a: SearchResultViewItem, b: SearchResultViewItem): number;
-}
+export { SearchResultViewItemComparator } from '@hmcts/rpx-xui-core-lib/case/search-data';

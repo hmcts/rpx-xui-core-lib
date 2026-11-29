@@ -1,7 +1,1 @@
-import { SortOrder } from '../../../../complex/sort-order';
-
-export interface QueryListColumn {
-  name: string;
-  displayName: string;
-  sortOrder: SortOrder;
-}
+export type { QueryListColumn } from '@hmcts/rpx-xui-core-lib/case/query-read';

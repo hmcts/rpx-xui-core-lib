@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
-import { ActivityModule } from '../activity';
+import { ActivityModule } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { ErrorMessageComponent } from './error-message.component';
 
 @NgModule({

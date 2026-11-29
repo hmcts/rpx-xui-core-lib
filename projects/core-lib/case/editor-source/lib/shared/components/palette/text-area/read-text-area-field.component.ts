@@ -1,9 +1,1 @@
-import { Component } from '@angular/core';
-import { AbstractFieldReadComponent } from '../base-field/abstract-field-read.component';
-
-@Component({
-  selector: 'ccd-read-text-area-field',
-  template: `<span style="white-space: pre-wrap">{{ caseField.value }}</span>`,
-  standalone: false
-})
-export class ReadTextAreaFieldComponent extends AbstractFieldReadComponent {}
+export { ReadTextAreaFieldComponent } from '@hmcts/rpx-xui-core-lib/case/read-fields';

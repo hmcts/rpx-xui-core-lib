@@ -1,5 +1,1 @@
-// tslint:disable:variable-name
-export class EventCaseField {
-  public case_field_id: string;
-  public showCondition: string;
-}
+export { EventCaseField } from '@hmcts/rpx-xui-core-lib/case/read-fields';

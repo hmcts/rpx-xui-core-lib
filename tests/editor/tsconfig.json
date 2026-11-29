@@ -66,6 +66,45 @@
       ],
       "@hmcts/rpx-xui-core-lib/ui/feature-toggle": [
         "../../projects/core-lib/ui/feature-toggle/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/read-fields": [
+        "../../projects/core-lib/case/read-fields/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/search-data": [
+        "../../projects/core-lib/case/search-data/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/search-results": [
+        "../../projects/core-lib/case/search-results/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/activity": [
+        "../../projects/core-lib/case/activity/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/history-read": [
+        "../../projects/core-lib/case/history-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/query-read": [
+        "../../projects/core-lib/case/query-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/linked-cases-read": [
+        "../../projects/core-lib/case/linked-cases-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/flags-read": [
+        "../../projects/core-lib/case/flags-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/payment-read": [
+        "../../projects/core-lib/case/payment-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/file-view-read": [
+        "../../projects/core-lib/case/file-view-read/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/ui/ccd-pagination": [
+        "../../projects/core-lib/ui/ccd-pagination/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/definitions": [
+        "../../projects/core-lib/case/definitions/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/create-case-filters": [
+        "../../projects/core-lib/case/create-case-filters/public-api.ts"
       ]
     },
     "outDir": "../../test-results/i18n-compiled"

@@ -1,0 +1,14 @@
+diff --git a/index.d.ts b/index.d.ts
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -1821,7 +1821,9 @@
+  * Official date pipe dropped support for abbreviations names from Angular V5
+  */
+ declare class MomentDatePipe extends DatePipe implements PipeTransform {
+-    transform(value: string | Date, format?: string, timezone?: string): any;
++    transform(value: string | Date | number, format?: string, timezone?: string): string | null;
++    transform(value: null | undefined, format?: string, timezone?: string): null;
++    transform(value: string | Date | number | null | undefined, format?: string, timezone?: string): string | null;
+     static ɵfac: i0.ɵɵFactoryDeclaration<MomentDatePipe, never>;
+     static ɵpipe: i0.ɵɵPipeDeclaration<MomentDatePipe, "momentDate", false>;
+ }
