@@ -17,7 +17,7 @@
         *ngIf="languageEnteredInBothFieldsErrorMessage">
         <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{languageEnteredInBothFieldsErrorMessage | rpxTranslate}}
       </div>
-      <input aria-label="Language search box" matInput [formControlName]="SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM" [matAutocomplete]="autoSearchLanguage"
+      <input matInput [id]="SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM" [formControlName]="SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM" [matAutocomplete]="autoSearchLanguage"
         class="govuk-input search-language__input" type="text">
       <mat-autocomplete class="mat-autocomplete-panel-extend" autoActiveFirstOption #autoSearchLanguage="matAutocomplete"
         [displayWith]="displayLanguage">
@@ -37,7 +37,7 @@
       </div>
       <div class="govuk-radios__conditional" *ngIf="isCheckboxEnabled">
         <div class="govuk-form-group" [ngClass]="{'form-group-error': languageNotEnteredErrorMessage || languageCharLimitErrorMessage }">
-          <label class="govuk-label" for="manual-language-entry">{{searchLanguageInterpreterStep.INPUT_LABEL | rpxTranslate}}</label>
+          <label class="govuk-label" [for]="manualLanguageInputId">{{searchLanguageInterpreterStep.INPUT_LABEL | rpxTranslate}}</label>
           <div id="language-not-entered-error-message" class="govuk-error-message"
             *ngIf="languageNotEnteredErrorMessage">
             <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{languageNotEnteredErrorMessage | rpxTranslate}}
@@ -46,7 +46,7 @@
             *ngIf="languageCharLimitErrorMessage">
             <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{languageCharLimitErrorMessage | rpxTranslate}}
           </div>
-          <input class="govuk-input govuk-input--width-20" id="manual-language-entry" [name]="SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY" type="text"
+          <input class="govuk-input govuk-input--width-20" [id]="manualLanguageInputId" [name]="SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY" type="text"
             [formControlName]="SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY">
         </div>
       </div>

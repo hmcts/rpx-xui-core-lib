@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { MediaViewerModule } from '@hmcts/media-viewer';
@@ -16,7 +16,18 @@ import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/l
 import { CaseFlagRefdataService } from '../../projects/core-lib/case/editor-source/lib/shared/services/case-flag/case-flag-refdata.service';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 
-export async function createFlagWriterFixture() {
+export function interpreterFlagTypes() {
+  return [{ name: 'Root', childFlags: [{
+    name: 'Language interpreter', name_cy: 'Dehonglydd iaith', flagCode: 'LANGUAGE', isParent: false,
+    flagComment: true, Path: ['Root', 'Language interpreter'], listOfValues: [
+      { key: 'AR', value: 'Arabic', value_cy: '' },
+      { key: 'CY', value: 'Welsh', value_cy: 'Cymraeg' },
+      { key: 'TEST-CY-ONLY', value: '', value_cy: 'Iaith brawf' }
+    ]
+  }] }];
+}
+
+export async function createFlagWriterFixture(language: 'en' | 'cy' = 'en') {
   TestBed.resetTestingModule();
   const launcher = Object.assign(new CaseField(), { id: 'FlagLauncher', value: null,
     field_type: { id: 'FlagLauncher', type: 'FlagLauncher' } });
@@ -27,6 +38,7 @@ export async function createFlagWriterFixture() {
   });
   const state = new CaseFlagStateService();
   const refdata = new Subject<unknown>();
+  const locale = new BehaviorSubject(language);
   let requestedReview = false;
   // Document viewing is an external boundary; this flag-only host must not start viewer effects or sockets.
   TestBed.overrideModule(MediaViewerModule, { set: { imports: [], declarations: [], exports: [], providers: [] } });
@@ -41,7 +53,7 @@ export async function createFlagWriterFixture() {
       { provide: CaseFlagStateService, useValue: state },
       { provide: CaseEditDataService, useValue: { clearFormValidationErrors: (): void => undefined, caseTitle$: of('Synthetic flag case'), setTriggerSubmitEvent: (value: boolean): void => { requestedReview = value; } } },
       { provide: LinkedCasesService, useValue: { resetLinkedCaseData: (): void => undefined } },
-      { provide: RpxTranslationService, useValue: { language: 'en', language$: of('en'), getTranslation$: (value: string) => of(value) } }
+      { provide: RpxTranslationService, useValue: { get language() { return locale.value; }, language$: locale.asObservable(), getTranslation$: (value: string) => of(value) } }
     ]
   }).compileComponents();
   const fixture = TestBed.createComponent(WriteCaseFlagFieldComponent);
@@ -49,11 +61,11 @@ export async function createFlagWriterFixture() {
   fixture.componentInstance.formGroup = new FormGroup({});
   fixture.detectChanges();
   state.initialCaseFlags = { data: { partyFlags: structuredClone(flags.value) } };
-  return { fixture, flags, state, refdata, reviewRequested: () => requestedReview };
+  return { fixture, flags, state, refdata, locale, reviewRequested: () => requestedReview };
 }
 
-export async function mountFlagWriterHost() {
-  const host = await createFlagWriterFixture();
+export async function mountFlagWriterHost(interpreterLocale?: 'en' | 'cy') {
+  const host = await createFlagWriterFixture(interpreterLocale);
   const container = document.createElement('section');
   container.id = 'flag-writer-journey';
   container.appendChild(host.fixture.nativeElement);
@@ -79,7 +91,7 @@ export async function mountFlagWriterHost() {
     host.fixture.detectChanges();
     if (!suppliedRefdata && host.refdata.observed) {
       suppliedRefdata = true;
-      host.refdata.next([{ name: 'Root', childFlags: [{ name: 'New concern', flagCode: 'NEW', isParent: false,
+      host.refdata.next(interpreterLocale ? interpreterFlagTypes() : [{ name: 'Root', childFlags: [{ name: 'New concern', flagCode: 'NEW', isParent: false,
         flagComment: true, Path: ['Root', 'New concern'] }] }]);
       host.fixture.detectChanges();
     }
@@ -89,6 +101,15 @@ export async function mountFlagWriterHost() {
   fail.addEventListener('click', () => { submission?.fail(); renderEvidence(); });
   succeed.addEventListener('click', () => { submission?.succeed(); renderEvidence(); });
   container.append(next, submit, fail, succeed, output);
+  if (interpreterLocale) {
+    const switchLanguage = document.createElement('button');
+    switchLanguage.textContent = 'Switch language';
+    switchLanguage.addEventListener('click', () => {
+      host.locale.next(host.locale.value === 'cy' ? 'en' : 'cy');
+      host.fixture.detectChanges();
+    });
+    container.appendChild(switchLanguage);
+  }
   document.body.appendChild(container);
   renderEvidence();
   return true;

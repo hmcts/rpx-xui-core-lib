@@ -7,7 +7,7 @@ import { CaseEditDataService } from '../../../commons/case-edit-data/case-edit-d
 import { CaseField, ErrorMessage, Journey } from '../../../domain';
 import { FlagType } from '../../../domain/case-flag';
 import { FieldsUtils } from '../../../services/fields';
-import { CaseFlagState, FlagDetail, FlagDetailDisplayWithFormGroupPath, FlagsWithFormGroupPath } from './domain';
+import { CaseFlagState, FlagDetail, FlagDetailDisplayWithFormGroupPath, FlagsWithFormGroupPath, Language } from './domain';
 import { MultipageComponentStateService } from '../../../services';
 import { AbstractFieldWriteJourneyComponent } from '../base-field/abstract-field-write-journey.component';
 import { CaseFlagStateService } from '../../case-editor/services/case-flag-state.service';
@@ -608,29 +608,22 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
   }
 
   public populateNewFlagDetailInstance(): FlagDetail {
-    const langSearchTerm = this.caseFlagParentFormGroup?.value['languageSearchTerm'];
-    const manualLangEntry = this.caseFlagParentFormGroup?.value['manualLanguageEntry'];
+    const searchValue = this.caseFlagParentFormGroup?.value['languageSearchTerm'] as Language | string | null;
+    const selection = typeof searchValue === 'object' ? searchValue : null;
+    const manualLanguage = this.caseFlagParentFormGroup?.value['manualLanguageEntry'] || null;
+    const language = this.rpxTranslationService.language;
+    const englishLabel = selection?.value || null;
+    const welshLabel = selection?.value_cy || null;
     const flagType = this.caseFlagParentFormGroup?.value['flagType'];
     const otherDesc = this.caseFlagParentFormGroup?.value['otherDescription'];
     const formValues = this.caseFlagParentFormGroup?.value;
     return {
       name: this.flagType?.name,
       name_cy: flagType?.name_cy,
-      // Currently, subTypeValue, subTypeValue_cy and subTypeKey are applicable only to language flag types
-      subTypeValue: langSearchTerm && this.rpxTranslationService.language === 'en'
-        ? langSearchTerm.value
-        : manualLangEntry && this.rpxTranslationService.language === 'en'
-          ? manualLangEntry
-          : null,
-      subTypeValue_cy: langSearchTerm && this.rpxTranslationService.language === 'cy'
-        ? langSearchTerm?.value_cy
-        : manualLangEntry && this.rpxTranslationService.language === 'cy'
-          ? manualLangEntry
-          : null,
-      // For user-entered (i.e. non-Reference Data) languages, there is no key
-      subTypeKey: langSearchTerm
-        ? langSearchTerm.key
-        : null,
+      // Store fallback labels in their actual-language field for the flag summary.
+      subTypeValue: language === 'en' ? (selection ? englishLabel : manualLanguage) : !welshLabel ? englishLabel : null,
+      subTypeValue_cy: language === 'cy' ? (selection ? welshLabel : manualLanguage) : !englishLabel ? welshLabel : null,
+      subTypeKey: selection?.key || null,
       otherDescription: flagType?.flagCode === this.otherFlagTypeCode &&
         otherDesc && this.rpxTranslationService.language === 'en'
         ? otherDesc

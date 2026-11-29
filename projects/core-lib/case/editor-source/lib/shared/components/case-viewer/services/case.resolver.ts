@@ -12,7 +12,7 @@ import { safeJsonParse } from '../../../json-utils';
 import { CaseNotifier } from '../../case-editor/services/case.notifier';
 
 @Injectable()
-export class CaseResolver implements Resolve<CaseView> {
+export class CaseResolver implements Resolve<CaseView | null> {
   public static readonly EVENT_REGEX = new RegExp('\/trigger\/.*?\/submit$');
   public static readonly PARAM_CASE_ID = 'cid';
   public static readonly CASE_CREATED_MSG = 'The case has been created successfully';
@@ -37,7 +37,7 @@ export class CaseResolver implements Resolve<CaseView> {
       });
   }
 
-  public resolve(route: ActivatedRouteSnapshot): Promise<CaseView> {
+  public resolve(route: ActivatedRouteSnapshot): Promise<CaseView | null> {
     const cid = route.paramMap.get(CaseResolver.PARAM_CASE_ID);
     const currentUrl = this.router.url ?? '';
 
@@ -52,11 +52,14 @@ export class CaseResolver implements Resolve<CaseView> {
       this.navigateToCaseList();
     } else {
       const resultPromise =
-        this.isRootCaseViewRoute(route) ? this.getAndCacheCaseView(cid)
-          : this.caseNotifier.cachedCaseView ? Promise.resolve(this.caseNotifier.cachedCaseView)
-            : this.getAndCacheCaseView(cid);
+        !this.isRootCaseViewRoute(route) && this.caseNotifier.cachedCaseView?.case_id === cid
+          ? Promise.resolve(this.caseNotifier.cachedCaseView)
+          : this.getAndCacheCaseView(cid);
 
       return resultPromise.then((caseView) => {
+        if (!caseView) {
+          return caseView;
+        }
         const newCaseInfo = {
           caseId: caseView.case_id,
           jurisdiction: caseView.case_type.jurisdiction.id,

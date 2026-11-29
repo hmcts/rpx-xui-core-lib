@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { ActivatedRouteSnapshot, convertToParamMap, UrlSegment } from '@angular/router';
 import { AlertService } from '../../projects/core-lib/case/editor-source/lib/shared/services/alert/alert.service';
 import { CaseViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-view/case-view.component';
 import { SimpleChange } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { EventTriggerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/event-trigger/event-trigger.component';
-import { CaseResolver } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/services/case.resolver';
+import { CaseResolver } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseNotifier } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { PUI_CASE_MANAGER } from '../../projects/core-lib/case/editor-source/lib/shared/utils';
-import { of } from 'rxjs';
 import { CaseFullAccessViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component';
 
 export const registered = true;
@@ -28,6 +29,88 @@ describe('Case view tabs migration contract', () => {
     expect(component.tabGroup.selectedIndex).toBe(5);
     expect(scroll).toHaveBeenCalledExactlyOnceWith(5);
     expect(realign).toHaveBeenCalled();
+  });
+});
+
+describe('Case resolver cache identity', () => {
+  const caseView = (id: string) => ({
+    case_id: id,
+    case_type: { id: 'type-' + id, jurisdiction: { id: 'jur-' + id } },
+    tabs: [] as never[]
+  });
+  const route = (id: string, child = false) => ({
+    paramMap: convertToParamMap({ cid: id }),
+    firstChild: child ? { url: [new UrlSegment('details', {})] } : null
+  }) as unknown as ActivatedRouteSnapshot;
+
+  function setup() {
+    const load = vi.fn((id: string) => of(caseView(id)));
+    const notifier = new CaseNotifier({ getCaseViewV2: load } as unknown as ConstructorParameters<typeof CaseNotifier>[0]);
+    const announce = vi.spyOn(notifier, 'announceCase');
+    const getDraft = vi.fn((id: string) => of(caseView(id)));
+    const navigate = vi.fn();
+    const setItem = vi.fn();
+    type Dependencies = ConstructorParameters<typeof CaseResolver>;
+    const resolver = new CaseResolver(notifier, { getDraft } as unknown as Dependencies[1],
+      {} as Dependencies[2], { events: new Subject(), url: '/cases', navigate } as unknown as Dependencies[3],
+      { getItem: (): string | null => null, setItem } as unknown as Dependencies[4]);
+    return { resolver, load, announce, getDraft, navigate, setItem };
+  }
+
+  it('reuses a matching child case and announces matching root views', async () => {
+    const { resolver, load, announce } = setup();
+    const initial = await resolver.resolve(route('101'));
+    announce.mockClear();
+    expect(await resolver.resolve(route('101', true))).toBe(initial);
+    expect(announce).not.toHaveBeenCalled();
+    expect(await resolver.resolve(route('101'))).toBe(initial);
+    expect(announce).toHaveBeenCalledExactlyOnceWith(initial);
+    expect(load).toHaveBeenCalledExactlyOnceWith('101');
+  });
+
+  it('loads the requested child case and records its own case information', async () => {
+    const { resolver, load, announce, setItem } = setup();
+    await resolver.resolve(route('101'));
+    announce.mockClear();
+    setItem.mockClear();
+    const next = await resolver.resolve(route('202', true));
+    expect(load.mock.calls).toEqual([['101'], ['202']]);
+    expect(next.case_id).toBe('202');
+    expect(announce).toHaveBeenCalledExactlyOnceWith(next);
+    expect(setItem).toHaveBeenCalledExactlyOnceWith('caseInfo', JSON.stringify({
+      caseId: '202', jurisdiction: 'jur-202', caseType: 'type-202'
+    }));
+  });
+
+  it('loads a requested draft through the draft service', async () => {
+    const { resolver, load, getDraft, announce } = setup();
+    await resolver.resolve(route('101'));
+    announce.mockClear();
+    const draft = await resolver.resolve(route('DRAFT303', true));
+    expect(draft.case_id).toBe('DRAFT303');
+    expect(getDraft).toHaveBeenCalledExactlyOnceWith('DRAFT303');
+    expect(load).toHaveBeenCalledExactlyOnceWith('101');
+    expect(announce).toHaveBeenCalledExactlyOnceWith(draft);
+  });
+
+  it('preserves lookup redirects and rejects other failures without writing case information', async () => {
+    const { resolver, load, navigate, announce, setItem } = setup();
+    await resolver.resolve(route('101'));
+    announce.mockClear();
+    setItem.mockClear();
+    load.mockReturnValueOnce(throwError(() => ({ status: 403 })));
+    expect(await resolver.resolve(route('202', true))).toBeNull();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/cases/restricted-case-access/202']);
+    navigate.mockClear();
+    load.mockReturnValueOnce(throwError(() => ({ status: 404 })));
+    expect(await resolver.resolve(route('204', true))).toBeNull();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/search/noresults']);
+    const failure = { status: 401 };
+    load.mockReturnValueOnce(throwError(() => failure));
+    await expect(resolver.resolve(route('203', true))).rejects.toBe(failure);
+    expect(load.mock.calls).toEqual([['101'], ['202'], ['204'], ['203']]);
+    expect(announce).not.toHaveBeenCalled();
+    expect(setItem).not.toHaveBeenCalled();
   });
 });
 
