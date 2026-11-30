@@ -659,6 +659,39 @@ node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mj
 
 This command starts the library watcher, builds Core and serves the gallery on port 4307, then stops its processes on exit. A separate preceding build is unnecessary. Run a normal build before subsequent packed checks, or use `test:all`, which builds normally itself. Focused native or synthetic-gallery results do not establish installed-package equivalence, live reference-data behaviour, application adoption or complete migration parity.
 
+### Collection editing and task transport
+
+The [collection-editor gallery](http://127.0.0.1:4307/collection-editor) uses the real collection, complex, Text and dynamic-list writers, removal dialog and serializer. Edit persisted rows, cancel or confirm a removal, add a Text row, and inspect the submitted row IDs, values and unrelated note. Profile/reference data are fictional local fixtures.
+
+These are intentional corrections to the inherited collection DOM and lifecycle contracts:
+
+- Confirmed removal notifies the existing component change detector so zoneless hosts render the updated rows. Cancellation, persisted row IDs, surviving controls and submitted values retain their existing contracts.
+- Collection row-wrapper IDs now end in `_collection`; the add-and-scroll target follows the same convention. Simple child controls now include their row index, preventing shared input IDs and radio group names. Existing complex-child IDs keep their indexed format.
+- Reindexing preserves the whole caller-owned prefix, including digits that happen to match a row index. Dynamic-radio option IDs use the parent row ID plus that option's code, and remain stable when selection changes. Visible Text-row headings label their actual input.
+
+Consumers with custom DOM selectors, anchors or focus links must update references to the changed wrapper, simple-child or radio-option IDs when adopting Core. These corrections do not rewrite case record IDs or valid form values. Other compound-field naming and assistive-technology behavior still need their own qualification.
+
+Work-allocation production behavior is unchanged. Native tests exercise the actual public service and HTTP/error services against Angular's controlled HTTP backend: disabled responses, case context, URLs and bodies, completion timing, rejected requests, authentication forwarding and manual-completion warnings. Controlled auth/session/alert ports do not establish real identity-provider, backend authorization or application rollout evidence.
+
+With Node 24.22.2 selected, run the focused native contracts:
+
+```sh
+XUI_VITEST_RECEIPT=test-results/focused/collection-task-contracts.json \
+  node node_modules/@angular/cli/bin/ng.js run editor-tests:vitest --watch=false \
+  --include=tests/editor/collection-composition.spec.ts \
+  --include=tests/editor/collection-public-bootstrap-probe.spec.ts \
+  --include=tests/editor/work-allocation-service.spec.ts
+```
+
+For the gallery journeys, stop any existing watcher and run:
+
+```sh
+node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mjs \
+  tests/browser/collection-editor/collection-editor.spec.mjs
+```
+
+The gallery command starts and stops its own local watcher/server. The native command emits JSON and sibling JUnit evidence; neither focused command substitutes for `test:all`, installed-package checks or consumer acceptance.
+
 ### Case editor migration status
 
 ### Workbasket Filters selective entry (in progress)

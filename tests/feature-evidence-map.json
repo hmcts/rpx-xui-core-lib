@@ -3918,6 +3918,56 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Case editor: work allocation HTTP contracts",
+      "contracts": {
+        "editorUnit": [
+          "Work allocation transport contracts returns disabled read shapes without issuing requests when configuration is absent",
+          "Work allocation transport contracts requires both the current jurisdiction and case type to match the configured service",
+          "Work allocation transport contracts uses the latest notified case context rather than a previously enabled case",
+          "Work allocation transport contracts forwards a task response only when its credentialed JSON GET settles",
+          "Work allocation transport contracts keeps explicit event lookup route arguments and the task-required response intact",
+          "Work allocation transport contracts retains the empty tasks response rather than fabricating a required task",
+          "Work allocation transport contracts posts only the selected assignee to the assignment endpoint",
+          "Work allocation transport contracts posts event completion without assignment options and forwards the completion response",
+          "Work allocation transport contracts posts assign-and-complete as one request with the event name and assignment option",
+          "Work allocation transport contracts returns disabled mutation results without transport while preserving manual-completion warnings",
+          "Work allocation transport contracts forwards a task-read 401 through the real HTTP authentication boundary",
+          "Work allocation transport contracts retains an assignment failure for the caller without issuing completion warnings",
+          "Work allocation transport contracts preserves an internal-user completion warning and forwards failure rather than a successful completion",
+          "Work allocation transport contracts keeps external-user assign-and-complete failures visible without an internal-user warning",
+          "Work allocation transport contracts allows a fresh successful completion after a failed request without replaying or swallowing either result"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: collection editing and row identity",
+      "contracts": {
+        "editorUnit": [
+          "Collection real child form contracts hydrates real nested text and dynamic children into the owning form and exact serialized rows",
+          "Collection real child form contracts removes only the confirmed middle row while keeping surviving controls, DOM and payload values",
+          "Collection real child form contracts keeps actual child edits and control identity when the real remove dialog is cancelled",
+          "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
+          "Collection real child form contracts respects existing persisted-row delete affordances while keeping a new row removable",
+          "Collection real child form contracts releases only its profile subscription on removal and remounts with the current profile",
+          "Collection real child form contracts keeps simple collection inputs uniquely labelled and bound to surviving payload rows after removal",
+          "Collection real child form contracts preserves a caller prefix containing a row index when the first row is removed",
+          "Collection real child form contracts keeps dynamic radio collection options uniquely labelled and independently bound to their row",
+          "Collection real child form contracts initializes a real nested Address writer inside a persisted collection row without losing its sibling",
+          "updates actual public zoneless application DOM and serialized rows after real dialog removal without TestBed or manual ticks"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection editing adds and removes simple rows with unique input identities and exact submitted values"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [

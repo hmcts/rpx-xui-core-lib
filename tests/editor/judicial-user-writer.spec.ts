@@ -123,7 +123,7 @@ async function mount(options: Options = {}) {
   const request = async (text: string) => {
     const count = searches.length;
     type(text);
-    await vi.waitFor(() => expect(searches.length).toBe(count + 1), { timeout: 3000 });
+    await vi.waitFor(() => expect(searches).toHaveLength(count + 1), { timeout: 3000 });
     return searches[count];
   };
   const select = async (person: JudicialUserModel) => {
