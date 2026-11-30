@@ -1855,7 +1855,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-date"
       ],
       "disposition": "redesign",
-      "rationale": "Compose actual public container/native writer/datetime picker and real parent form instead of using registry class identity alone. Date versus DateTime and absent versus present dateTimeEntryFormat remain distinct policies; configured Date hides time, configured DateTime preserves its time controls. No unsupported dirty-metadata hot-switch or new parsing policy is introduced.",
+      "rationale": "Core retains the Toolkit branch selection and strengthens it with real Date and DateTime writes, time fields, formatted-picker dispatch, owning-control preservation and serialized payload checks. Broader calendar/timezone, live backend and consumer acceptance are outside this component-parity claim.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/write-date-container-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/write-date-field.component.spec.ts",
@@ -1867,9 +1867,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "No claim of full calendar/timezone/format matrix, live backend or consumer acceptance."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-readonly-table-projection",
