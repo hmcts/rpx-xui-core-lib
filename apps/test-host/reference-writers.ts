@@ -1,0 +1,168 @@
+import { JsonPipe } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { Component, Injectable, NgModule } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { BrowserModule, platformBrowser } from '@angular/platform-browser';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import { CaseField, CaseNotifier, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import {
+  AddressModel, AddressesService, CaseFieldService, CaseFlagRefdataService,
+  PaletteModule
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import {
+  CaseworkerService, FieldTypeSanitiser, FormValueService, JudicialUserModel,
+  JurisdictionService, provideCoreMarkdown
+} from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+
+const choices = () => [{ code: 'a', label: 'Alpha' }, { code: 'b', label: 'Beta' }, { code: 'c', label: 'Cymru' }];
+
+function textField(id: string, label = id): CaseField {
+  return Object.assign(new CaseField(), { id, label, display_context: 'OPTIONAL',
+    field_type: { id: 'Text', type: 'Text' } });
+}
+
+function dynamicField(id: string, type: 'DynamicList' | 'DynamicRadioList' | 'DynamicMultiSelectList', label: string): CaseField {
+  return Object.assign(new CaseField(), { id, label, display_context: 'OPTIONAL', value: null,
+    field_type: { id: type, type }, list_items: [],
+    formatted_value: { value: type === 'DynamicMultiSelectList' ? [choices()[1]] : choices()[1], list_items: choices() }
+  });
+}
+
+function personField(id: string, type: 'StaffUser' | 'JudicialUser', label: string): CaseField {
+  return Object.assign(new CaseField(), { id, label, display_context: 'OPTIONAL', value: null,
+    display_context_parameter: '#ARGUMENT(CATEGORY-ADMIN)',
+    field_type: { id: type, type: 'Complex', complex_fields: [
+      textField('idamId'), ...(type === 'JudicialUser' ? [textField('personalCode')] : [])
+    ] }
+  });
+}
+
+function addressField(): CaseField {
+  return Object.assign(new CaseField(), { id: 'home', label: 'Home address', display_context: 'OPTIONAL', value: null,
+    field_type: { id: 'AddressUK', type: 'Complex', complex_fields: [
+      textField('AddressLine1', 'Address line 1'), textField('AddressLine2', 'Address line 2'),
+      textField('AddressLine3', 'Address line 3'), textField('PostTown', 'Town or city'),
+      textField('County'), textField('PostCode', 'Postcode'), textField('Country')
+    ] }
+  });
+}
+
+// These are explicit local service boundaries, not replacements for Core widgets or HTTP-contract tests.
+@Injectable()
+class ReferenceWriterFixtures {
+  readonly selectedJurisdiction = new BehaviorSubject({ id: 'CIVIL', currentCaseType: { id: 'CIVIL-GALLERY' } });
+  readonly mandatoryAddress = new BehaviorSubject(false);
+  readonly caseView = of(null);
+  readonly staff = [
+    { idamId: 'staff-one', displayName: 'Alex Example', emailId: 'alex@example.invalid' },
+    { idamId: 'staff-two', displayName: 'Sam Example', emailId: 'sam@example.invalid' }
+  ];
+  readonly judicial: JudicialUserModel[] = [{
+    idamId: 'judge-one', personalCode: 'JUDGE-ONE', fullName: 'Judge Taylor', knownAs: 'Taylor',
+    emailId: 'judge@example.invalid', isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', surname: 'Taylor', title: 'Judge'
+  }];
+  lastPostcode = '';
+
+  getSelectedJurisdiction() { return this.selectedJurisdiction; }
+  getHmctsServiceDetailsByCaseType() { return of([{ service_code: 'AAA', ccd_service_name: 'Civil Service' }]); }
+  getHmctsServiceDetailsByServiceName() { return of([{ service_code: 'AAA', ccd_service_name: 'Civil Service' }]); }
+  searchStaffUsers() { return of(this.staff); }
+  getUserByIdamId() { return of(null); }
+  getJudicialUserByIdamId() { return of(null); }
+  searchJudicialUsersByPersonalCodes() { return of(this.judicial); }
+  searchJudicialUsers(term: string) {
+    return term.toLowerCase() === 'unavailable'
+      ? throwError(() => new Error('Synthetic local judicial lookup failure'))
+      : of(this.judicial);
+  }
+  getMandatoryError() { return this.mandatoryAddress.asObservable(); }
+  getAddressesForPostcode(postcode: string) {
+    this.lastPostcode = postcode;
+    return of([Object.assign(new AddressModel(), {
+      AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom'
+    })]);
+  }
+}
+
+@Component({
+  selector: 'core-test-host',
+  standalone: false,
+  template: `<main>
+    <h1>Reference-backed case writers</h1>
+    <p>These real Core writers use synthetic local reference data. Submission below shows the form payload; it does not send a case.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label for="reference-writer-note">Unrelated note</label>
+      <input id="reference-writer-note" type="text" formControlName="safe" />
+
+      <section aria-labelledby="dynamic-writers-heading">
+        <h2 id="dynamic-writers-heading">Dynamic choices</h2>
+        <ccd-field-write [caseField]="dropdown" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
+        <ccd-field-write [caseField]="radio" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
+        <ccd-field-write [caseField]="multi" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
+      </section>
+      <section aria-labelledby="staff-writer-heading">
+        <h2 id="staff-writer-heading">Staff writer</h2>
+        <ccd-field-write [caseField]="staff" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
+      </section>
+      <section aria-labelledby="judicial-writer-heading">
+        <h2 id="judicial-writer-heading">Judicial writer</h2>
+        <p>Search for “unavailable” to exercise a local lookup failure, then search for “Taylor” to recover.</p>
+        <ccd-field-write [caseField]="judicial" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
+      </section>
+      <section aria-labelledby="address-writer-heading">
+        <h2 id="address-writer-heading">Address writer</h2>
+        <ccd-field-write [caseField]="home" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
+        <output data-testid="reference-writer-postcode">{{ fixture.lastPostcode }}</output>
+      </section>
+      <button type="submit">Show submission</button>
+    </form>
+    <h2>Submission payload</h2>
+    <pre data-testid="reference-writer-submission">{{ submission | json }}</pre>
+  </main>`
+})
+class ReferenceWritersGallery {
+  readonly dropdown = dynamicField('choice', 'DynamicList', 'Restored dropdown');
+  readonly radio = dynamicField('direction', 'DynamicRadioList', 'Restored radio');
+  readonly multi = dynamicField('choices', 'DynamicMultiSelectList', 'Restored checkboxes');
+  readonly staff = personField('staff', 'StaffUser', 'Assigned staff');
+  readonly judicial = personField('judicial', 'JudicialUser', 'Assigned judicial user');
+  readonly home = addressField();
+  readonly fields = [this.dropdown, this.radio, this.multi, this.staff, this.judicial, this.home, textField('safe')];
+  readonly form = new FormGroup({ safe: new FormControl('Keep this note') });
+  submission: object | null = null;
+
+  constructor(readonly fixture: ReferenceWriterFixtures) {}
+
+  submit(): void {
+    const service = new FormValueService(new FieldTypeSanitiser());
+    const data = structuredClone(this.form.getRawValue());
+    service.sanitiseDynamicLists(this.fields, { data });
+    this.submission = service.sanitise(data);
+    service.clearNonCaseFields(this.submission, this.fields);
+  }
+}
+
+@NgModule({
+  imports: [BrowserModule, JsonPipe, ReactiveFormsModule, NoopAnimationsModule,
+    PaletteModule, StoreModule.forRoot({}), EffectsModule.forRoot([]),
+    RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })],
+  declarations: [ReferenceWritersGallery],
+  providers: [provideRouter([], withDisabledInitialNavigation()), provideHttpClient(), provideCoreMarkdown(),
+    SessionStorageService, CaseFieldService, ReferenceWriterFixtures,
+    { provide: CaseNotifier, useExisting: ReferenceWriterFixtures },
+    { provide: JurisdictionService, useExisting: ReferenceWriterFixtures },
+    { provide: CaseworkerService, useExisting: ReferenceWriterFixtures },
+    { provide: CaseFlagRefdataService, useExisting: ReferenceWriterFixtures },
+    { provide: AddressesService, useExisting: ReferenceWriterFixtures }],
+  bootstrap: [ReferenceWritersGallery]
+})
+class ReferenceWritersGalleryModule {}
+
+export function startReferenceWritersGallery() {
+  return platformBrowser().bootstrapModule(ReferenceWritersGalleryModule);
+}

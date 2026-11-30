@@ -25,6 +25,7 @@ class ValidationGallery {
 }
 
 const galleries: Array<{ matches: (path: string) => boolean; start: () => Promise<unknown> }> = [
+  { matches: path => path === '/reference-writers', start: () => import('./reference-writers').then(({ startReferenceWritersGallery }) => startReferenceWritersGallery()) },
   { matches: path => path === '/service-messages', start: () => import('./service-messages').then(({ startServiceMessagesGallery }) => startServiceMessagesGallery()) },
   { matches: path => path === '/commonlib-primitives', start: () => import('./commonlib-primitives').then(({ startCommonLibPrimitivesGallery }) => startCommonLibPrimitivesGallery()) },
   { matches: path => path === '/hmcts-shell', start: () => import('./hmcts-shell').then(({ startHmctsShellGallery }) => startHmctsShellGallery()) },

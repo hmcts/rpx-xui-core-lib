@@ -625,6 +625,40 @@ Core retains `ngx-editor` **19.0.0-beta.1** for its Angular 20 cohort. Version *
 
 Core declares its direct ProseMirror imports (`prosemirror-commands`, `prosemirror-history`, `prosemirror-model`, `prosemirror-schema-list` and `prosemirror-state`) as optional peers. Hosts using the editor entry provide these packages directly and resolve one graph with `ngx-editor`, avoiding duplicate model classes that can break editor transactions. The accepted peer ranges are `^1.7.1`, `^1.5.0`, `^1.25.0`, `^1.5.1` and `^1.4.3`, respectively, and match the Web App and Manage Organisations lock selections inspected for this decision. Core's root development lock remains pinned for reproducible local builds; those exact versions are not published runtime dependencies. The installed editor check records the consumer peer versions and verifies matching ESM paths for all five packages. Actual consumer builds and journeys remain required before adoption.
 
+### Reference-backed editor writers
+
+Open the [reference-writers gallery](http://127.0.0.1:4307/reference-writers) after starting the local watcher. It combines dynamic dropdown/radio/multiselect, staff, judicial and address writers with editable sibling data and a visible serialized submission. Reference data, users and addresses are fictional local fixtures; the gallery does not contact live backends or qualify the complete Palette dependency/peer graph.
+
+These are intentional corrections to inherited Toolkit behaviour:
+
+- **Dynamic choices:** scalar dropdown/radio fields restore choices and selection supplied solely through `formatted_value` when the raw value is null and there are no raw options. Populated raw data still wins. An explicitly wrapped raw `list_items: []` keeps its existing behaviour: its raw code survives in the form and submission, but no choices are shown. This change does not redefine that wrapper's fallback policy.
+- **Staff selection:** the writer ignores Material notifications whose `source.selected` is explicitly `false`, so deselecting the previous option cannot overwrite the newly selected user's submitted ID. Legacy direct selection events without `selected` remain accepted.
+- **Address lifecycle:** binding public inputs before child-view initialization is safe, and one `ngAfterViewInit` visibility refresh reads the initialized child controls. Existing query, empty/saved/default/collection and strict complete-address form rules remain in place. Only postcodes already accepted by the existing validation have whitespace removed consistently before lookup; the accepted postcode format is unchanged. Removing a writer releases its own mandatory-error subscription and pending lookups without stopping another writer or the shared service. Programmatic overlapping-request precedence and the original two-argument constructor remain unchanged.
+
+The Judicial writer runtime is unchanged. Its nine focused cases characterize real autocomplete selection/reselection, both submitted identity fields, validation, saved-code hydration, lookup error recovery, context precedence and lifecycle ownership. Search error handling already guards the empty-result check; no speculative correction is needed there.
+
+With Node 24.22.2 selected, run the four focused native specs from the repository root:
+
+```sh
+XUI_VITEST_RECEIPT=test-results/focused/reference-writers.json \
+  node node_modules/@angular/cli/bin/ng.js run editor-tests:vitest --watch=false \
+  --include=tests/editor/dynamic-writer-controls.spec.ts \
+  --include=tests/editor/staff-user-writer.spec.ts \
+  --include=tests/editor/judicial-user-writer.spec.ts \
+  --include=tests/editor/address-writer-controls.spec.ts
+```
+
+The native reporter writes the actual JSON receipt and sibling `.json.xml` JUnit report at that focused path. These tests use the public writer components, original templates and real forms/serializer, with controlled reference-data dependencies; this focused command does not run the aggregate inventory gate.
+
+For the four gallery journeys, stop any existing watcher and run:
+
+```sh
+node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mjs \
+  tests/browser/reference-writers/reference-writers.spec.mjs
+```
+
+This command starts the library watcher, builds Core and serves the gallery on port 4307, then stops its processes on exit. A separate preceding build is unnecessary. Run a normal build before subsequent packed checks, or use `test:all`, which builds normally itself. Focused native or synthetic-gallery results do not establish installed-package equivalence, live reference-data behaviour, application adoption or complete migration parity.
+
 ### Case editor migration status
 
 ### Workbasket Filters selective entry (in progress)
