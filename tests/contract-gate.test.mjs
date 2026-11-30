@@ -533,6 +533,7 @@ addedBrowserJourneys.push(
 );
 
 packageIds.push('package.loading-angular-build', 'package.loading-eager-fault', 'package.runtime-services-selective-entries', 'package.launch-darkly-selective-entry');
+packageIds.push('package.production-loading-admission', 'package.production-loading-application', 'package.production-loading-application-eager-fault');
 
 
 packageIds.push("package.gov-input-graph", "package.gov-input-behavior");
