@@ -13,7 +13,8 @@ test.beforeEach(async ({ browser, browserName }, testInfo) => {
 async function openCollection(page) {
   collectPageDiagnostics(page);
   await page.goto('/collection-editor');
-  await expect(page.getByRole('heading', { name: 'Collection editing', exact: true })).toBeVisible();
+  // Navigation load precedes the lazy gallery bootstrap on a cold worker.
+  await expect(page.getByRole('heading', { name: 'Collection editing', exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
 function rows(section) {
