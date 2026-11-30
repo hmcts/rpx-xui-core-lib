@@ -26,10 +26,10 @@ With the `.nvmrc` Node runtime selected, confirm that `node --version` prints `v
 ```sh
 node --version
 node scripts/core-yarn.mjs --version
+node scripts/core-yarn.mjs test:browser filter-renderers generic-filter
 node scripts/core-yarn.mjs build
 node --test tests/filter-state/filter-state.test.mjs tests/filter-renderers/renderers.test.mjs tests/generic-filter/generic-filter.test.mjs
 node scripts/core-yarn.mjs lint
-node scripts/core-yarn.mjs test:browser filter-renderers generic-filter
 node scripts/core-yarn.mjs test:package
 node scripts/core-yarn.mjs test:all
 ```

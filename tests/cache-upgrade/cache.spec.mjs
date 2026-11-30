@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { expireCachedTranslation, readCache } from './cache.mjs';
+import { delayWelshTranslation } from '../browser/find-person/translation-route.mjs';
 
 const transitions = [
   ['baseline: legacy to core', 'legacy', 'core-baseline'],
@@ -51,22 +52,39 @@ for (const [cohort, core] of [['baseline', 'core-baseline'], ['aligned', 'core']
     const errors = [];
     page.on('request', request => { if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname); });
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.route('**/translations/cy', async (route) => {
-      requests.push(route.request().postDataJSON());
-      await route.fulfill({ json: { translations: { 'Hello world': requests.length === 1 ? 'Helo byd' : 'Helo newydd' } } });
+    page.on('request', request => {
+      if (new URL(request.url()).pathname === '/translations/cy') requests.push(request.postDataJSON());
     });
+    await page.route('**/translations/cy', route => route.fulfill({ json: { translations: { 'Hello world': 'Helo byd' } } }));
     await page.goto('/?app=legacy');
     await page.getByRole('button', { name: 'Cymraeg' }).click();
     await expect(page.getByTestId('phrase')).toHaveText('Helo byd');
     await expect.poll(async () => (await readCache(page)).rows.length).toBe(1);
     await expireCachedTranslation(page);
-    await page.goto(`/?app=${core}`);
-    await expect(page.getByTestId('phrase')).toHaveText('Helo newydd');
-    await expect.poll(async () => (await readCache(page)).rows.map((row) => row.translation.translation)).toEqual(['Helo newydd']);
-    expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
-    expect(scripts).toContain('/legacy/main.js');
-    expect(scripts).toContain(`/${core}/main.js`);
-    expect(errors).toEqual([]);
+    const release = await delayWelshTranslation(page, route => route.fulfill({ json: { translations: { 'Hello world': 'Helo newydd' } } }));
+    const requested = page.waitForRequest('**/translations/cy');
+    try {
+      await page.goto(`/?app=${core}`);
+      await requested;
+      await expect(page.getByTestId('language')).toHaveText('cy');
+      await expect(page.getByTestId('phrase')).toHaveText('Hello world [Translation in progress]');
+      await test.info().attach('expired-cache-refresh-held', {
+        body: JSON.stringify({ cohort, requests, scripts, errors, pendingText: await page.getByTestId('phrase').textContent() }),
+        contentType: 'application/json'
+      });
+      expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
+      await expect(page.getByTestId('phrase'), 'Expired text must stay absent while the refresh response is held').not.toContainText('Helo byd');
+      release();
+      await expect(page.getByTestId('phrase')).toHaveText('Helo newydd');
+      await expect.poll(async () => (await readCache(page)).rows.map((row) => row.translation.translation)).toEqual(['Helo newydd']);
+      expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
+      expect(scripts).toContain('/legacy/main.js');
+      expect(scripts).toContain(`/${core}/main.js`);
+      expect(errors).toEqual([]);
+    } finally {
+      release();
+      await page.unrouteAll({ behavior: 'wait' });
+    }
   });
 }
 

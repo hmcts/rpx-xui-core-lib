@@ -140,6 +140,22 @@ describe('Submission visibility contracts', () => {
     expect(payload(form)).toEqual({ Safe: 'keep' });
   });
 
+  it('clears a populated DynamicList value without replacing its control or erasing a safe sibling', () => {
+    const selected = { list_items: [{ code: 'court-one', label: 'Court one' }],
+      value: { code: 'court-one', label: 'Court one' } };
+    const selection = new FormControl({ value: selected, disabled: false });
+    const safe = new FormControl('keep');
+    const form = new FormGroup({ CourtSelection: selection, Safe: safe });
+
+    purger().deleteFieldValue(form, field('CourtSelection', 'DynamicList'));
+
+    expect(form.get('CourtSelection')).toBe(selection);
+    expect(selection.value).toBeNull();
+    expect(form.get('Safe')).toBe(safe);
+    expect(payload(form)).toEqual({ CourtSelection: null, Safe: 'keep' });
+    expect(selected.value).toEqual({ code: 'court-one', label: 'Court one' });
+  });
+
   it('does not erase existing controls when the requested wizard page is missing', () => {
     const safe = field('Safe'), form = new FormGroup({ data: new FormGroup({ Safe: new FormControl('keep') }) });
 
@@ -156,11 +172,18 @@ describe('Submission visibility contracts', () => {
       { complex_field_element_id: 'Address.Second', display_context: 'MANDATORY', label: 'Cyfeiriad', hint_text: 'Rhowch gyfeiriad', show_condition: 'Eligibility="Yes"' }
     ] });
 
-    const mapped = new WizardPageFieldToCaseFieldMapper().mapAll([metadata], [parent]);
+    const sibling = sourceField('CaseReference');
+    parent.order = 3;
+    sibling.order = 7;
+    const siblingMetadata = Object.assign(new SourceWizardPageField(), { case_field_id: sibling.id, order: 3 });
+    const mapped = new WizardPageFieldToCaseFieldMapper().mapAll([metadata, siblingMetadata], [sibling, parent]);
 
     expect(mapped[0]).toBe(parent);
     expect(parent.wizardProps).toBe(metadata);
     expect(parent.order).toBe(7);
+    expect(mapped[1]).toBe(sibling);
+    expect(sibling.order).toBe(3);
+    expect(sibling.wizardProps).toBe(siblingMetadata);
     expect(first.hidden).toBe(true);
     expect(first.show_condition).toBe('Address.Switch="Yes"');
     expect(second.hidden).toBe(false);

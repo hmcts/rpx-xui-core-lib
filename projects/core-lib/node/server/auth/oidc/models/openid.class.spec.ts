@@ -958,11 +958,27 @@ test('keepAliveHandler session but not authenticated', async () => {
     }
 
     const mockRequest = createMockPassportRequest('user', mockRequestProps)
-    const isAuth = jest.fn()
-    isAuth.mockReturnValue(false)
+    const isAuth = jest.spyOn(mockRequest, 'isAuthenticated').mockReturnValue(false)
+    const openId = new OpenID(Router(), createMock<XuiLogger>())
+    const introspect = jest.fn().mockResolvedValue({ active: false })
+    const refresh = jest.fn().mockResolvedValue({ access_token: 'replacement-access' })
+    const client = { issuer: { metadata: { introspection_endpoint: 'https://identity.test/introspect' } }, introspect, refresh }
+    const getClient = jest.spyOn(openId, 'getClient').mockReturnValue(client as unknown as Client)
+    const tokens = { ...session.passport.user.tokenset }
 
-    await oidc.keepAliveHandler(mockRequest, mockResponse, next)
-    expect(next).toHaveBeenCalled()
+    try {
+        await openId.keepAliveHandler(mockRequest, mockResponse, next)
+
+        expect(isAuth).toHaveBeenCalledTimes(1)
+        expect(next.mock.calls).toEqual([[]])
+        expect(getClient).not.toHaveBeenCalled()
+        expect(introspect).not.toHaveBeenCalled()
+        expect(refresh).not.toHaveBeenCalled()
+        expect(session.passport.user.tokenset).toEqual(tokens)
+    } finally {
+        getClient.mockRestore()
+        isAuth.mockRestore()
+    }
 })
 
 test('keepAliveHandler session and isAuthenticated uses introspection for refresh', async () => {

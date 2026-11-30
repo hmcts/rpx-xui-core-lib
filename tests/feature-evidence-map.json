@@ -182,7 +182,7 @@
           "RpxTranslationService language changes does not replace English with a stale failed-request fallback",
           "RpxTranslationService language changes returns English for phrases matching inherited Object property names",
           "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing",
-          "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request",
+          "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
           "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata",
           "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
           "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate",
@@ -222,7 +222,11 @@
           "replacePlaceholders handles literal metacharacter keys, repeated values and empty literals",
           "RpxTranslatePipe transform passes explicit literal replacements to the service",
           "translation real cache recovery keeps literal values out of requests and real IndexedDB across language changes",
-          "RpxTranslationService public API composition keeps explicit literal replacements out of translation requests"
+          "RpxTranslationService public API composition keeps explicit literal replacements out of translation requests",
+          "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream",
+          "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No",
+          "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction",
+          "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments"
         ]
       }
     },
@@ -2072,7 +2076,12 @@
           "Submission visibility contracts applies nested override visibility and labels while retaining the canonical field and safe sibling",
           "Submission visibility contracts temporarily hides an all-hidden nested parent while leaving the visible root sibling available",
           "Submission visibility contracts temporarily hides collection parents when every complex item field is hidden",
-          "Submission visibility contracts rejects a missing override leaf without erasing values in safe sibling fields"
+          "Submission visibility contracts rejects a missing override leaf without erasing values in safe sibling fields",
+          "Submission visibility contracts clears a populated DynamicList value without replacing its control or erasing a safe sibling",
+          "Page validation migration contract rejects a missing visible mandatory Document while preserving its safe sibling",
+          "Page validation migration contract accepts a missing hidden mandatory Document while preserving its safe sibling",
+          "Page validation migration contract accepts a missing visible optional Document while preserving its safe sibling",
+          "Page validation migration contract accepts a missing hidden optional Document while preserving its safe sibling"
         ]
       }
     },
@@ -3965,6 +3974,56 @@
           {
             "projectName": "chromium",
             "title": "collection editing adds and removes simple rows with unique input identities and exact submitted values"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: money and number editing",
+      "contracts": {
+        "editorUnit": [
+          "Money and Number real writer contracts restores supported pence and decimal strings through the actual accessor without rewriting the stored model",
+          "Money and Number real writer contracts displays supported small signed pence as the corresponding amount while preserving the exact raw string",
+          "Money and Number real writer contracts retains large exact string amounts without losing pence to floating point conversion",
+          "Money and Number real writer contracts converts actual money keyup and change events once and keeps a second owner independent",
+          "Money and Number real writer contracts retains invalid money input for real validation and clears feedback after a valid edit",
+          "Money and Number real writer contracts marks an empty mandatory money control touched on actual blur so its existing required feedback is visible",
+          "Money and Number real writer contracts clears a populated optional money view when its parent resets to null, undefined or empty string without changing sibling data",
+          "Money and Number real writer contracts reflects parent money disable and re-enable while retaining the accepted raw submission value",
+          "Money and Number real writer contracts uses the existing money control and its current value rather than replacing it with metadata",
+          "Money and Number real writer contracts edits and validates the real Number text input without rounding or rewriting valid strings",
+          "Money and Number real writer contracts keeps a required Number empty until a valid zero string is entered",
+          "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "typed money editing preserves invalid input and exact pence through correction reset and disabled state"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: fixed choice editing",
+      "contracts": {
+        "editorUnit": [
+          "Fixed-choice writer editing contracts normalizes a required false answer to a selected valid No without dropping the submitted negative answer",
+          "Fixed-choice writer editing contracts retains case-insensitive yes and no string normalization through the actual palette and form",
+          "Fixed-choice writer editing contracts keeps unknown YesNo normalization distinct from an unmatched fixed radio code retained in the payload",
+          "Fixed-choice writer editing contracts distinguishes a missing required answer from an optional empty answer and clears feedback after a real negative selection",
+          "Fixed-choice writer editing contracts binds real fixed-radio choices and label identities only to their own form even when option codes overlap",
+          "Fixed-choice writer editing contracts keeps a missing fixed-radio value invalid while preserving a supported zero code in the other form",
+          "Fixed-choice writer editing contracts moves a fixed-radio selection with native arrow keys while preserving another form selection",
+          "Fixed-choice writer editing contracts validates a mandatory multiselect through actual choose clear and reselect without discarding sibling values",
+          "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner",
+          "Fixed-choice writer editing contracts restores declared checkbox choices while retaining an existing unlisted code instead of silently filtering saved data",
+          "Fixed-choice writer editing contracts updates scalar views through real control reset and disable reenable without changing submitted siblings",
+          "Fixed-choice writer editing contracts reuses edited scalar controls on real writer remount without overwriting dirty values or the other owner"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership"
           }
         ]
       }

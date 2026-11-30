@@ -36,6 +36,7 @@ test('getUserSessionTimeout returns the same mutable fallback for unmatched and 
   const previous = fallback.totalIdleTime;
   try {
     fallback.totalIdleTime = 123;
+    assert.equal(getUserSessionTimeout(['manager'], []), fallback);
     assert.equal(getUserSessionTimeout([], [first]), fallback);
     assert.equal(getUserSessionTimeout(['other'], [first]).totalIdleTime, 123);
   } finally {

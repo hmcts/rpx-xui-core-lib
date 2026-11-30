@@ -271,6 +271,10 @@ const nodeNames = [
   'invalid patterns throw SyntaxError for a string or nonempty roles',
 ];
 const i18nNames = [
+  "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream",
+  "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No",
+  "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction",
+  "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments",
   "replacePlaceholders handles literal metacharacter keys, repeated values and empty literals",
   "RpxTranslatePipe transform passes explicit literal replacements to the service",
   "translation real cache recovery keeps literal values out of requests and real IndexedDB across language changes",
@@ -952,6 +956,8 @@ addedBrowserJourneys.push(
   'reference writers preserve manual and looked-up address values through the real complex child controls',
   'collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits',
   'collection editing adds and removes simple rows with unique input identities and exact submitted values',
+  "typed money editing preserves invalid input and exact pence through correction reset and disabled state",
+  "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
