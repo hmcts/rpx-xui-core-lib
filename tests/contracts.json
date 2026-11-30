@@ -3158,7 +3158,8 @@
       "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner",
       "Fixed-choice writer editing contracts restores declared checkbox choices while retaining an existing unlisted code instead of silently filtering saved data",
       "Fixed-choice writer editing contracts updates scalar views through real control reset and disable reenable without changing submitted siblings",
-      "Fixed-choice writer editing contracts reuses edited scalar controls on real writer remount without overwriting dirty values or the other owner"
+      "Fixed-choice writer editing contracts reuses edited scalar controls on real writer remount without overwriting dirty values or the other owner",
+      "Submission visibility contracts clears a populated DynamicList value without replacing its control or erasing a safe sibling"
     ]
   },
   "cookieBannerUnit": {

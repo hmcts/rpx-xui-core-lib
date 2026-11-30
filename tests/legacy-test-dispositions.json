@@ -1,0 +1,798 @@
+{
+  "schemaVersion": 1,
+  "scope": {
+    "complete": false,
+    "description": "First curated tranche of 17 public behavior groups from four frozen source libraries. This is a disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "coreReference": "0fcfa91f2221392c6df5a13508158e29fe49e75f plus the adjacent DynamicList and empty-configuration assertions in this change."
+  },
+  "sources": {
+    "common": {
+      "repository": "https://github.com/hmcts/rpx-xui-common-lib",
+      "revision": "880125eec3a561ba5e4938a4fed8a6077688fb0e"
+    },
+    "translation": {
+      "repository": "https://github.com/hmcts/rpx-xui-translation",
+      "revision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549"
+    },
+    "toolkit": {
+      "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
+      "revision": "ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22"
+    },
+    "node": {
+      "repository": "https://github.com/hmcts/rpx-xui-node-lib",
+      "revision": "ebcdb88c8d8fdb819d035d1942d380ea0b647ec9"
+    }
+  },
+  "groups": [
+    {
+      "id": "common-checkbox-required",
+      "family": "common",
+      "contract": "At least one checked control satisfies the public checkbox validator.",
+      "legacy": [
+        {
+          "path": "e2e/src/validator-contracts.spec.ts",
+          "runner": "Playwright e2e/src via playwright.config.ts; Chromium publisher and separate Firefox/WebKit workflow",
+          "scenarios": [
+            "checkbox validator requires one checked control and accepts a checked control"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "rejects unchecked controls"
+        },
+        {
+          "lane": "unit",
+          "id": "accepts one actual true by default"
+        },
+        {
+          "lane": "unit",
+          "id": "rejects truthy non-boolean values"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "keyboard checkbox toggles update real FormGroup validity and submitted errors"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/forms/validation"
+      ],
+      "disposition": "redesign",
+      "rationale": "Legacy demo buttons mutate real FormGroup state. Core directly tests the public validator and keeps genuine keyboard/feedback interaction in a browser; no need to recopy demo-button orchestration.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
+        "tests/validation.test.mjs",
+        "tests/browser/validation/validation.spec.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-calendar-validity",
+      "family": "common",
+      "contract": "Calendar validation rejects impossible dates while retaining valid leap days.",
+      "legacy": [
+        {
+          "path": "e2e/src/validator-contracts.spec.ts",
+          "runner": "Playwright e2e/src via playwright.config.ts; Chromium publisher and separate Firefox/WebKit workflow",
+          "scenarios": [
+            "date validator reports missing values, accepts a complete date, and rejects non-numeric input",
+            "date validator exposes the current calendar-overflow normalisation behaviour"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "date validator rejects blank date parts"
+        },
+        {
+          "lane": "unit",
+          "id": "date validator accepts an ordinary valid calendar date"
+        },
+        {
+          "lane": "unit",
+          "id": "date validator rejects non-numeric date parts"
+        },
+        {
+          "lane": "unit",
+          "id": "date validator rejects a day that would roll into the next month"
+        },
+        {
+          "lane": "unit",
+          "id": "date validator rejects a leap day in a non-leap year"
+        },
+        {
+          "lane": "unit",
+          "id": "date validator accepts leap day in a leap year"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/forms/validation"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core rejects impossible calendar dates that the legacy rollover-based validator accepted. Preserve the legacy expectation as a documented compatibility difference; owner acceptance is pending.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
+        "tests/validation.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-radio-aggregate",
+      "family": "common",
+      "contract": "The radio-group validator retains its public aggregate error contract.",
+      "legacy": [
+        {
+          "path": "e2e/src/validator-contracts.spec.ts",
+          "runner": "Playwright e2e/src via playwright.config.ts; Chromium publisher and separate Firefox/WebKit workflow",
+          "scenarios": [
+            "radio-group validator exposes invalid and valid group states"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "radio group validator reports invalid children with its legacy error key"
+        },
+        {
+          "lane": "unit",
+          "id": "radio group validator accepts a group whose children are valid"
+        },
+        {
+          "lane": "unit",
+          "id": "radio group validator accepts an empty group as CommonLib does"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/forms/validation"
+      ],
+      "disposition": "redesign",
+      "rationale": "Legacy button sets requiredTrue controls; Core proves the actual aggregate algorithm and exact error key directly. This is not a claim about native radio keyboard ownership.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/validator-contracts.spec.ts",
+        "tests/validation.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-request-coalescing",
+      "family": "translation",
+      "contract": "Translation: request coalescing",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+          "runner": "Jasmine/fakeAsync under official Angular Karma target rpx-xui-translation:test",
+          "scenarios": [
+            "batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
+            "shares an in-flight request with a late subscriber and normalized alias"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService overlapping batches keeps a queued second batch after an in-flight success"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService overlapping batches keeps a queued second batch after an in-flight failure"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core retains exact initial URL/body/count/result assertions and stronger overlapping-batch cases. Those subscribe a normalized alias after first dispatch, deliver its first result/fallback and keep a distinct second phrase isolated with exactly two requests. Missing old title is not missing behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+        "tests/i18n/lib/rpx-translation.requests.spec.ts",
+        "tests/i18n/lib/rpx-translation.overlap.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-http-fallback-following-request",
+      "family": "translation",
+      "contract": "Translation: http fallback following request",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+          "runner": "Jasmine/fakeAsync under official Angular Karma target rpx-xui-translation:test",
+          "scenarios": [
+            "uses source fallback in production mode and allows a subsequent phrase to translate"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core test retains the HTTP 500 fallback, following distinct phrase request and exact two-request count. This is not a claim about retrying the same failed phrase after a reload.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+        "tests/i18n/lib/rpx-translation.requests.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-language-cache-lookup-cancellation",
+      "family": "translation",
+      "contract": "Translation: language cache lookup cancellation",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+          "runner": "Jasmine/fakeAsync under official Angular Karma target rpx-xui-translation:test",
+          "scenarios": [
+            "retires a pending cache lookup on English selection and can reuse Welsh cache later"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes retires a pending cache lookup on English selection and can reuse Welsh cache later"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pending cache promise resolves after switching to English. Assertions reject stale emission and HTTP work, then prove Welsh cache reuse. Actual IndexedDB behavior has separate browser evidence.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+        "tests/i18n/lib/rpx-translation.language.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-late-welsh-response",
+      "family": "translation",
+      "contract": "Translation: late welsh response",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+          "runner": "Jasmine/fakeAsync under official Angular Karma target rpx-xui-translation:test",
+          "scenarios": [
+            "caches a late Welsh response without overwriting English"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes caches a late Welsh response without overwriting English"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "A successful late Welsh response remains cached for Welsh while the current English value and emission count stay unchanged.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+        "tests/i18n/lib/rpx-translation.language.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-stale-http-fallback-cache-policy",
+      "family": "translation",
+      "contract": "Translation: stale http fallback cache policy",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+          "runner": "Jasmine/fakeAsync under official Angular Karma target rpx-xui-translation:test",
+          "scenarios": [
+            "does not replace English with a stale failed-request fallback"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes does not replace English with a stale failed-request fallback"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "English isolation is retained. Legacy expected an HTTP-error fallback cache write; Core explicitly forbids it so an outage cannot persist fallback text as a successful translation. README documents the difference; owner acceptance remains pending.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+        "tests/i18n/lib/rpx-translation.language.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Source-owner acceptance of the documented HTTP-error fallback persistence difference is pending."
+      ]
+    },
+    {
+      "id": "translation-english-inherited-property-keys",
+      "family": "translation",
+      "contract": "Translation: english inherited property keys",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+          "runner": "Jasmine/fakeAsync under official Angular Karma target rpx-xui-translation:test",
+          "scenarios": [
+            "returns English for phrases matching inherited Object property names"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes returns English for phrases matching inherited Object property names"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both suites require constructor, toString and valueOf to return literal English text immediately without issuing an HTTP request.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+        "tests/i18n/lib/rpx-translation.language.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-hidden-retention",
+      "family": "toolkit",
+      "contract": "Hidden nested fields clear according to retention flags without damaging safe siblings or collection-row identity.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should delete fields of a Complex type",
+            "should delete only those fields not set to be retained of a Complex type, if the Complex type itself is to be retained",
+            "should delete fields of a collection of Complex types"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts clears nonretained descendants of a retained hidden complex field without losing retained siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts purges each retained complex collection row while preserving row identity and safe child values"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "Canonical FormGroups, the public purger and real serializer consolidate duplicate helper assertions into submission-boundary checks.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
+        "tests/editor/submission-visibility-probe.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-document-and-array-shape",
+      "family": "toolkit",
+      "contract": "Purging preserves Angular control shape and produces safe document, collection and dynamic-choice payloads.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should delete fields of a collection of Document types",
+            "should delete fields of a MultiSelectList type",
+            "should delete fields of a Document type",
+            "should map array values to null, retaining any keys for object values",
+            "should delete the field of a DynamicList type"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts clears document controls to a backend-safe null document without erasing an unrelated sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts clears document collections without deleting controls and removes empty rows from the payload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts clears primitive and object collection values without changing Angular control shape"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts clears a populated DynamicList value without replacing its control or erasing a safe sibling"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "Real controls and serialized payloads prove the submission boundary. A direct DynamicList reset assertion is added; the legacy empty-array helper edge remains explicitly open.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
+        "tests/editor/submission-visibility-probe.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The legacy empty-array mapArrayValuesToNull helper edge has not been reconciled; it is not silently retired."
+      ]
+    },
+    {
+      "id": "toolkit-wizard-overrides",
+      "family": "toolkit",
+      "contract": "Nested wizard overrides preserve canonical model identity, ordering and unaffected sibling fields.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/wizard-page-field-to-case-field.mapper.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should map wizardPageFields using complex_field_overrides data",
+            "should set order on all top level caseFields",
+            "should hide caseLink both parent and a child"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts applies nested override visibility and labels while retaining the canonical field and safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts temporarily hides an all-hidden nested parent while leaving the visible root sibling available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Submission visibility contracts temporarily hides collection parents when every complex item field is hidden"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "The mixed-packed tests retain the canonical model owner and exercise the internal mapper without inventing a public export or claiming a backend journey. The override case now also checks two canonical root fields with reversed input order and swapped metadata orders.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/wizard-page-field-to-case-field.mapper.spec.ts",
+        "tests/editor/submission-visibility-probe.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-timeout-precedence",
+      "family": "node",
+      "contract": "Configured order wins; roles sort in place and unmatched input returns the shared fallback.",
+      "legacy": [
+        {
+          "path": "src/common/util/userTimeout.spec.ts",
+          "runner": "Jest --env node",
+          "scenarios": [
+            "should return the FIRST matching Session Timeout, if one of a User's Roles matches that Session Timeout's pattern.",
+            "should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally sets an incorrect default reg ex pattern.",
+            "should return the DEFAULT_SESSION_TIMEOUT if there are no User Roles."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeUnit",
+          "id": "getUserSessionTimeout matches configuration order and sorts roles in place"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "getUserSessionTimeout returns the same mutable fallback for unmatched and empty roles"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node"
+      ],
+      "disposition": "redesign",
+      "rationale": "The existing tests consolidate configuration precedence and mutation examples. The fallback case now also checks shared-object identity for nonempty roles with empty configuration.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/userTimeout.spec.ts",
+        "tests/node/userTimeout.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-log-extension-privacy",
+      "family": "node",
+      "contract": "Default authentication logs omit values while protected redaction extensions and SSO logout remain available.",
+      "legacy": [
+        {
+          "path": "src/auth/models/strategy.class.spec.ts",
+          "runner": "Jest --env node",
+          "scenarios": [
+            "initialiseStrategy should not log authentication secrets",
+            "redactingLogReplacer should redact nested sensitive keys and retain non-sensitive values",
+            "getSSOLogoutUrl should include required end session parameters using the id token",
+            "getSSOLogoutUrl should not build an end session URL without an id token"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts initialiseStrategy does not log option values"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy-extension.contract.spec.ts Node Strategy protected extension compatibility subclasses retain the legacy redaction marker and JSON replacer semantics"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts getSSOLogoutUrl should include required end session parameters using the id token"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts getSSOLogoutUrl should not build an end session URL without an id token"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core deliberately omits option values from default logs. Separate tests preserve protected marker/replacer extension semantics and ID-token logout. Legacy log-call counts do not justify restoring sensitive values.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/models/strategy.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/strategy-extension.contract.spec.ts",
+        "projects/core-lib/node/server/auth/models/strategy.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-oidc-disabled-verification",
+      "family": "node",
+      "contract": "OIDC rejects users without roles and forwards the expected token set for users with roles.",
+      "legacy": [
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node",
+          "scenarios": [
+            "verify() Should return a no access roles messages if the User has no roles.",
+            "verify() Should return the user token set if a User has roles."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts verify() Should return a no access roles messages if the User has no roles."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts verify() Should return the user token set if a User has roles."
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "reuse",
+      "rationale": "Both selected upstream tests are disabled there, but their Core counterparts are active and require concrete callback arguments. Other disabled OIDC intents are not declared covered by this record.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-money-accessor",
+      "family": "toolkit",
+      "contract": "Money accessors preserve stored pence, validation and event contracts with documented reset and touch corrections.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/money-gbp-input.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should convert pences to pounds for display",
+            "should handle pences only",
+            "should handle null",
+            "should convert pounds and pences to pences with negative value",
+            "should be invalid when contains letters"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts restores supported pence and decimal strings through the actual accessor without rewriting the stored model"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts converts actual money keyup and change events once and keeps a second owner independent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts retains invalid money input for real validation and clears feedback after a valid edit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts clears a populated optional money view when its parent resets to null, undefined or empty string without changing sibling data"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "Legacy conversion examples are exercised through actual accessors and writers. The small signed-pence, reset and touch corrections have separate causal evidence and README disclosure.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/money-gbp-input.component.spec.ts",
+        "tests/editor/money-number-writers.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-number-registration",
+      "family": "toolkit",
+      "contract": "Number writers preserve their own control, accepted strings and mandatory/native constraints.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/write-number-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render text input element linked to formControl"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts edits and validates the real Number text input without rounding or rewriting valid strings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts keeps a required Number empty until a valid zero string is entered"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "Actual DOM, FormGroup and serializer checks replace isolated initialization examples. The native HTML pattern correction is documented separately; this record does not claim the full three-browser matrix.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/write-number-field.component.spec.ts",
+        "tests/editor/money-number-writers.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    }
+  ]
+}

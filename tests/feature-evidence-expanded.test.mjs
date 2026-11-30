@@ -75,3 +75,44 @@ test('all migrated Node server cases have named feature groups', () => {
   const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
   assert.match(auth.text, /18 required cases passed/);
 });
+
+
+test('legacy behavior dispositions reference real Core contracts and retain pending acceptance', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  assert.equal(ledger.schemaVersion, 1);
+  assert.equal(ledger.scope.complete, false, 'This tranche must not claim complete legacy test parity');
+  assert.deepEqual(Object.keys(ledger.sources).sort(), ['common', 'node', 'toolkit', 'translation']);
+  const contractKey = (lane, id) => JSON.stringify([lane, typeof id === 'string' ? id : [id.projectName, id.title]]);
+  const ids = new Set();
+  const families = new Set();
+  for (const [family, source] of Object.entries(ledger.sources)) {
+    assert.match(source.repository, /^https:\/\/github\.com\/hmcts\//, family);
+    assert.match(source.revision, /^[a-f0-9]{40}$/, family);
+  }
+  for (const group of ledger.groups) {
+    assert.ok(group.id && !ids.has(group.id), 'Missing or duplicate behavior group');
+    ids.add(group.id);
+    assert.ok(Object.hasOwn(ledger.sources, group.family), group.id);
+    families.add(group.family);
+    for (const field of ['contract', 'rationale']) assert.ok(group[field]?.trim(), `${group.id}: ${field}`);
+    assert.ok(group.legacy.length && group.entryPoints.length, group.id);
+    for (const legacy of group.legacy) {
+      assert.ok(legacy.path && legacy.runner && legacy.scenarios.length, `${group.id}: legacy intent`);
+    }
+    assert.ok(['reuse', 'redesign', 'reference', 'retire'].includes(group.disposition), group.id);
+    const refs = new Set();
+    for (const ref of group.core) {
+      const key = contractKey(ref.lane, ref.id);
+      assert.ok(!refs.has(key), `${group.id}: duplicate Core reference`);
+      refs.add(key);
+      assert.ok(inventory[ref.lane]?.required.some(id => contractKey(ref.lane, id) === key), `${group.id}: unknown Core contract ${key}`);
+    }
+    if (['reuse', 'redesign'].includes(group.disposition)) assert.ok(group.core.length, `${group.id}: replacement evidence`);
+    assert.ok(group.owner.role && ['pending', 'approved'].includes(group.owner.acceptance), `${group.id}: owner acceptance`);
+    if (group.owner.acceptance === 'approved') assert.ok(group.owner.reference, `${group.id}: approval record`);
+    assert.equal(group.consumerAcceptance, 'pending', `${group.id}: no real-consumer acceptance claimed`);
+    assert.ok(Array.isArray(group.gaps), group.id);
+    if (!group.core.length || group.disposition === 'retire') assert.ok(group.gaps.length || group.owner.acceptance === 'approved', `${group.id}: unresolved disposition`);
+  }
+  assert.deepEqual([...families].sort(), Object.keys(ledger.sources).sort());
+});
