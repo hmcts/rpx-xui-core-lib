@@ -692,6 +692,32 @@ node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mj
 
 The gallery command starts and stops its own local watcher/server. The native command emits JSON and sibling JUnit evidence; neither focused command substitutes for `test:all`, installed-package checks or consumer acceptance.
 
+### Typed case editing
+
+The [typed-fields gallery](http://127.0.0.1:4307/typed-fields) uses the real MoneyGBP, Number, Yes/No, fixed-radio and multiselect writers. Edit the unrelated note, check validation, reset or disable the amount, and inspect the canonical submission. The diagnostic payload deliberately includes invalid and disabled values; it does not send a case or replace a consumer's submit gate.
+
+Core intentionally corrects three inherited MoneyGBP accessor behaviours: single-digit and small negative string-pence values display the correct amount (`'1'` → `0.01`, `'-1'` → `-0.01`); resetting a populated control to null, undefined or an empty string clears its visible input; and blur notifies Angular's touched callback so existing required feedback can appear. Stored model strings and error keys stay unchanged. Existing typed-input conversion is retained, including `-0.01` → `'-001'` and the legacy partial-sign conversion `'-'` → `'-00'`; these tests do not establish stricter monetary-input policy.
+
+Number retains its text input and decimal input mode, validators and string payload. Yes/No retains boolean/string normalization; a valid `false` becomes `No`, whereas a missing required answer stays invalid. Fixed radios retain an unmatched nonempty saved code in the payload without selecting a visible option. Multiselects preserve selection order and existing unlisted codes; clearing a required selection is invalid. These are separate contracts, not one normalization rule.
+
+With Node 24.22.2 selected, run the focused native contracts:
+
+```sh
+XUI_VITEST_RECEIPT=test-results/focused/typed-writers.json \
+  node node_modules/@angular/cli/bin/ng.js run editor-tests:vitest --watch=false \
+  --include=tests/editor/money-number-writers.spec.ts \
+  --include=tests/editor/fixed-choice-writers.spec.ts
+```
+
+Stop an existing watcher before running the two gallery journeys:
+
+```sh
+node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mjs \
+  tests/browser/typed-fields/typed-fields.spec.mjs
+```
+
+The gallery command builds, starts and stops its own watcher/server. Run a normal build after it before package checks; `test:all` already builds normally itself. Focused native JSON/JUnit and browser traces on failure are local evidence, not complete semantic coverage or consumer adoption.
+
 ### Case editor migration status
 
 ### Workbasket Filters selective entry (in progress)

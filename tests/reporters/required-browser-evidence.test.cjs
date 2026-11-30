@@ -316,7 +316,9 @@ reference-writers|reference writers submit the replacement staff identity after 
 reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
 collection-editor|collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits
-collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values`.split('\n').map(row => {
+collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
+typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
+typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

@@ -952,6 +952,8 @@ addedBrowserJourneys.push(
   'reference writers preserve manual and looked-up address values through the real complex child controls',
   'collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits',
   'collection editing adds and removes simple rows with unique input identities and exact submitted values',
+  "typed money editing preserves invalid input and exact pence through correction reset and disabled state",
+  "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
