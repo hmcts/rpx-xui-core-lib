@@ -1,0 +1,265 @@
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatInputModule } from '@angular/material/input';
+import { CaseField, CaseNotifier, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import {
+  CaseFlagRefdataService, FieldLabelPipe, FirstErrorPipe, FormValidatorsService, WriteJudicialUserFieldComponent
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import {
+  FieldTypeSanitiser, FormValueService, IsCompoundPipe, JudicialUserModel, JurisdictionService
+} from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+export const registered = true;
+
+function user(name: string, personalCode = name.toLowerCase()): JudicialUserModel {
+  return {
+    fullName: name, personalCode, idamId: `id-${personalCode}`, emailId: `${personalCode}@example.test`,
+    isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', knownAs: name, surname: name, title: 'Judge'
+  };
+}
+function judicialField(): CaseField {
+  const children = ['idamId', 'personalCode'].map(id => Object.assign(new CaseField(), {
+    id, label: id, display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }
+  }));
+  return Object.assign(new CaseField(), {
+    id: 'Judge', label: 'Judicial person', display_context: 'MANDATORY', value: null,
+    field_type: { id: 'JudicialUser', type: 'Complex', complex_fields: children }
+  });
+}
+@Component({
+  standalone: false,
+  providers: [RpxTranslatePipe],
+  template: `<ccd-write-judicial-user-field *ngIf="visible" [caseField]="field" [formGroup]="form" />
+    <button type="button" id="outside-judicial">Continue</button>`
+})
+class JudicialHost {
+  visible = true;
+  field = judicialField();
+  form = new FormGroup<Record<string, AbstractControl>>({ safe: new FormControl('Cadw’r testun') });
+}
+interface Search {
+  term: string;
+  service: string;
+  response: Subject<JudicialUserModel[]>;
+  released: boolean;
+}
+interface Options {
+  optional?: boolean;
+  saved?: JudicialUserModel;
+  caseTypeFailure?: boolean;
+  notifiedCaseType?: string;
+}
+function render(fixture: ComponentFixture<JudicialHost>): void {
+  fixture.changeDetectorRef.markForCheck();
+  fixture.detectChanges();
+}
+async function mount(options: Options = {}) {
+  const selected = new BehaviorSubject({ id: 'JUR', currentCaseType: { id: 'CaseType-trial' } });
+  const caseView = new BehaviorSubject<unknown>(options.notifiedCaseType ? {
+    case_type: { id: options.notifiedCaseType, jurisdiction: { id: 'CASE-JUR' } }
+  } : null);
+  const hydration = new Subject<JudicialUserModel[]>();
+  const hydrationRequests: string[][] = [];
+  const searches: Search[] = [];
+  const jurisdiction = {
+    getSelectedJurisdiction: () => selected,
+    searchJudicialUsersByPersonalCodes: vi.fn((codes: string[]) => {
+      hydrationRequests.push(codes);
+      return hydration.asObservable();
+    }),
+    searchJudicialUsers: vi.fn((term: string, service: string) => {
+      const request: Search = { term, service, response: new Subject<JudicialUserModel[]>(), released: false };
+      searches.push(request);
+      return new Observable<JudicialUserModel[]>(observer => {
+        const subscription = request.response.subscribe(observer);
+        return () => { request.released = true; subscription.unsubscribe(); };
+      });
+    })
+  };
+  const reference = {
+    getHmctsServiceDetailsByCaseType: vi.fn((id: string) => options.caseTypeFailure
+      ? throwError(() => new Error(`No service for ${id}`)) : of([{ service_code: 'CASE-SERVICE' }])),
+    getHmctsServiceDetailsByServiceName: vi.fn((name: string) => of([{ service_code: `FALLBACK-${name}` }]))
+  };
+  await TestBed.configureTestingModule({
+    imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, MatInputModule, NoopAnimationsModule],
+    declarations: [JudicialHost, WriteJudicialUserFieldComponent, FieldLabelPipe, FirstErrorPipe],
+    providers: [IsCompoundPipe, FormValidatorsService,
+      { provide: JurisdictionService, useValue: jurisdiction },
+      { provide: CaseFlagRefdataService, useValue: reference },
+      { provide: CaseNotifier, useValue: { caseView } },
+      { provide: SessionStorageService, useValue: {} },
+      { provide: RpxTranslationService, useValue: { getTranslation$: (value: string) => of(value) } }]
+  }).compileComponents();
+  const fixture = TestBed.createComponent(JudicialHost);
+  if (options.optional) fixture.componentInstance.field.display_context = 'OPTIONAL';
+  if (options.saved) fixture.componentInstance.field.value = {
+    idamId: options.saved.idamId, personalCode: options.saved.personalCode
+  };
+  render(fixture);
+  const writer = () => fixture.debugElement.query(By.directive(WriteJudicialUserFieldComponent))?.componentInstance as WriteJudicialUserFieldComponent;
+  const input = () => (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input')!;
+  const payload = () => {
+    const host = fixture.componentInstance;
+    const data = structuredClone(host.form.getRawValue());
+    const serializer = new FormValueService(new FieldTypeSanitiser());
+    serializer.clearNonCaseFields(data, [host.field, Object.assign(new CaseField(), { id: 'safe' })]);
+    return serializer.sanitise(data) as Record<string, unknown>;
+  };
+  const type = (text: string) => {
+    input().focus();
+    input().value = text;
+    input().dispatchEvent(new Event('input', { bubbles: true }));
+    render(fixture);
+  };
+  const request = async (text: string) => {
+    const count = searches.length;
+    type(text);
+    await vi.waitFor(() => expect(searches.length).toBe(count + 1), { timeout: 3000 });
+    return searches[count];
+  };
+  const select = async (person: JudicialUserModel) => {
+    const option = () => Array.from(document.querySelectorAll<HTMLElement>('mat-option'))
+      .find(item => item.textContent?.includes(person.fullName));
+    await vi.waitFor(() => { render(fixture); expect(option()).toBeDefined(); });
+    option()!.click();
+    render(fixture);
+    await fixture.whenStable();
+  };
+  return { fixture, writer, input, payload, type, request, select, selected, caseView, hydration, hydrationRequests, jurisdiction, reference, searches };
+}
+
+describe('Judicial writer real control lifecycle', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  for (const optional of [false, true]) it(`registers ${optional ? 'optional' : 'mandatory'} auxiliary validation without changing case keys or a safe sibling`, async () => {
+    const h = await mount({ optional });
+    const host = h.fixture.componentInstance;
+    const control = host.form.controls.Judge_judicialUserControl;
+    expect(control).toBe(h.writer().judicialUserControl);
+    expect(Reflect.get(control, 'caseField')).toBe(host.field);
+    expect(Reflect.get(control, 'component')).toBe(h.writer());
+    expect(control.hasError('required')).toBe(!optional);
+    expect(h.writer().complexGroup.get('idamId')!.validator).toBeNull();
+    expect(h.writer().complexGroup.get('personalCode')!.validator).toBeNull();
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
+  });
+
+  it('uses the base case type and service-name fallback before selecting actual identity data', async () => {
+    const h = await mount({ caseTypeFailure: true });
+    h.type('Ad');
+    await new Promise(resolve => setTimeout(resolve, 350));
+    expect(h.searches).toHaveLength(0);
+    const search = await h.request('Ada');
+    expect(h.reference.getHmctsServiceDetailsByCaseType).toHaveBeenCalledWith('CaseType');
+    expect(h.reference.getHmctsServiceDetailsByServiceName).toHaveBeenCalledWith('JUR');
+    expect(search.service).toBe('FALLBACK-JUR');
+    const ada = user('Ada');
+    search.response.next([ada]);
+    render(h.fixture);
+    await h.select(ada);
+    expect(h.input().value).toBe('Ada (ada@example.test)');
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: ada.idamId, personalCode: ada.personalCode } });
+  });
+
+  it('reports a search failure without terminating the later successful autocomplete search', async () => {
+    const h = await mount();
+    (await h.request('Ada')).response.error(new Error('Synthetic search unavailable'));
+    render(h.fixture);
+    expect(h.writer().invalidSearchTerm).toBe(true);
+    expect(h.writer().noResults).toBe(false);
+    expect(document.body.textContent).toContain('Invalid search term');
+    const next = await h.request('Bobby');
+    const bobby = user('Bobby');
+    next.response.next([bobby]);
+    render(h.fixture);
+    await h.select(bobby);
+    expect(h.writer().invalidSearchTerm).toBe(false);
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: bobby.idamId, personalCode: bobby.personalCode } });
+  });
+
+  it('replaces both serialized identities when a second real autocomplete option is selected', async () => {
+    const h = await mount();
+    const ada = user('Ada');
+    (await h.request('Ada')).response.next([ada]);
+    render(h.fixture);
+    await h.select(ada);
+    const bobby = user('Bobby');
+    (await h.request('Bobby')).response.next([bobby]);
+    render(h.fixture);
+    await h.select(bobby);
+    expect(h.writer().judicialUserControl.value).toEqual(bobby);
+    expect(h.fixture.componentInstance.field.value).toEqual({ idamId: bobby.idamId, personalCode: bobby.personalCode });
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: bobby.idamId, personalCode: bobby.personalCode } });
+  });
+
+  it('hydrates a saved personal code only once and displays its real name without replacing host identity data', async () => {
+    const ada = user('Ada');
+    const h = await mount({ saved: ada });
+    expect(h.hydrationRequests).toEqual([[ada.personalCode]]);
+    expect(h.hydration.observed).toBe(true);
+    h.hydration.next([ada]);
+    render(h.fixture);
+    await h.fixture.whenStable();
+    expect(h.hydration.observed).toBe(false);
+    expect(h.input().value).toBe('Ada (ada@example.test)');
+    h.hydration.next([user('Ignored')]);
+    render(h.fixture);
+    expect(h.writer().judicialUserControl.value).toEqual(ada);
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: ada.idamId, personalCode: ada.personalCode } });
+  });
+
+  it('uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal', async () => {
+    const h = await mount({ notifiedCaseType: 'ViewedCase-test' });
+    const request = await h.request('Ada');
+    expect(h.reference.getHmctsServiceDetailsByCaseType).toHaveBeenCalledWith('ViewedCase');
+    expect(request.service).toBe('CASE-SERVICE');
+    const old = h.writer();
+    h.fixture.componentInstance.visible = false;
+    render(h.fixture);
+    expect(h.selected.observed).toBe(false);
+    expect(h.caseView.observed).toBe(false);
+    expect(request.released).toBe(true);
+    h.selected.next({ id: 'Changed', currentCaseType: { id: 'ChangedCase' } });
+    expect(old.caseType).toBe('ViewedCase');
+    expect(h.fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+
+  it('cancels an older valid search and keeps only the newer actual options selectable', async () => {
+    const h = await mount();
+    const first = await h.request('Ada');
+    const second = await h.request('Bobby');
+    expect(first.released).toBe(true);
+    const bobby = user('Bobby');
+    second.response.next([bobby]);
+    first.response.next([user('Stale Ada')]);
+    render(h.fixture);
+    expect(document.body.textContent).not.toContain('Stale Ada');
+    await h.select(bobby);
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: bobby.idamId, personalCode: bobby.personalCode } });
+  });
+
+  it('replaces the auxiliary control on remount and ignores changes to the removed control', async () => {
+    const h = await mount();
+    const old = h.writer().judicialUserControl;
+    h.fixture.componentInstance.visible = false;
+    render(h.fixture);
+    h.fixture.componentInstance.visible = true;
+    render(h.fixture);
+    expect(h.writer().judicialUserControl).not.toBe(old);
+    expect(h.fixture.componentInstance.form.controls.Judge_judicialUserControl).toBe(h.writer().judicialUserControl);
+    old.setValue('Detached old search');
+    await new Promise(resolve => setTimeout(resolve, 350));
+    expect(h.searches).toHaveLength(0);
+    expect(h.writer().judicialUserControl.value).toBeNull();
+    expect(h.fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+});
