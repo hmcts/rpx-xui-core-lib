@@ -992,7 +992,10 @@
         "package": [
           "package.loading-angular-build",
           "package.loading-eager-fault",
-          "package.runtime-services-selective-entries"
+          "package.runtime-services-selective-entries",
+          "package.production-loading-admission",
+          "package.production-loading-application",
+          "package.production-loading-application-eager-fault"
         ]
       }
     },

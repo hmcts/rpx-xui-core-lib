@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { inspectLoadingGraph } from './packed-loading/graph.mjs';
+
+const owners = {
+  validation: 'node_modules/@hmcts/rpx-xui-core-lib/fesm2022/hmcts-rpx-xui-core-lib-forms-validation.mjs',
+  date: 'node_modules/@hmcts/rpx-xui-core-lib/fesm2022/hmcts-rpx-xui-core-lib-case-editor-date.mjs',
+  session: 'node_modules/@hmcts/rpx-xui-core-lib/fesm2022/hmcts-rpx-xui-core-lib-case-session-error.mjs',
+};
+function fixture(t) {
+  const directory = mkdtempSync(join(tmpdir(), 'production-loading-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const emit = (name, code, sources, mappings = 'AAAA') => {
+    writeFileSync(join(directory, name), code);
+    writeFileSync(join(directory, name + '.map'), JSON.stringify({ version: 3, file: name, names: [], sources, mappings }));
+  };
+  emit('main-a.js', 'import("./date.js");import("./session.js");export const v=1;', [owners.validation]);
+  emit('date.js', 'export const d=1;', [owners.date]);
+  emit('session.js', 'export const s=1;', [owners.session]);
+  writeFileSync(join(directory, 'stats.json'), JSON.stringify({ outputs: {
+    'main-a.js': { entryPoint: 'loading-host/production-main.ts', inputs: { [owners.validation]: { bytesInOutput: 10 } } }, 'date.js': { inputs: { [owners.date]: { bytesInOutput: 10 } } }, 'session.js': { inputs: { [owners.session]: { bytesInOutput: 10 } } },
+  } }));
+  return { directory, emit };
+}
+
+test('production graph rejects date source-map metadata without any retained generated date code', t => {
+  const { directory, emit } = fixture(t);
+  emit('date.js', '// date file is only unused metadata\nexport const d=1;', [owners.date, 'unrelated.js'], ';ACAA');
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /date.*retained generated/i);
+});
+
+test('production graph rejects comments mapped to date as proof of executable owner code', t => {
+  const { directory, emit } = fixture(t);
+  emit('date.js', '// original date comment\nexport const d=1;', [owners.date, 'unrelated.js'], 'AAAA;ACAA');
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /date.*retained generated/i);
+});
+
+test('production application fixture keeps its physical builder and keeps strict optimized AOT settings', () => {
+  const config = JSON.parse(readFileSync(new URL('./fixtures/packed-loading/angular.json', import.meta.url), 'utf8'));
+  for (const [target, builder] of [['production-application', '@angular/build:application']]) {
+    const actual = config.projects['loading-host'].architect[target];
+    assert.ok(actual, `Missing ${target}`);
+    assert.equal(actual.builder, builder);
+    assert.equal(actual.options.optimization, true);
+    assert.equal(actual.options.aot, true);
+    const types = JSON.parse(readFileSync(new URL('./fixtures/packed-loading/' + actual.options.tsConfig.split('/').at(-1), import.meta.url), 'utf8'));
+    assert.equal(types.compilerOptions.strict, true);
+    assert.equal(types.compilerOptions.skipLibCheck, false);
+  }
+});
+
+test('production application graph binds real minified tokens and follows static shared imports', t => {
+  const { directory, emit } = fixture(t);
+  emit('main-a.js', 'import"./shared.js";import("./date.js");import("./session.js");', ['host.ts']);
+  emit('shared.js', 'let v=1;export{v};', [owners.validation]);
+  const statsFile = join(directory, 'stats.json');
+  const stats = JSON.parse(readFileSync(statsFile, 'utf8'));
+  stats.outputs['shared.js'] = { inputs: { [owners.validation]: { bytesInOutput: 8 } } };
+  writeFileSync(statsFile, JSON.stringify(stats));
+  const graph = inspectLoadingGraph(directory, { builder: 'application' });
+  assert.deepEqual(graph.initial, ['main-a.js', 'shared.js']);
+  assert.equal(graph.date, 'date.js');
+  assert.equal(graph.session, 'session.js');
+  assert.ok(graph.mappings['shared.js'].retained[owners.validation] > 0);
+  assert.match(graph.attributionScope, /not exact retained-byte/);
+});
+
+test('production application graph rejects actual date code in a transitive initial chunk', t => {
+  const { directory, emit } = fixture(t);
+  emit('main-a.js', 'import"./date.js";export const v=1;', [owners.validation]);
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /Date entry must not/);
+});
+
+test('production graph rejects missing stats, emitted chunks and source maps', t => {
+  const { directory } = fixture(t);
+  const stats = join(directory, 'stats.json');
+  writeFileSync(stats, JSON.stringify({ outputs: { 'missing.js': { entryPoint: 'loading-host/production-main.ts' } } }));
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /Missing emitted initial chunk/);
+  writeFileSync(stats, JSON.stringify({}));
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /Missing application output stats/);
+  rmSync(join(directory, 'date.js.map'));
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /ENOENT/);
+});
+
+test('production graph rejects actually emitted full-editor code while ignoring unused heavy source metadata', t => {
+  const { directory, emit } = fixture(t);
+  const heavy = 'node_modules/@hmcts/rpx-xui-core-lib/fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs';
+  emit('date.js', 'export const d=1;', [owners.date, heavy]);
+  assert.doesNotThrow(() => inspectLoadingGraph(directory, { builder: 'application' }));
+  emit('heavy.js', 'export const palette=1;', [heavy]);
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /Forbidden retained production owner/);
+});
+
+test('production graph does not carry a mapped comment across an unmapped generated line', t => {
+  const { directory, emit } = fixture(t);
+  emit('date.js', '// mapped date metadata\nexport const d=1;', [owners.date], 'AAAA');
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /date.*retained generated/i);
+});
+
+
+test('production graph crosschecks forbidden positive builder inputs even when their generated mapping is absent', t => {
+  const { directory, emit } = fixture(t);
+  emit('extra.js', 'let x=1;', ['unrelated.js']);
+  const file = join(directory, 'stats.json');
+  const stats = JSON.parse(readFileSync(file, 'utf8'));
+  stats.outputs['extra.js'] = { inputs: { 'node_modules/@hmcts/rpx-xui-core-lib/fesm2022/hmcts-rpx-xui-core-lib-case-editor-source.mjs': { bytesInOutput: 8 } } };
+  writeFileSync(file, JSON.stringify(stats));
+  assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /Forbidden retained production owner/);
+});
+
+test('production token attribution preserves actual validator code after a regex containing a backtick', t => {
+  const { directory, emit } = fixture(t);
+  emit('main-a.js', 'const expression=/[`]/;\nimport("./date.js");import("./session.js");export const v=1;', ['host.ts', owners.validation], 'AAAA;ACAA');
+  assert.doesNotThrow(() => inspectLoadingGraph(directory, { builder: 'application' }));
+});
