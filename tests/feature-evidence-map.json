@@ -4027,6 +4027,28 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Case editor: date container composition",
+      "contracts": {
+        "editorUnit": [
+          "Date container public composition dispatches an ordinary Date to the real native writer and preserves edited parent controls and submission",
+          "Date container public composition keeps the native DateTime branch and time fields when no entry format is supplied",
+          "Date container public composition dispatches a formatted Date to the real picker without replacing the owning controls",
+          "Date container public composition dispatches a formatted DateTime to the real picker without replacing the owning controls"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: readonly collection tables",
+      "contracts": {
+        "editorUnit": [
+          "Readonly collection table public composition projects declared column order and exact row values through real field readers",
+          "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
+          "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
+          "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data"
+        ]
+      }
     }
   ],
   "suiteGroups": [

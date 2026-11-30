@@ -1,0 +1,125 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { PaletteService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { FieldReadModule, PALETTE_REGISTRY, ReadComplexFieldCollectionTableComponent, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { BehaviorSubject, of } from 'rxjs';
+import { afterEach, describe, expect, it } from 'vitest';
+
+export const registered = true;
+
+function field(id: string, type = 'Text', children?: CaseField[]): CaseField {
+  return Object.assign(new CaseField(), { id, label: id, display_context: 'READONLY',
+    field_type: Object.assign(new FieldType(), { id, type, complex_fields: children }) });
+}
+
+function tableField(column = 'Name', sortType = 'Text'): CaseField {
+  const name = field('Name', sortType);
+  const amount = field('Amount', 'Number');
+  const address = field('BusinessAddress', 'Complex', [field('Street'), field('Town')]);
+  const link = field('SomeCaseLink', 'Complex', [field('CaseReference')]);
+  link.field_type.id = 'CaseLink';
+  return Object.assign(field('Companies', 'Complex', [name, amount, address, link]), {
+    label: 'Companies', display_context_parameter: `#TABLE(${column}, Amount)`,
+    value: [
+      { id: 'saved-z', value: { Name: 'Zulu', Amount: 10, BusinessAddress: { Street: '10 Test Street', Town: 'Caerdydd' }, SomeCaseLink: { CaseReference: '1234567890123456' } } },
+      { id: 'saved-a', value: { Name: 'Alpha', Amount: 2, BusinessAddress: { Street: '22 Other Road', Town: 'Abertawe' }, SomeCaseLink: { CaseReference: '6543210987654321' } } }
+    ]
+  });
+}
+
+let fixture: ComponentFixture<ReadComplexFieldCollectionTableComponent> | undefined;
+afterEach(() => { fixture?.destroy(); fixture = undefined; });
+
+async function mount(definition = tableField()) {
+  await TestBed.configureTestingModule({
+    imports: [FieldReadModule],
+    providers: [provideRouter([]), provideCoreMarkdown(), PaletteService,
+      { provide: PALETTE_REGISTRY, useValue: PaletteService },
+      { provide: RpxTranslationService, useValue: { language$: new BehaviorSubject('en'), language: 'en', getTranslation$: (value: string) => of(value) } }]
+  }).compileComponents();
+  fixture = TestBed.createComponent(ReadComplexFieldCollectionTableComponent);
+  fixture.componentInstance.caseField = definition;
+  document.body.appendChild(fixture.nativeElement);
+  await render(fixture);
+  return fixture;
+}
+
+async function render(fixture: ComponentFixture<ReadComplexFieldCollectionTableComponent>) {
+  fixture.changeDetectorRef.markForCheck();
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+function headings(fixture: ComponentFixture<ReadComplexFieldCollectionTableComponent>): HTMLElement[] {
+  return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('tr.accordion-heading'));
+}
+function cells(row: HTMLElement): string[] {
+  return Array.from(row.querySelectorAll(':scope > td')).slice(0, -1).map(cell => cell.textContent!.trim());
+}
+
+describe('Readonly collection table public composition', () => {
+  it('projects declared column order and exact row values through real field readers', async () => {
+    const definition = tableField();
+    definition.display_context_parameter = '#TABLE(Amount, Name)';
+    const fixture = await mount(definition);
+    const root = fixture.nativeElement as HTMLElement;
+    const labels = Array.from(root.querySelectorAll('table.complex-panel-table > tbody > tr:first-child > th > span'));
+    expect(labels.slice(0, 2).map(label => label.textContent!.trim())).toEqual(['Amount', 'Name']);
+    expect(headings(fixture).map(cells)).toEqual([['10', 'Zulu'], ['2', 'Alpha']]);
+    expect(root.querySelectorAll('ccd-read-number-field')).toHaveLength(2);
+    expect(root.querySelectorAll('ccd-read-text-field').length).toBeGreaterThanOrEqual(2);
+    expect(fixture.componentInstance.rows[0]).toBe(definition.value[0].value);
+    expect(fixture.componentInstance.rows[1]).toBe(definition.value[1].value);
+  });
+
+  it('expands distinct nested values and exact formatted case links without mixing persisted rows', async () => {
+    const fixture = await mount();
+    const rows = headings(fixture);
+    const firstDetail = rows[0].nextElementSibling as HTMLTableRowElement;
+    const secondDetail = rows[1].nextElementSibling as HTMLTableRowElement;
+    expect(firstDetail.hidden).toBe(true);
+    expect(secondDetail.hidden).toBe(true);
+    rows[0].click();
+    await render(fixture);
+    expect(firstDetail.hidden).toBe(false);
+    expect(secondDetail.hidden).toBe(true);
+    expect(firstDetail.textContent).toContain('10 Test Street');
+    expect(firstDetail.textContent).toContain('Caerdydd');
+    expect(firstDetail.textContent).not.toContain('22 Other Road');
+    const firstLink = firstDetail.querySelector<HTMLAnchorElement>('a[href^="/v2/case/"]')!;
+    expect(firstLink.getAttribute('href')).toBe('/v2/case/1234567890123456');
+    expect(firstLink.textContent!.trim()).toBe('1234-5678-9012-3456');
+    rows[1].click();
+    await render(fixture);
+    expect(secondDetail.hidden).toBe(false);
+    expect(secondDetail.textContent).toContain('22 Other Road');
+    expect(secondDetail.textContent).toContain('Abertawe');
+    const secondLink = secondDetail.querySelector<HTMLAnchorElement>('a[href^="/v2/case/"]')!;
+    expect(secondLink.getAttribute('href')).toBe('/v2/case/6543210987654321');
+    expect(secondLink.textContent!.trim()).toBe('6543-2109-8765-4321');
+    expect(firstLink.getAttribute('href')).toBe('/v2/case/1234567890123456');
+    expect(headings(fixture).map(cells)).toEqual([['Zulu', '10'], ['Alpha', '2']]);
+  });
+
+  for (const type of ['Text', 'RichTextArea']) {
+    it(`sorts ${type} rows in both directions through the actual header without losing row data`, async () => {
+      const definition = tableField('Name', type);
+      const fixture = await mount(definition);
+      const original = [...fixture.componentInstance.rows];
+      const sort = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a[aria-label="Sort Name"]')!;
+      sort.click();
+      await render(fixture);
+      expect(headings(fixture).map(cells)).toEqual([['Alpha', '2'], ['Zulu', '10']]);
+      expect(fixture.componentInstance.rows[0]).toBe(original[1]);
+      expect(fixture.componentInstance.rows[1]).toBe(original[0]);
+      sort.click();
+      await render(fixture);
+      expect(headings(fixture).map(cells)).toEqual([['Zulu', '10'], ['Alpha', '2']]);
+      expect(fixture.componentInstance.rows[0]).toBe(original[0]);
+      expect(fixture.componentInstance.rows[1]).toBe(original[1]);
+      expect(definition.value.map((row: { id: string }) => row.id)).toEqual(['saved-z', 'saved-a']);
+    });
+  }
+});

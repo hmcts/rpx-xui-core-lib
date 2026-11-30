@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 35 public behavior groups from four frozen source libraries. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
-    "coreReference": "Core required IDs in tests/contracts.json; baseline b6eb030967af4e2e1bc3ba79443128d2eee3ebab with the adjacent assertion-strengthening changes."
+    "description": "Curated 44 public behavior groups from four frozen source libraries. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
     "common": {
@@ -1521,7 +1521,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
-            "selects Yes/No metadata and matches each input’s initial letter case from one request",
+            "selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
             "restores original Yes/No inputs after a successful response without answer metadata"
           ]
         }
@@ -1529,7 +1529,7 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
+          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request"
         },
         {
           "lane": "i18nUnit",
@@ -1609,6 +1609,441 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "node-login-state-persistence-boundary",
+      "family": "node",
+      "contract": "Login state is saved before invoking Passport and the configured/no-key branches are exercised truthfully.",
+      "legacy": [
+        {
+          "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
+          "runner": "Jest --env node; original OpenID selected tests disabled with xtest",
+          "scenarios": [
+            "loginHandler with session and sessionKey",
+            "loginHandler passes single-string login_hint with generated state",
+            "loginHandler with session and no sessionKey"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth loginHandler with session and sessionKey"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth loginHandler passes single-string login_hint with generated state"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth loginHandler with session and no sessionKey"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth loginHandler waits for session persistence and sends the exact saved state"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler waits for session persistence and sends the exact saved state"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Repair the inherited no-key fixture with a present session and an explicitly absent key. Hold session persistence callbacks to test that Base/OAuth and OpenID wait before invoking Passport and pass the exact saved state. Preserve existing root siblings and the distinct nested-state policies; no save-error policy or backend acceptance is inferred.",
+      "evidence": [
+        "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts",
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/strategy.class.ts"
+      ],
+      "owner": {
+        "role": "Node authentication capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real application session-store and IdAM acceptance remains pending."
+      ]
+    },
+    {
+      "id": "node-callback-state-failure",
+      "family": "node",
+      "contract": "Missing or rejected callback state fails safely without overwriting stored original state.",
+      "legacy": [
+        {
+          "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
+          "runner": "Jest --env node; original OpenID selected tests disabled with xtest",
+          "scenarios": [
+            "should reject callback when state is missing",
+            "should handle INVALID_STATE_ERROR in info",
+            "callbackHandler should not overwrite session state from query state"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth should reject callback when state is missing"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth should handle INVALID_STATE_ERROR in info"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth callbackHandler should not overwrite session state from query state"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Exact missing-state test prohibits Passport and requires failure event/expired-link redirect; invalid-state callback test requires redirect; stored-state test requires no save and original state unchanged. No authenticated external provider or full nonce protocol claim.",
+      "evidence": [
+        "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/strategy.class.ts"
+      ],
+      "owner": {
+        "role": "Node authentication capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-route-credential-cache-selection",
+      "family": "node",
+      "contract": "Application credential tokens are reused on configured routes while ordinary routes retain user credentials.",
+      "legacy": [
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node; original OpenID selected tests disabled with xtest",
+          "scenarios": [
+            "setCredentialToken not cached",
+            "setCredentialToken cached",
+            "setHeaders should use currently signed in user when no routeCredentialToken"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts setCredentialToken not cached"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts setCredentialToken cached"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts authenticated credential routes reuse the application token and ordinary routes keep the user token"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Disabled legacy cache/header examples are active. A separate current sequential realExpress-app cache test requires one grant for two credential requests, ordinary route=user token and unchanged user session. These are sequential calls; do not invent a single-flight concurrency guarantee absent a supported contract.",
+      "evidence": [
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts"
+      ],
+      "owner": {
+        "role": "Node authentication capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-logout-local-teardown",
+      "family": "node",
+      "contract": "Remote token revocation and local session cleanup retain explicit failure forwarding.",
+      "legacy": [
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node; original OpenID selected tests disabled with xtest",
+          "scenarios": [
+            "strategy logout"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts strategy logout"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts logout destroys the local session when remote revocation 0 fails"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts logout destroys the local session when remote revocation 1 fails"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts logout forwards a session-store destruction failure without reporting success"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Disabled old smoke asserted delete and destroy called. Current selected cases independently fail each remote revocation while demanding local logout/destroy and safe response, and fail realMemoryStore destruction while prohibiting success output. This broadens the recorded intent without alleging legacy had identical failure tests or live provider evidence.",
+      "evidence": [
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/strategy.class.spec.ts",
+        "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts"
+      ],
+      "owner": {
+        "role": "Node authentication capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-date-container-dispatch",
+      "family": "toolkit",
+      "contract": "Date/date-time container selects the supported real child from entry-format metadata and retains the owning parent control, values and safe sibling.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/write-date-container-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this discovery)",
+          "scenarios": [
+            "should show WriteDateFieldComponent when dateTimeEntryFormat not given",
+            "should show DateTimePickerComponent when dateTimeEntryFormat given"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/write-date-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this discovery)",
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Date container public composition dispatches an ordinary Date to the real native writer and preserves edited parent controls and submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Date container public composition keeps the native DateTime branch and time fields when no entry format is supplied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Date container public composition dispatches a formatted Date to the real picker without replacing the owning controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Date container public composition dispatches a formatted DateTime to the real picker without replacing the owning controls"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/editor-date"
+      ],
+      "disposition": "redesign",
+      "rationale": "Compose actual public container/native writer/datetime picker and real parent form instead of using registry class identity alone. Date versus DateTime and absent versus present dateTimeEntryFormat remain distinct policies; configured Date hides time, configured DateTime preserves its time controls. No unsupported dirty-metadata hot-switch or new parsing policy is introduced.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/write-date-container-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/write-date-field.component.spec.ts",
+        "tests/editor/date-container-contracts.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "No claim of full calendar/timezone/format matrix, live backend or consumer acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-readonly-table-projection",
+      "family": "toolkit",
+      "contract": "Readonly complex collection tables preserve declared column order and the exact values of each persisted row.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this discovery)",
+          "scenarios": [
+            "should render a table with a row containing 2 columns for each simple type and 3 columns for each row"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition projects declared column order and exact row values through real field readers"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "redesign",
+      "rationale": "Use the canonical public collection-table component, actual FieldReadModule and real PaletteService-dispatched child renderers. Column order differs from metadata declaration, and distinguishable row values and object identity make accidental projection swaps observable. Existing numeric sort evidence is complementary.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+        "tests/editor/readonly-table-contracts.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This finite two-row projection does not establish every field type, renderer mode or complete accessibility conformance."
+      ]
+    },
+    {
+      "id": "toolkit-readonly-table-nested-links",
+      "family": "toolkit",
+      "contract": "Expanded readonly collection rows retain their own nested values and exact case-reference link destination and public formatted text.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this discovery)",
+          "scenarios": [
+            "should render all ccd-field-read elements",
+            "should render all case links",
+            "should render all case link values"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "redesign",
+      "rationale": "Replace source child-renderer/formatting stubs with actual canonical readers and public case-reference formatting. Raw1234567890123456 remains the /v2/case/1234567890123456 href while its actual text is1234-5678-9012-3456. Exercise real expansion and two distinct persisted rows; do not claim a live case navigation or raw text oracle inherited from an identity-pipe mock.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+        "tests/editor/readonly-table-contracts.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "No live application navigation, full keyboard/focus or screen-reader acceptance is claimed."
+      ]
+    },
+    {
+      "id": "toolkit-readonly-table-text-sort",
+      "family": "toolkit",
+      "contract": "Readonly table headers toggle the existing Text and RichTextArea comparator in both directions without losing row data.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this discovery)",
+          "scenarios": [
+            "should sort rows based on column name",
+            "should sort rows based on a RichTextArea column"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "redesign",
+      "rationale": "Exercise the actual template header and visible real reader output, with exact ordering, retained row object identity and numeric sibling values. Current Number ascending/descending contract remains credited. Preserve existing string relational order; this does not introduce locale-aware sorting or promise HTML-semantic sorting.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+        "tests/editor/readonly-table-contracts.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "No unsupported locale or arbitrary-HTML sort policy is inferred."
+      ]
+    },
+    {
+      "id": "node-middleware-event-and-import-assertions",
+      "family": "node",
+      "contract": "S2S dispatches its success event; unknown middleware rejects; subscribed middleware events reach the server with original arguments.",
+      "legacy": [
+        {
+          "path": "src/auth/s2s/s2s.class.spec.ts",
+          "runner": "Jest --env node",
+          "scenarios": [
+            "should add an S2S token to the request headers and emit an event"
+          ]
+        },
+        {
+          "path": "src/common/models/xuiNode.class.spec.ts",
+          "runner": "Jest --env node",
+          "scenarios": [
+            "importMiddleware should throw error",
+            "proxyEvents "
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should add an S2S token to the request headers and emit an event"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts importMiddleware should throw error"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts proxyEvents forwards a listened middleware event with the original arguments"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server",
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Move callback-only expectations outside the listener and require rejection explicitly. Add real EventEmitter forwarding for the positive listened branch; this is middleware event dispatch, not HTTP proxy or live backend evidence. Controlled original false-green and repaired fault-rejection evidence is retained separately.",
+      "evidence": [
+        "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts",
+        "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node middleware capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real application wiring and external authentication services require separate consumer acceptance."
+      ]
     }
   ]
 }

@@ -1,3 +1,7 @@
+## Keeping the migration current
+
+The source libraries evolve alongside Core. Check the latest `master` in CommonLib, CCD Case UI Toolkit, Translation and Node at the start of each work session, at least a few times during an active workday, and again before opening or updating a Core PR. Record each repository and commit SHA in the migration handover. Compare changes with the migrated implementation, contracts, dependencies and consumer-facing behavior; bring relevant changes into Core with focused tests and update the migration evidence. A missing checkout or failed fetch is an explicit gap, not a clean upstream check.
+
 # RPX XUI Core Library
 
 Shared EXUI library consolidating capabilities from CommonLib, CCD Toolkit, Translation and Node Lib behind explicit package entry points: browser features stay selective, with server code in Node-only entries.
@@ -32,7 +36,7 @@ node scripts/core-yarn.mjs playwright install chromium
 
 With nvm, run `nvm use` instead. Confirm Node prints `v24.22.2`. `core-yarn.mjs` follows `yarnPath` from `.yarnrc.yml`; immutable install does not change the lockfile.
 
-Angular's compiler cache uses LMDB. The workspace resolves `lmdb` and its platform binaries to 3.5.1: on macOS arm64 with Node 24.22.2, the 3.4.2 binary aborts during cache teardown before editor tests run. Keep the seven `@lmdb/*` resolutions aligned with `lmdb` when changing this workaround. It is development-tooling only and is not imported by the published Core entries.
+Angular's compiler cache uses LMDB. The workspace resolves `lmdb` and all seven platform binaries to 3.5.11 as one exact upstream release cohort: on macOS arm64 with Node 24.22.2, the 3.4.2 binary aborts during cache teardown before editor tests run. Keep the seven `@lmdb/*` resolutions aligned with `lmdb` when changing this workaround. It is development-tooling only and is not imported by the published Core entries.
 
 ### Run the library locally
 
@@ -231,7 +235,7 @@ When adding or renaming an i18n contract, update `tests/contracts.json`, `tests/
 
 ### Legacy test dispositions
 
-[The disposition record](tests/legacy-test-dispositions.json) links 35 curated public behaviour groups to frozen legacy scenarios, their runners and existing required Core test IDs. It records reuse or redesign rationale, known gaps and pending source-owner and consumer acceptance. It is a partial cross-reference, not a complete parity claim or a new test runner.
+[The disposition record](tests/legacy-test-dispositions.json) links 44 curated public behaviour groups to frozen legacy scenarios, their runners and existing required Core test IDs. It records reuse or redesign rationale, known gaps and pending source-owner and consumer acceptance. It is a partial cross-reference, not a complete parity claim or a new test runner. The [Node contract crosswalk](docs/validation/node-contract-dispositions.md) records the complete engineering mapping for its frozen source scope; owner, deviation and backend acceptance remain pending.
 
 When moving a contract, add its legacy intent and Core references to this record. Keep unresolved intent explicit; do not retire a requirement without its owner’s acceptance. The existing `test:contracts` checks reject unknown case references and duplicate group IDs. Execute the relevant tests separately; a valid record is not a passing test run.
 

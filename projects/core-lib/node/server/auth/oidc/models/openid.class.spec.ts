@@ -118,6 +118,53 @@ test('OIDC loginHandler with session', async () => {
     expect(spy).toHaveBeenCalled()
 })
 
+test('OIDC loginHandler waits for session persistence and sends the exact saved state', async () => {
+    const openId = new OpenID(Router(), createMock<XuiLogger>())
+    Object.assign(openId, { options: { sessionKey: 'auth' } })
+    let completeSave: (() => void) | undefined
+    const save = jest.fn((done: () => void) => { completeSave = done })
+    const sibling = { value: 'keep' }
+    const session = { save, sibling, callbackURL: 'https://service.test/callback', auth: { state: 'prior-state' } }
+    const request = { session } as unknown as Request
+    const response = {} as Response
+    const next = jest.fn()
+    const handler = jest.fn((_req: Request, _res: Response, done: () => void) => done())
+    const authenticate = jest.spyOn(passport, 'authenticate').mockReturnValue(handler)
+
+    const pending = openId.loginHandler(request, response, next)
+    try {
+        expect(save).toHaveBeenCalledTimes(1)
+        expect(session.auth.state).toEqual(expect.any(String))
+        expect(session.auth.state).not.toBe('prior-state')
+        const savedState = session.auth.state
+        expect(authenticate).not.toHaveBeenCalled()
+        expect(handler).not.toHaveBeenCalled()
+        expect(next).not.toHaveBeenCalled()
+        expect(session.sibling).toBe(sibling)
+        if (!completeSave) throw new Error('Login did not request session persistence')
+        completeSave()
+        await pending
+
+        expect(authenticate).toHaveBeenCalledTimes(1)
+        expect(authenticate).toHaveBeenCalledWith(openId.strategyName, expect.objectContaining({
+            state: savedState, redirect_uri: session.callbackURL
+        }), expect.any(Function))
+        expect(handler).toHaveBeenCalledTimes(1)
+        expect(handler).toHaveBeenCalledWith(request, response, next)
+        expect(next.mock.calls).toEqual([[]])
+        expect(session.auth.state).toBe(savedState)
+        expect(session.sibling).toBe(sibling)
+    } finally {
+        completeSave?.()
+        try {
+            await pending
+        } finally {
+            authenticate.mockRestore()
+        }
+    }
+})
+
+
 test('OIDC loginHandler reports safe error details without returning raw credentials', async () => {
     const logger = createMock<XuiLogger>()
     const openId = new OpenID(Router({ mergeParams: true }), logger)
