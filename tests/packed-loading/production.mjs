@@ -14,7 +14,8 @@ const versions = { '@angular/cli': '20.3.43', '@angular/build': '20.3.43', '@ang
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
 export function verifyProductionBrowserOutcomes(outcomes) {
-  assert.deepEqual(outcomes.map(outcome => outcome.id).sort(), titles.map(title => JSON.stringify(['chromium', title])).sort(),
+  assert.deepEqual(outcomes.map(outcome => outcome.id).sort((left, right) => left.localeCompare(right)),
+    titles.map(title => JSON.stringify(['chromium', title])).sort((left, right) => left.localeCompare(right)),
     'Both production browser contracts must run exactly once');
   assert.ok(outcomes.every(outcome => outcome.passed), 'Production loading cannot be skipped, retried or failed');
 }
