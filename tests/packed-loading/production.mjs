@@ -25,7 +25,8 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     await cp(candidate, join(consumer, 'candidate.tgz'));
     // Keep repository install policy; the existing runner invokes the pinned Yarn explicitly.
     await cp(join(root, '.yarnrc.yml'), join(consumer, '.yarnrc.yml'));
-    await run('production-loading-lock', [yarn, 'install', '--mode=update-lockfile'], consumer);
+    // A fresh file: tarball must be fetched; update-lockfile mode can reuse a missing local cache entry.
+    await run('production-loading-lock', [yarn, 'install', '--no-immutable'], consumer);
     const locked = await readFile(join(consumer, 'yarn.lock'));
     await run('production-loading-immutable', [yarn, 'install', '--immutable'], consumer);
     assert.deepEqual(await readFile(join(consumer, 'yarn.lock')), locked, 'Immutable production admission changed its lock');
