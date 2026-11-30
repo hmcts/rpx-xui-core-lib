@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 51 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 55 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -1527,7 +1527,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
-            "selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
+            "selects Yes/No metadata and matches each input’s initial letter case from one request",
             "restores original Yes/No inputs after a successful response without answer metadata"
           ]
         }
@@ -1535,7 +1535,7 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request"
+          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
         },
         {
           "lane": "i18nUnit",
@@ -2027,7 +2027,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "Core now sends every configured heading through the shared translation pipe, matching Toolkit 7.4.28. The rendered gallery verifies Text, Date and RichTextArea examples and preserves a displayed case value. Application-specific translation content and consumer adoption remain separate acceptance checks.",
+      "rationale": "Core routes every configured heading through the shared translation pipe, matching Toolkit 7.4.28. The rendered gallery covers Text, Number, Date, DateTime, Complex, Label and FixedList headings from a cleared translation cache, and verifies unaffected case content remains unchanged. Application-specific translation content and consumer adoption remain separate acceptance checks.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.html",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
@@ -2446,6 +2446,264 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The new paste journeys run in the Core Chromium gallery; cross-browser and consuming-application clipboard behavior remain separate evidence."
+      ]
+    },
+    {
+      "id": "toolkit-query-details-display-and-response-policy",
+      "family": "toolkit",
+      "contract": "Query details render typed response and follow-up messages, show caseworker identity only to HMCTS and judiciary users, and emit role-, status- and jurisdiction-aware response decisions.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-details/query-details.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "should verify table column names for response",
+            "should verify table column names for follow-up",
+            "should show the HMCTS caseworker name to judiciary users",
+            "should hide the caseworker name from professional users",
+            "should set showItem to false when user is navigated to response to a query",
+            "should emit true and return true if responseStatus is not AWAITING and user is a caseworker",
+            "should emit true and return false when user is external and query is awaiting response",
+            "should treat a judiciary user as an HMCTS user",
+            "should emit false and return false if last child is FOLLOWUP and multiple follow-up is enabled",
+            "should emit false and return false if last child is RESPOND message"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Query details public composition renders response rows for HMCTS and judiciary users, and omits the caseworker row for professional users"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query details public composition renders response and follow-up rows from their public message types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query details public composition emits the response visibility decision for closed, awaiting and responded queries by user role"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query details public composition allows a final follow-up for configured jurisdictions and retains the awaiting decision elsewhere"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query details public composition shows the back link on a query detail route and hides it on response and follow-up routes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query details public composition stops applying case jurisdiction changes after the component is destroyed"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Exercise the real public QueryReadModule and component template, assert role-sensitive visible response details and exact public output behavior, and verify that the CaseNotifier subscription is released. The source runner remains frozen comparison evidence.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-details/query-details.component.spec.ts",
+        "tests/editor/query-details-contracts.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit query-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local component contract does not replace consumer acceptance for query permissions, translation content or application routing."
+      ]
+    },
+    {
+      "id": "toolkit-linked-cases-writer-serialization",
+      "family": "toolkit",
+      "contract": "The linked-cases writer serializes link and unlink journey selections into both the component field and parent case-edit form while retaining source values needed for recovery.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/write-linked-cases-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "should submit linked cases",
+            "should submit unlinked cases"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases writer public composition serializes selected links to the host field and submit form when the link-cases journey completes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases writer public composition removes selected unlink cases from both form payloads while retaining the original values for recovery"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core renders the real writer component inside an Angular host, exercises link and unlink journey events, and asserts both field and parent-form payloads. It also verifies original unlink values remain available for recovery.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/write-linked-cases-field.component.spec.ts",
+        "tests/editor/linked-cases-writer-contracts.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit linked-cases maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-full-access-case-viewer-rendering-and-controls",
+      "family": "toolkit",
+      "contract": "The full-access case viewer renders conditional ordered tabs and field values, follows route tab selection, applies print and event-control rules, reports specific validation errors without disclosing denied-access details, and shows active-flag notices only in internal display mode.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "should set case view tab based on navigation end event",
+            "should unsubscribe from all subscriptions on destroy",
+            "should render the correct tabs based on show_condition",
+            "should render tabs in ascending order",
+            "should set error and emit value for non-401/403 status codes",
+            "should not set error or emit value for 401/403 status codes",
+            "should change button label when notified about callback errors",
+            "should not contain a print link if Draft",
+            "should not contain a print link if printableDocumentsUrl not configured",
+            "should pass flag to disable button when form valid but callback errors exist",
+            "should not display active Case Flags banner message for an external user, even if there are active Case Flags"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts sorts and filters tabs using actual case values and renders the selected real field reader"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts selects the rendered tab after route navigation and releases route listeners on destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts filters hidden events and disables the real Go button for callback errors until the selection changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core mounts the real CaseViewerModule and full-access template, Material tabs, field readers and event selector. It verifies observable rendered behavior and subscription cleanup rather than calling the component in isolation.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+        "tests/editor/full-access-view.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The viewer fixture supplies a controlled translation service and disables the retained Media Viewer module; localized copy and document-viewer integration are not claimed by these tests."
+      ]
+    },
+    {
+      "id": "toolkit-rich-text-toolbar-accessibility-and-formatting",
+      "family": "toolkit",
+      "contract": "The rich-text editor exposes keyboard-operable toolbar navigation and Escape focus return, applies text and block formatting, switches list structures while retaining content, and persists the result to the host form value.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (legacy spec reviewed; Core local validation runs its registered Vitest contracts)",
+          "scenarios": [
+            "should expose one toolbar tab stop and support arrow-key navigation with wrapping",
+            "should retain toolbar focus after keyboard activation",
+            "should apply bold formatting to selected editor text from the toolbar",
+            "should update the heading level dropdown from the selected heading",
+            "should apply the heading level selected from the dropdown",
+            "should apply paragraph formatting from the toolbar",
+            "should toggle the default heading level 3 formatting from the toolbar",
+            "should remove list formatting when paragraph formatting is applied inside a list",
+            "should apply numbered list formatting from the numbered list button and update the list style",
+            "should allow ordered list formatting to be applied to a heading"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract keeps one toolbar tab stop and wraps arrow-key navigation between controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract moves focus from the editor to the current toolbar tab stop on Escape"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract applies bold to selected editor text and persists the formatted value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract applies the selected heading level to the current editor block"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract toggles a selected paragraph between the default heading and paragraph formats"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract converts a selected heading to a paragraph and removes its heading markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract changes an ordered list from letters to Roman numerals without losing its item"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract changes an ordered list to a bullet list and then removes list formatting"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract keeps heading formatting when a selected heading is converted to an ordered list"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core mounts the real editor in a Chromium-backed Angular host and asserts focus, roving tab-stop state, rendered formatting, list transitions and persisted form values.",
+      "evidence": [
+        "tests/editor/rich-text-browser.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local editor host does not establish screen-reader acceptance or consumer application toolbar integration."
       ]
     }
   ]

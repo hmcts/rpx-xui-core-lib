@@ -37,7 +37,7 @@ With nvm, run `nvm use` instead. Start the package watcher and synthetic gallery
 node scripts/core-yarn.mjs test:all
 ```
 
-The full gate builds and lints the library, checks the packed package, runs native and browser tests, and checks the required evidence inventory. It deletes previous `test-results/` and uses shared ports; preserve any reports you need and avoid concurrent browser runs in the same checkout. Local results do not establish CI, release or consumer acceptance.
+The full gate builds and lints the library, checks the packed package, runs native and browser tests, and checks the required evidence inventory. It deletes previous `test-results/` and uses shared ports; preserve any reports you need and avoid concurrent browser runs in the same checkout. Local results do not establish CI, release or consumer acceptance. The search-results browser contract clears the translation cache, checks Welsh headings for all seven Toolkit field types, and verifies case content remains unchanged.
 
 For focused checks, report locations, coverage, visual and cross-browser workflows, and replaying evidence, see the [development and testing guide](docs/development.md).
 

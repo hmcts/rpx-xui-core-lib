@@ -6,7 +6,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { SearchResultModule, SearchResultViewItem } from '@hmcts/rpx-xui-core-lib/case/search-results';
-import { AbstractAppConfig, AuthService, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AbstractAppConfig, AuthService, FieldType, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { draft, excluded, results, shareable } from '../../tests/package/search-results/results-data';
@@ -73,7 +73,19 @@ class CaseDetailsPreview {}
   `
 })
 class SearchResultsGallery {
-  constructor(readonly translations: RpxTranslationService) {}
+  constructor(readonly translations: RpxTranslationService) {
+    const headingType = new URLSearchParams(window.location.search).get('headingType');
+    const supportedTypes = ['Text', 'Number', 'Date', 'DateTime', 'Complex', 'Label', 'FixedList'];
+    if (supportedTypes.includes(headingType ?? '')) {
+      const party = this.resultView.columns.find(column => column.case_field_id === 'party');
+      if (party) this.resultView.columns = [...this.resultView.columns, {
+        ...party,
+        label: `Party ${headingType}`,
+        order: 5,
+        case_field_type: Object.assign(new FieldType(), { id: headingType, type: headingType })
+      }];
+    }
+  }
 
   readonly delegated = new URLSearchParams(window.location.search).get('mode') === 'delegated';
   readonly jurisdiction = { id: 'TEST', name: 'Test jurisdiction', description: '', caseTypes: [] };
