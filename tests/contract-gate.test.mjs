@@ -533,6 +533,7 @@ addedBrowserJourneys.push(
 );
 
 packageIds.push('package.loading-angular-build', 'package.loading-eager-fault', 'package.runtime-services-selective-entries', 'package.launch-darkly-selective-entry');
+packageIds.push('package.production-loading-admission', 'package.production-loading-application', 'package.production-loading-application-eager-fault');
 
 
 packageIds.push("package.gov-input-graph", "package.gov-input-behavior");
@@ -543,6 +544,7 @@ addedBrowserJourneys.push('date updates validation as month and year change', 's
 
 addedBrowserJourneys.push('date errors describe the correct fieldset without duplicate or missing targets', 'empty date and select messages never reference absent error elements');
 addedBrowserJourneys.push('the standalone GOV.UK radio entry binds the configured radio to its reactive control', 'radio group error descriptions follow the rendered error message state');
+addedBrowserJourneys.push('radio controls with equal configured keys retain independent ownership forms', 'radio controls with equal configured keys retain independent ownership noforms');
 unitNames.push('checkbox list maps preselection to actual options and removes unavailable selections', 'checkbox list emits user selection and select-all transitions', 'checkbox list keeps an active user selection when preselection later changes');
 addedBrowserJourneys.push('checkbox list instances keep labels and selections independent', 'checkbox list supports keyboard selection and select-all transitions');
 packageIds.push('package.checkbox-list-graph');
@@ -920,6 +922,27 @@ addedBrowserJourneys.push(...[
   "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",
   "gallery foundation styles the public input focus and validation states",
   "gallery foundation loads its declared font and image assets locally"
+]);
+
+const visualInputJourneys = [
+  'preserves en normal label, hint and control layout',
+  'preserves en focus label, hint and control layout',
+  'preserves en error label, hint and control layout',
+  'preserves cy normal label, hint and control layout',
+  'preserves cy focus label, hint and control layout',
+  'preserves cy error label, hint and control layout'
+];
+addedBrowserJourneys.push(...visualInputJourneys);
+
+unitNames.push(...[
+  "Activity polling public disposal cancels pending work before its batch is sent",
+  "Activity polling public disposal cancels the last active poll without emitting completion",
+  "Activity polling public disposal preserves another row for the same case",
+  "Activity polling public disposal preserves another row for a different case",
+  "Activity polling public disposal closes before reentrant transport teardown",
+  "Activity polling public disposal releases ownership even when transport teardown throws",
+  "Activity polling public disposal keeps complete cleanup single-use before later unsubscribe",
+  "Activity polling public disposal keeps error cleanup single-use before later unsubscribe"
 ]);
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
@@ -1629,3 +1652,17 @@ test('installed search requires every passing Chromium case once in any order', 
     assert.throws(() => assertInstalledSearchOutcomes(invalid), assert.AssertionError);
   }
 });
+
+
+for (const title of visualInputJourneys) {
+  test(`rejects a missing required visual contract: ${title}`, t => {
+    const files = reports();
+    files['browser.json'].suites[0].specs = files['browser.json'].suites[0].specs.filter(spec => spec.title !== title);
+    assert.throws(checkFixture(t, files), /browser required contract must occur exactly once/);
+  });
+  test(`rejects a failed required visual contract: ${title}`, t => {
+    const files = reports();
+    files['browser.json'].suites[0].specs.find(spec => spec.title === title).tests[0].results[0].status = 'failed';
+    assert.throws(checkFixture(t, files), /browser contract did not pass/);
+  });
+}

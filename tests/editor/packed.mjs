@@ -9,6 +9,8 @@ import { preparePackedWorkspace } from './packed-workspace.mjs';
 import { assertCompatibleProsemirrorPeers, assertSharedProsemirrorResolution, prosemirrorPackages } from './prosemirror-identity.mjs';
 import { sourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
 import { vitestOutcomes } from '../../scripts/check-contracts.mjs';
+import { verifyVitestJUnitPair } from '../../scripts/native-junit.mjs';
+import { currentIdentity } from '../../scripts/evidence-identity.mjs';
 import { renderFeatureReport } from './feature-report.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -77,11 +79,14 @@ try {
   if (actual.length !== required.length || actual.some(name => !required.includes(name))) {
     throw new Error('Packed editor Vitest contracts differ from required inventory');
   }
+  const nativeJUnit = verifyVitestJUnitPair(reportText, await readFile(`${receipt}.xml`, 'utf8'));
   await writeFile(join(workspace, 'test-results/editor/features.html'), renderFeatureReport(JSON.parse(reportText)));
   run(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '-c', 'tests/editor/playwright.config.mjs'], { cwd: workspace });
   if (sourceSnapshot(root) !== initialSnapshot) throw new Error('Source changed during the packed editor run');
   await mkdir(output, { recursive: true });
-  await writeFile(join(output, 'artifact.json'), JSON.stringify({ sha256, lockSha256, versions: installedVersions, sourceSnapshot: initialSnapshot }) + '\n');
+  await writeFile(join(output, 'artifact.json'), JSON.stringify({ sha256, lockSha256, versions: installedVersions, sourceSnapshot: initialSnapshot, ...currentIdentity(root),
+    scope: 'Installed Core public imports plus copied source fixtures and linked workspace integration/tooling dependencies; not clean consumer-peer admission',
+    nativeJUnit: { ...nativeJUnit, nativePath: 'vitest.json', junitPath: 'vitest.json.xml' } }) + '\n');
 } finally {
   try {
     if (workspace) {

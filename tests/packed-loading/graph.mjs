@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { inspectProductionLoadingGraph } from './production-graph.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import ts from 'typescript';
 
-export function inspectLoadingGraph(directory) {
+/** @param {string} directory @param {{builder: 'application', statsPath?: string}} [production] */
+export function inspectLoadingGraph(directory, production) {
+  if (production) return inspectProductionLoadingGraph(directory, production);
   const files = readdirSync(directory).filter(name => name.endsWith('.js'));
   const entry = files.filter(name => /^main-.*\.js$/.test(name));
   assert.equal(entry.length, 1, 'Expected exactly one Angular main entry');

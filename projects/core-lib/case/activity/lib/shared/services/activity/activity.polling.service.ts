@@ -18,6 +18,27 @@ interface ActivityBatch {
   subscription?: Subscription;
 }
 
+class OwnedActivitySubject extends Subject<Activity> {
+  private ownerCleanup?: () => void;
+
+  constructor(ownerCleanup: () => void) {
+    super();
+    this.ownerCleanup = ownerCleanup;
+  }
+
+  public releaseOwner(): void {
+    const cleanup = this.ownerCleanup;
+    this.ownerCleanup = undefined;
+    cleanup?.();
+  }
+
+  public override unsubscribe(): void {
+    if (this.closed) return;
+    super.unsubscribe();
+    this.releaseOwner();
+  }
+}
+
 // @dynamic
 @Injectable()
 export class ActivityPollingService {
@@ -48,7 +69,7 @@ export class ActivityPollingService {
       return new Subject<Activity>();
     }
 
-    const subject = new Subject<Activity>();
+    const subject: OwnedActivitySubject = new OwnedActivitySubject(() => this.removePendingRequest(caseId, subject));
     // The row has no error UI; the service logs terminal polling failures below.
     subject.subscribe({ next: done, error: () => undefined });
     this.addPendingRequest(caseId, subject);
@@ -139,7 +160,7 @@ export class ActivityPollingService {
     return this.polling(this.activityService.postActivity(caseId, activityType), pollingConfig);
   }
 
-  private addPendingRequest(caseId: string, subject: Subject<Activity>): void {
+  private addPendingRequest(caseId: string, subject: OwnedActivitySubject): void {
     const wasEmpty = this.pendingRequests.size === 0;
     let subjects = this.pendingRequests.get(caseId);
     if (!subjects) {
@@ -150,8 +171,8 @@ export class ActivityPollingService {
 
     // Each component owns its Subject, even when several rows show the same case.
     subject.subscribe({
-      complete: () => this.removePendingRequest(caseId, subject),
-      error: () => this.removePendingRequest(caseId, subject)
+      complete: () => subject.releaseOwner(),
+      error: () => subject.releaseOwner()
     });
 
     if (wasEmpty) {
@@ -185,8 +206,8 @@ export class ActivityPollingService {
   }
 
   private stopBatch(batch: ActivityBatch): void {
-    batch.subscription?.unsubscribe();
     this.activeBatches.delete(batch);
+    batch.subscription?.unsubscribe();
   }
 
   private polling<T>(request$: Observable<T>, options: PollingOptions): Observable<T> {

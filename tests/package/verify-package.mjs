@@ -1,3 +1,4 @@
+import { verifyProductionLoading } from '../packed-loading/production.mjs';
 import { verifyToolkitPublicContracts } from './toolkit-public-contract/verify.mjs';
 import { verifyInstalledSearchResults } from './search-results/verify.mjs';
 import { verifyInstalledQualification } from './query-qualification/verify.mjs';
@@ -751,6 +752,8 @@ try {
       await writeFile(main, original);
     }
   });
+
+  await verifyProductionLoading({ root, scratch, candidate, evidence, identity: { ...currentIdentity(root), sourceSnapshot: builtSnapshot }, packageSha256: report.package.sha256, env, run, check, availableLocalPort });
 
   await check('package.installed-runtime', async () => {
     await run('installed-runtime', ['runtime.mjs'], consumer);

@@ -255,7 +255,15 @@
       "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
       "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",
       "main wrapper shows a back action for a route or subscribed event and emits the event",
-      "primary navigation preserves the logged-in visibility input"
+      "primary navigation preserves the logged-in visibility input",
+      "Activity polling public disposal cancels pending work before its batch is sent",
+      "Activity polling public disposal cancels the last active poll without emitting completion",
+      "Activity polling public disposal preserves another row for the same case",
+      "Activity polling public disposal preserves another row for a different case",
+      "Activity polling public disposal closes before reentrant transport teardown",
+      "Activity polling public disposal releases ownership even when transport teardown throws",
+      "Activity polling public disposal keeps complete cleanup single-use before later unsubscribe",
+      "Activity polling public disposal keeps error cleanup single-use before later unsubscribe"
     ]
   },
   "browser": {
@@ -1580,6 +1588,46 @@
         "projectName": "chromium",
         "title": "gallery foundation loads its declared font and image assets locally",
         "feature": "style-contract"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves en normal label, hint and control layout",
+        "feature": "input-visual"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves en focus label, hint and control layout",
+        "feature": "input-visual"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves en error label, hint and control layout",
+        "feature": "input-visual"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves cy normal label, hint and control layout",
+        "feature": "input-visual"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves cy focus label, hint and control layout",
+        "feature": "input-visual"
+      },
+      {
+        "projectName": "chromium",
+        "title": "preserves cy error label, hint and control layout",
+        "feature": "input-visual"
+      },
+      {
+        "projectName": "chromium",
+        "title": "radio controls with equal configured keys retain independent ownership forms",
+        "feature": "gov-controls"
+      },
+      {
+        "projectName": "chromium",
+        "title": "radio controls with equal configured keys retain independent ownership noforms",
+        "feature": "gov-controls"
       }
     ]
   },
@@ -1648,6 +1696,9 @@
       "package.session-error-graph",
       "package.loading-angular-build",
       "package.loading-eager-fault",
+      "package.production-loading-admission",
+      "package.production-loading-application",
+      "package.production-loading-application-eager-fault",
       "package.runtime-services-selective-entries",
       "package.launch-darkly-selective-entry",
       "package.search-location-graph",
@@ -2958,7 +3009,18 @@
       "Document control initialization and teardown renders secure 500 malformed embedded JSON and recovers through the next real upload",
       "Document control initialization and teardown renders secure 500 JSON without an error message and recovers through the next real upload",
       "Document control initialization and teardown renders extracted secure error text without interpreting it as markup",
-      "Document control initialization and teardown destroys only its own pending upload and keeps a sibling document active and unchanged until completion"
+      "Document control initialization and teardown destroys only its own pending upload and keeps a sibling document active and unchanged until completion",
+      "Document control initialization and teardown keeps an accepted mandatory document intact when only its sibling upload can be cancelled",
+      "Document control initialization and teardown keeps an accepted optional document intact when only its sibling upload can be cancelled",
+      "Document control initialization and teardown cancels only its own pending mandatory replacement and preserves the legacy reset contract",
+      "Document control initialization and teardown cancels only its own pending optional replacement and preserves the legacy reset contract",
+      "Document control initialization and teardown does not offer Cancel after a synchronous successful upload",
+      "Document control initialization and teardown keeps only the replacement owner active and isolates an upload failure from its pending sibling",
+      "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query",
+      "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action",
+      "GOV radio control ownership shares a nonempty native name only across options bound to the same literal-key control",
+      "GOV radio control ownership switches the name when the bound control is replaced and preserves each control value",
+      "GOV radio control ownership retains the control name and selection when its option views are destroyed and recreated"
     ]
   },
   "cookieBannerUnit": {

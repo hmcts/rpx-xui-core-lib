@@ -302,7 +302,15 @@ search-filters|Case Search gallery applies list choices and clears stored filter
 search-filters|Case Search gallery applies a collection item and focuses the chosen result heading
 search-filters|Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection
 style-contract|gallery foundation styles the public input focus and validation states
-style-contract|gallery foundation loads its declared font and image assets locally`.split('\n').map(row => {
+style-contract|gallery foundation loads its declared font and image assets locally
+input-visual|preserves en normal label, hint and control layout
+input-visual|preserves en focus label, hint and control layout
+input-visual|preserves en error label, hint and control layout
+input-visual|preserves cy normal label, hint and control layout
+input-visual|preserves cy focus label, hint and control layout
+input-visual|preserves cy error label, hint and control layout
+gov-controls|radio controls with equal configured keys retain independent ownership forms
+gov-controls|radio controls with equal configured keys retain independent ownership noforms`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
@@ -313,4 +321,29 @@ test('all required browser contracts are independently mapped', () => {
   assert.deepEqual(triples, reviewedContracts);
   assert.notDeepEqual(triples.slice(1), reviewedContracts);
   assert.equal([...summarize(snapshotInventory(inventory), suite()).values()].reduce((sum, counts) => sum + counts.missing, 0), reviewedContracts.length);
+});
+
+
+test('default browser configuration starts the real reporter with its complete reviewed inventory', async t => {
+  const previous = process.env.PLAYWRIGHT_REPORTERS;
+  delete process.env.PLAYWRIGHT_REPORTERS;
+  t.after(() => {
+    if (previous === undefined) delete process.env.PLAYWRIGHT_REPORTERS;
+    else process.env.PLAYWRIGHT_REPORTERS = previous;
+  });
+  const config = (await import('../browser/playwright.config.mjs')).default;
+  assert.ok(Array.isArray(config.reporter));
+  const descriptor = config.reporter.find(item => Array.isArray(item) && typeof item[0] === 'string' && item[0].endsWith('odhin-adaptive.reporter.cjs'));
+  assert.ok(descriptor, 'The configured Odhín reporter must remain present');
+  const [modulePath, options] = descriptor;
+  const Reporter = require(modulePath);
+  let innerBegins = 0;
+  const reporter = new Reporter({ ...options, createInnerReporter: () => ({ onBegin() { innerBegins++; } }) });
+  await reporter.onBegin(config, suite());
+  assert.equal(innerBegins, 1);
+  const inventory = reporter.requiredBrowserSnapshot.inventory;
+  assert.deepEqual(inventory, require('../contracts.json').browser.required);
+  const visuals = inventory.filter(item => item.title.startsWith('preserves en ') || item.title.startsWith('preserves cy '));
+  assert.equal(visuals.length, 6);
+  assert.ok(visuals.every(item => item.feature === 'input-visual'));
 });

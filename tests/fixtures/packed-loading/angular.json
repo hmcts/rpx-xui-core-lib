@@ -17,6 +17,28 @@
             "optimization": false,
             "outputHashing": "all"
           }
+        },
+        "production-application": {
+          "builder": "@angular/build:application",
+          "options": {
+            "index": "loading-host/index.html",
+            "tsConfig": "loading-host/tsconfig.production.json",
+            "aot": true,
+            "optimization": true,
+            "outputHashing": "all",
+            "sourceMap": {
+              "scripts": true,
+              "styles": false,
+              "vendor": false,
+              "hidden": true
+            },
+            "statsJson": true,
+            "polyfills": [],
+            "styles": [],
+            "assets": [],
+            "browser": "loading-host/production-main.ts",
+            "outputPath": "production-application"
+          }
         }
       }
     }

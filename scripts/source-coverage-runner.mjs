@@ -10,6 +10,7 @@ import { sourceSnapshot } from './evidence-source-snapshot.mjs';
 import { jestOutcomes } from './jest-outcomes.mjs';
 import { vitestOutcomes } from './check-contracts.mjs';
 import { isOwnedSourceCandidate, summarizeSourceCoverage } from './source-coverage-data.mjs';
+import { prepareNativeJUnit, recordNativeJUnit, writeJestJUnit } from './native-junit.mjs';
 
 const layers = {
   editor: { directory: 'test-results/source-coverage/editor', raw: 'coverage/coverage-final.json',
@@ -140,13 +141,16 @@ export function recordSourceCoverage({ root, layer, preparation }) {
 export function runNodeTests({ root }) {
   root = realpathSync(root);
   mkdirSync(resolve(root, 'test-results'), { recursive: true });
+  const junit = prepareNativeJUnit(root, 'nodeServerUnit');
   const preparation = process.env.CORE_SOURCE_COVERAGE === '1'
     ? prepareSourceCoverage({ root, layer: 'node' }) : null;
   rmSync(resolve(root, layers.node.native), { force: true });
   const result = spawnSync(process.execPath, [resolve(root, 'scripts/core-yarn.mjs'),
     'workspace', '@hmcts/rpx-xui-core-node-workspace', 'test:server'], { cwd: root, env: process.env, stdio: 'inherit' });
   if (result.error) throw result.error;
+  if (existsSync(resolve(root, junit.native))) writeJestJUnit(root, junit.native, junit.xml);
   if (result.status !== 0) return result.status ?? 1;
+  recordNativeJUnit(root, junit);
   if (preparation) recordSourceCoverage({ root, layer: 'node', preparation });
   return 0;
 }

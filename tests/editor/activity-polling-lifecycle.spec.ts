@@ -93,6 +93,7 @@ describe('Activity polling migration contract', () => {
       expect(onError).toHaveBeenCalledWith(error);
       expect(subject.isStopped).toBe(true);
       expect(harness.polls.size).toBe(0);
+      expect(harness.service['activeBatches'].size).toBe(0);
 
       const onActivity = vi.fn();
       const nextSubject = harness.service.subscribeToActivity('case-a', onActivity);

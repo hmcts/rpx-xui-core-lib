@@ -1,3 +1,4 @@
+import { tabKey } from '../keyboard.mjs';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -27,23 +28,23 @@ test('contact details show optional fields and translate labels', async ({ page 
   await expect(contact.locator('.contactDetails')).toHaveCount(0);
 });
 
-test('contact links are keyboard reachable and remain accessible through data changes', async ({ page }) => {
+test('contact links are keyboard reachable and remain accessible through data changes', async ({ page, browserName }) => {
   await page.goto('/contact');
   await expect(page.getByRole('button', { name: 'Show contact' })).toBeVisible();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   await expect(page.getByRole('button', { name: 'Show contact' })).toBeFocused();
   await page.keyboard.press('Enter');
   const contact = page.locator('xuilib-contact-details');
   await expect(contact.getByRole('heading', { name: 'Help desk' })).toBeVisible();
   for (const name of ['Cymraeg', 'Clear contact', 'Partial contact']) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(browserName));
     await expect(page.getByRole('button', { name })).toBeFocused();
   }
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   const email = contact.getByRole('link', { name: 'help@example.test' });
   await expect(email).toBeFocused();
   await expect(email).toHaveAttribute('href', 'mailto:help@example.test');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   const support = contact.getByRole('link', { name: 'Support site' });
   await expect(support).toBeFocused();
   await expect(support).toHaveAttribute('href', 'https://example.test/help');
@@ -57,7 +58,7 @@ test('contact links are keyboard reachable and remain accessible through data ch
   await page.getByRole('button', { name: 'Show contact' }).click();
   await expect(contact.getByRole('link')).toHaveCount(2);
   await page.route('https://example.test/help', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Support</title>' }));
-  for (let step = 0; step < 5; step++) await page.keyboard.press('Tab');
+  for (let step = 0; step < 5; step++) await page.keyboard.press(tabKey(browserName));
   await expect(support).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('https://example.test/help');

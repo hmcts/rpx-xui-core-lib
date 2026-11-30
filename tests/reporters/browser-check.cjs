@@ -5,9 +5,12 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('@playwright/test');
 const featureMapping = require('../feature-evidence-map.json');
+const { verifyFeatureDrilldowns } = require('./feature-drilldown-check.cjs');
+const checkStartedAt = performance.now();
 
 async function main() {
   const report = path.resolve(process.argv[2] ?? 'test-results/odhin/browser/index.html');
+  console.log(`[Odhín check] start ${new Date().toISOString()} view=${path.basename(path.dirname(report))}`);
   const traceDirectory = path.resolve(__dirname, '../../test-results/reporter-failure-traces');
   const tracePath = path.join(traceDirectory, `${path.basename(path.dirname(report))}-browser-check-failure-${randomUUID()}.zip`);
   fs.mkdirSync(traceDirectory, { recursive: true });
@@ -194,18 +197,7 @@ async function main() {
       Math.max(visibleRows, reportedRows) >= total,
       'test rows cover final results and possible retries'
     );
-    const featureRows = page.locator('#odhin-feature-summary tbody > tr').filter({ has: page.locator('.feature-toggle') });
-    assert.ok(await featureRows.count() > 0, 'report contains a feature group');
-    let groupedTests = 0;
-    for (let index = 0; index < await featureRows.count(); index += 1) {
-      await featureRows.nth(index).locator('.feature-toggle').click();
-      const details = page.locator(`#feature-tests-${index}`);
-      const tests = await details.locator('li').count();
-      assert.ok(tests > 0, `feature ${index + 1} drill-down exposes tests`);
-      assert.equal(await details.locator('.feature-test-steps').count(), tests, `feature ${index + 1} exposes step links`);
-      groupedTests += tests;
-    }
-    assert.equal(groupedTests, reportedRows, 'feature groups account for every rendered report result row');
+    await verifyFeatureDrilldowns(page, reportedRows);
     await page.locator('#feature-tests-0 .feature-test-steps').first().click();
     const modal = page.locator('.modal.show').last();
     await modal.waitFor();
@@ -259,7 +251,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+main().then(() => {
+  console.log(`[Odhín check] completed ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - checkStartedAt)}`);
+}).catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

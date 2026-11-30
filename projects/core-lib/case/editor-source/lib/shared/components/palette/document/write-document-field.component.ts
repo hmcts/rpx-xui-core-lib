@@ -126,6 +126,10 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
     return this.fileUploadStateService.isUploadInProgress();
   }
 
+  public isOwnUploadInProgress(): boolean {
+    return this.fileUploadStateService.isUploadInProgressFor(this.uploadOwner);
+  }
+
   public cancelUpload(): void {
     this.cancelPendingUpload();
     this.fileInput.nativeElement.value = '';

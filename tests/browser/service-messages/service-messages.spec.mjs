@@ -1,12 +1,13 @@
+import { tabKey } from '../keyboard.mjs';
 import { test, expect } from '@playwright/test';
 
-test('renders sanitized message and dismisses it with the keyboard across reloads', async ({ page }) => {
+test('renders sanitized message and dismisses it with the keyboard across reloads', async ({ page, browserName }) => {
   await page.goto('/service-messages');
   const message = page.locator('xuilib-service-message');
   await expect(message.locator('strong')).toHaveText('available');
   await expect(message.locator('[onerror]')).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, "serviceMessageExecuted"))).toBeUndefined();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   const hide = page.getByRole('button', { name: 'Hide message' });
   await expect(hide).toBeFocused();
   await page.keyboard.press('Enter');

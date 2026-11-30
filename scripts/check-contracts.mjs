@@ -13,7 +13,7 @@ const contracts = JSON.parse(readFileSync(new URL('../tests/contracts.json', imp
 const expectedVitestVersion = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).devDependencies.vitest;
 const counterpartProfile = JSON.parse(readFileSync(new URL('../tests/fixtures/compatibility/translation-counterpart.json', import.meta.url), 'utf8'));
 
-function unitOutcomes(text) {
+export function unitOutcomes(text) {
   // This slice has only top-level node:test scenarios; nested suites need a native structured reporter.
   const outcomes = [...text.matchAll(/^(ok|not ok) (\d+) - (.+)$/gm)].map((match) => {
     const [id, directive] = match[3].split(/ # /);

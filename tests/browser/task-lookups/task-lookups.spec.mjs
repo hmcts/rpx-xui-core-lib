@@ -1,4 +1,7 @@
+import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/font-diagnostics.mjs';
 import { expect, test } from '@playwright/test';
+
+test.afterEach(finishPageDiagnostics);
 
 test('task-name lookup rejects an old response after input changes', async ({ page }) => {
   await page.goto('/task-lookups');
@@ -43,15 +46,12 @@ test('task-name reports a service failure and recovers on later input', async ({
 });
 
 test('work-type parent initializes disabled without an Angular error', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  collectPageDiagnostics(page);
   await page.goto('/task-lookups?parent&disabled');
   const input = page.locator('#inputWorkTypeSearch');
   await expect(input).toBeEnabled();
   await input.fill('work');
   await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(1);
-  expect(errors).toEqual([]);
 });
 
 test('task-name retained parent control emits after recreation', async ({ page }) => {

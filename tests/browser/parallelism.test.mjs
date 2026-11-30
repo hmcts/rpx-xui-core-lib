@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { availableParallelism } from 'node:os';
 import { test } from 'node:test';
@@ -61,5 +64,35 @@ test('an explicit Playwright worker count is honored and invalid values fail fas
     else process.env.PLAYWRIGHT_WORKERS = previousWorkers;
     if (previousCI === undefined) delete process.env.CI;
     else process.env.CI = previousCI;
+  }
+});
+
+
+test('main and focused visual discovery select only their actual registered browser contracts', () => {
+  assert.notEqual(process.env.CORE_DISCOVERY_PROBE_CHILD, '1', 'Native discovery control must not be collected as a browser test');
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const required = JSON.parse(readFileSync(new URL('../contracts.json', import.meta.url), 'utf8')).browser.required;
+  /** @type {NodeJS.ProcessEnv} */
+  const env = { ...process.env, CORE_DISCOVERY_PROBE_CHILD: '1' };
+  delete env.NODE_TEST_CONTEXT;
+  for (const lane of ['browser', 'visual']) {
+    const result = spawnSync(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '-c', `tests/${lane}/playwright.config.mjs`, '--list', '--reporter=json'], { cwd: root, env, encoding: 'utf8', timeout: 30_000 });
+    assert.equal(result.status, 0, result.stderr);
+    const actual = [];
+    const visit = suites => {
+      for (const suite of suites) {
+        for (const spec of suite.specs ?? []) {
+          assert.ok(lane === 'visual' ? spec.file === 'input.visual.spec.mjs' : spec.file.startsWith('browser/') || spec.file === 'visual/input.visual.spec.mjs', `Unexpected discovery scope: ${spec.file}`);
+          for (const project of spec.tests) actual.push(JSON.stringify([project.projectName, spec.title]));
+        }
+        visit(suite.suites ?? []);
+      }
+    };
+    visit(JSON.parse(result.stdout).suites);
+    const expected = required.filter(item => lane === 'browser' || item.feature === 'input-visual').map(item => JSON.stringify([item.projectName, item.title]));
+    assert.equal(new Set(actual).size, actual.length, 'Duplicate actual browser contract');
+    actual.sort();
+    expected.sort();
+    assert.deepEqual(actual, expected);
   }
 });

@@ -1,14 +1,8 @@
+import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/font-diagnostics.mjs';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-function checkPageErrors(page) {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  return errors;
-}
+test.afterEach(finishPageDiagnostics);
 
 async function value(page, name) {
   return JSON.parse(await page.getByTestId(name).innerText());
@@ -31,7 +25,7 @@ async function selectSuggestion(page, input, term, name) {
 }
 
 test('Work Allocation composes scalar service, booking location, person, task and work-type fields', async ({ page }) => {
-  const errors = checkPageErrors(page);
+  collectPageDiagnostics(page);
   await page.goto('/generic-filter');
   const widget = page.locator('xuilib-generic-filter');
   await expect(widget.getByRole('combobox', { name: 'Service', exact: true })).toHaveValue('A');
@@ -76,11 +70,10 @@ test('Work Allocation composes scalar service, booking location, person, task an
   await widget.getByRole('radio', { name: 'All locations' }).check();
   await expect(location).toHaveValue('');
   await expect.poll(async () => (await widgetState(page)).form.location).toEqual([]);
-  expect(errors).toEqual([]);
 });
 
 test('Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations', async ({ page }) => {
-  const errors = checkPageErrors(page);
+  collectPageDiagnostics(page);
   await page.goto('/generic-filter?mode=checkbox');
   const widget = page.locator('xuilib-generic-filter');
   await widget.getByRole('checkbox', { name: 'All services' }).check();
@@ -107,11 +100,10 @@ test('Work Allocation checkbox service lookup omits services_all and disabling c
   await expect(widget.locator('.location-selection')).toHaveCount(0);
   await expect.poll(async () => (await widgetState(page)).form.location).toEqual([]);
   await expect(input).toBeEnabled();
-  expect(errors).toEqual([]);
 });
 
 test('Staff Admin titles its combobox, filters skills, and persists venue records from option-object services', async ({ page }) => {
-  const errors = checkPageErrors(page);
+  collectPageDiagnostics(page);
   await page.goto('/generic-filter?mode=staff');
   const widget = page.locator('xuilib-generic-filter');
   const service = widget.locator('#user-services exui-search-service input');
@@ -155,11 +147,10 @@ test('Staff Admin titles its combobox, filters skills, and persists venue record
   await expect(skills.getByRole('option', { name: 'Unmatched skill' })).toHaveCount(1);
   await widget.getByRole('button', { name: 'Search' }).click();
   expect((await persistedFields(page))['user-services']).toEqual([]);
-  expect(errors).toEqual([]);
 });
 
 test('two composed service fields each have a unique input and a label that focuses only that input', async ({ page }) => {
-  const errors = checkPageErrors(page);
+  collectPageDiagnostics(page);
   await page.goto('/generic-filter?mode=services');
   const widget = page.locator('xuilib-generic-filter');
   for (const [name, title, option, term] of [
@@ -180,11 +171,10 @@ test('two composed service fields each have a unique input and a label that focu
   }
   const ids = await widget.locator('[id]').evaluateAll(elements => elements.map(element => element.id));
   expect(new Set(ids).size).toBe(ids.length);
-  expect(errors).toEqual([]);
 });
 
 test('invalid Apply exposes template errors and Reset rebinds edits to the active form', async ({ page }) => {
-  const errors = checkPageErrors(page);
+  collectPageDiagnostics(page);
   await page.goto('/generic-filter?mode=validation');
   const widget = page.locator('xuilib-generic-filter');
   const name = widget.getByRole('textbox', { name: 'Name' });
@@ -214,5 +204,4 @@ test('invalid Apply exposes template errors and Reset rebinds edits to the activ
   expect((await value(page, 'persisted')).reset).toBe(false);
   await name.fill('next name');
   await expect.poll(async () => (await widgetState(page)).submitted).toBe(false);
-  expect(errors).toEqual([]);
 });
