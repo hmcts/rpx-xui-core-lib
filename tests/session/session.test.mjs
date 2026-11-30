@@ -63,7 +63,8 @@ test('Manage Session retains the calculated idle schedule and interrupt contract
   assert.equal(interruptEvents(interrupt), 'mousedown keydown DOMMouseScroll mousewheel touchstart touchmove scroll');
 });
 
-test('Manage Session emits existing modal, signout and keepalive state values', async () => {
+test('Manage Session emits existing modal, signout and keepalive state values', (testContext) => {
+  testContext.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'] });
   const context = idleContext();
   const service = createServices(context).manager;
   const states = [];
@@ -71,12 +72,17 @@ test('Manage Session emits existing modal, signout and keepalive state values', 
   service.init({ timeout: 60, idleMilliseconds: 120_000, keepAliveInSeconds: 600 });
 
   context.idle.onTimeoutWarning.next(61);
-  context.idle.onTimeoutWarning.next(61);
+  context.idle.onTimeoutWarning.next(62);
+  assert.deepEqual(states, [{ type: 'modal', countdown: '2 minutes', isVisible: true }],
+    'Raw values with the same displayed countdown must emit once');
   context.idle.onTimeoutWarning.next(60);
   context.idle.onTimeout.next();
   context.keepalive.onPing.next();
+  const beforeIdleEnd = [...states];
   context.idle.onIdleEnd.next();
-  await new Promise(resolve => setTimeout(resolve, 275));
+  testContext.mock.timers.tick(249);
+  assert.deepEqual(states, beforeIdleEnd, 'The hidden modal must wait for the complete 250 ms delay');
+  testContext.mock.timers.tick(1);
 
   assert.deepEqual(states, [
     { type: 'modal', countdown: '2 minutes', isVisible: true },

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "First curated tranche of 17 public behavior groups from four frozen source libraries. This is a disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
-    "coreReference": "0fcfa91f2221392c6df5a13508158e29fe49e75f plus the adjacent DynamicList and empty-configuration assertions in this change."
+    "description": "Curated 35 public behavior groups from four frozen source libraries. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "coreReference": "Core required IDs in tests/contracts.json; baseline b6eb030967af4e2e1bc3ba79443128d2eee3ebab with the adjacent assertion-strengthening changes."
   },
   "sources": {
     "common": {
@@ -788,6 +788,822 @@
       ],
       "owner": {
         "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-page-document-visibility",
+      "family": "toolkit",
+      "contract": "Page-level mandatory document rejection must respect actual visibility and optionality.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/page-validation.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should be invalid with empty document field when field is MANDATORY and not hidden",
+            "should allow empty document fields when MANDATORY and field is hidden",
+            "should allow empty document fields when OPTIONAL and field is not hidden"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract reports invalid visible fields and excludes readonly fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects a missing visible mandatory Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing hidden mandatory Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing visible optional Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing hidden optional Document while preserving its safe sibling"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Real CaseFieldService and ShowCondition cases cover the missing-Document mandatory/optional and visible/hidden outcomes, exact returned field identity and unaffected sibling values. This proves public page-validation outcomes; it does not isolate a private predicate or claim a browser submit journey.",
+      "evidence": [
+        "tests/editor/page-validation.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/page-validation.service.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-event-filter-default",
+      "family": "toolkit",
+      "contract": "Hidden events are excluded and the single remaining event is selected into the valid form.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-trigger/event-trigger.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should select only trigger by default when just 1 trigger",
+            "should hide the respond to query event from the dropdown"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event trigger migration contract filters hidden triggers and selects the sole remaining event"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Current case combines real ngOnChanges filtering, actual FormBuilder, exact sole value and valid form. It does not replace separate legacy DOM select options, sort algorithm or submission-output contracts.",
+      "evidence": [
+        "tests/editor/case-view-tabs.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-query-attachment-value",
+      "family": "toolkit",
+      "contract": "Query read attachments remain the exact collection value supplied to the generated read CaseField.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-attachments-read/query-attachments-read.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should set the caseField's value (type FormDocument)"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Query attachment migration contract passes collection entries unchanged to the read field"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Legacy ngOnChanges equality assertion is retained and strengthened to reference identity; current test uses a CCD document collection entry. No displayed link/HTTP/browser claim follows from this class test.",
+      "evidence": [
+        "tests/editor/query-document.spec.ts",
+        "projects/core-lib/case/query-read/lib/query-management/components/query-attachments-read/query-attachments-read.component.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-case-reference-validation",
+      "family": "toolkit",
+      "contract": "Case-reference validation accepts formatted sixteen-digit input and rejects short/touched-empty input.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/write-case-link-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should render the page with invalid case reference"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case link validation migration contract accepts formatted sixteen-digit references and rejects invalid values"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Old test edits InvalidCharacters/null and only asserts component truthiness. Current test asserts actual validator output/error text for formatted, short and touched-empty values. This strengthens validation intent but is not proof of whole-component rendering/registration or retained-hidden-child behavior.",
+      "evidence": [
+        "tests/editor/case-link.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-keepalive-no-authentication",
+      "family": "node",
+      "contract": "Requests without session or authenticated identity continue without contacting the token provider.",
+      "legacy": [
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node; selected OIDC keepAlive cases are xtest upstream",
+          "scenarios": [
+            "keepAliveHandler no session",
+            "keepAliveHandler session but not authenticated"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts keepAliveHandler no session"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts keepAliveHandler session but not authenticated"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Repair the inherited test fixture so the actual request reports false authentication. A present session and controlled provider make an ignored false result observable; assertions require exactly one continuation, no provider activity and unchanged tokens.",
+      "evidence": [
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/common/models/test/passportRequest.mock.ts"
+      ],
+      "owner": {
+        "role": "Node library capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-keepalive-refresh-lifecycle",
+      "family": "node",
+      "contract": "Expired or inactive tokens refresh, replace the session token set and dispatch success once.",
+      "legacy": [
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node; selected OIDC keepAlive cases are xtest upstream",
+          "scenarios": [
+            "keepAliveHandler session and isAuthenticated uses introspection for refresh"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts keepAliveHandler session and isAuthenticated uses introspection for refresh"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/keep-alive-refresh.spec.ts inactive token refreshes and invokes listener with replaced tokens once"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/keep-alive-refresh.spec.ts refresh failure forwards error exactly once"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "redesign",
+      "rationale": "Disabled upstream fixture asserted expired introspection, refresh/conversion and event. Active Core corresponding case plus concrete inactive-token/failure cases assert exact token replacement, listener/next exclusivity and error forwarding. These are controlled provider responses, not live IdAM evidence.",
+      "evidence": [
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/auth/oidc/models/keep-alive-refresh.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-redis-client-configuration",
+      "family": "node",
+      "contract": "Redis store uses requested URL, prefix/TTL and initiates connection, including legacy TLS URL normalization.",
+      "legacy": [
+        {
+          "path": "src/session/models/redisSessionStore.class.spec.ts",
+          "runner": "Jest --env node; selected OIDC keepAlive cases are xtest upstream",
+          "scenarios": [
+            "should create and connect the redis client with the redisCloudUrl.",
+            "should normalize legacy tls query URLs to rediss for redis v6."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should create and connect the redis client with the redisCloudUrl."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should normalize legacy tls query URLs to rediss for redis v6."
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/session"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains actual mocked createClient URL/connect assertions and resulting RedisStore prefix/TTL; TLS case retains rediss check. This is configuration and adapter evidence, not a reachable Redis/backend persistence test.",
+      "evidence": [
+        "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-file-store-factory",
+      "family": "node",
+      "contract": "Configured file session store can be constructed.",
+      "legacy": [
+        {
+          "path": "src/session/models/fileSessionStore.class.spec.ts",
+          "runner": "Jest --env node; selected OIDC keepAlive cases are xtest upstream",
+          "scenarios": [
+            "should create a file store"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/fileSessionStore.class.spec.ts getStore() should create a file store"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/session"
+      ],
+      "disposition": "reuse",
+      "rationale": "Same actual session-file-store factory call returns a defined Store; this narrow inherited smoke assertion does not prove file persistence, cleanup, concurrency or cookie lifecycle. Separate in-memory signed-session integration evidence must not be relabelled file-backed.",
+      "evidence": [
+        "projects/core-lib/node/server/session/models/fileSessionStore.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-session-storage-controls",
+      "family": "common",
+      "contract": "Storage forwarding preserves values and removes only after a successful requested read.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/storage/session-storage/session-storage.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should allow setting the item",
+            "should remove an item after reading it when removeAfterRead is set to true",
+            "should allow getting the item",
+            "should allow clearing the store"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "storage forwards set, get, remove and clear with exact values"
+        },
+        {
+          "lane": "unit",
+          "id": "storage propagates read failures without removing data"
+        },
+        {
+          "lane": "unit",
+          "id": "storage supports one DI instance with a synthetic token alias"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/browser/session-storage"
+      ],
+      "disposition": "redesign",
+      "rationale": "Reuse public behavior through controlled storage and real injector aliases; no private state contract.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/storage/session-storage/session-storage.service.spec.ts",
+        "tests/session-storage/session-storage.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-task-data-cache-and-transport",
+      "family": "common",
+      "contract": "Task-name cache is service-scoped, including empty lists; uncached task and work-type requests preserve endpoint/body.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/task/task.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should retrieve task names from session storage",
+            "should return an empty cached task-name list without requesting the server",
+            "should retrieve task names from the server",
+            "should POST the work-type search term and return the response"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "task names cache is scoped by service and cache hits do not call HTTP"
+        },
+        {
+          "lane": "unit",
+          "id": "task names accept an empty cached array without requesting HTTP"
+        },
+        {
+          "lane": "unit",
+          "id": "task service sends and caches through the Angular HTTP testing backend"
+        },
+        {
+          "lane": "unit",
+          "id": "task HTTP failure does not write cache and work types use exact request"
+        },
+        {
+          "lane": "unit",
+          "id": "task service DI uses the explicit shared storage instance"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/task-data"
+      ],
+      "disposition": "redesign",
+      "rationale": "Current real Angular HTTP backend and explicit storage-instance assertions replace spy-only setup and preserve public cache semantics.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/task/task.service.spec.ts",
+        "tests/task-data/task-data.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-cookie-document-controls",
+      "family": "common",
+      "contract": "Cookie expiry/SameSite formatting, exact-name reads, deletion and legacy prefix matching retain the document boundary.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/cookie/cookie.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should set a cookie",
+            "should get a cookie",
+            "should return true if a cookie exists",
+            "should return false if a cookie doesn't exists",
+            "should delete a cookie",
+            "should delete a cookie by partial match"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "cookieUnit",
+          "id": "cookie setter preserves legacy expiry and SameSite formatting"
+        },
+        {
+          "lane": "cookieUnit",
+          "id": "cookie reads preserve exact-name, missing-key and equals-sign behavior"
+        },
+        {
+          "lane": "cookieUnit",
+          "id": "cookie deletion preserves provided path and domain and the legacy prefix match"
+        },
+        {
+          "lane": "cookieUnit",
+          "id": "cookie service injects the provided document and supports explicit token aliasing"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/cookie"
+      ],
+      "disposition": "redesign",
+      "rationale": "Current facade tests preserve source string rules and document injection; browser path/domain tests are additional evidence, not implied by string assertions.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/cookie/cookie.service.spec.ts",
+        "tests/cookie/cookie.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-loading-token-ownership",
+      "family": "common",
+      "contract": "Loading remains active until all registered operations finish, including operations registered on an identical clock.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/loading/loading.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should return observable of true when a token is registered",
+            "should return observable of false as default",
+            "should return observable of false when all tokens are unregistered",
+            "should return observable of true when multiple tokens are registered, yet one is unregistered"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "package",
+          "id": "package.loading-state-behavior"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/loading-state"
+      ],
+      "disposition": "redesign",
+      "rationale": "Installed-package check executes loading behavior tests, including collision/stale-token neighbors. Reuse that package contract; do not count nested tests as independent required IDs.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/loading/loading.service.spec.ts",
+        "tests/loading-state/loading-state.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-manage-session-event-controls",
+      "family": "common",
+      "contract": "Idle configuration and visible warning/keepalive/signout/reset events preserve the source ordering and displayed countdown policy.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should configure idle, interrupts, keepalive and watching from the public config",
+            "should emit a signout event when idle times out",
+            "should emit a visible seconds countdown at and below one minute",
+            "should round countdowns above one minute up to whole minutes",
+            "should deduplicate consecutive countdowns with the same displayed value",
+            "should emit a hidden modal reset 250 milliseconds after idle ends",
+            "should configure and emit keepalive events through the public stream",
+            "should preserve event order across warning, keepalive and timeout notifications"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Manage Session retains the calculated idle schedule and interrupt contract"
+        },
+        {
+          "lane": "unit",
+          "id": "Manage Session emits existing modal, signout and keepalive state values"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/manage-session"
+      ],
+      "disposition": "redesign",
+      "rationale": "The real public service is exercised through its idle subjects. Distinct raw countdowns 61 and 62 must produce one displayed value; controlled Node timers require no hidden-modal event at 249 ms and the expected reset at 250 ms. Existing schedule and event ordering stay covered.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
+        "tests/session/session.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-reference-location-service-controls",
+      "family": "common",
+      "contract": "Per-service location requests preserve concatenated input order, successful caching and cached empty fallback on error.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should retrieve locations by service codes",
+            "should add the observables in the locationsByServiceCodesCache grouped by serviceCodes",
+            "should return an empty array when an error occurs"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "refDataUnit",
+          "id": "reference data shares duplicate codes, retains input order and reuses successful cache"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data service-code errors cache the empty fallback without retry"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data shares one in-flight HTTP request across concurrent consumers"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "both reference data token alias directions share one service across injector boundaries"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/ref-data"
+      ],
+      "disposition": "redesign",
+      "rationale": "Replace the legacy private cache-object assertion with observable request reuse and ordered public values. This record excludes unrelated regions/services/locations getter intent.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/ref-data/ref-data.service.spec.ts",
+        "tests/ref-data/ref-data.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-pipe-instance-lifecycle",
+      "family": "translation",
+      "contract": "Each public pipe follows the latest stream, marks for asynchronous changes, releases replaced streams and disposes its own active subscription.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "shows asynchronous updates and releases the previous input stream",
+            "switches replacement arguments and gives replacements precedence over Yes/No",
+            "switches from Yes to No and releases the active stream on destruction"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslatePipe transform should return the same string when called with a string"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslatePipe transform should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Subjects exercise asynchronous change detection, old-stream cancellation after phrase/replacement/Yes-No changes and per-pipe destruction. A sibling pipe sharing the service and stream must continue updating. Existing real gallery asynchronous rendering remains separately credited.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
+        "tests/i18n/lib/rpx-translate.pipe.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-public-replacement-composition",
+      "family": "translation",
+      "contract": "Ordinary alphabetic replacement values are translated with static fragments; numeric and explicit-literal values retain their distinct policies.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "translates alphabetic replacement labels as well as static fragments"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition keeps explicit literal replacements out of translation requests"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retain real service composition with controlled HttpClient subjects: ordinary alphabetic replacement labels join static fragments in the request and translated output. Numeric and explicit-literal cases remain separate. This is not live service acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
+        "tests/i18n/lib/rpx-translation.public-api.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-answer-metadata-composition",
+      "family": "translation",
+      "contract": "Yes/No metadata preserves initial-letter case and missing answer metadata restores the original supported inputs.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "selects Yes/No metadata and matches each input’s initial letter case from one request",
+            "restores original Yes/No inputs after a successful response without answer metadata"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Actual controlled HTTP composition and exact four-input outputs preserve both source scenarios; no generic value-policy harmonization.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
+        "tests/i18n/lib/rpx-translation.public-api.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-browser-persistence-and-expiry",
+      "family": "translation",
+      "contract": "Preferred language and valid translations survive reload; expired persisted translations are refreshed.",
+      "legacy": [
+        {
+          "path": "playwright_tests/smoke/translation-demo.spec.ts",
+          "runner": "Playwright smoke suite via playwright.config.ts (source runner; not executed in this discovery)",
+          "scenarios": [
+            "S3 restores Welsh from cookie and cache after reload, then returns to English",
+            "restores the Welsh cookie through the API when the browser cache is empty",
+            "refreshes an expired Welsh cache entry instead of rendering its stale translation"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "locale switches reuse persisted translations across English and page reloads"
+          }
+        },
+        {
+          "lane": "cacheBrowser",
+          "id": {
+            "projectName": "chromium",
+            "title": "aligned: legacy to core preserves valid cached translation"
+          }
+        },
+        {
+          "lane": "cacheBrowser",
+          "id": {
+            "projectName": "chromium",
+            "title": "aligned: core replaces an expired cache row written by published legacy"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Keep the real IndexedDB/cookie and physically installed cache-cohort journeys. The expiry cases now hold the refresh response, verify the Welsh host is active while expired text stays absent, then release and verify fresh output/cache/request count. This remains controlled transport and the declared cohorts, not deployed service or universal rollback acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
+        "tests/cache-upgrade/cache.spec.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
         "acceptance": "pending",
         "reference": null
       },

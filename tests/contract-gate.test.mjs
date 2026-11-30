@@ -271,6 +271,10 @@ const nodeNames = [
   'invalid patterns throw SyntaxError for a string or nonempty roles',
 ];
 const i18nNames = [
+  "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream",
+  "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No",
+  "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction",
+  "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments",
   "replacePlaceholders handles literal metacharacter keys, repeated values and empty literals",
   "RpxTranslatePipe transform passes explicit literal replacements to the service",
   "translation real cache recovery keeps literal values out of requests and real IndexedDB across language changes",

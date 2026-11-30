@@ -222,7 +222,11 @@
           "replacePlaceholders handles literal metacharacter keys, repeated values and empty literals",
           "RpxTranslatePipe transform passes explicit literal replacements to the service",
           "translation real cache recovery keeps literal values out of requests and real IndexedDB across language changes",
-          "RpxTranslationService public API composition keeps explicit literal replacements out of translation requests"
+          "RpxTranslationService public API composition keeps explicit literal replacements out of translation requests",
+          "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream",
+          "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No",
+          "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction",
+          "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments"
         ]
       }
     },
@@ -2073,7 +2077,11 @@
           "Submission visibility contracts temporarily hides an all-hidden nested parent while leaving the visible root sibling available",
           "Submission visibility contracts temporarily hides collection parents when every complex item field is hidden",
           "Submission visibility contracts rejects a missing override leaf without erasing values in safe sibling fields",
-          "Submission visibility contracts clears a populated DynamicList value without replacing its control or erasing a safe sibling"
+          "Submission visibility contracts clears a populated DynamicList value without replacing its control or erasing a safe sibling",
+          "Page validation migration contract rejects a missing visible mandatory Document while preserving its safe sibling",
+          "Page validation migration contract accepts a missing hidden mandatory Document while preserving its safe sibling",
+          "Page validation migration contract accepts a missing visible optional Document while preserving its safe sibling",
+          "Page validation migration contract accepts a missing hidden optional Document while preserving its safe sibling"
         ]
       }
     },
