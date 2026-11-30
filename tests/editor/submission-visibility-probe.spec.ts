@@ -237,3 +237,10 @@ describe('Submission visibility contracts', () => {
     expect(child.display_context).toBe('OPTIONAL');
   });
 });
+
+describe('Toolkit array-clearing compatibility', () => {
+  it('preserves an empty array when mapping hidden values to null', () => {
+    const empty: unknown[] = [];
+    expect(purger().mapArrayValuesToNull(empty)).toEqual([]);
+  });
+});

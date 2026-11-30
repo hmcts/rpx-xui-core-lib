@@ -490,6 +490,10 @@
         {
           "lane": "editorUnit",
           "id": "Submission visibility contracts clears a populated DynamicList value without replacing its control or erasing a safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit array-clearing compatibility preserves an empty array when mapping hidden values to null"
         }
       ],
       "entryPoints": [
@@ -497,7 +501,7 @@
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "redesign",
-      "rationale": "Real controls and serialized payloads prove the submission boundary. A direct DynamicList reset assertion is added; the legacy empty-array helper edge remains explicitly open.",
+      "rationale": "Core retains the Toolkit empty-array behavior and now asserts it directly alongside the submission-boundary cases.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
         "tests/editor/submission-visibility-probe.spec.ts"
@@ -508,9 +512,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": [
-        "The legacy empty-array mapArrayValuesToNull helper edge has not been reconciled; it is not silently retired."
-      ]
+      "gaps": []
     },
     {
       "id": "toolkit-wizard-overrides",

@@ -2078,6 +2078,7 @@
           "Submission visibility contracts temporarily hides collection parents when every complex item field is hidden",
           "Submission visibility contracts rejects a missing override leaf without erasing values in safe sibling fields",
           "Submission visibility contracts clears a populated DynamicList value without replacing its control or erasing a safe sibling",
+          "Toolkit array-clearing compatibility preserves an empty array when mapping hidden values to null",
           "Page validation migration contract rejects a missing visible mandatory Document while preserving its safe sibling",
           "Page validation migration contract accepts a missing hidden mandatory Document while preserving its safe sibling",
           "Page validation migration contract accepts a missing visible optional Document while preserving its safe sibling",
