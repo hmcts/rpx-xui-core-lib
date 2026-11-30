@@ -2796,9 +2796,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lmdb/lmdb-darwin-arm64@npm:3.5.1":
-  version: 3.5.1
-  resolution: "@lmdb/lmdb-darwin-arm64@npm:3.5.1"
+"@lmdb/lmdb-darwin-arm64@npm:3.5.11":
+  version: 3.5.11
+  resolution: "@lmdb/lmdb-darwin-arm64@npm:3.5.11"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
