@@ -4,6 +4,19 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspectLoadingGraph } from './packed-loading/graph.mjs';
+import { verifyProductionBrowserOutcomes } from './packed-loading/production.mjs';
+
+test('production browser admission requires both exact passing cases once', () => {
+  const outcomes = [
+    'optimized installed package activates and reuses date and session chunks without losing host-owned form values',
+    'optimized installed package contains a missing session chunk without losing the active form and restores availability in a fresh context'
+  ].map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  assert.doesNotThrow(() => verifyProductionBrowserOutcomes(outcomes));
+  for (const invalid of [outcomes.slice(0, 1), [...outcomes, outcomes[1]], [outcomes[0], outcomes[0]],
+    [outcomes[0], { ...outcomes[1], passed: false }], [outcomes[0], { ...outcomes[1], id: 'unlisted' }]]) {
+    assert.throws(() => verifyProductionBrowserOutcomes(invalid));
+  }
+});
 
 const owners = {
   validation: 'node_modules/@hmcts/rpx-xui-core-lib/fesm2022/hmcts-rpx-xui-core-lib-forms-validation.mjs',

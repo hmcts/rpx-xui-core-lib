@@ -6,9 +6,18 @@ import { join } from 'node:path';
 import { inspectLoadingGraph } from './graph.mjs';
 import { browserOutcomes } from '../../scripts/check-contracts.mjs';
 
-const title = 'optimized installed package activates and reuses date and session chunks without losing host-owned form values';
+const titles = [
+  'optimized installed package activates and reuses date and session chunks without losing host-owned form values',
+  'optimized installed package contains a missing session chunk without losing the active form and restores availability in a fresh context'
+];
 const versions = { '@angular/cli': '20.3.43', '@angular/build': '20.3.43', '@angular/compiler-cli': '20.3.35', '@angular/compiler': '20.3.35', '@angular/core': '20.3.35', '@angular/forms': '20.3.35', typescript: '5.9.3' };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+
+export function verifyProductionBrowserOutcomes(outcomes) {
+  assert.deepEqual(outcomes.map(outcome => outcome.id).sort(), titles.map(title => JSON.stringify(['chromium', title])).sort(),
+    'Both production browser contracts must run exactly once');
+  assert.ok(outcomes.every(outcome => outcome.passed), 'Production loading cannot be skipped, retried or failed');
+}
 
 export async function verifyProductionLoading({ root, scratch, candidate, evidence, identity, packageSha256, env, run, check, availableLocalPort }) {
   const consumer = join(scratch, 'production-loading');
@@ -69,9 +78,7 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     try {
       await run(name + suffix + '-browser', [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'production.spec.mjs'], root);
       const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
-      assert.equal(outcomes.length, 1, 'Production loading browser contract must run exactly once');
-      assert.equal(outcomes[0].id, JSON.stringify(['chromium', title]));
-      assert.equal(outcomes[0].passed, true, 'Production loading cannot be skipped, retried or failed');
+      verifyProductionBrowserOutcomes(outcomes);
     } finally {
       for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT', 'CORE_DATE_CHUNK', 'CORE_SESSION_CHUNK', 'CORE_PRODUCTION_BUILDER']) delete env[key];
     }

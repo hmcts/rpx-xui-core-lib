@@ -12,6 +12,7 @@ import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/vali
     <form [formGroup]="form"><label><input type="checkbox" formControlName="choice"> Choice</label></form>
     <p data-testid="validity">{{form.valid ? 'valid' : 'invalid'}}</p>
     <button (click)="loadDate()">Load date</button><button (click)="loadSession()">Load session error</button>
+    @if (loadError()) { <p role="alert">{{loadError()}}</p> }
     <ng-container *ngComponentOutlet="view(); inputs: inputs()" /></main>`,
 })
 class ProductionLoadingProof {
@@ -19,15 +20,21 @@ class ProductionLoadingProof {
   readonly date = new FormControl('');
   readonly view = signal<Type<unknown> | null>(null);
   readonly inputs = signal<Record<string, unknown>>({});
+  readonly loadError = signal<string | null>(null);
   async loadDate() {
     const { DatePage } = await import('./date-page');
     this.inputs.set({ date: this.date });
     this.view.set(DatePage);
   }
   async loadSession() {
-    const { SessionPage } = await import('./session-page');
-    this.inputs.set({});
-    this.view.set(SessionPage);
+    try {
+      const { SessionPage } = await import('./session-page');
+      this.inputs.set({});
+      this.view.set(SessionPage);
+      this.loadError.set(null);
+    } catch {
+      this.loadError.set('The session page could not be loaded. Your current form is unchanged.');
+    }
   }
 }
 void bootstrapApplication(ProductionLoadingProof, { providers: [provideZonelessChangeDetection(), provideHttpClient(), importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/synthetic', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }))] });
