@@ -18,42 +18,60 @@ To intentionally author a changed baseline locally, use `--update-snapshots`, in
 
 Snapshots include architecture, Playwright project and OS in their paths. `arm64/*-chromium-darwin.png` belongs to native Mac-arm64; `x64/*-chromium-linux.png` belongs to Linux-amd64. They are separate approvals. A Mac pass does not prove Linux pixels. Unsupported profiles fail clearly; use the supported native profile or the optional Linux environment rather than renaming another platform's PNG. No Firefox/WebKit acceptance matrix is introduced here.
 
-The Linux environment is optional for ordinary native Mac/unit/full development. It reproduces the CI Playwright1.65.1 Noble image by exact digest, with the official Node24.22.2 amd64 binary copied before any Node execution. Build it explicitly:
+The Linux environment is optional for ordinary native Mac/unit/full development. It uses the CI Playwright1.65.1 Noble image by exact digest and the official Node24.22.2 amd64 binary. The final image runs as `pwuser`; its private `/work` volume must be writable without a root override. Build a separate image:
 
 ```sh
-docker build --platform linux/amd64 -t rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64 -f tests/visual/Dockerfile tests/visual
+docker build --platform linux/amd64 -t rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64-nonroot -f tests/visual/Dockerfile tests/visual
 ```
 
-Use a private Linux volume for source and dependencies. Mount this checkout read-only, copy it into the volume excluding **all** node_modules, dist, .angular and test-results, and run immutable install and normal build there. Do not mount Mac dependencies into Linux. Inside the image, assert `node --version` is v24.22.2 and `node -p process.arch` is x64 before setup; use `/usr/local/bin/node`. Run the same focused command above with one worker. No privileged container, Docker socket, host-network mode, backend secret or host browser is needed. Container-local4307 is not published to the Mac.
-
-A three-repeat stability check using a private volume and separate retained output (run from the repository root):
+The following recipe supports a full Git clone or a linked worktree, including staged, unstaged and non-ignored untracked files. It first makes a self-contained temporary clone with no host object alternates, then applies the working changes. Ignored dependency/build directories are not copied. Source streams into a private volume as the image's non-root user, so no host UID mapping or writable source/report bind mount is needed. Reports are copied from the stopped owned container before cleanup. Run from the repository root:
 
 ```sh
-visual_volume=$(docker volume create)
-visual_reports=$(mktemp -d "${TMPDIR:-/tmp}/core-visual-linux.XXXXXX")
-if docker run --rm --platform linux/amd64 --cpus=2 --memory=8g --shm-size=1g \
-  --mount "type=bind,source=$PWD,target=/source,readonly" \
-  --mount "type=volume,source=$visual_volume,target=/work" \
-  --mount "type=bind,source=$visual_reports,target=/work/test-results" \
-  rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64 /bin/bash -lc '
+(
+  set -euo pipefail
+  visual_source=$(mktemp -d "${TMPDIR:-/tmp}/core-visual-source.XXXXXX")
+  visual_reports=$(mktemp -d "${TMPDIR:-/tmp}/core-visual-linux.XXXXXX")
+  visual_volume=$(docker volume create)
+  visual_container="core-visual-$$-$(date +%s)"
+  cleanup_visual() {
+    docker stop "$visual_container" >/dev/null 2>&1 || true
+    docker cp "$visual_container:/work/test-results/." "$visual_reports/" 2>/dev/null || true
+    docker rm "$visual_container" >/dev/null 2>&1 || true
+    docker volume rm "$visual_volume" >/dev/null 2>&1 || true
+    rm -rf "$visual_source"
+    printf 'Retained visual evidence: %s\n' "$visual_reports"
+  }
+  trap cleanup_visual EXIT
+
+  git clone --quiet --no-local --no-hardlinks "$PWD" "$visual_source"
+  git -C "$visual_source" remote remove origin
+  git diff --cached --binary | git -C "$visual_source" apply --allow-empty --index --binary -
+  git diff --binary | git -C "$visual_source" apply --allow-empty --binary -
+  git ls-files --others --exclude-standard -z | tar --null -T - -cf - | tar -C "$visual_source" -xf -
+  test -d "$visual_source/.git"
+  test ! -e "$visual_source/.git/objects/info/alternates"
+
+  docker run -d --name "$visual_container" --platform linux/amd64 --cpus=2 --memory=8g --shm-size=1g \
+    --mount "type=volume,source=$visual_volume,target=/work" \
+    rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64-nonroot sleep infinity
+  tar -C "$visual_source" -cf - . | docker exec -i "$visual_container" tar --no-same-owner -C /work -xf -
+  docker exec "$visual_container" /bin/bash -lc '
     set -euo pipefail
     export PATH=/usr/local/bin:$PATH
-    tar -C /source --exclude=node_modules --exclude=dist --exclude=.angular --exclude=test-results --exclude=playwright-report -cf - . | tar -C /work -xf -
     cd /work
-    git config --global --add safe.directory /work
+    test "$(id -u)" -ne 0
+    test -w /work
+    test -d .git
+    test ! -e .git/objects/info/alternates
     test "$(node --version)" = v24.22.2
     test "$(node -p process.arch)" = x64
     node scripts/core-yarn.mjs install --immutable
     node scripts/core-yarn.mjs build
-    node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs --repeat-each=3
-  '; then visual_exit=0; else visual_exit=$?; fi
-docker volume rm "$visual_volume"
-printf 'Retained visual evidence: %s\n' "$visual_reports"
-test "$visual_exit" -eq 0
+    CI=true node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs --repeat-each=3
+  '
+)
 ```
 
-This creates/removes only its own volume; an interrupted command may need that same volume removed manually. The checked-in baseline files are copied into Linux, not changed by this check. Intentional Linux authoring needs a disposable capture and explicit PNG review/export.
+The subshell preserves the test failure status while its trap copies available diagnostics and removes only its own container, volume and staging clone. No privileged container, root override, Docker socket, host networking or global permission change is required. Container-local port 4307 is not published to the Mac. Registry access and ordinary machine caches may be needed; this is not an offline or cold-machine claim.
 
-Capture/compare Linux snapshots in that exact environment before proposing CI changes. Copy only reviewed baseline PNGs and native evidence back; preserve source/run/platform identities. If amd64 emulation or the pinned environment cannot run locally, report Linux validation unavailable. Do not substitute a Linux-arm64 image or a Mac baseline. Container installation/build may need public registry access and disk space; it is not an offline or cold-machine claim. Remove only the private proof volume/container you created, never unrelated Docker state.
-
-These targeted layout checks supplement behavior, accessibility, installed-package and full-gate evidence. They do not prove all application themes, all Welsh content, every supported browser, human screen-reader acceptance or consumer adoption.
+Review changed images explicitly before committing them. A failed comparison must not be repaired by borrowing another platform's image, enabling authoring in CI or increasing tolerance. These layout checks supplement behavior, accessibility, installed-package and full-gate evidence; they do not prove all application themes, all Welsh content, every browser, human screen-reader acceptance or consumer adoption.

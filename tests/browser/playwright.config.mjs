@@ -11,7 +11,8 @@ if (process.env.CI && process.argv.some(arg => arg.startsWith('-u') || arg.start
 export default defineConfig({
   globalSetup: '../evidence-host/setup.mjs',
   outputDir: `${root}/test-results/browser`,
-  testDir: '.',
+  testDir: '..',
+  testMatch: [`${root}/tests/browser/**/*.spec.mjs`, `${root}/tests/visual/input.visual.spec.mjs`],
   snapshotPathTemplate: `${root}/tests/visual/baselines/{arg}-{projectName}-{platform}{ext}`,
   updateSnapshots: process.env.CI ? 'none' : undefined,
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],

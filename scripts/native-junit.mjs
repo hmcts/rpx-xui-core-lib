@@ -10,7 +10,16 @@ import { jestOutcomes } from './jest-outcomes.mjs';
 import { unitOutcomes, vitestOutcomes } from './check-contracts.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
-const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const compare = (a, b) => {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+};
+const sorted = values => {
+  const copy = [...values];
+  copy.sort(compare);
+  return copy;
+};
 const tapLanes = new Set(['unit', 'refDataUnit', 'locationUnit', 'windowUnit', 'cookieUnit', 'cookieBannerUnit', 'featureToggleUnit', 'roleUnit', 'nodeUnit']);
 function nativeKind(lane) {
   if (lane === 'editorUnit' || lane === 'i18nUnit') return 'vitest';
@@ -89,12 +98,12 @@ export function recordNativeJUnit(root, preparation) {
   const kind = nativeKind(lane);
   const outcomes = nativeOutcomes(kind, reportBytes.toString());
   assert.ok(outcomes.every(item => item.passed), 'Native test outcomes did not pass');
-  assert.deepEqual(outcomes.map(item => item.id).sort(compare), [...inventory.required].sort(compare), 'Native executed cases differ from contract');
+  assert.deepEqual(sorted(outcomes.map(item => item.id)), sorted(inventory.required), 'Native executed cases differ from contract');
   const cases = junitCases(xmlBytes.toString());
   assert.ok(cases.every(item => item.passed), 'Native JUnit contains failed or skipped cases');
   const expected = kind === 'vitest' ? vitestJUnitNames(JSON.parse(reportBytes.toString())) : outcomes.map(item => item.id);
   const actual = cases.map(item => kind === 'jest' ? `${item.classname} ${item.name}` : item.name);
-  assert.deepEqual(actual.sort(compare), expected.sort(compare), 'Native JUnit cases differ from executed native cases');
+  assert.deepEqual(sorted(actual), sorted(expected), 'Native JUnit cases differ from executed native cases');
   const result = { schemaVersion: 1, completed: true, lane, ...identity, sourceSnapshot: preparation.sourceSnapshot,
     cases: cases.length, native: { path: native, sha256: hash(reportBytes) }, junit: { path: xml, sha256: hash(xmlBytes) } };
   mkdirSync(dirname(resolve(root, receipt)), { recursive: true });
@@ -138,7 +147,8 @@ export function writeJestJUnit(root, native, xml) {
     const skipped = suite.assertionResults.filter(test => !['passed', 'failed'].includes(test.status)).length;
     const error = suite.testExecError || suite.status === 'failed' && failed === 0;
     const diagnostic = error ? `<error>${xmlText(suite.message || JSON.stringify(suite.testExecError) || 'Jest suite failed before assertions')}</error>` : '';
-    return `<testsuite name="${xmlText(name)}" tests="${suite.assertionResults.length}" failures="${failed}" skipped="${skipped}" errors="${Number(Boolean(error))}">${cases}${diagnostic}${suite.message ? `<system-err>${xmlText(suite.message)}</system-err>` : ''}</testsuite>`;
+    const systemError = suite.message ? `<system-err>${xmlText(suite.message)}</system-err>` : '';
+    return `<testsuite name="${xmlText(name)}" tests="${suite.assertionResults.length}" failures="${failed}" skipped="${skipped}" errors="${Number(Boolean(error))}">${cases}${diagnostic}${systemError}</testsuite>`;
   }).join('\n');
   mkdirSync(dirname(resolve(root, xml)), { recursive: true });
   const interrupted = report.wasInterrupted ? '<testsuite name="Jest native run"><error>Jest run was interrupted</error></testsuite>' : '';
@@ -187,6 +197,6 @@ export function verifyVitestJUnitPair(nativeText, xml) {
   vitestOutcomes(nativeText);
   const cases = junitCases(xml);
   assert.ok(cases.every(item => item.passed), 'Native JUnit contains failed or skipped cases');
-  assert.deepEqual(cases.map(item => item.name).sort(compare), vitestJUnitNames(JSON.parse(nativeText)).sort(compare), 'Native JUnit cases differ from executed native cases');
+  assert.deepEqual(sorted(cases.map(item => item.name)), sorted(vitestJUnitNames(JSON.parse(nativeText))), 'Native JUnit cases differ from executed native cases');
   return { cases: cases.length, nativeSha256: hash(nativeText), junitSha256: hash(xml) };
 }
