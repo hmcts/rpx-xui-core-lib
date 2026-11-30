@@ -23,7 +23,7 @@ export class GovUkRadioComponent implements OnInit, DoCheck {
   @Input() public config: GovUiConfigModel;
 
   public id: string;
-  @ViewChild('radioInput', { static: true }) private radioInput: ElementRef<HTMLInputElement>;
+  @ViewChild('radioInput', { static: true }) private readonly radioInput: ElementRef<HTMLInputElement>;
   private renderedControl: FormControl;
 
   public ngDoCheck(): void {
