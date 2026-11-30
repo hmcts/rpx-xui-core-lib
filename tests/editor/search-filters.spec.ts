@@ -314,7 +314,7 @@ describe('Case Search filters', () => {
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       message: 'Failed to retrieve jurisdiction from local storage.'
     }));
-    expect(localStorage.getItem(keys.jurisdiction)).toBe('null');
+    expect(localStorage.getItem(keys.jurisdiction)).toBeNull();
     expect(apply().disabled).toBe(true);
 
     select(jurisdictionControl(), 'Family');
@@ -323,6 +323,50 @@ describe('Case Search filters', () => {
     await refresh(fixture);
     expect(input('Subject.Name')).toBeInstanceOf(HTMLInputElement);
     expect(apply().disabled).toBe(false);
+  });
+
+  it('ignores malformed saved form values and removes them before rendering search inputs', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem(keys.form, '{');
+    await render([jurisdiction('Family', [caseType('Civil')])]);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+
+    expect(localStorage.getItem(keys.form)).toBeNull();
+    expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      message: 'Failed to retrieve search filter from local storage.'
+    }));
+    expect(input('Subject.Name')).toBeInstanceOf(HTMLInputElement);
+    expect(input('Subject.Name').value).toBe('');
+  });
+
+  it('ignores malformed saved case type and uses the first available type', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem(keys.caseType, '{');
+    await render([jurisdiction('Family', [caseType('Civil'), caseType('Private')])]);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+
+    expect(localStorage.getItem(keys.caseType)).toBeNull();
+    expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      message: 'Failed to retrieve search filter from local storage.'
+    }));
+    expect(fixture.componentInstance.applied[0].selected.caseType?.id).toBe('Civil');
+    expect(input('Subject.Name')).toBeInstanceOf(HTMLInputElement);
+  });
+
+  it('removes saved form JSON that is not an object', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem(keys.form, '[]');
+    await render([jurisdiction('Family', [caseType('Civil')])]);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+
+    expect(localStorage.getItem(keys.form)).toBeNull();
+    expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      message: 'Saved search filter has an invalid stored shape.'
+    }));
+    expect(input('Subject.Name').value).toBe('');
   });
 
   it('keeps Apply disabled when search input metadata fails and accepts a later selection', async () => {
