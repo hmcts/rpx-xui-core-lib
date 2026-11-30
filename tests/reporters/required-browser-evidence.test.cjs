@@ -308,7 +308,9 @@ input-visual|preserves en focus label, hint and control layout
 input-visual|preserves en error label, hint and control layout
 input-visual|preserves cy normal label, hint and control layout
 input-visual|preserves cy focus label, hint and control layout
-input-visual|preserves cy error label, hint and control layout`.split('\n').map(row => {
+input-visual|preserves cy error label, hint and control layout
+gov-controls|radio controls with equal configured keys retain independent ownership forms
+gov-controls|radio controls with equal configured keys retain independent ownership noforms`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
