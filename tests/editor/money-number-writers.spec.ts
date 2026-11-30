@@ -238,6 +238,9 @@ describe('Money and Number real writer contracts', () => {
     const host = fixture.componentInstance;
     expect(input(fixture, 'quantity').type).toBe('text');
     expect(input(fixture, 'quantity').getAttribute('inputmode')).toBe('decimal');
+    const nativePattern = new RegExp(input(fixture, 'quantity').pattern, 'v');
+    for (const accepted of ['0', '-3.5', '+2', '001.20', '900719925474099312345']) expect(nativePattern.test(accepted)).toBe(true);
+    for (const rejected of ['bad', '1e3', '1.', '.5', '--2']) expect(nativePattern.test(rejected)).toBe(false);
     await type(fixture, '001.20', 'quantity');
     expect(host.form.controls.quantity.value).toBe('001.20');
     expect(host.form.controls.quantity.valid).toBe(true);
@@ -245,6 +248,7 @@ describe('Money and Number real writer contracts', () => {
     await type(fixture, 'bad', 'quantity');
     expect(host.form.controls.quantity.value).toBe('bad');
     expect(host.form.controls.quantity.invalid).toBe(true);
+    expect(input(fixture, 'quantity').validity.patternMismatch).toBe(true);
     expect(errors(fixture, 'number')).toBe('The data entered is not valid for Quantity');
     await type(fixture, '900719925474099312345', 'quantity');
     expect(host.form.controls.quantity.valid).toBe(true);
