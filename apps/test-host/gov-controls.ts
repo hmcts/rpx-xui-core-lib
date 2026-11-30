@@ -8,7 +8,7 @@ import { GovRadioModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
 import { GovRadiosModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
 import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
 @Component({ selector: 'core-test-host', imports: [GovTextareaModule, GovCheckboxesModule, GovRadioModule, GovRadiosModule, GovFileUploadModule], template: `
-<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button>
+@if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button>
 <xuilib-gov-uk-textarea [group]="form" [config]="notes" [errorMessage]="error" />
 <xuilib-gov-uk-textarea [group]="form" [config]="otherNotes" [errorMessage]="error" />
 <xuilib-gov-uk-checkboxes [group]="form" [config]="choices" [items]="items" [errorMessage]="error" />
@@ -19,8 +19,32 @@ import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload'
 <output data-testid="choices-value">{{form.controls.choices.value?.join(',')}}</output>
 <output data-testid="radio-value">{{form.controls.answer.value}}</output>
 <output data-testid="standalone-radio-value">{{form.controls.standaloneAnswer.value}}</output>
-<output data-testid="file-value">{{form.controls.document.value}}</output></main>` })
+<output data-testid="file-value">{{form.controls.document.value}}</output></main>} @else {<main><h1>Radio ownership</h1>
+@if (radioOwner === 'forms') {
+<form id="radio-owner-a">@if (showOwner) {<xuilib-gov-uk-radios [options]="ownerA" />}</form>
+<form id="radio-owner-b"><xuilib-gov-uk-radios [options]="ownerB" /></form>
+} @else {
+<section id="radio-owner-a">@if (showOwner) {<xuilib-gov-uk-radios [options]="ownerA" />}</section>
+<section id="radio-owner-b"><xuilib-gov-uk-radios [options]="ownerB" /></section>
+}
+<button type="button" (click)="replaceOwnerControl()">Replace first control</button>
+<button type="button" (click)="showOwner = !showOwner">Toggle first options</button>
+<output data-testid="owner-a-value">{{ownerFormA.controls.answer.value}}</output>
+<output data-testid="owner-b-value">{{ownerFormB.controls.answer.value}}</output></main>}` })
 class GovControlsGallery {
+  showOwner = true;
+  replaceOwnerControl() { this.ownerFormA.setControl('answer', new FormControl('yes')); }
+  radioOwner = new URL(window.location.href).searchParams.get('radio-owner') ?? '';
+  ownerFormA = new FormGroup({ answer: new FormControl('') });
+  ownerFormB = new FormGroup({ answer: new FormControl('') });
+  ownerA = { key: 'answer', errors: null, group: this.ownerFormA, config: { id: 'owner-a', key: 'answer', legend: 'First answer' }, items: [
+    { id: 'owner-a-yes', focusOn: 'owner-a-yes', name: 'answer', value: 'yes', label: 'First yes' },
+    { id: 'owner-a-no', focusOn: 'owner-a-no', name: 'answer', value: 'no', label: 'First no' }
+  ] };
+  ownerB = { key: 'answer', errors: null, group: this.ownerFormB, config: { id: 'owner-b', key: 'answer', legend: 'Second answer' }, items: [
+    { id: 'owner-b-yes', focusOn: 'owner-b-yes', name: 'answer', value: 'yes', label: 'Second yes' },
+    { id: 'owner-b-no', focusOn: 'owner-b-no', name: 'answer', value: 'no', label: 'Second no' }
+  ] };
   form = new FormGroup({ notes: new FormControl(''), other: new FormControl(''), choices: new FormControl<string[]>([]), answer: new FormControl(''), standaloneAnswer: new FormControl(''), document: new FormControl('') });
   notes = { id: 'notes', key: 'notes', label: 'Notes', hint: 'Notes help', rows: 3 };
   otherNotes = { id: 'other', key: 'other', label: 'Other notes', hint: 'Other help', rows: 3 };
