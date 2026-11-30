@@ -52,4 +52,45 @@ describe('Rich text migration contract', () => {
       fixture.destroy();
     }
   });
+
+  it('pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const editor = fixture.nativeElement.querySelector('[contenteditable="true"]') as HTMLElement;
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/html', [
+        '<style>.MsoTableGrid { border-collapse: collapse; mso-table-lspace: 0pt; }</style>',
+        '<table class="MsoTableGrid" style="border-collapse:collapse;mso-table-rspace:0pt">',
+        '<tbody>',
+        '<tr><td><p class="MsoNormal"><b>Case number</b></p></td><td><p class="MsoNormal">12345678</p></td></tr>',
+        '<tr><td><p class="MsoNormal">Case title</p></td><td><p class="MsoNormal">Safety review</p></td></tr>',
+        '</tbody></table>'
+      ].join(''));
+
+      editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const renderedRows = Array.from(editor.querySelectorAll(':scope > p'));
+      expect(renderedRows).toHaveLength(2);
+      expect(renderedRows.map((row) => row.textContent)).toEqual([
+        `Case number${'\u00a0'.repeat(12)}12345678`,
+        `Case title${'\u00a0'.repeat(12)}Safety review`
+      ]);
+      expect(renderedRows[0].querySelector('b, strong')?.textContent).toBe('Case number');
+
+      const persistedHtml = fixture.componentInstance.formGroup.get('notes').value as string;
+      const persisted = new DOMParser().parseFromString(persistedHtml, 'text/html');
+      const persistedRows = Array.from(persisted.body.querySelectorAll('p'));
+      expect(persistedRows.map((row) => row.textContent)).toEqual([
+        `Case number${'\u00a0'.repeat(12)}12345678`,
+        `Case title${'\u00a0'.repeat(12)}Safety review`
+      ]);
+      expect(persistedRows[0].querySelector('b, strong')?.textContent).toBe('Case number');
+      expect(persisted.body.querySelector('table, style, .MsoNormal, .MsoTableGrid')).toBeNull();
+      expect(persistedHtml).not.toMatch(/MsoNormal|MsoTableGrid|mso-table|<table|<style/i);
+    } finally {
+      fixture.destroy();
+    }
+  });
 });
