@@ -2744,6 +2744,7 @@
       "Editor alert migration contract uses the replacement translation stream for errors and stops it on clear",
       "Editor notifier migration contract replays the latest error to late subscribers without copying it",
       "Rich text migration contract renders the real editable control and formatting toolbar",
+      "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value",
       "Editor notifier migration contract replays the latest navigation to late subscribers without copying it",
       "Case event lifecycle restores an enabled submit button after an immediately unavailable task check",
       "Case event lifecycle retains the form for manual retry after task preflight failures and submits the case only once",
@@ -3198,7 +3199,16 @@
       "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
       "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data",
       "Toolkit array-clearing compatibility preserves an empty array when mapping hidden values to null",
-      "Toolkit array-clearing compatibility maps object keys and primitive values to null while preserving the object shape"
+      "Toolkit array-clearing compatibility maps object keys and primitive values to null while preserving the object shape",
+      "Condition parser migration contract parses quoted and numeric values with equals and not-equals operators",
+      "Condition parser migration contract parses contains values and bracketed metadata field references",
+      "Condition parser migration contract preserves nested grouping and AND/OR joins when parsing a formula",
+      "Condition parser migration contract evaluates nested AND and OR groups against the current field values",
+      "Condition parser migration contract returns parser syntax errors for incomplete and malformed conditions",
+      "Case edit page submission lifecycle keeps entered controls and sends one exact validation request while repeated Next is pending",
+      "Case edit page submission lifecycle patches successful callback values and navigates once while retaining the owning controls",
+      "Case edit page submission lifecycle reports a callback failure without losing entered data and permits one successful manual retry",
+      "Case edit page submission lifecycle cancels pending validation on destroy without late patches or navigation and retains independent loading"
     ]
   },
   "cookieBannerUnit": {

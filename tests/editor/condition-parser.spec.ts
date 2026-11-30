@@ -32,4 +32,48 @@ describe('Condition parser migration contract', () => {
     expect(ConditionParser.evaluate({ choices: values }, ConditionParser.parse('choices CONTAINS \"beta,missing\"'))).toBe(false);
   });
 
+  it('parses quoted and numeric values with equals and not-equals operators', () => {
+    expect(ConditionParser.parse('status = "Ready for review"')).toEqual([
+      { fieldReference: 'status', comparator: '=', value: 'Ready for review' }
+    ]);
+    expect(ConditionParser.parse('count!=24')).toEqual([
+      { fieldReference: 'count', comparator: '!=', value: 24 }
+    ]);
+  });
+
+  it('parses contains values and bracketed metadata field references', () => {
+    expect(ConditionParser.parse('[case.name]CONTAINS"A&B (rear), unit-4"')).toEqual([
+      { fieldReference: '[case.name]', comparator: 'CONTAINS', value: 'A&B (rear), unit-4' }
+    ]);
+    expect(ConditionParser.parse('service-code = "A-1"')).toEqual([
+      { fieldReference: 'service-code', comparator: '=', value: 'A-1' }
+    ]);
+  });
+
+  it('preserves nested grouping and AND/OR joins when parsing a formula', () => {
+    const expression = '(first="yes" AND second=2) OR third!="no"';
+    expect(ConditionParser.parse(expression)).toEqual([
+      [
+        { fieldReference: 'first', comparator: '=', value: 'yes' },
+        'AND',
+        { fieldReference: 'second', comparator: '=', value: 2 }
+      ],
+      'OR',
+      { fieldReference: 'third', comparator: '!=', value: 'no' }
+    ]);
+  });
+
+  it('evaluates nested AND and OR groups against the current field values', () => {
+    const condition = ConditionParser.parse('(first="yes" AND second="yes") OR third="yes"');
+    expect(ConditionParser.evaluate({ first: 'yes', second: 'yes', third: 'no' }, condition)).toBe(true);
+    expect(ConditionParser.evaluate({ first: 'yes', second: 'no', third: 'yes' }, condition)).toBe(true);
+    expect(ConditionParser.evaluate({ first: 'no', second: 'no', third: 'no' }, condition)).toBe(false);
+  });
+
+  it('returns parser syntax errors for incomplete and malformed conditions', () => {
+    for (const expression of ['field =', '(field="active"', 'field === "active"']) {
+      expect(() => ConditionParser.parse(expression), expression).toThrow();
+    }
+  });
+
 });

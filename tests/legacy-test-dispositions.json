@@ -2098,6 +2098,116 @@
       "gaps": [
         "Real application wiring and external authentication services require separate consumer acceptance."
       ]
+    },
+    {
+      "id": "toolkit-conditional-expression-parser",
+      "family": "toolkit",
+      "contract": "Conditional expressions preserve Toolkit field references, comparison operators, grouping, and malformed-input rejection.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/services/condition-parser.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "simple and compound formulas",
+            "complex values and field references",
+            "CONTAINS comparisons",
+            "invalid formulas throw"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Condition parser migration contract parses quoted and numeric values with equals and not-equals operators"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Condition parser migration contract parses contains values and bracketed metadata field references"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Condition parser migration contract preserves nested grouping and AND/OR joins when parsing a formula"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Condition parser migration contract evaluates nested AND and OR groups against the current field values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Condition parser migration contract returns parser syntax errors for incomplete and malformed conditions"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the shared generated grammar and evaluates conditions through the existing editor parser contract.",
+      "evidence": [
+        "tests/editor/condition-parser.spec.ts",
+        "projects/core-lib/case/notifier/lib/shared/directives/conditional-show/services/condition.peggy"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Toolkit source assertions are not a substitute for consumer acceptance of the Core entry points."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-page-validation-lifecycle",
+      "family": "toolkit",
+      "contract": "Page submission validates once at a time, preserves control ownership through callback patching, permits recovery after failure, and cancels pending work safely on destroy.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-page/case-edit-page.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should call validate",
+            "should reset submitting state, publish the error, map field errors, and log the failure",
+            "should not map field errors when the error has no details",
+            "should not patch disabled form controls from callback data"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit page submission lifecycle keeps entered controls and sends one exact validation request while repeated Next is pending"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit page submission lifecycle patches successful callback values and navigates once while retaining the owning controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit page submission lifecycle reports a callback failure without losing entered data and permits one successful manual retry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit page submission lifecycle cancels pending validation on destroy without late patches or navigation and retains independent loading"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core tests exercise the real page validation, form serialization, callback patch and loading lifecycle while replacing only editor transport/navigation boundaries.",
+      "evidence": [
+        "tests/editor/page-submit-lifecycle.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The tests are an integration fragment and do not establish rendered page-template or real consumer integration acceptance."
+      ]
     }
   ]
 }

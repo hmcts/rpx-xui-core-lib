@@ -73,6 +73,7 @@
         ],
         "editorUnit": [
           "Rich text migration contract renders the real editable control and formatting toolbar",
+          "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value",
           "Rich text visible-markup validation recognizes rejected tag text across ASCII control and space without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across DEL C1 and non-breaking space without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across Ogham space without rejecting ordinary Welsh prose",
@@ -95,6 +96,17 @@
             "projectName": "chromium",
             "title": "loads the editor browser host without errors"
           }
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: page validation lifecycle",
+      "contracts": {
+        "editorUnit": [
+          "Case edit page submission lifecycle keeps entered controls and sends one exact validation request while repeated Next is pending",
+          "Case edit page submission lifecycle patches successful callback values and navigates once while retaining the owning controls",
+          "Case edit page submission lifecycle reports a callback failure without losing entered data and permits one successful manual retry",
+          "Case edit page submission lifecycle cancels pending validation on destroy without late patches or navigation and retains independent loading"
         ]
       }
     },
@@ -1801,7 +1813,12 @@
           "Editor error summary accessibility associates one heading for each generic or callback viewer error branch",
           "Case editor submission data contract clears the case flag snapshot after a successful event response",
           "Case editor submission data contract keeps persisted case flags available when a failed submission is retried",
-          "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts"
+          "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts",
+          "Condition parser migration contract parses quoted and numeric values with equals and not-equals operators",
+          "Condition parser migration contract parses contains values and bracketed metadata field references",
+          "Condition parser migration contract preserves nested grouping and AND/OR joins when parsing a formula",
+          "Condition parser migration contract evaluates nested AND and OR groups against the current field values",
+          "Condition parser migration contract returns parser syntax errors for incomplete and malformed conditions"
         ]
       }
     },
