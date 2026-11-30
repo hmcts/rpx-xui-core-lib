@@ -1,0 +1,269 @@
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AbstractControl, FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import {
+  AddressModel, AddressesService, CaseFieldService, FieldWriteComponent, FocusElementModule,
+  FormValidatorsService, LabelSubstitutorModule, PaletteService, PaletteUtilsModule,
+  WriteAddressFieldComponent, WriteComplexFieldComponent, WriteTextFieldComponent
+} from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import {
+  FieldReadModule, FieldTypeSanitiser, FormValueService, IsCompoundPipe, PALETTE_REGISTRY, provideCoreMarkdown
+} from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { afterEach, describe, expect, it } from 'vitest';
+
+export const registered = true;
+
+const address = (line = '10 Test Street'): AddressModel => Object.assign(new AddressModel(), {
+  AddressLine1: line, PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom'
+});
+
+function addressField(): CaseField {
+  const value = address();
+  const children = Object.keys(value).map(id => Object.assign(new CaseField(), {
+    id, label: id, display_context: 'OPTIONAL',
+    field_type: { type: 'Text', id: id === 'AddressLine1' ? 'TextMax150' : 'Text' }
+  }));
+  return Object.assign(new CaseField(), {
+    id: 'home', label: 'Home address', display_context: 'OPTIONAL', value,
+    field_type: { type: 'Complex', id: 'AddressUK', complex_fields: children }
+  });
+}
+
+@Component({ standalone: false, template:
+  '<ccd-field-write *ngIf="firstVisible && !direct" [caseField]="field" [formGroup]="form" [parent]="parent" idPrefix="home_" />' +
+  '<ccd-write-address-field *ngIf="firstVisible && direct" [caseField]="field" [formGroup]="form" [parent]="parent" idPrefix="home_" />' +
+  '<ccd-field-write *ngIf="secondField" [caseField]="secondField" [formGroup]="form" idPrefix="work_" />'
+})
+class AddressWriterHost {
+  direct = false;
+  firstVisible = true;
+  field = addressField();
+  secondField?: CaseField;
+  parent?: FormGroup;
+  form = new FormGroup<Record<string, AbstractControl>>({ safe: new FormControl('Cadw’r testun') });
+}
+
+async function mount(options: {
+  direct?: boolean; empty?: boolean; configure?: (host: AddressWriterHost) => void
+} = {}) {
+  const mandatory = new BehaviorSubject(false);
+  let mandatorySubscribers = 0;
+  let pendingLookups = 0;
+  const requests: { postcode: string; response: Subject<AddressModel[]> }[] = [];
+  const transport = {
+    getMandatoryError: () => new Observable<boolean>(observer => {
+      mandatorySubscribers++;
+      const subscription = mandatory.subscribe(observer);
+      return () => { mandatorySubscribers--; subscription.unsubscribe(); };
+    }),
+    getAddressesForPostcode: (postcode: string) => {
+      const response = new Subject<AddressModel[]>();
+      requests.push({ postcode, response });
+      return new Observable<AddressModel[]>(observer => {
+        pendingLookups++;
+        const subscription = response.subscribe(observer);
+        return () => { pendingLookups--; subscription.unsubscribe(); };
+      });
+    }
+  };
+  await TestBed.configureTestingModule({
+    imports: [CommonModule, ReactiveFormsModule, FieldReadModule, PaletteUtilsModule,
+      LabelSubstitutorModule, FocusElementModule, RpxTranslationPipeModule],
+    declarations: [AddressWriterHost, WriteAddressFieldComponent, WriteComplexFieldComponent,
+      FieldWriteComponent, WriteTextFieldComponent],
+    providers: [provideRouter([]), provideCoreMarkdown(), FormValidatorsService, CaseFieldService,
+      PaletteService, { provide: PALETTE_REGISTRY, useValue: PaletteService },
+      { provide: AddressesService, useValue: transport },
+      { provide: RpxTranslationService, useValue: {
+        language$: new BehaviorSubject('en'), language: 'en', getTranslation$: (value: string) => of(value)
+      } }]
+  }).compileComponents();
+  const fixture = TestBed.createComponent(AddressWriterHost);
+  fixture.componentInstance.direct = options.direct ?? false;
+  if (options.empty) fixture.componentInstance.field.value = new AddressModel();
+  options.configure?.(fixture.componentInstance);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  const writer = fixture.debugElement.query(By.directive(WriteAddressFieldComponent))
+    .componentInstance as WriteAddressFieldComponent;
+  return { fixture, writer, mandatory, requests,
+    counts: () => ({ mandatorySubscribers, pendingLookups }) };
+}
+
+function render(fixture: ComponentFixture<AddressWriterHost>): void {
+  fixture.changeDetectorRef.markForCheck();
+  fixture.detectChanges();
+}
+
+function lookup(fixture: ComponentFixture<AddressWriterHost>, postcode: string, index = 0): void {
+  const input = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input.postcodeinput')[index];
+  input.value = postcode;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.postcodeLookup button')[index].click();
+  render(fixture);
+}
+
+function serialise(host: AddressWriterHost): Record<string, unknown> {
+  const payload = { data: structuredClone(host.form.getRawValue()) };
+  new FormValueService(new FieldTypeSanitiser()).sanitiseDynamicLists([host.field], payload);
+  return payload.data;
+}
+
+describe('Address writer real form contracts', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('mounts through the real palette and preserves the initial address and sibling', async () => {
+    const { fixture } = await mount();
+    expect(serialise(fixture.componentInstance)).toEqual({
+      safe: 'Cadw’r testun', home: { ...address(), AddressLine2: null, AddressLine3: null, County: null }
+    });
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!.value)
+      .toBe('10 Test Street');
+  });
+
+  it('accepts the public component input before its child view exists', async () => {
+    const { fixture } = await mount({ direct: true });
+    expect(serialise(fixture.componentInstance)).toEqual({
+      safe: 'Cadw’r testun', home: { ...address(), AddressLine2: null, AddressLine3: null, County: null }
+    });
+  });
+
+  it('keeps an initially empty address collapsed with its lookup available', async () => {
+    const { fixture, writer } = await mount({ empty: true });
+    expect(writer.shouldShowDetailFields()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input.postcodeinput')!.hidden).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(true);
+    expect(fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+
+  it('renders a metadata default through the real child without a view-check error', async () => {
+    const { fixture, writer } = await mount({ empty: true, configure: host => {
+      host.field.field_type.complex_fields[0].value = 'Definition default';
+    } });
+    expect(writer.shouldShowDetailFields()).toBe(true);
+    expect(fixture.componentInstance.form.get('home.AddressLine1')!.value).toBe('Definition default');
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!.value)
+      .toBe('Definition default');
+  });
+
+  it('retains an existing collection row group and its control values ahead of metadata defaults', async () => {
+    const { fixture, writer } = await mount({ configure: host => {
+      host.field.field_type.complex_fields[0].value = 'Different default';
+      const controls = Object.fromEntries(Object.keys(address()).map(key =>
+        [key, new FormControl(key === 'AddressLine1' ? 'Existing row address' : null)]));
+      const row = Object.assign(new FormGroup(controls), {
+        caseField: host.field,
+        component: { caseField: Object.assign(new CaseField(), {
+          id: 'Addresses', field_type: { type: 'Collection', id: 'Collection' }
+        }) }
+      });
+      host.parent = row;
+      host.form.addControl('Addresses', new FormArray([row]));
+    } });
+    expect(writer.writeComplexFieldComponent.complexGroup).toBe(fixture.componentInstance.parent);
+    expect(fixture.componentInstance.parent!.get('AddressLine1')!.value).toBe('Existing row address');
+    expect(serialise(fixture.componentInstance).Addresses).toEqual([{
+      AddressLine1: 'Existing row address', AddressLine2: null, AddressLine3: null,
+      PostTown: 'Caerdydd', County: null, PostCode: 'SW1A 1AA', Country: 'United Kingdom'
+    }]);
+    expect(fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+
+  it('rejects blank and malformed postcodes without a request or sibling change', async () => {
+    const { fixture, requests } = await mount({ empty: true });
+    lookup(fixture, '');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Enter a Postcode');
+    lookup(fixture, 'not a postcode');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Enter a valid Postcode');
+    expect(requests).toHaveLength(0);
+    expect(fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+
+  it('normalizes an accepted padded postcode and writes a real selected address', async () => {
+    const { fixture, requests } = await mount({ empty: true });
+    lookup(fixture, ' sw1a 1aa ');
+    expect(requests.map(request => request.postcode)).toEqual(['SW1A1AA']);
+    requests[0].response.next([address('20 Selected Road')]);
+    requests[0].response.complete();
+    render(fixture);
+    const select = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('select.addressList')!;
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    render(fixture);
+    expect(serialise(fixture.componentInstance)).toEqual({
+      safe: 'Cadw’r testun', home: address('20 Selected Road')
+    });
+  });
+
+  it('releases the shared mandatory-error subscription and pending lookup when removed', async () => {
+    const { fixture, requests, counts, mandatory } = await mount({ empty: true });
+    const otherObserver: boolean[] = [];
+    const subscription = mandatory.subscribe(value => otherObserver.push(value));
+    try {
+      lookup(fixture, 'SW1A 1AA');
+      expect(counts()).toEqual({ mandatorySubscribers: 1, pendingLookups: 1 });
+      fixture.destroy();
+      expect(counts()).toEqual({ mandatorySubscribers: 0, pendingLookups: 0 });
+      requests[0].response.next([address('Late result')]);
+      requests[0].response.complete();
+      mandatory.next(true);
+      expect(otherObserver).toEqual([false, true]);
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
+  it('opens manual entry and serializes real text input without clearing a sibling', async () => {
+    const { fixture, writer } = await mount({ empty: true });
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.manual-link')!.click();
+    render(fixture);
+    expect(writer.shouldShowDetailFields()).toBe(true);
+    const line = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!;
+    line.value = 'Manual address';
+    line.dispatchEvent(new Event('input', { bubbles: true }));
+    render(fixture);
+    expect(serialise(fixture.componentInstance)).toEqual({
+      safe: 'Cadw’r testun', home: { ...new AddressModel(), AddressLine1: 'Manual address' }
+    });
+  });
+
+  it('removes one writer without cancelling another writer sharing the address service', async () => {
+    const { fixture, requests, counts, mandatory } = await mount({ empty: true, configure: host => {
+      host.secondField = addressField();
+      host.secondField.id = 'work';
+      host.secondField.value = new AddressModel();
+    } });
+    lookup(fixture, 'SW1A 1AA');
+    lookup(fixture, 'CF10 1AA', 1);
+    expect(counts()).toEqual({ mandatorySubscribers: 2, pendingLookups: 2 });
+    fixture.componentInstance.firstVisible = false;
+    render(fixture);
+    expect(counts()).toEqual({ mandatorySubscribers: 1, pendingLookups: 1 });
+    requests[0].response.next([address('Removed writer response')]);
+    requests[0].response.complete();
+    requests[1].response.next([address('Surviving writer response')]);
+    requests[1].response.complete();
+    mandatory.next(true);
+    render(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('select.addressList')!.textContent).toContain('Surviving writer response');
+    expect(element.textContent).not.toContain('Removed writer response');
+    expect(element.textContent).toContain('Select an address');
+    expect(counts()).toEqual({ mandatorySubscribers: 1, pendingLookups: 0 });
+    expect(fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+
+  it('retains the original two-argument constructor for direct callers', () => {
+    const service = Object.create(AddressesService.prototype) as AddressesService;
+    const writer = new WriteAddressFieldComponent(service, new IsCompoundPipe());
+    expect(writer.addressesService).toBe(service);
+    expect(() => writer.ngAfterViewInit()).not.toThrow();
+    writer.ngOnDestroy();
+  });
+});

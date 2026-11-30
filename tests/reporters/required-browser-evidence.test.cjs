@@ -310,7 +310,13 @@ input-visual|preserves cy normal label, hint and control layout
 input-visual|preserves cy focus label, hint and control layout
 input-visual|preserves cy error label, hint and control layout
 gov-controls|radio controls with equal configured keys retain independent ownership forms
-gov-controls|radio controls with equal configured keys retain independent ownership noforms`.split('\n').map(row => {
+gov-controls|radio controls with equal configured keys retain independent ownership noforms
+reference-writers|reference writers restore formatted dynamic choices and submit edited codes without losing a sibling
+reference-writers|reference writers submit the replacement staff identity after real Material reselection
+reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
+reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
+collection-editor|collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits
+collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

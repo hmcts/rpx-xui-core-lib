@@ -945,6 +945,15 @@ unitNames.push(...[
   "Activity polling public disposal keeps error cleanup single-use before later unsubscribe"
 ]);
 
+addedBrowserJourneys.push(
+  'reference writers restore formatted dynamic choices and submit edited codes without losing a sibling',
+  'reference writers submit the replacement staff identity after real Material reselection',
+  'reference writers recover a judicial lookup error and submit both selected identity fields',
+  'reference writers preserve manual and looked-up address values through the real complex child controls',
+  'collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits',
+  'collection editing adds and removes simple rows with unique input identities and exact submitted values',
+);
+
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
 
 function nativeTap(names) {

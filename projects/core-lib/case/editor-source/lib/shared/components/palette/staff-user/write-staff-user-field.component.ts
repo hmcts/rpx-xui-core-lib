@@ -177,6 +177,9 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
   // Preserve the Toolkit public contract until consumer migration.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public onSelectionChange(event: any): void {
+    if (event.source.selected === false) {
+      return;
+    }
     this.caseField.value = {
       idamId: event.source.value.idamId
     };
