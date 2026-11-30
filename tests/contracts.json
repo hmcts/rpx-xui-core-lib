@@ -1591,27 +1591,33 @@
       },
       {
         "projectName": "chromium",
-        "title": "preserves en normal label, hint and control layout"
+        "title": "preserves en normal label, hint and control layout",
+        "feature": "input-visual"
       },
       {
         "projectName": "chromium",
-        "title": "preserves en focus label, hint and control layout"
+        "title": "preserves en focus label, hint and control layout",
+        "feature": "input-visual"
       },
       {
         "projectName": "chromium",
-        "title": "preserves en error label, hint and control layout"
+        "title": "preserves en error label, hint and control layout",
+        "feature": "input-visual"
       },
       {
         "projectName": "chromium",
-        "title": "preserves cy normal label, hint and control layout"
+        "title": "preserves cy normal label, hint and control layout",
+        "feature": "input-visual"
       },
       {
         "projectName": "chromium",
-        "title": "preserves cy focus label, hint and control layout"
+        "title": "preserves cy focus label, hint and control layout",
+        "feature": "input-visual"
       },
       {
         "projectName": "chromium",
-        "title": "preserves cy error label, hint and control layout"
+        "title": "preserves cy error label, hint and control layout",
+        "feature": "input-visual"
       }
     ]
   },
