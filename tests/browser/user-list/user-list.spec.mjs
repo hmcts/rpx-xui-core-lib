@@ -1,10 +1,11 @@
+import { tabKey } from '../keyboard.mjs';
 import { test, expect } from '@playwright/test';
 
-test('users without a route can be selected with the keyboard', async ({ page }) => {
+test('users without a route can be selected with the keyboard', async ({ page, browserName }) => {
   await page.goto('/user-list');
   const userButton = page.getByRole('button', { name: 'Synthetic User 1', exact: true });
   await expect(userButton).toBeVisible();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   await expect(userButton).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('selected')).toHaveText('Synthetic User 1');

@@ -1,3 +1,4 @@
+import { tabKey } from '../keyboard.mjs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -9,13 +10,13 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Validation diagnostic pilot' })).toBeVisible();
 });
 
-test('validation keyboard traversal toggles roles and submits with Enter and Space', async ({ page }) => {
+test('validation keyboard traversal toggles roles and submits with Enter and Space', async ({ page, browserName }) => {
   const roles = permissionNames.map(name => page.getByRole('checkbox', { name, exact: true }));
   const submit = page.getByRole('button', { name: 'Submit', exact: true });
   const formValidity = page.getByTestId('invite-form-validity');
   const alert = page.getByRole('alert');
 
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   await expect(roles[0]).toBeFocused();
   await page.keyboard.press('Space');
   await expect(roles[0]).toBeChecked();
@@ -25,31 +26,31 @@ test('validation keyboard traversal toggles roles and submits with Enter and Spa
   await expect(formValidity).toHaveText('Invalid');
   await expect(alert).toHaveCount(0);
   for (const role of roles.slice(1)) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(browserName));
     await expect(role).toBeFocused();
   }
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   await expect(submit).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(alert).toHaveText('You must select at least one action');
 
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(tabKey(browserName, true));
   await expect(roles[3]).toBeFocused();
   await page.keyboard.press('Space');
   await expect(roles[3]).toBeChecked();
   await expect(formValidity).toHaveText('Valid');
   await expect(alert).toHaveCount(0);
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(tabKey(browserName, true));
   await expect(roles[2]).toBeFocused();
   await page.keyboard.press('Space');
   await expect(roles[2]).toBeChecked();
   await expect(formValidity).toHaveText('Valid');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   await expect(roles[3]).toBeFocused();
   await page.keyboard.press('Space');
   await expect(roles[3]).not.toBeChecked();
   await expect(formValidity).toHaveText('Valid');
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(tabKey(browserName, true));
   await expect(roles[2]).toBeFocused();
   await page.keyboard.press('Space');
   await expect(roles[2]).not.toBeChecked();
@@ -59,13 +60,13 @@ test('validation keyboard traversal toggles roles and submits with Enter and Spa
   await page.reload();
   await expect(formValidity).toHaveText('Invalid');
   await expect(alert).toHaveCount(0);
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   await expect(roles[0]).toBeFocused();
   for (const role of roles.slice(1)) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(browserName));
     await expect(role).toBeFocused();
   }
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   await expect(submit).toBeFocused();
   await page.keyboard.press('Space');
   await expect(alert).toHaveText('You must select at least one action');

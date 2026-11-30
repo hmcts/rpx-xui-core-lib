@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 test('session dialog displays projected content and preserves close output', async ({ page }) => {
   await page.goto('/session-dialog');
-  await page.getByRole('button', { name: 'Open session dialog' }).click();
+  const opener = page.getByRole('button', { name: 'Open session dialog' });
+  await opener.focus();
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
   const dialog = page.locator('xuilib-session-dialog dialog');
   await expect(dialog).toBeVisible();
   await expect.soft(dialog).not.toHaveAttribute('role');
@@ -40,7 +43,9 @@ test('session dialog passes serious accessibility checks', async ({ page }) => {
 test('session dialog is modal and keeps keyboard focus away from background', async ({ page }) => {
   await page.goto('/session-dialog');
   const opener = page.getByRole('button', { name: 'Open session dialog' });
-  await opener.click();
+  await opener.focus();
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'We are about to sign you out' });
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate(element => element.matches(':modal'))).toBe(true);
@@ -81,10 +86,15 @@ test('destroying the dialog after its opener is removed does not restore focus t
 
 test('nested modal restoration returns focus to its own opener', async ({ page }) => {
   await page.goto('/session-dialog');
-  await page.getByRole('button', { name: 'Open session dialog' }).click();
+  const opener = page.getByRole('button', { name: 'Open session dialog' });
+  await opener.focus();
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
   const first = page.getByRole('dialog').first();
   const openSecond = first.getByRole('button', { name: 'Open second dialog' });
-  await openSecond.click();
+  await openSecond.focus();
+  await expect(openSecond).toBeFocused();
+  await openSecond.press('Enter');
   const second = page.getByRole('dialog').last();
   expect(await second.evaluate(element => element.matches(':modal'))).toBe(true);
   await second.getByRole('button', { name: 'Close second dialog' }).click();
