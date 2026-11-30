@@ -103,6 +103,7 @@ describe('Rich text migration contract', () => {
       expect(editor.querySelector('p > b, p > strong')?.textContent).toBe('Selected case text');
       const persisted = new DOMParser().parseFromString(fixture.componentInstance.formGroup.get('notes').value as string, 'text/html');
       expect(persisted.body.querySelector('p > b, p > strong')?.textContent).toBe('Selected case text');
+      expect(bold.getAttribute('aria-keyshortcuts')).toBe('Control+B');
       expect(bold.getAttribute('aria-pressed')).toBe('true');
     } finally {
       fixture.destroy();
@@ -222,6 +223,97 @@ describe('Rich text migration contract', () => {
       const editor = fixture.nativeElement.querySelector('[contenteditable="true"]') as HTMLElement;
       expect(editor.querySelector('ol > li > h1')?.textContent).toBe('Heading item');
       expect(fixture.componentInstance.formGroup.get('notes').value).toContain('<ol><li><h1>Heading item</h1></li></ol>');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('normalizes legacy semantic formatting to the saved Docmosis markup', async () => {
+    const fixture = await createRichTextHost(true);
+    try {
+      fixture.componentInstance.formGroup.get('notes').setValue('<p><strong><em><u>Legacy text</u></em></strong></p>');
+      await fixture.whenStable();
+      const savedValue = fixture.componentInstance.formGroup.get('notes').value as string;
+      expect(savedValue).toContain('<b>');
+      expect(savedValue).toContain('<i>');
+      expect(savedValue).toContain('<u>Legacy text</u>');
+      expect(savedValue).not.toMatch(/<(strong|em)\b/i);
+      const editor = fixture.nativeElement.querySelector('[contenteditable="true"]') as HTMLElement;
+      expect(editor.textContent).toBe('Legacy text');
+      expect(editor.querySelector('strong, b')?.textContent).toBe('Legacy text');
+      expect(editor.querySelector('em, i')?.textContent).toBe('Legacy text');
+      expect(editor.querySelector('u')?.textContent).toBe('Legacy text');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('stores an empty string after all editor text is deleted', async () => {
+    const fixture = await createRichTextHost(false, '<p>Temporary text</p>');
+    try {
+      selectText(fixture, 'Temporary text');
+      const view = fixture.componentInstance.editor.view;
+      view.dispatch(view.state.tr.deleteSelection());
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.formGroup.get('notes').value).toBe('');
+      expect((fixture.nativeElement.querySelector('[contenteditable="true"]') as HTMLElement).textContent).toBe('');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('preserves intentional blank paragraphs in the saved form value', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      fixture.componentInstance.editor.setContent('<p>First line</p><p></p><p></p><p>Fourth line</p>');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.formGroup.get('notes').value)
+        .toBe('<p>First line</p><p>&nbsp;</p><p>&nbsp;</p><p>Fourth line</p>');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('rejects an unsafe URL shown as editor text but accepts ordinary Welsh text', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const control = fixture.componentInstance.formGroup.get('notes');
+      control.setValue('<p>&lt;a href="javascript:alert(1)"&gt;unsafe link&lt;/a&gt;</p>');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(control.hasError('unsafeRichText')).toBe(true);
+
+      control.setValue('<p>Mae’r wybodaeth hon yn ddiogel.</p>');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(control.hasError('unsafeRichText')).toBe(false);
+      expect(control.value).toContain('Mae’r wybodaeth hon yn ddiogel.');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('pastes a rich URL as plain text without creating link markup', async () => {
+    const fixture = await createRichTextHost();
+    try {
+      const editor = fixture.nativeElement.querySelector('[contenteditable="true"]') as HTMLElement;
+      editor.focus();
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/html', '<p><a href="https://example.invalid/path">https://example.invalid/path</a></p>');
+      clipboardData.setData('text/plain', 'https://example.invalid/path');
+      const paste = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData });
+      editor.dispatchEvent(paste);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const value = fixture.componentInstance.formGroup.get('notes').value as string;
+      expect(value.match(/https:\/\/example\.invalid\/path/g)).toHaveLength(1);
+      expect(value).not.toMatch(/<a\b|href=/i);
+      expect(editor.querySelector('a')).toBeNull();
     } finally {
       fixture.destroy();
     }

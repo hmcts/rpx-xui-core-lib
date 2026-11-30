@@ -73,6 +73,11 @@
         ],
         "editorUnit": [
           "Rich text migration contract renders the real editable control and formatting toolbar",
+          "Rich text migration contract normalizes legacy semantic formatting to the saved Docmosis markup",
+          "Rich text migration contract stores an empty string after all editor text is deleted",
+          "Rich text migration contract preserves intentional blank paragraphs in the saved form value",
+          "Rich text migration contract rejects an unsafe URL shown as editor text but accepts ordinary Welsh text",
+          "Rich text migration contract pastes a rich URL as plain text without creating link markup",
           "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value",
           "Rich text visible-markup validation recognizes rejected tag text across ASCII control and space without rejecting ordinary Welsh prose",
           "Rich text visible-markup validation recognizes rejected tag text across DEL C1 and non-breaking space without rejecting ordinary Welsh prose",

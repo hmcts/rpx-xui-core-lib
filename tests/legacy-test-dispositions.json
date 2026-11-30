@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 55 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 56 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -2446,6 +2446,66 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The new paste journeys run in the Core Chromium gallery; cross-browser and consuming-application clipboard behavior remain separate evidence."
+      ]
+    },
+    {
+      "id": "toolkit-rich-text-value-normalization-and-safety",
+      "family": "toolkit",
+      "contract": "Rich-text form values accept legacy semantic formatting, preserve intentional blank paragraphs while keeping a fully empty editor empty, reject unsafe visible URL markup, and paste URLs without creating links.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (current Toolkit source reference; Core validation uses its registered Vitest contracts)",
+          "scenarios": [
+            "should store an empty string after all editor text is deleted",
+            "should preserve repeated empty paragraphs entered in the editor",
+            "should reject unsafe URL schemes entered as visible editor text",
+            "should intercept rich URL paste before the editor inserts link markup"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract normalizes legacy semantic formatting to the saved Docmosis markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract stores an empty string after all editor text is deleted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract preserves intentional blank paragraphs in the saved form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract rejects an unsafe URL shown as editor text but accepts ordinary Welsh text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract pastes a rich URL as plain text without creating link markup"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core explicitly canonicalizes accepted strong/em input to the b/i tags supported by Docmosis, preserves intentional blank paragraphs as non-breaking spaces, and keeps an entirely empty value empty. The tests also retain the current Toolkit unsafe-URL and plain-text paste guarantees.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "tests/editor/rich-text-browser.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "README.md"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Docmosis formatting and blank-line choices still need verification through the consuming application and rendered document-generation path."
       ]
     },
     {
