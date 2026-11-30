@@ -154,7 +154,7 @@
     "exceljs@npm:4.4.0/uuid": "11.1.1",
     "lmdb": "3.5.1",
     "@lmdb/lmdb-darwin-arm64": "3.5.1",
-    "@lmdb/lmdb-darwin-x64": "3.5.1",
+    "@lmdb/lmdb-darwin-x64": "3.5.11",
     "@lmdb/lmdb-linux-arm": "3.5.1",
     "@lmdb/lmdb-linux-arm64": "3.5.1",
     "@lmdb/lmdb-linux-x64": "3.5.1",
