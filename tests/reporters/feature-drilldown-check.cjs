@@ -20,7 +20,10 @@ async function verifyFeatureDrilldowns(page, reportedRows) {
   const featureCount = await toggles.count();
   assert.ok(featureCount > 0, 'report contains a feature group');
   console.log(`[Odhín check] drilldown start ${new Date().toISOString()} groups=${featureCount}`);
-  for (let index = 0; index < featureCount; index += 1) await toggles.nth(index).click();
+  // Each expansion changes the rendered report; preserve real click order before reading it.
+  let sequence = Promise.resolve();
+  for (let index = 0; index < featureCount; index += 1) sequence = sequence.then(() => toggles.nth(index).click());
+  await sequence;
   const groups = await page.locator('#odhin-feature-summary tbody > tr.feature-tests').evaluateAll(rows => rows.map(row => ({
     id: row.id,
     visible: !row.hidden && row.getClientRects().length > 0,

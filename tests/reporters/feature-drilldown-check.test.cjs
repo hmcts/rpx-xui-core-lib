@@ -22,11 +22,11 @@ test('rejects an incomplete aggregate and an empty group inventory', () => {
   assert.throws(() => assertFeatureDrilldowns([],0,0), /feature group/);
 });
 test('clicks every real toggle in order without force and reads the summary once', async () => {
-  const clicks=[];let counts=0;let reads=0;
+  const clicks=[];let counts=0;let reads=0;let inFlight=0;let maximumInFlight=0;
   const page={locator:selector=>{
-    if(selector==='#odhin-feature-summary .feature-toggle')return{count:async()=>{counts++;return 2;},nth:index=>({click:async options=>{assert.equal(options,undefined);clicks.push(index);}})};
+    if(selector==='#odhin-feature-summary .feature-toggle')return{count:async()=>{counts++;return 2;},nth:index=>({click:async options=>{assert.equal(options,undefined);inFlight++;maximumInFlight=Math.max(maximumInFlight,inFlight);await Promise.resolve();clicks.push(index);inFlight--;}})};
     assert.equal(selector,'#odhin-feature-summary tbody > tr.feature-tests');return{evaluateAll:async callback=>{assert.equal(typeof callback,'function');reads++;return rows();}};
   }};
   await verifyFeatureDrilldowns(page,3);
-  assert.deepEqual(clicks,[0,1]);assert.equal(counts,1);assert.equal(reads,1);
+  assert.deepEqual(clicks,[0,1]);assert.equal(counts,1);assert.equal(reads,1);assert.equal(maximumInFlight,1);assert.equal(inFlight,0);
 });
