@@ -10,6 +10,7 @@ import { ControlValueAccessor, FormControl, NG_VALIDATORS, NG_VALUE_ACCESSOR, Va
                     [value]="displayValue"
                     (change)="onChange($event)"
                     (keyup)="onChange($event)"
+                    (blur)="onTouched()"
                     [disabled]="disabled"/>`,
   providers: [
     {
@@ -76,22 +77,23 @@ export class MoneyGbpInputComponent implements ControlValueAccessor, Validator {
   // Preserve the Toolkit ControlValueAccessor signature.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public writeValue(obj: any): void {
-    if (obj) {
+    if (obj === null || obj === undefined || obj === '') {
       this.rawValue = obj;
-      // If already contains decimal, use it directly
-      if (obj.includes('.')) {
-        this.displayValue = obj;
-      } else {
-        const integerPart = obj.slice(0, -2) || '0';
-        let decimalPart = obj.slice(-2);
-
-        while (2 > decimalPart.length) {
-          decimalPart += '0';
-        }
-
-        this.displayValue = [integerPart, decimalPart].join('.');
-      }
+      this.displayValue = null;
+      return;
     }
+    if (!obj) return;
+    this.rawValue = obj;
+    // Decimal models retain their existing display contract.
+    if (obj.includes('.')) {
+      this.displayValue = obj;
+      return;
+    }
+    const negative = obj.startsWith('-');
+    const digits = negative ? obj.slice(1) : obj;
+    const integerPart = digits.slice(0, -2) || '0';
+    const decimalPart = digits.slice(-2).padStart(2, '0');
+    this.displayValue = [negative ? '-' + integerPart : integerPart, decimalPart].join('.');
   }
 
   // Preserve the Toolkit ControlValueAccessor signature.
@@ -101,10 +103,12 @@ export class MoneyGbpInputComponent implements ControlValueAccessor, Validator {
   }
 
   // Preserve the Toolkit ControlValueAccessor signature.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-  public registerOnTouched(_: any): void {
-    // Not used.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public registerOnTouched(fn: any): void {
+    this.onTouched = fn;
   }
+
+  public onTouched: () => void = () => { };
 
   public setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
