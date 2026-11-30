@@ -239,6 +239,11 @@ describe('Submission visibility contracts', () => {
 });
 
 describe('Toolkit array-clearing compatibility', () => {
+  it('maps object keys and primitive values to null while preserving the object shape', () => {
+    const values = [{ id: '0', value: 'Test' }, 'Test'];
+    expect(purger().mapArrayValuesToNull(values)).toEqual([{ id: null, value: null }, null]);
+  });
+
   it('preserves an empty array when mapping hidden values to null', () => {
     const empty: unknown[] = [];
     expect(purger().mapArrayValuesToNull(empty)).toEqual([]);

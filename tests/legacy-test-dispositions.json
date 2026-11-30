@@ -494,6 +494,10 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit array-clearing compatibility preserves an empty array when mapping hidden values to null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit array-clearing compatibility maps object keys and primitive values to null while preserving the object shape"
         }
       ],
       "entryPoints": [
@@ -501,7 +505,7 @@
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "redesign",
-      "rationale": "Core retains the Toolkit empty-array behavior and now asserts it directly alongside the submission-boundary cases.",
+      "rationale": "Core retains the Toolkit empty-array behavior and object-key/primitive clearing semantics; both legacy helper contracts are asserted directly alongside submission-boundary behavior.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
         "tests/editor/submission-visibility-probe.spec.ts"
