@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 45 public behavior groups from four source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 51 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -2283,6 +2283,170 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-full-access-case-viewer-composition",
+      "family": "toolkit",
+      "contract": "Full-access case viewing keeps tab filtering, route selection, print eligibility, callback recovery and internal/external active-flag visibility coherent.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should render the correct tabs based on show_condition",
+            "should render tabs in ascending order",
+            "should contain a print link",
+            "should not contain a print link if Draft",
+            "should not contain a print link if printableDocumentsUrl not configured",
+            "should pass flag to disable button when form valid but callback errors exist",
+            "should not set error or emit value for 401/403 status codes",
+            "should display active Case Flags banner message if at least one of the Case Flags is active"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts sorts and filters tabs using actual case values and renders the selected real field reader"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts selects the rendered tab after route navigation and releases route listeners on destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts filters hidden events and disables the real Go button for callback errors until the selection changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core renders the real full-access viewer and real field reader in TestBed; route, callback, print and flag branches are asserted at the component boundary.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+        "tests/editor/full-access-view.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic route and case data do not establish consumer route-resolver, authentication or live service wiring."
+      ]
+    },
+    {
+      "id": "toolkit-linked-case-writer-public-composition",
+      "family": "toolkit",
+      "contract": "Linked-case add and remove journeys update both the public field control and owning case-edit submission form while preserving recovery values.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/write-linked-cases-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should submit linked cases",
+            "should submit unlinked cases"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases writer public composition serializes selected links to the host field and submit form when the link-cases journey completes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases writer public composition removes selected unlink cases from both form payloads while retaining the original values for recovery"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core TestBed tests traverse the public writer host and its journey outputs, then assert both host and submit-form values plus unlink recovery state.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/write-linked-cases-field.component.spec.ts",
+        "tests/editor/linked-cases-writer-contracts.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit linked-cases capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Journey child pages and refdata transport are controlled test doubles; consuming-application integration remains unverified."
+      ]
+    },
+    {
+      "id": "toolkit-rich-text-word-paste-browser-contracts",
+      "family": "toolkit",
+      "contract": "Rich-text paste retains supported Word list and table content in the saved editor value while removing unsupported Word markup.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should retain nested numbered, lettered and Roman Word list styles",
+            "should retain nested list text when a Word wrapper contains both the marker and content",
+            "should remove XSS payloads from pasted rich text while retaining supported formatting"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract pastes nested Word numbered lists with their ordered marker styles into the saved form value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Rich text migration contract pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core exercises the real editable control with browser clipboard events and asserts the serialized form value, preserved formatting and removal of Word-specific layout markup.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/write-rich-text-area-field.component.spec.ts",
+        "tests/editor/rich-text-browser.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit rich-text capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The new paste journeys run in the Core Chromium gallery; cross-browser and consuming-application clipboard behavior remain separate evidence."
+      ]
     }
   ]
 }

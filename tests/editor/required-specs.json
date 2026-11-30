@@ -746,5 +746,15 @@
   "Case flag update contracts requires an external update reason and emits the forced Inactive status",
   "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested",
   "Case flag update contracts persists the edited status, comments and reason to the selected flag while retaining its sibling",
-  "Case flag update contracts accepts a 200-character status reason and rejects one character over the supported limit"
+  "Case flag update contracts accepts a 200-character status reason and rejects one character over the supported limit",
+  "Rich text migration contract pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup",
+  "Full-access case viewer rendered contracts sorts and filters tabs using actual case values and renders the selected real field reader",
+  "Full-access case viewer rendered contracts selects the rendered tab after route navigation and releases route listeners on destroy",
+  "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft",
+  "Full-access case viewer rendered contracts filters hidden events and disables the real Go button for callback errors until the selection changes",
+  "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
+  "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode",
+  "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode",
+  "Linked cases writer public composition serializes selected links to the host field and submit form when the link-cases journey completes",
+  "Linked cases writer public composition removes selected unlink cases from both form payloads while retaining the original values for recovery"
 ]

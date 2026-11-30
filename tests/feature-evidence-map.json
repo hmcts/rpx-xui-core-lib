@@ -84,7 +84,8 @@
           "Rich text visible-markup validation accepts supported formatting and literal Welsh comparisons without treating every angle bracket as unsafe",
           "Rich text visible-markup validation removes unsafe element subtrees while retaining safe siblings and their supported formatting",
           "Rich text visible-markup validation strips unsupported attributes and elements without losing valid formatted sibling content",
-          "Rich text visible-markup validation propagates encoded obfuscated text invalidity to the real parent form and recovers without dropping safe sibling values"
+          "Rich text visible-markup validation propagates encoded obfuscated text invalidity to the real parent form and recovers without dropping safe sibling values",
+          "Rich text migration contract pastes Word table rows as readable rich text while keeping supported emphasis and removing Word markup"
         ]
       }
     },
@@ -2248,7 +2249,9 @@
           "Linked cases navigation migration contract orders refdata reasons and appends Other after the selectable reasons",
           "palette registry provider selects the existing linked-case read and write components and falls back for unknown launchers",
           "Unlink case migration contract selects and clears the intended unlink case by its label or keyboard",
-          "Linked case reasons migration contract removes only the focused proposed link by keyboard without submitting the form"
+          "Linked case reasons migration contract removes only the focused proposed link by keyboard without submitting the form",
+          "Linked cases writer public composition serializes selected links to the host field and submit form when the link-cases journey completes",
+          "Linked cases writer public composition removes selected unlink cases from both form payloads while retaining the original values for recovery"
         ],
         "editorDrivers": [
           {
@@ -3077,7 +3080,14 @@
           "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique",
           "Case viewer migration contract selects restricted access for challenged users until access is granted",
           "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy",
-          "Specific access request help exposes help to assistive technology only while the keyboard disclosure is open"
+          "Specific access request help exposes help to assistive technology only while the keyboard disclosure is open",
+          "Full-access case viewer rendered contracts sorts and filters tabs using actual case values and renders the selected real field reader",
+          "Full-access case viewer rendered contracts selects the rendered tab after route navigation and releases route listeners on destroy",
+          "Full-access case viewer rendered contracts renders print only when both host and case configuration allow it and the case is not a draft",
+          "Full-access case viewer rendered contracts filters hidden events and disables the real Go button for callback errors until the selection changes",
+          "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
+          "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode",
+          "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode"
         ],
         "editorDrivers": [
           {
