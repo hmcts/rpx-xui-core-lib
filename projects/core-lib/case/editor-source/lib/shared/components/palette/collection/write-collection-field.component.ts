@@ -159,11 +159,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
 
   public buildIdPrefix(index: number): string {
     const prefix = `${this.idPrefix}${this.caseField.id}_`;
-    if (this.caseField.field_type.collection_field_type?.type === 'Complex') {
-      return `${prefix}${index}_`;
-    }
-
-    return prefix;
+    return `${prefix}${index}_`;
   }
 
   public isSearchFilter(): boolean {
@@ -192,7 +188,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
 
     if (doScroll) {
       this.focusLastItem(true);
-      this.scrollToCollectionItem(`${this.buildIdPrefix(index)}${index}`);
+      this.scrollToCollectionItem(`${this.buildIdPrefix(index)}${index}_collection`);
     } else {
       this.focusLastItem();
     }
@@ -271,6 +267,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
     this.resetIds(index);
     this.caseField.value.splice(index, 1);
     this.formArray.removeAt(index);
+    this.cdRef.markForCheck();
   }
 
   public trackByCollectionItem(_: number, item: CollectionItem): string {
@@ -293,8 +290,10 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
         this.collItems[i].caseField.id = i.toString();
       }
 
-      const idPrefix1 = this.collItems[i].prefix ? this.collItems[i].prefix.replace(`_${counter.toString()}`, `_${i.toString()}`) : '';
-      const idPrefix1Current = idPrefix1.replace(`_${i.toString()}`, `_${counter.toString()}`);
+      const previousPrefix = this.buildIdPrefix(counter);
+      const nextPrefix = this.buildIdPrefix(i);
+      const idPrefix1 = this.collItems[i].prefix ? this.collItems[i].prefix.replace(previousPrefix, nextPrefix) : '';
+      const idPrefix1Current = idPrefix1.replace(nextPrefix, previousPrefix);
 
       if (this.collItems[i].prefix && this.collItems[i].prefix === idPrefix1Current) {
         this.collItems[i].prefix = idPrefix1;
@@ -303,8 +302,8 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
       const idPrefixAvailable = !!this.collItems[i].container?.['component']?.idPrefix;
 
       const idPrefix2 = idPrefixAvailable ?
-        this.collItems[i].container['component'].idPrefix.replace(`_${counter.toString()}`, `_${i.toString()}`) : '';
-      const idPrefix2current = idPrefix2.replace(`_${i.toString()}`, `_${counter.toString()}`);
+        this.collItems[i].container['component'].idPrefix.replace(previousPrefix, nextPrefix) : '';
+      const idPrefix2current = idPrefix2.replace(nextPrefix, previousPrefix);
 
       if (idPrefixAvailable && this.collItems[i].container['component'].idPrefix === idPrefix2current) {
         this.collItems[i].container['component'].idPrefix = idPrefix2;

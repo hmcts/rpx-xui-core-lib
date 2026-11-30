@@ -51,7 +51,7 @@ describe('Collection field migration contract', () => {
     try {
       fixture.detectChanges();
       const root = fixture.nativeElement as HTMLElement;
-      const wrappers = ['parent_items_0', 'parent_items_1'].map(id => root.querySelector(`#${id}`));
+      const wrappers = ['parent_items_0_0_collection', 'parent_items_1_1_collection'].map(id => root.querySelector(`#${id}`));
       expect(wrappers.every(Boolean)).toBe(true);
       expect(wrappers.map(wrapper => wrapper?.querySelector(':scope > fieldset > legend')?.textContent.trim())).toEqual(['Item', 'Item 2']);
       expect(root.querySelectorAll('fieldset').length).toBe(2);
@@ -59,7 +59,7 @@ describe('Collection field migration contract', () => {
       expect(new Set(ids).size).toBe(ids.length);
       (root.querySelector('.write-collection-add-item__top') as HTMLButtonElement).click();
       fixture.detectChanges();
-      const added = root.querySelector('#parent_items_2');
+      const added = root.querySelector('#parent_items_2_2_collection');
       expect(added?.querySelector(':scope > fieldset > legend')?.textContent.trim()).toBe('Item 3');
       expect(document.activeElement).toBe(added?.querySelector('.form-control'));
       expect(scroll).toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe('Collection field migration contract', () => {
       fixture.detectChanges();
       expect(component.caseField.value).toEqual([{ value: 'one' }, { value: null }]);
       expect(root.querySelectorAll('fieldset').length).toBe(2);
-      expect(root.querySelector('#parent_items_1')).not.toBeNull();
+      expect(root.querySelector('#parent_items_1_1_collection')).not.toBeNull();
     } finally {
       fixture.destroy();
       fixture.nativeElement.remove();
@@ -94,7 +94,7 @@ describe('Collection field migration contract', () => {
   });
   it('removes only the confirmed item and keeps remaining control identity', () => {
     const dialog = { open: () => ({ afterClosed: () => of('Remove') }) };
-    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], {} as Dependencies[2]);
+    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], { markForCheck: vi.fn() } as unknown as Dependencies[2]);
     const first = new FormGroup({ id: new FormControl('a') });
     const second = new FormGroup({ id: new FormControl('b') });
     component.formArray = new FormArray([first, second]);
@@ -112,7 +112,7 @@ describe('Collection field migration contract', () => {
 
   it('keeps all items when removal is cancelled', () => {
     const dialog = { open: () => ({ afterClosed: () => of('Cancel') }) };
-    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], {} as Dependencies[2]);
+    const component = new WriteCollectionFieldComponent(dialog as unknown as Dependencies[0], {} as Dependencies[1], { markForCheck: vi.fn() } as unknown as Dependencies[2]);
     const control = new FormGroup({ id: new FormControl('a') });
     component.formArray = new FormArray([control]);
     component.caseField = { value: [{ id: 'a' }] } as unknown as CaseField;
