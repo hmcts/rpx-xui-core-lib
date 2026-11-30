@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import { xuiNode, XuiNode } from './xuiNode.class'
 import { Router, Response } from 'express'
 import { XuiNodeOptions } from './xuiNodeOptions.interface'
@@ -189,9 +190,7 @@ test('applyMiddlewareLayer() should call importMiddleware with the baseDir and m
 })
 
 test('importMiddleware should throw error', async () => {
-    await xuiNode.importMiddleware('invalidMiddleware').catch((error) => {
-        expect(error.message).toEqual('unknown middleware')
-    })
+    await expect(xuiNode.importMiddleware('invalidMiddleware')).rejects.toThrow('unknown middleware')
 })
 
 test('importMiddleware should return auth', async () => {
@@ -222,6 +221,28 @@ test('proxyEvents ', () => {
     expect(spyOnMiddleware).toHaveBeenCalledWith()
     expect(spyOnXuinode).toHaveBeenCalledWith('event1')
     expect(spyOnXuinode).toHaveBeenCalledWith('event2')
+})
+
+test('proxyEvents forwards a listened middleware event with the original arguments', () => {
+    const instance = new XuiNode(Router(), [], createMock<XuiLogger>())
+    const middleware = Object.assign(new EventEmitter(), { getEvents: () => ['listened', 'unlistened'] })
+    const listener = jest.fn()
+    const payload = { value: 'original' }
+    const callback = jest.fn()
+    instance.on('listened', listener)
+
+    instance.proxyEvents(middleware)
+
+    expect(middleware.listenerCount('listened')).toBe(1)
+    expect(middleware.listenerCount('unlistened')).toBe(0)
+    middleware.emit('unlistened', payload, callback)
+    expect(listener).not.toHaveBeenCalled()
+    middleware.emit('listened', payload, callback)
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(listener).toHaveBeenCalledWith(payload, callback)
+    expect(listener.mock.calls[0][0]).toBe(payload)
+    expect(listener.mock.calls[0][1]).toBe(callback)
+    expect(callback).not.toHaveBeenCalled()
 })
 
 test('defaultAuthenticate, fake authenticated', () => {

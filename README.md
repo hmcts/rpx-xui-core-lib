@@ -1,3 +1,7 @@
+## Keeping the migration current
+
+The source libraries evolve alongside Core. Check the latest `master` in CommonLib, CCD Case UI Toolkit, Translation and Node at the start of each work session, at least a few times during an active workday, and again before opening or updating a Core PR. Record each repository and commit SHA in the migration handover. Compare changes with the migrated implementation, contracts, dependencies and consumer-facing behavior; bring relevant changes into Core with focused tests and update the migration evidence. A missing checkout or failed fetch is an explicit gap, not a clean upstream check.
+
 # RPX XUI Core Library
 
 Shared EXUI library consolidating capabilities from CommonLib, CCD Toolkit, Translation and Node Lib behind explicit package entry points: browser features stay selective, with server code in Node-only entries.
@@ -32,7 +36,7 @@ node scripts/core-yarn.mjs playwright install chromium
 
 With nvm, run `nvm use` instead. Confirm Node prints `v24.22.2`. `core-yarn.mjs` follows `yarnPath` from `.yarnrc.yml`; immutable install does not change the lockfile.
 
-Angular's compiler cache uses LMDB. The workspace resolves `lmdb` and its platform binaries to 3.5.1: on macOS arm64 with Node 24.22.2, the 3.4.2 binary aborts during cache teardown before editor tests run. Keep the seven `@lmdb/*` resolutions aligned with `lmdb` when changing this workaround. It is development-tooling only and is not imported by the published Core entries.
+Angular's compiler cache uses LMDB. The workspace resolves `lmdb` and all seven platform binaries to 3.5.11 as one exact upstream release cohort: on macOS arm64 with Node 24.22.2, the 3.4.2 binary aborts during cache teardown before editor tests run. Keep the seven `@lmdb/*` resolutions aligned with `lmdb` when changing this workaround. It is development-tooling only and is not imported by the published Core entries.
 
 ### Run the library locally
 
@@ -231,7 +235,7 @@ When adding or renaming an i18n contract, update `tests/contracts.json`, `tests/
 
 ### Legacy test dispositions
 
-[The disposition record](tests/legacy-test-dispositions.json) links 35 curated public behaviour groups to frozen legacy scenarios, their runners and existing required Core test IDs. It records reuse or redesign rationale, known gaps and pending source-owner and consumer acceptance. It is a partial cross-reference, not a complete parity claim or a new test runner.
+[The disposition record](tests/legacy-test-dispositions.json) links 44 curated public behaviour groups to frozen legacy scenarios, their runners and existing required Core test IDs. It records reuse or redesign rationale, known gaps and pending source-owner and consumer acceptance. It is a partial cross-reference, not a complete parity claim or a new test runner. The [Node contract crosswalk](docs/validation/node-contract-dispositions.md) records the complete engineering mapping for its frozen source scope; owner, deviation and backend acceptance remain pending.
 
 When moving a contract, add its legacy intent and Core references to this record. Keep unresolved intent explicit; do not retire a requirement without its owner’s acceptance. The existing `test:contracts` checks reject unknown case references and duplicate group IDs. Execute the relevant tests separately; a valid record is not a passing test run.
 
@@ -427,6 +431,8 @@ The selective `@hmcts/rpx-xui-core-lib/case/session-error` entry exports the sta
 The package gate requires `/usr/bin/tar` on the supported macOS and Ubuntu 24.04 hosts and also builds a synthetic Angular consumer from the installed Core tarball. It checks that the validator is in the initial static graph while date and session-error pages load on demand, exercises those pages in Chromium, and rejects an intentionally eager date import. The consumer installation uses its pinned fixture dependencies; Angular build tooling is linked from the repository's existing local toolchain. This demonstrates the test host's selective loading, not a measured performance improvement or a real application cutover. A browser prefetch after the test's observation window is not ruled out.
 
 The additional optimized `production-application` fixture uses a physically installed Angular application builder, strict public declarations (`skipLibCheck: false`) and native peer admission. Its composed startup profile configures validation **and Core Translation** before loading the date/session views; Dexie and Luxon therefore belong to this startup graph. It is not a validator-only minimum, a whole-library size budget or a full Palette proof. The browser journey covers activation/reuse and preservation of a host-owned date control; the existing pure validation-entry isolation gate remains separate. Actual generated token mappings are cross-checked against positive builder output inputs; they are not an exact retained-byte or application performance measurement. A compiling eager-date mutation must fail exclusion, then the restored output must pass the browser journey again.
+
+A second journey aborts the exact emitted session chunk after editing the date and checkbox. The synthetic host reports the failed load while retaining the active, editable form; the check also requires exactly one failed request and rejects unrelated browser errors. A fresh browser context verifies restored availability. This is host-owned failure containment, not a Core retry guarantee: it does not prove same-module retry, persistence across reloads, full chunk recovery or application adoption. Both production journeys must pass once in the initial and restored package checks; failure traces are retained and videos remain off.
 
 The broader linked-toolchain fixture above keeps its existing lookup, Translation, filter and guard checks. **Webpack/two-builder and full Palette qualification remain open**: the published webpack builder has an unresolved compiler-peer forwarding contract, and full Palette also has the documented external Viewer/Translation/type dependencies. No ignored peer warnings or declaration patches count as clean admission.
 

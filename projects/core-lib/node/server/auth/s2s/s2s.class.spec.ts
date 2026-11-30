@@ -125,21 +125,18 @@ describe('S2SAuth', () => {
             headers: {},
         } as Request
         const res = {} as Response
-        const next = (): string => {
-            return 'Dummy next function'
-        }
+        const next = jest.fn()
 
-        s2sAuth.on(S2S.EVENT.AUTHENTICATE_SUCCESS, function (token, emittedReq, emittedRes, emittedNext) {
-            expect(token).toEqual(postS2SResponse.data)
-            expect(emittedReq).toEqual(req)
-            expect(emittedRes).toEqual(res)
-            expect(emittedNext).toEqual(next)
-        })
+        const listener = jest.fn()
+        s2sAuth.on(S2S.EVENT.AUTHENTICATE_SUCCESS, listener)
 
         const promise = s2sAuth.s2sHandler(req, res, next)
         const result = await promise
         expect(req.headers).toEqual({ ServiceAuthorization: `Bearer ${postS2SResponse.data}` })
         expect(result).toBeUndefined()
+        expect(listener).toHaveBeenCalledTimes(1)
+        expect(listener).toHaveBeenCalledWith(postS2SResponse.data, req, res, next)
+        expect(next).not.toHaveBeenCalled()
     })
 
     it('should catch any error occurring and call next() with the error', async () => {

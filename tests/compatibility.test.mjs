@@ -659,14 +659,14 @@ test('current core cohort rejects source and lock drift independently of git HEA
 test('LMDB cache workaround stays in the Core development cohort, outside consumer manifests', () => {
   const currentCore = fixture('core-current-contract.json');
   const expectedLmdbResolutions = {
-    lmdb: '3.5.1',
-    '@lmdb/lmdb-darwin-arm64': '3.5.1',
-    '@lmdb/lmdb-darwin-x64': '3.5.1',
-    '@lmdb/lmdb-linux-arm': '3.5.1',
-    '@lmdb/lmdb-linux-arm64': '3.5.1',
-    '@lmdb/lmdb-linux-x64': '3.5.1',
-    '@lmdb/lmdb-win32-arm64': '3.5.1',
-    '@lmdb/lmdb-win32-x64': '3.5.1',
+    lmdb: '3.5.11',
+    '@lmdb/lmdb-darwin-arm64': '3.5.11',
+    '@lmdb/lmdb-darwin-x64': '3.5.11',
+    '@lmdb/lmdb-linux-arm': '3.5.11',
+    '@lmdb/lmdb-linux-arm64': '3.5.11',
+    '@lmdb/lmdb-linux-x64': '3.5.11',
+    '@lmdb/lmdb-win32-arm64': '3.5.11',
+    '@lmdb/lmdb-win32-x64': '3.5.11',
   };
   const contractLmdbResolutions = Object.fromEntries(Object.entries(currentCore.resolutions).filter(([name]) => name === 'lmdb' || name.startsWith('@lmdb/')));
   assert.deepEqual(contractLmdbResolutions, expectedLmdbResolutions);
