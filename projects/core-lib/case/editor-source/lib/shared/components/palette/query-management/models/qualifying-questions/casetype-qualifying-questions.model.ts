@@ -1,3 +1,1 @@
-import { QualifyingQuestion } from './qualifying-question.model';
-
-export type CaseTypeQualifyingQuestions = { [caseTypeId: string]: QualifyingQuestion[] };
+export type { CaseTypeQualifyingQuestions } from '@hmcts/rpx-xui-core-lib/case/query-qualification';

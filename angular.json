@@ -13,11 +13,15 @@
             "index": "apps/test-host/index.html",
             "tsConfig": "apps/test-host/tsconfig.app.json",
             "outputPath": "dist/test-host",
-            "styles": [],
+            "styles": ["apps/test-host/foundation.scss"],
             "polyfills": [
               "zone.js"
             ],
-            "preserveSymlinks": true
+            "preserveSymlinks": true,
+            "assets": [
+              { "glob": "**/*", "input": "node_modules/govuk-frontend/dist/govuk/assets/fonts", "output": "/assets/fonts" },
+              { "glob": "**/*", "input": "node_modules/govuk-frontend/dist/govuk/assets/images", "output": "/assets/images" }
+            ]
           },
           "configurations": {
             "development": {
@@ -87,6 +91,13 @@
             "providersFile": "tests/vitest-zoneless.providers.ts",
             "setupFiles": ["tests/vitest-setup.ts"],
             "reporters": ["default", "./tests/reporters/vitest-evidence-reporter.mjs"]
+          },
+          "configurations": {
+            "coverage": {
+              "codeCoverage": true,
+              "codeCoverageReporters": ["json"],
+              "codeCoverageExclude": ["**/*.map"]
+            }
           }
         }
       }
@@ -140,6 +151,13 @@
             "providersFile": "tests/vitest-zoneless.providers.ts",
             "setupFiles": ["tests/vitest-setup.ts"],
             "reporters": ["default", "./tests/reporters/vitest-evidence-reporter.mjs"]
+          },
+          "configurations": {
+            "coverage": {
+              "codeCoverage": true,
+              "codeCoverageReporters": ["json"],
+              "codeCoverageExclude": ["**/*.map"]
+            }
           }
         }
       }

@@ -2,6 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 import { verifyHostIdentity } from './evidence-host/setup.mjs';
 
 const expected = { invocationId: 'synthetic-unique-invocation', sourceSha: 'source', sourceSnapshot: 'snapshot' };
@@ -25,4 +31,61 @@ test('an unrelated SPA returning 200 cannot pass host identity', async t => {
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Missing test server address');
   await assert.rejects(verifyHostIdentity(`http://127.0.0.1:${address.port}`, expected));
+});
+
+test('the supervised gallery serves the verified Core build with its fixture and identity proxy', t => {
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'core-gallery-host-')));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  execFileSync('git', ['init', '-q'], { cwd });
+  for (const dir of ['scripts', 'apps', 'node_modules/@angular/cli/bin', 'dist', 'test-results/lane-provenance']) {
+    mkdirSync(join(cwd, dir), { recursive: true });
+  }
+  writeFileSync(join(cwd, '.gitignore'), 'dist/\ntest-results/\n.angular/\nnode_modules/\n');
+  symlinkSync(fileURLToPath(new URL('../apps/test-host', import.meta.url)), join(cwd, 'apps/test-host'), 'dir');
+  writeFileSync(join(cwd, 'scripts/dev.mjs'), "console.log('developer watcher');");
+  writeFileSync(join(cwd, 'node_modules/@angular/cli/bin/ng.js'), `
+    (async () => {
+      const args = process.argv.slice(2);
+      const proxy = (await import(args[args.indexOf('--proxy-config') + 1])).default;
+      const route = '/__core-evidence/' + process.env.CORE_EVIDENCE_RUN_ID;
+      const response = await fetch(proxy[route].target + route);
+      console.log(JSON.stringify({ args, routes: Object.keys(proxy), identity: await response.json() }));
+    })().catch(error => { console.error(error); process.exitCode = 1; });
+  `);
+  const identity = { ...expected, sourceSnapshot: sourceSnapshot(cwd) };
+  const run = join(cwd, 'test-results/lane-provenance/run.json');
+  writeFileSync(run, JSON.stringify(identity));
+  writeFileSync(join(cwd, 'dist/core-build-source.json'), JSON.stringify({ mode: 'normal', sourceSnapshot: identity.sourceSnapshot }));
+  const launch = (id = identity.invocationId, port = '4490') => spawnSync(process.execPath, [fileURLToPath(new URL('./evidence-host/start.mjs', import.meta.url)), 'gallery'], {
+    cwd, env: { ...process.env, CORE_EVIDENCE_RUN_ID: id, CORE_HOST_PORT: port }, encoding: 'utf8', timeout: 10000,
+  });
+  const result = launch();
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /developer watcher/);
+  const { args, routes, identity: servedIdentity } = JSON.parse(result.stdout);
+  const proxy = join(cwd, '.angular/evidence-proxy', identity.invocationId + '-gallery.mjs');
+  assert.deepEqual(args, ['serve', 'test-host', '--port', '4490', '--proxy-config', proxy]);
+  assert.deepEqual(servedIdentity, identity);
+  for (const route of ['/translations', '/search-filters-fixture', '/create-case-filters-fixture']) assert.ok(routes.includes(route));
+  assert.equal(existsSync(proxy), false);
+
+  for (const port of ['--host=0.0.0.0', '0', '65536', '12.3']) {
+    const invalid = launch(identity.invocationId, port);
+    assert.equal(invalid.status, 1, port);
+    assert.match(invalid.stderr, /Invalid port/);
+    assert.equal(invalid.stdout, '');
+  }
+
+  writeFileSync(run, JSON.stringify({ ...identity, sourceSnapshot: 'different-run-snapshot' }));
+  const mismatch = launch();
+  assert.equal(mismatch.status, 1);
+  assert.match(mismatch.stderr, /gallery.*snapshot/i);
+  writeFileSync(run, JSON.stringify(identity));
+  writeFileSync(join(cwd, 'source-changed'), 'stale');
+  const stale = launch();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /Core build source is stale/);
+  const focused = launch('');
+  assert.equal(focused.status, 0, focused.stderr);
+  assert.match(focused.stdout, /developer watcher/);
 });

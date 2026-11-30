@@ -14,7 +14,7 @@ import { EventCompletionParams } from '../../../../case-editor/domain/event-comp
 import { CaseNotifier, CasesService, WorkAllocationService } from '../../../../case-editor/services';
 import { CaseQueriesCollection, QmCaseQueriesCollection, QueryCreateContext, QueryListItem, QueryMessageDocument } from '../../models';
 import { QueryManagementUtils } from '../../utils/query-management.utils';
-import { QualifyingQuestionService } from '../../services/qualifying-question.service';
+import { QualifyingQuestionService } from '@hmcts/rpx-xui-core-lib/case/query-qualification';
 import { Task } from '../../../../../domain/work-allocation/Task';
 import { QueryManagementService } from '../../services/query-management.service';
 import {

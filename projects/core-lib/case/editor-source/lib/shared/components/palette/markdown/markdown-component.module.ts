@@ -1,4 +1,4 @@
-import { FieldReadModule } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { FieldReadModule, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -17,9 +17,10 @@ import { RouterModule } from '@angular/router';
     CommonModule,
     ReactiveFormsModule,
     PipesModule,
-    MarkdownModule.forRoot(),
+    MarkdownModule,
     RouterModule
   ],
+  providers: [provideCoreMarkdown()],
   exports: [
     MarkdownComponent,
     RouterLinkComponent

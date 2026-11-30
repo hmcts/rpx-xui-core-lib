@@ -240,6 +240,11 @@
     },
     "assets": [
       {
+        "input": "case/testing",
+        "glob": "LICENCE",
+        "output": "case/testing"
+      },
+      {
         "input": "util/json",
         "glob": "LICENCE",
         "output": "util/json"
@@ -753,6 +758,21 @@
         "input": "case/create-case-filters",
         "glob": "LICENCE",
         "output": "case/create-case-filters"
+      },
+      {
+        "input": "case/feedback",
+        "glob": "LICENCE",
+        "output": "case/feedback"
+      },
+      {
+        "input": "case/feedback/state",
+        "glob": "LICENCE",
+        "output": "case/feedback/state"
+      },
+      {
+        "input": "case/query-qualification",
+        "glob": "LICENCE",
+        "output": "case/query-qualification"
       }
     ],
     "allowedNonPeerDependencies": [

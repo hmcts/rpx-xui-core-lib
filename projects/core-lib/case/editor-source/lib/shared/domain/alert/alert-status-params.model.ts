@@ -1,5 +1,1 @@
-export interface AlertStatusParams {
-  phrase: string;
-  replacements?: Record<string, string>;
-  preserve?: boolean;
-}
+export type { AlertStatusParams } from '@hmcts/rpx-xui-core-lib/case/feedback';

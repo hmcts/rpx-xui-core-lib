@@ -1,6 +1,1 @@
-import { AlertLevel } from './alert-level.model';
-
-export class Alert {
-  public level: AlertLevel;
-  public message: string;
-}
+export { Alert } from '@hmcts/rpx-xui-core-lib/case/feedback';

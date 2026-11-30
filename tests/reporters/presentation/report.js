@@ -588,7 +588,8 @@ if (window.jQuery)
 
     for (const [id, label, sectionId] of [
       ['TabBrowserContracts', 'Browser contracts', 'required-browser-evidence'],
-      ['TabFeatureEvidence', 'Feature evidence', 'feature-evidence-matrix']
+      ['TabFeatureEvidence', 'Feature evidence', 'feature-evidence-matrix'],
+      ['TabSourceCoverage', 'Source coverage', 'source-coverage-evidence']
     ]) {
       const section = document.getElementById(sectionId);
       if (!section) continue;

@@ -16,7 +16,7 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
-import { provideMarkdown } from 'ngx-markdown';
+import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
@@ -63,7 +63,8 @@ type ApplyEvent = {
     <ccd-search-filters-wrapper
       [resultsHeadingId]="resultsHeadingId"
       (onApply)="applied.push($event)"
-      (onReset)="reset($event)">
+      (onReset)="reset($event)"
+      (onJurisdiction)="announced.push($event)">
     </ccd-search-filters-wrapper>
     @for (table of resultTables; track table) {
       <ccd-search-result [resultView]="resultView" [paginationMetadata]="pagination"
@@ -76,6 +77,7 @@ type ApplyEvent = {
 class FiltersHost {
   readonly applied: ApplyEvent[] = [];
   readonly reset = vi.fn();
+  readonly announced: Jurisdiction[] = [];
   resultsHeadingId?: string | null;
   resultTables: number[] = [];
   readonly pagination = { totalResultsCount: 1, totalPagesCount: 1 };
@@ -128,7 +130,7 @@ describe('Case Search filters', () => {
     TestBed.configureTestingModule({
       imports: [FiltersHostModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
-        provideRouter([]), provideMarkdown(),
+        provideRouter([]), provideCoreMarkdown(),
         provideHttpClient(withInterceptors([(request, next) => next(request.clone({ setHeaders: { 'X-Filter-Host': 'fixture' } }))])),
         provideHttpClientTesting(), HttpService, HttpErrorService, AuthService, LoadingService, RequestOptionsBuilder,
         { provide: RpxTranslationService, useValue: { language: 'en', language$: of('en'), getTranslation$: (label: string) => of(label) } },
@@ -251,6 +253,58 @@ describe('Case Search filters', () => {
     expect(apply().disabled).toBe(false);
     expect(fixture.componentInstance.applied[0].queryParams).toEqual({ jurisdiction: 'Family', 'case-type': 'Private' });
     expect(localStorage.getItem(keys.metadata)).toBe('["[CASE_REFERENCE]"]');
+  });
+
+  it('ignores an unavailable saved jurisdiction without deleting it and accepts a current selection', async () => {
+    const saved = compressToUTF16(JSON.stringify(jurisdiction('Removed', [caseType('Old')])));
+    localStorage.setItem(keys.jurisdiction, saved);
+    await render([jurisdiction('Family', [caseType('Civil')]), jurisdiction('Tribunal', [caseType('Appeal')])]);
+    expect(apply().disabled).toBe(true);
+    expect(fixture.componentInstance.applied[0].queryParams).toEqual({});
+    expect(localStorage.getItem(keys.jurisdiction)).toBe(saved);
+    http.expectNone(request => request.url.includes('search-inputs'));
+
+    select(jurisdictionControl(), 'Family');
+    await refresh(fixture);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+    expect(apply().disabled).toBe(false);
+    expect(input('Subject.Name')).toBeInstanceOf(HTMLInputElement);
+    expect(localStorage.getItem(keys.jurisdiction)).toBe(saved);
+  });
+
+  it('uses the sole current jurisdiction when its saved jurisdiction is unavailable', async () => {
+    const saved = compressToUTF16(JSON.stringify(jurisdiction('Removed', [caseType('Old')])));
+    localStorage.setItem(keys.jurisdiction, saved);
+    await render([jurisdiction('Family', [caseType('Civil')])]);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+    expect(fixture.componentInstance.applied[0].queryParams).toEqual({ jurisdiction: 'Family', 'case-type': 'Civil' });
+    expect(apply().disabled).toBe(false);
+    expect(localStorage.getItem(keys.jurisdiction)).toBe(saved);
+  });
+
+  it('keeps an empty jurisdiction list usable when a saved jurisdiction is unavailable', async () => {
+    const saved = compressToUTF16(JSON.stringify(jurisdiction('Removed', [caseType('Old')])));
+    localStorage.setItem(keys.jurisdiction, saved);
+    await render([]);
+    expect(apply().disabled).toBe(true);
+    expect(fixture.componentInstance.applied[0].queryParams).toEqual({});
+    expect(localStorage.getItem(keys.jurisdiction)).toBe(saved);
+    http.expectNone(request => request.url.includes('search-inputs'));
+  });
+
+  it('forwards a user jurisdiction selection through the public wrapper output', async () => {
+    await render([jurisdiction('Family', [caseType('Civil')]), jurisdiction('Tribunal', [caseType('Appeal')])]);
+    expect(fixture.componentInstance.announced).toEqual([]);
+    select(jurisdictionControl(), 'Family');
+    await refresh(fixture);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+    expect(fixture.componentInstance.announced).toHaveLength(1);
+    expect(fixture.componentInstance.announced[0]).toBe(
+      fixture.debugElement.query(By.css('ccd-search-filters')).componentInstance.selected.jurisdiction
+    );
   });
 
   it('recovers from malformed compressed jurisdiction storage', async () => {

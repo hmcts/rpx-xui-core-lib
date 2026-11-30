@@ -8,11 +8,22 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { checkContracts } from '../scripts/check-contracts.mjs';
 import { assertInstalledSearchOutcomes } from './package/search-results/verify.mjs';
+import { assertQualificationOutcomes } from './package/query-qualification/verify.mjs';
 import { assertInstalledIntakeOutcomes } from './package/case-intake/verify.mjs';
 import { makeLaneReceipt } from '../scripts/evidence-lane-receipts.mjs';
 import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 
 const contractInventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+
+test('installed qualification requires both passing Chromium journeys exactly once', () => {
+  const options = { id: JSON.stringify(['chromium', 'public qualification controls raise the required error and restore the stored selection']), passed: true };
+  const markdown = { id: JSON.stringify(['chromium', 'public qualification Markdown responds to Welsh and preserves the English-only fallback']), passed: true };
+  assertQualificationOutcomes(Object.freeze([markdown, options]));
+  for (const invalid of [[options], [markdown, markdown], [options, markdown, options], [options, { ...markdown, passed: false }],
+    [options, { ...markdown, id: JSON.stringify(['firefox', JSON.parse(markdown.id)[1]]) }]]) {
+    assert.throws(() => assertQualificationOutcomes(invalid), assert.AssertionError);
+  }
+});
 
 test('installed intake requires each passing Chromium case exactly once', () => {
   const titles = [
@@ -655,7 +666,9 @@ addedBrowserJourneys.push(...hmctsPrimaryNavigationBrowserJourneys);
 packageIds.push('package.hmcts-primary-navigation-types');
 packageIds.push('package.workbasket-filters-graph');
 packageIds.push('package.search-results-installed');
-packageIds.push('package.case-intake-installed');
+packageIds.push('package.case-intake-installed', 'package.query-qualification-installed');
+packageIds.push('package.strict-node-strategy-extension-types', 'package.strict-commonlib-gov-ui-types', 'package.toolkit-public-contracts');
+packageIds.push('package.host-foundation-packed');
 test('registers HMCTS primary navigation across behavior, browser and selective package contracts', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   assert.deepEqual(map.features.find(row => row.feature === 'HMCTS primary navigation')?.contracts, {
@@ -903,7 +916,10 @@ addedBrowserJourneys.push(...[
   "Create Case gallery loads real definitions and resets ineligible selections",
   "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
   "Case Search gallery applies list choices and clears stored filters on Reset",
-  "Case Search gallery applies a collection item and focuses the chosen result heading"
+  "Case Search gallery applies a collection item and focuses the chosen result heading",
+  "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",
+  "gallery foundation styles the public input focus and validation states",
+  "gallery foundation loads its declared font and image assets locally"
 ]);
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

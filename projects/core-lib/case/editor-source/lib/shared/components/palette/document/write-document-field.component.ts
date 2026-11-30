@@ -243,13 +243,10 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
       return true;
     }
 
-    let validation = !this.uploadedDocument.get(WriteDocumentFieldComponent.DOCUMENT_URL).valid &&
+    const validation = !this.uploadedDocument.get(WriteDocumentFieldComponent.DOCUMENT_URL).valid &&
       !this.uploadedDocument.get(WriteDocumentFieldComponent.DOCUMENT_BINARY_URL).valid &&
       !this.uploadedDocument.get(WriteDocumentFieldComponent.DOCUMENT_FILENAME).valid;
 
-    if (this.fileSecureModeOn) {
-      validation = validation && !this.uploadedDocument.get(WriteDocumentFieldComponent.DOCUMENT_HASH).valid;
-    }
 
     return validation;
   }

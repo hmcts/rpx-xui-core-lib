@@ -38,16 +38,18 @@ async function main() {
     const cache = path.basename(path.dirname(report)) === 'cache-upgrade';
     const diagnosticMatrix = process.argv.includes('--diagnostic-matrix');
     const withMatrix = !cache && !process.argv.includes('--browser-only');
+    const withCoverage = process.argv.includes('--source-coverage');
     const expectedTabs = ['Dashboard', 'Tests'];
     if (!cache) expectedTabs.push('Browser contracts');
     if (withMatrix) expectedTabs.push('Feature evidence');
+    if (withCoverage) expectedTabs.push('Source coverage');
     const tabs = page.getByRole('tablist', { name: 'Report views' });
     assert.deepEqual(await tabs.getByRole('tab').allTextContents().then(texts => texts.map(text => text.trim())), expectedTabs);
     assert.equal(await tabs.locator('.report-density, .report-reset').count(), 0, 'layout controls stay outside the view tabs');
     assert.equal(await tabs.evaluate(list => list.parentElement.firstElementChild === list), true, 'view tabs precede layout controls');
     const dashboard = tabs.getByRole('tab', { name: 'Dashboard', exact: true });
     assert.equal(await dashboard.getAttribute('aria-selected'), 'true');
-    assert.equal(await page.locator('#TabDashboard #required-browser-evidence, #TabDashboard #feature-evidence-matrix').count(), 0);
+    assert.equal(await page.locator('#TabDashboard #required-browser-evidence, #TabDashboard #feature-evidence-matrix, #TabDashboard #source-coverage-evidence').count(), 0);
     const metrics = page.locator('#TabDashboard .report-metrics');
     const initialMetrics = await metrics.boundingBox();
     assert.ok(initialMetrics && initialMetrics.y >= 0 && initialMetrics.y < page.viewportSize().height, 'Dashboard metrics are initially in view');
@@ -62,6 +64,8 @@ async function main() {
     }
     const requiredEvidence = page.locator('#required-browser-evidence');
     const matrix = page.locator('#feature-evidence-matrix');
+    const coverage = page.locator('#source-coverage-evidence');
+    assert.equal(await coverage.count(), withCoverage ? 1 : 0);
     assert.equal(await requiredEvidence.count(), cache ? 0 : 1);
     assert.equal(await matrix.count(), withMatrix ? 1 : 0);
     if (!cache) {
@@ -138,6 +142,33 @@ async function main() {
       assert.ok(after.left > before.left, 'keyboard scroll moves the table');
       assert.ok(after.left + after.width >= after.content - 2, 'last column is reachable with keyboard');
       await page.setViewportSize({ width: 1280, height: 720 });
+    }
+    if (withCoverage) {
+      await tabs.getByRole('tab', { name: 'Source coverage', exact: true }).click();
+      assert.equal(await page.getByRole('tabpanel', { name: 'Source coverage' }).locator('#source-coverage-evidence').isVisible(), true);
+      assert.equal(await coverage.evaluate(section => getComputedStyle(section).borderRadius), '16px');
+      const summary = JSON.parse(fs.readFileSync(path.join(path.dirname(report), 'source-coverage/summary.json'), 'utf8'));
+      assert.equal(await coverage.getByText(summary.scope, { exact: true }).isVisible(), true);
+      const rows = coverage.locator('tbody tr');
+      const layers = [...Object.entries(summary.layers).map(([name, result]) => [name, result.aggregate]), ['Combined', summary.aggregate]];
+      assert.deepEqual(await rows.locator('th').allTextContents(), layers.map(([name]) => name));
+      const expectedCells = layers.map(([, aggregate]) => ['lines', 'statements', 'functions', 'branches'].map(key =>
+        `${aggregate[key].pct === null ? 'Unknown' : aggregate[key].pct + '%'} (${aggregate[key].covered}/${aggregate[key].total})`));
+      const actualCells = await rows.evaluateAll(items => items.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)));
+      assert.deepEqual(actualCells, expectedCells, 'displayed metrics match the verified summary');
+      await page.setViewportSize({ width: 390, height: 844 });
+      const region = coverage.getByRole('region', { name: 'Source coverage metrics' });
+      await region.focus();
+      // Ordered key presses prove real keyboard scrolling through the coverage columns.
+      for (let attempt = 0; attempt < 60; attempt += 1) await page.keyboard.press('ArrowRight', { delay: 20 });
+      await page.waitForFunction(element => element.scrollLeft + element.clientWidth >= element.scrollWidth - 2,
+        await region.elementHandle(), { timeout: 3000 });
+      assert.ok(await region.evaluate(element => element.scrollLeft > 0), 'coverage columns remain reachable on mobile');
+      const link = coverage.getByRole('link', { name: 'Open source coverage', exact: true });
+      await link.click();
+      await page.waitForURL(pathToFileURL(path.join(path.dirname(report), 'source-coverage/index.html')).href);
+      assert.ok(await page.locator('.coverage-summary tbody tr').count() > 0, 'the linked owned-source report loads');
+      await page.goBack();
     }
     await page.setViewportSize({ width: 1280, height: 720 });
     await dashboard.click();

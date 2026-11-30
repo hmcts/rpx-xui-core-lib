@@ -2,7 +2,7 @@
 
 Shared EXUI library consolidating capabilities from CommonLib, CCD Toolkit, Translation and Node Lib behind explicit package entry points: browser features stay selective, with server code in Node-only entries.
 
-**Status:** private Angular 20 and Node package with active migrations across CommonLib UI/services, CCD Toolkit case capabilities, Translation and Node authentication/session support. The local gallery and package checks exercise built output, but they do not establish full source-library parity, application cutover, supported release compatibility or production bundle savings. Publication remains disabled with `private: true` in both workspace and staged package.
+**Status:** private Angular 20 and Node package containing the CommonLib, CCD Toolkit, Translation and Node implementations with supported selective entry points. The local gallery and package checks exercise built output, but they do not establish full source-library parity, application cutover, supported release compatibility or production bundle savings. Publication remains disabled with `private: true` in both workspace and staged package.
 
 ## Scope
 
@@ -78,11 +78,30 @@ The package check rejects a missing, stale or watch build instead of labelling o
 
 For agent-assisted setup, testing and failure diagnosis, ask your repository-aware agent to read [the core local test skill](.agents/skills/core-local-test/SKILL.md). For example: “Use `core-local-test` to run the full local gate for this checkout, inspect the feature report and explain any failures.” It uses these repository commands and keeps local evidence separate from remote and consumer acceptance.
 
+### Gallery styles and assets
+
+The gallery owns its GOV.UK and Material foundation styles in `apps/test-host/foundation.scss` and serves the installed GOV.UK fonts and images locally. These development assets are not injected by Core. Each consuming application continues to supply its own design-system stylesheet, theme and asset paths; Core keeps component styles in its Angular entries. This clarifies the design's foundation-style boundary: there is no mandatory Core global stylesheet or automatic extra CSS request. Browser checks verify the installed input's ordinary, focus and error styles plus local font/image loading; they do not establish visual compatibility with every application's existing theme.
+
 The gallery serves the public `@hmcts/rpx-xui-core-lib/forms/validation` entry through a local development link, without source aliases. It excludes that package from prebundling so edits reach the browser. Avoid placing this checkout below an unrelated Yarn Plug'n'Play workspace, whose ancestor manifest can override esbuild resolution.
 
 Open the [translation gallery](http://127.0.0.1:4307/translation) to try Welsh text and a local service-failure scenario. The gallery returns fictional local responses and does not contact a translation service. The route is not part of the production library.
 
 Local checks require macOS or Linux with `/usr/bin/git` and Python 3. Lint covers ESLint, library TypeScript, strict validation-source and gallery/template checking, and JavaScript scripts/config/tests.
+
+### Inspect source coverage
+
+The full `test:all` gate also collects source coverage from the same native editor, Translation and Node server executions. For a shorter source-only run after a normal build:
+
+```sh
+node scripts/core-yarn.mjs build
+node scripts/core-yarn.mjs test:coverage
+```
+
+This clears previous `test-results/` and runs the three native suites sequentially under the existing run lock. Open `test-results/odhin/browser/source-coverage/index.html`; the full Odhín report also has a separate **Source coverage** tab. Standard HTML, LCOV, owned JSON, source inventories and same-run receipts are retained. Raw provider data is compressed outside the published report.
+
+Percentages cover only mapped Core TypeScript. The summary lists candidate files that were not mapped, zero-hit counters and provider mapping warnings. Unmapped files are not silently treated as covered, and an empty denominator is unknown. This is not an all-library coverage percentage: other unit layers and installed-package/browser journeys keep their separate outcome evidence. A focused coverage run does not satisfy the full gate.
+
+The pinned Angular 20.3.43/Vitest 4.1.12 development patch enables generated-bundle collection and source-map attribution. The nonempty owned-source gate rejects the builder's former empty-success result. Coverage-disabled and installed-package runs retain their ordinary target configuration; revalidate this tooling patch when upgrading either runner.
 
 ## Replaying contract evidence
 
@@ -151,7 +170,7 @@ Treat these as migration contract changes or explicit package tradeoffs, not sil
 
 `yarn build` compiles the Node tree as CommonJS alongside the Angular output. The tarball includes its own `node/package.json` marker and declarations. `yarn test:node` runs the Node utility contracts, migrated server Jest suite and build-watch regression; the aggregate gate also requires their native TAP report. Packed-package checks exercise `/node`, `/node/server`, `/node/server/auth` and `/node/server/session` in isolated consumers, verify strict declarations and runtime dependency resolution, and reject browser imports. Browser/gallery watch does not watch Node source; run `yarn build` after Node edits.
 
-The full gate records the migrated Node server suite in native Jest JSON at `test-results/node-server.json`, bound to the source snapshot and run through its own `nodeServerUnit` receipt. All 178 current cases are required by stable spec-path/full-name identity and grouped into authentication strategy, login-handler failure completion, OIDC, token refresh, OAuth2, service authentication, application middleware, file sessions, Redis sessions, content security policy, local HTTP session behavior and logger namespace isolation in the feature matrix. Missing cases, skipped/todo/expected-failure outcomes, retries, zero-expectation cases, interruption, runtime errors, inconsistent totals and changed report bytes cannot satisfy this gate. Every executed outcome in every supervised lane must be registered in `tests/contracts.json` and `tests/feature-evidence-map.json`. The full gate rejects missing, duplicate and unregistered outcomes; adding a passing test without its feature mapping cannot silently expand the suite outside the reviewed inventory. These are required test outcomes, not a claim of complete behavioral coverage; inherited Istanbul exclusions remain in the migrated source. Focused `yarn test:node` and `yarn test:node:server` commands produce local results but do not replace the supervised full-run receipts.
+The full gate records the migrated Node server suite in native Jest JSON at `test-results/node-server.json`, bound to the source snapshot and run through its own `nodeServerUnit` receipt. All registered cases are required by stable spec-path/full-name identity and grouped into authentication strategy, login-handler failure completion, OIDC, token refresh, OAuth2, service authentication, application middleware, file sessions, Redis sessions, content security policy, local HTTP session behavior and logger namespace isolation in the feature matrix. Missing cases, skipped/todo/expected-failure outcomes, retries, zero-expectation cases, interruption, runtime errors, inconsistent totals and changed report bytes cannot satisfy this gate. Every executed outcome in every supervised lane must be registered in `tests/contracts.json` and `tests/feature-evidence-map.json`. The full gate rejects missing, duplicate and unregistered outcomes; adding a passing test without its feature mapping cannot silently expand the suite outside the reviewed inventory. These are required test outcomes, not a claim of complete behavioral coverage; source coverage is reported separately from these outcome counts. Focused `yarn test:node` and `yarn test:node:server` commands produce local results but do not replace the supervised full-run receipts.
 
 ### Node content security policy
 
@@ -435,7 +454,7 @@ Run the browser and package gates serially in each checkout. The gallery paths a
 The local checks provide Core-only evidence. Before application cutover, each app owner needs to validate the real configuration and endpoints, owner-hash delivery, storage isolation, a single shared FilterService token across all widgets and direct consumers, and rendered accessibility. The packed candidate and synthetic galleries leave the current application integrations in CommonLib.
 
 
-The `ui/find-person` entry contains the CommonLib component and service with request-local filtering for built-in mapping methods and immediate stale-search cancellation. Legacy direct-selection calls without a control-value event can leave an older search active; instances sharing a default or identical idValue still have duplicate input, hint and error IDs, and the accessible name falls back to English when a translation is unavailable or blank; while pending, the name includes the English translation-in-progress marker; the real Welsh phrase and screen-reader behaviour remain unverified. Multiple instances sharing one parent FormGroup still share a control and can issue duplicate lookups; replacing the parent group after initialization is unverified. The service also retains the prior user ID if details are absent, and overrides that read mutable public fields are not request-isolated. These limitations are recorded as known gaps in the local report. Hint and error DOM IDs now include the supplied idValue; consumers with hard-coded references must be checked during cutover. The component retains the legacy selector and the service is a new public entry; real consumer identity, provider configuration and accessibility must be verified before adoption.
+The `ui/find-person` entry contains the CommonLib component and service with request-local filtering for built-in mapping methods and immediate stale-search cancellation. Selecting a person cancels pending and active lookups. Default instances receive distinct input, hint and error IDs; caller-supplied idValue values must be unique. Consumer-owned focus links need an explicit stable idValue because generated defaults can change after component recreation. The accessible name falls back to English when a translation is unavailable or blank; while pending, the name includes the English translation-in-progress marker; the real Welsh phrase and screen-reader behaviour remain unverified. Multiple instances sharing one parent FormGroup still share a control and can issue duplicate lookups; replacing the parent group after initialization is unverified. The service also retains the prior user ID if details are absent, and overrides that read mutable public fields are not request-isolated. Remaining limitations are recorded in the local report. Hint and error DOM IDs are scoped to the component's effective ID; consumers must validate external references during cutover. The component retains the legacy selector and the service is a new public entry; real consumer identity, provider configuration and accessibility must be verified before adoption.
 
 The `ui/find-task-name`, `ui/search-work-type` and `ui/find-work-type` entries expose separate migrated lookups. The standalone work-type search renders a translated visible label by default; callers that already render an external label can set `showLabel` to `false`, while `find-work-type` continues to use its configured label. The picker expects the nested task-type response used by the Webapp Pact, while the existing public `TaskService` model also permits flat records. When a picker encounters an incompatible response or malformed cached JSON, later searches for that service use an uncached, no-write request for the lifetime of that picker. This leaves shared cache entries and other consumers untouched, but can increase requests and a recreated picker can encounter the same incompatible cache again. Multiple default lookup IDs can still collide. The synthetic host and local package graphs do not establish real-consumer adoption, backend schema completeness or assistive-technology acceptance.
 
@@ -487,6 +506,12 @@ The Core rich-text editor has Chromium journeys for text entry and ordered-list 
 
 Core error-summary links use a route-relative Angular fragment. In consumer apps with `<base href="/">`, a raw `href="#fieldId"` can resolve to the application root instead of the current case route. The local Chromium journey starts from a nested route and checks that the error target, route and unsaved form value survive. Consumer-app routing and provider integration still need acceptance.
 
+### Document required-file feedback and submission integrity
+
+Core corrects an inherited document-field feedback issue: leaving an empty mandatory secure upload with Tab now shows `File required`, as the non-secure upload does. The legacy check incorrectly depended on an invalid hash control, although that control has no required validator. The three existing required document-reference validators still determine validity; the client hash control keeps its existing validation, and upload payloads and secure/non-secure response shapes are unchanged. Consumers that assert the absence of this error must update that expectation.
+
+The native editor suite exercises actual document form registration, route/cache precedence, secure error recovery and upload teardown, together with hidden-field purging, wizard visibility overrides and rich-text validity/content retention. Run `node scripts/core-yarn.mjs build`, then `node scripts/core-yarn.mjs test:editor` for the source checks; After `test:package`, `test:editor:packed` runs the editor harness with the built archive installed. Public Core imports resolve to that archive, while internal mapper and component fixtures can still use copied source; a passing native case count is not independent installed-implementation proof for every owner. The package checks verify installed public APIs, runtime contracts and loading boundaries separately. `test:all` remains the complete local gate. These controlled local checks do not establish live document-service or application adoption acceptance.
+
 ### Case browser data and accessibility corrections
 
 Core intentionally corrects these legacy failure paths:
@@ -520,7 +545,7 @@ Ordinary cells use the canonical Core read components, including nested complex 
 
 Case selection now has translated checkbox names. Each result table owns its checkbox and caption IDs and has a separate pagination registration, and one Enter press on the sort link emits one consumer sort event. Use the checkbox's accessible name or the table-scoped `data-test="search-result-summary__text"` selector in user-interface tests. Pagination uses its existing translated `page` label. The Toolkit caption could count a draft twice and show a final row beyond the end of a local result set. The caption now reports the rows displayed on each local page, including each draft once. Server-paged results retain their separate draft count and use the number of rows returned for the current page. Nested read-only fields pass their optional form context directly to the label substitutor. This avoids Angular matching an unrelated edit-form directive on a results row. The writer still uses its original forms module. ComponentLauncher keeps Toolkit’s first-custom-argument rule, including its existing exception for a present display parameter that does not match `#ARGUMENT(...)`. Library and installed fixture evidence apply to synthetic hosts. Manage Case adoption remains a separate application change.
 
-Run `yarn test:browser search-results/search-results.spec.mjs` for the gallery journeys. The focused native checks run with `yarn ng run editor-tests:vitest --watch=false --include="**/search-result*.spec.ts" --include="**/search-read*.spec.ts" --include="**/search-advanced-read.spec.ts"`. The package gate (`yarn build` followed by `yarn test:package`) installs the archive, compiles both Manage Case template shapes and checks cold requests, a history-only route, explicit vendor wiring, and the missing-payment-peer build outcome. Application cutover, live transport and the four-library compatibility gate require separate consumer evidence.
+Run `yarn test:browser search-results/search-results.spec.mjs` for the gallery journeys. The focused native checks run with `XUI_VITEST_RECEIPT=test-results/focused/search-results.json node scripts/core-yarn.mjs ng run editor-tests:vitest --watch=false --include="**/search-result*.spec.ts" --include="**/search-read*.spec.ts" --include="**/search-advanced-read.spec.ts"`. The package gate (`yarn build` followed by `yarn test:package`) installs the archive, compiles both Manage Case template shapes and checks cold requests, a history-only route, explicit vendor wiring, and the missing-payment-peer build outcome. Application cutover, live transport and the four-library compatibility gate require separate consumer evidence.
 
 ### Case creation intake
 
@@ -532,7 +557,7 @@ The migration also closes an inherited malformed-session edge case: missing, unp
 
 Configure the host's HTTP, translation, configuration and shared jurisdiction providers as shown in `apps/test-host/create-case-filters.ts`. Toolkit installed an HTTP client indirectly through its translation module; the Core intake uses the host's configured client. In a mixed Manage Case application, bind Core's `JurisdictionService` to the existing Toolkit instance so the retained wizard reads the jurisdiction and current case type announced by intake. Merely importing the two classes does not share their state. Application cutover, supported peers and registry release still need their own evidence.
 
-Run `yarn test:browser create-case-filters/create-case-filters.spec.mjs` for the gallery or `yarn ng run editor-tests:vitest --watch=false --include="**/case-filter-intake.spec.ts"` for the component and service contracts. `yarn build` followed by `yarn test:package` checks the installed public entries, production Angular output and browser journeys from one candidate archive.
+Run `yarn test:browser create-case-filters/create-case-filters.spec.mjs` for the gallery or `XUI_VITEST_RECEIPT=test-results/focused/intake.json node scripts/core-yarn.mjs ng run editor-tests:vitest --watch=false --include="**/case-filter-intake.spec.ts"` for the component and service contracts. `yarn build` followed by `yarn test:package` checks the installed public entries, production Angular output and browser journeys from one candidate archive.
 
 ### Case Search filters
 
@@ -544,9 +569,13 @@ Core result headings are unique per table. Bind `[resultsHeadingId]="results.hea
 
 Keep the host's HTTP, translation and shared state providers, as shown in `apps/test-host/search-filters.ts`. When mixing Core with Toolkit, explicitly bind matching stateful service tokens to the host's existing instances; identical class names do not share state. Metadata-selected Organisation writers also need the host's Core `OrganisationService` and `OrganisationConverter` bindings. The local tests prove Text, conditional Complex, FixedList, MultiSelectList and text Collection paths, not every possible CCD metadata shape or a real Manage Case search cutover.
 
-Run `yarn test:browser search-filters/search-filters.spec.mjs` for the gallery and `yarn ng run editor-tests:vitest --watch=false --include="**/search-filters.spec.ts"` for the focused native contracts. The full `yarn test:all` also exercises these public imports against the physically installed archive through the packed editor suite.
+Run `yarn test:browser search-filters/search-filters.spec.mjs` for the gallery and `XUI_VITEST_RECEIPT=test-results/focused/search-filters.json node scripts/core-yarn.mjs ng run editor-tests:vitest --watch=false --include="**/search-filters.spec.ts"` for the focused native contracts. The full `yarn test:all` also exercises these public imports against the physically installed archive through the packed editor suite.
 
 The strict gallery uses exact-version, declaration-only Yarn patches for Media Viewer 4.2.49's `MomentDatePipe` overloads and datetime-picker 20.1.0's nullable date-filter callback. Their JavaScript is unchanged; `skipLibCheck` stays disabled. These root resolutions do not propagate to consuming applications. Remove each patch when its owning package publishes compatible declarations and the strict gallery, installed-package and consumer checks pass; unpatched strict consumers remain part of the open compatibility gate.
+
+### Case-field label placeholders
+
+Core keeps the original label if placeholder substitution exceeds 64,000,000 logical work units, 1,000,000 root own-field visits or 4,000,000 UTF-16 code units of intermediate text. A finite expansion can exceed a limit. In that case the whole original template is displayed, including unresolved placeholders. Each substitution call starts with a fresh budget. These counters describe the scanner's work on ordinary form data. They provide no universal timing or memory bound. Recovery during a language change on the same rendered field still needs a separate integration check.
 
 ### Case editor activity polling
 
@@ -569,7 +598,7 @@ The migration ignores late field responses after a newer selection, clears dynam
 
 The base Toolkit case-editor migration merged in PR [#73](https://github.com/hmcts/rpx-xui-core-lib/pull/73). The interpreter-language and flag-title pipes update when their input objects change; unit and rendered-host tests cover both behaviors. The field-control replacement logic also recalculates validity after inheriting validators. These are merged Core behaviors; they do not prove application adoption or release acceptance.
 
-The open PR [#114](https://github.com/hmcts/rpx-xui-core-lib/pull/114) adds case-flag lifecycle fixes: a new flag remains selectable when no persisted detail exists, submission preserves existing `partyFlags.details` while excluding the `FlagLauncher`, failed submission retains the original snapshot for retry, and successful completion clears it. Unit contracts exercise the real selector-to-`CaseEditComponent.submitForm()` payload mapping. The Chromium host currently mounts only `ManageCaseFlagsComponent` with synthetic data; it does not exercise the production writer, full flag wizard, CYA navigation or application provider wiring. A complete browser journey through those real components remains a concrete test gap.
+Case-flag lifecycle fixes preserve existing `partyFlags.details` while excluding the `FlagLauncher`, retain the original snapshot after failed submission and clear it on success. The required Chromium journey now exercises the real flag writer and wizard in a synthetic host, submits through `CaseEditComponent.submitForm()`, and checks preserved details, callback failure, identical retry and successful cleanup. It also exercises Welsh interpreter choices. These local source and installed-package checks do not establish a full application route/CYA journey, live backend callbacks or consumer provider acceptance.
 
 The migrated editor uses the datetime-picker package's own toggle because its current picker does not satisfy the legacy Material toggle's Angular type contract. Package compilation and Chromium checks cover keyboard opening and date selection; consumer verification remains required.
 
@@ -579,7 +608,7 @@ Complex-field templates retain the Toolkit `formGroup` binding with a narrow typ
 
 PR [#104](https://github.com/hmcts/rpx-xui-core-lib/pull/104) added the selective `case/notifier` entry while preserving the editor re-export. Its graph checks exclude payment and Media Viewer from notifier-only imports. `test:editor`, `test:editor:loading` and `test:editor:packed` exercise browser behavior, package graphs and the packed build; real consumer adoption and peer compatibility remain separate gates. See [editor compatibility evidence](tests/editor/DEPENDENCIES.md).
 
-The aggregate feature matrix requires the five editor Playwright drivers as well as the Vitest browser scenarios, with separately bound native reports. `test-results/editor/features.html` describes Vitest browser scenarios only; driver results are in `driver.json` and `driver-junit.xml`. These show required test outcomes, not a code-coverage percentage or complete consumer acceptance.
+The aggregate feature matrix requires every registered editor Playwright journey as well as the Vitest browser scenarios, with separately bound native reports. `test-results/editor/features.html` describes Vitest browser scenarios only; driver results are in `driver.json` and `driver-junit.xml`. These show required test outcomes, not a code-coverage percentage or complete consumer acceptance.
 
 The full local suite now runs the editor source, selective-loading and packed checks before its existing contract gate. Editor feature results are written to `test-results/editor/features.html` and `test-results/editor-packed/features.html`. The source-based editor contracts also appear in the aggregate feature evidence matrix when the complete evidence run succeeds; the packed check remains a separate full-suite gate. A full-suite pass also requires every earlier gate, including lint, to pass.
 
@@ -662,3 +691,47 @@ Run the focused native controls checks with `node --test tests/form-primitives/*
 The CommonLib `xuilib-hmcts-main-wrapper` and `xuilib-hmcts-primary-navigation` components are exposed as separate `ui/hmcts-main-wrapper` and `ui/hmcts-primary-navigation` entries. Their source is CommonLib commit `f8566da8a53bff16177deeef824a0642a631285c`; both retain their original Crown Copyright licence. The wrapper depends only on Core's error summary, banner and translation entries; primary navigation depends on translation. Approve Org is the confirmed consumer. Neither entry imports the CommonLib aggregate module.
 
 The public inputs, selectors, translated text, projected content, summary-error `isFromValid` spelling, and `backEvent` output are retained. The legacy `any` error-message type remains under a narrow lint exception. CommonLib declares action callbacks as returning `{}`, while Manage Org's current wrapper uses `void`; Core exposes `void` because the wrapper ignores callback results. This intentionally widens which consumer callbacks type-check, but changes the exported return type, so the package contract compiles both shapes and consumer builds must still be checked before adoption. Two keyboard-access issues are corrected: event-only Back navigation now renders a real button, and wrapper action callbacks render real buttons instead of anchors without `href`. With `backLink` set, Back remains a router link and still emits `backEvent`. An empty or absent primary-navigation label uses the translated `Primary navigation` fallback, avoiding an empty `aria-label` and preserving an accessible name. The navigation Sass uses the public GOV.UK base module because the legacy `objects/width-container` path no longer exports its mixins in the current GOV.UK version. These intentional compatibility or build adjustments are documented for consumer review. Browser contracts cover route and event paths, validation/banner/action content, signed-in visibility, navigation state, keyboard operation and accessibility; package contracts check public declarations and isolate both entry graphs. Local synthetic-host evidence does not replace Approve Org's adoption and end-to-end acceptance.
+
+
+### Query qualification
+
+Run `yarn start` and open `http://localhost:4307/query-qualification` to try the required option, return to a saved selection and switch a Markdown detail to Welsh. Use `QueryQualificationModule` from `@hmcts/rpx-xui-core-lib/case/query-qualification` with the host HTTP, router, Markdown and Core translation providers. The gallery uses synthetic questions, including one with English-only guidance.
+
+After `yarn build`, `yarn test:package` installs the archive in a separate Angular host and checks those two journeys against its production build. Its dependencies omit the editor, media viewer, payment component and NgRx. The package receipt records the gallery source, archive and resolved lockfile hashes.
+
+### Source compatibility and local verification
+
+Core keeps feature imports separate. Consolidating the repositories does not require an application to import the whole library. Use the entry that owns the required contract; matching class names do not always mean matching APIs.
+
+| Previous contract | Core entry and migration note |
+| --- | --- |
+| Toolkit writer, workflow and shared services | `case/editor-source`; smaller existing feature entries remain available. |
+| Toolkit test builders and mocks, including `createCaseEventTrigger` | `case/testing`; keep this entry out of application production imports. |
+| Toolkit `AddressModel`, `AddressOption`, `WriteAddressFieldComponent`, `LoadingSpinnerModule` and `WorkbasketInput` | Use the Toolkit-compatible editor owner. CommonLib and standalone entries contain distinct contracts with some of the same names. Legacy `WorkbasketInput` wraps `workbasketInputs`; the standalone interface describes one item. |
+| CommonLib `GovUiService` | `ui/form-group`; retains its empty public constructor and root injection identity. |
+| CommonLib aggregate module and component arrays | Compose the existing selective feature modules instead of `ExuiCommonLibModule`, `COMMON_COMPONENTS` or `GOV_UI_COMPONENTS`. These aggregates are deliberately not recreated. |
+| Node `Strategy` protected extensions | The legacy redaction marker and JSON replacer remain available to subclasses. Default Core diagnostics still avoid option, profile and error payloads. The compatibility helper does not guarantee that arbitrary caller-added logs are safe. |
+
+Workbasket filtering has an intentional API split. The `case/workbasket-filters` controller exposes programmatic filtering, selection, form state and `PARAM_*` constants through `rpx-workbasket-filters`, with explicit service ports and a projected field renderer. The `case/editor-source` adapter retains `ccd-workbasket-filters`, `jurisdictions`, `defaults`, `onApply`, `onReset`, the converted `caseFields` cache and `getCaseFields`. Callers using one legacy component for both roles must adapt imports, template projection and provider bindings. This is not a drop-in single-class replacement.
+
+Use Node 24.22.2 and the repository's pinned Yarn. Run `yarn build`, `yarn lint`, `yarn test:node:server` and `yarn test:editor` for focused feedback; run `yarn test:all` for the complete local acceptance workflow before pushing. `yarn test:package` installs the built archive and checks public declarations and selective loading. `yarn test:editor:packed` then replays editor contracts against that installed package. The Toolkit public-contract check compiles all 513 names in the recorded Toolkit API inventory under strict Node and bundler resolution; it checks import ownership, test-helper identity and production/test graph separation. API counts do not establish complete behavioural coverage or application adoption.
+
+### Markdown provider migration and instance isolation
+
+When rendering Core Markdown fields, replace `provideMarkdown(config)` or the providers from `MarkdownModule.forRoot(config)` with:
+
+```ts
+import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+// At the original application or feature provider boundary:
+providers: [provideCoreMarkdown(config)]
+```
+
+Keep a plain `MarkdownModule` import where the host also uses ngx declarations. `FieldReadModule` stays provider-free. The helper supplies one original SDK service and records its sanitizer and extensions at the injector that owns it. Child token overrides cannot silently replace an inherited service's policy. An unregistered stock service now reports the missing provider and clears stale content; this is an explicit migration prerequisite. A custom `parse` override remains authoritative, including its existing responsibility for sanitization.
+
+Each stock render uses its own Marked parser, so sibling fields and later content changes no longer overwrite one another's link policy. Core does not change the global parser. Standard parser contexts are isolated; opaque caller subclasses retain their own state. Existing service identity, configured renderer/options, reloads and highlighting remain supported.
+
+On a current parse or sanitizer failure, Core clears stale content and forwards the original error to Angular's `ErrorHandler`. A highlighting failure keeps the newly rendered sanitized HTML while reporting the error. Obsolete asynchronous results and writes after destruction are ignored. This does not cancel caller promises or establish SSR support.
+
+### Search filter restoration
+
+A saved jurisdiction is restored only if it exists in the current jurisdiction list. An unavailable saved choice stays in storage but does not dereference missing metadata; the existing sole-current-jurisdiction default still applies. With zero or several current jurisdictions, the user can make a valid current selection. Core also corrects the wrapper's misspelled event binding so `onJurisdiction` reaches its consumer. Native and browser regressions cover these intentional corrections.

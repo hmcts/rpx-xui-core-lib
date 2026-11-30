@@ -1,8 +1,44 @@
 diff --git a/src/builders/unit-test/builder.js b/src/builders/unit-test/builder.js
-index 225bb46711c05dda30dc1fcf49a56912aeded60d..5a7a0ed172673db9a64e4c0242337582114fb1f4 100755
+index 225bb46711c05dda30dc1fcf49a56912aeded60d..166a1abb00e901a8f8faaaeee3dd5bb29d6b5f62 100755
 --- a/src/builders/unit-test/builder.js
 +++ b/src/builders/unit-test/builder.js
-@@ -304,7 +304,7 @@ function setupBrowserConfiguration(browsers, debug, projectSourceRoot) {
+@@ -13,6 +13,8 @@
+ exports.execute = execute;
+ const node_assert_1 = __importDefault(require("node:assert"));
+ const node_crypto_1 = require("node:crypto");
++const node_fs_1 = require("node:fs");
++const node_url_1 = require("node:url");
+ const node_module_1 = require("node:module");
+ const node_path_1 = __importDefault(require("node:path"));
+ const virtual_module_plugin_1 = require("../../tools/esbuild/virtual-module-plugin");
+@@ -180,7 +182,9 @@
+                 node_assert_1.default.fail('A full and/or incremental build result is required from the application builder.');
+             }
+             (0, node_assert_1.default)(result.files, 'Builder did not provide result files.');
+-            await (0, application_builder_1.writeTestFiles)(result.files, outputPath);
++            await (0, application_builder_1.writeTestFiles)(normalizedOptions.codeCoverage
++                ? normalizeCoverageSourceMaps(result.files, workspaceRoot)
++                : result.files, outputPath);
+             instance ??= await startVitest('test', undefined /* cliFilters */, {
+                 // Disable configuration file resolution/loading
+                 config: false,
+@@ -239,6 +243,15 @@
+                                 ...(normalizedOptions.codeCoverage?.exclude ?? []),
+                                 '**/*.{test,spec}.?(c|m)ts',
+                             ];
++                            if (normalizedOptions.codeCoverage) {
++                                // Test bundles also contain production code. Vitest 4 collects with the
++                                // global exclusions, not only the injected project's exclusions.
++                                context.vitest.config.coverage.exclude = [...new Set([
++                                    ...context.vitest.config.coverage.exclude.filter((pattern) => !project.config.include.includes(pattern)),
++                                    ...project.config.coverage.exclude,
++                                    '**/*.map',
++                                ])];
++                            }
+                         },
+                     },
+                 ],
+@@ -304,7 +317,7 @@
      }
      const browser = {
          enabled: true,
@@ -11,3 +47,44 @@ index 225bb46711c05dda30dc1fcf49a56912aeded60d..5a7a0ed172673db9a64e4c0242337582
          headless: browsers.some((name) => name.toLowerCase().includes('headless')),
          instances: browsers.map((browserName) => ({
              browser: normalizeBrowserName(browserName),
+@@ -317,6 +330,29 @@
+     const uuidSuffix = (0, node_crypto_1.randomUUID)().slice(0, 8);
+     return node_path_1.default.join('dist', 'test-out', `${datePrefix}-${uuidSuffix}`);
+ }
++function normalizeCoverageSourceMaps(files, workspaceRoot) {
++    const output = { ...files };
++    for (const [name, file] of Object.entries(files)) {
++        if (!name.endsWith('.js.map') || file.origin !== 'memory') {
++            continue;
++        }
++        const map = JSON.parse(Buffer.from(file.contents).toString('utf8'));
++        if (map.sourceRoot || !Array.isArray(map.sources)) {
++            continue;
++        }
++        const sources = map.sources.map((source) => {
++            if (typeof source !== 'string' || /^[a-z][a-z\d+.-]*:/i.test(source)) {
++                return source;
++            }
++            const filename = node_path_1.default.resolve(workspaceRoot, source);
++            return filename.startsWith(workspaceRoot + node_path_1.default.sep) && (0, node_fs_1.existsSync)(filename)
++                ? (0, node_url_1.pathToFileURL)(filename).href
++                : source;
++        });
++        output[name] = { ...file, contents: Buffer.from(JSON.stringify({ ...map, sources })) };
++    }
++    return output;
++}
+ function generateCoverageOption(codeCoverage, workspaceRoot, outputPath) {
+     if (!codeCoverage) {
+         return {
+@@ -325,7 +361,9 @@
+     }
+     return {
+         enabled: true,
+-        excludeAfterRemap: true,
++        // Generated bundle paths differ from the original source paths after remapping.
++        // Consumers must filter final reports to their explicit production-source ownership.
++        excludeAfterRemap: false,
+         include: [`${(0, path_1.toPosixPath)(node_path_1.default.relative(workspaceRoot, outputPath))}/**`],
+         // Special handling for `reporter` due to an undefined value causing upstream failures
+         ...(codeCoverage.reporters

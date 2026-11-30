@@ -81,7 +81,9 @@ export class SearchFiltersComponent implements OnInit {
   }
 
   public ngOnInit(): void {
-    const jurisdiction = this.getValuesFromLocalStorage();
+    const savedJurisdiction = this.getValuesFromLocalStorage();
+    const jurisdiction = this.jurisdictions.some(item => item.id === savedJurisdiction?.id)
+      ? savedJurisdiction : null;
     if (this.jurisdictions.length === 1 || jurisdiction) {
       this.selected.jurisdiction = this.jurisdictions[0];
       if(jurisdiction) {

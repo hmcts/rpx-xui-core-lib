@@ -19,6 +19,10 @@ export class PlaceholderService {
 // eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace PlaceholderService {
     export class PlaceholderSubstitutor {
+        private static readonly MAX_WORK_UNITS = 64_000_000;
+        private static readonly MAX_ROOT_FIELD_VISITS = 1_000_000;
+        private static readonly MAX_INTERMEDIATE_TEXT_UNITS = 4_000_000;
+
         private static readonly PLACEHOLDER_CONTENT_PATTERN = /^[a-zA-Z0-9_.\]\[]+$/;
         private static readonly PLACEHOLDER_PATTERN = /\$\{[a-zA-Z0-9_.\]\[]+\}/;
         private static readonly STARTING_PLACEHOLDER = '$';
@@ -42,6 +46,9 @@ ___
         private readonly resolvedFormValues: Record<string, unknown>[] = [];
         private readonly pageFormFields: object;
         private readonly originalStringToResolve: string;
+        private workUnits = 0;
+        private rootFieldVisits = 0;
+        private limitReached = false;
 
         private static wrapPlaceholder(str: string): string {
             return `${this.PLACEHOLDER_START}${str}${this.PLACEHOLDER_END}`;
@@ -54,10 +61,19 @@ ___
         }
 
         public resolvePlaceholders(): string {
-            while (this.hasUnresolvedPlaceholder()) {
+            this.workUnits = 0;
+            this.rootFieldVisits = 0;
+            this.limitReached = false;
+
+            if (typeof this.stringToResolve === 'string'
+                && this.stringToResolve.length > PlaceholderSubstitutor.MAX_INTERMEDIATE_TEXT_UNITS) {
+                this.limitReached = true;
+            }
+
+            while (!this.limitReached && this.hasUnresolvedPlaceholder()) {
                 this.resetPlaceholderSubstitutor();
-                while (this.doesPlaceholderContainCollectionItems()) {
-                    while (this.isScanningStringToResolve()) {
+                while (!this.limitReached && this.doesPlaceholderContainCollectionItems()) {
+                    while (!this.limitReached && this.isScanningStringToResolve()) {
                         if (this.isStartPlaceholderAndNotCollecting()) {
                             this.setStartCollecting();
                         } else if (this.isCollecting) {
@@ -69,24 +85,67 @@ ___
                         }
                         this.scanIndex++;
                     }
-                    this.appendOriginalStringIfCollectionItemAsPlaceholder();
+                    if (!this.limitReached) {
+                        this.appendOriginalStringIfCollectionItemAsPlaceholder();
+                    }
                 }
+            }
+            if (this.limitReached) {
+                this.stringToResolve = this.originalStringToResolve;
             }
             return this.stringToResolve;
         }
 
+        private consumeWork(units: number): boolean {
+            if (!Number.isSafeInteger(units) || units < 0
+                || units > PlaceholderSubstitutor.MAX_WORK_UNITS - this.workUnits) {
+                this.limitReached = true;
+                return false;
+            }
+            this.workUnits += units;
+            return true;
+        }
+
+        private consumeRootFieldVisits(visits: number): boolean {
+            if (!Number.isSafeInteger(visits) || visits < 0
+                || visits > PlaceholderSubstitutor.MAX_ROOT_FIELD_VISITS - this.rootFieldVisits) {
+                this.limitReached = true;
+                return false;
+            }
+            this.rootFieldVisits += visits;
+            return true;
+        }
+
+        private canAddTextUnits(currentLength: number, addedLength: number): boolean {
+            if (addedLength < 0 || addedLength > PlaceholderSubstitutor.MAX_INTERMEDIATE_TEXT_UNITS - currentLength) {
+                this.limitReached = true;
+                return false;
+            }
+            return true;
+        }
+
         private isScanningStringToResolve(): boolean {
-            return this.scanIndex < this.stringToResolve.length;
+            if (this.scanIndex >= this.stringToResolve.length) {
+                return false;
+            }
+            return this.consumeWork(1);
         }
 
         private doesPlaceholderContainCollectionItems(): boolean {
+            if (!this.consumeWork(1)) {
+                return false;
+            }
             return this.numberCollectionItemsAsPlaceholder-- > 0;
         }
 
         private hasUnresolvedPlaceholder(): boolean {
-            return this.stringToResolve
-                && typeof this.stringToResolve === 'string'
-                && !!this.stringToResolve.match(PlaceholderSubstitutor.PLACEHOLDER_PATTERN);
+            if (!this.stringToResolve || typeof this.stringToResolve !== 'string') {
+                return false;
+            }
+            if (!this.consumeWork(this.stringToResolve.length)) {
+                return false;
+            }
+            return !!this.stringToResolve.match(PlaceholderSubstitutor.PLACEHOLDER_PATTERN);
         }
 
         private isStartPlaceholderAndNotCollecting(): boolean {
@@ -112,15 +171,35 @@ ___
         }
 
         private substitute(): void {
-            if (this.isMatchingPlaceholderPattern() && this.isFieldIdInFormFields()) {
-                this.updateNumberOfCollectionItemsAsPlaceholder();
-                if (this.isFieldIdToSubstituteReferringItself()) {
+            if (this.limitReached) {
+                return;
+            }
+
+            if (!this.isMatchingPlaceholderPattern()) {
+                if (!this.limitReached) {
                     this.substituteWithEmptyString();
-                } else {
-                    this.substituteFromFormFields();
                 }
-            } else {
-                this.substituteWithEmptyString();
+            } else if (!this.limitReached && this.consumeWork(this.fieldIdToSubstitute.length)) {
+                if (this.isFieldIdInFormFields()) {
+                    if (this.limitReached) {
+                        return;
+                    }
+                    this.updateNumberOfCollectionItemsAsPlaceholder();
+                    if (this.limitReached) {
+                        return;
+                    }
+                    if (this.isFieldIdToSubstituteReferringItself()) {
+                        this.substituteWithEmptyString();
+                    } else {
+                        this.substituteFromFormFields();
+                    }
+                } else if (!this.limitReached) {
+                    this.substituteWithEmptyString();
+                }
+            }
+
+            if (this.limitReached) {
+                return;
             }
             this.isCollecting = false;
             this.fieldIdToSubstitute = '';
@@ -128,6 +207,11 @@ ___
 
         private appendOriginalStringIfCollectionItemAsPlaceholder(): void {
             if (this.collectionItemIndex < this.numberCollectionItemsAsPlaceholder - 1) {
+                const addedLength = PlaceholderSubstitutor.NEW_LINE.length + this.originalStringToResolve.length;
+                if (!this.consumeWork(addedLength)
+                    || !this.canAddTextUnits(this.stringToResolve.length, addedLength)) {
+                    return;
+                }
                 this.stringToResolve += PlaceholderSubstitutor.NEW_LINE + this.originalStringToResolve;
                 this.collectionItemIndex += 1;
                 this.resolvedFormValues[this.collectionItemIndex] = {};
@@ -144,6 +228,9 @@ ___
         }
 
         private isMatchingPlaceholderPattern(): boolean {
+            if (!this.consumeWork(this.fieldIdToSubstitute.length)) {
+                return false;
+            }
             return !!this.fieldIdToSubstitute.match(PlaceholderSubstitutor.PLACEHOLDER_CONTENT_PATTERN);
         }
 
@@ -181,8 +268,29 @@ ___
             return fieldValue ? fieldValue as string : '';
         }
 
+        private chargePageFormFieldsClone(): boolean {
+            if (!this.pageFormFields || (typeof this.pageFormFields !== 'object' && typeof this.pageFormFields !== 'function')) {
+                return true;
+            }
+            const form = this.pageFormFields as Record<string, unknown>;
+            let enumerableFieldCount = 0;
+            // Charge once for each key enumerated here and reserve one visit for the upcoming shallow clone.
+            for (const fieldId in form) {
+                if (Object.prototype.hasOwnProperty.call(form, fieldId)) {
+                    if (!this.consumeWork(1) || !this.consumeRootFieldVisits(1)) {
+                        return false;
+                    }
+                    enumerableFieldCount++;
+                }
+            }
+            return this.consumeWork(enumerableFieldCount) && this.consumeRootFieldVisits(enumerableFieldCount);
+        }
+
         private getNumberOfCollectionItemsIfAny(): number {
             const fieldIds = this.fieldIdToSubstitute.split('.');
+            if (!this.chargePageFormFieldsClone()) {
+                return 1;
+            }
             let pageFormFieldsClone = FieldsUtils.cloneObject(this.pageFormFields);
             let numberCollectionItemsAsPlaceholder = 1;
 
@@ -207,24 +315,109 @@ ___
         private updateNumberOfCollectionItemsAsPlaceholder(): void {
             if (this.fieldIdToSubstitute.split('.').length > 1) {
                 const newNumber = this.getNumberOfCollectionItemsIfAny();
-                this.numberCollectionItemsAsPlaceholder = Math.max(newNumber, this.numberCollectionItemsAsPlaceholder);
+                if (!this.limitReached) {
+                    this.numberCollectionItemsAsPlaceholder = Math.max(newNumber, this.numberCollectionItemsAsPlaceholder);
+                }
             }
         }
 
         private substituteFromFormFields(): void {
             this.doSubstitution(this.getSubstitutionValueOrEmpty());
-            this.resetScanIndexAfterSubstitution();
+            if (!this.limitReached) {
+                this.resetScanIndexAfterSubstitution();
+            }
         }
 
         private substituteWithEmptyString(): void {
             this.doSubstitution('');
-            this.scanIndex = this.startSubstitutionIndex;
+            if (!this.limitReached) {
+                this.scanIndex = this.startSubstitutionIndex;
+            }
         }
 
         private doSubstitution(value: string): void {
+            if (this.limitReached) {
+                return;
+            }
+            const replacementValue = `${value}`;
+            const suffixStart = this.startSubstitutionIndex;
+            const sourceLength = this.stringToResolve.length;
+            const suffixLength = sourceLength - suffixStart;
             const placeholder = PlaceholderSubstitutor.wrapPlaceholder(this.fieldIdToSubstitute);
-            const replacedString = this.stringToResolve.substring(this.startSubstitutionIndex).replace(placeholder, value);
-            this.stringToResolve = this.stringToResolve.substring(0, this.startSubstitutionIndex).concat(replacedString);
+
+            if (!this.consumeWork(replacementValue.length)) {
+                return;
+            }
+            if (!this.consumeWork(placeholder.length)) {
+                return;
+            }
+            let matchIndex: number;
+            if (this.stringToResolve.startsWith(placeholder, suffixStart)) {
+                matchIndex = suffixStart;
+            } else {
+                if (!this.consumeWork(suffixLength)) {
+                    return;
+                }
+                matchIndex = this.stringToResolve.indexOf(placeholder, suffixStart);
+            }
+
+            let replacementOutputLength = 0;
+            if (matchIndex !== -1) {
+                const matchOffset = matchIndex - suffixStart;
+                const nativeSearchUnits = matchOffset + placeholder.length;
+                if (!this.consumeWork(nativeSearchUnits)) {
+                    return;
+                }
+                replacementOutputLength = this.getNativeReplacementOutputLength(
+                    replacementValue,
+                    matchOffset,
+                    suffixLength - matchOffset - placeholder.length,
+                    placeholder.length
+                );
+                if (this.limitReached) {
+                    return;
+                }
+                if (!this.canAddTextUnits(sourceLength - placeholder.length, replacementOutputLength)) {
+                    return;
+                }
+            }
+
+            if (!this.consumeWork(suffixLength)
+                || !this.consumeWork(suffixStart)
+                || !this.consumeWork(replacementOutputLength)) {
+                return;
+            }
+
+            const replacedString = this.stringToResolve.substring(suffixStart).replace(placeholder, replacementValue);
+            this.stringToResolve = this.stringToResolve.substring(0, suffixStart).concat(replacedString);
+        }
+
+        private getNativeReplacementOutputLength(value: string, prefixLength: number, suffixLength: number, matchLength: number): number {
+            let outputLength = 0;
+            for (let index = 0; index < value.length; index++) {
+                const next = value.charAt(index + 1);
+                let addition = 1;
+                if (value.charAt(index) === '$') {
+                    if (next === '$') {
+                        index++;
+                    } else if (next === '&') {
+                        addition = matchLength;
+                        index++;
+                    } else if (next === '`') {
+                        addition = prefixLength;
+                        index++;
+                    } else if (next === "'") {
+                        addition = suffixLength;
+                        index++;
+                    }
+                }
+                if (addition > PlaceholderSubstitutor.MAX_INTERMEDIATE_TEXT_UNITS - outputLength) {
+                    this.limitReached = true;
+                    return 0;
+                }
+                outputLength += addition;
+            }
+            return outputLength;
         }
 
         private resetScanIndexAfterSubstitution(): void {

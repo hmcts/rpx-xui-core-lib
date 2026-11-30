@@ -41,10 +41,14 @@ test('rendered feature report separates inherited find-person gaps from passing 
   assert.ok(behaviorRow);
   assert.match(gapRow.text, /4 required cases passed/);
   assert.match(gapRow.text, /1 required cases passed/);
-  assert.match(html.text, /Instances sharing a default or identical idValue still have duplicate input, hint and error IDs; the accessible name uses a translated phrase with an English fallback/);
+  assert.match(html.text, /Selection cancels pending and active lookups\./);
+  assert.match(html.text, /Default instances receive distinct input, hint and error IDs\./);
+  assert.match(html.text, /Caller-supplied idValue values must be unique; consumer-owned focus links need an explicit stable idValue because generated defaults can change after component recreation\./);
+  assert.match(html.text, /The accessible name uses a translated phrase with an English fallback/);
+  assert.doesNotMatch(html.text, /Instances sharing a default or identical idValue still have duplicate input, hint and error IDs/);
   assert.match(html.text, /pending names include an English translation-in-progress marker/);
   assert.match(html.text, /Multiple instances sharing one parent FormGroup still share a control and can issue duplicate lookups/);
-  assert.match(html.text, /Hint and error DOM IDs now include the supplied idValue, so external references require cutover verification/);
+  assert.match(html.text, /Hint and error DOM IDs are scoped to the component's effective ID, so external references require cutover verification/);
 });
 
 test('rendered lookup report exposes inherited accessibility and cache limitations', () => {
@@ -58,7 +62,7 @@ test('rendered lookup report exposes inherited accessibility and cache limitatio
 });
 
 test('all migrated Node server cases have named feature groups', () => {
-  assert.equal(inventory.nodeServerUnit.required.length, 178);
+  assert.equal(inventory.nodeServerUnit.required.length, 183);
   assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 9);
   const html = renderMatrix('verified', mapping, {}, inventory);
   for (const feature of ['Node logger namespaces', 'Node HTTP session middleware', 'Node content security policy', 'Node authentication strategy', 'Node login handler failure completion', 'Node OIDC authentication', 'Node token refresh integration',
@@ -68,4 +72,6 @@ test('all migrated Node server cases have named feature groups', () => {
   assert.match(html, /<th scope="col">nodeServerUnit<\/th>/);
   assert.match(html, /57 required cases passed/);
   assert.match(html, /21 required cases passed/);
+  const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
+  assert.match(auth.text, /18 required cases passed/);
 });

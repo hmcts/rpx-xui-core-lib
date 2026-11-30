@@ -1,3 +1,4 @@
+import lzString from 'lz-string';
 import { expect, test } from '@playwright/test';
 
 const definitionsPath = '/search-filters-fixture/ccd/caseworkers/:uid/jurisdictions';
@@ -85,5 +86,35 @@ test('Case Search gallery applies a collection item and focuses the chosen resul
   });
   await expect(chosen).toBeFocused();
   await expect(sibling).not.toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection', async ({ page }) => {
+  const saved = lzString.compressToUTF16(JSON.stringify({ id: 'Removed', caseTypes: [{ id: 'Old' }] }));
+  await page.addInitScript(value => localStorage.setItem('search-jurisdiction', value), saved);
+  const errors = [];
+  const requestedInputs = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/search-inputs')) requestedInputs.push(path);
+  });
+  const definitions = page.waitForResponse(response => new URL(response.url()).pathname === definitionsPath);
+  await page.goto('/search-filters');
+  expect((await definitions).status()).toBe(200);
+  const filter = page.locator('ccd-search-filters-wrapper');
+  await expect(filter.getByRole('button', { name: 'Apply filter', exact: true })).toBeDisabled();
+  await expect(page.getByTestId('search-filters-jurisdiction')).toHaveText('None');
+  expect(await page.evaluate(() => localStorage.getItem('search-jurisdiction'))).toBe(saved);
+
+  const metadata = page.waitForResponse(response => new URL(response.url()).pathname === metadataPath);
+  await filter.getByRole('combobox', { name: /^Jurisdiction/ }).selectOption({ label: 'Family' });
+  expect((await metadata).status()).toBe(200);
+  await expect(filter.getByRole('combobox', { name: 'DFJ Area', exact: true })).toBeVisible();
+  await expect(page.getByTestId('search-filters-jurisdiction')).toHaveText('Family');
+  expect(await page.evaluate(() => localStorage.getItem('search-jurisdiction'))).toBe(saved);
+  await filter.getByRole('button', { name: 'Apply filter', exact: true }).click();
+  await expect.poll(() => appliedSelection(page)).toMatchObject({ queryParams: { jurisdiction: 'Family', 'case-type': 'CivilSearch' } });
+  expect(requestedInputs).toEqual([metadataPath]);
   expect(errors).toEqual([]);
 });

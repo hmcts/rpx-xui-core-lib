@@ -1,1 +1,1 @@
-export type AlertLevel = 'error' | 'success' | 'message' | 'warning';
+export type { AlertLevel } from '@hmcts/rpx-xui-core-lib/case/feedback';

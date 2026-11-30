@@ -982,7 +982,7 @@ body#body-content {
 }
 
 #body-content .tab [role='tablist'] { display: flex; gap: inherit; flex-wrap: wrap; }
-#body-content .report-evidence-panel :is(#required-browser-evidence, #feature-evidence-matrix) {
+#body-content .report-evidence-panel :is(#required-browser-evidence, #feature-evidence-matrix, #source-coverage-evidence) {
   margin: 0 auto;
   max-width: 100%;
   min-width: 0;
@@ -993,7 +993,7 @@ body#body-content {
   box-shadow: 0 3px 14px #16213a08;
   overflow: hidden;
 }
-#body-content .report-evidence-panel :is(.info-box-header, #feature-evidence-matrix > h2) {
+#body-content .report-evidence-panel :is(.info-box-header, #feature-evidence-matrix > h2, #source-coverage-evidence > h2) {
   display: flex;
   align-items: center;
   min-height: 58px;
@@ -1008,7 +1008,7 @@ body#body-content {
   font: inherit;
 }
 #body-content .required-browser-evidence-content { padding: 14px 20px 20px; }
-#body-content #feature-evidence-matrix > p { margin: 12px 20px; }
+#body-content :is(#feature-evidence-matrix, #source-coverage-evidence) > p { margin: 12px 20px; }
 #body-content .report-evidence-panel p { color: var(--report-muted); overflow-wrap: anywhere; }
 #body-content .required-browser-evidence-run code { color: var(--report-ink); }
 #body-content .feature-evidence-scroll { margin: 14px 20px 20px; }

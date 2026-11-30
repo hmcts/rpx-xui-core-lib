@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CcdCaseTitlePipe } from '../../projects/core-lib/case/editor-source/lib/shared/pipes/case-title/ccd-case-title.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, Input, Pipe, PipeTransform } from '@angular/core';
@@ -34,12 +34,90 @@ describe('Complex field form binding', () => {
       expect(fixture.nativeElement.textContent).toContain('Hello Alex');
     });
   }
+
+  it('keeps the original raw label intact when expansion exceeds the text limit', async () => {
+    const language$ = new BehaviorSubject('en');
+    await TestBed.configureTestingModule({ imports: [CommonModule, ReactiveFormsModule], declarations: [ReadComplexFieldRawComponent, ReadComplexFieldTableComponent, LabelSubstitutorDirective, FieldStub, ReadFieldsFilterPipe, CompoundStub, TranslationStub], providers: [FieldsUtils, PlaceholderService, { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } }, { provide: RpxTranslationService, useValue: { language$, language: 'en' } }] }).compileComponents();
+
+    const fixture = TestBed.createComponent(ReadComplexFieldRawComponent);
+    const label = 'Hello ${name} ${detail}';
+    const form = new FormGroup({ name: new FormControl('Alex'), detail: new FormControl('x'.repeat(4_000_001)) });
+    const root = new FormGroup({ data: form });
+    const child = Object.assign(new CaseField(), {
+      id: 'child', label, field_type: { id: 'Text', type: 'Text' }, value: 'value',
+    });
+    fixture.componentInstance.caseField = Object.assign(new CaseField(), {
+      id: 'parent',
+      label: 'Parent',
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [child] },
+      value: { child: 'value' },
+    });
+    fixture.componentInstance.topLevelFormGroup = root.controls.data;
+    fixture.detectChanges();
+
+    const renderedLabel = () => fixture.nativeElement.querySelector('dt .text-16')?.textContent.trim();
+    expect(renderedLabel()).toBe(label);
+    fixture.destroy();
+  });
 });
 
 describe('Placeholder migration contract', () => {
   it('substitutes repeated values while leaving self-references empty', () => {
     const service = new PlaceholderService();
     expect(service.resolvePlaceholders({ name: 'Alex', age: 34, loop: '${loop}' }, '${name} ${age} ${name} ${loop}')).toBe('Alex 34 Alex ');
+  });
+  it('resets the work budget between successful calls on the same substitutor', () => {
+    const value = 'x'.repeat(260000);
+    const substitutor = new PlaceholderService.PlaceholderSubstitutor({ pageFormFields: { label: value }, stringToResolve: '${label}' });
+    const mismatchedCalls: number[] = [];
+
+    for (let call = 1; call <= 260; call++) {
+      if (substitutor.resolvePlaceholders() !== value) {
+        mismatchedCalls.push(call);
+      }
+    }
+
+    expect(mismatchedCalls).toEqual([]);
+  });
+  it('preserves a finite depth-twelve expansion', () => {
+    const fields = Object.fromEntries(Array.from({ length: 13 }, (_, index) => [
+      `f${index}`,
+      index === 12 ? 'X' : `\${f${index + 1}}\${f${index + 1}}`,
+    ]));
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, '${f0}')).toBe('X'.repeat(4096));
+  });
+  it('bounds repeated wide-form clones and resets that budget for a later invocation', () => {
+    const person = { name: '${person.fullName}', fullName: '${person.name}' };
+    const fields = { ...Object.fromEntries(Array.from({ length: 5000 }, (_, index) => [`unused${index}`, 'X'])), person };
+    const substitutor = new PlaceholderService.PlaceholderSubstitutor({ pageFormFields: fields, stringToResolve: '${person.name}' });
+    const clone = vi.spyOn(FieldsUtils, 'cloneObject');
+
+    try {
+      expect(substitutor.resolvePlaceholders()).toBe('${person.name}');
+      const cloneCallsAfterFallback = clone.mock.calls.length;
+      expect(cloneCallsAfterFallback).toBeLessThan(200);
+
+      person.name = 'Alex';
+      expect(substitutor.resolvePlaceholders()).toBe('Alex');
+      expect(clone).toHaveBeenCalledTimes(cloneCallsAfterFallback + 1);
+    } finally {
+      clone.mockRestore();
+    }
+  });
+  it('allows one finite dotted lookup on a wide form', () => {
+    const fields = {
+      ...Object.fromEntries(Array.from({ length: 5000 }, (_, index) => [`unused${index}`, 'X'])),
+      person: { name: 'Alex' },
+    };
+    const clone = vi.spyOn(FieldsUtils, 'cloneObject');
+
+    try {
+      expect(new PlaceholderService().resolvePlaceholders(fields, 'Hello ${person.name}')).toBe('Hello Alex');
+      expect(clone).toHaveBeenCalledTimes(1);
+    } finally {
+      clone.mockRestore();
+    }
   });
   it('preserves null input and treats missing fields as empty', () => {
     const service = new PlaceholderService();

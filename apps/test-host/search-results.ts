@@ -4,7 +4,7 @@ import { Component, importProvidersFrom, signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { MarkdownModule } from 'ngx-markdown';
+import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { SearchResultModule, SearchResultViewItem } from '@hmcts/rpx-xui-core-lib/case/search-results';
 import { AbstractAppConfig, AuthService, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
@@ -118,7 +118,7 @@ export function startSearchResultsGallery() {
       importProvidersFrom(RpxTranslationModule.forRoot({
         baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false
       })),
-      importProvidersFrom(MarkdownModule.forRoot()),
+      provideCoreMarkdown(),
       {
         provide: AbstractAppConfig,
         useValue: {
