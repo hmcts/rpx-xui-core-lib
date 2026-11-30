@@ -116,3 +116,19 @@ test('production token attribution preserves actual validator code after a regex
   emit('main-a.js', 'const expression=/[`]/;\nimport("./date.js");import("./session.js");export const v=1;', ['host.ts', owners.validation], 'AAAA;ACAA');
   assert.doesNotThrow(() => inspectLoadingGraph(directory, { builder: 'application' }));
 });
+
+
+test('production graph orders mixed-case and digit chunk names by UTF-16 rather than locale or numeric order', t => {
+  const { directory, emit } = fixture(t);
+  const names = ['alpha2.js', 'Zebra9.js', 'alpha10.js', 'BETA3.js', '09-first.js'];
+  const statsFile = join(directory, 'stats.json');
+  const stats = JSON.parse(readFileSync(statsFile, 'utf8'));
+  for (const name of names) {
+    emit(name, 'export const value=1;', ['host-helper.ts']);
+    stats.outputs[name] = { inputs: { 'host-helper.ts': { bytesInOutput: 8 } } };
+  }
+  emit('main-a.js', names.map(name => `import "./${name}";`).join('') + 'import("./date.js");import("./session.js");export const v=1;', [owners.validation]);
+  writeFileSync(statsFile, JSON.stringify(stats));
+  assert.deepEqual(inspectLoadingGraph(directory, { builder: 'application' }).initial,
+    ['09-first.js', 'BETA3.js', 'Zebra9.js', 'alpha10.js', 'alpha2.js', 'main-a.js']);
+});

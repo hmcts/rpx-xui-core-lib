@@ -34,17 +34,18 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     const toolingDependencyResolutions = JSON.parse(await readFile(join(consumer, 'package.json'), 'utf8')).resolutions;
     assert.equal((await lstat(installed)).isSymbolicLink(), false, 'Production Core must be physically installed');
     assert.equal(await realpath(installed), installed, 'Production Core cannot resolve through a workspace link');
-    for (const [name, version] of Object.entries(versions)) {
+    await Promise.all(Object.entries(versions).map(async ([name, version]) => {
       const directory = join(consumer, 'node_modules', name);
-      assert.equal((await lstat(directory)).isSymbolicLink(), false, `${name} must be physically installed`);
-      assert.equal(JSON.parse(await readFile(join(directory, 'package.json'), 'utf8')).version, version, `${name} version differs`);
-    }
-    for (const entry of ['forms-validation', 'case-editor-date', 'case-session-error']) {
+      const [metadata, manifest] = await Promise.all([lstat(directory), readFile(join(directory, 'package.json'), 'utf8')]);
+      assert.equal(metadata.isSymbolicLink(), false, `${name} must be physically installed`);
+      assert.equal(JSON.parse(manifest).version, version, `${name} version differs`);
+    }));
+    await Promise.all(['forms-validation', 'case-editor-date', 'case-session-error'].map(async entry => {
       const member = 'fesm2022/hmcts-rpx-xui-core-lib-' + entry + '.mjs';
       const packed = spawnSync('/usr/bin/tar', ['-xOf', candidate, 'package/' + member]);
       assert.equal(packed.status, 0, 'Production entry must be extractable');
       assert.deepEqual(await readFile(join(installed, member)), packed.stdout, 'Production installed entry differs from its archive');
-    }
+    }));
     await cp(join(consumer, 'package.json'), join(evidence, 'production-loading-package.json'));
     await cp(join(consumer, 'yarn.lock'), join(evidence, 'production-loading-yarn.lock'));
     await writeFile(join(evidence, 'production-loading-admission.json'), JSON.stringify({ ...identity, packageSha256, versions, toolingDependencyResolutions, lockSha256: hash(locked), physicalInstall: true, scope: 'Composed validation+i18n startup preconfigured for lazy date/session, including Dexie/Luxon; not a validator-only minimum, full Palette or consumer release admission' }) + '\n');

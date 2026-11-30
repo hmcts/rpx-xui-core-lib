@@ -102,7 +102,11 @@ export function inspectProductionLoadingGraph(directory, options) {
   assert.equal(chunks.session.length, 1, 'Expected one actual session owner chunk');
   assert.notEqual(chunks.date[0], chunks.session[0], 'Date and session must occupy distinct chunks');
   const orderedInitial = [...initial];
-  orderedInitial.sort();
+  orderedInitial.sort((left, right) => {
+    if (left < right) return -1;
+    if (left > right) return 1;
+    return 0;
+  });
   return { builder: options.builder, initial: orderedInitial, date: chunks.date[0], session: chunks.session[0], mappings,
     builderModuleEvidenceScope: 'Positive emitted bytesInOutput',
     attributionScope: 'Generated non-trivia token-start mappings to public FESM owners, not exact retained-byte or semantic coverage. Unmapped generated tokens remain explicitly counted.' };
