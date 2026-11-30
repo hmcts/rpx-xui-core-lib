@@ -543,6 +543,7 @@ addedBrowserJourneys.push('date updates validation as month and year change', 's
 
 addedBrowserJourneys.push('date errors describe the correct fieldset without duplicate or missing targets', 'empty date and select messages never reference absent error elements');
 addedBrowserJourneys.push('the standalone GOV.UK radio entry binds the configured radio to its reactive control', 'radio group error descriptions follow the rendered error message state');
+addedBrowserJourneys.push('radio controls with equal configured keys retain independent ownership forms', 'radio controls with equal configured keys retain independent ownership noforms');
 unitNames.push('checkbox list maps preselection to actual options and removes unavailable selections', 'checkbox list emits user selection and select-all transitions', 'checkbox list keeps an active user selection when preselection later changes');
 addedBrowserJourneys.push('checkbox list instances keep labels and selections independent', 'checkbox list supports keyboard selection and select-all transitions');
 packageIds.push('package.checkbox-list-graph');

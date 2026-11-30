@@ -90,6 +90,26 @@ The packed editor also writes a sibling JUnit file beside its own native JSON in
 
 After a normal build, run `node scripts/core-yarn.mjs test:visual`. Six Chromium comparisons cover English and Welsh input labels, hints, focus and validation errors. The full gate also runs these six cases. Review [the visual workflow](tests/visual/README.md) for baseline approval, three-repeat stability checks and the optional tested Linux CI-image recipe. Native Mac-arm64 development does not require Docker. The visual gate supports Mac-arm64 and Linux-x64; other profiles fail explicitly until reviewed baselines are added. CI compares reviewed platform-specific baselines and refuses to create new ones; failures retain a trace and expected/actual/diff screenshots without videos. These are focused gallery checks, not visual coverage of every Core component or consumer theme.
 
+### Cross-browser checks
+
+PR acceptance keeps the Chromium gate. The separate [manual three-browser workflow](tests/scheduled-browser/README.md) runs the full foundation gate plus Chromium, Firefox and WebKit functional journeys, with four Welsh translation journeys repeated five times per engine. Run it locally after a normal build with `node tests/scheduled-browser/run.mjs chromium` (or `firefox`/`webkit`), one engine at a time. Reports include actual engine details, JUnit, HTML and failure traces; videos stay disabled. The six reviewed Chromium visual comparisons remain a separate platform-specific gate.
+
+Nightly activation is still open. The pinned stable Playwright Firefox build crashes during two accessibility scans, matching [upstream issue #43967](https://github.com/microsoft/playwright/issues/43967). The scans remain enabled and fail strictly. The manual workflow retains those failures; it supplies no waiver or three-browser acceptance claim. The planned nightly requires a supported stable browser fix, a passing minimal reproduction and all three complete matrices. No browser preferences, accessibility rules or dependencies are weakened to obtain a pass.
+
+On native macOS WebKit, keyboard journeys use Option+Tab to traverse all controls. Dialog journeys activate the focused trigger with Enter so restoring focus proves a keyboard user's actual path. Other platforms keep ordinary Tab; no machine settings are changed.
+
+### GOV.UK radio ownership
+
+`ui/gov-radio` keeps `config.name` as the literal reactive-form key, including dotted keys. Option values, configured IDs and label targets stay the same. Angular and native radio names now identify the actual `FormControl`: one control shares one stable group, while independent controls stay separate even when their configured keys match and no native form surrounds them. Replacing the control changes the group without replacing its focused element.
+
+**Intentional compatibility correction:** CommonLib's missing DOM name broke Firefox arrow-key selection, while Angular could check another form's radio without updating its model. Core fixes both. Native `FormData` now includes the selected radio under a generated name; previously it omitted that radio. Consumers must use reactive form values for submission and configured IDs/labels for automation, rather than depend on the generated DOM name. This is not a consumer cutover.
+
+### Firefox font diagnostics
+
+The six generic-filter/task-lookup error checks retain raw console messages and every application page error, including when an earlier assertion fails. A narrow classifier separates Firefox's paired `hdmx` / `Table discarded` diagnostics for the two locked GDS Transport WOFF2 files. It requires native script locations, exact paired signatures and same-origin URLs, HTTP 200 responses with the expected SHA-256 digests and sizes, and nonempty declared 400/700 font faces that all loaded. Raw CSS weights remain in the evidence; `normal` and `bold` map to 400 and 700 for this check.
+
+Mozilla's sanitizer drops this optional table and returns success ([parser](https://github.com/mozilla/gecko-dev/blob/master/gfx/ots/src/hdmx.cc), [table handling](https://github.com/mozilla/gecko-dev/blob/master/gfx/ots/src/ots.cc)). Unknown, unmatched or application-origin messages, page errors, changed bytes, missing font declarations and loading/body-read failures still fail. Actual response bytes are checked because a corrupt WOFF2 can silently fall back to WOFF despite HTTP 200 and a loaded family. Raw diagnostics stay attached to the report. This is a test diagnostic policy tied to the locked assets, not a global console ignore or an exception for Firefox crashes.
+
 ### Gallery styles and assets
 
 The gallery owns its GOV.UK and Material foundation styles in `apps/test-host/foundation.scss` and serves the installed GOV.UK fonts and images locally. These development assets are not injected by Core. Each consuming application continues to supply its own design-system stylesheet, theme and asset paths; Core keeps component styles in its Angular entries. This clarifies the design's foundation-style boundary: there is no mandatory Core global stylesheet or automatic extra CSS request. Browser checks verify the installed input's ordinary, focus and error styles plus local font/image loading; they do not establish visual compatibility with every application's existing theme.

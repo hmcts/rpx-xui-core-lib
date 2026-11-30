@@ -1,8 +1,6 @@
-name: Scheduled browser assurance
+name: Cross-browser assurance (manual)
 
 on:
-  schedule:
-    - cron: '23 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -11,7 +9,7 @@ permissions:
 env:
   YARN_ENABLE_HARDENED_MODE: '1'
 
-# Separate from push/PR CI; a nightly run must never cancel their acceptance evidence.
+# Separate from push/PR CI; manual assurance must never cancel their acceptance evidence.
 concurrency:
   group: core-scheduled-assurance-${{ github.ref }}
   cancel-in-progress: false

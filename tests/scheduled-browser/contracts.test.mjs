@@ -57,7 +57,7 @@ test('repeated race pack rejects four of five executions and duplicate replaceme
 
 test('manual selected-branch assurance cannot silently skip all jobs or widen publication permissions', () => {
   const workflow = load(readFileSync(new URL('../../.github/workflows/scheduled-assurance.yml', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(workflow.on).sort((a, b) => a.localeCompare(b)), ['schedule', 'workflow_dispatch']);
+  assert.deepEqual(Object.keys(workflow.on).sort((a, b) => a.localeCompare(b)), ['workflow_dispatch']);
   assert.deepEqual(workflow.permissions, { contents: 'read' });
   assert.deepEqual(workflow.jobs.browsers.strategy.matrix.engine, ['chromium', 'firefox', 'webkit']);
   assert.equal(Object.keys(workflow.jobs).length, 2);

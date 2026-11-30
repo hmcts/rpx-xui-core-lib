@@ -598,5 +598,8 @@
   "Document control initialization and teardown does not offer Cancel after a synchronous successful upload",
   "Document control initialization and teardown keeps only the replacement owner active and isolates an upload failure from its pending sibling",
   "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query",
-  "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"
+  "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action",
+  "GOV radio control ownership shares a nonempty native name only across options bound to the same literal-key control",
+  "GOV radio control ownership switches the name when the bound control is replaced and preserves each control value",
+  "GOV radio control ownership retains the control name and selection when its option views are destroyed and recreated"
 ]

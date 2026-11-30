@@ -12,7 +12,6 @@ const output = `${root}/test-results/scheduled-browser/${engine}/${repeated ? 'r
 export default defineConfig({
   testDir: '../browser',
   testMatch: repeated ? 'i18n/translation.spec.mjs' : '**/*.spec.mjs',
-  testIgnore: '**/visual-input.spec.mjs',
   globalSetup: './setup.mjs',
   projects: [{ name: engine, metadata: { browserName: engine }, use: { browserName: engine } }],
   fullyParallel: true,

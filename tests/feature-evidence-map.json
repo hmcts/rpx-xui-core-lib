@@ -3102,6 +3102,16 @@
             "projectName": "chromium",
             "title": "radio group error descriptions follow the rendered error message state",
             "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "radio controls with equal configured keys retain independent ownership forms",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "radio controls with equal configured keys retain independent ownership noforms",
+            "feature": "gov-controls"
           }
         ],
         "package": [
@@ -3109,6 +3119,11 @@
           "package.gov-controls-browser",
           "package.gov-controls-types",
           "package.gov-controls-graphs"
+        ],
+        "editorUnit": [
+          "GOV radio control ownership shares a nonempty native name only across options bound to the same literal-key control",
+          "GOV radio control ownership switches the name when the bound control is replaced and preserves each control value",
+          "GOV radio control ownership retains the control name and selection when its option views are destroyed and recreated"
         ]
       }
     },

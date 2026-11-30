@@ -29,7 +29,7 @@
     "test:i18n": "node --test tests/vitest-evidence.test.mjs && node scripts/run-vitest-contracts.mjs i18n && playwright test -c tests/i18n/playwright.config.mjs",
     "test:compatibility": "node scripts/check-compatibility.mjs",
     "test:compatibility:contracts": "node --test tests/compatibility.test.mjs",
-    "test:browser:support": "node --test tests/browser-cache.test.mjs tests/cache-upgrade-support.test.mjs tests/local-translations.test.mjs tests/browser/parallelism.test.mjs",
+    "test:browser:support": "node --test tests/browser-cache.test.mjs tests/cache-upgrade-support.test.mjs tests/local-translations.test.mjs tests/browser/parallelism.test.mjs tests/scheduled-browser/contracts.test.mjs tests/scheduled-browser/setup.test.mjs tests/browser-keyboard.test.mjs tests/browser/diagnostics/font-diagnostics.test.mjs",
     "test:cache-upgrade": "node --test tests/cache-upgrade-source-mismatch.test.mjs && node scripts/build-cache-upgrade.mjs && playwright test -c tests/cache-upgrade/playwright.config.mjs",
     "test:reporters": "node --test tests/reporters/*.test.cjs",
     "test:tooling-security": "node --test tests/tooling-security.test.mjs",
@@ -51,7 +51,8 @@
     "test:runtime-services": "node --test tests/analytics/analytics.test.mjs tests/session/session.test.mjs tests/runtime-services/loading.test.mjs && node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mjs tests/browser/runtime-services/runtime-services.spec.mjs",
     "test:coverage": "node scripts/run-source-coverage.mjs",
     "test:unit": "node scripts/run-unit-suite.mjs",
-    "test:visual": "playwright test -c tests/visual/playwright.config.mjs"
+    "test:visual": "playwright test -c tests/visual/playwright.config.mjs",
+    "test:scheduled-browser": "node tests/scheduled-browser/run.mjs"
   },
   "devDependencies": {
     "@angular/animations": "20.3.35",
