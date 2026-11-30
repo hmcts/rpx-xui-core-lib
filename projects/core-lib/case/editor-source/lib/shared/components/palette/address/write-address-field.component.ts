@@ -1,5 +1,6 @@
-import { Component, OnChanges, OnInit, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnChanges, OnDestroy, OnInit, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { AddressValidationConstants } from '../../../commons/address-validation-constants';
 import { FocusElementDirective } from '../../../directives/focus-element';
 import { AddressModel } from '../../../domain/addresses/address.model';
@@ -16,8 +17,9 @@ import { AddressOption } from './address-option.model';
   styleUrls: ['write-address-field.scss'],
   standalone: false
 })
-export class WriteAddressFieldComponent extends AbstractFieldWriteComponent implements OnInit, OnChanges {
+export class WriteAddressFieldComponent extends AbstractFieldWriteComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private readonly logger = new StructuredLoggerService();
+  private readonly subscriptions = new Subscription();
 
   @ViewChild('writeComplexFieldComponent', { static: false })
   public writeComplexFieldComponent: WriteComplexFieldComponent;
@@ -43,8 +45,8 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
   public loadingAddresses = false;
 
   // Keep the Toolkit constructor dependency for Angular injection and existing callers.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  constructor(addressesService: AddressesService, _isCompoundPipe: IsCompoundPipe) {
+  constructor(addressesService: AddressesService, _isCompoundPipe: IsCompoundPipe,
+    private readonly changeDetectorRef?: ChangeDetectorRef) {
     super();
     this.addressesService = addressesService;
   }
@@ -57,9 +59,18 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
       this.addressFormGroup.addControl('address', this.addressList);
     }
 
-    this.addressesService.getMandatoryError().subscribe((value: boolean) => {
+    this.subscriptions.add(this.addressesService.getMandatoryError().subscribe((value: boolean) => {
       this.updateErrorsOnContinue(value);
-    })
+    }));
+  }
+
+  public ngAfterViewInit(): void {
+    // Initial visibility depends on the complex child's initialized controls.
+    this.changeDetectorRef?.detectChanges();
+  }
+
+  public ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 
   public findAddress() {
@@ -76,7 +87,7 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
       const postcode = this.postcode.value;
       this.caseField.value = null;
       this.addressOptions = [];
-      this.addressesService.getAddressesForPostcode(postcode.replace(' ', '').toUpperCase()).subscribe(
+      this.subscriptions.add(this.addressesService.getAddressesForPostcode(postcode.replace(/\s/g, '').toUpperCase()).subscribe(
         (result) => {
           this.loadingAddresses = false;
           result.forEach(
@@ -87,7 +98,7 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
         }, (error) => {
           this.loadingAddresses = false;
           this.logger.error('An error occurred retrieving addresses for postcode.', { error });
-        });
+        }));
       this.addressList.setValue(undefined);
       this.refocusElement();
     }
@@ -154,7 +165,7 @@ export class WriteAddressFieldComponent extends AbstractFieldWriteComponent impl
   }
 
   private setFormValue() {
-    if (this.writeComplexFieldComponent.complexGroup) {
+    if (this.writeComplexFieldComponent?.complexGroup) {
       this.writeComplexFieldComponent.complexGroup.setValue(
         this.caseField.value
       );
