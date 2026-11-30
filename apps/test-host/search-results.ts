@@ -8,7 +8,7 @@ import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { SearchResultModule, SearchResultViewItem } from '@hmcts/rpx-xui-core-lib/case/search-results';
 import { AbstractAppConfig, AuthService, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
-import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { draft, excluded, results, shareable } from '../../tests/package/search-results/results-data';
 
 const localRows = [
@@ -44,6 +44,7 @@ class CaseDetailsPreview {}
   template: `
     <main>
       <h1 id="top" tabindex="-1">Search results gallery</h1>
+      <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
       <nav aria-label="Search results examples">
         <a href="/search-results?mode=local">Local sorting and paging</a>
         <a href="/search-results?mode=delegated">Application-managed sorting and paging</a>
@@ -72,6 +73,8 @@ class CaseDetailsPreview {}
   `
 })
 class SearchResultsGallery {
+  constructor(readonly translations: RpxTranslationService) {}
+
   readonly delegated = new URLSearchParams(window.location.search).get('mode') === 'delegated';
   readonly jurisdiction = { id: 'TEST', name: 'Test jurisdiction', description: '', caseTypes: [] };
   readonly caseType = {

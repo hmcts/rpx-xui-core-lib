@@ -296,6 +296,7 @@ workbasket-filters|Workbasket filters applies the selected state with its query 
 search-results|search results gallery renders synthetic cases and selects only shareable cases
 search-results|search results gallery sorts locally and changes pages
 search-results|search results gallery emits delegated sort and page changes
+search-results|search results gallery translates every column heading while keeping case values unchanged
 create-case-filters|Create Case gallery loads real definitions and resets ineligible selections
 create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
 search-filters|Case Search gallery applies list choices and clears stored filters on Reset

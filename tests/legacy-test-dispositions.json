@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 44 public behavior groups from four frozen source libraries. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 45 public behavior groups from four source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -16,7 +16,7 @@
     },
     "toolkit": {
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
-      "revision": "ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22"
+      "revision": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a"
     },
     "node": {
       "repository": "https://github.com/hmcts/rpx-xui-node-lib",
@@ -1992,6 +1992,56 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "No unsupported locale or arbitrary-HTML sort policy is inferred."
+      ]
+    },
+    {
+      "id": "toolkit-search-result-heading-translation",
+      "family": "toolkit",
+      "contract": "Search-result column headings use the translation service consistently across field types while displayed case values remain unchanged.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+          "runner": "Karma/Jasmine via ccd-case-ui-toolkit-lib test target (source master commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a)",
+          "scenarios": [
+            "should translate the heading for a Text column without changing case values",
+            "should translate the heading for a Number column without changing case values",
+            "should translate the heading for a Date column without changing case values",
+            "should translate the heading for a DateTime column without changing case values",
+            "should translate the heading for a Complex column without changing case values",
+            "should translate the heading for a Label column without changing case values",
+            "should translate the heading for a FixedList column without changing case values"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "search results gallery translates every column heading while keeping case values unchanged"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-results",
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core now sends every configured heading through the shared translation pipe, matching Toolkit 7.4.28. The rendered gallery verifies Text, Date and RichTextArea examples and preserves a displayed case value. Application-specific translation content and consumer adoption remain separate acceptance checks.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.html",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-result/search-result.component.spec.ts",
+        "tests/browser/search-results/search-results.spec.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit search-result capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local browser test validates a synthetic Welsh response, not the completeness of production Welsh translations or application adoption."
       ]
     },
     {

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
+import { FormControl, FormGroup } from '@angular/forms';
+import { of } from 'rxjs';
 import { WriteLinkedCasesFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/write-linked-cases-field.component';
 import { BeforeYouStartComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component';
+import { LinkedCasesPages } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/enums';
 
 export const registered = true;
 
@@ -25,5 +28,95 @@ describe('Linked cases navigation migration contract', () => {
     };
     component.onBack();
     expect(router.navigate).toHaveBeenCalledWith(['cases', 'case-details', 'jurisdiction', 'type', '123'], { fragment: 'Linked cases' });
+  });
+
+  it('routes from the introduction to link or unlink and returns to the matching action from answers', () => {
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    component.linkedCasesService = { isLinkedCasesEventTrigger: true };
+    component.linkedCasesPage = LinkedCasesPages.BEFORE_YOU_START;
+    expect(component.getNextPage({})).toBe(LinkedCasesPages.LINK_CASE);
+
+    component.linkedCasesService.isLinkedCasesEventTrigger = false;
+    expect(component.getNextPage({})).toBe(LinkedCasesPages.UNLINK_CASE);
+    component.linkedCasesPage = LinkedCasesPages.CHECK_YOUR_ANSWERS;
+    expect(component.getNextPage({ currentLinkedCasesPage: LinkedCasesPages.CHECK_YOUR_ANSWERS, navigateToPreviousPage: true }))
+      .toBe(LinkedCasesPages.UNLINK_CASE);
+    expect(component.getNextPage({ currentLinkedCasesPage: LinkedCasesPages.LINK_CASE, navigateToPreviousPage: false }))
+      .toBe(LinkedCasesPages.CHECK_YOUR_ANSWERS);
+  });
+
+  it('clears validation and clamps the saved journey page when advancing from an earlier step', () => {
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    const journey = { journeyPageNumber: LinkedCasesPages.CHECK_YOUR_ANSWERS };
+    component.caseEditDataService = { clearFormValidationErrors: vi.fn() };
+    component.linkedCasesService = { isLinkedCasesEventTrigger: true };
+    component.linkedCasesPage = LinkedCasesPages.BEFORE_YOU_START;
+    component.multipageComponentStateService = { getJourneyCollectionMainObject: () => journey };
+    component.addState = vi.fn();
+    component.proceedToNextPage = vi.fn();
+
+    component.onLinkedCasesStateEmitted({ navigateToNextPage: true, currentLinkedCasesPage: LinkedCasesPages.BEFORE_YOU_START });
+
+    expect(component.caseEditDataService.clearFormValidationErrors).toHaveBeenCalledOnce();
+    expect(component.linkedCasesPage).toBe(LinkedCasesPages.LINK_CASE);
+    expect(journey.journeyPageNumber).toBe(LinkedCasesPages.LINK_CASE);
+    expect(component.addState).toHaveBeenCalledWith(LinkedCasesPages.LINK_CASE);
+    expect(component.proceedToNextPage).toHaveBeenCalledOnce();
+  });
+
+  it('hydrates linked case values from the case view and selects the appropriate first page', () => {
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    const values = [{ id: '123', value: { CaseReference: '123' } }];
+    const getAllLinkedCaseInformation = vi.fn();
+    component.casesService = { getCaseViewV2: vi.fn(() => of({ tabs: [{ fields: [
+      { id: 'caseLinks', field_type: { collection_field_type: { id: 'CaseLink' } }, value: values }
+    ] }] })) };
+    component.linkedCasesService = {
+      caseId: 'current-case', caseFieldValue: [], getAllLinkedCaseInformation,
+      isLinkedCasesEventTrigger: false, cameFromFinalStep: false, serverLinkedApiError: false
+    };
+
+    component.getLinkedCases();
+
+    expect(component.casesService.getCaseViewV2).toHaveBeenCalledWith('current-case');
+    expect(component.linkedCasesService.caseFieldValue).toBe(values);
+    expect(getAllLinkedCaseInformation).toHaveBeenCalledOnce();
+    expect(component.linkedCasesPage).toBe(LinkedCasesPages.BEFORE_YOU_START);
+  });
+
+  it('removes selected unlinks from both form values and retains the original values for cancel', () => {
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    const initial = [{ id: 'remove', value: {} }, { id: 'keep', value: {} }];
+    const setCaseEditForm = vi.fn();
+    component.linkedCasesService = {
+      caseFieldValue: initial, linkedCases: [{ caseReference: 'remove', unlink: true }],
+      isLinkedCasesEventTrigger: false, cachedFieldValues: null
+    };
+    component.formGroup = new FormGroup({ caseLinks: new FormControl([]) });
+    component.caseEditForm = new FormGroup({ data: new FormGroup({}) });
+    component.caseEditDataService = { setCaseEditForm };
+
+    component.submitLinkedCases();
+
+    expect(component.linkedCasesService.cachedFieldValues).toBe(initial);
+    expect(component.linkedCasesService.caseFieldValue).toEqual([initial[1]]);
+    expect(component.formGroup.get('caseLinks')?.value).toEqual([initial[1]]);
+    expect(component.caseEditForm.get('data.caseLinks')?.value).toEqual([initial[1]]);
+    expect(setCaseEditForm).toHaveBeenCalledWith(component.caseEditForm);
+  });
+
+  it('orders refdata reasons and appends Other after the selectable reasons', () => {
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    const getRefData = vi.fn(() => of({ list_of_values: [
+      { value_en: 'Other' }, { value_en: 'Zulu' }, { value_en: 'Alpha' }
+    ] }));
+    component.appConfig = { getRDCommonDataApiUrl: () => 'https://refdata.test' };
+    component.commonDataService = { getRefData };
+    component.linkedCasesService = { linkCaseReasons: [] };
+
+    component.getLinkedCaseReasons('service');
+
+    expect(getRefData).toHaveBeenCalledWith('https://refdata.test/lov/categories/CaseLinkingReasonCode?serviceId=service');
+    expect(component.linkedCasesService.linkCaseReasons.map((reason: { value_en: string }) => reason.value_en)).toEqual(['Alpha', 'Zulu', 'Other']);
   });
 });

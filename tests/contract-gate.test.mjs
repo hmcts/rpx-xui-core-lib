@@ -919,6 +919,7 @@ addedBrowserJourneys.push(...[
   "search results gallery renders synthetic cases and selects only shareable cases",
   "search results gallery sorts locally and changes pages",
   "search results gallery emits delegated sort and page changes",
+  "search results gallery translates every column heading while keeping case values unchanged",
   "Create Case gallery loads real definitions and resets ineligible selections",
   "Create Case gallery submits the single eligible selection and shows shared jurisdiction state",
   "Case Search gallery applies list choices and clears stored filters on Reset",

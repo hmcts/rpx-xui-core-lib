@@ -62,3 +62,26 @@ test('search results gallery emits delegated sort and page changes', async ({ pa
   await expect(rows).toHaveCount(24);
   await expect(result.locator('[data-test="search-result-summary__text"]')).toHaveText('Showing 26 to 49 of 49 results');
 });
+
+test('search results gallery translates every column heading while keeping case values unchanged', async ({ page }) => {
+  const requestedPhrases = [];
+  await page.route('**/translations/cy', route => {
+    const translations = {
+      Reference: 'Cyfeirnod',
+      Party: 'Plaid',
+      Date: 'Dyddiad',
+      Summary: 'Crynodeb'
+    };
+    const phrases = route.request().postDataJSON().phrases;
+    requestedPhrases.push(...phrases);
+    return route.fulfill({ json: { translations: Object.fromEntries(phrases.map(phrase => [phrase, translations[phrase] ?? phrase])) } });
+  });
+
+  await page.goto('/search-results?mode=local');
+  await page.getByRole('button', { name: 'Cymraeg' }).click();
+  await expect.poll(() => requestedPhrases).toEqual(expect.arrayContaining(['Reference', 'Party', 'Date', 'Summary']));
+
+  const result = page.locator('ccd-search-result');
+  await expect(result.locator('.search-result-column-label')).toHaveText(['Cyfeirnod', 'Plaid', 'Dyddiad', 'Crynodeb']);
+  await expect(result.locator('tbody')).toContainText('Zulu party');
+});

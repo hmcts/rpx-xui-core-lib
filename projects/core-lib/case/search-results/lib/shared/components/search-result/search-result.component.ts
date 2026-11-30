@@ -10,7 +10,7 @@ import { RpxTranslatePipe } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SearchResultReadResolver } from '../../../../search-result-read-resolver';
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { AbstractAppConfig, CaseField, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AbstractAppConfig, CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { DisplayMode, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { DRAFT_PREFIX } from '@hmcts/rpx-xui-core-lib/case/models';
 import {
@@ -180,10 +180,6 @@ export class SearchResultComponent implements OnChanges, OnInit {
     if (changes['page']) {
       this.selected.page = (changes['page']).currentValue;
     }
-  }
-
-  public isTranslatable(col: SearchResultViewColumn): boolean {
-    return FieldsUtils.isTranslatable(col.case_field_type);
   }
 
   public get resultTotal(): number {
