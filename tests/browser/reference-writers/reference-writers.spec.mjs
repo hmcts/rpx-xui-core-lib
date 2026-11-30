@@ -1,15 +1,13 @@
 import { expect, test } from '@playwright/test';
+import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/font-diagnostics.mjs';
+
+test.afterEach(finishPageDiagnostics);
 
 async function openWriters(page) {
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', message => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
+  collectPageDiagnostics(page);
   await page.goto('/reference-writers');
   await expect(page.getByRole('heading', { name: 'Reference-backed case writers', exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Unrelated note', exact: true })).toHaveValue('Keep this note');
-  return errors;
 }
 
 async function submit(page) {
@@ -22,7 +20,7 @@ async function submission(page) {
 }
 
 test('reference writers restore formatted dynamic choices and submit edited codes without losing a sibling', async ({ page }) => {
-  const errors = await openWriters(page);
+  await openWriters(page);
   const dynamic = page.getByRole('region', { name: 'Dynamic choices', exact: true });
   const dropdown = dynamic.getByRole('combobox', { name: /^Restored dropdown/ });
   await expect(dropdown.locator('option:checked')).toHaveText('Beta');
@@ -44,11 +42,10 @@ test('reference writers restore formatted dynamic choices and submit edited code
     choice: { value: { code: 'c', label: 'Cymru' } }, direction: { value: { code: 'a', label: 'Alpha' } },
     choices: { value: [{ code: 'a', label: 'Alpha' }, { code: 'c', label: 'Cymru' }] }, safe: 'Retain this edited note'
   });
-  expect(errors).toEqual([]);
 });
 
 test('reference writers submit the replacement staff identity after real Material reselection', async ({ page }) => {
-  const errors = await openWriters(page);
+  await openWriters(page);
   const input = page.getByRole('region', { name: 'Staff writer', exact: true }).getByRole('combobox', { name: 'Assigned staff', exact: true });
   await input.fill('Example');
   await page.getByRole('option', { name: 'Alex Example (alex@example.invalid)', exact: true }).click();
@@ -61,11 +58,10 @@ test('reference writers submit the replacement staff identity after real Materia
   await submit(page);
   await expect.poll(() => submission(page)).toMatchObject({ staff: { idamId: 'staff-two' }, safe: 'Keep this note' });
   expect(await submission(page)).not.toHaveProperty('staff_staffUserControl');
-  expect(errors).toEqual([]);
 });
 
 test('reference writers recover a judicial lookup error and submit both selected identity fields', async ({ page }) => {
-  const errors = await openWriters(page);
+  await openWriters(page);
   const input = page.getByRole('region', { name: 'Judicial writer', exact: true }).getByRole('combobox', { name: /^Assigned judicial user/ });
   await input.fill('unavailable');
   await expect(page.getByRole('option', { name: 'Invalid search term', exact: true })).toBeVisible();
@@ -76,11 +72,10 @@ test('reference writers recover a judicial lookup error and submit both selected
   await submit(page);
   await expect.poll(() => submission(page)).toMatchObject({ judicial: { idamId: 'judge-one', personalCode: 'JUDGE-ONE' }, safe: 'Keep this note' });
   expect(await submission(page)).not.toHaveProperty('judicial_judicialUserControl');
-  expect(errors).toEqual([]);
 });
 
 test('reference writers preserve manual and looked-up address values through the real complex child controls', async ({ page }) => {
-  const errors = await openWriters(page);
+  await openWriters(page);
   const address = page.getByRole('region', { name: 'Address writer', exact: true });
   await address.getByRole('link', { name: "I can't enter a UK postcode", exact: true }).click();
   await address.getByRole('textbox', { name: /^Address line 1/ }).fill('22 Manual Street');
@@ -96,5 +91,4 @@ test('reference writers preserve manual and looked-up address values through the
   await expect.poll(() => submission(page)).toMatchObject({
     home: { AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom' }, safe: 'Keep this note'
   });
-  expect(errors).toEqual([]);
 });
