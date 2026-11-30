@@ -15,7 +15,7 @@ export class WriteDynamicListFieldComponent extends AbstractFieldWriteComponent 
     /**
      * Reassigning list_items from formatted_value when list_items is empty
      */
-    if (!this.caseField.list_items && this.caseField.formatted_value && this.caseField.formatted_value.list_items) {
+    if (!this.caseField.list_items?.length && this.caseField.formatted_value?.list_items) {
       this.caseField.list_items = this.caseField.formatted_value.list_items;
     }
 

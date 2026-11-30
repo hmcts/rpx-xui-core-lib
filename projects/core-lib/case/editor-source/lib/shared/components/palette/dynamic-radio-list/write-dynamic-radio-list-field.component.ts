@@ -15,7 +15,7 @@ export class WriteDynamicRadioListFieldComponent extends AbstractFieldWriteCompo
     /**
      * Reassigning list_items from formatted_list when list_items is empty
      */
-    if (!this.caseField.list_items && this.caseField.formatted_value && this.caseField.formatted_value.list_items) {
+    if (!this.caseField.list_items?.length && this.caseField.formatted_value?.list_items) {
       this.caseField.list_items = this.caseField.formatted_value.list_items;
     }
 
