@@ -2208,6 +2208,81 @@
       "gaps": [
         "The tests are an integration fragment and do not establish rendered page-template or real consumer integration acceptance."
       ]
+    },
+    {
+      "id": "toolkit-case-flag-update",
+      "family": "toolkit",
+      "contract": "Updating an existing case flag preserves permitted status progression, required comments and reasons, external-user inactivity, and the selected flag payload.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "uses the original persisted flag status to determine allowed progressions",
+            "limits Active progressions and allows all supported Requested progressions",
+            "requires replacement comments when existing comments are cleared and accepts exactly 200 characters",
+            "requires a reason when changing a Requested flag to Not approved and enforces the 200-character reason limit",
+            "forces external updates to Inactive and requires an external status reason",
+            "removes translation fields when translation is no longer requested"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts uses the original persisted status to determine allowed updates after an unsaved status change"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts allows an Active flag to remain Active or become Inactive only"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts requires a replacement comment when an existing comment is cleared"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts accepts a 200-character comment and reports one character over the supported limit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts requires an update reason when a Requested flag is changed to Not approved"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts requires an external update reason and emits the forced Inactive status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts persists the edited status, comments and reason to the selected flag while retaining its sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag update contracts accepts a 200-character status reason and rejects one character over the supported limit"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core exercises the update component validation and event contract plus the parent writer payload directly with native form objects. It preserves Toolkit-supported decisions without porting its Jasmine rendering scaffolding.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
+        "tests/editor/flag-update-contract.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }

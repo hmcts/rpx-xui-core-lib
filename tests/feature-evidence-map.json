@@ -2199,7 +2199,16 @@
           "Case flag writer migration contract replaces only a prior unsaved flag when the writer adds another flag",
           "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
           "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
-          "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently"
+          "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently",
+          "Case flag update contracts uses the original persisted status to determine allowed updates after an unsaved status change",
+          "Case flag update contracts allows an Active flag to remain Active or become Inactive only",
+          "Case flag update contracts requires a replacement comment when an existing comment is cleared",
+          "Case flag update contracts accepts a 200-character comment and reports one character over the supported limit",
+          "Case flag update contracts requires an update reason when a Requested flag is changed to Not approved",
+          "Case flag update contracts requires an external update reason and emits the forced Inactive status",
+          "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested",
+          "Case flag update contracts persists the edited status, comments and reason to the selected flag while retaining its sibling",
+          "Case flag update contracts accepts a 200-character status reason and rejects one character over the supported limit"
         ]
       }
     },

@@ -737,5 +737,14 @@
   "Case edit page submission lifecycle keeps entered controls and sends one exact validation request while repeated Next is pending",
   "Case edit page submission lifecycle patches successful callback values and navigates once while retaining the owning controls",
   "Case edit page submission lifecycle reports a callback failure without losing entered data and permits one successful manual retry",
-  "Case edit page submission lifecycle cancels pending validation on destroy without late patches or navigation and retains independent loading"
+  "Case edit page submission lifecycle cancels pending validation on destroy without late patches or navigation and retains independent loading",
+  "Case flag update contracts uses the original persisted status to determine allowed updates after an unsaved status change",
+  "Case flag update contracts allows an Active flag to remain Active or become Inactive only",
+  "Case flag update contracts requires a replacement comment when an existing comment is cleared",
+  "Case flag update contracts accepts a 200-character comment and reports one character over the supported limit",
+  "Case flag update contracts requires an update reason when a Requested flag is changed to Not approved",
+  "Case flag update contracts requires an external update reason and emits the forced Inactive status",
+  "Case flag update contracts removes stale Welsh translation fields when translation is no longer requested",
+  "Case flag update contracts persists the edited status, comments and reason to the selected flag while retaining its sibling",
+  "Case flag update contracts accepts a 200-character status reason and rejects one character over the supported limit"
 ]
