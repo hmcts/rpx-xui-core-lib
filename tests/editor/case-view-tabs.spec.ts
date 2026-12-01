@@ -407,7 +407,7 @@ describe('Case view tabs migration contract', () => {
     const postViewActivity = vi.fn(() => of([]));
     const component = Object.assign(Object.create(CaseFullAccessViewComponent.prototype), {
       caseDetails: { case_id: 'CASE-7', tabs: [], metadataFields: [], case_type: {} },
-      orderService: { sort: (tabs: never[]) => tabs ?? [] },
+      orderService: { sort: (tabs: never[]): never[] => tabs ?? [] },
       errorNotifierService: { errorSource: errors },
       convertHrefToRouterService: { getHrefMarkdownLinkContent: () => hrefs, callAngularRouter },
       sessionStorageService: { removeItem }, activityPollingService: { isEnabled: true, postViewActivity },
@@ -439,7 +439,7 @@ describe('Case view tabs migration contract', () => {
     const tabs = [{ id: 'overview', label: 'Overview', fields: [{ id: 'A', value: 'value', field_type: { type: 'Text', fixed_list_items: [] as never[] } }], show_condition: null as string | null }];
     const component = Object.assign(Object.create(CaseFullAccessViewComponent.prototype), {
       caseDetails: { tabs, metadataFields: [{ id: 'META', value: 'metadata' }], triggers: [{}] },
-      orderService: { sort: (items: never[]) => items ?? [] }, error: { status: 500 },
+      orderService: { sort: (items: never[]): never[] => items ?? [] }, error: { status: 500 },
       errorNotifierService: { announceError }, alertService: { clear }
     }) as CaseFullAccessViewComponent;
 

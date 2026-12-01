@@ -116,6 +116,8 @@ This clears previous `test-results/` and runs the three native suites sequential
 
 Percentages cover only mapped Core TypeScript. The summary lists candidate files that were not mapped, zero-hit counters and provider mapping warnings. Unmapped files are not silently treated as covered, and an empty denominator is unknown. This is not an all-library coverage percentage: other unit layers and installed-package/browser journeys keep their separate outcome evidence. A focused coverage run does not satisfy the full gate.
 
+Editor migration acceptance requires **more than 85%** for lines, statements, functions and branches in the mapped Editor layer. Check all four values in `test-results/odhin/browser/source-coverage/summary.json`; test count or a passing suite alone does not meet the target.
+
 The pinned Angular 20.3.43/Vitest 4.1.12 development patch enables generated-bundle collection and source-map attribution. The nonempty owned-source gate rejects the builder's former empty-success result. Coverage-disabled and installed-package runs retain their ordinary target configuration; revalidate this tooling patch when upgrading either runner.
 
 ## Replaying contract evidence
