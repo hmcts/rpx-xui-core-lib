@@ -79,7 +79,7 @@
     "@ngrx/store-devtools": "20.1.0",
     "@ngxmc/datetime-picker": "20.1.0",
     "@playwright/test": "1.65.1",
-    "@types/lodash": "4.17.27",
+    "@types/lodash": "4.17.28",
     "@types/luxon": "2.4.0",
     "@types/node": "24.10.1",
     "@types/semver": "7.8.0",
