@@ -58,6 +58,16 @@ test('the Core Yarn resolution targets the selected Express locator and applies 
     `Missing effective Express body-parser descriptor ${parserDescriptor}`);
 });
 
+test('the Core Yarn resolution patches ws for the locked engine.io-client locator', () => {
+  const root = require('../package.json');
+  const lock = yaml.load(readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
+  const engineIoClient = lock['engine.io-client@npm:~6.6.1'];
+  assert.ok(engineIoClient?.resolution, 'Missing locked engine.io-client selection');
+  assert.equal(root.resolutions[`${engineIoClient.resolution}/ws`], '8.23.0');
+  assert.ok(Object.keys(lock).some(key => key.split(', ').includes('ws@npm:8.23.0')),
+    'Missing patched ws lock entry');
+});
+
 test('current core projection resolves a Yarn patched package without changing its locked version', () => {
   const patch = 'patch:@angular/build@npm%3A20.3.43#~/.yarn/patches/build.patch';
   const projection = compatibility.currentCoreProjection(
