@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { CaseChallengedAccessRequestComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-challenged-access-request/case-challenged-access-request.component';
 import { CaseNotifier, CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor';
@@ -13,11 +13,11 @@ import { CaseNotifier, CasesService } from '../../projects/core-lib/case/editor-
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslateStub implements PipeTransform { transform(value: string): string { return value; } }
 
-async function createChallengedAccessFixture() {
+async function createChallengedAccessFixture(refreshResponse: Observable<unknown> = of({})) {
   const navigate = vi.fn().mockResolvedValue(true);
   const navigateByUrl = vi.fn().mockResolvedValue(true);
   const createRequest = vi.fn(() => of({}));
-  const refresh = vi.fn(() => of({}));
+  const refresh = vi.fn(() => refreshResponse);
   let documentTitle = 'Case details';
   const title = {
     getTitle: vi.fn(() => documentTitle),
@@ -114,7 +114,8 @@ describe('Challenged access accessibility', () => {
   });
 
   it('submits the selected reason with only its applicable conditional value and refreshes before success navigation', async () => {
-    const { fixture, createRequest, refresh, navigate } = await createChallengedAccessFixture();
+    const refreshResponse = new Subject<unknown>();
+    const { fixture, createRequest, refresh, navigate } = await createChallengedAccessFixture(refreshResponse);
     const component = fixture.componentInstance;
     component.formGroup.get('radioSelected').setValue(component.accessReasons[3].reason);
     component.formGroup.get('otherReason').setValue('For the linked proceedings');
@@ -126,6 +127,8 @@ describe('Challenged access accessibility', () => {
       reason: 3, caseReference: null, otherReason: 'For the linked proceedings'
     });
     expect(refresh).toHaveBeenCalledWith('case-123');
+    expect(navigate).not.toHaveBeenCalled();
+    refreshResponse.next({});
     expect(navigate).toHaveBeenCalledWith(['success'], { relativeTo: component['route'] });
     fixture.destroy();
   });
