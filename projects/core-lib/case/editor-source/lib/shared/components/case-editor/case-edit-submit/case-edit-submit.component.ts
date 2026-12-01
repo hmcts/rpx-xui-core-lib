@@ -70,7 +70,7 @@ export class CaseEditSubmitComponent implements OnInit, OnDestroy {
     // We don't need to check the validity of the editForm as it is readonly.
     // This was causing issues with hidden fields that aren't wanted but have
     // not been disabled.
-    return this.caseEdit.isSubmitting || this.hasErrors;
+    return !!(this.caseEdit.isSubmitting || this.hasErrors);
   }
 
   constructor(
@@ -276,6 +276,7 @@ export class CaseEditSubmitComponent implements OnInit, OnDestroy {
           }
         }
       }
+      return false;
     } else {
       // found no fields to show in CYA summary page
       return false;

@@ -3,17 +3,45 @@ import { userEvent } from 'vitest/browser';
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { of, throwError } from 'rxjs';
 import { LinkCasesComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component';
 import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
 import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services/linked-cases.service';
 import { ValidatorsUtils } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/utils/validators.utils';
 import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
+import { LinkedCasesErrorMessages } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/enums/write-linked-cases-field.enum';
 
 @Pipe({ name: 'ccdCaseReference', standalone: false })
 class CaseReferenceStub implements PipeTransform { transform(value: unknown) { return value; } }
 @Pipe({ name: 'ccdLinkCasesReasonValue', standalone: false })
 class LinkReasonStub implements PipeTransform { transform(value: unknown) { return value; } }
+
+function createLinkCases(options: { hasNavigated?: boolean; editMode?: boolean; initialRefs?: string[]; initialLinks?: unknown[]; caseFieldValue?: unknown[]; linkedCases?: Array<{ caseReference: string }> } = {}) {
+  const reasons = [
+    { key: 'JOIN', value_en: 'Progressed', value_cy: 'Ymlaen', selected: true },
+    { key: 'OTHER', value_en: 'Other', value_cy: 'Arall', selected: false }
+  ];
+  const service = {
+    caseId: '9999-9999-9999-9999', caseName: 'Current case', storedCaseNumber: '1234 5678 1234 5678',
+    linkCaseReasons: reasons, linkedCases: options.linkedCases ?? [],
+    initialCaseLinkRefs: options.initialRefs ?? [], initialCaseLinks: options.initialLinks ?? [],
+    caseFieldValue: options.caseFieldValue ?? [], hasNavigatedInJourney: options.hasNavigated ?? true,
+    editMode: options.editMode ?? false, getCaseName: vi.fn(() => 'Proposed case')
+  };
+  const caseView = {
+    case_id: '1234567812345678',
+    case_type: { id: 'TYPE', name: 'Type', description: 'Type description', jurisdiction: { description: 'Tribunal' } },
+    state: { name: 'Open', description: 'Open state' }
+  };
+  const casesService = { getCaseViewV2: vi.fn(() => of(caseView)) };
+  const component = new LinkCasesComponent(
+    casesService as never, new FormBuilder(), new ValidatorsUtils(), service as never,
+    { addTojourneyCollection: vi.fn() } as never
+  );
+  component.ngOnInit();
+  return { component, service, casesService, caseView, reasons };
+}
 
 export const registered = true;
 
@@ -102,6 +130,151 @@ describe('Linked case reasons migration contract', () => {
       fixture.destroy();
       form.remove();
     }
+  });
+
+  it('hydrates case details and respects existing journey state when initialized', () => {
+    const existing = { caseReference: '1111111111111111' };
+    const resumed = createLinkCases({ hasNavigated: true, editMode: true, initialRefs: ['1111111111111111'], initialLinks: [existing] });
+    expect(resumed.component.caseId).toBe('9999-9999-9999-9999');
+    expect(resumed.component.caseName).toBe('Current case');
+    expect(resumed.component.selectedCases).toEqual([]);
+    expect(resumed.service.linkedCases).toEqual([]);
+
+    const firstVisit = createLinkCases({ hasNavigated: false, initialLinks: [existing], caseFieldValue: [] });
+    expect(firstVisit.service.linkedCases).toEqual([existing]);
+  });
+
+  it('toggles Other comments and reports reference and reason errors plus an Other description error', () => {
+    const { component, reasons } = createLinkCases();
+    component.toggleLinkCaseReasonOtherComments({ target: { value: 'Other', checked: true } });
+    expect(reasons[1].selected).toBe(true);
+    expect(component.showComments).toBe(true);
+    component.linkCaseForm.controls.caseNumber.setValue('123');
+    const reasonArray = component.linkCaseForm.controls.reasonType as FormArray;
+    reasonArray.at(0).get('selected').setValue(false);
+    reasonArray.at(1).get('selected').setValue(false);
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    component.showErrorInfo();
+
+    expect(component.caseNumberError).toBe(LinkedCasesErrorMessages.CaseNumberError);
+    expect(component.caseReasonError).toBe(LinkedCasesErrorMessages.ReasonSelectionError);
+    component.errorMessages = [];
+    component.caseReasonError = null;
+    reasonArray.at(1).get('selected').setValue(true);
+    component.showErrorInfo();
+    expect(component.caseReasonCommentsError).toBe(LinkedCasesErrorMessages.otherDescriptionError);
+  });
+
+  it('normalizes proposed and initial references before matching them', () => {
+    const { component } = createLinkCases({ initialRefs: ['1234567812345678'] });
+    component.linkCaseForm.controls.caseNumber.setValue('1234-5678-1234-5678');
+    expect(component.isCaseSelected([{ caseReference: '1234567812345678' } as never])).toBe(true);
+    expect(component.isCaseInInitial(component.linkCaseForm.controls.caseNumber.value)).toBe(true);
+    expect(component.isCaseInInitial('')).toBe(false);
+  });
+
+  it('submits a valid proposed case and serializes display and CCD reasons', () => {
+    const { component, service, casesService, caseView, reasons } = createLinkCases();
+    component.linkCaseForm.controls.caseNumber.setValue('1234 5678 1234 5678');
+    const reasonArray = component.linkCaseForm.controls.reasonType as FormArray;
+    reasonArray.at(0).get('selected').setValue(true);
+
+    component.submitCaseInfo();
+
+    expect(casesService.getCaseViewV2).toHaveBeenCalledWith('1234567812345678');
+    expect(service.caseFieldValue).toEqual([{ id: '1234567812345678', value: expect.objectContaining({
+      CaseReference: caseView.case_id, CaseType: 'TYPE', ReasonForLink: [{ value: { Reason: 'JOIN', OtherDescription: '' } }]
+    }) }]);
+    expect(component.selectedCases[0]).toMatchObject({ caseReference: caseView.case_id, caseType: 'Type', caseService: 'Tribunal' });
+    expect(reasons.every(reason => !reason.selected)).toBe(true);
+    expect(component.linkCaseForm.controls.caseNumber.value).toBe('');
+  });
+
+  it('reports a failed case lookup without adding a proposal', () => {
+    const { component, casesService } = createLinkCases();
+    casesService.getCaseViewV2.mockReturnValue(throwError(() => new Error('lookup failed')) as never);
+    component.linkCaseForm.controls.caseNumber.setValue('1234567812345678');
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    component.getCaseInfo();
+
+    expect(component.caseNumberError).toBe(LinkedCasesErrorMessages.CaseCheckAgainError);
+    expect(component.selectedCases).toEqual([]);
+    expect(component.errorMessages[0]).toMatchObject({ fieldId: 'caseNumber', description: LinkedCasesErrorMessages.CaseCheckAgainError });
+  });
+
+  it('blocks advancing without a proposed case and persists selections when continuing', () => {
+    const { component, service } = createLinkCases();
+    const emitted = vi.spyOn(component.linkedCasesStateEmitter, 'emit');
+    component.linkCaseForm.controls.caseNumber.setValue('1234 5678 1234 5678');
+    component.onNext();
+    expect(component.noSelectedCaseError).toBe(LinkedCasesErrorMessages.CaseSelectionError);
+    expect(emitted).toHaveBeenLastCalledWith(expect.objectContaining({ navigateToNextPage: false }));
+
+    const proposed = { caseReference: '1234567812345678' } as never;
+    component.selectedCases = [proposed];
+    component.onNext();
+    expect(service.storedCaseNumber).toBe('1234 5678 1234 5678');
+    expect(service.linkedCases).toEqual([proposed]);
+    expect(component.noSelectedCaseError).toBeNull();
+    expect(emitted).toHaveBeenLastCalledWith(expect.objectContaining({ navigateToNextPage: true }));
+  });
+
+  it('retains selected cases on destroy and clears stale form errors before a new proposal', () => {
+    const { component, service } = createLinkCases();
+    const selected = { caseReference: 'A' } as never;
+    component.selectedCases = [selected];
+    component.ngOnDestroy();
+    expect(service.linkedCases).toEqual([selected]);
+    component.errorMessages = [{ title: 'old', description: 'old error' }];
+    component.linkCaseForm.controls.caseNumber.setValue('invalid');
+    component.submitCaseInfo();
+    expect(component.errorMessages.some(error => error.title === 'old')).toBe(false);
+  });
+
+  it('filters already persisted links from the proposed edit list and rejects an overlong Other description', () => {
+    const existing = { caseReference: '1111111111111111' };
+    const proposed = { caseReference: '2222222222222222' };
+    const { component, reasons } = createLinkCases({
+      editMode: true, initialRefs: [existing.caseReference], linkedCases: [existing, proposed]
+    });
+    expect(component.selectedCases).toEqual([proposed]);
+    component.toggleLinkCaseReasonOtherComments({ target: { value: 'Other', checked: true } });
+    const reasonArray = component.linkCaseForm.controls.reasonType as FormArray;
+    reasonArray.at(0).get('selected').setValue(false);
+    reasonArray.at(1).get('selected').setValue(true);
+    component.linkCaseForm.controls.otherDescription.setValue('x'.repeat(101));
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    component.showErrorInfo();
+
+    expect(component.caseReasonCommentsError).toBe(LinkedCasesErrorMessages.otherDescriptionMaxLengthError);
+    expect(reasons[1].selected).toBe(true);
+  });
+
+  it('rejects references that are already proposed, linked, initial or the current case', () => {
+    const duplicate = createLinkCases();
+    duplicate.component.linkCaseForm.controls.caseNumber.setValue('1234-5678-1234-5678');
+    duplicate.component.selectedCases = [{ caseReference: '1234567812345678' } as never];
+    duplicate.component.showErrorInfo();
+    expect(duplicate.component.caseSelectionError).toBe(LinkedCasesErrorMessages.CaseProposedError);
+
+    const linked = createLinkCases();
+    linked.component.linkCaseForm.controls.caseNumber.setValue('1234567812345678');
+    linked.service.linkedCases = [{ caseReference: '1234567812345678' }];
+    linked.component.showErrorInfo();
+    expect(linked.component.caseSelectionError).toBe(LinkedCasesErrorMessages.CasesLinkedError);
+
+    const initial = createLinkCases({ initialRefs: ['1234567812345678'] });
+    initial.component.linkCaseForm.controls.caseNumber.setValue('1234567812345678');
+    initial.component.showErrorInfo();
+    expect(initial.component.caseSelectionError).toBe(LinkedCasesErrorMessages.CasesLinkedError);
+
+    const sameCase = createLinkCases();
+    sameCase.component.linkCaseForm.controls.caseNumber.setValue('9999-9999-9999-9999');
+    sameCase.component.showErrorInfo();
+    expect(sameCase.component.errorMessages.at(-1)?.description).toBe(LinkedCasesErrorMessages.ProposedCaseWithIn);
   });
 
 });
