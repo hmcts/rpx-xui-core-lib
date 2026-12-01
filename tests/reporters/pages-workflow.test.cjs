@@ -15,22 +15,48 @@ test('Pages publisher is limited to master and excludes cancelled source runs', 
   assert.match(workflow.jobs.publish.if, /workflow_run\.conclusion != 'cancelled'/);
 });
 
-test('eligible source runs fail visibly when the Odhín artifact is missing', () => {
+test('eligible source runs skip publication cleanly when no Odhín artifact was generated', () => {
   assert.ok(locateArtifact, 'Pages workflow needs an artifact lookup step');
   const dir = mkdtempSync(join(tmpdir(), 'core-pages-missing-report-'));
   try {
     writeFileSync(join(dir, 'gh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     const summary = join(dir, 'summary');
+    const output = join(dir, 'output');
     const result = spawnSync('bash', ['-c', locateArtifact.run], {
       encoding: 'utf8',
-      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_STEP_SUMMARY: summary, GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'hmcts/rpx-xui-core-lib', SOURCE_RUN: '42' },
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_STEP_SUMMARY: summary, GITHUB_OUTPUT: output, GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'hmcts/rpx-xui-core-lib', SOURCE_RUN: '42' },
     });
-    assert.notEqual(result.status, 0);
-    assert.match(result.stdout, /::error::.*Odhín artifact/i);
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /::error::/);
+    assert.match(readFileSync(output, 'utf8'), /available=false/);
     assert.match(readFileSync(summary, 'utf8'), /Open source run/);
+    assert.match(readFileSync(summary, 'utf8'), /No browser Odhín artifact was generated/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('eligible source runs enable publication when their Odhín artifact exists', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'core-pages-report-present-'));
+  try {
+    writeFileSync(join(dir, 'gh'), '#!/bin/sh\nprintf "12345\\n"\n', { mode: 0o755 });
+    const output = join(dir, 'output');
+    const result = spawnSync('bash', ['-c', locateArtifact.run], {
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: join(dir, 'summary'), GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'hmcts/rpx-xui-core-lib', SOURCE_RUN: '42' },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(readFileSync(output, 'utf8'), /available=true/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the browser reports are generated before the package admission lane can stop the sequence', () => {
+  const packageJson = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8'));
+  const sequence = packageJson.scripts['test:all:sequence'];
+  assert.ok(sequence.indexOf('node scripts/run-evidence-lane.mjs browser test:browser') < sequence.indexOf('node scripts/run-evidence-lane.mjs package test:package'));
+  assert.ok(sequence.indexOf('node scripts/run-evidence-lane.mjs package test:package') < sequence.indexOf('node scripts/run-evidence-lane.mjs cacheBrowser test:cache-upgrade'));
 });
 
 function runWait(foundAfter, errorBefore = 0) {
