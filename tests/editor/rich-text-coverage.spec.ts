@@ -232,6 +232,39 @@ describe('Rich text editor migrated behavior', () => {
     fixture.destroy();
   });
 
+  it('supports roving toolbar keyboard focus and ignores modified or non-navigation keys', async () => {
+    const fixture = await createRichTextHost();
+    const toolbar = fixture.nativeElement.querySelector('[role="toolbar"]') as HTMLElement;
+    const controls = Array.from(toolbar.querySelectorAll<HTMLElement>('button, select'));
+    const [undo, redo] = controls;
+    const send = (target: HTMLElement, key: string, options: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    undo.focus();
+    expect(send(undo, 'ArrowRight').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(redo);
+    expect([undo.tabIndex, redo.tabIndex]).toEqual([-1, 0]);
+
+    expect(send(redo, 'ArrowLeft', { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(redo);
+    expect(send(redo, 'x').defaultPrevented).toBe(false);
+
+    const last = controls.at(-1);
+    expect(send(redo, 'End').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(last);
+    const listStyle = toolbar.querySelector('select') as HTMLSelectElement;
+    listStyle.focus();
+    send(listStyle, 'Home');
+    expect(document.activeElement).toBe(listStyle);
+    expect(send(last, 'ArrowRight').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(undo);
+
+    fixture.destroy();
+  });
+
   it('switches the current list between alpha numbering and bullets without losing items', async () => {
     const fixture = await createRichTextHost();
     const component = fixture.componentInstance;

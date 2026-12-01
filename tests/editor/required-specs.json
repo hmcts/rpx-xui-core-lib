@@ -1103,6 +1103,7 @@
   "Retry utility migration contract returns a second timeout error instead of retrying indefinitely",
   "Rich text editor migrated behavior applies heading levels only for the supported choices",
   "Rich text editor migrated behavior applies toolbar formatting to the selected text and synchronises the form value",
+  "Rich text editor migrated behavior supports roving toolbar keyboard focus and ignores modified or non-navigation keys",
   "Rich text editor migrated behavior converts Word headings, retains independent bold text, and removes executable markup",
   "Rich text editor migrated behavior converts Word numbered list paragraphs into a semantic ordered list",
   "Rich text editor migrated behavior normalises empty content and retains intentional blank paragraphs beside text",
