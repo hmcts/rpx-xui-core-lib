@@ -306,13 +306,13 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   }
 
   public isTriggerButtonDisabled(): boolean {
-    return (this.error
+    return !!((this.error
       && this.error.callbackErrors
       && this.error.callbackErrors.length)
       || (this.error
         && this.error.details
         && this.error.details.field_errors
-        && this.error.details.field_errors.length);
+        && this.error.details.field_errors.length));
   }
 
   public organiseTabPosition(): void {

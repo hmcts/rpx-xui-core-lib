@@ -105,9 +105,9 @@ describe('Case view tabs migration contract', () => {
   it('keeps event buttons disabled only while callback errors remain', () => {
     const component = Object.create(CaseFullAccessViewComponent.prototype) as CaseFullAccessViewComponent;
     component.error = { callbackErrors: [{}] };
-    expect(component.isTriggerButtonDisabled()).toBe(1);
+    expect(component.isTriggerButtonDisabled()).toBe(true);
     component.error = { details: { field_errors: [{}] } };
-    expect(component.isTriggerButtonDisabled()).toBe(1);
+    expect(component.isTriggerButtonDisabled()).toBe(true);
     component.error = { callbackErrors: [], details: { field_errors: [] } };
     expect(component.isTriggerButtonDisabled()).toBeFalsy();
   });
