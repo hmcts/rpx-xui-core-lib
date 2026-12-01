@@ -25,6 +25,7 @@ test('full Odhín browser report is checked once after all report evidence is at
   const aggregate = runner.indexOf('writeFeatureMatrix(process.cwd()');
   const coverage = runner.indexOf('writeSourceCoverageReport(process.cwd()');
   const verify = runner.indexOf("browser-check.cjs', report, '--feature-matrix', '--source-coverage'");
+  assert.equal((runner.match(/browser-check\.cjs/g) ?? []).length, 1, 'the aggregate browser report is checked exactly once');
   assert.ok(aggregate >= 0 && coverage > aggregate && verify > coverage, 'the final report check follows feature and coverage evidence');
 });
 
