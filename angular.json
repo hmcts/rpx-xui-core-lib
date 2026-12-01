@@ -147,7 +147,7 @@
             "tsConfig": "tests/editor/tsconfig.vitest.json",
             "runner": "vitest",
             "browsers": ["ChromiumHeadless"],
-            "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts"],
+            "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../i18n/**/*.spec.ts"],
             "providersFile": "tests/vitest-zoneless.providers.ts",
             "setupFiles": ["tests/vitest-setup.ts"],
             "reporters": ["default", "./tests/reporters/vitest-evidence-reporter.mjs"]

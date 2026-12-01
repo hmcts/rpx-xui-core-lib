@@ -160,6 +160,41 @@ test('does not stack the rich-text sanitizer when a parent control is reused', a
   expect(await page.evaluate(() => globalThis.readRichTextSetValueId())).toBe(firstSetValueId);
 });
 
+test('rich-text formatting toolbar keeps one tab stop and wraps keyboard focus', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createRichTextHost());
+  const toolbar = page.getByRole('toolbar', { name: 'Notes formatting options' });
+  const controls = toolbar.locator('button, select');
+
+  await controls.first().focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(controls.last()).toBeFocused();
+  await expect(toolbar.locator('[tabindex="0"]')).toHaveCount(1);
+
+  await page.keyboard.press('ArrowRight');
+  await expect(controls.first()).toBeFocused();
+  await expect(toolbar.locator('[tabindex="0"]')).toHaveCount(1);
+});
+
+test('pasted Word list content becomes an editable semantic ordered list', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createRichTextHost());
+  const editor = page.getByRole('textbox', { name: 'Notes' });
+  await editor.click();
+  await page.evaluate(() => {
+    const target = document.querySelector('[contenteditable="true"]');
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/html', [
+      '<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1.</span> First item</p>',
+      '<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">2.</span> Second item</p>'
+    ].join(''));
+    target.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+  });
+
+  await expect(editor.locator('ol > li')).toHaveText(['First item', 'Second item']);
+  await expect.poll(() => page.evaluate(() => globalThis.readRichTextValue())).toContain('<ol>');
+});
+
 for (const source of ['initial value', 'callback']) {
   test(`preserves supported inline formatting from the rich-text ${source}`, async ({ page }) => {
     const paragraphHtml = '<p style="text-align:center;margin-left:80px;text-transform:uppercase">' +
