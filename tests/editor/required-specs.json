@@ -1448,5 +1448,18 @@
   "WriteRichTextAreaFieldComponent should use lettered and Roman markers as numbered list items are nested",
   "WriteRichTextAreaFieldComponent should use lettered and Roman markers when numbered list items are indented with Tab",
   "WriteRichTextAreaFieldComponent should use Roman markers when lettered list items are nested",
-  "WriteRichTextAreaFieldComponent should use the standard text-field border and accessible focus indicator"
+  "WriteRichTextAreaFieldComponent should use the standard text-field border and accessible focus indicator",
+  "Rich text editor migrated behavior restores the case field value when a parent form already has a null control",
+  "Rich text editor migrated behavior restores the selected list style when the empty option is chosen",
+  "Rich text editor migrated behavior keeps readable text when pasted stylesheet rules are invalid or non-selector rules",
+  "Submission visibility contracts re-enables the retained organisation case-role control without changing its value",
+  "Submission visibility contracts safely retains organisation policy when its optional nested controls are absent",
+  "Submission visibility contracts ignores an unknown legacy child key while clearing declared children in a retained collection row",
+  "Toolkit array-clearing compatibility maps undefined and null array entries to empty objects accepted by the form array",
+  "Challenged access accessibility reports an unselected reason, adds the page title error prefix and restores it when selection changes",
+  "Challenged access accessibility requires a nonblank case reference only for requests linked to the current case",
+  "Challenged access accessibility requires a nonblank explanation only when Other is selected",
+  "Challenged access accessibility submits the selected reason with only its applicable conditional value and refreshes before success navigation",
+  "Challenged access accessibility cancels challenged access by returning to My Work",
+  "Event trigger resolver migration behavior requests the selected event with the route case type, identifiers and default warning decision"
 ]
