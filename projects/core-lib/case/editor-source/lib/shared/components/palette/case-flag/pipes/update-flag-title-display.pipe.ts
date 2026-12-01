@@ -26,6 +26,9 @@ export class UpdateFlagTitleDisplayPipe extends AsyncPipe implements PipeTransfo
   public transform<T>(obj: Observable<T>|Subscribable<T>|Promise<T>|null|undefined): T|null;
   public transform<T = FlagDetail>(value: T): string|null;
   public transform<T = FlagDetail>(value: T): string|null {
+    if (value === null || value === undefined) {
+      return null;
+    }
     if (isObservable(value)) {
       return super.transform(value) as string | null;
     }

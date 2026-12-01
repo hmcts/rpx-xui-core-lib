@@ -119,4 +119,114 @@ describe('Linked cases navigation migration contract', () => {
     expect(getRefData).toHaveBeenCalledWith('https://refdata.test/lov/categories/CaseLinkingReasonCode?serviceId=service');
     expect(component.linkedCasesService.linkCaseReasons.map((reason: { value_en: string }) => reason.value_en)).toEqual(['Alpha', 'Zulu', 'Other']);
   });
+
+  it('keeps server values and shows the empty state when the case view has no links after a server lookup error', () => {
+    const getAllLinkedCaseInformation = vi.fn();
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    component.casesService = { getCaseViewV2: vi.fn(() => of({ tabs: [{ fields: [] }] })) };
+    component.linkedCasesService = {
+      caseId: 'case-id', caseFieldValue: [{ id: 'existing' }], getAllLinkedCaseInformation,
+      isLinkedCasesEventTrigger: false, cameFromFinalStep: false, serverLinkedApiError: true
+    };
+
+    component.getLinkedCases();
+
+    expect(component.linkedCasesService.caseFieldValue).toEqual([{ id: 'existing' }]);
+    expect(getAllLinkedCaseInformation).not.toHaveBeenCalled();
+    expect(component.linkedCasesPage).toBe(LinkedCasesPages.NO_LINKED_CASES);
+  });
+
+  it('starts a new event-trigger journey when the case view contains an empty CaseLink field', () => {
+    const getAllLinkedCaseInformation = vi.fn();
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    component.casesService = { getCaseViewV2: vi.fn(() => of({ tabs: [{ fields: [
+      { id: 'caseLinks', field_type: { collection_field_type: { id: 'CaseLink' } }, value: [] }
+    ] }] })) };
+    component.linkedCasesService = {
+      caseId: 'case-id', caseFieldValue: [], getAllLinkedCaseInformation,
+      isLinkedCasesEventTrigger: true, cameFromFinalStep: false, serverLinkedApiError: false
+    };
+
+    component.getLinkedCases();
+
+    expect(getAllLinkedCaseInformation).toHaveBeenCalledOnce();
+    expect(component.linkedCasesPage).toBe(LinkedCasesPages.BEFORE_YOU_START);
+  });
+
+  it('does not replace the check-answers page when resuming from the final step', () => {
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    component.linkedCasesPage = LinkedCasesPages.CHECK_YOUR_ANSWERS;
+    component.casesService = { getCaseViewV2: vi.fn(() => of({ tabs: [] })) };
+    component.linkedCasesService = {
+      caseId: 'case-id', caseFieldValue: [], getAllLinkedCaseInformation: vi.fn(),
+      isLinkedCasesEventTrigger: false, cameFromFinalStep: true, serverLinkedApiError: false
+    };
+
+    component.getLinkedCases();
+
+    expect(component.linkedCasesPage).toBe(LinkedCasesPages.CHECK_YOUR_ANSWERS);
+  });
+
+  it('submits event-trigger links without changing service state and replaces the existing form control', () => {
+    const retained = { id: 'retain' };
+    const removed = { id: 'remove' };
+    const setCaseEditForm = vi.fn();
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    component.linkedCasesService = {
+      caseFieldValue: [retained, removed], linkedCases: [{ caseReference: 'remove', unlink: true }],
+      isLinkedCasesEventTrigger: true, cachedFieldValues: null
+    };
+    component.formGroup = new FormGroup({ caseLinks: new FormControl([]) });
+    component.caseEditForm = new FormGroup({ data: new FormGroup({ caseLinks: new FormControl(['stale']) }) });
+    component.caseEditDataService = { setCaseEditForm };
+
+    component.submitLinkedCases();
+
+    expect(component.linkedCasesService.caseFieldValue).toEqual([retained, removed]);
+    expect(component.linkedCasesService.cachedFieldValues).toBeNull();
+    expect(component.formGroup.get('caseLinks')?.value).toEqual([retained]);
+    expect(component.caseEditForm.get('data.caseLinks')?.value).toEqual([retained]);
+    expect(setCaseEditForm).toHaveBeenCalledWith(component.caseEditForm);
+  });
+
+  it('sets final-step validation before submitting and advancing from check answers', () => {
+    const updateValueAndValidity = vi.fn();
+    const submitLinkedCases = vi.fn();
+    const nextPage = vi.fn();
+    const setFinalStep = vi.fn();
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    component.linkedCasesPage = LinkedCasesPages.CHECK_YOUR_ANSWERS;
+    component.linkedCasesPages = LinkedCasesPages;
+    component.journeyEndPageNumber = LinkedCasesPages.CHECK_YOUR_ANSWERS;
+    component.caseEditDataService = { setLinkedCasesJourneyAtFinalStep: setFinalStep };
+    component.formGroup = { updateValueAndValidity };
+    component.submitLinkedCases = submitLinkedCases;
+    component.nextPage = nextPage;
+
+    component.proceedToNextPage();
+
+    expect(component.journeyPageNumber).toBe(LinkedCasesPages.CHECK_YOUR_ANSWERS);
+    expect(setFinalStep).toHaveBeenCalledWith(true);
+    expect(updateValueAndValidity).toHaveBeenCalledOnce();
+    expect(submitLinkedCases).toHaveBeenCalledOnce();
+    expect(nextPage).toHaveBeenCalledOnce();
+  });
+
+  it('keeps final-step validation disabled while advancing from a non-final page', () => {
+    const nextPage = vi.fn();
+    const setFinalStep = vi.fn();
+    const submitLinkedCases = vi.fn();
+    const component = Object.create(WriteLinkedCasesFieldComponent.prototype);
+    component.linkedCasesPage = LinkedCasesPages.LINK_CASE;
+    component.linkedCasesPages = LinkedCasesPages;
+    component.caseEditDataService = { setLinkedCasesJourneyAtFinalStep: setFinalStep };
+    component.submitLinkedCases = submitLinkedCases;
+    component.nextPage = nextPage;
+
+    component.proceedToNextPage();
+
+    expect(setFinalStep).toHaveBeenCalledWith(false);
+    expect(submitLinkedCases).not.toHaveBeenCalled();
+    expect(nextPage).toHaveBeenCalledOnce();
+  });
 });

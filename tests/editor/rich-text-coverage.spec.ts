@@ -1,0 +1,258 @@
+import { TextSelection } from 'prosemirror-state';
+import { describe, expect, it } from 'vitest';
+import { createRichTextHost } from './rich-text-host';
+
+export const registered = true;
+
+describe('Rich text editor migrated behavior', () => {
+  it('normalises empty content and retains intentional blank paragraphs beside text', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+
+    expect(component.normaliseRichTextValue('')).toBe('');
+    expect(component.normaliseRichTextValue('<p><br></p><p>&nbsp;</p>')).toBe('');
+    const value = component.normaliseRichTextValue('<p>Decision</p><p></p><p>Reasons</p>');
+    expect(value).toContain('Decision');
+    expect(value).toContain('Reasons');
+    expect(value).toContain('&nbsp;');
+
+    fixture.destroy();
+  });
+
+  it('preserves supported Docmosis inline formatting and removes arbitrary markup', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normaliseRichTextValue(
+      '<p><strong>Bold</strong> <em>Italic</em> <u>Underlined</u> <a href="https://example.test">link</a></p>'
+    );
+
+    expect(value).toContain('<b>Bold</b>');
+    expect(value).toContain('<i>Italic</i>');
+    expect(value).toContain('<u>Underlined</u>');
+    expect(value).toContain('link');
+    expect(value).not.toContain('<a');
+
+    fixture.destroy();
+  });
+
+  it('converts Word headings, retains independent bold text, and removes executable markup', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <style>.MsoHeading1 { mso-outline-level: 1; font-weight: bold }</style>
+      <p class="MsoHeading1" onclick="window.__richTextExecuted=true">Heading</p>
+      <p><span style="font-weight:700">Important</span></p>
+      <script>window.__richTextExecuted=true</script><img src="x" onerror="window.__richTextExecuted=true">
+    `);
+
+    expect(value).toContain('<h1>Heading</h1>');
+    expect(value).toContain('<b>Important</b>');
+    expect(value).not.toMatch(/<script|<img|onclick|onerror|style=|class=/i);
+    expect(Reflect.get(window, '__richTextExecuted')).toBeUndefined();
+
+    fixture.destroy();
+  });
+
+  it('converts Word numbered list paragraphs into a semantic ordered list', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1.</span> First</p>
+      <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">2.</span> Second</p>
+    `);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+
+    expect(Array.from(document.querySelectorAll('ol > li')).map(item => item.textContent?.trim())).toEqual(['First', 'Second']);
+
+    fixture.destroy();
+  });
+
+  it('preserves Word list nesting and alphabetic markers', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1;margin-left:36pt"><span style="mso-list:Ignore">1.</span> Parent</p>
+      <p class="MsoListParagraph" style="mso-list:l0 level2 lfo1;margin-left:72pt"><span style="mso-list:Ignore">a.</span> Child</p>
+    `);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+
+    expect(document.querySelector('ol > li > ol[type="a"] > li')?.textContent?.trim()).toBe('Child');
+    expect(document.querySelector('ol > li')?.textContent).toContain('Parent');
+
+    fixture.destroy();
+  });
+
+  it('maps Word stylesheet headings and list styles while ignoring invalid selectors', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <style>
+        .MsoHeading2 { mso-outline-level: 2; font-weight: bold }
+        .roman-list { list-style-type: lower-roman }
+        [invalid { font-weight: bold }
+      </style>
+      <p class="MsoHeading2">Directions</p>
+      <ol class="roman-list"><li><p>Part one</p></li></ol>
+    `);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+
+    expect(document.querySelector('h2')?.textContent).toBe('Directions');
+    expect(document.querySelector('ol')?.getAttribute('type')).toBe('i');
+    expect(value).not.toMatch(/<style|class=/i);
+
+    fixture.destroy();
+  });
+
+  it('normalises Word title, large-font and unsupported heading levels to supported headings', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <p class="MsoTitle">Case title</p>
+      <p><span style="font-size:24pt">Large section</span></p>
+      <h5 id="legacy-heading">Nested section</h5>
+    `);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+
+    expect(Array.from(document.body.children).map((element) => element.tagName.toLowerCase())).toEqual(['h1', 'h1', 'h3']);
+    expect(document.body.textContent).toContain('Case title');
+    expect(document.body.textContent).toContain('Large section');
+    expect(document.querySelector('#legacy-heading')).toBeNull();
+
+    fixture.destroy();
+  });
+
+  it('converts populated Word table cells and drops blank rows and cells', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <table><tbody>
+        <tr><td><p>Case number</p><p>Second line</p></td><td><div>123</div></td><td> </td></tr>
+        <tr><td></td><th>\u00a0</th></tr>
+      </tbody></table>
+    `);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+    const paragraph = document.querySelector('p');
+
+    expect(document.querySelector('table')).toBeNull();
+    expect(paragraph?.textContent).toContain('Case number');
+    expect(paragraph?.textContent).toContain('Second line');
+    expect(paragraph?.textContent).toContain('123');
+    expect(paragraph?.querySelectorAll('br')).toHaveLength(1);
+    expect(paragraph?.textContent).toContain('\u00a0'.repeat(12));
+
+    fixture.destroy();
+  });
+
+  it('converts Roman and bullet Word lists and retains a numeric list start', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">(iv)</span> Fourth</p>
+      <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">(v)</span> Fifth</p>
+      <p class="MsoListParagraph" style="mso-list:l1 level1 lfo1"><span style="mso-list:Ignore">•</span> Bullet</p>
+      <p class="MsoListParagraph" style="mso-list:l2 level1 lfo1"><span style="mso-list:Ignore">4.</span> Fourth number</p>
+    `);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+
+    expect(document.querySelector('ol[type="i"]')?.getAttribute('start')).toBeNull();
+    expect(Array.from(document.querySelectorAll('ol[type="i"] > li')).map((item) => item.textContent?.trim())).toEqual(['Fourth', 'Fifth']);
+    expect(document.querySelector('ul > li')?.textContent?.trim()).toBe('Bullet');
+    expect(document.querySelector('ol[start="4"] > li')?.textContent?.trim()).toBe('Fourth number');
+
+    fixture.destroy();
+  });
+
+  it('turns Word table columns into readable text and removes empty cells and table markup', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(
+      '<table><tr><td>Case number</td><td>123</td><td> </td></tr></table>'
+    );
+    const document = new DOMParser().parseFromString(value, 'text/html');
+
+    expect(document.body.textContent).toContain('Case number');
+    expect(document.body.textContent).toContain('123');
+    expect(document.querySelector('table')).toBeNull();
+    expect(document.querySelector('p')).not.toBeNull();
+
+    fixture.destroy();
+  });
+
+  it('uses plain-text paste when HTML is absent and leaves an empty clipboard untouched', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    const emptyEvent = {
+      clipboardData: { getData: () => '' },
+      preventDefault: () => { throw new Error('empty paste should not be intercepted'); },
+      stopPropagation: () => { throw new Error('empty paste should not be intercepted'); }
+    } as unknown as ClipboardEvent;
+
+    expect(component.handleEditorPaste(emptyEvent)).toBe(false);
+
+    const calls: string[] = [];
+    const textEvent = {
+      clipboardData: { getData: (type: string) => type === 'text/plain' ? 'One\r\nTwo' : '' },
+      preventDefault: () => calls.push('prevented'),
+      stopPropagation: () => calls.push('stopped')
+    } as unknown as ClipboardEvent;
+
+    expect(component.handleEditorPaste(textEvent)).toBe(true);
+    expect(calls).toEqual(['prevented', 'stopped']);
+    expect(component.richTextAreaControl.value).toContain('One');
+    expect(component.richTextAreaControl.value).toContain('Two');
+    expect(component.richTextAreaControl.dirty).toBe(true);
+
+    fixture.destroy();
+  });
+
+  it('applies heading levels only for the supported choices', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    component.editor.setContent('<p>Section title</p>');
+    component.editor.view.dispatch(component.editor.view.state.tr.setSelection(
+      TextSelection.create(component.editor.view.state.doc, 1, 14)
+    ));
+
+    const unsupported = { target: { value: '4' } } as unknown as Event;
+    component.onHeadingLevelChange(unsupported);
+    expect(component.selectedHeadingLevel).toBe(3);
+
+    const supported = { target: { value: '2' } } as unknown as Event;
+    component.onHeadingLevelChange(supported);
+    expect(component.richTextAreaControl.value).toContain('<h2>Section title</h2>');
+
+    fixture.destroy();
+  });
+
+  it('applies toolbar formatting to the selected text and synchronises the form value', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    component.editor.setContent('<p>Selected text</p>');
+    component.editor.view.dispatch(component.editor.view.state.tr.setSelection(
+      TextSelection.create(component.editor.view.state.doc, 1, 14)
+    ));
+
+    const event = new Event('click', { bubbles: true, cancelable: true });
+    component.executeToolbarCommand(event, 'bold');
+
+    expect(component.richTextAreaControl.value).toContain('<b>Selected text</b>');
+    expect(component.richTextAreaControl.dirty).toBe(true);
+
+    fixture.destroy();
+  });
+
+  it('switches the current list between alpha numbering and bullets without losing items', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    component.editor.setContent('<p>First item</p><p>Second item</p>');
+    component.editor.view.dispatch(component.editor.view.state.tr.setSelection(
+      TextSelection.create(component.editor.view.state.doc, 1, component.editor.view.state.doc.content.size - 1)
+    ));
+    const selectStyle = (value: string) => component.onListStyleChange({
+      target: { value }
+    } as unknown as Event);
+
+    selectStyle('ordered_alpha');
+    expect(component.currentListStyle()).toBe('ordered_alpha');
+    expect(component.richTextAreaControl.value).toContain('<ol type="a">');
+
+    selectStyle('bullet_list');
+    expect(component.currentListStyle()).toBe('bullet_list');
+    expect(component.richTextAreaControl.value).toContain('<ul>');
+    expect(component.richTextAreaControl.value).toContain('First item');
+    expect(component.richTextAreaControl.value).toContain('Second item');
+
+    fixture.destroy();
+  });
+});

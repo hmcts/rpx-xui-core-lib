@@ -149,4 +149,55 @@ describe('Flag display migration contract', () => {
     pipe.ngOnDestroy();
   });
 
+  it('formats flag names and descriptions with bilingual subtype and Other fallbacks', () => {
+    const language$ = new BehaviorSubject('en');
+    const translation = { language$, language: 'en' };
+    const pipe = TestBed.runInInjectionContext(() => new UpdateFlagTitleDisplayPipe(
+      translation as unknown as ConstructorParameters<typeof UpdateFlagTitleDisplayPipe>[0],
+      { markForCheck() {} } as unknown as ConstructorParameters<typeof UpdateFlagTitleDisplayPipe>[1]
+    ));
+    const flag = (value: Record<string, unknown>) => value as unknown as Parameters<UpdateFlagTitleDisplayPipe['getFlagName']>[0];
+
+    expect(pipe.getFlagName(flag({ name: 'Concern', name_cy: 'Pryder', subTypeValue: 'English subtype', subTypeValue_cy: 'Isdeip Cymraeg' })))
+      .toBe('Concern, English subtype');
+    expect(pipe.getFlagName(flag({ name: '', name_cy: 'Pryder', subTypeValue_cy: 'Isdeip Cymraeg' })))
+      .toBe('Pryder, Isdeip Cymraeg');
+    translation.language = 'cy';
+    expect(pipe.getFlagName(flag({ name: 'Concern', name_cy: '', subTypeValue: 'English subtype' })))
+      .toBe('Concern, English subtype');
+    expect(pipe.getFlagName(flag({ name: 'Concern', name_cy: 'Pryder' }))).toBe('Pryder');
+    expect(pipe.getFlagName(flag({ name: 'Concern', name_cy: 'Pryder' }))).toBe('Pryder');
+
+    expect(pipe.getFlagDescription(flag({ name: 'Other', otherDescription: 'Other details' }))).toBe('Other details');
+    expect(pipe.getFlagDescription(flag({ name: 'Other', name_cy: 'Arall', otherDescription: '', otherDescription_cy: 'Manylion eraill' })))
+      .toBe('Manylion eraill');
+    expect(pipe.getFlagDescription(flag({ name: 'Concern', name_cy: 'Pryder' }))).toBe('Pryder');
+    expect(pipe.getFlagDescription(flag({ name: '', name_cy: 'Arall' }))).toBe('');
+    expect(pipe.getFlagDescription(null as never)).toBe('');
+
+    expect(pipe.getFlagComments(flag({ flagComment: 'English comment' }))).toBe(' - English comment');
+    expect(pipe.getFlagComments(flag({ flagComment: '', flagComment_cy: 'Sylw Cymraeg' }))).toBe(' - Sylw Cymraeg');
+    expect(pipe.getFlagComments(flag({}))).toBe('');
+    pipe.ngOnDestroy();
+  });
+
+  it('reuses a cached translated title stream and returns null for primitive values', () => {
+    const language$ = new BehaviorSubject('en');
+    const translation = { language$, language: 'en' };
+    const pipe = TestBed.runInInjectionContext(() => new UpdateFlagTitleDisplayPipe(
+      translation as unknown as ConstructorParameters<typeof UpdateFlagTitleDisplayPipe>[0],
+      { markForCheck() {} } as unknown as ConstructorParameters<typeof UpdateFlagTitleDisplayPipe>[1]
+    ));
+    const flag = { flagCode: 'F', name: 'Concern', name_cy: 'Pryder', subTypeValue: 'Subtype' };
+
+    expect(pipe.transform(flag)).toBe('Concern, Subtype');
+    expect(pipe.transform(flag)).toBe('Concern, Subtype');
+    translation.language = 'cy';
+    language$.next('cy');
+    expect(pipe.transform(flag)).toBe('Pryder, Subtype');
+    expect(pipe.transform('not a flag')).toBeNull();
+    expect(pipe.transform(null)).toBeNull();
+    pipe.ngOnDestroy();
+  });
+
 });
