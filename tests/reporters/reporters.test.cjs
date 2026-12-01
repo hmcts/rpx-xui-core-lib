@@ -15,6 +15,20 @@ const { publishReport, slugifyBranch, validateSource } = require('./odhin-site-p
 const root = path.resolve(__dirname, '../..');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'core-odhin-self-check-'));
 
+test('full Odhín browser report is checked once after all report evidence is attached', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const sequence = manifest.scripts['test:all:sequence'];
+  assert.doesNotMatch(sequence, /browser-check\.cjs test-results\/odhin\/browser\/index\.html/);
+  assert.match(sequence, /browser-check\.cjs test-results\/odhin\/cache-upgrade\/index\.html/);
+
+  const runner = fs.readFileSync(path.join(root, 'scripts/run-evidence-suite.mjs'), 'utf8');
+  const aggregate = runner.indexOf('writeFeatureMatrix(process.cwd()');
+  const coverage = runner.indexOf('writeSourceCoverageReport(process.cwd()');
+  const verify = runner.indexOf("browser-check.cjs', report, '--feature-matrix', '--source-coverage'");
+  assert.equal((runner.match(/browser-check\.cjs/g) ?? []).length, 1, 'the aggregate browser report is checked exactly once');
+  assert.ok(aggregate >= 0 && coverage > aggregate && verify > coverage, 'the final report check follows feature and coverage evidence');
+});
+
 test('generated Odhín test tables use 100 rows without restoring a saved smaller page size', () => {
   const output = path.join(workspace, 'generated-page-size-report');
   const script = path.join(output, 'js/datatable.js');

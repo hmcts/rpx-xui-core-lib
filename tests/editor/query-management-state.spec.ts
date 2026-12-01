@@ -11,6 +11,44 @@ import { QueryWriteRespondToQueryComponent } from '../../projects/core-lib/case/
 export const registered = true;
 
 describe('Query-management case-isolation contract', () => {
+  it('resolves a response by message identity before applying jurisdiction rules', () => {
+    const { service } = createService();
+    const first = queryField('first', 'First');
+    const matched = queryField('matched', 'Matched');
+    matched.value.caseMessages[0].value.id = 'target-message';
+
+    expect(service.setCaseQueriesCollectionData(
+      createEvent([first, matched]), QueryCreateContext.RESPOND, caseDetails('FAMILY'), 'target-message'
+    )).toBe(true);
+    expect(service.fieldId).toBe('matched');
+  });
+
+  it('chooses the earliest eligible collection on a civil new-query journey', () => {
+    const { service } = createService();
+    const ignored = { ...queryField('readonly', 'Readonly'), display_context: 'READONLY' };
+    const first = queryField('wizard-first', 'First');
+    const second = queryField('wizard-second', 'Second');
+    const event = Object.assign(createEvent([ignored, first, second]), {
+      wizard_pages: [{ wizard_page_fields: [
+        { case_field_id: 'wizard-second', order: 2 },
+        { case_field_id: 'wizard-first', order: 1 }
+      ] }]
+    });
+
+    expect(service.setCaseQueriesCollectionData(event, QueryCreateContext.NEW_QUERY, caseDetails('CIVIL'))).toBe(true);
+    expect(service.fieldId).toBe('wizard-first');
+    expect(service.caseQueriesCollections).toHaveLength(1);
+  });
+
+  it('uses the sole eligible field even when other fields are not query collections', () => {
+    const { service } = createService();
+    const ineligible = { ...queryField('simple', 'Ignored'), field_type: { id: 'Text', type: 'String' } };
+    const event = createEvent([ineligible, queryField('eligible', 'Selected')]);
+
+    expect(service.setCaseQueriesCollectionData(event, QueryCreateContext.NEW_QUERY, caseDetails('FAMILY'))).toBe(true);
+    expect(service.fieldId).toBe('eligible');
+  });
+
   it('clears prior-case state and reports failure when the new field cannot be resolved', () => {
     const { service } = createService();
     const caseA = createEvent([queryField('case-a-field', 'Case A private message')]);

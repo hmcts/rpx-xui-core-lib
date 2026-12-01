@@ -110,6 +110,7 @@
           "Rich text migration contract keeps heading formatting when a selected heading is converted to an ordered list",
           "Rich text editor migrated behavior applies heading levels only for the supported choices",
           "Rich text editor migrated behavior applies toolbar formatting to the selected text and synchronises the form value",
+          "Rich text editor migrated behavior supports roving toolbar keyboard focus and ignores modified or non-navigation keys",
           "Rich text editor migrated behavior converts Word headings, retains independent bold text, and removes executable markup",
           "Rich text editor migrated behavior converts Word numbered list paragraphs into a semantic ordered list",
           "Rich text editor migrated behavior normalises empty content and retains intentional blank paragraphs beside text",
@@ -258,7 +259,10 @@
           "WriteRichTextAreaFieldComponent should use an implicit zero margin as the first Word list indentation level",
           "WriteRichTextAreaFieldComponent should use lettered and Roman markers as numbered list items are nested",
           "WriteRichTextAreaFieldComponent should use lettered and Roman markers when numbered list items are indented with Tab",
-          "WriteRichTextAreaFieldComponent should use the standard text-field border and accessible focus indicator"
+          "WriteRichTextAreaFieldComponent should use the standard text-field border and accessible focus indicator",
+          "Rich text editor migrated behavior restores the case field value when a parent form already has a null control",
+          "Rich text editor migrated behavior restores the selected list style when the empty option is chosen",
+          "Rich text editor migrated behavior keeps readable text when pasted stylesheet rules are invalid or non-selector rules"
         ]
       }
     },
@@ -1991,6 +1995,9 @@
           "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_filename = null",
           "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_url = null",
           "Query list migration contract sorts text and dates in both directions",
+          "Query-management case-isolation contract resolves a response by message identity before applying jurisdiction rules",
+          "Query-management case-isolation contract chooses the earliest eligible collection on a civil new-query journey",
+          "Query-management case-isolation contract uses the sole eligible field even when other fields are not query collections",
           "Query-management case-isolation contract clears prior-case state and reports failure when the new field cannot be resolved",
           "Query-management case-isolation contract does not emit a case-A payload when a new case cannot resolve its query field",
           "Query-management case-isolation contract does not emit a case-A payload when a response message cannot be resolved for the new case",
@@ -2594,7 +2601,11 @@
           "FieldsUtils remaining behavior contracts reconstructs a dynamic-list value nested in a collection complex row",
           "FieldsUtils remaining behavior contracts returns the existing validation message for each flag launcher action and an empty fallback",
           "FieldsUtils remaining behavior contracts uses current collection form values for money formatting and keeps label text",
-          "FieldsUtils remaining behavior contracts visits FormArray, FormGroup and FormControl nodes with their matching callback"
+          "FieldsUtils remaining behavior contracts visits FormArray, FormGroup and FormControl nodes with their matching callback",
+          "Submission visibility contracts re-enables the retained organisation case-role control without changing its value",
+          "Submission visibility contracts safely retains organisation policy when its optional nested controls are absent",
+          "Submission visibility contracts ignores an unknown legacy child key while clearing declared children in a retained collection row",
+          "Toolkit array-clearing compatibility maps undefined and null array entries to empty objects accepted by the form array"
         ]
       }
     },
@@ -2777,7 +2788,6 @@
           "Linked cases table migration contract orders reason codes and cases without dropping their values",
           "No linked cases migration contract returns to the linked cases tab with the existing case identifiers",
           "Specific access review accessibility labels the page and radio group with direct legends and retains validation",
-          "Challenged access accessibility names the conditional reason field and links its validation error",
           "Linked case reasons migration contract labels case reference and comments and keeps form IDs unique",
           "Linked case reasons migration contract retains distinct display and CCD collection shapes for selected reasons",
           "Linked case reasons migration contract removes the selected case from all three journey lists",
@@ -2858,6 +2868,19 @@
             "projectName": "chromium",
             "title": "linked-case empty state returns to the case links tab"
           }
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: challenged access request",
+      "contracts": {
+        "editorUnit": [
+          "Challenged access accessibility names the conditional reason field and links its validation error",
+          "Challenged access accessibility reports an unselected reason, adds the page title error prefix and restores it when selection changes",
+          "Challenged access accessibility requires a nonblank case reference only for requests linked to the current case",
+          "Challenged access accessibility requires a nonblank explanation only when Other is selected",
+          "Challenged access accessibility submits the selected reason with only its applicable conditional value and refreshes before success navigation",
+          "Challenged access accessibility cancels challenged access by returning to My Work"
         ]
       }
     },
@@ -4305,7 +4328,6 @@
       "contracts": {
         "editorUnit": [
           "Public feedback entry identity shares one alert and notifier injection token with existing editor-source imports",
-          "Editor alert migration contract shows the event-trigger failure message and preserves its rejection",
           "Editor alert migration contract does not replace a newer success with a delayed error translation",
           "Editor alert migration contract does not replace a newer warning with a delayed error translation",
           "Editor alert migration contract keeps a preserved error translated after the permitted navigation",
@@ -4320,13 +4342,26 @@
       }
     },
     {
+      "feature": "Case editor: event trigger resolution",
+      "contracts": {
+        "editorUnit": [
+          "Editor alert migration contract shows the event-trigger failure message and preserves its rejection",
+          "Event trigger resolver migration behavior requests the selected event with the route case type, identifiers and default warning decision"
+        ]
+      }
+    },
+    {
       "feature": "Query qualification",
       "contracts": {
         "editorUnit": [
           "Query qualification renders the required option error and emits the selected radio option",
           "Query qualification renders Welsh detail and English fallback with the host Markdown renderer",
           "Query qualification keeps independent qualification module selections",
-          "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+          "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission",
+          "Query check-your-answers contracts maps attachments only when present and identifies callback errors",
+          "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller",
+          "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response",
+          "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists"
         ],
         "package": [
           "package.query-qualification-installed"

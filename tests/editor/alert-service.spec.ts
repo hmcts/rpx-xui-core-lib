@@ -195,6 +195,38 @@ describe('Editor alert migration contract', () => {
   });
 });
 
+describe('Event trigger resolver migration behavior', () => {
+  it('requests the selected event with the route case type, identifiers and default warning decision', async () => {
+    const eventTrigger = { id: 'event-1', case_id: 'case-123' };
+    const getEventTrigger = vi.fn(() => of(eventTrigger));
+    const navigate = vi.fn();
+    const router = { url: '/tasks', navigate };
+    const route = {
+      parent: { paramMap: convertToParamMap({ jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123' }) },
+      paramMap: convertToParamMap({ eid: 'event-1' }),
+      params: { eid: 'event-1', cid: 'case-123' },
+      queryParamMap: convertToParamMap({}), queryParams: {}, firstChild: null
+    } as unknown as ActivatedRouteSnapshot;
+    type Dependencies = ConstructorParameters<typeof EventTriggerResolver>;
+    const resolver = new EventTriggerResolver(
+      { getEventTrigger } as unknown as Dependencies[0],
+      { error: vi.fn(), setPreserveAlerts: vi.fn() } as unknown as Dependencies[1],
+      { get: () => of({}) } as unknown as Dependencies[2],
+      { announceProfile: vi.fn() } as unknown as Dependencies[3],
+      router as unknown as Dependencies[4],
+      {} as Dependencies[5],
+      { announceError: vi.fn() } as unknown as Dependencies[6],
+      {} as Dependencies[7],
+      { getItem: vi.fn(() => null) } as unknown as Dependencies[8]
+    );
+
+    await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
+
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', 'false');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
 describe('Editor notifier migration contract', () => {
   it('replays the latest error to late subscribers without copying it', () => {
     const notifier = new ErrorNotifierService();
