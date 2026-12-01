@@ -7,11 +7,10 @@ import { SimpleChange } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { EventTriggerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/event-trigger/event-trigger.component';
 import { CaseResolver } from '@hmcts/rpx-xui-core-lib/case/editor-source';
-import { CaseNotifier } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseNotifier, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { PUI_CASE_MANAGER } from '../../projects/core-lib/case/editor-source/lib/shared/utils';
 import { CaseFullAccessViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component';
 import { CaseViewEventIds } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-view/case-view-event-ids.enum';
-import { FieldsUtils } from '../../projects/core-lib/case/notifier/lib/shared/services/fields/fields.utils';
 import { NavigationOrigin } from '../../projects/core-lib/case/feedback/state/lib/navigation/navigation-origin.model';
 
 export const registered = true;

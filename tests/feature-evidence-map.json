@@ -199,6 +199,7 @@
           "WriteRichTextAreaFieldComponent should preserve adjacent legal placeholders before slash-separated alternatives",
           "WriteRichTextAreaFieldComponent should preserve and restore numbering when a single list item is toggled",
           "WriteRichTextAreaFieldComponent should preserve bracketed legal text separated by whitespace",
+          "WriteRichTextAreaFieldComponent should preserve legal case citations in reference syntax",
           "WriteRichTextAreaFieldComponent should preserve nested lettered and Roman lists when switching the parent list to bullets",
           "WriteRichTextAreaFieldComponent should preserve repeated empty Word paragraphs",
           "WriteRichTextAreaFieldComponent should preserve repeated empty paragraphs entered in the editor",

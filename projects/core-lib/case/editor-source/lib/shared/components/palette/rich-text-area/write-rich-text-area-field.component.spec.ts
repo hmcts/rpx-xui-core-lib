@@ -2977,4 +2977,11 @@ describe('WriteRichTextAreaFieldComponent', () => {
     expect(formGroup.controls[FIELD_ID].value).toContain('<p>test</p>');
   }));
 
+  it('should preserve legal case citations in reference syntax', fakeAsync(() => {
+    formGroup.controls[FIELD_ID].setValue('<p>Smith v Jones [2023][EWCA] Civ 1</p>');
+    tick();
+
+    expect(formGroup.controls[FIELD_ID].value).toContain('<p>Smith v Jones [2023][EWCA] Civ 1</p>');
+  }));
+
 });
