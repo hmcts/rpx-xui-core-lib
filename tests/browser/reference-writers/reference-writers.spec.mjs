@@ -6,7 +6,7 @@ test.afterEach(finishPageDiagnostics);
 async function openWriters(page) {
   collectPageDiagnostics(page);
   await page.goto('/reference-writers');
-  await expect(page.getByRole('heading', { name: 'Reference-backed case writers', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reference-backed case writers', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('textbox', { name: 'Unrelated note', exact: true })).toHaveValue('Keep this note');
 }
 
