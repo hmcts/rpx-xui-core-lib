@@ -1,4 +1,4 @@
-<mat-tab-group [attr.aria-label]="ariaLabel" animationDuration="0ms" (selectedTabChange)="tabChanged($event)">
+<mat-tab-group [aria-label]="ariaLabel" animationDuration="0ms" (selectedTabChange)="tabChanged($event)">
   @for (tabItem of tabItems; track tabItem) {
     <mat-tab [label]="tabItem.text | rpxTranslate"></mat-tab>
   }

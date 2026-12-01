@@ -25,6 +25,7 @@ test('let directive renders false and zero values rather than treating them as c
 
 test('tabs translate labels and emit the selected index and tab on keyboard navigation', async ({ page }) => {
   const tablist = page.getByRole('tablist');
+  await expect(tablist).toHaveAccessibleName('Service sections');
   await page.getByRole('button', { name: 'Cymraeg' }).click();
   const overview = tablist.getByRole('tab', { name: 'Trosolwg' });
   const history = tablist.getByRole('tab', { name: 'Hanes' });
