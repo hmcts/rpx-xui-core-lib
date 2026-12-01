@@ -1839,7 +1839,9 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     return value
       .replace(/!?\[([^\]]{0,500})\]\(((?:https?:\/\/|mailto:|\/|#)[^)\s]{1,500})\)/gi,
         (_match: string, text: string, url: string) => text || url)
-      .replace(/!?\[((?:[^[\]\\]|\\.){0,500})\]\[[^\]]{0,100}\](?!\s*\/)/g, '$1');
+      .replace(/!?\[((?:[^[\]\\]|\\.){0,500})\]\[([^\]]{0,100})\](?!\s*\/)/g,
+        (match: string, text: string, reference: string) =>
+          /^\d{4}$/.test(text) && /^[A-Z]{2,}$/.test(reference) ? match : text);
   }
 
   private unwrapElement(element: Element): void {

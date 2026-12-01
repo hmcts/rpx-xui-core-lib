@@ -1,9 +1,8 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
+import { CaseEventTrigger, CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseEditPageComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-page/case-edit-page.component';
 import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component';
-import { CaseEventTrigger } from '../../projects/core-lib/case/notifier/lib/shared/domain/case-view/case-event-trigger.model';
-import { CaseView } from '../../projects/core-lib/case/notifier/lib/shared/domain/case-view/case-view.model';
 
 export const registered = true;
 
