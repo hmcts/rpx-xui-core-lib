@@ -48,11 +48,11 @@ jobs:
             test-results/
           if-no-files-found: error
       - name: Validate available Odhín reports
-        if: ${{ !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
+        if: ${{ always() && !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
         run: node tests/reporters/odhin-site-publisher.cjs --check-source test-results/odhin
       - name: Retain Odhín reports, including failed tests
         id: odhin
-        if: ${{ !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
+        if: ${{ always() && !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: core-lib-odhin

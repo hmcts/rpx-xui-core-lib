@@ -7,12 +7,23 @@ const { test } = require('node:test');
 const yaml = require('js-yaml');
 
 const workflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/odhin-pages.yml'), 'utf8'));
+const ciWorkflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/ci.yml'), 'utf8'));
 const locateArtifact = workflow.jobs.publish.steps.find((step) => step.name === "Locate this run's report artifact");
 const wait = workflow.jobs.publish.steps.find((step) => step.name === 'Wait for Pages artifact visibility');
+const ciSteps = ciWorkflow.jobs.build.steps;
 
 test('Pages publisher is limited to master and excludes cancelled source runs', () => {
   assert.deepEqual(workflow.on.workflow_run.branches, ['master']);
   assert.match(workflow.jobs.publish.if, /workflow_run\.conclusion != 'cancelled'/);
+});
+
+test('source CI validates and retains browser reports after the contract command fails', () => {
+  for (const name of ['Validate available Odhín reports', 'Retain Odhín reports, including failed tests']) {
+    const step = ciSteps.find((candidate) => candidate.name === name);
+    assert.ok(step, `CI needs the ${name} step`);
+    assert.match(step.if, /always\(\)/, `${name} must run after a failed test command`);
+    assert.match(step.if, /hashFiles\('test-results\/odhin\/\*\/index\.html'\)/);
+  }
 });
 
 test('eligible source runs skip publication cleanly when no Odhín artifact was generated', () => {
