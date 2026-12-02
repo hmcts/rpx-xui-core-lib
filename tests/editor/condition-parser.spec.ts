@@ -32,6 +32,53 @@ describe('Condition parser migration contract', () => {
     expect(ConditionParser.evaluate({ choices: values }, ConditionParser.parse('choices CONTAINS \"beta,missing\"'))).toBe(false);
   });
 
+  it('matches a trailing wildcard only at the start of a text value', () => {
+    const condition = ConditionParser.parse('description="Ready*"');
+
+    expect(ConditionParser.evaluate({ description: 'Ready for review' }, condition)).toBe(true);
+    expect(ConditionParser.evaluate({ description: 'Nearly Ready' }, condition)).toBe(false);
+    expect(ConditionParser.evaluate({ description: '' }, condition)).toBe(false);
+  });
+
+  it('distinguishes a bare wildcard from a text prefix for numeric fields', () => {
+    const fields = { count: 24 };
+
+    expect(ConditionParser.evaluate(fields, ConditionParser.parse('count="*"'))).toBe(true);
+    expect(ConditionParser.evaluate(fields, ConditionParser.parse('count="2*"'))).toBe(false);
+  });
+
+  it('matches a negated wildcard only when the field is blank or missing', () => {
+    const condition = ConditionParser.parse('description!="*"');
+
+    expect(ConditionParser.evaluate({}, condition)).toBe(true);
+    expect(ConditionParser.evaluate({ description: '' }, condition)).toBe(true);
+    expect(ConditionParser.evaluate({ description: '  ' }, condition)).toBe(true);
+    expect(ConditionParser.evaluate({ description: ' Ready for review ' }, condition)).toBe(false);
+  });
+
+  it('detects different multi-select values regardless of selection order', () => {
+    const condition = ConditionParser.parse('choices!="alpha,beta"');
+
+    expect(ConditionParser.evaluate({ choices: ['beta', 'alpha'] }, condition)).toBe(false);
+    expect(ConditionParser.evaluate({ choices: ['alpha', 'gamma'] }, condition)).toBe(true);
+    expect(ConditionParser.evaluate({}, condition)).toBe(true);
+  });
+
+  it('matches only the addressed nested collection row and leaves missing rows unmatched', () => {
+    const condition = ConditionParser.parse('parties.contacts.method="Email"');
+    const fields = {
+      parties: [
+        { id: 'party-a', value: { contacts: [{ id: 'contact-a', value: { method: 'Phone' } }] } },
+        { id: 'party-b', value: { contacts: [{ id: 'contact-b', value: { method: 'Email' } }] } }
+      ]
+    };
+
+    expect(ConditionParser.evaluate(fields, condition, 'parties_1_contacts_0_method')).toBe(true);
+    expect(ConditionParser.evaluate(fields, condition, 'parties_0_contacts_0_method')).toBe(false);
+    expect(ConditionParser.evaluate(fields, condition, 'parties_1_contacts_1_method')).toBe(false);
+    expect(ConditionParser.evaluate(fields, condition, 'parties_2_contacts_0_method')).toBe(false);
+  });
+
   it('parses quoted and numeric values with equals and not-equals operators', () => {
     expect(ConditionParser.parse('status = "Ready for review"')).toEqual([
       { fieldReference: 'status', comparator: '=', value: 'Ready for review' }

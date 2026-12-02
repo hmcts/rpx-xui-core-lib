@@ -835,6 +835,23 @@ test('registers each new filter feature against the independently required contr
   }
 });
 
+test('Case query write journeys maps every required browser contract', () => {
+  const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const titles = [
+    'raising a query trims its content and records the current user',
+    'a query subject at the 200-character limit is accepted and emitted unchanged',
+    'an oversized query subject is truncated before its collection payload is emitted',
+    'a pre-existing oversized subject shows the length error and can be corrected',
+    'responding preserves the original query and links a closed response to it',
+    'external follow-up links to the query and does not offer the close action',
+    'a new query shows required-field errors and only emits after correction',
+    'an empty response is rejected while the original query remains visible',
+  ];
+  assert.deepEqual(map.features.find(row => row.feature === 'Case query write journeys')?.contracts, {
+    browser: titles.map(title => ({ projectName: 'chromium', title })),
+  });
+});
+
 test('CommonLib shell required checks are assigned to the shell feature report', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const shell = map.features.find(row => row.feature === 'CommonLib shell');
@@ -887,6 +904,8 @@ test('Toolkit editor shell checks are assigned to their feature report', () => {
       'Editor Header profile integration clears cache then profile state when sign-out is requested',
       'Editor Header profile integration still handles sign-out when the optional profile providers are absent',
       'Editor Header profile integration preserves cleanup failure order by stopping when cache cleanup throws',
+      'Editor shell and case-file folder selection Toolkit tabs selects the route panel and falls back for a missing fragment',
+      'Editor shell and case-file folder selection Toolkit tabs navigates by keyboard and ignores modified, unsupported and out-of-range events',
     ],
     package: ['package.toolkit-shell-types', 'package.toolkit-shell-selective-entry-graphs'],
   });
@@ -951,6 +970,16 @@ unitNames.push(...[
 ]);
 
 addedBrowserJourneys.push(
+  'query details presents the query, response and follow-up as readable tables',
+  'query details shows the caseworker response name only to HMCTS and judiciary roles',
+  'raising a query trims its content and records the current user',
+  'a query subject at the 200-character limit is accepted and emitted unchanged',
+  'an oversized query subject is truncated before its collection payload is emitted',
+  'a pre-existing oversized subject shows the length error and can be corrected',
+  'responding preserves the original query and links a closed response to it',
+  'external follow-up links to the query and does not offer the close action',
+  'a new query shows required-field errors and only emits after correction',
+  'an empty response is rejected while the original query remains visible',
   'reference writers restore formatted dynamic choices and submit edited codes without losing a sibling',
   'reference writers submit the replacement staff identity after real Material reselection',
   'reference writers recover a judicial lookup error and submit both selected identity fields',

@@ -17,6 +17,52 @@ import { SearchLanguageInterpreterControlNames } from '../../projects/core-lib/c
 export const registered = true;
 
 describe('Case flag writer migration contract', () => {
+  it('routes internal and external flag journeys to review only at their documented terminal steps', () => {
+    const form = new FormGroup({
+      [CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED]: new FormControl(false)
+    });
+    const component = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
+      caseFlagParentFormGroup: form,
+      isDisplayContextParameterExternal: true,
+      isDisplayContextParameter2Point1Enabled: true
+    }) as WriteCaseFlagFieldComponent;
+
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_COMMENTS } as never)).toBe(true);
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE } as never)).toBe(true);
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_STATUS } as never)).toBe(false);
+
+    component.isDisplayContextParameterExternal = false;
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_STATUS } as never)).toBe(true);
+    component.isDisplayContextParameter2Point1Enabled = false;
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_COMMENTS } as never)).toBe(true);
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE } as never)).toBe(true);
+    form.get(CaseFlagFormFields.IS_WELSH_TRANSLATION_NEEDED)?.setValue(true);
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE } as never)).toBe(false);
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_UPDATE_WELSH_TRANSLATION } as never)).toBe(true);
+    expect(component.canMoveToFinalReviewStage({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_TYPE } as never)).toBe(false);
+  });
+
+  it('keeps the selected collection unless an internal user must route by visibility', () => {
+    const internal = { pathToFlagsFormGroup: 'internal', flags: { groupId: 'shared', visibility: 'internal' } };
+    const external = { pathToFlagsFormGroup: 'external', flags: { groupId: 'shared', visibility: 'external' } };
+    const form = new FormGroup({});
+    const component = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
+      flagsData: [internal, external], errorMessages: [], caseFlagParentFormGroup: form,
+      otherFlagTypeCode: 'OT0001'
+    }) as WriteCaseFlagFieldComponent;
+
+    expect(component.determineLocationForFlag(false, internal as never, {})).toBe(internal);
+    expect(component.determineLocationForFlag(true, internal as never, {
+      flagType: { flagCode: 'OT0001' }, flagIsVisibleInternallyOnly: false
+    })).toBe(external);
+    expect(component.determineLocationForFlag(true, external as never, {
+      flagType: { flagCode: 'STANDARD', externallyAvailable: true }
+    })).toBe(external);
+    expect(component.determineLocationForFlag(true, external as never, {
+      flagType: { flagCode: 'STANDARD', externallyAvailable: false }
+    })).toBe(internal);
+  });
+
   it('emits the flag-type validation contract when no flag type is selected', () => {
     const component = Object.create(SelectFlagTypeComponent.prototype) as SelectFlagTypeComponent;
     const formGroup = new FormGroup({ flagType: new FormControl(null), otherFlagDescription: new FormControl('') });
@@ -390,6 +436,84 @@ describe('Case flag writer migration contract', () => {
     expect(component.validateCaseFields(fields)).toBe(fields);
     expect(fields[0].value).toEqual({ status: 'new', extra: 'kept' });
     expect(fields[1].value).toEqual({ status: 'unchanged' });
+  });
+
+  it('initializes a new flag journey with default location state when route data is absent', () => {
+    const resetCache = vi.fn();
+    const component = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
+      route: { snapshot: { params: { eid: 'createFlag', page: 'flags' }, data: {} } },
+      caseEditDataService: { clearFormValidationErrors: vi.fn(), caseTitle$: of('') },
+      caseFlagStateService: { fieldStateToNavigate: undefined, resetCache, formGroup: new FormGroup({}), lastPageFieldState: undefined },
+      router: { url: '/cases/1/trigger/create' },
+      linkedCasesService: { resetLinkedCaseData: vi.fn() },
+      multipageComponentStateService: { getJourneyState: (): undefined => undefined, setJourneyState: vi.fn(), isAtStart: false },
+      caseField: { id: 'flagLauncher' }, formGroup: new FormGroup({}),
+      registerControl: vi.fn((control: FormGroup) => control), addState: vi.fn(), handleBackButton: vi.fn()
+    }) as WriteCaseFlagFieldComponent;
+
+    component.ngOnInit();
+
+    expect(resetCache).toHaveBeenCalledExactlyOnceWith('../createFlag/flags');
+    expect(component.journeyStartPageNumber).toBe(CaseFlagFieldState.FLAG_LOCATION);
+    expect(component.journeyEndPageNumber).toBe(CaseFlagFieldState.FLAG_STATUS);
+    expect(component.journeyPageNumber).toBe(CaseFlagFieldState.FLAG_LOCATION);
+    expect(component.flagsData).toBeUndefined();
+    component.ngOnDestroy();
+  });
+
+  it('restores the update journey, normalises route fields and handles empty or populated case titles', () => {
+    const caseFields = new Subject<string>();
+    const launcher = {
+      id: 'flagLauncher', field_type: { id: 'FlagLauncher', type: 'FlagLauncher' },
+      display_context_parameter: CaseFlagDisplayContextParameter.UPDATE,
+      value: { title: 'stale', retained: 'same' }, formatted_value: { title: 'Case title', retained: 'same' }
+    };
+    const oldForm = new FormGroup({ flagLauncher: new FormControl('old value') });
+    const savedJourney = { journeyPageNumber: 4, journeyStartPageNumber: 5, journeyEndPageNumber: 6 };
+    const caseFlagStateService = {
+      fieldStateToNavigate: CaseFlagFieldState.FLAG_STATUS, formGroup: new FormGroup({}), resetCache: vi.fn(),
+      lastPageFieldState: undefined as number | undefined
+    };
+    const multipageComponentStateService = {
+      getJourneyState: () => savedJourney, setJourneyState: vi.fn(), isAtStart: false
+    };
+    const component = Object.assign(Object.create(WriteCaseFlagFieldComponent.prototype), {
+      route: { snapshot: {
+        params: { eid: 'updateFlag', page: 'flags' },
+        data: {
+          case: { case_type: { id: 'CaseType', jurisdiction: { id: 'TEST' } } },
+          eventTrigger: { supplementary_data: { HMCTSServiceId: 'SERVICE' }, case_fields: [launcher] }
+        }
+      } },
+      caseEditDataService: { clearFormValidationErrors: vi.fn(), caseTitle$: caseFields.asObservable() },
+      caseFlagStateService, rpxTranslationService: { language: 'en' },
+      router: { url: '/cases/1/trigger/update' }, linkedCasesService: { resetLinkedCaseData: vi.fn() },
+      multipageComponentStateService, caseField: { id: 'flagLauncher' }, formGroup: oldForm,
+      caseNameMissing: 'Case name missing',
+      registerControl: vi.fn((control: FormGroup) => control), addState: vi.fn(), handleBackButton: vi.fn()
+    }) as WriteCaseFlagFieldComponent;
+
+    component.ngOnInit();
+    expect(component.caseTitleSubscription).toBeDefined();
+    caseFields.next('');
+    expect(component.caseTitle).toBe('Case name missing');
+    caseFields.next('Application for review');
+
+    expect(component.caseTitle).toBe('Application for review');
+    expect(component.caseTypeId).toBe('CaseType');
+    expect(component.jurisdiction).toBe('TEST');
+    expect(component.hmctsServiceId).toBe('SERVICE');
+    expect(launcher.value.title).toBe('Case title');
+    expect(oldForm.contains('flagLauncher')).toBe(false);
+    expect(component.isDisplayContextParameterUpdate).toBe(true);
+    expect(component.journeyPageNumber).toBe(savedJourney.journeyPageNumber);
+    expect(component.journeyStartPageNumber).toBe(savedJourney.journeyStartPageNumber);
+    expect(component.journeyEndPageNumber).toBe(savedJourney.journeyEndPageNumber);
+    expect(multipageComponentStateService.isAtStart).toBe(false);
+
+    component.ngOnDestroy();
+    expect(caseFlagStateService.fieldStateToNavigate).toBeUndefined();
+    expect(multipageComponentStateService.setJourneyState).toHaveBeenCalledOnce();
   });
 
   it('submits a selected new flag with persisted details and retains the snapshot for retry', () => {

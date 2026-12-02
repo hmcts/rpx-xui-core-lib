@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { LinkedCasesFromTableComponent as CoreLinkedCasesFromTableComponent } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
 import { LinkedCasesToTableComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component';
 
 export const registered = true;
@@ -133,5 +134,70 @@ describe('Linked cases table migration contract', () => {
     expect(component.isServerReasonCodeError).toBe(true);
     expect(linkedCasesService.caseDetails).toBe(caseDetails);
     expect(load).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Linked cases from read table migration contract', () => {
+  function makeReadTable(response: Observable<unknown>, caseData: unknown = { case_id: 'case-1' }) {
+    const route = { snapshot: { data: { case: caseData } } };
+    const casesService = { getLinkedCases: vi.fn(() => response) };
+    const linkedCasesService = {
+      caseDetails: undefined as unknown,
+      isServerReasonCodeError: true,
+      mapLookupIDToValueFromJurisdictions: vi.fn((field: string, value: string) => `${field}:${value}`)
+    };
+    const component = new CoreLinkedCasesFromTableComponent(route as never, casesService as never, linkedCasesService as never);
+    return { component, casesService, linkedCasesService, caseData };
+  }
+
+  it('maps server fields and supplies the missing case-name fallback', () => {
+    const item = { ccdCaseType: 'TYPE', state: 'OPEN', ccdJurisdiction: 'JUR', caseNameHmctsInternal: '', caseReference: '123456789012' };
+    const { component, casesService, linkedCasesService, caseData } = makeReadTable(of({ linkedCases: [item] }));
+
+    component.ngOnInit();
+
+    expect(component.caseId).toBe('case-1');
+    expect(casesService.getLinkedCases).toHaveBeenCalledWith('case-1');
+    expect(linkedCasesService.caseDetails).toBe(caseData);
+    expect(component.isServerReasonCodeError).toBe(true);
+    expect(component.noLinkedCases).toBe(false);
+    expect(component.getLinkedCasesResponse).toEqual([{
+      ...item,
+      ccdCaseType: 'CASE_TYPE:TYPE', ccdCaseTypeDescription: 'CASE_TYPE_DESCRIPTION:TYPE',
+      ccdJurisdiction: 'JURISDICTION:JUR', state: 'STATE:OPEN', stateDescription: 'STATE_DESCRIPTION:OPEN',
+      caseNameHmctsInternal: 'Case name missing', linkDetails: undefined
+    }]);
+  });
+
+  it('marks absent or empty link lists and notifies the host on API failure', () => {
+    const absent = makeReadTable(of({}));
+    absent.component.ngOnInit();
+    expect(absent.component.noLinkedCases).toBe(true);
+
+    const empty = makeReadTable(of({ linkedCases: [] }));
+    empty.component.ngOnInit();
+    expect(empty.component.noLinkedCases).toBe(true);
+    expect(empty.component.getLinkedCasesResponse).toEqual([]);
+
+    const failed = makeReadTable(throwError(() => new Error('offline')));
+    const notified = vi.fn();
+    failed.component.notifyAPIFailure.subscribe(notified);
+    failed.component.ngOnInit();
+    expect(failed.component.isServerError).toBe(true);
+    expect(notified).toHaveBeenCalledWith(true);
+  });
+
+  it('exposes the short case reference, lead reasons, and show-hide toggle', () => {
+    const { component } = makeReadTable(of({ linkedCases: [] }));
+    component.caseId = '123456789012';
+
+    expect(component.getCaseReferenceLink('123456789012')).toBe('9012');
+    expect(component.hasLeadCaseOrConsolidated('CLRC015')).toBe(true);
+    expect(component.hasLeadCaseOrConsolidated('CLRC016')).toBe(true);
+    expect(component.hasLeadCaseOrConsolidated('OTHER')).toBe(false);
+    component.onClick();
+    expect(component.showHideLinkText).toBe('Hide');
+    component.onClick();
+    expect(component.showHideLinkText).toBe('Show');
   });
 });

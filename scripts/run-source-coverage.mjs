@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { currentIdentity } from './evidence-identity.mjs';
 import { requireBuiltSourceSnapshot } from './evidence-source-snapshot.mjs';
 import { withEvidenceRunLock } from './evidence-run-lock.mjs';
-import { writeSourceCoverageReport } from './source-coverage-report.mjs';
+import { assertEditorCoverageTarget, writeSourceCoverageReport } from './source-coverage-report.mjs';
 
 /** @param {(command: string, args: string[], options: import('node:child_process').SpawnSyncOptions) => { status?: number | null, signal?: string, error?: Error }} [execute] */
 export function runCoverageLayers(root, execute = spawnSync) {
@@ -34,7 +34,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const identity = { ...currentIdentity(root), sourceSnapshot };
     writeFileSync(resolve(root, 'test-results/lane-provenance/run.json'), JSON.stringify(identity) + '\n');
     runCoverageLayers(root);
-    writeSourceCoverageReport(root, identity);
+    const summary = writeSourceCoverageReport(root, identity);
+    assertEditorCoverageTarget(summary.layers.editor.aggregate);
     console.log('Source coverage: test-results/odhin/browser/source-coverage/index.html');
   });
 }

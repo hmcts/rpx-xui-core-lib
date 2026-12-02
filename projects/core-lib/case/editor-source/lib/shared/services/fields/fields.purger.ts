@@ -243,8 +243,10 @@ export class FieldsPurger {
                 }
 
                 // Recursively delete the sub-field value, passing in the parent FormGroup
-                const parentFormGroup: FormGroup = (fieldControl as FormArray).at(index).get('value') as FormGroup;
-                this.deleteFieldValue(parentFormGroup, subCaseField);
+                if (subCaseField) {
+                  const parentFormGroup: FormGroup = (fieldControl as FormArray).at(index).get('value') as FormGroup;
+                  this.deleteFieldValue(parentFormGroup, subCaseField);
+                }
               }));
             }
             break;
