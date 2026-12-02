@@ -23,11 +23,18 @@ test('full Odhín browser report is checked once after all report evidence is at
 
   const runner = fs.readFileSync(path.join(root, 'scripts/run-evidence-suite.mjs'), 'utf8');
   const aggregate = runner.indexOf('writeFeatureMatrix(process.cwd()');
-  const coverage = runner.indexOf('writeSourceCoverageReport(process.cwd()');
-  const verify = runner.indexOf("browser-check.cjs', report, '--feature-matrix', '--source-coverage'");
+  const coverage = runner.indexOf('attachSourceCoverageSection(process.cwd()');
+  const verify = runner.indexOf("browser-check.cjs', 'test-results/odhin/browser/index.html'");
   const threshold = runner.indexOf('assertEditorCoverageTarget(coverage.layers.editor.aggregate)');
   assert.equal((runner.match(/browser-check\.cjs/g) ?? []).length, 1, 'the aggregate browser report is checked exactly once');
   assert.ok(aggregate >= 0 && coverage > aggregate && verify > coverage, 'the final report check follows feature and coverage evidence');
+  assert.ok(runner.indexOf('if (result.status === 0) {') < coverage && runner.indexOf('process.exitCode = result.status ?? 1') > verify,
+    'coverage attachment runs after either suite outcome and does not replace its exit status');
+  assert.match(runner, /if \(result\.status === 0\) throw error;/, 'evidence failures remain fatal when the suite passed');
+  assert.match(runner, /console\.error\('Unable to add source coverage to the failed run report:/,
+    'reporting errors are logged without replacing the original failed suite result');
+  assert.match(runner, /result\.status === 0 \? \[\] : \['--diagnostic-matrix'\]/,
+    'a failed suite verifies its visibly incomplete feature matrix in diagnostic mode');
   assert.ok(threshold > verify, 'the Editor coverage gate runs after the coverage evidence is published and browser checked');
 });
 
