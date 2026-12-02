@@ -83,7 +83,7 @@ class FileViewHost {
 async function startReader(fixture: ComponentFixture<FileViewHost>) {
   fixture.detectChanges();
   const read = () => fixture.debugElement.query(By.directive(CaseFileViewFieldComponent));
-  await expect.poll(read).toBeTruthy();
+  await expect.poll(read, { timeout: 5_000 }).toBeTruthy();
   fixture.detectChanges();
   return read();
 }

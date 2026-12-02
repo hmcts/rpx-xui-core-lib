@@ -1792,5 +1792,18 @@
   "Case field predicates migration contract returns false when field or display context is absent",
   "Case field predicates migration contract matches each display context without case sensitivity",
   "Case field predicates migration contract does not match a field against a different display context",
-  "Case field predicates migration contract recognises label fields and safely rejects absent or non-label field types"
+  "Case field predicates migration contract recognises label fields and safely rejects absent or non-label field types",
+  "migrated read-only identity fields shows the caseworker name and clears the loading state",
+  "migrated read-only identity fields falls back to judicial full name when the staff lookup misses",
+  "migrated read-only identity fields uses known-as when a judicial full name is absent",
+  "migrated read-only identity fields does not request a staff identity when the saved value has no idam id",
+  "migrated read-only identity fields renders the first judicial match with its email address",
+  "migrated read-only identity fields unsubscribes from an in-flight judicial lookup when destroyed",
+  "migrated read-only identity fields clears the spinner when neither identity service can resolve a staff user",
+  "migrated read-only identity fields keeps the staff name empty when the judicial fallback has no result",
+  "migrated read-only identity fields renders nothing when the judicial lookup returns no matches",
+  "migrated read-only identity fields does not request a judicial identity when no personal code exists",
+  "migrated read-only identity fields renders nothing when the judicial lookup response is null",
+  "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry",
+  "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value"
 ]
