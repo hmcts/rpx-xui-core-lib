@@ -9,6 +9,26 @@ test('loads the editor browser host without errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('clears a stale staff identity after unmatched replacement text loses focus', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createStaffUserIdentityHost());
+  const input = page.getByLabel('Assigned staff');
+
+  await input.fill('selected');
+  await page.getByRole('option', { name: 'Selected person' }).click();
+  await expect(input).toHaveValue('Selected person');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().value))
+    .toEqual({ AssignedStaff: { idamId: 'selected-id' }, Sibling: 'preserve sibling' });
+
+  await input.fill('unmatched replacement');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().selected)).toBe(false);
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().valid)).toBe(false);
+  await input.blur();
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().valid)).toBe(true);
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().value))
+    .toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+});
+
 test('renders migrated staff and judicial user fields through the editor registry', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
