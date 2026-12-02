@@ -2013,6 +2013,8 @@
           "Document management service migration contract parses session case data safely and disables secure storage only for configured exclusions",
           "Document folder predicate migration contract preserves folder recognition for empty and populated child arrays",
           "Document upload migration contract rejects disallowed file types before attempting an upload",
+          "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document",
+          "Document upload migration contract opens the picker for a new upload and reads a filename only after upload",
           "Document upload migration contract keeps upload state active until every document field finishes",
           "Document upload migration contract clears active field uploads when navigation is explicitly allowed",
           "Document upload migration contract updates secure document references and clears the upload state",

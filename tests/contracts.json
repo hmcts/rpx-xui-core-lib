@@ -2789,6 +2789,8 @@
       "Flag display migration contract updates the flag title when the existing pipe receives a different flag",
       "Flag title rendering contract updates the displayed title when the existing view receives another flag",
       "Document upload migration contract rejects disallowed file types before attempting an upload",
+      "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document",
+      "Document upload migration contract opens the picker for a new upload and reads a filename only after upload",
       "Document upload migration contract keeps upload state active until every document field finishes",
       "Document upload migration contract clears active field uploads when navigation is explicitly allowed",
       "Document upload migration contract updates secure document references and clears the upload state",
