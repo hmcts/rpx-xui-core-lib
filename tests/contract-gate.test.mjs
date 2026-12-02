@@ -953,6 +953,8 @@ unitNames.push(...[
 ]);
 
 addedBrowserJourneys.push(
+  'query details presents the query, response and follow-up as readable tables',
+  'query details shows the caseworker response name only to HMCTS and judiciary roles',
   'reference writers restore formatted dynamic choices and submit edited codes without losing a sibling',
   'reference writers submit the replacement staff identity after real Material reselection',
   'reference writers recover a judicial lookup error and submit both selected identity fields',

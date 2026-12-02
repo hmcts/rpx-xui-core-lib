@@ -857,6 +857,7 @@
   "Query details public composition renders response rows for HMCTS and judiciary users, and omits the caseworker row for professional users",
   "Query details public composition renders response and follow-up rows from their public message types",
   "Query details public composition emits the response visibility decision for closed, awaiting and responded queries by user role",
+  "Query details public composition emits false and returns false when the last child is a response message",
   "Query details public composition allows a final follow-up for configured jurisdictions and retains the awaiting decision elsewhere",
   "Query details public composition shows the back link on a query detail route and hides it on response and follow-up routes",
   "Query details public composition stops applying case jurisdiction changes after the component is destroyed",

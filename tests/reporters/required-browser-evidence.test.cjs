@@ -39,7 +39,9 @@ test('malformed and duplicate inventory and absent suite do not yield success', 
   assert.match(render(snapshot, null, true), /Summary unavailable/);
 });
 
-const reviewedContracts = `hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
+const reviewedContracts = `query-details|query details presents the query, response and follow-up as readable tables
+query-details|query details shows the caseworker response name only to HMCTS and judiciary roles
+hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix
 hmcts-shell|warning state does not expose an error summary or change the page title

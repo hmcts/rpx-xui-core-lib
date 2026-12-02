@@ -2554,6 +2554,20 @@
         {
           "lane": "editorUnit",
           "id": "Query details public composition stops applying case jurisdiction changes after the component is destroyed"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query details presents the query, response and follow-up as readable tables"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query details shows the caseworker response name only to HMCTS and judiciary roles"
+          }
         }
       ],
       "entryPoints": [
