@@ -5266,6 +5266,47 @@
           "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
         ]
       }
+    },
+    {
+      "feature": "Case editor: read-only identity fields",
+      "contracts": {
+        "editorUnit": [
+          "migrated read-only identity fields shows the caseworker name and clears the loading state",
+          "migrated read-only identity fields falls back to judicial full name when the staff lookup misses",
+          "migrated read-only identity fields uses known-as when a judicial full name is absent",
+          "migrated read-only identity fields does not request a staff identity when the saved value has no idam id",
+          "migrated read-only identity fields renders the first judicial match with its email address",
+          "migrated read-only identity fields unsubscribes from an in-flight judicial lookup when destroyed",
+          "migrated read-only identity fields clears the spinner when neither identity service can resolve a staff user",
+          "migrated read-only identity fields keeps the staff name empty when the judicial fallback has no result",
+          "migrated read-only identity fields renders nothing when the judicial lookup returns no matches",
+          "migrated read-only identity fields does not request a judicial identity when no personal code exists",
+          "migrated read-only identity fields renders nothing when the judicial lookup response is null",
+          "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry",
+          "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value"
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "renders migrated staff and judicial user fields through the editor registry"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: shared write journey",
+      "contracts": {
+        "editorUnit": [
+          "AbstractFieldWriteJourneyComponent navigation contract allows parent navigation before the child view has been initialized",
+          "AbstractFieldWriteJourneyComponent navigation contract forwards Next to its child only while another page exists",
+          "AbstractFieldWriteJourneyComponent navigation contract initializes at the start page and restores the saved journey range",
+          "AbstractFieldWriteJourneyComponent navigation contract respects the interpreter hint while notifying the page owner on navigation",
+          "AbstractFieldWriteJourneyComponent navigation contract returns to the previous parent page when no nested flag selection remains",
+          "AbstractFieldWriteJourneyComponent navigation contract returns within a nested flag selection before changing the parent page",
+          "AbstractFieldWriteJourneyComponent navigation contract starts at the configured first page and saves state when destroyed",
+          "AbstractFieldWriteJourneyComponent navigation contract updates parent pages only within the configured range"
+        ]
+      }
     }
   ],
   "suiteGroups": [

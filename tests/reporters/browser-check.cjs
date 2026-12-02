@@ -103,6 +103,7 @@ async function main() {
       }
     }
     if (withMatrix) {
+      await page.setViewportSize({ width: 1280, height: 720 });
       await tabs.getByRole('tab', { name: 'Feature evidence' }).click();
       assert.equal(await page.getByRole('tabpanel', { name: 'Feature evidence' }).locator('#feature-evidence-matrix').isVisible(), true);
       assert.equal(await requiredEvidence.isVisible(), false);
@@ -118,7 +119,20 @@ async function main() {
       const scope = matrix.locator('details', { has: page.getByText('Migration scope and remaining gaps', { exact: true }) });
       assert.equal(await scope.getAttribute('open'), null);
       await scope.locator('summary').click();
-      assert.equal(await scope.locator('p').textContent(), featureMapping.unmigrated.join(' '));
+      const gapItems = scope.locator('.feature-evidence-gaps > li');
+      assert.deepEqual((await gapItems.allTextContents()).map(text => text.trim()), featureMapping.unmigrated,
+        'migration gaps remain complete and separately readable');
+      const readability = await gapItems.first().evaluate(item => {
+        const style = getComputedStyle(item);
+        const list = item.parentElement;
+        return { lineHeight: parseFloat(style.lineHeight), fontSize: parseFloat(style.fontSize), listStyle: style.listStyleType,
+          maxWidth: getComputedStyle(list).maxWidth,
+          itemCount: list.children.length };
+      });
+      assert.equal(readability.itemCount, featureMapping.unmigrated.length);
+      assert.equal(readability.listStyle, 'disc', 'scope notes keep visible list markers');
+      assert.ok(readability.lineHeight >= readability.fontSize * 1.4, 'scope notes use comfortable line spacing');
+      assert.notEqual(readability.maxWidth, 'none', 'scope notes have a readable line-length limit');
       await scope.locator('summary').click();
       const rows = matrix.locator('tbody tr');
       const expectedFeatures = [...featureMapping.features, ...featureMapping.suiteGroups, ...featureMapping.fallbacks].map(row => row.feature);
