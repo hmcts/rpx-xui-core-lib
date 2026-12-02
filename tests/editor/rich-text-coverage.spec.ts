@@ -5,6 +5,46 @@ import { createRichTextHost } from './rich-text-host';
 export const registered = true;
 
 describe('Rich text editor migrated behavior', () => {
+  it('supports toolbar roving focus and refreshes accessible editor state on focus out', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    const toolbar = fixture.nativeElement.querySelector('[role="toolbar"]') as HTMLElement;
+    const controls = Array.from(toolbar.querySelectorAll('button:not([disabled]), select:not([disabled])')) as HTMLElement[];
+    expect(controls.length).toBeGreaterThan(2);
+
+    controls[1].focus();
+    const home = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true });
+    controls[1].dispatchEvent(home);
+    expect(home.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(controls[0]);
+    expect(controls[0].tabIndex).toBe(0);
+
+    const previous = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true });
+    controls[0].dispatchEvent(previous);
+    expect(previous.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(controls.at(-1));
+
+    const last = new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true });
+    controls[0].dispatchEvent(last);
+    expect(document.activeElement).toBe(controls.at(-1));
+    const select = controls.find(control => control.tagName === 'SELECT');
+    if (select) {
+      const selectHome = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true });
+      select.dispatchEvent(selectHome);
+      expect(selectHome.defaultPrevented).toBe(false);
+    }
+
+    component.caseField.label = '';
+    expect(component.toolbarLabel()).toBe('notes formatting options');
+    component.richTextAreaControl.setErrors({ invalid: true });
+    component.onEditorFocusOut();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(component.richTextAreaControl.touched).toBe(true);
+    expect(fixture.nativeElement.querySelector('.ProseMirror').getAttribute('aria-invalid')).toBe('true');
+
+    fixture.destroy();
+  });
+
   it('restores the case field value when a parent form already has a null control', async () => {
     const fixture = await createRichTextHost(true, '<p>Saved case text</p>');
 
@@ -159,6 +199,30 @@ describe('Rich text editor migrated behavior', () => {
     expect(Array.from(document.querySelectorAll('ol[type="i"] > li')).map((item) => item.textContent?.trim())).toEqual(['Fourth', 'Fifth']);
     expect(document.querySelector('ul > li')?.textContent?.trim()).toBe('Bullet');
     expect(document.querySelector('ol[start="4"] > li')?.textContent?.trim()).toBe('Fourth number');
+
+    fixture.destroy();
+  });
+
+  it('converts Word lists with marker text fallback, interrupted runs and original starts', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">c.</span> Third</p>
+      <p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">d.</span> Fourth</p>
+      <p>Plain interruption</p>
+      <p class="MsoListParagraph" style="mso-list:l1 level1 lfo1"><span style="mso-list:Ignore">27.</span> Twenty-seven</p>
+      <p class="MsoListParagraph" style="mso-list:l2 level1 lfo1">• Bullet without a marker span</p>
+    `);
+    const document = new DOMParser().parseFromString(value, 'text/html');
+    const orderedLists = Array.from(document.querySelectorAll('ol'));
+
+    expect(orderedLists).toHaveLength(2);
+    expect(orderedLists[0].getAttribute('type')).toBe('a');
+    expect(orderedLists[0].getAttribute('start')).toBe('3');
+    expect(Array.from(orderedLists[0].querySelectorAll(':scope > li')).map(item => item.textContent?.trim())).toEqual(['Third', 'Fourth']);
+    expect(orderedLists[1].getAttribute('start')).toBe('27');
+    expect(orderedLists[1].querySelector(':scope > li')?.textContent?.trim()).toBe('Twenty-seven');
+    expect(document.querySelector('ul > li')?.textContent?.trim()).toBe('Bullet without a marker span');
+    expect(document.body.textContent).toContain('Plain interruption');
 
     fixture.destroy();
   });

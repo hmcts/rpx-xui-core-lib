@@ -45,6 +45,8 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/user-details', start: () => import('./user-details').then(({ startUserDetailsGallery }) => startUserDetailsGallery()) },
   { matches: path => path === '/case-list', start: () => import('./case-list').then(({ startCaseListGallery }) => startCaseListGallery()) },
   { matches: path => path === '/query-qualification', start: () => import('./query-qualification').then(({ startQualificationGallery }) => startQualificationGallery()) },
+  { matches: path => path === '/query-details', start: () => import('./query-details').then(({ startQueryDetailsGallery }) => startQueryDetailsGallery()) },
+  { matches: path => path === '/query-writer', start: () => import('./query-writer').then(({ startQueryWriterGallery }) => startQueryWriterGallery()) },
   { matches: path => path === '/search-results', start: () => import('./search-results').then(({ startSearchResultsGallery }) => startSearchResultsGallery()) },
   { matches: path => path === '/create-case-filters', start: () => import('./create-case-filters').then(({ startCreateCaseFiltersGallery }) => startCreateCaseFiltersGallery()) },
   { matches: path => path === '/search-filters', start: () => import('./search-filters').then(({ startSearchFiltersGallery }) => startSearchFiltersGallery()) },

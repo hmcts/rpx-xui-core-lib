@@ -56,6 +56,37 @@ describe('Submission visibility contracts', () => {
     expect(form.getRawValue()).toEqual({ data: {} });
   });
 
+  it('classifies hidden, readonly, writable, nested and unresolved condition dependencies', () => {
+    const hiddenField = field('Hidden'); hiddenField.display_context = 'HIDDEN';
+    const readonlyField = field('Readonly'); readonlyField.display_context = 'READONLY';
+    const writableField = field('Writable');
+    const nestedField = field('Street'); nestedField.display_context = 'HIDDEN';
+    const address = field('Address', 'Complex', [nestedField]);
+    const collectionRole = field('Role'); collectionRole.display_context = 'READONLY';
+    const rows = field('Rows', 'Collection');
+    rows.field_type.collection_field_type = Object.assign(new FieldType(), {
+      id: 'Row', type: 'Complex', complex_fields: [collectionRole]
+    });
+
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Hidden="Yes"'), [hiddenField])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Readonly!="No"'), [readonlyField])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Address.Street="Main"'), [address])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Rows.Role CONTAINS "Judge"'), [rows])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Writable="Yes"'), [writableField])).toBe(false);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition(''), [hiddenField])).toBe(false);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Hidden="Yes" AND Writable="No"'), [hiddenField, writableField])).toBe(false);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Hidden="Yes"'), [])).toBe(true);
+  });
+
+  it('prefixes show-condition references once and keeps empty or already-prefixed inputs stable', () => {
+    expect(ShowCondition.addPathPrefixToCondition('Choice="Yes" AND Choice="No"', 'data'))
+      .toBe('data.Choice="Yes" AND data.Choice="No"');
+    expect(ShowCondition.addPathPrefixToCondition('data.Choice="Yes"', 'data')).toBe('data.Choice="Yes"');
+    expect(ShowCondition.addPathPrefixToCondition('Role CONTAINS "Judge"', 'data')).toBe('data.Role CONTAINS "Judge"');
+    expect(ShowCondition.addPathPrefixToCondition('Choice="Yes"', '')).toBe('Choice="Yes"');
+    expect(ShowCondition.addPathPrefixToCondition('', 'data')).toBe('');
+  });
+
   it('omits hidden writable controls while retaining readonly, retained and visible sibling values', () => {
     const drop = hidden(field('Drop')), keep = hidden(field('Keep'), true), readonly = hidden(field('ReadOnly'));
     readonly.display_context = 'READONLY';
@@ -135,6 +166,22 @@ describe('Submission visibility contracts', () => {
     expect(payload(form)).toEqual({ data: { Choice: 'No', Rows: [
       { id: 'one', value: { Keep: 'safe', Drop: null, LegacyExtra: 'leave' } }
     ] } });
+  });
+
+  it('ignores unknown legacy child keys when deleting a complex collection value', () => {
+    const known = field('Known');
+    const collection = field('Rows', 'Collection');
+    collection.field_type.collection_field_type = Object.assign(new FieldType(), {
+      id: 'Row', type: 'Complex', complex_fields: [known]
+    });
+    const rows = new FormArray([new FormGroup({ id: new FormControl('one'), value: new FormGroup({
+      Known: new FormControl('remove'), LegacyExtra: new FormControl('preserve')
+    }) })]);
+    const form = new FormGroup({ Rows: rows });
+
+    purger().deleteFieldValue(form, collection);
+
+    expect(rows.getRawValue()).toEqual([{ id: 'one', value: { Known: null, LegacyExtra: 'preserve' } }]);
   });
 
   it('clears document controls to a backend-safe null document without erasing an unrelated sibling', () => {

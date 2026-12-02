@@ -1,0 +1,143 @@
+import { ActivatedRoute } from '@angular/router';
+import { CaseNotifier, CaseField, SessionStorageService, AbstractAppConfig } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { ReadQueryManagementFieldComponent, QueryListItem, QueryCreateContext } from '@hmcts/rpx-xui-core-lib/case/query-read';
+import { PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { of, Subject } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+
+type CaseDetails = {
+  case_type?: { jurisdiction?: { id?: string } };
+  tabs?: Array<{ fields?: CaseField[] }>;
+};
+
+type SetupOptions = {
+  context?: PaletteContext;
+  routeTabs?: Array<{ fields: CaseField[] }>;
+  caseDetails?: CaseDetails;
+  enabledJurisdictions?: string[] | null;
+};
+
+function caseField(id: string, type: string, value?: unknown, display_context?: string): CaseField {
+  return {
+    id,
+    field_type: { id, type },
+    value,
+    display_context
+  } as CaseField;
+}
+
+function setup(options: SetupOptions = {}) {
+  const caseView = new Subject<CaseDetails>();
+  const caseDetails = options.caseDetails ?? { tabs: [] };
+  const fetchAndRefresh = vi.fn(() => of(caseDetails));
+  const notifier = { caseView, fetchAndRefresh } as unknown as CaseNotifier;
+  const route = {
+    snapshot: {
+      params: { cid: 'case-123' },
+      data: options.routeTabs === undefined ? {} : { case: { tabs: options.routeTabs } }
+    }
+  } as unknown as ActivatedRoute;
+  const getItem = vi.fn(() => JSON.stringify({ roles: ['caseworker'] }));
+  const sessionStorage = { getItem } as unknown as SessionStorageService;
+  const config = {
+    getEnableServiceSpecificMultiFollowups: () => options.enabledJurisdictions
+  } as unknown as AbstractAppConfig;
+  const component = new ReadQueryManagementFieldComponent(route, sessionStorage, notifier, config);
+  component.caseField = caseField('QueryManagement', 'ComponentLauncher');
+  component.context = options.context ?? PaletteContext.DEFAULT;
+  return { component, caseView, fetchAndRefresh, getItem };
+}
+
+describe('ReadQueryManagementFieldComponent migrated contracts', () => {
+  it('loads the case query collection for the matching launcher and enables configured multi-followups', () => {
+    const launcher = caseField('QueryManagement', 'ComponentLauncher');
+    const collection = {
+      partyName: 'Applicant',
+      roleOnCase: 'Claimant',
+      caseMessages: [{ id: 'message-1' }]
+    };
+    const { component, caseView, fetchAndRefresh } = setup({
+      routeTabs: [{ fields: [launcher] }],
+      caseDetails: {
+        tabs: [{ fields: [launcher, caseField('CaseQueriesCollection', 'Complex', collection)] }]
+      },
+      enabledJurisdictions: ['CIVIL']
+    });
+
+    component.ngOnInit();
+    caseView.next({ case_type: { jurisdiction: { id: 'CIVIL' } } });
+
+    expect(fetchAndRefresh).toHaveBeenCalledWith('case-123');
+    expect(component.caseQueriesCollections).toEqual([collection]);
+    expect(component.currentJurisdictionId).toBe('CIVIL');
+    expect(component.isMultipleFollowUpEnabled).toBe(true);
+    component.ngOnDestroy();
+  });
+
+  it('does not fetch outside the default context and treats missing jurisdiction configuration as disabled', () => {
+    const { component, caseView, fetchAndRefresh } = setup({
+      context: PaletteContext.TABLE_VIEW,
+      enabledJurisdictions: null
+    });
+
+    component.ngOnInit();
+    caseView.next({ case_type: { jurisdiction: { id: 'CIVIL' } } });
+
+    expect(fetchAndRefresh).not.toHaveBeenCalled();
+    expect(component.currentJurisdictionId).toBe('CIVIL');
+    expect(component.isMultipleFollowUpEnabled).toBe(false);
+    component.ngOnDestroy();
+  });
+
+  it('leaves collection data unset when the route has no case tabs and ignores notifier updates after destroy', () => {
+    const { component, caseView, fetchAndRefresh } = setup({
+      enabledJurisdictions: ['CIVIL']
+    });
+
+    component.ngOnInit();
+    expect(fetchAndRefresh).toHaveBeenCalledWith('case-123');
+    expect(component.caseQueriesCollections).toBeUndefined();
+    caseView.next({ case_type: { jurisdiction: { id: 'CIVIL' } } });
+    expect(component.currentJurisdictionId).toBe('CIVIL');
+
+    component.ngOnDestroy();
+    caseView.next({ case_type: { jurisdiction: { id: 'FAMILY' } } });
+    expect(component.currentJurisdictionId).toBe('CIVIL');
+  });
+
+  it('resolves the final child message type, toggles the selected query view and returns to its list', () => {
+    const { component } = setup();
+    const query = new QueryListItem();
+    query.messageType = QueryCreateContext.RESPOND;
+    query.children = [
+      Object.assign(new QueryListItem(), { messageType: QueryCreateContext.RESPOND, isClosed: 'No' }),
+      Object.assign(new QueryListItem(), { messageType: QueryCreateContext.FOLLOWUP, isClosed: 'Yes' })
+    ];
+
+    component.setQuery(query);
+
+    expect(component.showQueryList).toBe(false);
+    expect(component.query).toBe(query);
+    expect(component.messageType).toBe(QueryCreateContext.FOLLOWUP);
+    expect(component.isQueryClosed).toBe(true);
+    expect(component.getMessageType({ messageType: 'legacy' })).toBe('legacy');
+    expect(component.getMessageType(null)).toBeUndefined();
+
+    component.backToQueryListPage();
+    expect(component.showQueryList).toBe(true);
+    expect(component.query).toBeNull();
+  });
+
+  it('classifies internal and judiciary roles from current session storage values', () => {
+    const { component, getItem } = setup();
+
+    expect(component.isInternalUser()).toBe(true);
+    getItem.mockReturnValue(JSON.stringify({ roles: ['pui-case-manager'] }));
+    expect(component.isInternalUser()).toBe(false);
+    getItem.mockReturnValue(JSON.stringify({ roles: ['Civil-Judge'] }));
+    expect(component.isInternalUser()).toBe(false);
+    expect(component.isJudiciaryUser()).toBe(true);
+    getItem.mockReturnValue(JSON.stringify({ roles: [] }));
+    expect(component.isJudiciaryUser()).toBe(false);
+  });
+});

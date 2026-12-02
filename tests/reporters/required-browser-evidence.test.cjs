@@ -39,7 +39,9 @@ test('malformed and duplicate inventory and absent suite do not yield success', 
   assert.match(render(snapshot, null, true), /Summary unavailable/);
 });
 
-const reviewedContracts = `hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
+const reviewedContracts = `query-details|query details presents the query, response and follow-up as readable tables
+query-details|query details shows the caseworker response name only to HMCTS and judiciary roles
+hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix
 hmcts-shell|warning state does not expose an error summary or change the page title
@@ -319,7 +321,15 @@ reference-writers|reference writers preserve manual and looked-up address values
 collection-editor|collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
-typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership`.split('\n').map(row => {
+typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+query-writer|raising a query trims its content and records the current user
+query-writer|a query subject at the 200-character limit is accepted and emitted unchanged
+query-writer|an oversized query subject is truncated before its collection payload is emitted
+query-writer|a pre-existing oversized subject shows the length error and can be corrected
+query-writer|responding preserves the original query and links a closed response to it
+query-writer|external follow-up links to the query and does not offer the close action
+query-writer|a new query shows required-field errors and only emits after correction
+query-writer|an empty response is rejected while the original query remains visible`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import {
+  CaseFileViewFieldComponent,
   CaseFileViewFolderComponent,
   CaseFileViewFolderSelectorComponent
 } from '@hmcts/rpx-xui-core-lib/case/file-view-read';
@@ -78,6 +80,30 @@ function fixture() {
   data.categories = [alpha, beta];
   data.uncategorised_documents = [document('uncategorised.pdf', '2025-01-05T00:00:00.000Z')];
   return { data, alpha, beta, nested };
+}
+
+function createCaseFileReader(nativeElement = globalThis.document.createElement('div'), moveResult = of(true)) {
+  const route = { snapshot: { paramMap: { get: () => 'case-1' } } };
+  const caseFileViewService = {
+    getCategoriesAndDocuments: vi.fn(() => of({ case_version: 4 })),
+    updateDocumentCategory: vi.fn(() => moveResult)
+  };
+  const documentManagementService = {
+    isHtmlDocument: vi.fn(() => false),
+    getDocumentBinaryUrl: vi.fn(() => 'https://documents.example/notice.html'),
+    getMediaViewerInfo: vi.fn((value: object) => JSON.stringify(value))
+  };
+  const loadingService = { register: vi.fn(() => 'loading-token'), unregister: vi.fn() };
+  const sessionStorageService = { getItem: vi.fn((key: string) => key === 'userDetails' ? '{"roles":["caseworker"]}' : null) };
+  const windowService = { openOnNewTab: vi.fn(), openOnNewTabWithMessage: vi.fn() };
+  const caseNotifier = { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } };
+  const abstractConfig = { getIcpJurisdictions: vi.fn(() => ['PUBLIC']) };
+  const component = new CaseFileViewFieldComponent(
+    { nativeElement } as never, route as never, caseFileViewService as never, documentManagementService as never,
+    loadingService as never, sessionStorageService as never, windowService as never, caseNotifier as never, abstractConfig as never
+  );
+  component.caseField = { acls: [{ role: 'caseworker', update: true }] } as never;
+  return { component, caseFileViewService, documentManagementService, loadingService, sessionStorageService, windowService, caseNotifier, abstractConfig };
 }
 
 describe('Migrated case-file folder', () => {
@@ -205,5 +231,113 @@ describe('Migrated case-file folder', () => {
     expect(component.categoriesAndDocumentsSubscription.closed).toBe(true);
     expect(component.documentFilterSubscription.closed).toBe(true);
     expect(component.nestedDataSource).toBe(currentTree);
+  });
+});
+
+describe('Migrated case-file reader lifecycle', () => {
+  it('sets move permission and jurisdiction eligibility from session and case context', () => {
+    const allowed = createCaseFileReader();
+    allowed.component.ngOnInit();
+    expect(allowed.component.caseId).toBe('case-1');
+    expect(allowed.component.allowMoving).toBe(true);
+    expect(allowed.component.isIcpEnabled()).toBe(true);
+
+    const denied = createCaseFileReader();
+    denied.sessionStorageService.getItem.mockReturnValue('{"roles":["viewer"]}');
+    denied.abstractConfig.getIcpJurisdictions.mockReturnValue(['OTHER']);
+    denied.component.ngOnInit();
+    expect(denied.component.allowMoving).toBe(false);
+    expect(denied.component.isIcpEnabled()).toBe(false);
+  });
+
+  it('opens HTML directly and routes other documents through Media Viewer', () => {
+    const { component, documentManagementService, windowService } = createCaseFileReader();
+    const selected = new DocumentTreeNode();
+    selected.document_binary_url = '/documents/notice';
+    selected.document_filename = 'notice.html';
+    selected.content_type = 'text/html';
+    documentManagementService.isHtmlDocument.mockReturnValue(true);
+
+    component.setMediaViewerFile(selected);
+    expect(windowService.openOnNewTab).toHaveBeenCalledWith('https://documents.example/notice.html');
+    expect(component.currentDocument).toBeUndefined();
+
+    documentManagementService.isHtmlDocument.mockReturnValue(false);
+    component.setMediaViewerFile(selected);
+    expect(documentManagementService.getMediaViewerInfo).toHaveBeenCalledWith({
+      document_binary_url: '/documents/notice', document_filename: 'notice.html', content_type: 'text/html'
+    });
+    expect(component.currentDocument).toEqual({
+      document_binary_url: '/documents/notice', document_filename: 'notice.html', content_type: 'text/html'
+    });
+  });
+
+  it('sends the current case version and unregisters the loading token after a successful move', () => {
+    const { component, caseFileViewService, loadingService } = createCaseFileReader();
+    component.ngOnInit();
+    const reload = vi.spyOn(component, 'reloadPage').mockImplementation(() => undefined);
+    const selected = new DocumentTreeNode();
+    selected.attribute_path = 'case.documents[0]';
+
+    component.moveDocument({ document: selected, newCategory: 'evidence' });
+
+    expect(caseFileViewService.updateDocumentCategory).toHaveBeenCalledWith('case-1', 4, 'case.documents[0]', 'evidence');
+    expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
+    expect(reload).toHaveBeenCalledOnce();
+    expect(component.errorMessages).toEqual([]);
+  });
+
+  it.each([
+    [HttpStatusCode.BadRequest, 'The request was invalid. Check the document path and destination folder.'],
+    [HttpStatusCode.Conflict, 'This case changed since you opened it. Refresh and try again.'],
+    [HttpStatusCode.NotFound, 'The document or destination folder could not be found.'],
+    [HttpStatusCode.Forbidden, 'You do not have permission to move this document to the selected folder.'],
+    [HttpStatusCode.Unauthorized, 'You do not have permission to move this document to the selected folder.'],
+    [HttpStatusCode.ServiceUnavailable, 'The service is temporarily unavailable. Please try again in a moment.'],
+    [HttpStatusCode.GatewayTimeout, 'The service is temporarily unavailable. Please try again in a moment.'],
+    [HttpStatusCode.InternalServerError, 'We couldn\'t move the document. Please try again.']
+  ])('reports an actionable message and releases loading state for move status %s', (status, message) => {
+    const { component, loadingService } = createCaseFileReader(undefined, throwError(() => new HttpErrorResponse({ status })));
+    component.ngOnInit();
+    component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
+    expect(component.errorMessages).toEqual([message]);
+    expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
+  });
+
+  it('releases document drag listeners when the component is destroyed', () => {
+    const domDocument = globalThis.document;
+    const host = domDocument.createElement('div');
+    const parent = domDocument.createElement('div');
+    const slider = domDocument.createElement('div');
+    const documentTree = domDocument.createElement('div');
+    slider.className = 'slider';
+    documentTree.className = 'document-tree-container';
+    parent.append(slider, documentTree);
+    host.append(parent);
+    domDocument.body.append(host);
+    vi.spyOn(parent, 'getBoundingClientRect').mockReturnValue({ width: 200 } as DOMRect);
+    vi.spyOn(documentTree, 'getBoundingClientRect').mockReturnValue({ width: 100 } as DOMRect);
+
+    const { component } = createCaseFileReader(host);
+
+    try {
+      component.ngAfterViewInit();
+      slider.dispatchEvent(new MouseEvent('mousedown', { clientX: 10, bubbles: true }));
+      const activeMove = new MouseEvent('mousemove', { clientX: 30, bubbles: true, cancelable: true });
+      domDocument.dispatchEvent(activeMove);
+      expect(activeMove.defaultPrevented).toBe(true);
+      expect(documentTree.style.width).toBe('60%');
+
+      component.ngOnDestroy();
+      slider.dispatchEvent(new MouseEvent('mousedown', { clientX: 10, bubbles: true }));
+      const moveAfterDestroy = new MouseEvent('mousemove', { clientX: 50, bubbles: true, cancelable: true });
+      domDocument.dispatchEvent(moveAfterDestroy);
+
+      expect(moveAfterDestroy.defaultPrevented).toBe(false);
+      expect(documentTree.style.width).toBe('60%');
+    } finally {
+      component.ngOnDestroy();
+      host.remove();
+    }
   });
 });

@@ -26,9 +26,20 @@ function compare(a, b) {
   return 0;
 }
 const identityKeys = ['sourceSha', 'runId', 'attempt', 'invocationId', 'dirty'];
+const editorMetrics = ['lines', 'statements', 'functions', 'branches'];
 const scope = 'Mapped owned TypeScript only; unmeasured candidates are excluded from these percentages. This is not whole-library or semantic coverage.';
 function sameIdentity(actual, expected) {
   for (const key of identityKeys) assert.equal(actual[key], expected[key], `Source coverage identity differs: ${key}`);
+}
+
+export function assertEditorCoverageTarget(aggregate) {
+  for (const metric of editorMetrics) {
+    const { covered, total } = aggregate?.[metric] ?? {};
+    assert.ok(Number.isSafeInteger(covered) && Number.isSafeInteger(total) && total > 0 && covered >= 0 && covered <= total,
+      `Editor ${metric} coverage is unavailable; target is >85%`);
+    assert.ok(BigInt(covered) * 100n > BigInt(total) * 85n,
+      `Editor ${metric} coverage is ${(covered * 100 / total).toFixed(2)}% (${covered}/${total}); target is >85%`);
+  }
 }
 
 function verifyLayer({ root, layer, contract, nativePath, witness, json, bound, expected, snapshot, invocations, inventory, inventoryHash, contracts }) {

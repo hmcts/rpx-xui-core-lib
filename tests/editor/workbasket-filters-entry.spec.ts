@@ -70,6 +70,60 @@ describe('selective Workbasket Filters entry', () => {
     vi.restoreAllMocks();
   });
 
+  it('orders dynamic filter inputs numerically and leaves unordered fields stable at the end', async () => {
+    const input = (label: string, order?: number): WorkbasketInput => ({
+      ...workbasketInput,
+      label,
+      order,
+      field: { ...workbasketInput.field, id: label }
+    });
+    const source: WorkbasketInputSource = {
+      getWorkbasketInputs: vi.fn(() => of([
+        input('Unordered first'), input('Second', 2), input('Zero', 0), input('First', 1), input('Unordered second')
+      ]))
+    };
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+
+    expect(component.workbasketInputs.map(item => item.label)).toEqual([
+      'Zero', 'First', 'Second', 'Unordered first', 'Unordered second'
+    ]);
+  });
+
+  it('clears selected filters when reset is used without configured defaults', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.componentInstance.defaults = undefined;
+    fixture.detectChanges();
+    const host = fixture.componentInstance;
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    component.selected.jurisdiction = host.jurisdictions[0];
+    component.selected.caseType = host.jurisdictions[0].caseTypes[0];
+    component.selected.caseState = host.jurisdictions[0].caseTypes[0].states[0];
+    component.selected.page = 4;
+
+    component.reset();
+    vi.runAllTimers();
+
+    expect(host.resets).toEqual([true]);
+    expect(host.applied.at(-1)).toMatchObject({
+      selected: { jurisdiction: null, caseType: null, caseState: null, page: 1 },
+      queryParams: {}
+    });
+    expect(component.workbasketDefaults).toBe(false);
+  });
+
   it('renders host-provided fields and preserves the filter apply contract', async () => {
     const storage = new Map<string, string>();
     const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([{ ...workbasketInput, field: { ...workbasketInput.field } }])) };
@@ -103,6 +157,46 @@ describe('selective Workbasket Filters entry', () => {
       queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }
     });
     expect(component.formGroup).toBeInstanceOf(FormGroup);
+  });
+
+  it('persists current filters without stale or judicial-user-only values', async () => {
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+    const stored = new Map<string, string>([
+      ['workbasket-filter-form-group-value', JSON.stringify({ regionList: 'North', previousFilter: 'old', emptyFilter: null })]
+    ]);
+    const storage: WorkbasketFilterStorage = {
+      getLocalStorage: key => stored.get(key) ?? null,
+      setLocalStorage: (key, value) => { stored.set(key, value); },
+      removeLocalStorage: key => { stored.delete(key); }
+    };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, {}, storage)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    component.formGroup = new FormGroup({
+      regionList: new FormControl('South'),
+      previousFilter: new FormControl('old'),
+      emptyFilter: new FormControl(null),
+      assigned_judicialUserControl: new FormControl('private identity')
+    });
+
+    component.apply(true);
+
+    expect(component.formGroup.get('previousFilter')?.value).toBeNull();
+    expect(component.formGroup.get('assigned_judicialUserControl')?.value).toBe('private identity');
+    expect(JSON.parse(stored.get('workbasket-filter-form-group-value') ?? '{}')).toEqual({
+      regionList: 'South', previousFilter: null, emptyFilter: null
+    });
+    expect(JSON.parse(stored.get('savedQueryParams') ?? '{}')).toEqual({
+      jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open'
+    });
+    expect(fixture.componentInstance.applied.at(-1)).toMatchObject({
+      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }
+    });
   });
 
   it('uses URL query values ahead of configured defaults', async () => {
