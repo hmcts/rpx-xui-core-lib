@@ -39,6 +39,18 @@ test('renders migrated staff and judicial user fields through the editor registr
   expect(errors).toEqual([]);
 });
 
+test('empty event task results render the accessible no-task page with the correct tasks link', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createNoTasksEventStartHost());
+
+  await expect(page.getByRole('alert')).toContainText('No task available');
+  await expect(page.getByRole('link', { name: 'Return to tasks tab' }))
+    .toHaveAttribute('href', '/cases/case-details/J/T/101/tasks');
+  expect(errors).toEqual([]);
+});
+
 test('error-summary navigation keeps the editor route and unsaved form values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createErrorSummaryHost());

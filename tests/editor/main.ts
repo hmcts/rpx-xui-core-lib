@@ -11,6 +11,7 @@ import { createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerN
 import { createDocumentUploadHost, readDocumentUploadState, resolveDocumentUpload } from './document-upload-host';
 import { createLinkedCasesBackHost, createLinkedCasesHost, createUnlinkJourneyHost, readLinkedCasesBackNavigation, readLinkedCasesState, readUnlinkJourneyState, reloadLinkedCases } from './linked-cases-host';
 import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summary-host';
+import { createNoTasksEventStartHost } from './event-start-host';
 import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
 
@@ -52,6 +53,7 @@ Object.assign(globalThis, {
   readUnlinkJourneyState,
   createErrorSummaryHost,
   readErrorSummaryRouterUrl,
+  createNoTasksEventStartHost,
   createStaffUserIdentityHost,
   createReadUserFieldsHost
 });
