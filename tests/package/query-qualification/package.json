@@ -22,5 +22,8 @@
     "@angular/cli": "20.3.43",
     "@angular/compiler-cli": "20.3.35",
     "typescript": "5.9.3"
+  },
+  "resolutions": {
+    "tar": "npm:8.0.4"
   }
 }
