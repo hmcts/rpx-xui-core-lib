@@ -5292,6 +5292,21 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Case editor: shared write journey",
+      "contracts": {
+        "editorUnit": [
+          "AbstractFieldWriteJourneyComponent navigation contract allows parent navigation before the child view has been initialized",
+          "AbstractFieldWriteJourneyComponent navigation contract forwards Next to its child only while another page exists",
+          "AbstractFieldWriteJourneyComponent navigation contract initializes at the start page and restores the saved journey range",
+          "AbstractFieldWriteJourneyComponent navigation contract respects the interpreter hint while notifying the page owner on navigation",
+          "AbstractFieldWriteJourneyComponent navigation contract returns to the previous parent page when no nested flag selection remains",
+          "AbstractFieldWriteJourneyComponent navigation contract returns within a nested flag selection before changing the parent page",
+          "AbstractFieldWriteJourneyComponent navigation contract starts at the configured first page and saves state when destroyed",
+          "AbstractFieldWriteJourneyComponent navigation contract updates parent pages only within the configured range"
+        ]
+      }
     }
   ],
   "suiteGroups": [
