@@ -2765,6 +2765,11 @@
       "Query-management case-isolation contract clears prior-case state and reports failure when the new field cannot be resolved",
       "Query-management case-isolation contract does not emit a case-A payload when a new case cannot resolve its query field",
       "Query-management case-isolation contract does not emit a case-A payload when a response message cannot be resolved for the new case",
+      "Query response component contracts loads the route case and logs a failed case lookup without breaking initialization",
+      "Query response component contracts ignores empty collections and reports a missing first collection",
+      "Query response component contracts stops when the route has no message id or the id is absent from every collection",
+      "Query response component contracts resolves a response to its parent and emits the generated collection only when submission is requested",
+      "Query response component contracts does not generate payloads when event data is unavailable and emits response-task state",
       "Complex table migration contract sorts numeric rows in both directions without losing row data",
       "Document tree migration contract flattens a leaf and nested folders even when children are absent",
       "Document tree migration contract sorts document children recursively and retains document counts",
@@ -4188,6 +4193,7 @@
       "EventStartGuard branch contracts skips a duplicate work-allocation request after the first-page redirect",
       "EventStartGuard branch contracts fetches missing case details and adds the preferred language to existing client context",
       "EventStartGuard branch contracts redirects when an event-required task starts outside the event-start route",
+      "EventStartGuard branch contracts allows a repeated guard activation on the event-start route without navigating again",
       "EventStartGuard branch contracts blocks ambiguous unselected tasks and routes to the multiple-tasks page",
       "Case edit previous-page state contracts only moves the wizard state when no active page number exists",
       "Case edit previous-page state contracts only moves the wizard state when an active page number exists",
@@ -4264,7 +4270,11 @@
       "Profile role predicates returns false when user, IDAM data or roles are absent or empty",
       "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix",
       "CYA label filtering removes label fields from complex values and nested collections",
-      "CYA label filtering leaves ordinary fields and empty complex definitions unchanged"
+      "CYA label filtering leaves ordinary fields and empty complex definitions unchanged",
+      "Case field predicates migration contract returns false when field or display context is absent",
+      "Case field predicates migration contract matches each display context without case sensitivity",
+      "Case field predicates migration contract does not match a field against a different display context",
+      "Case field predicates migration contract recognises label fields and safely rejects absent or non-label field types"
     ]
   },
   "cookieBannerUnit": {

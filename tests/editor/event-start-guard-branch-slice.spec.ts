@@ -85,6 +85,16 @@ describe('EventStartGuard branch contracts', () => {
     );
   });
 
+  it('allows a repeated guard activation on the event-start route without navigating again', async () => {
+    const getTasks = vi.fn(() => of({ task_required_for_event: true, tasks: [] }));
+    const { guard, router } = createGuard({ url: '/cases/case-details/J/T/101/event-start', getTasks });
+
+    await expect(firstValueFrom(guard.canActivate(route))).resolves.toBe(true);
+
+    expect(getTasks).toHaveBeenCalledExactlyOnceWith('edit', '101', 'T', 'J');
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
   it('blocks ambiguous unselected tasks and routes to the multiple-tasks page', () => {
     const { guard, router } = createGuard();
     const tasks = ['task-1', 'task-2'].map(id => ({
