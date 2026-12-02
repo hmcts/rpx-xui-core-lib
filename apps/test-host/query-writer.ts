@@ -15,6 +15,7 @@ import { CaseQueriesCollection, QueryCreateContext, QueryListItem } from '@hmcts
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 
 const mode = new URLSearchParams(window.location.search).get('mode') ?? 'raise';
+const initialSubject = new URLSearchParams(window.location.search).get('subject') === 'oversized' ? 's'.repeat(201) : '';
 const context = mode === 'raise' ? QueryCreateContext.NEW_QUERY
   : mode === 'followup' ? QueryCreateContext.FOLLOWUP : QueryCreateContext.RESPOND;
 const originalQuery = {
@@ -83,7 +84,8 @@ class QueryWriterGallery {
   readonly caseDetails = caseDetails;
   readonly collections = existingMessages.length ? [existingCollection] : [];
   readonly form = new FormGroup({
-    subject: new FormControl('', context === QueryCreateContext.NEW_QUERY ? Validators.required : null),
+    subject: new FormControl(initialSubject, context === QueryCreateContext.NEW_QUERY
+      ? [Validators.required, Validators.maxLength(200)] : null),
     body: new FormControl('', Validators.required),
     attachments: new FormControl([]),
     isHearingRelated: new FormControl(false, Validators.required),

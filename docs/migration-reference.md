@@ -535,7 +535,7 @@ After `yarn build`, `yarn test:package` installs the archive in a separate Angul
 
 ### Query writer journeys
 
-The local `/query-writer?mode=raise|respond|followup` gallery renders the public Toolkit writer components with fictional case data and Core translation providers. Its required Chromium contracts cover trimmed raise payloads and user identity, preserving a query while appending a closed response, an external follow-up without the close control, required-field recovery, and rejection of an empty response. These complement the existing query-details read journey and editor component contracts.
+The local `/query-writer?mode=raise|respond|followup` gallery renders the public Toolkit writer components with fictional case data and Core translation providers. Its required Chromium contracts cover trimmed raise payloads and user identity, the 200-character subject boundary and truncation, max-length error recovery, preserving a query while appending a closed response, an external follow-up without the close control, required-field recovery, and rejection of an empty response. These complement the existing query-details read journey and editor component contracts.
 
 Run the focused slice with `QUERY_DETAILS_OUTPUT_DIR=/private/tmp/core-query-writer yarn playwright test -c tests/browser/query-details/focused.config.mjs`; it builds the package and test host before Chromium starts. Traces are retained for failures. This local host does not contact CCD or prove application routing, server-side authorization, persistence, or production-language content; consumer acceptance remains outstanding.
 

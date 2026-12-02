@@ -835,6 +835,23 @@ test('registers each new filter feature against the independently required contr
   }
 });
 
+test('Case query write journeys maps every required browser contract', () => {
+  const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const titles = [
+    'raising a query trims its content and records the current user',
+    'a query subject at the 200-character limit is accepted and emitted unchanged',
+    'an oversized query subject is truncated before its collection payload is emitted',
+    'a pre-existing oversized subject shows the length error and can be corrected',
+    'responding preserves the original query and links a closed response to it',
+    'external follow-up links to the query and does not offer the close action',
+    'a new query shows required-field errors and only emits after correction',
+    'an empty response is rejected while the original query remains visible',
+  ];
+  assert.deepEqual(map.features.find(row => row.feature === 'Case query write journeys')?.contracts, {
+    browser: titles.map(title => ({ projectName: 'chromium', title })),
+  });
+});
+
 test('CommonLib shell required checks are assigned to the shell feature report', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const shell = map.features.find(row => row.feature === 'CommonLib shell');
@@ -956,6 +973,9 @@ addedBrowserJourneys.push(
   'query details presents the query, response and follow-up as readable tables',
   'query details shows the caseworker response name only to HMCTS and judiciary roles',
   'raising a query trims its content and records the current user',
+  'a query subject at the 200-character limit is accepted and emitted unchanged',
+  'an oversized query subject is truncated before its collection payload is emitted',
+  'a pre-existing oversized subject shows the length error and can be corrected',
   'responding preserves the original query and links a closed response to it',
   'external follow-up links to the query and does not offer the close action',
   'a new query shows required-field errors and only emits after correction',

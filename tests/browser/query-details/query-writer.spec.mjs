@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-async function openQueryWriter(page, mode) {
+async function openQueryWriter(page, mode, params = '') {
   page.on('console', message => {
     if (message.type() === 'error') console.error(`[query-writer browser] ${message.text()}`);
   });
   page.on('pageerror', error => console.error(`[query-writer page error] ${error.message}`));
-  await page.goto(`/query-writer?mode=${mode}`);
+  await page.goto(`/query-writer?mode=${mode}${params ? `&${params}` : ''}`);
   await expect(page.getByRole('heading', { name: 'Query writer test gallery', exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
@@ -21,6 +21,50 @@ test('raising a query trims its content and records the current user', async ({ 
       subject: 'New evidence', body: 'Please review the evidence', createdBy: 'writer-user',
       name: 'Test Writer', isHearingRelated: 'No', attachments: []
     } }, {}] }
+  });
+});
+
+test('a query subject at the 200-character limit is accepted and emitted unchanged', async ({ page }) => {
+  await openQueryWriter(page, 'raise');
+  const writer = page.getByTestId('query-writer');
+  const subject = 's'.repeat(200);
+  await writer.getByLabel('Query subject', { exact: true }).fill(subject);
+  await writer.getByLabel('Query detail', { exact: true }).fill('Details at the subject length boundary');
+  await expect(writer.getByLabel('Query subject', { exact: true })).toHaveValue(subject);
+  await writer.getByRole('button', { name: 'Emit query data', exact: true }).click();
+
+  await expect.poll(async () => JSON.parse(await writer.getByTestId('query-writer-payload').innerText())).toMatchObject({
+    CaseQueriesCollection: { caseMessages: [{ value: { subject } }, {}] }
+  });
+});
+
+test('an oversized query subject is truncated before its collection payload is emitted', async ({ page }) => {
+  await openQueryWriter(page, 'raise');
+  const writer = page.getByTestId('query-writer');
+  const subject = 's'.repeat(250);
+  await writer.getByLabel('Query subject', { exact: true }).fill(subject);
+  await writer.getByLabel('Query detail', { exact: true }).fill('Details after subject truncation');
+  await expect(writer.getByLabel('Query subject', { exact: true })).toHaveValue('s'.repeat(200));
+  await writer.getByRole('button', { name: 'Emit query data', exact: true }).click();
+
+  await expect.poll(async () => JSON.parse(await writer.getByTestId('query-writer-payload').innerText())).toMatchObject({
+    CaseQueriesCollection: { caseMessages: [{ value: { subject: 's'.repeat(200) } }, {}] }
+  });
+});
+
+test('a pre-existing oversized subject shows the length error and can be corrected', async ({ page }) => {
+  await openQueryWriter(page, 'raise', 'subject=oversized');
+  const writer = page.getByTestId('query-writer');
+  await writer.getByRole('button', { name: 'Emit query data', exact: true }).click();
+  await expect(writer.locator('#subject-error')).toContainText('Query subject must be less than 201 characters in length');
+  await expect(writer.getByTestId('query-writer-payload')).toHaveText('null');
+
+  await writer.getByLabel('Query subject', { exact: true }).fill('Evidence');
+  await writer.getByLabel('Query detail', { exact: true }).fill('Evidence details');
+  await writer.getByRole('button', { name: 'Emit query data', exact: true }).click();
+  await expect(writer.locator('#subject-error')).toHaveCount(0);
+  await expect.poll(async () => JSON.parse(await writer.getByTestId('query-writer-payload').innerText())).toMatchObject({
+    CaseQueriesCollection: { caseMessages: [{ value: { subject: 'Evidence', body: 'Evidence details' } }, {}] }
   });
 });
 

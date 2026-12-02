@@ -1691,6 +1691,21 @@
       },
       {
         "projectName": "chromium",
+        "title": "a query subject at the 200-character limit is accepted and emitted unchanged",
+        "feature": "query-writer"
+      },
+      {
+        "projectName": "chromium",
+        "title": "an oversized query subject is truncated before its collection payload is emitted",
+        "feature": "query-writer"
+      },
+      {
+        "projectName": "chromium",
+        "title": "a pre-existing oversized subject shows the length error and can be corrected",
+        "feature": "query-writer"
+      },
+      {
+        "projectName": "chromium",
         "title": "responding preserves the original query and links a closed response to it",
         "feature": "query-writer"
       },

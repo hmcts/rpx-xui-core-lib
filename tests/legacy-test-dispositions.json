@@ -2642,6 +2642,27 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "a query subject at the 200-character limit is accepted and emitted unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an oversized query subject is truncated before its collection payload is emitted"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a pre-existing oversized subject shows the length error and can be corrected"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "responding preserves the original query and links a closed response to it"
           }
         },
