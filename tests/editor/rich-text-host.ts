@@ -14,7 +14,7 @@ let retainedParentFormGroup: FormGroup;
 const setValueIds = new WeakMap<FormControl['setValue'], number>();
 let nextSetValueId = 1;
 
-export async function createRichTextHost(preexistingControl = false, initialValue = '', reuseParentFormGroup = false) {
+export async function createRichTextHost(preexistingControl = false, initialValue = '', reuseParentFormGroup = false, autoDetect = true) {
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({ imports: [CommonModule, ReactiveFormsModule, NgxEditorModule], declarations: [WriteRichTextAreaFieldComponent, TranslatePipe, FieldLabelPipe, ErrorPipe] }).compileComponents();
   fixture = TestBed.createComponent(WriteRichTextAreaFieldComponent);
@@ -27,7 +27,11 @@ export async function createRichTextHost(preexistingControl = false, initialValu
     retainedParentFormGroup = formGroup;
   }
   document.body.appendChild(fixture.nativeElement);
-  fixture.autoDetectChanges();
+  if (autoDetect) {
+    fixture.autoDetectChanges();
+  } else {
+    fixture.detectChanges(false);
+  }
   return fixture;
 }
 

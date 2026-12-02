@@ -159,6 +159,46 @@ describe('selective Workbasket Filters entry', () => {
     expect(component.formGroup).toBeInstanceOf(FormGroup);
   });
 
+  it('persists current filters without stale or judicial-user-only values', async () => {
+    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+    const stored = new Map<string, string>([
+      ['workbasket-filter-form-group-value', JSON.stringify({ regionList: 'North', previousFilter: 'old', emptyFilter: null })]
+    ]);
+    const storage: WorkbasketFilterStorage = {
+      getLocalStorage: key => stored.get(key) ?? null,
+      setLocalStorage: (key, value) => { stored.set(key, value); },
+      removeLocalStorage: key => { stored.delete(key); }
+    };
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: testProviders(source, {}, storage)
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    component.formGroup = new FormGroup({
+      regionList: new FormControl('South'),
+      previousFilter: new FormControl('old'),
+      emptyFilter: new FormControl(null),
+      assigned_judicialUserControl: new FormControl('private identity')
+    });
+
+    component.apply(true);
+
+    expect(component.formGroup.get('previousFilter')?.value).toBeNull();
+    expect(component.formGroup.get('assigned_judicialUserControl')?.value).toBe('private identity');
+    expect(JSON.parse(stored.get('workbasket-filter-form-group-value') ?? '{}')).toEqual({
+      regionList: 'South', previousFilter: null, emptyFilter: null
+    });
+    expect(JSON.parse(stored.get('savedQueryParams') ?? '{}')).toEqual({
+      jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open'
+    });
+    expect(fixture.componentInstance.applied.at(-1)).toMatchObject({
+      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }
+    });
+  });
+
   it('uses URL query values ahead of configured defaults', async () => {
     const routeParams: Record<string, string> = { jurisdiction: 'DIVORCE', 'case-type': 'Divorce', 'case-state': 'Issued' };
     const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
