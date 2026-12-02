@@ -1329,7 +1329,7 @@ try {
     } finally {
       await writeFile(join(consumer, 'package.json'), canonicalManifest);
       await writeFile(join(consumer, 'yarn.lock'), locked);
-      await run(`${name}-restore`, [yarn, 'install', '--immutable'], consumer);
+      await run(`${name}-restore`, [yarn, 'install', '--immutable'], consumer, 0, 10 * 60_000);
     }
   }
   await check('package.root-export-fault', () => faultCandidate('root-export-fault', 'fesm2022/hmcts-rpx-xui-core-lib.mjs', (text) => `${text}\nexport const unexpected = true;\n`, async () => {
