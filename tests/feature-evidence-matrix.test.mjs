@@ -29,6 +29,14 @@ test('shows only explicitly mapped cases and labels unmapped layers', t => {
   assert.match(html, /required cases passed/);
   assert.match(html, /Not mapped/);
 });
+test('renders every migration scope limitation as a separate escaped list item', () => {
+  const html = renderMatrix('verified', { ...mapping, unmigrated: ['First gap', '<Second & gap>'] }, identity, inventory);
+  const scope = html.match(/<ul class="feature-evidence-gaps">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(scope, 'migration limitations use a semantic list');
+  assert.equal((scope.match(/<li>/g) ?? []).length, 2);
+  assert.match(scope, /<li>First gap<\/li>/);
+  assert.match(scope, /<li>&lt;Second &amp; gap&gt;<\/li>/);
+});
 test('missing receipt cannot produce verified results', t => {
   const root = fixture(t);
   writeFileSync(join(root, 'test-results/validation.tap'), 'TAP version 13\n');
