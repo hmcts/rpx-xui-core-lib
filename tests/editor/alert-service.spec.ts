@@ -196,15 +196,15 @@ describe('Editor alert migration contract', () => {
 });
 
 describe('Event trigger resolver migration behavior', () => {
-  it('requests the selected event with the route case type, identifiers and default warning decision', async () => {
+  function createResolver(parentParams: Record<string, string>, routeParams: Record<string, string>) {
     const eventTrigger = { id: 'event-1', case_id: 'case-123' };
     const getEventTrigger = vi.fn(() => of(eventTrigger));
     const navigate = vi.fn();
     const router = { url: '/tasks', navigate };
     const route = {
-      parent: { paramMap: convertToParamMap({ jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123' }) },
-      paramMap: convertToParamMap({ eid: 'event-1' }),
-      params: { eid: 'event-1', cid: 'case-123' },
+      parent: { paramMap: convertToParamMap(parentParams) },
+      paramMap: convertToParamMap(routeParams),
+      params: routeParams,
       queryParamMap: convertToParamMap({}), queryParams: {}, firstChild: null
     } as unknown as ActivatedRouteSnapshot;
     type Dependencies = ConstructorParameters<typeof EventTriggerResolver>;
@@ -220,10 +220,28 @@ describe('Event trigger resolver migration behavior', () => {
       { getItem: vi.fn(() => null) } as unknown as Dependencies[8]
     );
 
+    return { eventTrigger, getEventTrigger, navigate, resolver, route };
+  }
+
+  it('requests the selected event with the route case type, identifiers and default warning decision', async () => {
+    const { eventTrigger, getEventTrigger, navigate, resolver, route } = createResolver(
+      { jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123' }, { eid: 'event-1' }
+    );
+
     await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
 
     expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', 'false');
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('uses current-route identifiers when the parent route does not contain them', async () => {
+    const { eventTrigger, getEventTrigger, resolver, route } = createResolver({}, {
+      jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123', eid: 'event-1'
+    });
+
+    await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
+
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', 'false');
   });
 });
 

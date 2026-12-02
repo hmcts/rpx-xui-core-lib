@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { fromEvent, Observable, of, Subscription } from 'rxjs';
+import { fromEvent, Observable, of, Subject, Subscription } from 'rxjs';
 import { catchError, finalize, map, switchMap, takeUntil } from 'rxjs/operators';
 import {
   CaseField,
@@ -36,6 +36,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
   public currentDocument: CaseFileViewDocument | undefined;
   public errorMessages = [] as string[];
   private caseVersion: number;
+  private readonly destroy$ = new Subject<void>();
   public caseField: CaseField;
   public icp_jurisdictions: string[] = [];
   public icpEnabled: boolean = false;
@@ -101,7 +102,7 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
       )
     );
 
-    drag$.subscribe(pos => {
+    drag$.pipe(takeUntil(this.destroy$)).subscribe(pos => {
       const calculatedWidth = ((pos.documentTreeContainerWidth + pos.dx) * 100) / slider.parentElement.getBoundingClientRect().width;
       documentTreeContainer.setAttribute('style', `width: ${calculatedWidth}%`);
     });
@@ -156,6 +157,8 @@ export class CaseFileViewFieldComponent implements OnInit, AfterViewInit, OnDest
   }
 
   public ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
     if (this.categoriesAndDocumentsSubscription) {
       this.categoriesAndDocumentsSubscription.unsubscribe();
     }

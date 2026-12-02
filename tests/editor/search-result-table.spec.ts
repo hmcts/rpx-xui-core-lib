@@ -33,8 +33,9 @@ const locked = '5555666677778888';
     <ng-container #writer></ng-container>
     @for (id of tables; track id) {
       <ccd-search-result [selectionEnabled]="true" [consumerSortingEnabled]="pages[id]?.delegated ?? true" [page]="pages[id]?.page ?? 1"
-        [jurisdiction]="jurisdiction" [caseType]="caseType" caseLinkUrlTemplate="/cases/case_id"
-        [paginationMetadata]="pages[id]?.metadata ?? pagination" [resultView]="pages[id]?.view ?? view"></ccd-search-result>
+        [jurisdiction]="jurisdiction" [caseType]="caseType" [preSelectedCases]="preSelectedCases" caseLinkUrlTemplate="/cases/case_id"
+        [paginationMetadata]="pages[id]?.metadata ?? pagination" [resultView]="pages[id]?.view ?? view"
+        (selection)="recordSelection($event)"></ccd-search-result>
     }
   `
 })
@@ -42,9 +43,14 @@ class ResultsHost {
   @ViewChild('writer', { read: ViewContainerRef, static: true }) writer: ViewContainerRef;
   tables = [0];
   pages: { page: number; delegated: boolean; metadata: { totalPagesCount: number; totalResultsCount: number }; view?: SearchResultView }[] = [];
+  preSelectedCases: SearchResultComponent['preSelectedCases'] = [];
+  selectionEvents: string[][] = [];
   jurisdiction = { id: 'TEST' } as SearchResultComponent['jurisdiction'];
   caseType = { id: 'Sample' } as SearchResultComponent['caseType'];
   pagination = { totalPagesCount: 1, totalResultsCount: 2 };
+  recordSelection(cases: SearchResultComponent['selectedCases']): void {
+    this.selectionEvents.push(cases.map(aCase => aCase.case_id));
+  }
   view: SearchResultView = Object.assign(new SearchResultView(), {
     columns: [{ case_field_id: 'reference', case_field_type: { id: 'Text', type: 'Text' }, label: 'Reference', order: 1 }],
     results: [
@@ -61,8 +67,9 @@ class ResultsHost {
 })
 class StandaloneResultsHost extends ResultsHost {}
 
-async function createTables({ count = 1, view, total = 2, activityUrl = '', withEditor = false, pages = [] }: {
+async function createTables({ count = 1, view, total = 2, activityUrl = '', withEditor = false, pages = [], preSelectedCases = [] }: {
   count?: number; view?: SearchResultView; total?: number; activityUrl?: string; withEditor?: boolean; pages?: ResultsHost['pages'];
+  preSelectedCases?: SearchResultComponent['preSelectedCases'];
 } = {}) {
   await TestBed.configureTestingModule({
     imports: [SearchResultModule, ...(withEditor ? [StoreModule.forRoot({}), EffectsModule.forRoot([]), PaletteModule] : [])],
@@ -86,6 +93,7 @@ async function createTables({ count = 1, view, total = 2, activityUrl = '', with
   fixture.componentInstance.tables = Array.from({ length: count }, (_, i) => i);
   if (view) fixture.componentInstance.view = view;
   fixture.componentInstance.pages = pages;
+  fixture.componentInstance.preSelectedCases = preSelectedCases;
   fixture.componentInstance.pagination = { totalPagesCount: Math.ceil(total / 25), totalResultsCount: total };
   fixture.detectChanges();
   await fixture.whenStable();
@@ -115,6 +123,52 @@ describe('Search result table accessibility', () => {
     const inputs = fixtures.flatMap(fixture => [...fixture.nativeElement.querySelectorAll('input[type=checkbox]')] as HTMLInputElement[]);
     expect(new Set(inputs.map(input => input.id)).size).toBe(inputs.length);
     for (const input of inputs) expect(input.labels?.[0]?.control).toBe(input);
+  });
+
+  it('selects only shareable results when toggling the page selection', async () => {
+    const [fixture] = await createTables();
+    const component = fixture.componentInstance as SearchResultComponent;
+    const emittedSelections: string[][] = [];
+    component.selection.subscribe(cases => emittedSelections.push(cases.map(aCase => aCase.case_id)));
+    const selectAll = fixture.nativeElement.querySelector('input[name="select-all"]') as HTMLInputElement;
+
+    await userEvent.click(selectAll);
+
+    expect(selectAll.checked).toBe(true);
+    expect(component.selectedCases.map(aCase => aCase.case_id)).toEqual([shareable]);
+    expect(emittedSelections.at(-1)).toEqual([shareable]);
+
+    await userEvent.click(selectAll);
+
+    expect(selectAll.checked).toBe(false);
+    expect(component.selectedCases).toEqual([]);
+    expect(emittedSelections.at(-1)).toEqual([]);
+  });
+
+  it('initializes duplicate preselected case IDs once', async () => {
+    const [fixture] = await createTables({ preSelectedCases: [
+      { case_id: shareable, case_fields: {}, supplementary_data: { orgs_assigned_users: [] } },
+      { case_id: shareable, case_fields: {}, supplementary_data: { orgs_assigned_users: [] } }
+    ] });
+    const component = fixture.componentInstance as SearchResultComponent;
+    const host = fixture.parent.componentInstance as ResultsHost;
+    expect(component.selectedCases.map(aCase => aCase.case_id)).toEqual([shareable]);
+    expect(host.selectionEvents).toEqual([[shareable]]);
+  });
+
+  it('preserves off-page selections while toggling the current page', async () => {
+    const offPage = '9999000011112222';
+    const [fixture] = await createTables({ preSelectedCases: [
+      { case_id: offPage, case_fields: {}, supplementary_data: { orgs_assigned_users: [] } }
+    ] });
+    const host = fixture.parent.componentInstance as ResultsHost;
+    const selectAll = fixture.nativeElement.querySelector('input[name="select-all"]') as HTMLInputElement;
+
+    await userEvent.click(selectAll);
+    expect(host.selectionEvents.at(-1)).toEqual([offPage, shareable]);
+
+    await userEvent.click(selectAll);
+    expect(host.selectionEvents.at(-1)).toEqual([offPage]);
   });
 });
 
