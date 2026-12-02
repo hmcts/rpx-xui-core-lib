@@ -6,8 +6,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CaseNotifier, CasesService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
-import { CaseSpecificAccessRequestComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component';
+import { CaseNotifier, CasesService, CaseSpecificAccessRequestComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 
 export const registered = true;
 

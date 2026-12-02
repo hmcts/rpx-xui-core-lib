@@ -2,7 +2,7 @@ import type { ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import type { MatDialog } from '@angular/material/dialog';
 import type { ActivatedRoute } from '@angular/router';
-import { AddressesService, CaseEditDataService, CaseFieldService, FormErrorService, MultipageComponentStateService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseFieldService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { CaseEventTrigger, CaseField, CaseFlagDisplayContextParameter, CaseView, FieldsUtils, LoadingService, ShowCondition, WizardPage } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseFlagStateService, FieldTypeSanitiser, FormValueService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { of, Subject } from 'rxjs';
@@ -12,6 +12,10 @@ import type { CaseEditComponent } from '../../projects/core-lib/case/editor-sour
 import { Wizard } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/wizard.model';
 import { PageValidationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/page-validation.service';
 import { ValidPageListCaseFieldsService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/valid-page-list-caseFields.service';
+import { FormErrorService } from '../../projects/core-lib/case/editor-source/lib/shared/services/form/form-error.service';
+import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
+import { AddressesService } from '../../projects/core-lib/case/editor-source/lib/shared/services/addresses/addresses.service';
+import { CaseEditDataService } from '../../projects/core-lib/case/editor-source/lib/shared/commons/case-edit-data/case-edit-data.service';
 import type { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services/linked-cases.service';
 import type { FocusService } from '../../projects/core-lib/case/editor-source/lib/shared/services/window/focus.service';
 
