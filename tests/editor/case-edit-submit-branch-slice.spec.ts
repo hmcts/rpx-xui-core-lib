@@ -1,13 +1,14 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import type { ActivatedRoute } from '@angular/router';
 import { CaseEventTrigger, CaseField, CaseView, FieldsUtils, OrderService, ShowCondition, WizardPage } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { CaseFieldService, FormValidatorsService, MultipageComponentStateService, Profile, ProfileNotifier } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseFieldService, FormValidatorsService, Profile, ProfileNotifier } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { CaseFlagStateService, PlaceholderService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component';
 import type { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
 import { Wizard } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/wizard.model';
 import type { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services/linked-cases.service';
+import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
 
 export const registered = true;
 
