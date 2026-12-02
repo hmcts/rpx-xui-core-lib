@@ -887,6 +887,8 @@ test('Toolkit editor shell checks are assigned to their feature report', () => {
       'Editor Header profile integration clears cache then profile state when sign-out is requested',
       'Editor Header profile integration still handles sign-out when the optional profile providers are absent',
       'Editor Header profile integration preserves cleanup failure order by stopping when cache cleanup throws',
+      'Editor shell and case-file folder selection Toolkit tabs selects the route panel and falls back for a missing fragment',
+      'Editor shell and case-file folder selection Toolkit tabs navigates by keyboard and ignores modified, unsupported and out-of-range events',
     ],
     package: ['package.toolkit-shell-types', 'package.toolkit-shell-selective-entry-graphs'],
   });
