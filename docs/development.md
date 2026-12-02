@@ -47,6 +47,8 @@ Review `test-results/odhin/browser/index.html`, `test-results/odhin/cache-upgrad
 PLAYWRIGHT_WORKERS=8 node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mjs
 ```
 
+On 2026-12-02, the 48-test Editor Chromium suite passed with `PLAYWRIGHT_WORKERS=6` on the 8-CPU/32-GB development machine; Playwright reported 14.5 seconds. This verifies that six workers work for this suite, but it is not a measured speed-up against a two-worker baseline and should not be treated as a universal default.
+
 For a focused editor investigation, run `node scripts/core-yarn.mjs test:editor`; the full gate also runs `test:editor:loading` and `test:editor:packed`. The loading check inspects built entry-point graphs; the packed check requires a successful `test:package` from the current source and reinstalls that exact tarball with the recorded consumer lock. Tests importing the public editor entry exercise that installed runtime. Internal specs with direct source imports still exercise copied source with the installed public dependencies. The check verifies that the installed Core editor and `ngx-editor` resolve the same consumer-provided ProseMirror packages.
 
 For focused package validation, stop the watcher and build after your last edit:
@@ -116,7 +118,7 @@ This clears previous `test-results/` and runs the three native suites sequential
 
 Percentages cover only mapped Core TypeScript. The summary lists candidate files that were not mapped, zero-hit counters and provider mapping warnings. Unmapped files are not silently treated as covered, and an empty denominator is unknown. This is not an all-library coverage percentage: other unit layers and installed-package/browser journeys keep their separate outcome evidence. A focused coverage run does not satisfy the full gate.
 
-Editor migration acceptance requires **more than 85%** for lines, statements, functions and branches in the mapped Editor layer. Check all four values in `test-results/odhin/browser/source-coverage/summary.json`; test count or a passing suite alone does not meet the target.
+Editor migration acceptance requires **strictly more than 85%** for lines, statements, functions and branches in the mapped Editor layer. Both `test:coverage` and the successful full `test:all` path enforce every metric against integer hit counts; exactly 85% fails. The summary and HTML report are written before the threshold check, so a coverage shortfall remains inspectable. Check all four values in `test-results/odhin/browser/source-coverage/summary.json`; test count or a passing suite alone does not meet the target. If an earlier required lane stops before all three source-coverage receipts exist, the run cannot claim complete source coverage.
 
 The pinned Angular 20.3.43/Vitest 4.1.12 development patch enables generated-bundle collection and source-map attribution. The nonempty owned-source gate rejects the builder's former empty-success result. Coverage-disabled and installed-package runs retain their ordinary target configuration; revalidate this tooling patch when upgrading either runner.
 

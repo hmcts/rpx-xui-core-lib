@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FormGroup } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { WriteDocumentFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/document/write-document-field.component';
 import { FileUploadStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/document/file-upload-state.service';
 
@@ -16,6 +16,44 @@ type UploadResponse = {
 };
 
 describe('Document upload migration contract', () => {
+  it('requires an explicit Replace choice before opening the file picker for an existing document', () => {
+    const click = vi.fn();
+    const dialog = { open: vi.fn(() => ({ beforeClosed: () => of('Cancel') })) };
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    component.caseField = { value: { document_filename: 'existing.pdf' } };
+    component.dialog = dialog;
+    component.dialogConfig = {};
+    component.fileInput = { nativeElement: { click } };
+
+    component.fileSelectEvent();
+    expect(dialog.open).toHaveBeenCalledOnce();
+    expect(click).not.toHaveBeenCalled();
+    expect(component.confirmReplaceResult).toBe('Cancel');
+    expect(component.triggerReplace()).toBe(false);
+
+    component.confirmReplaceResult = 'Replace';
+    expect(component.triggerReplace()).toBe(true);
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('opens the picker for a new upload and reads a filename only after upload', () => {
+    const click = vi.fn();
+    const dialog = { open: vi.fn() };
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    component.caseField = { value: null };
+    component.dialog = dialog;
+    component.dialogConfig = {};
+    component.fileInput = { nativeElement: { click } };
+
+    component.fileSelectEvent();
+    expect(click).toHaveBeenCalledOnce();
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(component.getUploadedFileName()).toBeUndefined();
+
+    component.uploadedDocument = { get: vi.fn(() => ({ value: 'uploaded.pdf' })) };
+    expect(component.getUploadedFileName()).toBe('uploaded.pdf');
+  });
+
   it('keeps upload state active until every document field finishes', () => {
     const service = new FileUploadStateService();
     const firstField = {};

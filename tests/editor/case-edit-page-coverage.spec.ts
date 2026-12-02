@@ -1,7 +1,9 @@
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { FieldTypeSanitiser, FormValueService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseEditPageComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-page/case-edit-page.component';
+import { CaseEditDataService } from '../../projects/core-lib/case/editor-source/lib/shared/commons/case-edit-data/case-edit-data.service';
 
 export const registered = true;
 
@@ -771,6 +773,86 @@ describe('Case edit page migrated flow', () => {
 });
 
 describe('Case edit page additional coverage contracts', () => {
+  it('starts the wizard for an unknown initial route and advances from the active page for a later unknown route', () => {
+    const routeParams = new Subject<{ page: string }>();
+    const currentPage = { id: 'details', case_fields: [] as never[], order: 1 };
+    const first = vi.fn().mockResolvedValue(true);
+    const next = vi.fn().mockResolvedValue(true);
+    const caseEdit = {
+      first, next, hasPrevious: vi.fn(() => false),
+      getNextPage: vi.fn(() => undefined),
+      getPage: vi.fn((id: string) => id === currentPage.id ? currentPage : undefined),
+      eventTrigger: { name: 'Update', can_save_draft: false, case_fields: [] as never[], show_summary: true },
+      form: new FormGroup({ data: new FormGroup({ answer: new FormControl('Keep my answer') }) }),
+      wizard: { pages: [currentPage] }
+    };
+    const pageChanges = new Subject<boolean>();
+    const publishPageChange = vi.fn();
+    pageChanges.subscribe(publishPageChange);
+    const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
+      caseEdit, route: { params: routeParams }, caseEditDataService: new CaseEditDataService(),
+      multipageComponentStateService: { reset: vi.fn() }, focusService: { focus: vi.fn() },
+      pageChangeSubject: pageChanges, hasPreviousPage$: new BehaviorSubject(false)
+    }) as CaseEditPageComponent;
+
+    component.ngOnInit();
+    routeParams.next({ page: 'removed-first-page' });
+    expect(first).toHaveBeenCalledOnce();
+    expect(next).not.toHaveBeenCalled();
+
+    routeParams.next({ page: 'details' });
+    expect(component.currentPage).toBe(currentPage);
+    routeParams.next({ page: 'removed-later-page' });
+
+    expect(first).toHaveBeenCalledOnce();
+    expect(next).toHaveBeenCalledExactlyOnceWith('details');
+    expect(publishPageChange).toHaveBeenCalledExactlyOnceWith(true);
+    expect(component.editForm.get('data.answer')?.value).toBe('Keep my answer');
+    component.ngOnDestroy();
+  });
+
+  it('keeps the previous draft when saving fails and records the replacement only when a later save succeeds', async () => {
+    const failedSave = new Subject<{ id: string }>();
+    const successfulSave = new Subject<{ id: string }>();
+    const saveDraft = vi.fn().mockReturnValueOnce(failedSave).mockReturnValueOnce(successfulSave);
+    const previous = vi.fn().mockResolvedValue(true);
+    const callbackErrorsSubject = new Subject<unknown>();
+    const notifyError = vi.fn();
+    callbackErrorsSubject.subscribe(notifyError);
+    const caseEdit = {
+      saveDraft, previous, ignoreWarning: true, callbackErrorsSubject: new Subject<unknown>(), getNextPage: (): undefined => undefined
+    };
+    const eventTrigger = { case_id: 'DRAFT12', event_token: 'draft-token', can_save_draft: true, show_summary: true };
+    const answer = new FormControl('  Retain this answer  ');
+    const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
+      caseEdit, eventTrigger, callbackErrorsSubject,
+      currentPage: { id: 'details' }, pageChangeSubject: new Subject<boolean>(),
+      editForm: new FormGroup({ data: new FormGroup({ answer }) }),
+      formValueService: new FormValueService(new FieldTypeSanitiser()), logger: { error: vi.fn() }
+    }) as CaseEditPageComponent;
+
+    await component.previous();
+    expect(saveDraft).toHaveBeenCalledExactlyOnceWith({
+      data: { answer: 'Retain this answer' }, event_token: 'draft-token', ignore_warning: false
+    });
+    expect(eventTrigger.case_id).toBe('DRAFT12');
+
+    const error = new Error('Draft unavailable');
+    failedSave.error(error);
+    expect(notifyError).toHaveBeenCalledExactlyOnceWith(error);
+    expect(eventTrigger.case_id).toBe('DRAFT12');
+    expect(answer.value).toBe('  Retain this answer  ');
+
+    await component.previous();
+    expect(saveDraft).toHaveBeenCalledTimes(2);
+    expect(previous.mock.calls).toEqual([['details'], ['details']]);
+    successfulSave.next({ id: '13' });
+    successfulSave.complete();
+
+    expect(eventTrigger.case_id).toBe('DRAFT13');
+    expect(component.caseEdit.error).toBeNull();
+  });
+
   it('initializes the public wizard state and registers itself with the multipage owner', () => {
     const setInstigator = vi.fn();
     const dependencies = Array.from({ length: 16 }, () => ({}));

@@ -1,0 +1,80 @@
+import { FormControl, FormGroup } from '@angular/forms';
+import { describe, expect, it, vi } from 'vitest';
+import { AddCommentsComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component';
+import {
+  AddCommentsErrorMessage, CaseFlagFieldState, CaseFlagFormFields
+} from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+
+function addComments(options: { optional?: boolean; external?: boolean; flagType?: unknown } = {}) {
+  const component = Object.create(AddCommentsComponent.prototype) as AddCommentsComponent;
+  const emitted = vi.fn();
+  Object.assign(component, {
+    formGroup: new FormGroup({
+      [CaseFlagFormFields.FLAG_TYPE]: new FormControl(options.flagType ?? null),
+      [CaseFlagFormFields.IS_VISIBLE_INTERNALLY_ONLY]: new FormControl(false),
+      flagComments: new FormControl('')
+    }),
+    optional: options.optional ?? false,
+    isDisplayContextParameterExternal: options.external ?? false,
+    flagCommentsControlName: 'flagComments',
+    commentsMaxCharLimit: 200,
+    caseFlagStateEmitter: { emit: emitted }
+  });
+  return { component, emitted };
+}
+
+describe('Case flag comments entry contracts', () => {
+  it('asks for a comment on a required internal flag and reports the field for correction', () => {
+    const { component, emitted } = addComments();
+
+    component.onNext();
+
+    expect(component.flagCommentsNotEnteredErrorMessage).toBe(AddCommentsErrorMessage.FLAG_COMMENTS_NOT_ENTERED);
+    expect(emitted).toHaveBeenCalledWith({
+      currentCaseFlagFieldState: CaseFlagFieldState.FLAG_COMMENTS,
+      errorMessages: [{ title: '', description: AddCommentsErrorMessage.FLAG_COMMENTS_NOT_ENTERED, fieldId: 'flagComments' }]
+    });
+  });
+
+  it('uses support-request wording when an external user leaves the required comment blank', () => {
+    const { component, emitted } = addComments({ external: true });
+
+    component.onNext();
+
+    expect(component.flagCommentsNotEnteredErrorMessage).toBe(AddCommentsErrorMessage.FLAG_COMMENTS_NOT_ENTERED_EXTERNAL);
+    expect(emitted.mock.calls[0][0].errorMessages[0].description)
+      .toBe(AddCommentsErrorMessage.FLAG_COMMENTS_NOT_ENTERED_EXTERNAL);
+  });
+
+  it('accepts an empty comment when the selected flag type makes comments optional', () => {
+    const { component, emitted } = addComments({ optional: true });
+
+    component.onNext();
+
+    expect(component.errorMessages).toEqual([]);
+    expect(component.flagCommentsNotEnteredErrorMessage).toBeNull();
+    expect(emitted).toHaveBeenCalledWith({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_COMMENTS, errorMessages: [] });
+  });
+
+  it('marks comments optional when reference data says the selected leaf does not require them', () => {
+    const { component } = addComments({ flagType: { flagCode: 'NO_COMMENT', isParent: false, flagComment: false } });
+
+    component.ngOnInit();
+    component.onNext();
+
+    expect(component.optional).toBe(true);
+    expect(component.errorMessages).toEqual([]);
+  });
+
+  it('rejects comments over the 200-character limit while allowing the user to correct the field', () => {
+    const { component } = addComments();
+    component.formGroup.get('flagComments')?.setValue('x'.repeat(201));
+
+    component.onNext();
+
+    expect(component.flagCommentsCharLimitErrorMessage).toBe(AddCommentsErrorMessage.FLAG_COMMENTS_CHAR_LIMIT_EXCEEDED);
+    expect(component.errorMessages).toEqual([{
+      title: '', description: AddCommentsErrorMessage.FLAG_COMMENTS_CHAR_LIMIT_EXCEEDED, fieldId: 'flagComments'
+    }]);
+  });
+});

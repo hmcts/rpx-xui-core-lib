@@ -423,6 +423,61 @@ describe('FormValueService', () => {
     });
   });
 
+  it('cleans nested labels and document placeholders while preserving collection row identities', () => {
+    const emptyDocument: Record<string, string | null> = {
+      document_url: null, document_binary_url: null, document_filename: null
+    };
+    const uploadedDocument = {
+      document_url: 'https://documents.example.test/evidence/1',
+      document_binary_url: 'https://documents.example.test/evidence/1/binary',
+      document_filename: 'evidence.pdf'
+    };
+    const data: { submission: { evidence: Array<{ id: string; value: Record<string, unknown> }> } } = {
+      submission: {
+        evidence: [
+          { id: 'row-1', value: { caption: null, document: { ...emptyDocument }, note: 'First item' } },
+          {
+            id: 'row-2',
+            value: {
+              caption: '', instruction: 'Keep this label', document: { ...uploadedDocument },
+              hiddenDocument: { ...emptyDocument }, note: 'Second item'
+            }
+          }
+        ]
+      }
+    };
+    const evidenceRowFields = [
+      Object.assign(new CaseField(), { id: 'caption', field_type: { type: 'Label' } }),
+      Object.assign(new CaseField(), { id: 'instruction', field_type: { type: 'Label' } }),
+      Object.assign(new CaseField(), { id: 'document', field_type: { type: 'Document' } }),
+      Object.assign(new CaseField(), { id: 'hiddenDocument', hidden: true, field_type: { type: 'Document' } }),
+      Object.assign(new CaseField(), { id: 'note', field_type: { type: 'Text' } })
+    ];
+    const evidenceField = Object.assign(new CaseField(), {
+      id: 'evidence',
+      field_type: { type: 'Collection', collection_field_type: { type: 'Complex', complex_fields: evidenceRowFields } }
+    });
+    const submissionField = Object.assign(new CaseField(), {
+      id: 'submission',
+      field_type: { type: 'Complex', complex_fields: [evidenceField] }
+    });
+
+    formValueService.removeNullLabels(data, [submissionField]);
+    formValueService.removeEmptyDocuments(data, [submissionField]);
+
+    expect(data).toStrictEqual({
+      submission: {
+        evidence: [
+          { id: 'row-1', value: { note: 'First item' } },
+          {
+            id: 'row-2',
+            value: { instruction: 'Keep this label', document: uploadedDocument, hiddenDocument: emptyDocument, note: 'Second item' }
+          }
+        ]
+      }
+    });
+  });
+
   describe('get field value', () => {
     describe('simple types', () => {
       it('should return value if form is a simple object', () => {
@@ -847,6 +902,57 @@ describe('FormValueService', () => {
       formValueService.removeUnnecessaryFields(data, [caseField], false, false, true, []);
 
       expect(data.hasOwnProperty('complexField')).toBe(false);
+    });
+
+    it('keeps an empty mandatory complex field when the current page also owns it', () => {
+      const child = Object.assign(new CaseField(), { id: 'child', field_type: { type: 'Text' } });
+      const complexType = { type: 'Complex', complex_fields: [child] };
+      const repeated = Object.assign(new CaseField(), {
+        id: 'repeated', display_context: 'MANDATORY', field_type: complexType
+      });
+      const previousOnly = Object.assign(new CaseField(), repeated, { id: 'previousOnly' });
+      const currentField = Object.assign(new CaseField(), repeated);
+      const data: Record<string, { child: unknown }> = {
+        repeated: { child: null }, previousOnly: { child: null }
+      };
+
+      formValueService.removeUnnecessaryFields(data, [repeated, previousOnly], false, false, true, [currentField]);
+
+      expect(data).toStrictEqual({ repeated: { child: null } });
+    });
+
+    it('removes transient hidden values and preserves retained values in distinct collection rows', () => {
+      const rowFields = [
+        Object.assign(new CaseField(), {
+          id: 'transient', hidden: true, display_context: 'OPTIONAL', field_type: { type: 'Text' }
+        }),
+        Object.assign(new CaseField(), {
+          id: 'retained', hidden: true, retain_hidden_value: true, display_context: 'OPTIONAL', field_type: { type: 'Text' }
+        }),
+        Object.assign(new CaseField(), {
+          id: 'reference', hidden: true, display_context: 'READONLY', field_type: { type: 'Text' }
+        }),
+        Object.assign(new CaseField(), { id: 'status', field_type: { type: 'Text' } })
+      ];
+      const cases = Object.assign(new CaseField(), {
+        id: 'cases',
+        field_type: { type: 'Collection', collection_field_type: { type: 'Complex', complex_fields: rowFields } }
+      });
+      const data = {
+        cases: [
+          { id: 'row-1', value: { transient: 'Unsubmitted A', retained: 'Saved A', reference: 'Reference A', status: 'Open' } },
+          { id: 'row-2', value: { transient: 'Unsubmitted B', retained: 'Saved B', reference: 'Reference B', status: 'Closed' } }
+        ]
+      };
+
+      formValueService.removeUnnecessaryFields(data, [cases]);
+
+      expect(data).toStrictEqual({
+        cases: [
+          { id: 'row-1', value: { retained: 'Saved A', reference: 'Reference A', status: 'Open' } },
+          { id: 'row-2', value: { retained: 'Saved B', reference: 'Reference B', status: 'Closed' } }
+        ]
+      });
     });
 
     it('should empty the collection field if it contains only id', () => {

@@ -4,6 +4,19 @@
 
 The source libraries evolve alongside Core. Check the latest `master` in CommonLib, CCD Case UI Toolkit, Translation and Node at the start of each work session, at least a few times during an active workday, and again before opening or updating a Core PR. Record each repository and commit SHA in the migration handover. Compare changes with the migrated implementation, contracts, dependencies and consumer-facing behavior; bring relevant changes into Core with focused tests and update the migration evidence. A missing checkout or failed fetch is an explicit gap, not a clean upstream check.
 
+### Source master sync — 2026-12-02
+
+The following remote `master` snapshots were fetched and compared with the migrated Core behavior. This is a point-in-time code review, not proof of installed-consumer compatibility or application adoption.
+
+| Source | Compared from | Fetched master | Result for Core |
+| --- | --- | --- | --- |
+| [CommonLib](https://github.com/hmcts/rpx-xui-common-lib/tree/880125eec3a561ba5e4938a4fed8a6077688fb0e) | `f8566da8a53bff16177deeef824a0642a631285c` | `880125eec3a561ba5e4938a4fed8a6077688fb0e` | The changed runtime behavior checked in filters, feature toggles, GOV.UK date, search service, user selection and shared UI is already represented in Core. No additional production-code port was identified. |
+| [CCD Case UI Toolkit](https://github.com/hmcts/ccd-case-ui-toolkit/tree/64356ad3baa57f6dbb5b40bd946eda80317e2f8a) | `64356ad3baa57f6dbb5b40bd946eda80317e2f8a` (previously recorded snapshot) | `64356ad3baa57f6dbb5b40bd946eda80317e2f8a` | The remote master has not advanced since the previous snapshot. Search-result headings are translated for every field type in Core; the browser contract covers Text, Number, Date, DateTime, Complex, Label and FixedList while checking the case value remains intact. |
+| [Translation](https://github.com/hmcts/rpx-xui-translation/tree/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549) | `ca94b533c796a6f75c56c27dbf13a50b6feed0ed` | `674b66f3ee9f486e78e85f3463a5ffa9ba7b8549` (`v1.2.19`) | The latest cache-subscription and language-switch behavior is covered by Core's stronger lifecycle implementation and tests. Core already resolves `qs` to `6.17.1`; upstream workspace lockfile and audit-baseline changes were not copied wholesale. |
+| [Node Lib](https://github.com/hmcts/rpx-xui-node-lib/tree/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9) | `722b6284da957dbf4eebde0b49d36574d9664e3e` | `ebcdb88c8d8fdb819d035d1942d380ea0b647ec9` (`v2.30.36`) | The reviewed runtime delta replaces `deepmerge` with `deepmerge-ts` in CSP construction. Core keeps its purpose-built merge to preserve its tested directive and nonce rules; no new auth, session or routing behavior was identified. The full Node contract mapping is in [Node dispositions](validation/node-contract-dispositions.md). |
+
+No production-code changes were needed from these four snapshots. Re-fetch before the next Core change; these SHAs do not certify what upstream contains after this review.
+
 ## Design and contribution
 
 - [EXUI-5327](https://hmcts.atlassian.net/browse/EXUI-5327)
@@ -271,7 +284,7 @@ Ordinary cells use the canonical Core read components, including nested complex 
 
 Case selection now has translated checkbox names. Each result table owns its checkbox and caption IDs and has a separate pagination registration, and one Enter press on the sort link emits one consumer sort event. Use the checkbox's accessible name or the table-scoped `data-test="search-result-summary__text"` selector in user-interface tests. Pagination uses its existing translated `page` label. The Toolkit caption could count a draft twice and show a final row beyond the end of a local result set. The caption now reports the rows displayed on each local page, including each draft once. Server-paged results retain their separate draft count and use the number of rows returned for the current page. Nested read-only fields pass their optional form context directly to the label substitutor. This avoids Angular matching an unrelated edit-form directive on a results row. The writer still uses its original forms module. ComponentLauncher keeps Toolkit’s first-custom-argument rule, including its existing exception for a present display parameter that does not match `#ARGUMENT(...)`. Library and installed fixture evidence apply to synthetic hosts. Manage Case adoption remains a separate application change.
 
-Toolkit master snapshot `64356ad3baa57f6dbb5b40bd946eda80317e2f8a` (v7.4.28) translates every search-result column heading regardless of field type. Core now follows that behavior by passing each heading through `rpxTranslate`; the local Chromium gallery checks translated Text, Date and RichTextArea headings while retaining the original case value. The source revision is the locally cached `origin/master` snapshot; a fresh remote fetch was unavailable during this review. Consumer Welsh translation content still requires application verification.
+Toolkit master snapshot `64356ad3baa57f6dbb5b40bd946eda80317e2f8a` (v7.4.28) translates every search-result column heading regardless of field type. Core follows that behavior by passing each heading through `rpxTranslate`; the local Chromium browser contract checks translated Text, Number, Date, DateTime, Complex, Label and FixedList headings while retaining the original case value. This source revision was fetched from remote `master` on 2026-12-02. Consumer Welsh translation content still requires application verification.
 
 Run `yarn test:browser search-results/search-results.spec.mjs` for the gallery journeys. The focused native checks run with `XUI_VITEST_RECEIPT=test-results/focused/search-results.json node scripts/core-yarn.mjs ng run editor-tests:vitest --watch=false --include="**/search-result*.spec.ts" --include="**/search-read*.spec.ts" --include="**/search-advanced-read.spec.ts"`. The package gate (`yarn build` followed by `yarn test:package`) installs the archive, compiles both Manage Case template shapes and checks cold requests, a history-only route, explicit vendor wiring, and the missing-payment-peer build outcome. Application cutover, live transport and the four-library compatibility gate require separate consumer evidence.
 
@@ -519,6 +532,12 @@ The public inputs, selectors, translated text, projected content, summary-error 
 Run `yarn start` and open `http://localhost:4307/query-qualification` to try the required option, return to a saved selection and switch a Markdown detail to Welsh. Use `QueryQualificationModule` from `@hmcts/rpx-xui-core-lib/case/query-qualification` with the host HTTP, router, Markdown and Core translation providers. The gallery uses synthetic questions, including one with English-only guidance.
 
 After `yarn build`, `yarn test:package` installs the archive in a separate Angular host and checks those two journeys against its production build. Its dependencies omit the editor, media viewer, payment component and NgRx. The package receipt records the gallery source, archive and resolved lockfile hashes.
+
+### Query writer journeys
+
+The local `/query-writer?mode=raise|respond|followup` gallery renders the public Toolkit writer components with fictional case data and Core translation providers. Its required Chromium contracts cover trimmed raise payloads and user identity, the 200-character subject boundary and truncation, max-length error recovery, preserving a query while appending a closed response, an external follow-up without the close control, required-field recovery, and rejection of an empty response. These complement the existing query-details read journey and editor component contracts.
+
+Run the focused slice with `QUERY_DETAILS_OUTPUT_DIR=/private/tmp/core-query-writer yarn playwright test -c tests/browser/query-details/focused.config.mjs`; it builds the package and test host before Chromium starts. Traces are retained for failures. This local host does not contact CCD or prove application routing, server-side authorization, persistence, or production-language content; consumer acceptance remains outstanding.
 
 ### Source compatibility and local verification
 

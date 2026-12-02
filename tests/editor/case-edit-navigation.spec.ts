@@ -1,4 +1,5 @@
 import { FormControl, FormGroup } from '@angular/forms';
+import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
 
@@ -303,5 +304,81 @@ describe('Case edit navigation and completion contract', () => {
     });
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/cases/case-details/J/T/case-2'], { fragment: 'Tasks' });
+  });
+});
+
+describe('Case edit task completion delivery contract', () => {
+  function submitEvent(task: { id: string; case_id: string } | null, completeTask: boolean, assignNeeded: string) {
+    const taskContext = task ? { client_context: { user_task: { task_data: task, complete_task: completeTask } } } : null;
+    const sessionStorageService = {
+      getItem: vi.fn((key: string) => key === CaseEditComponent.CLIENT_CONTEXT
+        ? taskContext ? JSON.stringify(taskContext) : null
+        : key === 'assignNeeded' ? assignNeeded : null),
+      setItem: vi.fn(),
+      removeItem: vi.fn()
+    };
+    const workAllocationService = {
+      assignAndCompleteTask: vi.fn(() => of(true)),
+      completeTask: vi.fn(() => of(true))
+    };
+    const caseDetails = { case_id: 'case-1' };
+    const eventTrigger = { name: 'Edit' };
+    const response = { id: 'case-1', jurisdiction: 'J', case_type: 'T', callback_response_status: 'CALLBACK_COMPLETED' };
+    const submitted = vi.fn();
+    const abstractConfig = { logMessage: vi.fn() };
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      sessionStorageService,
+      workAllocationService,
+      caseDetails,
+      eventTrigger,
+      abstractConfig,
+      loadingService: { register: vi.fn(() => 'spinner'), unregister: vi.fn() },
+      generateCaseEventData: vi.fn(() => ({ data: {}, event: { id: 'edit' } })),
+      caseNotifier: { removeCachedCase: vi.fn() },
+      submitted: { emit: submitted },
+      isCaseFlagSubmission: false
+    }) as CaseEditComponent;
+    const form = new FormGroup({ event: new FormGroup({ id: new FormControl('edit') }) });
+    const submit = vi.fn(() => of(response));
+
+    component.onEventCanBeCompleted({ eventTrigger, eventCanBeCompleted: true, caseDetails, form, submit } as never);
+
+    return { component, sessionStorageService, workAllocationService, submitted, abstractConfig };
+  }
+
+  it('skips completion and clears context when the session task belongs to a different case', () => {
+    const { sessionStorageService, workAllocationService, submitted } = submitEvent(
+      { id: 'task-1', case_id: 'case-other' }, true, 'true'
+    );
+
+    expect(workAllocationService.assignAndCompleteTask).not.toHaveBeenCalled();
+    expect(workAllocationService.completeTask).not.toHaveBeenCalled();
+    expect(sessionStorageService.removeItem).toHaveBeenCalledWith(CaseEditComponent.CLIENT_CONTEXT);
+    expect(submitted).toHaveBeenCalledOnce();
+  });
+
+  it('assigns and completes a matching task when reassignment is required', () => {
+    const { workAllocationService, submitted } = submitEvent({ id: 'task-1', case_id: 'case-1' }, true, 'true');
+
+    expect(workAllocationService.assignAndCompleteTask).toHaveBeenCalledExactlyOnceWith('task-1', 'Edit');
+    expect(workAllocationService.completeTask).not.toHaveBeenCalled();
+    expect(submitted).toHaveBeenCalledOnce();
+  });
+
+  it('completes a matching task directly when reassignment is not required', () => {
+    const { workAllocationService, submitted } = submitEvent({ id: 'task-1', case_id: 'case-1' }, true, 'false');
+
+    expect(workAllocationService.completeTask).toHaveBeenCalledExactlyOnceWith('task-1', 'Edit');
+    expect(workAllocationService.assignAndCompleteTask).not.toHaveBeenCalled();
+    expect(submitted).toHaveBeenCalledOnce();
+  });
+
+  it('does not complete a task that is not marked for completion', () => {
+    const { workAllocationService, submitted, abstractConfig } = submitEvent({ id: 'task-1', case_id: 'case-1' }, false, 'true');
+
+    expect(workAllocationService.assignAndCompleteTask).not.toHaveBeenCalled();
+    expect(workAllocationService.completeTask).not.toHaveBeenCalled();
+    expect(abstractConfig.logMessage).toHaveBeenCalledWith(expect.stringContaining('no task to complete'));
+    expect(submitted).toHaveBeenCalledOnce();
   });
 });

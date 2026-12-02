@@ -86,9 +86,9 @@ export class EventTriggerResolver implements Resolve<CaseEventTrigger> {
   }
 
   private getAndCacheEventTrigger(route: ActivatedRouteSnapshot): Promise<CaseEventTrigger> {
-    const cid = route.parent.paramMap.get(EventTriggerResolver.PARAM_CASE_ID);
-    const caseTypeId = route.parent.paramMap.get('caseType');
-    const jurisdiction = route.parent.paramMap.get('jurisdiction');
+    const cid = route.parent?.paramMap.get(EventTriggerResolver.PARAM_CASE_ID) || route.paramMap.get(EventTriggerResolver.PARAM_CASE_ID);
+    const caseTypeId = route.parent?.paramMap.get('caseType') || route.paramMap.get('caseType');
+    const jurisdiction = route.parent?.paramMap.get('jurisdiction') || route.paramMap.get('jurisdiction');
     const eventTriggerId = route.paramMap.get(EventTriggerResolver.PARAM_EVENT_ID);
     let ignoreWarning = route.queryParamMap.get(EventTriggerResolver.IGNORE_WARNING);
     if (-1 === EventTriggerResolver.IGNORE_WARNING_VALUES.indexOf(ignoreWarning)) {

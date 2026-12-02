@@ -28,6 +28,23 @@ test('error-summary navigation keeps the editor route and unsaved form values', 
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentTimeOrigin);
 });
 
+test('unlinks only the selected case after requiring a selection to continue', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createUnlinkJourneyHost());
+
+  const continueButton = page.getByRole('button', { name: 'Continue unlinking' });
+  await continueButton.click();
+  await expect(page.locator('#unlink-cases-error')).toContainText('Select a case to unlink before continuing');
+
+  await page.getByLabel('Second case 5555-6666-7777-8888').check();
+  await continueButton.click();
+
+  await expect(page.locator('#unlink-cases-error')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().selected)).toEqual(['5555666677778888']);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().cases
+    .filter(link => link.unlink).map(link => link.caseReference))).toEqual(['5555666677778888']);
+});
+
 test('opens the datetime calendar with the keyboard', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createDatetimeToggleHost());
