@@ -37,8 +37,7 @@ function judicialField(): CaseField {
 @Component({
   standalone: false,
   providers: [RpxTranslatePipe],
-  template: `<ccd-write-judicial-user-field *ngIf="visible" [caseField]="field" [formGroup]="form" />
-    <button type="button" id="outside-judicial">Continue</button>`
+  template: `<ccd-write-judicial-user-field *ngIf="visible" [caseField]="field" [formGroup]="form" />`
 })
 class JudicialHost {
   visible = true;
@@ -199,6 +198,26 @@ describe('Judicial writer real control lifecycle', () => {
     expect(h.writer().judicialUserControl.value).toEqual(bobby);
     expect(h.fixture.componentInstance.field.value).toEqual({ idamId: bobby.idamId, personalCode: bobby.personalCode });
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: bobby.idamId, personalCode: bobby.personalCode } });
+  });
+
+  it('clears a selected identity when later text is not selected from the autocomplete', async () => {
+    const h = await mount();
+    const ada = user('Ada');
+    (await h.request('Ada')).response.next([ada]);
+    render(h.fixture);
+    await h.select(ada);
+    expect(h.payload().Judge).toEqual({ idamId: ada.idamId, personalCode: ada.personalCode });
+
+    const unmatched = await h.request('Unmatched replacement');
+    unmatched.response.next([]);
+    render(h.fixture);
+    expect(h.writer().judicialUserSelected).toBe(false);
+    expect(h.writer().judicialUserControl.hasError('required')).toBe(true);
+    h.writer().onAutocompleteClosed();
+    render(h.fixture);
+
+    expect(h.writer().judicialUserSelected).toBe(false);
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
   });
 
   it('hydrates a saved personal code only once and displays its real name without replacing host identity data', async () => {

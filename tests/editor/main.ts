@@ -11,6 +11,7 @@ import { createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerN
 import { createDocumentUploadHost, readDocumentUploadState, resolveDocumentUpload } from './document-upload-host';
 import { createLinkedCasesBackHost, createLinkedCasesHost, createUnlinkJourneyHost, readLinkedCasesBackNavigation, readLinkedCasesState, readUnlinkJourneyState, reloadLinkedCases } from './linked-cases-host';
 import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summary-host';
+import { createStaffUserIdentityHost } from './user-identity-host';
 
 @NgModule({ providers: [provideZonelessChangeDetection()] })
 class ZonelessHostTestingModule {}
@@ -49,5 +50,6 @@ Object.assign(globalThis, {
   createUnlinkJourneyHost,
   readUnlinkJourneyState,
   createErrorSummaryHost,
-  readErrorSummaryRouterUrl
+  readErrorSummaryRouterUrl,
+  createStaffUserIdentityHost
 });
