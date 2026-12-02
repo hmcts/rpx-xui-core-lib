@@ -28,7 +28,7 @@ export class ManageCaseFlagsLabelDisplayPipe extends AsyncPipe implements PipeTr
   public transform<T>(obj: Observable<T>|Subscribable<T>|Promise<T>|null|undefined): T|null;
   public transform<T = FlagDetailDisplayWithFormGroupPath>(value: T): string|null;
   public transform<T = FlagDetailDisplayWithFormGroupPath>(value: T): string|null {
-    if (typeof value === 'object') {
+    if (value && typeof value === 'object') {
       // Use a map from FlagType code + name + name_cy to an Observable returned by RpxTranslationService, to keep
       // track of which Observables exist already. This is to avoid problems with the async pipe, caused by a new
       // Observable being created by the pipe() operator every time it is called for the same fieldName

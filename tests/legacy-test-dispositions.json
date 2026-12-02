@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 56 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 57 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -2554,6 +2554,20 @@
         {
           "lane": "editorUnit",
           "id": "Query details public composition stops applying case jurisdiction changes after the component is destroyed"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query details presents the query, response and follow-up as readable tables"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query details shows the caseworker response name only to HMCTS and judiciary roles"
+          }
         }
       ],
       "entryPoints": [
@@ -2573,6 +2587,126 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The local component contract does not replace consumer acceptance for query permissions, translation content or application routing."
+      ]
+    },
+    {
+      "id": "toolkit-query-writing-payload-and-validation",
+      "family": "toolkit",
+      "contract": "Query writers validate required content and serialize raise, response and follow-up messages with the current user, existing query data, parent linkage and close state.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-raise-query/query-write-raise-query.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "subject length boundary and truncation",
+            "required and maximum-length subject errors",
+            "submission emits only after collection setup"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-respond-to-query/query-write-respond-to-query.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "case and route initialization",
+            "query and parent selection for child messages",
+            "response output and event-data setup"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/query-writer.positive.spec.ts",
+          "runner": "Toolkit Playwright functional suite (source snapshot 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; not executed by this Core validation)",
+          "scenarios": [
+            "raise query with trimmed content and user identity",
+            "respond and close while preserving original query",
+            "external follow-up parent linkage and no close action"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/query-writer.negative.spec.ts",
+          "runner": "Toolkit Playwright functional suite (source snapshot 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; not executed by this Core validation)",
+          "scenarios": [
+            "required subject and detail validation",
+            "empty response rejection while retaining query details"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "raising a query trims its content and records the current user"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a query subject at the 200-character limit is accepted and emitted unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an oversized query subject is truncated before its collection payload is emitted"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a pre-existing oversized subject shows the length error and can be corrected"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "responding preserves the original query and links a closed response to it"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "external follow-up links to the query and does not offer the close action"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a new query shows required-field errors and only emits after correction"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an empty response is rejected while the original query remains visible"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Exercise the real public Toolkit writer components and templates in a local synthetic host, then assert validation and emitted collection payloads through Chromium. The existing component contracts remain complementary; these browser journeys prove the rendered form and serialization path together.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.negative.spec.ts",
+        "tests/browser/query-details/query-writer.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit query-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The host uses fictional data and mocked local case services; it does not prove CCD persistence, consumer routes, real authorization or translated production content."
       ]
     },
     {
@@ -2765,6 +2899,80 @@
       "gaps": [
         "The local editor host does not establish screen-reader acceptance or consumer application toolbar integration."
       ]
+    },
+    {
+      "id": "toolkit-server-field-error-mapping",
+      "family": "toolkit",
+      "contract": "Server field errors attach to matching direct, nested and collection-row controls; unknown field paths are ignored.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should map simple error to associated form control",
+            "should map multiple simple errors",
+            "should map nested errors",
+            "should ignore simple errors for unknown fields",
+            "should ignore empty errors",
+            "should ignore nested errors for unknown fields",
+            "should ignore nested errors for unknown group"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error to its direct form control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps multiple direct errors to their matching controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error through nested form groups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts leaves controls unchanged when a direct field is unknown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts leaves controls unchanged when a nested field is unknown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts stops traversing when an intermediate group is unknown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts does nothing when the server returns no field errors"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error into a value-wrapped field in a collection row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error into an unwrapped field in a collection row"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec’s “should reset all errors” case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
+        "tests/editor/form-error-service-coverage.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }

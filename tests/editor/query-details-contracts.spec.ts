@@ -140,6 +140,7 @@ describe('Query details public composition', () => {
     const scenarios = [
       { roles: ['caseworker'], status: QueryItemResponseStatus.CLOSED, result: true, emission: true },
       { roles: ['caseworker'], status: QueryItemResponseStatus.AWAITING, result: false, emission: false },
+      { roles: ['caseworker'], status: QueryItemResponseStatus.RESPONDED, result: true, emission: true },
       { roles: ['pui-case-manager'], status: QueryItemResponseStatus.AWAITING, result: false, emission: true },
       { roles: ['pui-case-manager'], status: QueryItemResponseStatus.RESPONDED, result: false, emission: false },
       { roles: ['civil-judge'], status: QueryItemResponseStatus.AWAITING, result: false, emission: false }
@@ -154,6 +155,19 @@ describe('Query details public composition', () => {
       fixture.destroy();
       fixtures.splice(fixtures.indexOf(fixture), 1);
     }
+  });
+
+  it('emits false and returns false when the last child is a response message', async () => {
+    const fixture = await mount({
+      roles: ['caseworker'],
+      query: queryWithChildren([child(QueryCreateContext.RESPOND, 'Caseworker Rowan', 'A response')]),
+      queryResponseStatus: QueryItemResponseStatus.AWAITING
+    });
+    const emissions: boolean[] = [];
+    fixture.componentInstance.hasResponded.subscribe(value => emissions.push(value));
+
+    expect(fixture.componentInstance.hasRespondedToQuery()).toBe(false);
+    expect(emissions).toEqual([false]);
   });
 
   it('allows a final follow-up for configured jurisdictions and retains the awaiting decision elsewhere', async () => {

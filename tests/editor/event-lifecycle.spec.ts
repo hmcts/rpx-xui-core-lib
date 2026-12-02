@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DraftService } from '../../projects/core-lib/case/editor-source/lib/shared/services/draft/draft.service';
 import { AlertService } from '../../projects/core-lib/case/editor-source/lib/shared/services/alert/alert.service';
 import { HttpErrorService, HttpService, LoadingService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { CaseEditComponent, CaseEventTriggerComponent, CaseFullAccessViewComponent, EventCompletionStateMachineService, viewerRouting } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseEditComponent, CaseEventTriggerComponent, CaseFullAccessViewComponent, EventCompletionStateMachineService, EventStatusService, viewerRouting } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { WorkAllocationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/work-allocation.service';
 import { CaseEventCompletionComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-event-completion/case-event-completion.component';
 import { EventCompletionStateMachineService as ChildCompletionService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/event-completion-state-machine.service';
@@ -320,5 +320,101 @@ describe('Case event lifecycle', () => {
     c.routerCurrentNavigation = null;
     await c.cancel();
     expect(serializer.serialize(destination)).toBe('/cases/case-details/J/T/101');
+  });
+
+  it('initializes routed case data, polls outside Angular and releases both resources', () => {
+    const activity = of([]);
+    const loadingService = { hasSharedSpinner: vi.fn(() => true), unregisterSharedSpinner: vi.fn() };
+    const activityPollingService = { isEnabled: true, postEditActivity: vi.fn(() => activity) };
+    const resolver = { resetCachedEventTrigger: vi.fn() };
+    const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
+      loadingService,
+      activityPollingService,
+      eventTriggerResolver: resolver,
+      caseNotifier: { caseView: new BehaviorSubject(caseDetails) },
+      route: { snapshot: { data: { case: caseDetails, eventTrigger: { name: 'Update' } } }, parent: { url: of(['cases', 'case-details', '101']) } },
+      ngZone: { runOutsideAngular: (callback: () => void) => callback() }
+    }) as CaseEventTriggerComponent;
+
+    component.ngOnInit();
+    expect(loadingService.unregisterSharedSpinner).toHaveBeenCalledOnce();
+    expect(component.caseDetails).toBe(caseDetails);
+    expect(component.eventTrigger.name).toBe('Update');
+    expect(component.parentUrl).toBe('/cases/case-details/101');
+    expect(activityPollingService.postEditActivity).toHaveBeenCalledExactlyOnceWith('101');
+    component.ngOnDestroy();
+    expect(component.activitySubscription.closed).toBe(true);
+    expect(resolver.resetCachedEventTrigger).toHaveBeenCalledOnce();
+  });
+
+  it('receives notifier case data and unsubscribes when the routed case is absent', () => {
+    const caseView = new BehaviorSubject(caseDetails);
+    const resolver = { resetCachedEventTrigger: vi.fn() };
+    const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
+      loadingService: { hasSharedSpinner: () => false },
+      activityPollingService: { isEnabled: false },
+      eventTriggerResolver: resolver,
+      caseNotifier: { caseView },
+      route: { snapshot: { data: { eventTrigger: { name: 'Update' } } }, parent: { url: of([]) } }
+    }) as CaseEventTriggerComponent;
+
+    component.ngOnInit();
+    expect(component.caseDetails).toBe(caseDetails);
+    const subscription = component.caseSubscription;
+    component.ngOnDestroy();
+    expect(subscription.closed).toBe(true);
+    expect(resolver.resetCachedEventTrigger).toHaveBeenCalledOnce();
+  });
+
+  it('delegates event writes and validation, bypassing FlagLauncher fields', async () => {
+    const createEvent = vi.fn(() => of({ created: true }));
+    const validateCase = vi.fn(() => of({ valid: true }));
+    const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
+      caseDetails,
+      casesService: { createEvent, validateCase },
+      eventTrigger: { case_fields: [{ field_type: { type: 'Text' } }] }
+    }) as CaseEventTriggerComponent;
+    const payload = { data: { note: 'value' }, event: { id: 'Update' } };
+
+    await expect(firstValueFrom(component.submit()(payload as never))).resolves.toEqual({ created: true });
+    await expect(firstValueFrom(component.validate()(payload as never, 'page-1'))).resolves.toEqual({ valid: true });
+    expect(createEvent).toHaveBeenCalledExactlyOnceWith(caseDetails, payload);
+    expect(validateCase).toHaveBeenCalledExactlyOnceWith('T', payload, 'page-1');
+
+    component.eventTrigger = { case_fields: [{ field_type: { type: 'FlagLauncher' } }] } as never;
+    await expect(firstValueFrom(component.validate()(payload as never, 'page-2'))).resolves.toBeNull();
+    expect(validateCase).toHaveBeenCalledOnce();
+    expect(component.isDataLoaded()).toBe(true);
+    component.caseDetails = undefined;
+    expect(component.isDataLoaded()).toBe(false);
+  });
+
+  it('reports task-completion, incomplete callback and successful outcomes', async () => {
+    const session = storage();
+    session.setItem('taskCompletionError', 'true');
+    const alertService = { setPreserveAlerts: vi.fn(), warning: vi.fn(), success: vi.fn() };
+    const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
+      sessionStorageService: session,
+      router: { navigate: vi.fn(() => Promise.resolve(true)) },
+      parentUrl: '/cases/case-details/101',
+      caseDetails,
+      caseReferencePipe: { transform: vi.fn(() => 'CASE-101') },
+      eventTrigger: { name: 'Update' },
+      alertService
+    }) as CaseEventTriggerComponent;
+
+    component.submitted({ status: EventStatusService.CALLBACK_STATUS_COMPLETE });
+    await Promise.resolve();
+    expect(alertService.warning).toHaveBeenCalledOnce();
+    expect(alertService.warning.mock.calls[0][0].replacements.CASEREFERENCE).toBe('CASE-101');
+    expect(session.getItem('taskCompletionError')).toBeNull();
+
+    component.submitted({ status: EventStatusService.CALLBACK_STATUS_INCOMPLETE });
+    await Promise.resolve();
+    expect(alertService.warning).toHaveBeenCalledTimes(2);
+    component.submitted({ status: EventStatusService.CALLBACK_STATUS_COMPLETE });
+    await Promise.resolve();
+    expect(alertService.success).toHaveBeenCalledOnce();
+    expect(alertService.setPreserveAlerts).toHaveBeenCalledTimes(3);
   });
 });

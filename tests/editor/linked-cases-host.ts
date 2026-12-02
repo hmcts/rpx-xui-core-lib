@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Pipe, PipeTransform } from '@angular/core';
+import { Component, Pipe, PipeTransform, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
@@ -13,6 +14,17 @@ import { CommonDataService } from '../../projects/core-lib/case/editor-source/li
 import { BeforeYouStartComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component';
 import { NoLinkedCasesComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/no-linked-cases/no-linked-cases.component';
 import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
+import { UnLinkCasesComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component';
+import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
+
+@Component({
+  selector: 'test-unlink-journey-host',
+  template: '<ccd-unlink-cases #journey></ccd-unlink-cases><button type="button" (click)="journey.next()">Continue unlinking</button>',
+  standalone: false
+})
+class UnlinkJourneyHost {
+  @ViewChild(UnLinkCasesComponent) journey!: UnLinkCasesComponent;
+}
 
 @Pipe({ name: 'ccdCaseReference', standalone: false })
 class CaseReferenceStub implements PipeTransform {
@@ -33,6 +45,12 @@ let fixture: ReturnType<typeof TestBed.createComponent<ReadLinkedCasesFieldCompo
 let navigation: unknown[][] = [];
 let backNavigationFixture: ComponentFixture<BeforeYouStartComponent> | ComponentFixture<NoLinkedCasesComponent>;
 let backNavigation: unknown[][] = [];
+let unlinkJourneyFixture: ComponentFixture<UnlinkJourneyHost>;
+let unlinkJourneyService: {
+  linkedCases: Array<{ caseReference: string; caseName?: string; unlink?: boolean }>;
+  casesToUnlink: string[];
+  getCaseName: (response: { case_id: string }) => string;
+};
 
 export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
   TestBed.resetTestingModule();
@@ -158,4 +176,35 @@ export async function createLinkedCasesBackHost(target: 'before-you-start' | 'no
 
 export function readLinkedCasesBackNavigation() {
   return backNavigation;
+}
+
+export async function createUnlinkJourneyHost() {
+  TestBed.resetTestingModule();
+  unlinkJourneyService = {
+    linkedCases: [{ caseReference: '1111222233334444' }, { caseReference: '5555666677778888' }],
+    casesToUnlink: [],
+    getCaseName: (response) => response.case_id.startsWith('1') ? 'First case' : 'Second case'
+  };
+
+  await TestBed.configureTestingModule({
+    imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+    declarations: [UnlinkJourneyHost, UnLinkCasesComponent],
+    providers: [
+      { provide: CasesService, useValue: { getCaseViewV2: (ref: string) => of({ case_id: ref }) } },
+      { provide: LinkedCasesService, useValue: unlinkJourneyService },
+      MultipageComponentStateService
+    ]
+  }).compileComponents();
+
+  unlinkJourneyFixture = TestBed.createComponent(UnlinkJourneyHost);
+  document.body.appendChild(unlinkJourneyFixture.nativeElement);
+  unlinkJourneyFixture.detectChanges();
+}
+
+export function readUnlinkJourneyState() {
+  return {
+    selected: unlinkJourneyService.casesToUnlink,
+    cases: unlinkJourneyService.linkedCases,
+    error: (unlinkJourneyFixture.nativeElement as HTMLElement).querySelector('#unlink-cases-error')?.textContent.trim() ?? null
+  };
 }

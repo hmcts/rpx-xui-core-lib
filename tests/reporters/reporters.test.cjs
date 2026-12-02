@@ -25,8 +25,10 @@ test('full Odhín browser report is checked once after all report evidence is at
   const aggregate = runner.indexOf('writeFeatureMatrix(process.cwd()');
   const coverage = runner.indexOf('writeSourceCoverageReport(process.cwd()');
   const verify = runner.indexOf("browser-check.cjs', report, '--feature-matrix', '--source-coverage'");
+  const threshold = runner.indexOf('assertEditorCoverageTarget(coverage.layers.editor.aggregate)');
   assert.equal((runner.match(/browser-check\.cjs/g) ?? []).length, 1, 'the aggregate browser report is checked exactly once');
   assert.ok(aggregate >= 0 && coverage > aggregate && verify > coverage, 'the final report check follows feature and coverage evidence');
+  assert.ok(threshold > verify, 'the Editor coverage gate runs after the coverage evidence is published and browser checked');
 });
 
 test('generated Odhín test tables use 100 rows without restoring a saved smaller page size', () => {

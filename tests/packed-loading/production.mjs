@@ -13,6 +13,10 @@ const titles = [
 const versions = { '@angular/cli': '20.3.43', '@angular/build': '20.3.43', '@angular/compiler-cli': '20.3.35', '@angular/compiler': '20.3.35', '@angular/core': '20.3.35', '@angular/forms': '20.3.35', typescript: '5.9.3' };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 
+export function productionAuditArgs(yarn) {
+  return [yarn, 'npm', 'audit', '--all', '--recursive', '--environment', 'production', '--no-deprecations', '--json'];
+}
+
 export function verifyProductionBrowserOutcomes(outcomes) {
   assert.deepEqual(outcomes.map(outcome => outcome.id).sort((left, right) => left.localeCompare(right)),
     titles.map(title => JSON.stringify(['chromium', title])).sort((left, right) => left.localeCompare(right)),
@@ -40,7 +44,7 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     const locked = await readFile(join(consumer, 'yarn.lock'));
     await run('production-loading-immutable', [yarn, 'install', '--immutable'], consumer);
     assert.deepEqual(await readFile(join(consumer, 'yarn.lock')), locked, 'Immutable production admission changed its lock');
-    await run('production-loading-audit', [yarn, 'npm', 'audit', '--all', '--recursive', '--no-deprecations', '--json'], consumer);
+    await run('production-loading-audit', productionAuditArgs(yarn), consumer);
     const toolingDependencyResolutions = JSON.parse(await readFile(join(consumer, 'package.json'), 'utf8')).resolutions;
     assert.equal((await lstat(installed)).isSymbolicLink(), false, 'Production Core must be physically installed');
     assert.equal(await realpath(installed), installed, 'Production Core cannot resolve through a workspace link');

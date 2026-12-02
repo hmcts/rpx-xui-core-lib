@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { currentIdentity } from '../scripts/evidence-identity.mjs';
 import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 import { prepareSourceCoverage, recordSourceCoverage } from '../scripts/source-coverage-runner.mjs';
-import { renderCoverageSection, writeSourceCoverageReport } from '../scripts/source-coverage-report.mjs';
+import { assertEditorCoverageTarget, renderCoverageSection, writeSourceCoverageReport } from '../scripts/source-coverage-report.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const layers = ['editor', 'i18n', 'node'];
@@ -36,7 +36,14 @@ function coverage(path) {
     fnMap: { 0: { name: 'hit', decl: loc(1), loc: loc(1) }, 1: { name: 'missed', decl: loc(4), loc: loc(4) } }, f: { 0: 1, 1: 0 },
     branchMap: { 0: { type: 'cond-expr', loc: loc(2), locations: [loc(2), loc(2)] } }, b: { 0: [1, 0] } };
 }
-function fixture(t) {
+function fullCoverage(path) {
+  const result = coverage(path);
+  result.s = { 0: 1, 1: 1 };
+  result.f = { 0: 1, 1: 1 };
+  result.b = { 0: [1, 1] };
+  return result;
+}
+function fixture(t, editorCoverage = fullCoverage(witnesses.editor)) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'source-coverage-report-')));
   const names = ['GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'CORE_EVIDENCE_RUN_ID'];
   const before = Object.fromEntries(names.map(name => [name, process.env[name]]));
@@ -57,7 +64,7 @@ function fixture(t) {
     json(root, nativePaths[layer], native(layer));
     const path = join(root, witnesses[layer]), shared = join(root, 'projects/core-lib/shared.ts'), vendor = join(root, 'node_modules/vendor.js');
     json(root, layer === 'node' ? 'test-results/source-coverage/node/raw/coverage-final.json' : 'coverage/coverage-final.json',
-      { [path]: coverage(path), [shared]: coverage(shared), [vendor]: { ...coverage(vendor), meta: { marker: 'VENDOR_MUST_NOT_BE_PUBLISHED' } } });
+      { [path]: layer === 'editor' ? editorCoverage : coverage(path), [shared]: coverage(shared), [vendor]: { ...coverage(vendor), meta: { marker: 'VENDOR_MUST_NOT_BE_PUBLISHED' } } });
     recordSourceCoverage({ root, layer, preparation });
   }
   return root;
@@ -80,6 +87,24 @@ test('writes standard owned HTML/lcov/JSON only after all three same-run receipt
   for (const path of files(output)) if (/\.(?:html|json|info)$/.test(path)) assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), /VENDOR_MUST_NOT_BE_PUBLISHED|node_modules\/vendor|raw\.json\.gz/);
   assert.match(readFileSync(join(output, 'lcov.info'), 'utf8'), /SF:projects\/core-lib/);
   assert.deepEqual(read(root, 'test-results/source-coverage/summary.json'), summary);
+});
+
+test('Editor coverage must be strictly above 85% for every metric', () => {
+  const passing = Object.fromEntries(['lines', 'statements', 'functions', 'branches'].map(metric => [metric, { covered: 86, total: 100 }]));
+  assert.doesNotThrow(() => assertEditorCoverageTarget(passing));
+  for (const metric of ['lines', 'statements', 'functions', 'branches']) {
+    for (const covered of [85, 84]) {
+      const aggregate = { ...passing, [metric]: { covered, total: 100 } };
+      assert.throws(() => assertEditorCoverageTarget(aggregate), new RegExp(`Editor ${metric} coverage .*target is >85%`));
+    }
+  }
+  assert.throws(() => assertEditorCoverageTarget({ ...passing, branches: { covered: 0, total: 0 } }), /Editor branches coverage is unavailable/);
+});
+
+test('source report remains available when Editor coverage misses its target', t => {
+  const root = fixture(t, coverage(witnesses.editor));
+  assert.throws(() => assertEditorCoverageTarget(writeSourceCoverageReport(root).layers.editor.aggregate), /Editor lines coverage .*target is >85%/);
+  assert.ok(existsSync(join(root, 'test-results/odhin/browser/source-coverage/index.html')));
 });
 
 /** @type {Array<[string, (root: string) => void, RegExp]>} */

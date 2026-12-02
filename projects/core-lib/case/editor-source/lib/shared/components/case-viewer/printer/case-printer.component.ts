@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subscription, throwError } from 'rxjs';
+import { EMPTY, Subscription } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CasePrintDocument } from '../../../domain/case-view/case-print-document.model';
 import { CaseView } from '../../../domain/case-view/case-view.model';
@@ -44,7 +44,7 @@ export class CasePrinterComponent implements OnInit, OnDestroy {
           }),
           catchError(error => {
             this.alertService.error({ phrase: error.message });
-            return throwError(error);
+            return EMPTY;
           })
         ).toPromise();
     });
