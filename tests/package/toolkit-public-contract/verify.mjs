@@ -16,6 +16,17 @@ export async function verifyToolkitPublicContracts({ root, consumer: installedCo
       await run(`toolkit-public-contract-types-${resolution}`, [compiler, '--strict', '--skipLibCheck', 'false',
         '--noEmit', '--target', 'ES2022', '--module', 'ESNext', '--moduleResolution', resolution, fixture], consumer);
     }
+    const editorDeclarationPath = join(installed, 'case/editor-source/index.d.ts');
+    const editorDeclaration = ts.createSourceFile(editorDeclarationPath,
+      await readFile(editorDeclarationPath, 'utf8'), ts.ScriptTarget.Latest, true);
+    const observableImport = editorDeclaration.statements.find(statement =>
+      ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) && statement.moduleSpecifier.text === 'rxjs' &&
+      statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings) &&
+      statement.importClause.namedBindings.elements.some(element => element.name.text === 'Observable'));
+    assert.ok(observableImport, 'Packed case-editor submit types must import Observable from rxjs');
+    assert.ok(!editorDeclaration.statements.some(statement =>
+      ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) && statement.moduleSpecifier.text === 'rxjs-compat'),
+    'Packed case-editor declarations must not depend on rxjs-compat');
     const runtime = 'toolkit-public-contract-runtime.mjs';
     await cp(join(root, 'tests/package/toolkit-public-contract/runtime.mjs'), join(consumer, runtime));
     await run('toolkit-public-contract-runtime', [runtime], consumer);

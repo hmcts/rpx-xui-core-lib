@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
-    timeout-minutes: 50
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -35,7 +35,7 @@ jobs:
       - name: Install with the checked-in Yarn release
         run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
       - name: Build and verify required contracts
-        timeout-minutes: 45
+        timeout-minutes: 55
         run: node .yarn/releases/yarn-4.19.0.cjs test:all
       - name: Retain test evidence
         id: evidence

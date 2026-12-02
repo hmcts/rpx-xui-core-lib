@@ -29,6 +29,16 @@ test('clears a stale staff identity after unmatched replacement text loses focus
     .toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
 });
 
+test('renders migrated staff and judicial user fields through the editor registry', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createReadUserFieldsHost());
+  await expect(page.locator('ccd-read-staff-user-field')).toContainText('Alex Morgan');
+  await expect(page.locator('ccd-read-judicial-user-field')).toContainText('Judge Taylor (taylor@example.test)');
+  expect(errors).toEqual([]);
+});
+
 test('error-summary navigation keeps the editor route and unsaved form values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createErrorSummaryHost());

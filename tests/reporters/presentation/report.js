@@ -619,7 +619,8 @@ if (window.jQuery)
     disclose(document.querySelector('#required-browser-evidence .required-browser-evidence-run'), 'Run identity and provenance');
     const matrix = document.getElementById('feature-evidence-matrix');
     if (matrix) {
-      const [, identity, scope] = matrix.querySelectorAll(':scope > p');
+      const [, identity] = matrix.querySelectorAll(':scope > p');
+      const scope = matrix.querySelector(':scope > .feature-evidence-scope');
       disclose(identity, 'Run identity and provenance');
       disclose(scope, 'Migration scope and remaining gaps');
       for (const heading of matrix.querySelectorAll('thead th:not(:first-child)')) {
