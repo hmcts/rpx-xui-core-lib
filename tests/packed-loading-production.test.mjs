@@ -4,7 +4,13 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspectLoadingGraph } from './packed-loading/graph.mjs';
-import { verifyProductionBrowserOutcomes } from './packed-loading/production.mjs';
+import { productionAuditArgs, verifyProductionBrowserOutcomes } from './packed-loading/production.mjs';
+
+test('production package audit excludes development-only build tooling', () => {
+  assert.deepEqual(productionAuditArgs('yarn.cjs'), [
+    'yarn.cjs', 'npm', 'audit', '--all', '--recursive', '--environment', 'production', '--no-deprecations', '--json'
+  ]);
+});
 
 test('production browser admission requires both exact passing cases once', () => {
   const outcomes = [
