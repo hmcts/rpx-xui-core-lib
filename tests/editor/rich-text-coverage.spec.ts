@@ -5,6 +5,15 @@ import { createRichTextHost } from './rich-text-host';
 export const registered = true;
 
 describe('Rich text editor migrated behavior', () => {
+  it('restores the case field value when a parent form already has a null control', async () => {
+    const fixture = await createRichTextHost(true, '<p>Saved case text</p>');
+
+    expect(fixture.componentInstance.formGroup.get('notes').value).toContain('Saved case text');
+    expect(fixture.componentInstance.formGroup.get('notes').value).not.toBeNull();
+
+    fixture.destroy();
+  });
+
   it('normalises empty content and retains intentional blank paragraphs beside text', async () => {
     const fixture = await createRichTextHost();
     const component = fixture.componentInstance;
@@ -232,6 +241,39 @@ describe('Rich text editor migrated behavior', () => {
     fixture.destroy();
   });
 
+  it('supports roving toolbar keyboard focus and ignores modified or non-navigation keys', async () => {
+    const fixture = await createRichTextHost();
+    const toolbar = fixture.nativeElement.querySelector('[role="toolbar"]') as HTMLElement;
+    const controls = Array.from(toolbar.querySelectorAll<HTMLElement>('button, select'));
+    const [undo, redo] = controls;
+    const send = (target: HTMLElement, key: string, options: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    undo.focus();
+    expect(send(undo, 'ArrowRight').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(redo);
+    expect([undo.tabIndex, redo.tabIndex]).toEqual([-1, 0]);
+
+    expect(send(redo, 'ArrowLeft', { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(redo);
+    expect(send(redo, 'x').defaultPrevented).toBe(false);
+
+    const last = controls.at(-1);
+    expect(send(redo, 'End').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(last);
+    const listStyle = toolbar.querySelector('select') as HTMLSelectElement;
+    listStyle.focus();
+    send(listStyle, 'Home');
+    expect(document.activeElement).toBe(listStyle);
+    expect(send(last, 'ArrowRight').defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(undo);
+
+    fixture.destroy();
+  });
+
   it('switches the current list between alpha numbering and bullets without losing items', async () => {
     const fixture = await createRichTextHost();
     const component = fixture.componentInstance;
@@ -252,6 +294,45 @@ describe('Rich text editor migrated behavior', () => {
     expect(component.richTextAreaControl.value).toContain('<ul>');
     expect(component.richTextAreaControl.value).toContain('First item');
     expect(component.richTextAreaControl.value).toContain('Second item');
+
+    fixture.destroy();
+  });
+
+  it('restores the selected list style when the empty option is chosen', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    component.editor.setContent('<ol><li><p>First item</p></li></ol>');
+    component.editor.view.dispatch(component.editor.view.state.tr.setSelection(
+      TextSelection.create(component.editor.view.state.doc, 5)
+    ));
+    const select = document.createElement('select');
+    select.add(new Option('No list', ''));
+    select.add(new Option('Numbers', 'ordered_list'));
+    select.value = '';
+
+    component.onListStyleChange({ target: select } as unknown as Event);
+
+    expect(select.value).toBe('ordered_list');
+    expect(component.richTextAreaControl.value).toContain('First item');
+
+    fixture.destroy();
+  });
+
+  it('keeps readable text when pasted stylesheet rules are invalid or non-selector rules', async () => {
+    const fixture = await createRichTextHost();
+    const value = fixture.componentInstance.normalisePastedHtml(`
+      <style>
+        @media screen { .heading { font-weight: bold } }
+        [invalid { color: red }
+        .valid { mso-outline-level: 2; font-weight: bold }
+      </style>
+      <p class="heading">Ordinary text</p>
+      <p class="valid">Heading</p>
+    `);
+
+    expect(value).toContain('Ordinary text');
+    expect(value).toContain('<h2>Heading</h2>');
+    expect(value).not.toMatch(/<style|class=|@media/i);
 
     fixture.destroy();
   });

@@ -264,3 +264,103 @@ describe('Query qualification', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 });
+
+describe('Query check-your-answers contracts', () => {
+  const component = (overrides: Record<string, unknown> = {}) => Object.assign(
+    Object.create(QueryCheckYourAnswersComponent.prototype),
+    {
+      logger: { error: vi.fn(), warn: vi.fn() },
+      formGroup: new FormGroup({ attachments: new FormControl([]) }),
+      queryCreateContext: QueryCreateContext.NEW_QUERY,
+      qmCaseQueriesCollectionData: { caseQueries: { partyName: 'Synthetic party' } },
+      caseDetails: { case_id: 'case-1' },
+      caseViewTrigger: { id: 'raise-query', name: 'Raise query', description: 'Synthetic trigger' },
+      eventData: { event_token: 'token' },
+      qualifyingQuestionService: { clearQualifyingQuestionSelection: vi.fn() },
+      casesService: { createEvent: vi.fn() },
+      workAllocationService: { completeTask: vi.fn() },
+      route: { snapshot: { queryParams: {}, params: {} } },
+      router: { navigate: vi.fn() },
+      errorNotifierService: { announceError: vi.fn() },
+      alertService: { error: vi.fn() },
+      callbackErrorsSubject: new Subject(),
+      backClicked: { emit: vi.fn() },
+      querySubmitted: { emit: vi.fn() },
+      callbackConfirmationMessage: { emit: vi.fn() },
+      createEventResponse: { emit: vi.fn() },
+      ...overrides
+    }
+  ) as QueryCheckYourAnswersComponent;
+
+  it('maps attachments only when present and identifies callback errors', () => {
+    const current = component();
+    (current as unknown as { getDocumentAttachments: () => void }).getDocumentAttachments();
+    expect(current.attachments).toBeUndefined();
+    expect(current.isServiceErrorFound({ callbackErrors: ['failure'] })).toBe(true);
+    expect(current.isServiceErrorFound({ callbackErrors: [] })).toBe(false);
+
+    current.formGroup.get('attachments')?.setValue([{ id: 'doc-1', document_url: '/document/1' }]);
+    (current as unknown as { getDocumentAttachments: () => void }).getDocumentAttachments();
+    expect(current.attachments).toHaveLength(1);
+  });
+
+  it('routes authorization failures away and returns callback errors to the caller', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const current = component();
+    const callbackError = { status: 500, callbackErrors: ['rejected'] };
+    const received: unknown[] = [];
+    current.callbackErrorsSubject.subscribe(value => received.push(value));
+    (current as unknown as { handleError: (error: unknown) => void }).handleError(callbackError);
+    expect(received).toEqual([callbackError]);
+    expect(current.error).toBeNull();
+    expect(current.isSubmitting).toBe(false);
+
+    (current as unknown as { handleError: (error: unknown) => void }).handleError({ status: 401 });
+    expect((current as unknown as { router: { navigate: ReturnType<typeof vi.fn> } }).router.navigate)
+      .toHaveBeenCalledWith(['/', 'service-down']);
+    expect(scroll).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores duplicate submits and emits the successful create-event response', () => {
+    const current = component({ isSubmitting: true });
+    current.submit();
+    const casesService = (current as unknown as { casesService: { createEvent: ReturnType<typeof vi.fn> } }).casesService;
+    expect(casesService.createEvent).not.toHaveBeenCalled();
+
+    current.isSubmitting = false;
+    const response = {
+      after_submit_callback_response: { confirmation_body: 'Saved', confirmation_header: 'Complete' },
+      data: { caseQueries: { partyName: 'Returned party' } }
+    };
+    casesService.createEvent.mockReturnValue(of(response));
+    current.submit();
+
+    expect(current.querySubmitted.emit).toHaveBeenCalledWith(true);
+    expect((current as unknown as { qualifyingQuestionService: { clearQualifyingQuestionSelection: ReturnType<typeof vi.fn> } })
+      .qualifyingQuestionService.clearQualifyingQuestionSelection).toHaveBeenCalledOnce();
+    expect(current.callbackConfirmationMessage.emit).toHaveBeenCalledWith({ body: 'Saved', header: 'Complete' });
+    expect(current.createEventResponse.emit).toHaveBeenCalledWith(response.data.caseQueries);
+    expect(current.isSubmitting).toBe(false);
+  });
+
+  it('rejects a response without a matching task and completes the task when one exists', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const current = component({ queryCreateContext: QueryCreateContext.RESPOND, filteredTasks: [] });
+    current.submit();
+    expect(current.errorMessages[0].description).toBe('No task to complete was found');
+    expect(current.isSubmitting).toBe(false);
+
+    const responding = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      filteredTasks: [{ id: 'task-1' }],
+      casesService: { createEvent: vi.fn(() => of({ data: { caseQueries: { partyName: 'Updated' } } })) },
+      workAllocationService: { completeTask: vi.fn(() => of(undefined)) }
+    });
+    responding.submit();
+    expect((responding as unknown as { workAllocationService: { completeTask: ReturnType<typeof vi.fn> } })
+      .workAllocationService.completeTask).toHaveBeenCalledWith('task-1', 'Raise query');
+    expect(responding.querySubmitted.emit).toHaveBeenCalledWith(true);
+    expect(responding.createEventResponse.emit).toHaveBeenCalledWith({ partyName: 'Updated' });
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+});

@@ -35,6 +35,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(manifest.devDependencies['typescript-eslint'], '8.72.2');
   assert.deepEqual(manifest.resolutions, {
     'cross-spawn': '7.1.0',
+    'engine.io-client@npm:6.6.8/ws': '8.23.0',
     '@hmcts/media-viewer@npm:4.2.49': 'patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch',
     '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch',
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
