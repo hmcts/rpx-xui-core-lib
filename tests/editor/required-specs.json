@@ -434,6 +434,9 @@
   "Case reference shared identity uses the same pipe class across editor and Core entry points",
   "Case reference shared identity renders both formatted references and drafts with both modules imported",
   "Editor date input shared identity uses the existing Core component class and compiles both modules",
+  "Editor date input legacy contracts date input reports mandatory and partial values through the legacy validator",
+  "Editor date input legacy contracts date input write and callback preserve the legacy padded value",
+  "Editor date input legacy contracts date input retains legacy touched callback and destruction behavior",
   "Media viewer handoff does not register a listener when the popup is blocked",
   "Media viewer handoff sends to the current origin and stops after the matching acknowledgement",
   "Media viewer handoff ignores acknowledgements from the wrong origin, window or token",
@@ -1525,5 +1528,14 @@
   "ReadQueryManagementFieldComponent migrated contracts does not fetch outside the default context and treats missing jurisdiction configuration as disabled",
   "ReadQueryManagementFieldComponent migrated contracts leaves collection data unset when the route has no case tabs and ignores notifier updates after destroy",
   "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list",
-  "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+  "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values",
+  "FormErrorService migrated contracts maps a server error to its direct form control",
+  "FormErrorService migrated contracts maps multiple direct errors to their matching controls",
+  "FormErrorService migrated contracts maps a server error through nested form groups",
+  "FormErrorService migrated contracts leaves controls unchanged when a direct field is unknown",
+  "FormErrorService migrated contracts leaves controls unchanged when a nested field is unknown",
+  "FormErrorService migrated contracts stops traversing when an intermediate group is unknown",
+  "FormErrorService migrated contracts does nothing when the server returns no field errors",
+  "FormErrorService migrated contracts maps a server error into a value-wrapped field in a collection row",
+  "FormErrorService migrated contracts maps a server error into an unwrapped field in a collection row"
 ]

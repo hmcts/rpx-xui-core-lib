@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 56 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 57 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -2765,6 +2765,80 @@
       "gaps": [
         "The local editor host does not establish screen-reader acceptance or consumer application toolbar integration."
       ]
+    },
+    {
+      "id": "toolkit-server-field-error-mapping",
+      "family": "toolkit",
+      "contract": "Server field errors attach to matching direct, nested and collection-row controls; unknown field paths are ignored.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should map simple error to associated form control",
+            "should map multiple simple errors",
+            "should map nested errors",
+            "should ignore simple errors for unknown fields",
+            "should ignore empty errors",
+            "should ignore nested errors for unknown fields",
+            "should ignore nested errors for unknown group"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error to its direct form control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps multiple direct errors to their matching controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error through nested form groups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts leaves controls unchanged when a direct field is unknown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts leaves controls unchanged when a nested field is unknown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts stops traversing when an intermediate group is unknown"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts does nothing when the server returns no field errors"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error into a value-wrapped field in a collection row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormErrorService migrated contracts maps a server error into an unwrapped field in a collection row"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec’s “should reset all errors” case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
+        "tests/editor/form-error-service-coverage.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }
