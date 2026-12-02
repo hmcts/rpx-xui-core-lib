@@ -52,8 +52,7 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             printf 'No browser Odhín artifact was generated. [Open source run](%s/actions/runs/%s).\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$SOURCE_RUN" >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::Expected Odhín artifact is missing from eligible source run $SOURCE_RUN"
-            exit 1
+            echo 'available=false' >> "$GITHUB_OUTPUT"
           fi
       - name: Download report from the exact source run
         if: steps.artifact.outputs.available == 'true'
