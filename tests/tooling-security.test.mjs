@@ -34,6 +34,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(manifest.devDependencies.eslint, '10.15.0');
   assert.equal(manifest.devDependencies['typescript-eslint'], '8.72.2');
   assert.deepEqual(manifest.resolutions, {
+    tar: 'npm:8.0.4',
     'cross-spawn': '7.1.0',
     'engine.io-client@npm:6.6.8/ws': '8.23.0',
     '@hmcts/media-viewer@npm:4.2.49': 'patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch',
@@ -68,6 +69,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@lmdb/lmdb-win32-x64': '3.5.11',
   });
   for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.9');
+  assert.equal(require(pacote.resolve('tar/package.json')).version, '8.0.4');
   assert.equal(packageJson('glob/package.json').version, '14.0.6');
   const cache = createRequire(pacote.resolve('cacache'));
   assert.equal(cache('glob/package.json').version, '14.0.6');
