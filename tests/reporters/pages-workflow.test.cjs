@@ -26,6 +26,15 @@ test('source CI validates and retains browser reports after the contract command
   }
 });
 
+test('CI allows final required-report verification to finish before the build job expires', () => {
+  const build = ciWorkflow.jobs.build;
+  const contracts = build.steps.find((step) => step.name === 'Build and verify required contracts');
+  assert.ok(contracts, 'CI must run the required-contract gate');
+  assert.ok(contracts['timeout-minutes'] >= 55, 'the report verification needs time after the test sequence');
+  assert.ok(build['timeout-minutes'] >= contracts['timeout-minutes'] + 10,
+    'the build job needs room to retain and link evidence after contract verification');
+});
+
 test('eligible source runs skip publication cleanly when no Odhín artifact was generated', () => {
   assert.ok(locateArtifact, 'Pages workflow needs an artifact lookup step');
   const dir = mkdtempSync(join(tmpdir(), 'core-pages-missing-report-'));
