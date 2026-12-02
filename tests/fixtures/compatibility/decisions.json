@@ -64,9 +64,9 @@
   },
   {
     "id": "node-types",
-    "selection": "Prospective explicit public @types providers; current packed declarations use fixture-provided types",
-    "conflict": "published Node public imports expose dev-only Express/session/OAuth2/core type providers",
-    "required_proof": "Strict current-Core packed declarations pass with explicit fixture providers. Verify the selected package and actual host type closure, Passport/Express/session identity, startup and owner acceptance",
+    "selection": "Core package explicitly publishes @types/node, @types/express-session and @types/passport-oauth2; security declarations require the optional Helmet peer",
+    "conflict": "Consumer Passport/Express/session identity, real startup and owner acceptance remain unverified",
+    "required_proof": "Seven strict declaration fixtures compile from the packed current-Core artifact with only declared Core dependencies and the optional Helmet peer when testing security. Verify actual host type identity, startup and owner acceptance",
     "status": "blocked"
   },
   {

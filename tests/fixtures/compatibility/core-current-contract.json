@@ -208,6 +208,9 @@
     }
   },
   "libraryDependencies": {
+    "@types/express-session": "1.19.0",
+    "@types/node": "24.10.1",
+    "@types/passport-oauth2": "^1.4.9",
     "@dr.pogodin/csurf": "^1.17.1",
     "connect-redis": "^9.0.0",
     "debug": "^4.4.3",
@@ -779,6 +782,9 @@
       }
     ],
     "allowedNonPeerDependencies": [
+      "@types/express-session",
+      "@types/node",
+      "@types/passport-oauth2",
       "dexie",
       "luxon",
       "axios",
@@ -833,6 +839,9 @@
     "rxjs": "7.8.2",
     "typescript": "5.9.3",
     "zone.js": "0.15.1",
+    "@types/express-session": "1.19.0",
+    "@types/node": "24.10.1",
+    "@types/passport-oauth2": "1.8.0",
     "@dr.pogodin/csurf": "1.18.2",
     "connect-redis": "9.0.0",
     "debug": "4.4.3",

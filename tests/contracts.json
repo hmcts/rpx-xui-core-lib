@@ -1811,6 +1811,7 @@
       "package.gov-date-behavior",
       "package.checkbox-list-graph",
       "package.node-only-peer-install",
+      "package.node-public-type-closure",
       "package.angular-20_3_31-cohort-build",
       "package.strict-node-node-types",
       "package.strict-node-server-types",
