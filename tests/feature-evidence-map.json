@@ -4397,7 +4397,9 @@
           "Query check-your-answers contracts maps attachments only when present and identifies callback errors",
           "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller",
           "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response",
-          "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists"
+          "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists",
+          "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation",
+          "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors"
         ],
         "package": [
           "package.query-qualification-installed"

@@ -3048,6 +3048,8 @@
       "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller",
       "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response",
       "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists",
+      "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation",
+      "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors",
       "CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity",
       "Basic-access viewer lookup lifecycle keeps the pending indicator until the real court-name lookup returns",
       "Basic-access viewer lookup lifecycle finishes an empty lookup without inventing a court name",
