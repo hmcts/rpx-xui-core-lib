@@ -5066,6 +5066,33 @@
       }
     },
     {
+      "feature": "Case query write journeys",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "raising a query trims its content and records the current user"
+          },
+          {
+            "projectName": "chromium",
+            "title": "responding preserves the original query and links a closed response to it"
+          },
+          {
+            "projectName": "chromium",
+            "title": "external follow-up links to the query and does not offer the close action"
+          },
+          {
+            "projectName": "chromium",
+            "title": "a new query shows required-field errors and only emits after correction"
+          },
+          {
+            "projectName": "chromium",
+            "title": "an empty response is rejected while the original query remains visible"
+          }
+        ]
+      }
+    },
+    {
       "feature": "Case editor: migrated case-file folders",
       "contracts": {
         "editorUnit": [

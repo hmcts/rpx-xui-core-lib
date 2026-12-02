@@ -1683,6 +1683,31 @@
         "projectName": "chromium",
         "title": "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
         "feature": "typed-fields"
+      },
+      {
+        "projectName": "chromium",
+        "title": "raising a query trims its content and records the current user",
+        "feature": "query-writer"
+      },
+      {
+        "projectName": "chromium",
+        "title": "responding preserves the original query and links a closed response to it",
+        "feature": "query-writer"
+      },
+      {
+        "projectName": "chromium",
+        "title": "external follow-up links to the query and does not offer the close action",
+        "feature": "query-writer"
+      },
+      {
+        "projectName": "chromium",
+        "title": "a new query shows required-field errors and only emits after correction",
+        "feature": "query-writer"
+      },
+      {
+        "projectName": "chromium",
+        "title": "an empty response is rejected while the original query remains visible",
+        "feature": "query-writer"
       }
     ]
   },

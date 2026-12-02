@@ -2590,6 +2590,105 @@
       ]
     },
     {
+      "id": "toolkit-query-writing-payload-and-validation",
+      "family": "toolkit",
+      "contract": "Query writers validate required content and serialize raise, response and follow-up messages with the current user, existing query data, parent linkage and close state.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-raise-query/query-write-raise-query.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "subject length boundary and truncation",
+            "required and maximum-length subject errors",
+            "submission emits only after collection setup"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-respond-to-query/query-write-respond-to-query.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "case and route initialization",
+            "query and parent selection for child messages",
+            "response output and event-data setup"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/query-writer.positive.spec.ts",
+          "runner": "Toolkit Playwright functional suite (source snapshot 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; not executed by this Core validation)",
+          "scenarios": [
+            "raise query with trimmed content and user identity",
+            "respond and close while preserving original query",
+            "external follow-up parent linkage and no close action"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/query-writer.negative.spec.ts",
+          "runner": "Toolkit Playwright functional suite (source snapshot 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; not executed by this Core validation)",
+          "scenarios": [
+            "required subject and detail validation",
+            "empty response rejection while retaining query details"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "raising a query trims its content and records the current user"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "responding preserves the original query and links a closed response to it"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "external follow-up links to the query and does not offer the close action"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a new query shows required-field errors and only emits after correction"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an empty response is rejected while the original query remains visible"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Exercise the real public Toolkit writer components and templates in a local synthetic host, then assert validation and emitted collection payloads through Chromium. The existing component contracts remain complementary; these browser journeys prove the rendered form and serialization path together.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.negative.spec.ts",
+        "tests/browser/query-details/query-writer.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit query-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The host uses fictional data and mocked local case services; it does not prove CCD persistence, consumer routes, real authorization or translated production content."
+      ]
+    },
+    {
       "id": "toolkit-linked-cases-writer-serialization",
       "family": "toolkit",
       "contract": "The linked-cases writer serializes link and unlink journey selections into both the component field and parent case-edit form while retaining source values needed for recovery.",

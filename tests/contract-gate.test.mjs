@@ -955,6 +955,11 @@ unitNames.push(...[
 addedBrowserJourneys.push(
   'query details presents the query, response and follow-up as readable tables',
   'query details shows the caseworker response name only to HMCTS and judiciary roles',
+  'raising a query trims its content and records the current user',
+  'responding preserves the original query and links a closed response to it',
+  'external follow-up links to the query and does not offer the close action',
+  'a new query shows required-field errors and only emits after correction',
+  'an empty response is rejected while the original query remains visible',
   'reference writers restore formatted dynamic choices and submit edited codes without losing a sibling',
   'reference writers submit the replacement staff identity after real Material reselection',
   'reference writers recover a judicial lookup error and submit both selected identity fields',
