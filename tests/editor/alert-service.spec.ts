@@ -196,13 +196,13 @@ describe('Editor alert migration contract', () => {
 });
 
 describe('Event trigger resolver migration behavior', () => {
-  function createResolver(parentParams: Record<string, string>, routeParams: Record<string, string>) {
+  function createResolver(parentParams: Record<string, string> | undefined, routeParams: Record<string, string>) {
     const eventTrigger = { id: 'event-1', case_id: 'case-123' };
     const getEventTrigger = vi.fn(() => of(eventTrigger));
     const navigate = vi.fn();
     const router = { url: '/tasks', navigate };
     const route = {
-      parent: { paramMap: convertToParamMap(parentParams) },
+      parent: parentParams ? { paramMap: convertToParamMap(parentParams) } : undefined,
       paramMap: convertToParamMap(routeParams),
       params: routeParams,
       queryParamMap: convertToParamMap({}), queryParams: {}, firstChild: null
@@ -236,6 +236,16 @@ describe('Event trigger resolver migration behavior', () => {
 
   it('uses current-route identifiers when the parent route does not contain them', async () => {
     const { eventTrigger, getEventTrigger, resolver, route } = createResolver({}, {
+      jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123', eid: 'event-1'
+    });
+
+    await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
+
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', 'false');
+  });
+
+  it('uses current-route identifiers when the route has no parent', async () => {
+    const { eventTrigger, getEventTrigger, resolver, route } = createResolver(undefined, {
       jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123', eid: 'event-1'
     });
 

@@ -4382,7 +4382,8 @@
         "editorUnit": [
           "Editor alert migration contract shows the event-trigger failure message and preserves its rejection",
           "Event trigger resolver migration behavior requests the selected event with the route case type, identifiers and default warning decision",
-          "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them"
+          "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them",
+          "Event trigger resolver migration behavior uses current-route identifiers when the route has no parent"
         ]
       }
     },

@@ -1515,6 +1515,7 @@
   "Challenged access accessibility cancels challenged access by returning to My Work",
   "Event trigger resolver migration behavior requests the selected event with the route case type, identifiers and default warning decision",
   "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them",
+  "Event trigger resolver migration behavior uses current-route identifiers when the route has no parent",
   "Editor shell and case-file folder selection Toolkit tabs selects the route panel and falls back for a missing fragment",
   "Editor shell and case-file folder selection Toolkit tabs navigates by keyboard and ignores modified, unsupported and out-of-range events",
   "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected",
