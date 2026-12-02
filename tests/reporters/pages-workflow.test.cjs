@@ -66,8 +66,14 @@ test('eligible source runs enable publication when their Odhín artifact exists'
 test('the browser reports are generated before the package admission lane can stop the sequence', () => {
   const packageJson = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf8'));
   const sequence = packageJson.scripts['test:all:sequence'];
-  assert.ok(sequence.indexOf('node scripts/run-evidence-lane.mjs browser test:browser') < sequence.indexOf('node scripts/run-evidence-lane.mjs package test:package'));
-  assert.ok(sequence.indexOf('node scripts/run-evidence-lane.mjs package test:package') < sequence.indexOf('node scripts/run-evidence-lane.mjs cacheBrowser test:cache-upgrade'));
+  const browser = sequence.indexOf('node scripts/run-evidence-lane.mjs browser test:browser');
+  const packageLane = sequence.indexOf('node scripts/run-evidence-lane.mjs package test:package');
+  const cacheBrowser = sequence.indexOf('node scripts/run-evidence-lane.mjs cacheBrowser test:cache-upgrade');
+  assert.ok(browser >= 0, 'browser lane must exist');
+  assert.ok(packageLane >= 0, 'package lane must exist');
+  assert.ok(cacheBrowser >= 0, 'cache browser lane must exist');
+  assert.ok(browser < packageLane);
+  assert.ok(packageLane < cacheBrowser);
 });
 
 function runWait(foundAfter, errorBefore = 0) {
