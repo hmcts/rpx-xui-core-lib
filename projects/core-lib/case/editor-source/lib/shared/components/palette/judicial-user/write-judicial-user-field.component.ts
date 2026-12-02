@@ -73,7 +73,12 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
     this.setupValidation();
 
     this.filteredJudicialUsers$ = this.judicialUserControl.valueChanges.pipe(
-      tap(() => this.showAutocomplete = false),
+      tap(input => {
+        this.showAutocomplete = false;
+        if (typeof input === 'string') {
+          this.judicialUserSelected = false;
+        }
+      }),
       debounceTime(300),
       // Need to check type of input because it changes to object (i.e. JudicialUser) when a value is selected from the
       // autocomplete panel, instead of string when a value is being typed in
@@ -190,8 +195,10 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
     this.complexGroup.get('idamId').clearValidators();
     this.complexGroup.get('personalCode').clearValidators();
     if (this.caseField.display_context === Constants.MANDATORY) {
-      this.judicialUserControl.setValidators(Validators.required);
+      this.judicialUserControl.addValidators(Validators.required);
     }
+    this.judicialUserControl.addValidators(control => typeof control.value === 'string' ? { required: true } : null);
+    this.judicialUserControl.updateValueAndValidity();
   }
 
   public ngOnDestroy(): void {

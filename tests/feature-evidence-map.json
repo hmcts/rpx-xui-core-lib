@@ -1990,7 +1990,14 @@
           "Event completion state-machine branch contracts does not allow assigned or unassigned transitions when the client context has no task",
           "Case edit task completion boundary contracts discards an unrelated task but preserves client language when its description does not identify this event",
           "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id",
-          "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day"
+          "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day",
+          "Case event lifecycle uses resolved case details when an event starts with no available tasks"
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "empty event task results render the accessible no-task page with the correct tasks link"
+          }
         ]
       }
     },
@@ -4839,6 +4846,7 @@
           "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload",
           "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity",
           "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values",
+          "Staff-user writer ownership and reference journeys clears a selected identity when later text is not selected from the autocomplete",
           "Staff-user writer ownership and reference journeys retains the legacy direct selection event and ignores a later deselection notification",
           "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails",
           "Staff-user writer ownership and reference journeys rejects an invalid role configuration without requesting reference data or clearing saved form values",
@@ -4859,6 +4867,12 @@
             "projectName": "chromium",
             "title": "reference writers submit the replacement staff identity after real Material reselection"
           }
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "clears a stale staff identity after unmatched replacement text loses focus"
+          }
         ]
       }
     },
@@ -4871,6 +4885,7 @@
           "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data",
           "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search",
           "Judicial writer real control lifecycle replaces both serialized identities when a second real autocomplete option is selected",
+          "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete",
           "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data",
           "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal",
           "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable",

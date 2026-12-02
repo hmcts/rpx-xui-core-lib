@@ -422,6 +422,8 @@ The gallery command builds, starts and stops its own watcher/server. Run a norma
 
 ### Case editor migration status
 
+The event-start empty-task fallback now uses the case resolved on the route to navigate to the no-tasks page. The Toolkit implementation indexed `tasks[0]` after an empty Work Allocation result and produced `undefined` jurisdiction and case-type segments, so the registered route could not match. Core preserves task-derived route identity when a task exists and covers the empty result with an editor unit contract and a Chromium journey through the rendered error page. This is a deliberate correction of an inherited failure; Toolkit-owner and consumer confirmation remain pending. See the [event-start disposition](../tests/legacy-test-dispositions.json).
+
 ### Workbasket Filters selective entry (in progress)
 
 `@hmcts/rpx-xui-core-lib/case/workbasket-filters` provides the jurisdiction, case-type and state selection, query/default precedence, apply/reset events and storage ports. Import this entry directly; it does not require the case-editor entry. Hosts provide the filter data, storage, alert-preservation and jurisdiction-announcement ports, and project their own field renderer through `ng-template`. The Toolkit compatibility component keeps its `ccd-workbasket-filters` selector and supplies the existing conditional-show directive and field writer.

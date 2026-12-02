@@ -135,6 +135,29 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(payload(form, [field]), JSON.stringify({ actualOptionEvents: events })).toEqual({ AssignedStaff: { idamId: 'second-id' }, Sibling: 'preserve sibling' });
   });
 
+  it('clears a selected identity when later text is not selected from the autocomplete', async () => {
+    const refs = references();
+    refs.staff.searchStaffUsers.mockReturnValue(of([{ idamId: 'selected-id', displayName: 'Selected person' }]));
+    const { fixture, component, form, field } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)'), refs);
+    await type(fixture, 'selected');
+    const option = Array.from(document.querySelectorAll<HTMLElement>('mat-option'))
+      .find(item => item.textContent.includes('Selected person'))!;
+    option.click();
+    fixture.detectChanges();
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'selected-id' }, Sibling: 'preserve sibling' });
+
+    await type(fixture, 'unmatched replacement');
+    expect(component.staffUserSelected).toBe(false);
+    expect(component.staffUserControl.hasError('required')).toBe(true);
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(component.staffUserSelected).toBe(false);
+    expect(component.staffUserControl.valid).toBe(true);
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+  });
+
   it('retains the legacy direct selection event and ignores a later deselection notification', async () => {
     const { component, form, field } = await mount();
     component.onSelectionChange({ source: { value: { idamId: 'legacy-id' } } });

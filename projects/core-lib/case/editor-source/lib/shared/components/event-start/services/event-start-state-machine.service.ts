@@ -116,7 +116,9 @@ export class EventStartStateMachineService {
     // Trigger final state to complete processing of state machine
     state.trigger(EventStartStates.FINAL);
     // Navigate to no tasks available error page
-    context.router.navigate([`/cases/case-details/${context.tasks[0]?.jurisdiction}/${context.tasks[0]?.case_type_id}/${context.caseId}/no-tasks-available`], { relativeTo: context.route });
+    const caseType = context.tasks[0]?.case_type_id ?? context.route.snapshot.data.case.case_type.id;
+    const jurisdiction = context.tasks[0]?.jurisdiction ?? context.route.snapshot.data.case.case_type.jurisdiction.id;
+    context.router.navigate([`/cases/case-details/${jurisdiction}/${caseType}/${context.caseId}/no-tasks-available`], { relativeTo: context.route });
   }
 
   // The state-machine callback retains its original signature.

@@ -9,6 +9,26 @@ test('loads the editor browser host without errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('clears a stale staff identity after unmatched replacement text loses focus', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createStaffUserIdentityHost());
+  const input = page.getByLabel('Assigned staff');
+
+  await input.fill('selected');
+  await page.getByRole('option', { name: 'Selected person' }).click();
+  await expect(input).toHaveValue('Selected person');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().value))
+    .toEqual({ AssignedStaff: { idamId: 'selected-id' }, Sibling: 'preserve sibling' });
+
+  await input.fill('unmatched replacement');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().selected)).toBe(false);
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().valid)).toBe(false);
+  await input.blur();
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().valid)).toBe(true);
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().value))
+    .toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+});
+
 test('renders migrated staff and judicial user fields through the editor registry', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -16,6 +36,18 @@ test('renders migrated staff and judicial user fields through the editor registr
   await page.evaluate(() => globalThis.createReadUserFieldsHost());
   await expect(page.locator('ccd-read-staff-user-field')).toContainText('Alex Morgan');
   await expect(page.locator('ccd-read-judicial-user-field')).toContainText('Judge Taylor (taylor@example.test)');
+  expect(errors).toEqual([]);
+});
+
+test('empty event task results render the accessible no-task page with the correct tasks link', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createNoTasksEventStartHost());
+
+  await expect(page.getByRole('alert')).toContainText('No task available');
+  await expect(page.getByRole('link', { name: 'Return to tasks tab' }))
+    .toHaveAttribute('href', '/cases/case-details/J/T/101/tasks');
   expect(errors).toEqual([]);
 });
 

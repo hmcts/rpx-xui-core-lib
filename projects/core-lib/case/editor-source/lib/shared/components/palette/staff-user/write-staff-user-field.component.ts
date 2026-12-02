@@ -66,7 +66,12 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
     }
 
     this.filteredStaffUsers$ = this.staffUserControl.valueChanges.pipe(
-      tap(() => this.showAutocomplete = false),
+      tap(input => {
+        this.showAutocomplete = false;
+        if (typeof input === 'string') {
+          this.staffUserSelected = false;
+        }
+      }),
       filter(input => typeof input === 'string'),
       debounceTime(300),
       map(input => input as string),
@@ -166,8 +171,10 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
   public setupValidation(): void {
     this.complexGroup.get('idamId')?.clearValidators();
     if (this.caseField.display_context === Constants.MANDATORY) {
-      this.staffUserControl.setValidators(Validators.required);
+      this.staffUserControl.addValidators(Validators.required);
     }
+    this.staffUserControl.addValidators(control => typeof control.value === 'string' ? { required: true } : null);
+    this.staffUserControl.updateValueAndValidity();
   }
 
   public displayStaffUser(staffUser?: StaffUser): string | undefined {
