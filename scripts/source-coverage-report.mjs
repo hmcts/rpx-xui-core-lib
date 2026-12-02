@@ -165,6 +165,16 @@ export function writeSourceCoverageReport(root, expected) {
   }
 }
 
+export function attachSourceCoverageSection(root, expected) {
+  root = realpathSync(root);
+  const report = resolve(root, 'test-results/odhin/browser/index.html');
+  const html = readFileSync(report, 'utf8');
+  if (!html.includes('</body>') || html.includes('id="source-coverage-evidence"')) throw new Error('Cannot attach source coverage');
+  const summary = writeSourceCoverageReport(root, expected);
+  writeFileSync(report, html.replace('</body>', `${renderCoverageSection(summary)}</body>`));
+  return summary;
+}
+
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 function renderCells(aggregate) {
   return ['lines', 'statements', 'functions', 'branches'].map(key => {

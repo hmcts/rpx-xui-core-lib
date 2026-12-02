@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { currentIdentity } from '../scripts/evidence-identity.mjs';
 import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 import { prepareSourceCoverage, recordSourceCoverage } from '../scripts/source-coverage-runner.mjs';
-import { assertEditorCoverageTarget, renderCoverageSection, writeSourceCoverageReport } from '../scripts/source-coverage-report.mjs';
+import { assertEditorCoverageTarget, attachSourceCoverageSection, renderCoverageSection, writeSourceCoverageReport } from '../scripts/source-coverage-report.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const layers = ['editor', 'i18n', 'node'];
@@ -87,6 +87,31 @@ test('writes standard owned HTML/lcov/JSON only after all three same-run receipt
   for (const path of files(output)) if (/\.(?:html|json|info)$/.test(path)) assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), /VENDOR_MUST_NOT_BE_PUBLISHED|node_modules\/vendor|raw\.json\.gz/);
   assert.match(readFileSync(join(output, 'lcov.info'), 'utf8'), /SF:projects\/core-lib/);
   assert.deepEqual(read(root, 'test-results/source-coverage/summary.json'), summary);
+});
+
+test('attaches verified coverage to the Odhín browser report independently of suite outcome', t => {
+  const root = fixture(t);
+  write(root, 'test-results/odhin/browser/index.html', '<html><body><main>Failed test results remain visible</main></body></html>');
+
+  const summary = attachSourceCoverageSection(root);
+  const report = readFileSync(join(root, 'test-results/odhin/browser/index.html'), 'utf8');
+
+  assert.equal(summary.runId, read(root, 'test-results/lane-provenance/run.json').runId);
+  assert.match(report, /Failed test results remain visible/);
+  assert.match(report, /id="source-coverage-evidence"/);
+  assert.match(report, /href="source-coverage\/index\.html"/);
+  assert.ok(existsSync(join(root, 'test-results/odhin/browser/source-coverage/index.html')));
+});
+
+test('does not attach coverage to a report when any same-run receipt is invalid', t => {
+  const root = fixture(t);
+  const reportPath = 'test-results/odhin/browser/index.html';
+  write(root, reportPath, '<html><body>Failed test results remain visible</body></html>');
+  alterReceipt(root, 'node', receipt => { receipt.runId = randomUUID(); });
+
+  assert.throws(() => attachSourceCoverageSection(root), /identity|run/i);
+  assert.doesNotMatch(readFileSync(join(root, reportPath), 'utf8'), /source-coverage-evidence/);
+  assert.equal(existsSync(join(root, 'test-results/odhin/browser/source-coverage')), false);
 });
 
 test('Editor coverage must be strictly above 85% for every metric', () => {
