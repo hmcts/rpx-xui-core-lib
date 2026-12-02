@@ -1813,5 +1813,6 @@
   "migrated read-only identity fields does not request a judicial identity when no personal code exists",
   "migrated read-only identity fields renders nothing when the judicial lookup response is null",
   "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry",
-  "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value"
+  "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value",
+  "Case event lifecycle uses resolved case details when an event starts with no available tasks"
 ]

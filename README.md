@@ -41,6 +41,8 @@ The full gate builds and lints the library, checks the packed package, runs nati
 
 The rich-text editor accepts legacy `<strong>` and `<em>` markup but saves those styles as Docmosis `<b>` and `<i>` tags. It preserves intentional blank paragraphs for document output while keeping a fully empty field empty. These are deliberate Core formatting choices; verify the consuming application and document generation path before adoption.
 
+When Work Allocation returns no event tasks, Core uses the case already resolved on the route to reach the no-tasks page. Toolkit indexed the empty task list and generated invalid `undefined` route segments; Core covers the correction with a unit contract and a Chromium journey. Consumer route confirmation remains open.
+
 For focused checks, report locations, coverage, visual and cross-browser workflows, and replaying evidence, see the [development and testing guide](docs/development.md).
 
 ## Package and migration

@@ -151,6 +151,20 @@ describe('Case event lifecycle', () => {
     }
   });
 
+  it('uses resolved case details when an event starts with no available tasks', () => {
+    const session = storage();
+    const router = { navigate: vi.fn() };
+    const route = { snapshot: { data: { tasks: [] as never[], case: caseDetails }, queryParams: { eventId: 'edit' } } };
+    const start = new Start(...[null, router, route, session, cookie, config] as unknown as ConstructorParameters<typeof Start>);
+
+    start.ngOnInit();
+
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/cases/case-details/J/T/101/no-tasks-available'],
+      { relativeTo: route },
+    );
+  });
+
   it('honours valid explicit task selection and redirects required events and ambiguous optional lists', async () => {
     const second = { ...owned, id: 'second' };
     const eventRoute = (tid?: string) => ({ params: { cid: '101', eid: 'edit' }, queryParams: tid ? { tid } : {} }) as unknown as ActivatedRouteSnapshot;
