@@ -1,4 +1,5 @@
-// Inventory: @hmcts/ccd-case-ui-toolkit 7.4.27 and source ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22 (513 public names).
+// Inventory: @hmcts/ccd-case-ui-toolkit 7.4.28 and source 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (513 public names).
+import type { Observable, Subscribable } from 'rxjs';
 import { WorkbasketFiltersComponent as WorkbasketFilterController } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 // Published Toolkit production contracts use their canonical Core entry owners.
 import { BrowserService } from '@hmcts/rpx-xui-core-lib/browser/user-agent';
@@ -602,3 +603,40 @@ export const toolkitWorkbasketParamNames = [
   WorkbasketFilterController.PARAM_JURISDICTION,
 ];
 export type ToolkitWorkbasketAdapterState = Pick<InstanceType<typeof WorkbasketFiltersComponent>, 'caseFields' | 'getCaseFields'>;
+
+// Keep Toolkit PR #2360's async public signatures through the packed Core declarations.
+type ToolkitContract<T extends true> = T;
+type IsEqual<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+type IsNotAny<T> = 0 extends (1 & T) ? false : true;
+declare const flagFieldDisplay: FlagFieldDisplayPipe;
+declare const promiseLikeValue: PromiseLike<string>;
+declare const observableValue: Observable<string>;
+declare const subscribableValue: Subscribable<string>;
+const promiseLikeResult = flagFieldDisplay.transform(promiseLikeValue);
+const observableResult = flagFieldDisplay.transform(observableValue);
+const subscribableResult = flagFieldDisplay.transform(subscribableValue);
+const nullResult = flagFieldDisplay.transform(null);
+type PromiseLikeResultContract = ToolkitContract<IsEqual<typeof promiseLikeResult, string | null>>;
+type ObservableResultContract = ToolkitContract<IsEqual<typeof observableResult, string | null>>;
+type SubscribableResultContract = ToolkitContract<IsEqual<typeof subscribableResult, string | null>>;
+type NullResultContract = ToolkitContract<IsEqual<typeof nullResult, null>>;
+type PromiseLikeResultNotAny = ToolkitContract<IsNotAny<typeof promiseLikeResult>>;
+type ObservableResultNotAny = ToolkitContract<IsNotAny<typeof observableResult>>;
+type SubscribableResultNotAny = ToolkitContract<IsNotAny<typeof subscribableResult>>;
+type CaseEditSubmitUsesRxjsObservable = ToolkitContract<IsEqual<
+  ReturnType<CaseEditSubmitForm['submit']>, Observable<object>
+>>;
+export type ToolkitAsyncTypeContracts = [
+  PromiseLikeResultContract,
+  ObservableResultContract,
+  SubscribableResultContract,
+  NullResultContract,
+  PromiseLikeResultNotAny,
+  ObservableResultNotAny,
+  SubscribableResultNotAny,
+  CaseEditSubmitUsesRxjsObservable
+];
+void promiseLikeResult;
+void observableResult;
+void subscribableResult;
+void nullResult;
