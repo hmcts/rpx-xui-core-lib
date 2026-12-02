@@ -370,6 +370,9 @@
     { "input": "case/query-qualification", "glob": "LICENCE", "output": "case/query-qualification" }
   ],
   "allowedNonPeerDependencies": [
+    "@types/express-session",
+    "@types/node",
+    "@types/passport-oauth2",
     "dexie",
     "luxon",
     "axios",

@@ -1608,6 +1608,7 @@
           "package.missing-marker-fault",
           "package.restored-node-runtime",
           "package.node-only-peer-install",
+          "package.node-public-type-closure",
           "package.express-5_3_0-peer",
           "package.strict-node-node-types",
           "package.strict-node-server-types",

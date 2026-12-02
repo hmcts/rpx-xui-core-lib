@@ -46,8 +46,11 @@ if (process.argv.includes('--watch')) {
       await stage();
       if (!stopping) process.exitCode = 0;
     } catch (error) {
-      console.error(error);
-      process.exitCode = 1;
+      if (!existsSync('projects/core-lib/node')) fail(error);
+      else {
+        console.error(error);
+        process.exitCode = 1;
+      }
     } finally {
       running = false;
       if (pending && !stopping) void requestStage();
@@ -61,7 +64,7 @@ if (process.argv.includes('--watch')) {
     stopping = true;
     closeWatchers();
     subscription?.unsubscribe();
-    process.exitCode = 1;
+    process.exit(1);
   }
   function watchDirectory(directory) {
     if (nodeWatchers.has(directory)) return;

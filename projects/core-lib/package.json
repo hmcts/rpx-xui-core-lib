@@ -153,6 +153,9 @@
     "node/package.json"
   ],
   "dependencies": {
+    "@types/express-session": "1.19.0",
+    "@types/node": "24.10.1",
+    "@types/passport-oauth2": "^1.4.9",
     "@dr.pogodin/csurf": "^1.17.1",
     "connect-redis": "^9.0.0",
     "debug": "^4.4.3",

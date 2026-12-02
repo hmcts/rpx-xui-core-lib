@@ -301,6 +301,33 @@ try {
     await run('server-without-helmet', ['--input-type=commonjs', '-e', "const assert=require('node:assert/strict');const {xuiNode,getLogger}=require('@hmcts/rpx-xui-core-lib/node/server');assert.ok(xuiNode);assert.equal(typeof getLogger,'function');assert.ok(!Object.keys(require.cache).some(path=>path.includes('/node_modules/helmet/')));"], nodeOnlyConsumer);
   });
 
+  await check('package.node-public-type-closure', async () => {
+    const serverManifest = JSON.parse(await readFile(join(nodeOnlyConsumer, 'package.json'), 'utf8'));
+    serverManifest.dependencies.helmet = '^8.1.0';
+    await writeFile(join(nodeOnlyConsumer, 'package.json'), JSON.stringify(serverManifest) + '\n');
+    await run('node-type-peer-lock', [yarn, 'install', '--mode=update-lockfile'], nodeOnlyConsumer);
+    const typeLock = await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8');
+    await run('node-type-peer-install', [yarn, 'install', '--immutable'], nodeOnlyConsumer);
+    assert.equal(await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8'), typeLock);
+    const compiler = join(root, 'node_modules/typescript/bin/tsc');
+    const fixtures = [
+      'node-node-types.ts',
+      'node-server-types.ts',
+      'node-auth-types.ts',
+      'node-session-types.ts',
+      'node-security-type-closure.ts',
+      'node-logging-types.ts',
+      'node-strategy-extension-types.ts',
+    ];
+    for (const fixture of fixtures) {
+      await cp(join(root, 'tests/fixtures/package', fixture), join(nodeOnlyConsumer, fixture));
+      await run(`node-public-types-${fixture.replaceAll('.ts', '')}`, [
+        compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022',
+        '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', fixture,
+      ], nodeOnlyConsumer);
+    }
+  });
+
   await check('package.express-5_3_0-peer', () => checkPackedExpress('node-server', nodeOnlyConsumer, ''));
 
   await check('package.angular-20_3_31-cohort-build', async () => {

@@ -86,6 +86,8 @@ The misleadingly named legacy `auth/models/mySessionData.interface.ts` is an unb
 
 The 49 legacy rows map to 51 distinct current paths. Eight additional current paths complete the 59-file source partition: canonical `constants/{auth,oauth2,oidc,session}.ts`, internal `server/common/index.ts` and `server/common/util/index.ts` forwarders, `server/typings.d.ts` ambient declarations, and lightweight `types/sessionMetadata.ts`. They reuse the owning contracts above; they do not add eight runtime capabilities. [Strict lightweight Node types](../../tests/fixtures/package/node-node-types.ts), [server augmentation](../../tests/fixtures/package/node-server-types.ts), [session augmentation](../../tests/fixtures/package/node-session-types.ts) and [protected subclass declarations](../../tests/fixtures/package/node-strategy-extension-types.ts) are the relevant compiler fixtures. Export presence alone does not establish all runtime semantics.
 
+The packed-package gate now compiles seven strict Node declaration fixtures from an isolated consumer. Core supplies `@types/node`, `@types/express-session` and `@types/passport-oauth2` as package dependencies; the security fixture explicitly installs the optional Helmet peer. This closes the observed declaration-provider gap for the tested contracts. It does not establish shared Passport/Express/session identity, real host startup, external identity-provider behavior or owner acceptance; those remain open.
+
 ## Acceptance still required
 
 - A named Node owner must accept the reuse/redesign/reference decisions, including safer diagnostics, authentication stage boundaries, state handling, Redis event dispatch, API/type adaptation and the nonbehavioral placeholder retirement. No approval is recorded here.
