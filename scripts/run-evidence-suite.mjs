@@ -5,7 +5,7 @@ import { currentIdentity } from './evidence-identity.mjs';
 import { sourceSnapshot } from './evidence-source-snapshot.mjs';
 import { writeFeatureMatrix } from './feature-evidence-matrix.mjs';
 import { withEvidenceRunLock } from './evidence-run-lock.mjs';
-import { renderCoverageSection, writeSourceCoverageReport } from './source-coverage-report.mjs';
+import { assertEditorCoverageTarget, renderCoverageSection, writeSourceCoverageReport } from './source-coverage-report.mjs';
 
 withEvidenceRunLock(process.cwd(), () => {
 const runId = randomUUID();
@@ -27,6 +27,7 @@ if (result.status === 0) {
   const verification = spawnSync(process.execPath, ['tests/reporters/browser-check.cjs', report, '--feature-matrix', '--source-coverage'], { stdio: 'inherit', env: process.env });
   if (verification.error) throw verification.error;
   if (verification.status !== 0) throw new Error('Modified feature evidence report failed browser verification');
+  assertEditorCoverageTarget(coverage.layers.editor.aggregate);
 } else {
   try { writeFeatureMatrix(process.cwd(), currentIdentity(process.cwd()), false); } catch (error) {
     console.error('Unable to add feature evidence to the failed run report:', error.message);
