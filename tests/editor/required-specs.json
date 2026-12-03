@@ -1636,6 +1636,7 @@
   "Workbasket Filters component contracts selects the first case type in a new jurisdiction when defaults are active",
   "Workbasket Filters component contracts waits for a manual case type selection and clears its filters on deselection",
   "Workbasket Filters component contracts ignores failure from a stale request and recovers from failure in the current request",
+  "Workbasket Filters component contracts ignores a stale successful response after the selection changes",
   "Workbasket Filters component contracts keeps an existing alert and focuses the search results when the renderer applies filters",
   "Workbasket Filters component contracts retains active controls when the region is unchanged or the form has no region control",
   "Case flag writer collection contracts replaces a draft flag when changing nested locations and initializes empty details",

@@ -3031,7 +3031,7 @@
     {
       "id": "toolkit-workbasket-empty-options",
       "family": "toolkit",
-      "contract": "Workbasket filters disable dependent selectors when the host supplies no case types for a jurisdiction or no states for the selected case type; applying the latter omits the absent state from query parameters.",
+      "contract": "Workbasket filters reflect empty case-type and state option sets, omit unavailable state values when applying, and keep dynamic fields tied to the current selection when responses complete out of order.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
@@ -3048,6 +3048,10 @@
           "id": "Workbasket Filters component contracts clears dynamic filters when switching to a jurisdiction without case types"
         },
         {
+          "lane": "editorUnit",
+          "id": "Workbasket Filters component contracts ignores a stale successful response after the selection changes"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -3059,7 +3063,7 @@
         "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
       ],
       "disposition": "redesign",
-      "rationale": "Core keeps case-type and state filtering in the consuming host and verifies the real selective-entry controls against the resulting empty option sets. It does not claim to implement or test the host's CRUD authorization policy.",
+      "rationale": "The source tests cover the empty option cases. Core also guards dynamic fields against late successful responses after a selection changes. Core keeps case-type and state filtering in the consuming host; this evidence does not implement or test the host's CRUD authorization policy.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
         "tests/editor/workbasket-filters-component-coverage.spec.ts",
