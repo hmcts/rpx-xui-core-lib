@@ -4383,7 +4383,16 @@
       "migrated read-only identity fields renders nothing when the judicial lookup response is null",
       "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry",
       "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value",
-      "Case event lifecycle uses resolved case details when an event starts with no available tasks"
+      "Case event lifecycle uses resolved case details when an event starts with no available tasks",
+      "CaseworkerService migration contract looks up a caseworker by IDAM id using the Work Allocation endpoint",
+      "CaseworkerService migration contract records and rethrows a failed caseworker lookup",
+      "CaseworkerService migration contract posts the requested services and search term when searching staff",
+      "CaseworkerService migration contract returns staff in the requested role category with the Core display shape",
+      "CaseworkerService migration contract includes a user once when matching multiple requested role categories",
+      "CaseworkerService migration contract filters names case-insensitively after role filtering",
+      "CaseworkerService migration contract trims display names and omits absent email values",
+      "CaseworkerService migration contract returns no users when the role and name filters do not match",
+      "CaseworkerService migration contract records and rethrows a failed staff search"
     ]
   },
   "cookieBannerUnit": {
