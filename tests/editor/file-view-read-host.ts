@@ -1,0 +1,136 @@
+import { Component, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { MatDialogModule } from '@angular/material/dialog';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { of } from 'rxjs';
+import {
+  AbstractAppConfig,
+  CaseField,
+  CaseNotifier,
+  FormatTranslatorService,
+  LoadingService,
+  SessionStorageService
+} from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseFileViewFieldComponent, FileViewReadModule } from '@hmcts/rpx-xui-core-lib/case/file-view-read';
+import {
+  CaseFileViewCategory,
+  CaseFileViewDocument,
+  CaseFileViewService,
+  CategoriesAndDocuments,
+  DocumentManagementService,
+  WindowService
+} from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+
+const DOCUMENTS_KEY = 'core-file-view-documents';
+
+@Component({
+  selector: 'xui-file-view-read-browser-host',
+  template: '<ng-container #fileView></ng-container>',
+  standalone: false
+})
+class FileViewReadBrowserHost implements OnInit {
+  @ViewChild('fileView', { read: ViewContainerRef, static: true })
+  private fileView: ViewContainerRef;
+  public caseField = Object.assign(new CaseField(), {
+    acls: [{ role: 'caseworker', update: true }]
+  });
+
+  public ngOnInit(): void {
+    this.fileView.createComponent(CaseFileViewFieldComponent).instance.caseField = this.caseField;
+  }
+}
+
+function makeDocument(filename: string, path: string, uploaded: string): CaseFileViewDocument {
+  return Object.assign(new CaseFileViewDocument(), {
+    document_filename: filename,
+    document_binary_url: `${location.origin}${path}`,
+    attribute_path: `caseDocuments.${filename}`,
+    upload_timestamp: uploaded,
+    content_type: 'application/pdf'
+  });
+}
+
+function category(id: string, name: string, order: number, documents: CaseFileViewDocument[]): CaseFileViewCategory {
+  return Object.assign(new CaseFileViewCategory(), {
+    category_id: id,
+    category_name: name,
+    category_order: order,
+    documents,
+    sub_categories: []
+  });
+}
+
+function initialDocuments(): CategoriesAndDocuments {
+  return Object.assign(new CategoriesAndDocuments(), {
+    case_version: 7,
+    categories: [
+      category('beers', 'Beers', 1, [
+        makeDocument('Lager encyclopedia.pdf', '/fixtures/lager.pdf', '2026-11-03T12:00:00.000Z'),
+        makeDocument('Ale guide.pdf', '/fixtures/ale.pdf', '2026-11-02T12:00:00.000Z'),
+        makeDocument('Stout notes.pdf', '/fixtures/stout.pdf', '2026-11-01T12:00:00.000Z')
+      ]),
+      category('wines', 'Wines', 2, [
+        makeDocument('Red wine guide.pdf', '/fixtures/red-wine.pdf', '2026-10-28T12:00:00.000Z'),
+        makeDocument('White wine guide.pdf', '/fixtures/white-wine.pdf', '2026-10-27T12:00:00.000Z'),
+        makeDocument('Rosé guide.pdf', '/fixtures/rose.pdf', '2026-10-26T12:00:00.000Z'),
+        makeDocument('Sparkling guide.pdf', '/fixtures/sparkling.pdf', '2026-10-25T12:00:00.000Z'),
+        makeDocument('Fortified guide.pdf', '/fixtures/fortified.pdf', '2026-10-24T12:00:00.000Z')
+      ])
+    ],
+    uncategorised_documents: []
+  });
+}
+
+function readDocuments(): CategoriesAndDocuments {
+  return JSON.parse(sessionStorage.getItem(DOCUMENTS_KEY)!) as CategoriesAndDocuments;
+}
+
+function persistDocuments(data: CategoriesAndDocuments): void {
+  sessionStorage.setItem(DOCUMENTS_KEY, JSON.stringify(data));
+}
+
+export async function createFileViewReadHost(): Promise<void> {
+  TestBed.resetTestingModule();
+  if (!sessionStorage.getItem(DOCUMENTS_KEY)) {
+    persistDocuments(initialDocuments());
+  }
+  sessionStorage.setItem('userDetails', JSON.stringify({ roles: ['caseworker'] }));
+
+  const caseFileViewService = {
+    getCategoriesAndDocuments: () => of(readDocuments())
+  };
+  const documentManagementService = {
+    isHtmlDocument: () => false,
+    getDocumentBinaryUrl: (value: { document_binary_url?: string }) => value.document_binary_url ?? '',
+    getMediaViewerInfo: (value: object) => JSON.stringify(value)
+  };
+
+  await TestBed.configureTestingModule({
+    imports: [FileViewReadModule, MatDialogModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
+    declarations: [FileViewReadBrowserHost],
+    providers: [
+      provideRouter([]),
+      provideNoopAnimations(),
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'case-1' } } } },
+      { provide: CaseFileViewService, useValue: caseFileViewService },
+      { provide: DocumentManagementService, useValue: documentManagementService },
+      { provide: LoadingService, useValue: { register: (): string => 'file-view-loading', unregister: (): void => undefined } },
+      { provide: SessionStorageService, useValue: { getItem: (key: string) => sessionStorage.getItem(key) } },
+      { provide: WindowService, useValue: { openOnNewTab: (): void => undefined, openOnNewTabWithMessage: (): void => undefined } },
+      { provide: CaseNotifier, useValue: { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } } },
+      { provide: AbstractAppConfig, useValue: { getIcpJurisdictions: (): string[] => [] } },
+      { provide: FormatTranslatorService, useValue: { showOnlyDates: (value: string) => value, removeTime: (value: string) => value } },
+      { provide: RpxTranslationService, useValue: { language: 'en', language$: of('en'), getTranslation$: (value: string) => of(value) } }
+    ]
+  }).compileComponents();
+
+  const fixture = TestBed.createComponent(FileViewReadBrowserHost);
+  document.body.appendChild(fixture.nativeElement);
+  fixture.detectChanges();
+  await Promise.resolve();
+  fixture.detectChanges();
+}

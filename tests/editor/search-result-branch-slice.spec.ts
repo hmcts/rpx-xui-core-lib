@@ -15,13 +15,18 @@ import { describe, expect, it, vi } from 'vitest';
 function setup() {
   const storage = new SessionStorageService();
   const removeItem = vi.spyOn(storage, 'removeItem').mockImplementation(() => {});
+  const browserService = {
+    isFirefox: vi.fn().mockReturnValue(false),
+    isSafari: vi.fn().mockReturnValue(false),
+    isIEOrEdge: vi.fn().mockReturnValue(false)
+  } as unknown as BrowserService;
   const component = new SearchResultComponent(
     new SearchResultViewItemComparatorFactory(),
     { getPaginationPageSize: () => 25 } as AbstractAppConfig,
     { isEnabled: false } as ActivityService,
-    new CaseReferencePipe(), new PlaceholderService(), new BrowserService(), storage
+    new CaseReferencePipe(), new PlaceholderService(), browserService, storage
   );
-  return { component, removeItem };
+  return { component, removeItem, browserService };
 }
 
 function column(id: string, type: 'Text' | 'Number' | 'Complex', order = 1): SearchResultViewColumn {
@@ -203,5 +208,53 @@ describe('Search result component contracts', () => {
     component.goToCase('1111222233334444');
 
     expect(clicked).toHaveBeenCalledExactlyOnceWith({ caseId: '1111222233334444' });
+  });
+
+  it('does not synthesize a Space selection when native checkbox handling applies', () => {
+    const { component, browserService } = setup();
+    const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
+
+    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+
+    expect(browserService.isFirefox).toHaveBeenCalledOnce();
+    expect(browserService.isSafari).toHaveBeenCalledOnce();
+    expect(browserService.isIEOrEdge).toHaveBeenCalledOnce();
+    expect(component.selectedCases).toEqual([]);
+  });
+
+  it('uses the Firefox fallback for the legacy Space key event', () => {
+    const { component, browserService } = setup();
+    const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
+    vi.mocked(browserService.isFirefox).mockReturnValue(true);
+
+    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+
+    expect(component.selectedCases).toEqual([row]);
+    expect(browserService.isSafari).not.toHaveBeenCalled();
+    expect(browserService.isIEOrEdge).not.toHaveBeenCalled();
+  });
+
+  it('uses the Safari fallback for the legacy Space key event', () => {
+    const { component, browserService } = setup();
+    const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
+    vi.mocked(browserService.isSafari).mockReturnValue(true);
+
+    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+
+    expect(component.selectedCases).toEqual([row]);
+    expect(browserService.isFirefox).toHaveBeenCalledOnce();
+    expect(browserService.isIEOrEdge).not.toHaveBeenCalled();
+  });
+
+  it('uses the IE/Edge fallback for the legacy Space key event', () => {
+    const { component, browserService } = setup();
+    const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
+    vi.mocked(browserService.isIEOrEdge).mockReturnValue(true);
+
+    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+
+    expect(component.selectedCases).toEqual([row]);
+    expect(browserService.isFirefox).toHaveBeenCalledOnce();
+    expect(browserService.isSafari).toHaveBeenCalledOnce();
   });
 });

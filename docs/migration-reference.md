@@ -17,6 +17,10 @@ The following remote `master` snapshots were fetched and compared with the migra
 
 No production-code changes were needed from these four snapshots. Re-fetch before the next Core change; these SHAs do not certify what upstream contains after this review.
 
+### Remote master recheck — 2026-12-03
+
+The four remote `master` refs were checked again before continuing Core work. They are unchanged from the reviewed snapshots above: CommonLib `880125eec3a561ba5e4938a4fed8a6077688fb0e`, CCD Case UI Toolkit `64356ad3baa57f6dbb5b40bd946eda80317e2f8a`, Translation `674b66f3ee9f486e78e85f3463a5ffa9ba7b8549`, and Node Lib `ebcdb88c8d8fdb819d035d1942d380ea0b647ec9`. The source checkouts have unrelated uncommitted work, so they were left untouched; this was a remote-ref check, not a fresh comparison against changed local source.
+
 ## Design and contribution
 
 - [EXUI-5327](https://hmcts.atlassian.net/browse/EXUI-5327)
@@ -274,6 +278,8 @@ Cancelling an event restores the previous query parameters and fragment, includi
 
 The resolver reuses a cached case only when its ID matches the route. A matching child route keeps the current view without emitting another case notification. Returning to the matching root route announces it again. For a different ID, the resolver loads the requested case or draft and writes its ID, jurisdiction and case type to `caseInfo` after a successful load. Lookups that redirect on a 403 or 404 resolve to `null` and leave `caseInfo` untouched. A 401 still rejects the lookup.
 
+In the full-access viewer, a callback-error notification updates the visible event-trigger button label to the warning continuation text. A Chromium journey exercises that change through the rendered viewer and event-trigger component; it does not establish consuming-application callback or service wiring.
+
 ### Toolkit search results
 
 Run `yarn start` and open `http://localhost:4307/search-results` to select synthetic cases, sort columns locally and change pages. The delegated mode shows the sort and page events a host receives when it owns those operations.
@@ -422,7 +428,11 @@ The gallery command builds, starts and stops its own watcher/server. Run a norma
 
 ### Case editor migration status
 
+The cancelled-task completion state now has a direct editor-unit contract and a Chromium Playwright journey for its guidance, task-return link, session-context removal and continuation result. The local host uses synthetic session storage; consuming-application provider wiring and cutover acceptance remain open. See the [legacy test disposition](../tests/legacy-test-dispositions.json).
+
 The event-start empty-task fallback now uses the case resolved on the route to navigate to the no-tasks page. The Toolkit implementation indexed `tasks[0]` after an empty Work Allocation result and produced `undefined` jurisdiction and case-type segments, so the registered route could not match. Core preserves task-derived route identity when a task exists and covers the empty result with an editor unit contract and a Chromium journey through the rendered error page. This is a deliberate correction of an inherited failure; Toolkit-owner and consumer confirmation remain pending. See the [event-start disposition](../tests/legacy-test-dispositions.json).
+
+The task resolver now has direct Core contracts for reading `eventId` and `caseId` from the route query, passing those values with the current case type and jurisdiction to Work Allocation, returning the response task list, and logging without a lookup when case context is missing. The multiple-tasks error page is covered for case identity, shared-spinner cleanup and the rendered alert, heading and return link in Chromium. The old Toolkit resolver test sets route `params` even though the resolver reads query parameters and does not assert the lookup arguments; the Core test exercises the actual route contract. These synthetic-host checks do not prove consuming-application route providers, Work Allocation wiring or screen-reader acceptance.
 
 ### Workbasket Filters selective entry (in progress)
 
@@ -430,7 +440,9 @@ The event-start empty-task fallback now uses the case resolved on the route to n
 
 Provide `WORKBASKET_INPUT_SOURCE`, `WORKBASKET_FILTER_STORAGE`, `WORKBASKET_ALERTS` and `WORKBASKET_JURISDICTION` in the host injector. The projected template receives `workbasketInputs`, `formGroup`, `selected` and an `apply(init)` callback. The Core module has no default providers, so applications keep control of their HTTP and browser-storage services.
 
-The migration ignores late field responses after a newer selection, clears dynamic fields when the case type is removed and falls back to route values if saved query JSON is corrupt. Malformed saved field JSON keeps the field defaults, and values for fields removed from the current schema are ignored. Select controls retain Toolkit's responsive typography. Run `yarn test:editor`, `yarn test:editor:loading`, `yarn test:package` and `yarn test:browser --grep 'Workbasket filters'` to check the Core contracts, installed package graph and local Chromium journeys; these checks do not establish consumer adoption or release acceptance.
+The migration ignores late field responses after a newer selection, clears dynamic fields when the case type is removed and falls back to route values if saved query JSON is corrupt. A late successful response cannot populate old fields or mark a newer selection ready while that selection is still loading. Malformed saved field JSON keeps the field defaults, and values for fields removed from the current schema are ignored. Select controls retain Toolkit's responsive typography. Run `yarn test:editor`, `yarn test:editor:loading`, `yarn test:package` and `yarn test:browser --grep 'Workbasket filters'` to check the Core contracts, installed package graph and local Chromium journeys; these checks do not establish consumer adoption or release acceptance.
+
+The Toolkit empty-options cases are also covered as a required Chromium journey: when a host supplies no case types, the dependent case-type, state and Apply controls are disabled; when a selected case type has no states, State remains disabled and applying the filter omits `case-state`. The host supplies the permitted options; this test does not implement or verify the consuming application's CRUD authorization policy.
 
 The base Toolkit case-editor migration merged in PR [#73](https://github.com/hmcts/rpx-xui-core-lib/pull/73). The interpreter-language and flag-title pipes update when their input objects change; unit and rendered-host tests cover both behaviors. The field-control replacement logic also recalculates validity after inheriting validators. These are merged Core behaviors; they do not prove application adoption or release acceptance.
 
@@ -451,6 +463,8 @@ The full local suite now runs the editor source, selective-loading and packed ch
 The case editor's conditional-show parser is generated from its checked-in Peggy grammar. After editing the grammar, run `yarn generate:condition-parser`; `yarn test:editor` verifies that the generated file matches it.
 
 The case-flag display pipe follows the [Toolkit async contract fix](https://github.com/hmcts/ccd-case-ui-toolkit/pull/2360). It releases the previous subscription when the input is cleared or the requested field is absent. When a different field's translation emits synchronously, its value or language fallback now appears on the first evaluation.
+
+The case-file reader's Chromium contracts verify that download keeps the selected document's filename and bytes, and that printing waits for the popup document to load. Toolkit called `print()` immediately after opening the URL; Core waits for the load event so the browser does not print the initial blank popup. The print test routes a local HTML fixture to the synthetic document URL, so it verifies popup navigation and print invocation, not PDF rendering, live document-service behavior or consumer adoption. See the [case-file action disposition](../tests/legacy-test-dispositions.json).
 
 The editor preserves the Toolkit's broad public `FormGroup` types. Its submit template uses Angular type escapes for the existing assumption that the `data` control is a form group; those escapes do not validate arbitrary host-provided controls at runtime.
 
@@ -505,6 +519,8 @@ The editor's form module reuses the existing Core `DateInputComponent` and `Date
 ### Current and prospective consumer compatibility
 
 After building, run `node scripts/core-yarn.mjs test:compatibility` for the planned full dependency graph. Run `node scripts/check-compatibility.mjs --current` to install the actual built package metadata in the same five host profiles. Use Node 24.22.2 for both commands. The current mode writes to `test-results/compatibility-current`; the prospective mode retains `test-results/compatibility`. Both retain strict baseline/immutable install checks, translation identity checks and unresolved decision gates. A successful installation alone does not establish consumer adoption.
+
+The current-package rehearsal was rerun on 2026-12-03 against Core commit `da8cba69cb8fa46804232237af9f7181d37df8cf` (Node 24.22.2; package SHA-256 `619a17a4d0496b60a58bc1969f8dc0d662710add13df03413a13dab99f5faf6a`). All five host package installs exited zero, but the strict matrix remains blocked by peer diagnostics and failed Translation identity probes in Core, Web App, Manage Organisations and Approve Org; the standalone MC API has no identity probe. Yarn's peer explanation confirms Approve Org's real cohort conflict: Core adds an Angular Router `^20.3.27` request while `@ngrx/router-store` 21.1.1 requires `^21.0.0`, and Core requests `ngx-editor` 19.0.0-beta.1 while Approve Org locks 19.1.1, whose Angular peers require version 22 or later. Do not widen Core's peer ranges to hide these conflicts. The same 14 support and identity decisions remain unresolved, so P5 is not accepted and the dependent P6/P7 bulk waves remain gated. This rehearsal is package-graph evidence, not a real application build, release or adoption check.
 
 Core accepts Media Viewer `4.2.48 || 4.2.49`; the development build stays pinned to 4.2.49. The 4.2.48 immutable artifact has identical declarations and runtime JavaScript apart from Angular compiler-version metadata, and passed the isolated editor native tests and 23 Chromium journeys. This does not establish real document-viewing, annotation or application acceptance. Viewer 4.2.45 and unpublished future versions are outside this verified selection. The legacy Translation class-identity requirement remains a separate cutover gate.
 

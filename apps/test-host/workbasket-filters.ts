@@ -9,6 +9,14 @@ const jurisdictions: WorkbasketJurisdiction[] = [{
   id: 'PROBATE',
   name: 'Probate',
   caseTypes: [{ id: 'Grant', name: 'Grant', states: [{ id: 'Open', name: 'Open', order: 1 }, { id: 'Closed', name: 'Closed', order: 2 }] }]
+}, {
+  id: 'NO_TYPES',
+  name: 'No case types',
+  caseTypes: []
+}, {
+  id: 'NO_STATES',
+  name: 'No states',
+  caseTypes: [{ id: 'NO_STATES_TYPE', name: 'No states available', states: [] }]
 }];
 
 const workbasketInputs: WorkbasketInput[] = [{

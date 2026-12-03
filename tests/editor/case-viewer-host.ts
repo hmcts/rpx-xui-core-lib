@@ -1,6 +1,7 @@
 import { CommonModule, Location } from '@angular/common';
 import { Component, Input, NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -12,6 +13,7 @@ import { CaseView } from '../../projects/core-lib/case/editor-source/lib/shared/
 import { CaseViewerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-viewer.component';
 import { CaseFullAccessViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component';
 import { CaseBasicAccessViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-basic-access-view/case-basic-access-view.component';
+import { EventTriggerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/event-trigger/event-trigger.component';
 import { CaseNotifier } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case.notifier';
 import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
 import { ConvertHrefToRouterService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/convert-href-to-router.service';
@@ -80,6 +82,7 @@ export async function createCaseViewerFullAccessHost() {
   const routeCase = {
     case_id: 'CASE-123',
     case_type: { id: 'civil', jurisdiction: { id: 'IA' } },
+    triggers: [{ id: 'edit', name: 'Edit case', order: 1 }],
     tabs: [{
       id: 'overview',
       label: 'Overview',
@@ -88,6 +91,17 @@ export async function createCaseViewerFullAccessHost() {
     metadataFields: []
   } as unknown as CaseView;
   return createHost({ case: routeCase });
+}
+
+export function notifyCaseViewerCallbackErrors() {
+  const view = fixture.debugElement.query(By.directive(CaseFullAccessViewComponent))
+    .componentInstance as CaseFullAccessViewComponent;
+  view.callbackErrorsNotify({
+    ignoreWarning: true,
+    triggerText: CaseFullAccessViewComponent.TRIGGER_TEXT_CONTINUE,
+    eventId: 'edit'
+  });
+  fixture.changeDetectorRef.detectChanges();
 }
 
 export async function createCaseViewerNotifierHost() {
@@ -118,13 +132,13 @@ async function createHost(routeData: Record<string, unknown>) {
   caseView = new Subject<CaseView>();
 
   await TestBed.configureTestingModule({
-    imports: [CommonModule, MatTabsModule, RouterModule.forRoot([])],
-    declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, TranslateStub, CaseReferenceStub, AlertStub, LoadingSpinnerStub, TabFieldsStub, ReadFieldsFilterStub, CompoundFieldStub, FieldReadStub],
+    imports: [CommonModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([])],
+    declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, EventTriggerComponent, TranslateStub, CaseReferenceStub, AlertStub, LoadingSpinnerStub, TabFieldsStub, ReadFieldsFilterStub, CompoundFieldStub, FieldReadStub],
     schemas: [NO_ERRORS_SCHEMA],
     providers: [
       { provide: ActivatedRoute, useValue: { snapshot: { data: routeData } } },
       { provide: CaseNotifier, useValue: { caseView } },
-      { provide: AbstractAppConfig, useValue: {} },
+      { provide: AbstractAppConfig, useValue: { getEventsToHide: (): string[] => [] } },
       { provide: OrderService, useValue: { sort: (items: unknown[]) => items ?? [] } },
       { provide: CasesService, useValue: { getCourtOrHearingCentreName: () => of([]) } },
       { provide: ActivityPollingService, useValue: { isEnabled: false } },

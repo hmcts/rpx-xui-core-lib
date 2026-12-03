@@ -7,13 +7,15 @@ import { createRichTextHost, readRichTextSetValueId, readRichTextValue, setRichT
 import { createDatetimeToggleHost, refreshDatetimeToggleHost } from './datetime-toggle-host';
 import { createDialog } from './collection-dialog-host';
 import { createCaseFlagHost, readCaseFlagSelection, readCaseFlagState } from './case-flags-host';
-import { createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, readCaseViewerRequestUrl } from './case-viewer-host';
+import { createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, notifyCaseViewerCallbackErrors, readCaseViewerRequestUrl } from './case-viewer-host';
 import { createDocumentUploadHost, readDocumentUploadState, resolveDocumentUpload } from './document-upload-host';
 import { createLinkedCasesBackHost, createLinkedCasesHost, createUnlinkJourneyHost, readLinkedCasesBackNavigation, readLinkedCasesState, readUnlinkJourneyState, reloadLinkedCases } from './linked-cases-host';
 import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summary-host';
-import { createNoTasksEventStartHost } from './event-start-host';
+import { createMultipleTasksEventStartHost, createNoTasksEventStartHost } from './event-start-host';
 import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
+import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
+import { createFileViewReadHost } from './file-view-read-host';
 
 @NgModule({ providers: [provideZonelessChangeDetection()] })
 class ZonelessHostTestingModule {}
@@ -38,6 +40,7 @@ Object.assign(globalThis, {
   readCaseFlagState,
   createCaseViewerHost,
   createCaseViewerFullAccessHost,
+  notifyCaseViewerCallbackErrors,
   createCaseViewerNotifierHost,
   emitCaseViewerDetails,
   readCaseViewerRequestUrl,
@@ -54,6 +57,14 @@ Object.assign(globalThis, {
   createErrorSummaryHost,
   readErrorSummaryRouterUrl,
   createNoTasksEventStartHost,
+  createMultipleTasksEventStartHost,
   createStaffUserIdentityHost,
-  createReadUserFieldsHost
+  createReadUserFieldsHost,
+  createCancelledEventCompletionHost,
+  readCancelledEventCompletionState,
+  createFileViewReadHost
 });
+
+if (new URLSearchParams(location.search).has('file-view-read')) {
+  void createFileViewReadHost();
+}

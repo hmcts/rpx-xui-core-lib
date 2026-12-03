@@ -935,6 +935,7 @@ addedBrowserJourneys.push(...[
   "runtime services load their own external tags once and retain browser event contracts",
   "Workbasket filters renders its selectors and host fields accessibly",
   "Workbasket filters applies the selected state with its query parameters and resets",
+  "Workbasket filters disables dependent controls when no case types or states are available",
   "search results gallery renders synthetic cases and selects only shareable cases",
   "search results gallery sorts locally and changes pages",
   "search results gallery emits delegated sort and page changes",

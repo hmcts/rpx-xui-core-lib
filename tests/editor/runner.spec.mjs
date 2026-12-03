@@ -51,6 +51,36 @@ test('empty event task results render the accessible no-task page with the corre
   expect(errors).toEqual([]);
 });
 
+test('ambiguous event tasks render the accessible multiple-tasks page and return link', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createMultipleTasksEventStartHost());
+
+  await expect(page.getByRole('alert')).toContainText('Multiple tasks exist');
+  await expect(page.getByRole('heading', { name: 'Multiple tasks exist', level: 2 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Return to tasks tab' }))
+    .toHaveAttribute('href', '/cases/case-details/J/T/101/tasks');
+  expect(errors).toEqual([]);
+});
+
+test('cancelled event completion renders its guidance and clears the task context on Continue', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCancelledEventCompletionHost());
+
+  await expect(page.locator('.govuk-heading-m')).toHaveText('Task cancelled/marked as done');
+  await expect(page.getByText('This task has been cancelled or marked as done.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cancel', exact: true }))
+    .toHaveAttribute('href', '/cases/case-details/DIVORCE/FinancialRemedy/case-1/tasks');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+
+  await expect(page.getByTestId('continue-result')).toHaveText('true');
+  expect(await page.evaluate(() => globalThis.readCancelledEventCompletionState().removedItems)).toEqual(['clientContext']);
+  expect(errors).toEqual([]);
+});
+
 test('error-summary navigation keeps the editor route and unsaved form values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createErrorSummaryHost());
@@ -464,6 +494,18 @@ test('renders the migrated full-access case tab and field', async ({ page }) => 
   await expect(tab).toBeVisible();
   await tab.click();
   await expect(page.getByText('Fictional summary')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('full-access viewer updates its event button label when callback errors are reported', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseViewerFullAccessHost());
+
+  await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeVisible();
+  await page.evaluate(() => globalThis.notifyCaseViewerCallbackErrors());
+  await expect(page.getByRole('button', { name: 'Ignore Warning and Go', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

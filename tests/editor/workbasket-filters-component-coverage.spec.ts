@@ -214,6 +214,27 @@ describe('Workbasket Filters component contracts', () => {
     expect(component.workbasketInputs.map(input => input.field.id)).toEqual(['newField']);
   });
 
+  it('ignores a stale successful response after the selection changes', () => {
+    const { component, queryParams, snapshot, source } = setup();
+    snapshot.queryParams = { jurisdiction: 'PROBATE', 'case-type': 'Grant' };
+    const staleRequest = new Subject<WorkbasketInput[]>();
+    const currentRequest = new Subject<WorkbasketInput[]>();
+    source.getWorkbasketInputs.mockReturnValueOnce(staleRequest).mockReturnValueOnce(currentRequest);
+
+    component.ngOnInit();
+    queryParams.next(snapshot.queryParams);
+    component.selected.jurisdiction = component.jurisdictions[1];
+    component.onJurisdictionIdChange();
+
+    staleRequest.next([{ order: 1, label: 'Old filter', field: { id: 'oldFilter' } }]);
+    expect(component.workbasketInputs).toEqual([]);
+    expect(component.workbasketInputsReady).toBe(false);
+
+    currentRequest.next([{ order: 1, label: 'Current filter', field: { id: 'currentFilter' } }]);
+    expect(component.workbasketInputs.map(input => input.field.id)).toEqual(['currentFilter']);
+    expect(component.workbasketInputsReady).toBe(true);
+  });
+
   it('keeps an existing alert and focuses the search results when the renderer applies filters', () => {
     const { component, queryParams, snapshot, memory, alerts, applied } = setup(true);
     snapshot.queryParams = { jurisdiction: 'PROBATE', 'case-type': 'Grant' };

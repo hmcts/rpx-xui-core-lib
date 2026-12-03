@@ -70,6 +70,7 @@ test('Toolkit alert entry renders its configured state and notification banner e
 
 test('Toolkit shell entries have no serious automated accessibility violations', async ({ page }) => {
   await page.goto('/toolkit-shell-entries');
+  await expect(page.locator('#toolkit-shell-host')).toBeAttached();
   const result = await new AxeBuilder({ page }).include('#toolkit-shell-host').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
   expect(result.violations).toEqual([]);
 });

@@ -122,4 +122,22 @@ describe('Readonly collection table public composition', () => {
       expect(definition.value.map((row: { id: string }) => row.id)).toEqual(['saved-z', 'saved-a']);
     });
   }
+
+  it('sorts Number rows numerically in both directions through the actual header without losing row data', async () => {
+    const definition = tableField();
+    const fixture = await mount(definition);
+    const original = [...fixture.componentInstance.rows];
+    const sort = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a[aria-label="Sort Amount"]')!;
+    sort.click();
+    await render(fixture);
+    expect(headings(fixture).map(cells)).toEqual([['Alpha', '2'], ['Zulu', '10']]);
+    expect(fixture.componentInstance.rows[0]).toBe(original[1]);
+    expect(fixture.componentInstance.rows[1]).toBe(original[0]);
+    sort.click();
+    await render(fixture);
+    expect(headings(fixture).map(cells)).toEqual([['Zulu', '10'], ['Alpha', '2']]);
+    expect(fixture.componentInstance.rows[0]).toBe(original[0]);
+    expect(fixture.componentInstance.rows[1]).toBe(original[1]);
+    expect(definition.value.map((row: { id: string }) => row.id)).toEqual(['saved-z', 'saved-a']);
+  });
 });

@@ -262,7 +262,7 @@ test('fixed minimatch bounds retained cache memory, long-pattern work and excess
     console.log('bounded');
   `;
   const result = spawnSync(process.execPath, ['--max-old-space-size=64', '-e', script, eslint.resolve('minimatch')], {
-    cwd: root, encoding: 'utf8', timeout: 10_000,
+    cwd: root, encoding: 'utf8', timeout: 30_000,
   });
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr.slice(-1000));

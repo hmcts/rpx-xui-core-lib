@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 59 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 65 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -1954,14 +1954,15 @@
     {
       "id": "toolkit-readonly-table-text-sort",
       "family": "toolkit",
-      "contract": "Readonly table headers toggle the existing Text and RichTextArea comparator in both directions without losing row data.",
+      "contract": "Readonly table headers preserve text, rich-text and numeric ordering in both directions without losing row data.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this discovery)",
           "scenarios": [
             "should sort rows based on column name",
-            "should sort rows based on a RichTextArea column"
+            "should sort rows based on a RichTextArea column",
+            "should sort rows based on Number type"
           ]
         }
       ],
@@ -1973,6 +1974,10 @@
         {
           "lane": "editorUnit",
           "id": "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data"
         }
       ],
       "entryPoints": [
@@ -1981,7 +1986,7 @@
       "disposition": "redesign",
       "rationale": "Exercise the actual template header and visible real reader output, with exact ordering, retained row object identity and numeric sibling values. Current Number ascending/descending contract remains credited. Preserve existing string relational order; this does not introduce locale-aware sorting or promise HTML-semantic sorting.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
         "tests/editor/readonly-table-contracts.spec.ts"
       ],
       "owner": {
@@ -2801,6 +2806,13 @@
         {
           "lane": "editorUnit",
           "id": "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "full-access viewer updates its event button label when callback errors are reported"
+          }
         }
       ],
       "entryPoints": [
@@ -2810,7 +2822,8 @@
       "rationale": "Core mounts the real CaseViewerModule and full-access template, Material tabs, field readers and event selector. It verifies observable rendered behavior and subscription cleanup rather than calling the component in isolation.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
-        "tests/editor/full-access-view.spec.ts"
+        "tests/editor/full-access-view.spec.ts",
+        "tests/editor/runner.spec.mjs"
       ],
       "owner": {
         "role": "Toolkit case-viewer maintainer and SDET",
@@ -2975,6 +2988,158 @@
       "gaps": []
     },
     {
+      "id": "toolkit-event-start-task-resolver",
+      "family": "toolkit",
+      "contract": "The event task resolver uses the route's event and case query parameters with the current case type and jurisdiction, returns the task list from the Work Allocation response, and logs without requesting tasks when case details are unavailable.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/resolvers/event-tasks-resolver.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should resolve to get tasks by case id and event id",
+            "should log a message and not call getTasksByCaseIdAndEventId when caseInfo is not available"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event tasks resolver contracts maps the current case and event response to its task list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event tasks resolver contracts logs and skips lookup when the current case details are unavailable"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core tests the route query parameters and exact service arguments, then asserts the returned task list. This strengthens the Toolkit success spec, which sets route params although the resolver reads query parameters and only checks that a call occurred.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/resolvers/event-tasks-resolver.service.spec.ts",
+        "tests/editor/event-start-resolution.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consuming applications must validate resolver providers and real Work Allocation service wiring before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-event-start-multiple-tasks-page",
+      "family": "toolkit",
+      "contract": "When a user is redirected because an event can complete multiple tasks, the error page retains the resolved case identity, releases only a registered shared spinner, and provides an accessible return to the case tasks tab.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should display error message multiple-tasks-exist",
+            "should not call unregisterSharedSpinner if hasSharedSpinner returns false",
+            "should call unregisterSharedSpinner if hasSharedSpinner returns true"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Multiple tasks page spinner contracts uses the resolved case identity on the error page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multiple tasks page spinner contracts unregisters the shared spinner when one is active"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multiple tasks page spinner contracts does not unregister a spinner when none is active"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "ambiguous event tasks render the accessible multiple-tasks page and return link"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core preserves the component lifecycle contract and extends the source unit assertions with a real Chromium render of the error summary, heading and route link. The journey uses synthetic case details and does not establish consumer routing or assistive-technology acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
+        "tests/editor/event-start-resolution.spec.ts",
+        "tests/editor/event-start-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consuming applications must verify real route resolution and return navigation before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-event-completion-cancelled-task",
+      "family": "toolkit",
+      "contract": "A cancelled or completed event task presents the cancellation guidance, returns to the task route on Cancel, and clears the stored task context before emitting successful continuation.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-cancelled/case-event-completion-task-cancelled.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "displays error message task cancelled",
+            "emits event can be completed true when clicked on continue button"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event task cancellation clears stored completion context and emits successful continuation"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "cancelled event completion renders its guidance and clears the task context on Continue"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core keeps the existing visible error and continuation contract. Its editor-unit test checks the component directly; a required Chromium Playwright journey also verifies the rendered guidance, task return URL, storage cleanup and emitted result.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-cancelled/case-event-completion-task-cancelled.component.spec.ts",
+        "tests/editor/case-event-completion-cancelled.spec.ts",
+        "tests/editor/cancelled-task-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host uses synthetic session storage and does not establish consuming-application provider wiring or cutover acceptance."
+      ]
+    },
+    {
       "id": "toolkit-event-start-empty-task-route",
       "family": "toolkit",
       "contract": "When Work Allocation returns no tasks, event start navigates to the no-tasks-available page using the resolved case identity.",
@@ -3026,6 +3191,226 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Verify the no-task route with a consuming application before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-workbasket-empty-options",
+      "family": "toolkit",
+      "contract": "Workbasket filters reflect empty case-type and state option sets, omit unavailable state values when applying, and keep dynamic fields tied to the current selection when responses complete out of order.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should disable case type dropdown if default is filtered out due to CRUD and no other case types",
+            "should disable states dropdown if default is filtered out due to CRUD and no other states"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Workbasket Filters component contracts clears dynamic filters when switching to a jurisdiction without case types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Workbasket Filters component contracts ignores a stale successful response after the selection changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "selective Workbasket Filters entry stops route and input subscriptions when destroyed"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Workbasket filters disables dependent controls when no case types or states are available"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
+      ],
+      "disposition": "redesign",
+      "rationale": "The source tests cover the empty option cases. Core also guards dynamic fields against late successful responses after a selection changes. Core keeps case-type and state filtering in the consuming host; this evidence does not implement or test the host's CRUD authorization policy.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+        "tests/editor/workbasket-filters-component-coverage.spec.ts",
+        "tests/editor/workbasket-filters-entry.spec.ts",
+        "tests/browser/workbasket-filters/workbasket-filters.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The gallery supplies already-filtered option arrays; it does not validate a consuming application's CRUD authorization or provider wiring."
+      ]
+    },
+    {
+      "id": "toolkit-caseworker-service",
+      "family": "toolkit",
+      "contract": "Caseworker identity lookup and staff search preserve the Toolkit service contract in Core.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "looks up a user by IDAM id and records lookup failures",
+            "posts services and search term for staff search",
+            "filters ADMIN and CTSC categories, name matches and empty results",
+            "records and rethrows staff-search failures"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract looks up a caseworker by IDAM id using the Work Allocation endpoint"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract records and rethrows a failed caseworker lookup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract posts the requested services and search term when searching staff"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract returns staff in the requested role category with the Core display shape"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract includes a user once when matching multiple requested role categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract filters names case-insensitively after role filtering"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract trims display names and omits absent email values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract returns no users when the role and name filters do not match"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseworkerService migration contract records and rethrows a failed staff search"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the Toolkit endpoints, request bodies, role-category selection, name filtering and error reporting. Core also trims display names, omits absent email values and returns a multi-category user once; direct tests make those current behaviors explicit.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
+        "tests/editor/caseworker-service.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-judicialworker-service",
+      "family": "toolkit",
+      "contract": "Judicial user lookup preserves the Toolkit Work Allocation request and error contract in Core.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/judicial-worker.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "posts the requested judicial user IDs and service ID to Work Allocation",
+            "reports the HTTP error and rethrows it to the caller"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "JudicialworkerService migration contract posts the requested judicial users and service to Work Allocation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "JudicialworkerService migration contract records and rethrows a failed judicial-user request"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core preserves the Toolkit endpoint, request body and HTTP error propagation. Direct service tests complement the reassignment and task-assignment component tests, which mock this service at their component boundary.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/judicial-worker.service.spec.ts",
+        "tests/editor/judicial-worker-service.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-case-file-document-actions",
+      "family": "toolkit",
+      "contract": "Case-file document actions download the selected file with its original name and bytes and print it only after its popup document loads.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "should call the printDocument function when the triggerDocumentAction function is called with actionType \"document\"",
+            "should call the downloadFile function when the triggerDocumentAction function is called with actionType \"download\""
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "downloads the selected case document with its original filename and bytes"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens the selected case document in the print popup"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/file-view-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core mounts the public case-file reader and verifies downloaded filename and bytes plus a loaded print popup in Chromium. The source tests only verify that the component delegates to the action methods.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
+        "tests/editor/file-view-read.spec.mjs",
+        "tests/editor/file-view-read-host.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-file capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service."
       ]
     }
   ]

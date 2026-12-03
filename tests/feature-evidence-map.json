@@ -1976,6 +1976,11 @@
           "EventStartGuard branch contracts redirects when an event-required task starts outside the event-start route",
           "EventStartGuard branch contracts allows a repeated guard activation on the event-start route without navigating again",
           "EventStartGuard branch contracts blocks ambiguous unselected tasks and routes to the multiple-tasks page",
+          "Event tasks resolver contracts maps the current case and event response to its task list",
+          "Event tasks resolver contracts logs and skips lookup when the current case details are unavailable",
+          "Multiple tasks page spinner contracts uses the resolved case identity on the error page",
+          "Multiple tasks page spinner contracts unregisters the shared spinner when one is active",
+          "Multiple tasks page spinner contracts does not unregister a spinner when none is active",
           "Case resolver fallback branch contracts announces no-read-access when the route has no case ID and safely defaults a missing URL",
           "Case resolver fallback branch contracts reuses a matching cached case on a child route without fetching it again",
           "Case resolver fallback branch contracts routes a bad request and an event-submit not-found to their specific recovery pages",
@@ -1991,12 +1996,22 @@
           "Case edit task completion boundary contracts discards an unrelated task but preserves client language when its description does not identify this event",
           "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id",
           "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day",
-          "Case event lifecycle uses resolved case details when an event starts with no available tasks"
+          "Case event lifecycle uses resolved case details when an event starts with no available tasks",
+          "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route",
+          "Case event task cancellation clears stored completion context and emits successful continuation"
         ],
         "editorDrivers": [
           {
             "projectName": "chromium",
             "title": "empty event task results render the accessible no-task page with the correct tasks link"
+          },
+          {
+            "projectName": "chromium",
+            "title": "ambiguous event tasks render the accessible multiple-tasks page and return link"
+          },
+          {
+            "projectName": "chromium",
+            "title": "cancelled event completion renders its guidance and clears the task context on Continue"
           }
         ]
       }
@@ -3957,6 +3972,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "full-access viewer updates its event button label when callback errors are reported"
+          },
+          {
+            "projectName": "chromium",
             "title": "renders the restricted case viewer for challenged access"
           },
           {
@@ -4384,6 +4403,8 @@
           "Workbasket Filters component contracts selects the first case type in a new jurisdiction when defaults are active",
           "Workbasket Filters component contracts waits for a manual case type selection and clears its filters on deselection",
           "Workbasket Filters component contracts ignores failure from a stale request and recovers from failure in the current request",
+          "Workbasket Filters component contracts ignores a stale successful response after the selection changes",
+          "selective Workbasket Filters entry stops route and input subscriptions when destroyed",
           "Workbasket Filters component contracts keeps an existing alert and focuses the search results when the renderer applies filters",
           "Workbasket Filters component contracts retains active controls when the region is unchanged or the form has no region control"
         ],
@@ -4396,6 +4417,11 @@
           {
             "projectName": "chromium",
             "title": "Workbasket filters applies the selected state with its query parameters and resets",
+            "feature": "workbasket-filters"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Workbasket filters disables dependent controls when no case types or states are available",
             "feature": "workbasket-filters"
           }
         ],
@@ -4486,7 +4512,11 @@
           "Search result component contracts caps the server result count and updates the pagination warning when the result total drops",
           "Search result component contracts maintains a draft offset after delegated page data changes and resets the old sort",
           "Search result component contracts emits the current filter payload on pagination and focuses the page top",
-          "Search result component contracts uses the configured identifiers in the case link and emits the chosen case ID"
+          "Search result component contracts uses the configured identifiers in the case link and emits the chosen case ID",
+          "Search result component contracts does not synthesize a Space selection when native checkbox handling applies",
+          "Search result component contracts uses the Firefox fallback for the legacy Space key event",
+          "Search result component contracts uses the Safari fallback for the legacy Space key event",
+          "Search result component contracts uses the IE/Edge fallback for the legacy Space key event"
         ],
         "package": [
           "package.search-results-installed"
@@ -5053,7 +5083,8 @@
           "Readonly collection table public composition projects declared column order and exact row values through real field readers",
           "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
           "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
-          "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data"
+          "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data",
+          "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data"
         ]
       }
     },
@@ -5145,6 +5176,16 @@
           "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected",
           "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
           "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "downloads the selected case document with its original filename and bytes"
+          },
+          {
+            "projectName": "chromium",
+            "title": "opens the selected case document in the print popup"
+          }
         ]
       }
     },
@@ -5321,6 +5362,31 @@
           "AbstractFieldWriteJourneyComponent navigation contract returns within a nested flag selection before changing the parent page",
           "AbstractFieldWriteJourneyComponent navigation contract starts at the configured first page and saves state when destroyed",
           "AbstractFieldWriteJourneyComponent navigation contract updates parent pages only within the configured range"
+        ]
+      }
+    },
+    {
+      "feature": "CaseworkerService migration contract",
+      "contracts": {
+        "editorUnit": [
+          "CaseworkerService migration contract looks up a caseworker by IDAM id using the Work Allocation endpoint",
+          "CaseworkerService migration contract records and rethrows a failed caseworker lookup",
+          "CaseworkerService migration contract posts the requested services and search term when searching staff",
+          "CaseworkerService migration contract returns staff in the requested role category with the Core display shape",
+          "CaseworkerService migration contract includes a user once when matching multiple requested role categories",
+          "CaseworkerService migration contract filters names case-insensitively after role filtering",
+          "CaseworkerService migration contract trims display names and omits absent email values",
+          "CaseworkerService migration contract returns no users when the role and name filters do not match",
+          "CaseworkerService migration contract records and rethrows a failed staff search"
+        ]
+      }
+    },
+    {
+      "feature": "JudicialworkerService migration contract",
+      "contracts": {
+        "editorUnit": [
+          "JudicialworkerService migration contract posts the requested judicial users and service to Work Allocation",
+          "JudicialworkerService migration contract records and rethrows a failed judicial-user request"
         ]
       }
     }
