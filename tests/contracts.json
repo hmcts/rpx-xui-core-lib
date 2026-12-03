@@ -3082,6 +3082,7 @@
       "Editor date input legacy contracts date input reports mandatory and partial values through the legacy validator",
       "Editor date input legacy contracts date input write and callback preserve the legacy padded value",
       "Editor date input legacy contracts date input retains legacy touched callback and destruction behavior",
+      "Analytics window injection constructs both analytics services with the browser default and respects a consumer override",
       "Media viewer handoff does not register a listener when the popup is blocked",
       "Media viewer handoff sends to the current origin and stops after the matching acknowledgement",
       "Media viewer handoff ignores acknowledgements from the wrong origin, window or token",

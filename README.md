@@ -55,6 +55,7 @@ Import browser capabilities from their selective `@hmcts/rpx-xui-core-lib/` entr
 
 - [Architecture, package layout, Node and translation contracts, compatibility and release assurance](docs/architecture-and-release.md)
 - [Component and consumer migration reference](docs/migration-reference.md)
+- Analytics setup: `browser/window` now provides a lazy browser default; explicit `windowToken` overrides remain supported. Server rendering must supply an override before resolving the token.
 - [Visual testing](tests/visual/README.md) and [three-browser checks](tests/scheduled-browser/README.md)
 
 Publication and full consumer compatibility remain blocked; review the linked guides and real consumer evidence before adoption.

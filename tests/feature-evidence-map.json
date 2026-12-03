@@ -3158,6 +3158,7 @@
       "feature": "Case editor: media viewer handoff",
       "contracts": {
         "editorUnit": [
+          "Analytics window injection constructs both analytics services with the browser default and respects a consumer override",
           "Media viewer handoff does not register a listener when the popup is blocked",
           "Media viewer handoff sends to the current origin and stops after the matching acknowledgement",
           "Media viewer handoff ignores acknowledgements from the wrong origin, window or token",

@@ -1,7 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { WindowService } from '../../projects/core-lib/case/editor-source/lib/shared/services/window/window.service';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { windowToken } from '@hmcts/rpx-xui-core-lib/browser/window';
+import { GoogleAnalyticsService } from '@hmcts/rpx-xui-core-lib/ui/google-analytics';
+import { GoogleTagManagerService } from '@hmcts/rpx-xui-core-lib/ui/google-tag-manager';
 
 export const registered = true;
+
+describe('Analytics window injection', () => {
+  it('constructs both analytics services with the browser default and respects a consumer override', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    expect(TestBed.inject(windowToken)).toBe(window);
+    expect(TestBed.inject(GoogleAnalyticsService)).toBeInstanceOf(GoogleAnalyticsService);
+    expect(TestBed.inject(GoogleTagManagerService)).toBeInstanceOf(GoogleTagManagerService);
+    TestBed.resetTestingModule();
+    const suppliedWindow = {};
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: windowToken, useValue: suppliedWindow }] });
+    expect(TestBed.inject(windowToken)).toBe(suppliedWindow);
+    expect(TestBed.inject(GoogleAnalyticsService)).toBeInstanceOf(GoogleAnalyticsService);
+    expect(TestBed.inject(GoogleTagManagerService)).toBeInstanceOf(GoogleTagManagerService);
+  });
+});
 
 describe('Media viewer handoff', () => {
   const token = 'synthetic-token';
