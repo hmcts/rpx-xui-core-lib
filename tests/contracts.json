@@ -2564,6 +2564,18 @@
       {
         "projectName": "chromium",
         "title": "opens the selected case document in the print popup"
+      },
+      {
+        "projectName": "chromium",
+        "title": "opens the selected document through the action menu with Enter"
+      },
+      {
+        "projectName": "chromium",
+        "title": "opens the move-folder dialog from an authorized document menu"
+      },
+      {
+        "projectName": "chromium",
+        "title": "hides Change folder for a read-only document"
       }
     ]
   },
@@ -4412,7 +4424,9 @@
       "CaseworkerService migration contract returns no users when the role and name filters do not match",
       "CaseworkerService migration contract records and rethrows a failed staff search",
       "JudicialworkerService migration contract posts the requested judicial users and service to Work Allocation",
-      "JudicialworkerService migration contract records and rethrows a failed judicial-user request"
+      "JudicialworkerService migration contract records and rethrows a failed judicial-user request",
+      "Case file document actions adds Change folder only when moving is permitted",
+      "Case file document actions emits the corresponding output for each available menu action"
     ]
   },
   "cookieBannerUnit": {

@@ -3366,7 +3366,7 @@
     {
       "id": "toolkit-case-file-document-actions",
       "family": "toolkit",
-      "contract": "Case-file document actions download the selected file with its original name and bytes and print it only after its popup document loads.",
+      "contract": "Case-file action menus preserve the available user actions and permission gate; browser contracts verify keyboard activation, authorized move-dialog entry, downloads and print-popup readiness.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
@@ -3374,6 +3374,17 @@
           "scenarios": [
             "should call the printDocument function when the triggerDocumentAction function is called with actionType \"document\"",
             "should call the downloadFile function when the triggerDocumentAction function is called with actionType \"download\""
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-document-actions/case-file-view-folder-document-actions.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should create",
+            "should emit changeFolderAction on clicking \"Change folder\" button",
+            "should emit openInANewTabAction on clicking \"Open in a new tab\" button",
+            "should emit downloadAction on clicking \"Download\" button",
+            "should emit printAction on clicking \"Print\" button"
           ]
         }
       ],
@@ -3391,17 +3402,47 @@
             "projectName": "chromium",
             "title": "opens the selected case document in the print popup"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case file document actions adds Change folder only when moving is permitted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case file document actions emits the corresponding output for each available menu action"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens the selected document through the action menu with Enter"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens the move-folder dialog from an authorized document menu"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "hides Change folder for a read-only document"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "redesign",
-      "rationale": "Core mounts the public case-file reader and verifies downloaded filename and bytes plus a loaded print popup in Chromium. The source tests only verify that the component delegates to the action methods.",
+      "rationale": "Core tests the four action outputs and move-dialog payload, then exercises the public reader in Chromium for keyboard activation, authorized move-dialog entry, read-only suppression, exact downloaded bytes and popup readiness. The browser harness verifies the dialog opens; selection, save and emitted category are covered by unit contracts. This extends the source component tests while preserving local-only document services.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
         "tests/editor/file-view-read.spec.mjs",
-        "tests/editor/file-view-read-host.ts"
+        "tests/editor/file-view-read-host.ts",
+        "tests/editor/file-view-folder-document-actions.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-file capability maintainer and SDET",
@@ -3410,7 +3451,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service."
+        "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service.",
+        "The browser host records the Media Viewer handoff at the WindowService boundary; it does not open a real external Media Viewer or validate consumer route/provider wiring.",
+        "The browser harness does not verify rendered folder choices or click Save; dialog payload and category selection/save behavior remain covered by unit contracts, not a full browser move journey."
       ]
     }
   ]

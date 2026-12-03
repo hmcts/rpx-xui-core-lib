@@ -5175,7 +5175,9 @@
           "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
           "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected",
           "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
-          "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"
+          "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection",
+          "Case file document actions adds Change folder only when moving is permitted",
+          "Case file document actions emits the corresponding output for each available menu action"
         ],
         "editorDrivers": [
           {
@@ -5185,6 +5187,18 @@
           {
             "projectName": "chromium",
             "title": "opens the selected case document in the print popup"
+          },
+          {
+            "projectName": "chromium",
+            "title": "opens the selected document through the action menu with Enter"
+          },
+          {
+            "projectName": "chromium",
+            "title": "opens the move-folder dialog from an authorized document menu"
+          },
+          {
+            "projectName": "chromium",
+            "title": "hides Change folder for a read-only document"
           }
         ]
       }

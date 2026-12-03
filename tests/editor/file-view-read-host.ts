@@ -26,6 +26,8 @@ import {
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
 const DOCUMENTS_KEY = 'core-file-view-documents';
+type FileViewWindowAction = { action: 'openOnNewTab'; url: string } |
+  { action: 'openOnNewTabWithMessage'; url: string; message: string; token: string };
 
 @Component({
   selector: 'xui-file-view-read-browser-host',
@@ -36,7 +38,7 @@ class FileViewReadBrowserHost implements OnInit {
   @ViewChild('fileView', { read: ViewContainerRef, static: true })
   private fileView: ViewContainerRef;
   public caseField = Object.assign(new CaseField(), {
-    acls: [{ role: 'caseworker', update: true }]
+    acls: [{ role: 'caseworker', update: !new URLSearchParams(location.search).has('read-only') }]
   });
 
   public ngOnInit(): void {
@@ -95,6 +97,8 @@ function persistDocuments(data: CategoriesAndDocuments): void {
 
 export async function createFileViewReadHost(): Promise<void> {
   TestBed.resetTestingModule();
+  const windowActions: FileViewWindowAction[] = [];
+  Object.assign(window, { __coreFileViewWindowActions: windowActions });
   if (!sessionStorage.getItem(DOCUMENTS_KEY)) {
     persistDocuments(initialDocuments());
   }
@@ -120,7 +124,12 @@ export async function createFileViewReadHost(): Promise<void> {
       { provide: DocumentManagementService, useValue: documentManagementService },
       { provide: LoadingService, useValue: { register: (): string => 'file-view-loading', unregister: (): void => undefined } },
       { provide: SessionStorageService, useValue: { getItem: (key: string) => sessionStorage.getItem(key) } },
-      { provide: WindowService, useValue: { openOnNewTab: (): void => undefined, openOnNewTabWithMessage: (): void => undefined } },
+      { provide: WindowService, useValue: {
+        openOnNewTab: (url: string): void => { windowActions.push({ action: 'openOnNewTab', url }); },
+        openOnNewTabWithMessage: (url: string, message: string, token: string): void => {
+          windowActions.push({ action: 'openOnNewTabWithMessage', url, message, token });
+        }
+      } },
       { provide: CaseNotifier, useValue: { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } } },
       { provide: AbstractAppConfig, useValue: { getIcpJurisdictions: (): string[] => [] } },
       { provide: FormatTranslatorService, useValue: { showOnlyDates: (value: string) => value, removeTime: (value: string) => value } },

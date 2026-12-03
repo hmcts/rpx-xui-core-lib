@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
-async function openDocumentActions(page, documentName) {
-  await page.goto('/?file-view-read');
+async function openDocumentActions(page, documentName, query = '') {
+  await page.goto(`/?file-view-read${query}`);
   await expect(page.getByRole('heading', { name: 'Case file' })).toBeVisible();
   const controls = page.locator('ccd-case-file-view-field');
   await controls.getByLabel('Beers folder, 3 documents').click();
@@ -42,4 +42,37 @@ test('opens the selected case document in the print popup', async ({ page }) => 
   await popup.waitForURL('**/fixtures/lager.pdf');
   await expect(popup.getByRole('heading', { name: 'Case document for printing' })).toBeVisible();
   await expect.poll(() => popup.evaluate(() => window.name)).toBe('core-print-after-load');
+});
+
+test('opens the selected document through the action menu with Enter', async ({ page }) => {
+  await openDocumentActions(page, 'Lager encyclopedia\\.pdf');
+
+  const openAction = page.locator('.overlay-menu__item').filter({ hasText: 'Open in a new tab' });
+  await openAction.focus();
+  await expect(openAction).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.overlay-menu')).toBeHidden();
+
+  const [action] = await page.evaluate(() => Reflect.get(window, '__coreFileViewWindowActions'));
+  expect(action.action).toBe('openOnNewTabWithMessage');
+  const url = new URL(action.url, page.url());
+  expect(url.pathname).toBe('/media-viewer');
+  expect(url.searchParams.get('mvToken')).toBe(action.token);
+  expect(JSON.parse(action.message).document_filename).toBe('Lager encyclopedia.pdf');
+});
+
+test('opens the move-folder dialog from an authorized document menu', async ({ page }) => {
+  await openDocumentActions(page, 'Lager encyclopedia\\.pdf');
+  await page.getByText('Change folder', { exact: true }).click();
+
+  const dialog = page.locator('mat-dialog-container');
+  await expect(dialog.getByRole('heading', { name: 'Move File' })).toBeVisible();
+});
+
+test('hides Change folder for a read-only document', async ({ page }) => {
+  await openDocumentActions(page, 'Lager encyclopedia\\.pdf', '&read-only');
+
+  await expect(page.locator('.overlay-menu')).toBeVisible();
+  await expect(page.locator('.overlay-menu__item')).toHaveCount(3);
+  await expect(page.getByText('Change folder', { exact: true })).toHaveCount(0);
 });
