@@ -3167,6 +3167,8 @@
       "Search and editor field registry preserves first-custom-token precedence and legacy malformed launcher handling",
       "Search result data transport keeps classic search GET filters and releases its loading token on response",
       "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error",
+      "Search result table accessibility moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter false",
+      "Search result table accessibility moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter true",
       "Search result table accessibility names case selection and disables ineligible rows",
       "Search result table accessibility emits one consumer sort for one keyboard activation",
       "Search result table accessibility keeps selection labels local to each result table",

@@ -58,6 +58,9 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   @Input()
   public defaults?: WorkbasketDefaults;
 
+  @Input()
+  public resultsHeadingId?: string | null;
+
   @Output()
   public onApply: EventEmitter<WorkbasketApplyEvent> = new EventEmitter();
 
@@ -428,7 +431,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   private setFocusToTop() {
     window.scrollTo(0, 0);
 
-    const topContainer = document.getElementById('search-result-heading__text');
+    const topContainer = document.getElementById(this.resultsHeadingId ?? 'search-result-heading__text');
     if (topContainer) {
       topContainer.focus();
     }

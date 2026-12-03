@@ -438,6 +438,8 @@ The task resolver now has direct Core contracts for reading `eventId` and `caseI
 
 ### Workbasket Filters selective entry (in progress)
 
+When composing filters with Core results, bind `[resultsHeadingId]="results.headingId"` and declare `#results` on the intended `ccd-search-result`. Both `rpx-workbasket-filters` and the `ccd-workbasket-filters` adapter forward this optional destination. Core results use unique heading IDs, so each filter instance needs its own target. Omitting the input retains the legacy fixed-ID lookup; it cannot identify a Core results table. The target must be rendered when Apply runs.
+
 `@hmcts/rpx-xui-core-lib/case/workbasket-filters` provides the jurisdiction, case-type and state selection, query/default precedence, apply/reset events and storage ports. Import this entry directly; it does not require the case-editor entry. Hosts provide the filter data, storage, alert-preservation and jurisdiction-announcement ports, and project their own field renderer through `ng-template`. The Toolkit compatibility component keeps its `ccd-workbasket-filters` selector and supplies the existing conditional-show directive and field writer.
 
 Provide `WORKBASKET_INPUT_SOURCE`, `WORKBASKET_FILTER_STORAGE`, `WORKBASKET_ALERTS` and `WORKBASKET_JURISDICTION` in the host injector. The projected template receives `workbasketInputs`, `formGroup`, `selected` and an `apply(init)` callback. The Core module has no default providers, so applications keep control of their HTTP and browser-storage services.

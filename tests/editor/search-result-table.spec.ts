@@ -1,7 +1,7 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChangeDetectorRef, Component, DebugElement, ViewChild, ViewContainerRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { FormGroup } from '@angular/forms';
@@ -20,7 +20,9 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SearchResultComponent, SearchResultModule, SearchResultView } from '@hmcts/rpx-xui-core-lib/case/search-results';
 
 import { PaletteModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/palette.module';
+import { WorkbasketFiltersModule as LegacyWorkbasketFiltersModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/workbasket-filters/workbasket-filters.module';
 import { connectFixtureViewer } from './search-viewer-session';
+import { WorkbasketFiltersComponent, WorkbasketFiltersModule, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { FieldWriteComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-write.component';
 import { PaletteService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/palette.service';
 
@@ -31,6 +33,13 @@ const locked = '5555666677778888';
   standalone: false,
   template: `
     <ng-container #writer></ng-container>
+    @if (showWorkbasket) {
+      @if (legacyWorkbasket) {
+        <ccd-workbasket-filters [jurisdictions]="[]" [resultsHeadingId]="workbasketHeadingId"></ccd-workbasket-filters>
+      } @else {
+        <rpx-workbasket-filters [jurisdictions]="[]" [resultsHeadingId]="workbasketHeadingId"></rpx-workbasket-filters>
+      }
+    }
     @for (id of tables; track id) {
       <ccd-search-result [selectionEnabled]="true" [consumerSortingEnabled]="pages[id]?.delegated ?? true" [page]="pages[id]?.page ?? 1"
         [jurisdiction]="jurisdiction" [caseType]="caseType" [preSelectedCases]="preSelectedCases" caseLinkUrlTemplate="/cases/case_id"
@@ -40,6 +49,9 @@ const locked = '5555666677778888';
   `
 })
 class ResultsHost {
+  showWorkbasket = false;
+  legacyWorkbasket = false;
+  workbasketHeadingId?: string;
   @ViewChild('writer', { read: ViewContainerRef, static: true }) writer: ViewContainerRef;
   tables = [0];
   pages: { page: number; delegated: boolean; metadata: { totalPagesCount: number; totalResultsCount: number }; view?: SearchResultView }[] = [];
@@ -67,14 +79,19 @@ class ResultsHost {
 })
 class StandaloneResultsHost extends ResultsHost {}
 
-async function createTables({ count = 1, view, total = 2, activityUrl = '', withEditor = false, pages = [], preSelectedCases = [] }: {
+async function createTables({ count = 1, view, total = 2, activityUrl = '', withEditor = false, pages = [], preSelectedCases = [], captureFixture }: {
+  captureFixture?: (fixture: ComponentFixture<ResultsHost>) => void;
   count?: number; view?: SearchResultView; total?: number; activityUrl?: string; withEditor?: boolean; pages?: ResultsHost['pages'];
   preSelectedCases?: SearchResultComponent['preSelectedCases'];
 } = {}) {
   await TestBed.configureTestingModule({
-    imports: [SearchResultModule, ...(withEditor ? [StoreModule.forRoot({}), EffectsModule.forRoot([]), PaletteModule] : [])],
+    imports: [SearchResultModule, WorkbasketFiltersModule, LegacyWorkbasketFiltersModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), ...(withEditor ? [PaletteModule] : [])],
     declarations: [ResultsHost],
     providers: [
+      { provide: WORKBASKET_INPUT_SOURCE, useValue: { getWorkbasketInputs: () => of([]) } },
+      { provide: WORKBASKET_JURISDICTION, useValue: { announceSelectedJurisdiction: (): void => undefined } },
+      { provide: WORKBASKET_ALERTS, useValue: { isPreserveAlerts: () => false, setPreserveAlerts: (): void => undefined } },
+      { provide: WORKBASKET_FILTER_STORAGE, useValue: { getLocalStorage: (): string | null => null, setLocalStorage: (): void => undefined } },
       provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
       CaseReferencePipe, AuthService, HttpService, HttpErrorService, LoadingService, DocumentManagementService,
       { provide: CasesService, useValue: {} },
@@ -89,6 +106,7 @@ async function createTables({ count = 1, view, total = 2, activityUrl = '', with
       } }
     ]
   }).compileComponents();
+  connectFixtureViewer(TestBed.inject(Store));
   const fixture = TestBed.createComponent(ResultsHost);
   fixture.componentInstance.tables = Array.from({ length: count }, (_, i) => i);
   if (view) fixture.componentInstance.view = view;
@@ -97,10 +115,36 @@ async function createTables({ count = 1, view, total = 2, activityUrl = '', with
   fixture.componentInstance.pagination = { totalPagesCount: Math.ceil(total / 25), totalResultsCount: total };
   fixture.detectChanges();
   await fixture.whenStable();
+  captureFixture?.(fixture);
   return fixture.debugElement.queryAll(By.directive(SearchResultComponent));
 }
 
 describe('Search result table accessibility', () => {
+  it.each([false, true])('moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter %s', async legacy => {
+    let fixture!: ComponentFixture<ResultsHost>;
+    await createTables({ count: 2, withEditor: legacy, captureFixture: created => { fixture = created; } });
+    fixture.componentInstance.legacyWorkbasket = legacy;
+    fixture.componentInstance.showWorkbasket = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const headings = Array.from(fixture.nativeElement.querySelectorAll('caption h2')) as HTMLElement[];
+    expect(headings).toHaveLength(2);
+    const filters = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    fixture.componentInstance.workbasketHeadingId = headings[1].id;
+    filters.selected.jurisdiction = { id: 'TEST', name: 'Test', caseTypes: [] };
+    filters.selected.caseType = { id: 'Sample', name: 'Sample', states: [] };
+    filters.selected.formGroup = new FormGroup({});
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.workbasket-filters-apply') as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    button.focus();
+    await userEvent.keyboard('[Enter]');
+    expect(document.activeElement).toBe(headings[1]);
+    expect(document.activeElement).not.toBe(headings[0]);
+  });
+
   it('names case selection and disables ineligible rows', async () => {
     const [fixture] = await createTables();
     const table = page.elementLocator(fixture.nativeElement);
