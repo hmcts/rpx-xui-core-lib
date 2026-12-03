@@ -69,6 +69,25 @@ test('opens the move-folder dialog from an authorized document menu', async ({ p
   await expect(dialog.getByRole('heading', { name: 'Move File' })).toBeVisible();
 });
 
+test('submits the chosen destination folder for the selected document', async ({ page }) => {
+  await openDocumentActions(page, 'Lager encyclopedia\\.pdf');
+  await page.getByText('Change folder', { exact: true }).click();
+
+  const dialog = page.locator('mat-dialog-container');
+  await expect(dialog.locator('.folder')).toHaveCount(2);
+  await dialog.getByText('Wines', { exact: true }).click();
+  await expect(dialog.locator('input#wines')).toBeChecked();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem('core-file-view-moves') ?? '[]')))
+    .toEqual([{
+      caseId: 'case-1',
+      caseVersion: 7,
+      attributePath: 'caseDocuments.Lager encyclopedia.pdf',
+      newCategory: 'wines'
+    }]);
+});
+
 test('hides Change folder for a read-only document', async ({ page }) => {
   await openDocumentActions(page, 'Lager encyclopedia\\.pdf', '&read-only');
 

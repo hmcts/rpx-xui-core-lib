@@ -5198,6 +5198,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "submits the chosen destination folder for the selected document"
+          },
+          {
+            "projectName": "chromium",
             "title": "hides Change folder for a read-only document"
           }
         ]

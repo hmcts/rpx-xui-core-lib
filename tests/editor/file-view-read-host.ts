@@ -26,6 +26,7 @@ import {
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
 const DOCUMENTS_KEY = 'core-file-view-documents';
+const DOCUMENT_MOVES_KEY = 'core-file-view-moves';
 type FileViewWindowAction = { action: 'openOnNewTab'; url: string } |
   { action: 'openOnNewTabWithMessage'; url: string; message: string; token: string };
 
@@ -105,7 +106,13 @@ export async function createFileViewReadHost(): Promise<void> {
   sessionStorage.setItem('userDetails', JSON.stringify({ roles: ['caseworker'] }));
 
   const caseFileViewService = {
-    getCategoriesAndDocuments: () => of(readDocuments())
+    getCategoriesAndDocuments: () => of(readDocuments()),
+    updateDocumentCategory: (caseId: string, caseVersion: number, attributePath: string, newCategory: string) => {
+      const moves = JSON.parse(sessionStorage.getItem(DOCUMENT_MOVES_KEY) ?? '[]');
+      moves.push({ caseId, caseVersion, attributePath, newCategory });
+      sessionStorage.setItem(DOCUMENT_MOVES_KEY, JSON.stringify(moves));
+      return of(true);
+    }
   };
   const documentManagementService = {
     isHtmlDocument: () => false,

@@ -3429,6 +3429,13 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
+            "title": "submits the chosen destination folder for the selected document"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
             "title": "hides Change folder for a read-only document"
           }
         }
@@ -3437,7 +3444,7 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "redesign",
-      "rationale": "Core tests the four action outputs and move-dialog payload, then exercises the public reader in Chromium for keyboard activation, authorized move-dialog entry, read-only suppression, exact downloaded bytes and popup readiness. The browser harness verifies the dialog opens; selection, save and emitted category are covered by unit contracts. This extends the source component tests while preserving local-only document services.",
+      "rationale": "Core tests the four action outputs and move-dialog payload, then exercises the public reader in Chromium for keyboard activation, authorized move-dialog entry, rendered destination selection and save submission, read-only suppression, exact downloaded bytes and popup readiness. The browser host records the move-service boundary while keeping document services local.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
         "tests/editor/file-view-read.spec.mjs",
@@ -3453,7 +3460,7 @@
       "gaps": [
         "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service.",
         "The browser host records the Media Viewer handoff at the WindowService boundary; it does not open a real external Media Viewer or validate consumer route/provider wiring.",
-        "The browser harness does not verify rendered folder choices or click Save; dialog payload and category selection/save behavior remain covered by unit contracts, not a full browser move journey."
+        "The browser host verifies the selected category and service arguments, not the live document service response, refreshed category list or consuming-application provider wiring."
       ]
     }
   ]

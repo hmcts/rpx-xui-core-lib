@@ -306,6 +306,7 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
     const dialogRef = this.dialog.open(CaseFileViewFolderSelectorComponent, {
       data: { categories: this.categories, document: node }
     });
+    dialogRef.componentRef?.changeDetectorRef.detectChanges();
 
     dialogRef.afterClosed().subscribe(newCatId => {
       if (newCatId) {
