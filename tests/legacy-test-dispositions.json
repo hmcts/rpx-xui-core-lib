@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 65 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 67 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -3461,6 +3461,68 @@
         "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service.",
         "The browser host records the Media Viewer handoff at the WindowService boundary; it does not open a real external Media Viewer or validate consumer route/provider wiring.",
         "The browser host verifies the selected category and service arguments, not the live document service response, refreshed category list or consuming-application provider wiring."
+      ]
+    },
+    {
+      "id": "toolkit-case-access-outcome-pages",
+      "family": "toolkit",
+      "contract": "The specific-access request outcome pages show the correct result and retain the case-specific destination links.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should create component and show the correct message",
+            "should show the correct message for heading",
+            "should elements have correct message",
+            "should have the correct Case Reference in the \"Review specific access\" link URL"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-success/case-specific-access-success.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should create component and show the correct Case Reference",
+            "should have the correct Case Reference in the \"View case file\" link URL"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit specific-access rejection page shows its case context and return destinations"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit specific-access success page shows the requested case and My access destination"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core renders both real outcome components in Chromium, checking the visible result and case-specific navigation using the route context each component consumes.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-success/case-specific-access-success.component.spec.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/editor/case-viewer-host.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host supplies synthetic ActivatedRoute data and an identity translation pipe; real application route/provider wiring and translated production content remain unverified."
       ]
     }
   ]

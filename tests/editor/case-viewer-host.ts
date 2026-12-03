@@ -13,6 +13,8 @@ import { CaseView } from '../../projects/core-lib/case/editor-source/lib/shared/
 import { CaseViewerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-viewer.component';
 import { CaseFullAccessViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component';
 import { CaseBasicAccessViewComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-basic-access-view/case-basic-access-view.component';
+import { CaseReviewSpecificAccessRejectComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component';
+import { CaseSpecificAccessSuccessComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/case-specific-access-success/case-specific-access-success.component';
 import { EventTriggerComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/event-trigger/event-trigger.component';
 import { CaseNotifier } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case.notifier';
 import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
@@ -125,6 +127,35 @@ export function emitCaseViewerDetails(accessProcess: string, accessGranted: stri
 export function readCaseViewerRequestUrl() {
   const component = fixture.debugElement.query(By.directive(CaseBasicAccessViewComponent)).componentInstance as CaseBasicAccessViewComponent;
   return component.getRequestUrl(component.accessType);
+}
+
+export async function createCaseAccessOutcomeHost(outcome: 'success' | 'rejected') {
+  TestBed.resetTestingModule();
+  await TestBed.configureTestingModule({
+    imports: [CommonModule],
+    declarations: [CaseReviewSpecificAccessRejectComponent, CaseSpecificAccessSuccessComponent, TranslateStub],
+    providers: [{
+      provide: ActivatedRoute,
+      useValue: {
+        snapshot: {
+          params: { cid: '1234123412341234' },
+          data: {
+            case: {
+              case_id: 'CASE-123',
+              case_type: { id: 'civil', jurisdiction: { id: 'IA' } }
+            }
+          }
+        }
+      }
+    }]
+  }).compileComponents();
+
+  const fixture = outcome === 'rejected'
+    ? TestBed.createComponent(CaseReviewSpecificAccessRejectComponent)
+    : TestBed.createComponent(CaseSpecificAccessSuccessComponent);
+  document.body.appendChild(fixture.nativeElement);
+  fixture.detectChanges();
+  return true;
 }
 
 async function createHost(routeData: Record<string, unknown>) {
