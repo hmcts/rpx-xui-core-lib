@@ -7,7 +7,7 @@ import { createRichTextHost, readRichTextSetValueId, readRichTextValue, setRichT
 import { createDatetimeToggleHost, refreshDatetimeToggleHost } from './datetime-toggle-host';
 import { createDialog } from './collection-dialog-host';
 import { createCaseFlagHost, readCaseFlagSelection, readCaseFlagState } from './case-flags-host';
-import { createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, readCaseViewerRequestUrl } from './case-viewer-host';
+import { createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, notifyCaseViewerCallbackErrors, readCaseViewerRequestUrl } from './case-viewer-host';
 import { createDocumentUploadHost, readDocumentUploadState, resolveDocumentUpload } from './document-upload-host';
 import { createLinkedCasesBackHost, createLinkedCasesHost, createUnlinkJourneyHost, readLinkedCasesBackNavigation, readLinkedCasesState, readUnlinkJourneyState, reloadLinkedCases } from './linked-cases-host';
 import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summary-host';
@@ -39,6 +39,7 @@ Object.assign(globalThis, {
   readCaseFlagState,
   createCaseViewerHost,
   createCaseViewerFullAccessHost,
+  notifyCaseViewerCallbackErrors,
   createCaseViewerNotifierHost,
   emitCaseViewerDetails,
   readCaseViewerRequestUrl,

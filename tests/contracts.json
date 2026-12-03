@@ -2479,6 +2479,10 @@
       },
       {
         "projectName": "chromium",
+        "title": "full-access viewer updates its event button label when callback errors are reported"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the restricted case viewer for challenged access"
       },
       {

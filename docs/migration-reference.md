@@ -278,6 +278,8 @@ Cancelling an event restores the previous query parameters and fragment, includi
 
 The resolver reuses a cached case only when its ID matches the route. A matching child route keeps the current view without emitting another case notification. Returning to the matching root route announces it again. For a different ID, the resolver loads the requested case or draft and writes its ID, jurisdiction and case type to `caseInfo` after a successful load. Lookups that redirect on a 403 or 404 resolve to `null` and leave `caseInfo` untouched. A 401 still rejects the lookup.
 
+In the full-access viewer, a callback-error notification updates the visible event-trigger button label to the warning continuation text. A Chromium journey exercises that change through the rendered viewer and event-trigger component; it does not establish consuming-application callback or service wiring.
+
 ### Toolkit search results
 
 Run `yarn start` and open `http://localhost:4307/search-results` to select synthetic cases, sort columns locally and change pages. The delegated mode shows the sort and page events a host receives when it owns those operations.

@@ -497,6 +497,18 @@ test('renders the migrated full-access case tab and field', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test('full-access viewer updates its event button label when callback errors are reported', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseViewerFullAccessHost());
+
+  await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeVisible();
+  await page.evaluate(() => globalThis.notifyCaseViewerCallbackErrors());
+  await expect(page.getByRole('button', { name: 'Ignore Warning and Go', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('renders the restricted case viewer for challenged access', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

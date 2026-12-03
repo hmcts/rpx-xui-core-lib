@@ -2806,6 +2806,13 @@
         {
           "lane": "editorUnit",
           "id": "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "full-access viewer updates its event button label when callback errors are reported"
+          }
         }
       ],
       "entryPoints": [
@@ -2815,7 +2822,8 @@
       "rationale": "Core mounts the real CaseViewerModule and full-access template, Material tabs, field readers and event selector. It verifies observable rendered behavior and subscription cleanup rather than calling the component in isolation.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
-        "tests/editor/full-access-view.spec.ts"
+        "tests/editor/full-access-view.spec.ts",
+        "tests/editor/runner.spec.mjs"
       ],
       "owner": {
         "role": "Toolkit case-viewer maintainer and SDET",
