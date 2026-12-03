@@ -39,6 +39,8 @@ node scripts/core-yarn.mjs test:all
 
 The full gate builds and lints the library, checks the packed package, runs native and browser tests, and checks the required evidence inventory. It deletes previous `test-results/` and uses shared ports; preserve any reports you need and avoid concurrent browser runs in the same checkout. Local results do not establish CI, release or consumer acceptance. The search-results browser contract clears the translation cache, checks Welsh headings for all seven Toolkit field types, and verifies case content remains unchanged.
 
+Search-result keyboard correction: Core invokes the browser predicates and synthesizes the legacy Space-key selection only for Firefox, Safari and IE/Edge. Other browsers use the checkbox's native `change` event. This corrects an inherited Toolkit predicate-reference bug and follows the existing Core case-list behavior; consumer keyboard behavior still needs validation during adoption.
+
 The rich-text editor accepts legacy `<strong>` and `<em>` markup but saves those styles as Docmosis `<b>` and `<i>` tags. It preserves intentional blank paragraphs for document output while keeping a fully empty field empty. These are deliberate Core formatting choices; verify the consuming application and document generation path before adoption.
 
 When Work Allocation returns no event tasks, Core uses the case already resolved on the route to reach the no-tasks page. Toolkit indexed the empty task list and generated invalid `undefined` route segments; Core covers the correction with a unit contract and a Chromium journey. Consumer route confirmation remains open.

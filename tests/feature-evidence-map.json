@@ -4508,7 +4508,11 @@
           "Search result component contracts caps the server result count and updates the pagination warning when the result total drops",
           "Search result component contracts maintains a draft offset after delegated page data changes and resets the old sort",
           "Search result component contracts emits the current filter payload on pagination and focuses the page top",
-          "Search result component contracts uses the configured identifiers in the case link and emits the chosen case ID"
+          "Search result component contracts uses the configured identifiers in the case link and emits the chosen case ID",
+          "Search result component contracts does not synthesize a Space selection when native checkbox handling applies",
+          "Search result component contracts uses the Firefox fallback for the legacy Space key event",
+          "Search result component contracts uses the Safari fallback for the legacy Space key event",
+          "Search result component contracts uses the IE/Edge fallback for the legacy Space key event"
         ],
         "package": [
           "package.search-results-installed"
