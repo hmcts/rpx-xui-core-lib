@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 59 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 61 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -2973,6 +2973,106 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-event-start-task-resolver",
+      "family": "toolkit",
+      "contract": "The event task resolver uses the route's event and case query parameters with the current case type and jurisdiction, returns the task list from the Work Allocation response, and logs without requesting tasks when case details are unavailable.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/resolvers/event-tasks-resolver.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should resolve to get tasks by case id and event id",
+            "should log a message and not call getTasksByCaseIdAndEventId when caseInfo is not available"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event tasks resolver contracts maps the current case and event response to its task list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event tasks resolver contracts logs and skips lookup when the current case details are unavailable"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core tests the route query parameters and exact service arguments, then asserts the returned task list. This strengthens the Toolkit success spec, which sets route params although the resolver reads query parameters and only checks that a call occurred.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/resolvers/event-tasks-resolver.service.spec.ts",
+        "tests/editor/event-start-resolution.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consuming applications must validate resolver providers and real Work Allocation service wiring before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-event-start-multiple-tasks-page",
+      "family": "toolkit",
+      "contract": "When a user is redirected because an event can complete multiple tasks, the error page retains the resolved case identity, releases only a registered shared spinner, and provides an accessible return to the case tasks tab.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should display error message multiple-tasks-exist",
+            "should not call unregisterSharedSpinner if hasSharedSpinner returns false",
+            "should call unregisterSharedSpinner if hasSharedSpinner returns true"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Multiple tasks page spinner contracts uses the resolved case identity on the error page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multiple tasks page spinner contracts unregisters the shared spinner when one is active"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multiple tasks page spinner contracts does not unregister a spinner when none is active"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "ambiguous event tasks render the accessible multiple-tasks page and return link"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core preserves the component lifecycle contract and extends the source unit assertions with a real Chromium render of the error summary, heading and route link. The journey uses synthetic case details and does not establish consumer routing or assistive-technology acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
+        "tests/editor/event-start-resolution.spec.ts",
+        "tests/editor/event-start-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consuming applications must verify real route resolution and return navigation before cutover."
+      ]
     },
     {
       "id": "toolkit-event-start-empty-task-route",

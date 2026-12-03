@@ -51,6 +51,19 @@ test('empty event task results render the accessible no-task page with the corre
   expect(errors).toEqual([]);
 });
 
+test('ambiguous event tasks render the accessible multiple-tasks page and return link', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createMultipleTasksEventStartHost());
+
+  await expect(page.getByRole('alert')).toContainText('Multiple tasks exist');
+  await expect(page.getByRole('heading', { name: 'Multiple tasks exist', level: 2 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Return to tasks tab' }))
+    .toHaveAttribute('href', '/cases/case-details/J/T/101/tasks');
+  expect(errors).toEqual([]);
+});
+
 test('error-summary navigation keeps the editor route and unsaved form values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createErrorSummaryHost());

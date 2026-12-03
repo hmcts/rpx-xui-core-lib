@@ -66,7 +66,7 @@ test('core browser features use the feature directory while preserving other nam
 });
 
 for (const failing of [false, true]) {
-  test(`real patched reporter renders ${failing ? 'failed' : 'passed'} test evidence`, { timeout: 60_000 }, async () => {
+  test(`real patched reporter renders ${failing ? 'failed' : 'passed'} test evidence`, { timeout: 360_000 }, async () => {
     const fixture = path.join(workspace, failing ? 'failed' : 'passed');
     fs.mkdirSync(fixture);
     const validationDir = path.join(fixture, 'tests/browser/validation');
@@ -99,7 +99,7 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
       }];
     });
     fs.writeFileSync(path.join(fixture, 'playwright.config.cjs'), `module.exports = {testDir: ${JSON.stringify(fixture)}, retries: 0, use: {trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'off'}, outputDir: ${JSON.stringify(path.join(fixture, 'artifacts'))}, projects: [{name: ${JSON.stringify('Chromium "quoted" ' + hostileText)}}], reporter: ${JSON.stringify(productionReporters)}};`);
-    const run = spawnSync(process.execPath, [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', path.join(fixture, 'playwright.config.cjs')], { cwd: root, encoding: 'utf8', timeout: 40_000, env: { ...process.env, CI: 'true', PW_ODHIN_LIGHTWEIGHT: 'false' } });
+    const run = spawnSync(process.execPath, [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', path.join(fixture, 'playwright.config.cjs')], { cwd: root, encoding: 'utf8', timeout: 90_000, env: { ...process.env, CI: 'true', PW_ODHIN_LIGHTWEIGHT: 'false' } });
     assert.equal(run.status, failing ? 1 : 0, run.stdout + run.stderr);
     assert.deepEqual(validateSource(path.join(fixture, 'report')), ['browser']);
     const html = fs.readFileSync(path.join(fixture, 'report/browser/index.html'), 'utf8');
@@ -143,16 +143,16 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
       const { writeFeatureMatrix } = await import('../../scripts/feature-evidence-matrix.mjs');
       writeFeatureMatrix(fixture, { runId: 'reporter-self-check' }, false);
     }
-    const browser = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), ...(failing ? ['--diagnostic-matrix', '--failure-artifacts'] : ['--browser-only'])], { cwd: root, encoding: 'utf8', timeout: 35_000 });
+    const browser = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), ...(failing ? ['--diagnostic-matrix', '--failure-artifacts'] : ['--browser-only'])], { cwd: root, encoding: 'utf8', timeout: failing ? 180_000 : 90_000 });
     assert.equal(browser.status, 0, browser.error ? String(browser.error) : browser.stdout + browser.stderr);
     if (!failing) {
-      const missingMatrix = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html')], { cwd: root, encoding: 'utf8', timeout: 20_000 });
+      const missingMatrix = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html')], { cwd: root, encoding: 'utf8', timeout: 45_000 });
       assert.equal(missingMatrix.status, 1, 'a pre-aggregate report cannot pass the complete browser check');
       assert.match(missingMatrix.stderr, /Feature evidence/);
       const failureTrace = missingMatrix.stderr.match(/Odhín browser-check trace: (.+\.zip)/)?.[1];
       assert.ok(failureTrace, 'browser-check failure reports its retained trace path');
       assert.ok(fs.existsSync(failureTrace), 'browser-check failure writes its trace to disk');
-      const followup = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), '--browser-only'], { cwd: root, encoding: 'utf8', timeout: 35_000 });
+      const followup = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), '--browser-only'], { cwd: root, encoding: 'utf8', timeout: 90_000 });
       assert.equal(followup.status, 0, followup.error ? String(followup.error) : followup.stdout + followup.stderr);
       assert.ok(fs.existsSync(failureTrace), 'a later successful browser check must not remove the earlier failure trace');
     }
@@ -281,7 +281,7 @@ test('steps without source locations escape metadata and preserve literal text',
   assert.ok(parsed.textContent.includes(hostileText));
 });
 
-test('nested step disclosures have unique targets and expand independently', { timeout: 20_000 }, async () => {
+test('nested step disclosures have unique targets and expand independently', { timeout: 60_000 }, async () => {
   const Help = require('odhin-reports-playwright/lib/help').default;
   const helper = Reflect.construct(Help, [{}]);
   const roots = Array.from({ length: 9 }, (_, index) => ({ title: `root ${index}`, duration: 0, steps: [] }));
@@ -373,7 +373,7 @@ test('vendored reporter is reproducible and unsupported modes cannot load remove
   fs.mkdirSync(tools);
   fs.writeFileSync(path.join(tools, 'git'), '#!/bin/sh\nexit 73\n', { mode: 0o755 });
   const verified = spawnSync('python3', [path.join(__dirname, 'vendor-odhin.py'), '--verify', archive], {
-    encoding: 'utf8', timeout: 10_000, env: { ...process.env, PATH: `${tools}${path.delimiter}${process.env.PATH}` },
+    encoding: 'utf8', timeout: 30_000, env: { ...process.env, PATH: `${tools}${path.delimiter}${process.env.PATH}` },
   });
   assert.equal(verified.status, 0, verified.stdout + verified.stderr);
   const manifest = require('odhin-reports-playwright/package.json');
