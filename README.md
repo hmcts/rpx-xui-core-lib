@@ -57,6 +57,8 @@ Import browser capabilities from their selective `@hmcts/rpx-xui-core-lib/` entr
 - [Component and consumer migration reference](docs/migration-reference.md)
 - Analytics setup: `browser/window` now provides a lazy browser default; explicit `windowToken` overrides remain supported. Server rendering must supply an override before resolving the token.
 - Event recovery: failed event submissions retain task context for correction and retry; context is cleared after an accepted event. See the migration reference for the compatibility change.
+- Task outcomes: lookup failures retain usable reassignment guidance, and task-summary links keep focus within the event. Details and evidence limits are in the migration reference.
+- Plain-text Markdown validation uses literal dots in `www` autolinks; malformed lookalikes stay plain text and unfinished values avoid excessive regex backtracking. See [migration notes](docs/migration-reference.md#plain-text-www-autolink-validation).
 - [Visual testing](tests/visual/README.md) and [three-browser checks](tests/scheduled-browser/README.md)
 
 Publication and full consumer compatibility remain blocked; review the linked guides and real consumer evidence before adoption.

@@ -47,6 +47,18 @@ describe('Editor form validation contracts', () => {
     expect(description.errors).toBeNull();
   });
 
+  it('validates www autolinks with literal separators and handles long unfinished text', () => {
+    const validate = FormValidatorsService.markDownPatternValidator();
+    // Check both separators before the long input so a regression fails without hanging Chromium.
+    for (const input of ['<wwwxexample.com>', '<www.examplexcom>']) {
+      expect(validate(new FormControl(input)), input).toBeNull();
+    }
+    for (const input of ['<www.example.com>', '<WWW.example.co.uk/path?q=1>']) {
+      expect(validate(new FormControl(input)), input).toEqual({ markDownPattern: {} });
+    }
+    expect(validate(new FormControl('<www.' + 'a'.repeat(8000) + '!'))).toBeNull();
+  });
+
   it('rejects link reference definitions and balanced multi-bracket links in plain text fields', () => {
     const validate = FormValidatorsService.markDownPatternValidator();
 

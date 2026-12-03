@@ -331,6 +331,7 @@ describe('Case edit page cleanup and recovery contracts', () => {
     expect(component.buildCaseEventData).toHaveBeenCalledWith(true);
     expect(component.updateFormData).toHaveBeenCalledWith({ data: { prior: true }, event_data: { prior: true } });
     expect(component['handleError']).toHaveBeenCalledExactlyOnceWith(error);
+    expect(focus).toHaveBeenCalledOnce();
   });
 
   it('updates matching non-object event-trigger values and ignores unknown fields', () => {

@@ -74,6 +74,12 @@ test('cancelled event completion renders its guidance and clears the task contex
   await expect(page.getByText('This task has been cancelled or marked as done.', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cancel', exact: true }))
     .toHaveAttribute('href', '/cases/case-details/DIVORCE/FinancialRemedy/case-1/tasks');
+  const eventUrl = page.url();
+  await page.locator('.govuk-error-summary a').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.govuk-heading-m')).toBeFocused();
+  await expect(page).toHaveURL(eventUrl);
+  expect(await page.evaluate(() => globalThis.readCancelledEventCompletionState().removedItems)).toEqual([]);
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
   await expect(page.getByTestId('continue-result')).toHaveText('true');

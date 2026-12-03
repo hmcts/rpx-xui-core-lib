@@ -369,8 +369,10 @@ describe('Editor low-coverage behavior contracts', () => {
 
     expect(component.isDataLoaded()).toBe(true);
     expect(submit(data as never)).toEqual(createCase.mock.results[0].value);
+    expect(createCase).toHaveBeenCalledExactlyOnceWith('benefit', data);
     expect(data).toMatchObject({ draft_id: 'draft-case' });
     expect(validate(data as never, 'page-1')).toEqual(validateCase.mock.results[0].value);
+    expect(validateCase).toHaveBeenCalledExactlyOnceWith('benefit', data, 'page-1');
     expect(saveDraft(data as never)).toEqual(createOrUpdateDraft.mock.results[0].value);
     expect(createOrUpdateDraft).toHaveBeenCalledWith('benefit', 'draft-case', data);
     component.eventTrigger.can_save_draft = false;

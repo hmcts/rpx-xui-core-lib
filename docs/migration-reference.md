@@ -440,6 +440,10 @@ The task resolver now has direct Core contracts for reading `eventId` and `caseI
 
 Core now releases the task-preflight view when its decision arrives, so a rejected submission can show the existing answers again. A failed event POST retains client context and task-completion metadata for correction and retry. Once an event response has been accepted, that context is cleared even if subsequent task completion fails; the existing task-completion warning flow remains responsible for that outcome. This intentionally corrects Toolkit's unconditional error-path cleanup. Focused tests cover validation errors, callback warnings and transport failures followed by a successful retry, plus accepted-event/task-completion failure cleanup. Actual host-app navigation and acceptance still need consumer validation.
 
+### Task outcome recovery
+
+Reassigned-task panels now try the judicial lookup after a failed staff lookup and use the existing “another user” wording if neither lookup supplies a name. This corrects the inherited failure path that left the panel absent after a reference-data error. It does not change the task ownership checks performed when continuing. Cancelled and reassigned task summary links now prevent document navigation and focus their own problem heading. Rendered tests cover lookup errors and continuation; a Playwright keyboard journey verifies that the cancelled-task summary keeps the event URL and task context intact.
+
 ### Readonly collection rendering
 
 Readonly collection tables now keep a converted field per rendered cell while its input contents are unchanged. This avoids destroying and recreating search-result readers on each change-detection pass. A bounded per-cell snapshot also detects nested in-place value changes, preserving the existing mutable CCD value contract. This adds a content comparison during checks; it is not a measured whole-application speed claim. The public `toCaseField` helper retains its conversion behavior.
@@ -607,3 +611,7 @@ On a current parse or sanitizer failure, Core clears stale content and forwards 
 ### Search filter restoration
 
 A saved jurisdiction is restored only if it exists in the current jurisdiction list. An unavailable saved choice stays in storage but does not dereference missing metadata; the existing sole-current-jurisdiction default still applies. With zero or several current jurisdictions, the user can make a valid current selection. Core also corrects the wrapper's misspelled event binding so `onJurisdiction` reaches its consumer. Native and browser regressions cover these intentional corrections.
+
+### Plain-text www autolink validation
+
+Core requires literal dots in `www` autolinks. Toolkit treated any character as a separator, which incorrectly rejected text such as `<wwwxexample.com>` and caused excessive backtracking on long unfinished values. Core accepts those non-link lookalikes as plain text, continues to reject genuine `<www.example.com>` Markdown autolinks, and handles unfinished values without the overlapping label partitions. Existing values are not rewritten. The editor contract checks both separators before its long-input case so reverting the expression fails without freezing the test browser.

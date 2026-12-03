@@ -38,6 +38,15 @@ describe('Case event task cancellation', () => {
     const { fixture } = await render();
     const root = fixture.nativeElement as HTMLElement;
 
+    let preventedByComponent = false;
+    root.addEventListener('click', event => {
+      preventedByComponent = event.defaultPrevented;
+      event.preventDefault(); // Keep an unfixed anchor from navigating the test browser.
+    }, { once: true });
+    root.querySelector<HTMLAnchorElement>('.govuk-error-summary a')!.click();
+    expect(preventedByComponent).toBe(true);
+    expect(document.activeElement).toBe(root.querySelector('.govuk-heading-m'));
+
     expect(root.querySelector('.govuk-heading-m')?.textContent?.trim()).toBe('Task cancelled/marked as done');
     expect(root.querySelector('.govuk-error-summary__title')?.textContent?.trim()).toBe('There is a problem');
     expect(root.textContent).toContain('This task has been cancelled or marked as done.');
