@@ -157,10 +157,12 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnI
     const flagDetails = this.selectedFlag.flagDetailDisplay.flagDetail;
     const isTranslationRequired = this.formGroup.value.flagIsWelshTranslationNeeded;
     const hasTranslationFields = (flagDetails.flagComment_cy || flagDetails.otherDescription || flagDetails.otherDescription_cy);
-    if (!isTranslationRequired && hasTranslationFields) {
-      flagDetails.flagComment_cy = null;
-      flagDetails.otherDescription = null;
-      flagDetails.otherDescription_cy = null;
+    if (!isTranslationRequired) {
+      // English source text must survive discarding translation draft controls.
+      if (hasTranslationFields) {
+        flagDetails.flagComment_cy = null;
+        flagDetails.otherDescription_cy = null;
+      }
       this.formGroup.removeControl('flagComment_cy');
       this.formGroup.removeControl('otherDescription');
       this.formGroup.removeControl('otherDescription_cy');

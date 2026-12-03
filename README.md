@@ -59,6 +59,7 @@ Import browser capabilities from their selective `@hmcts/rpx-xui-core-lib/` entr
 - Event recovery: failed event submissions retain task context for correction and retry; context is cleared after an accepted event. See the migration reference for the compatibility change.
 - Task outcomes: lookup failures retain usable reassignment guidance, and task-summary links keep focus within the event. Details and evidence limits are in the migration reference.
 - Plain-text Markdown validation uses literal dots in `www` autolinks; malformed lookalikes stay plain text and unfinished values avoid excessive regex backtracking. See [migration notes](docs/migration-reference.md#plain-text-www-autolink-validation).
+- Case Search retains active form values but stops persisting/restoring unowned criteria after reload. Saved jurisdiction/type preferences remain; legacy-key deletion is best effort with a safe warning if denied. Case-flag snapshots and English descriptions are preserved across abandoned edits and translation re-entry. See [data-preservation notes](docs/migration-reference.md#case-search-criteria-and-saved-preferences).
 - [Visual testing](tests/visual/README.md) and [three-browser checks](tests/scheduled-browser/README.md)
 
 Publication and full consumer compatibility remain blocked; review the linked guides and real consumer evidence before adoption.

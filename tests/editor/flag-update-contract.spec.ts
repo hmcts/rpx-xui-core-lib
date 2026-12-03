@@ -136,7 +136,7 @@ describe('Case flag update contracts', () => {
     component.validateTranslationNeeded();
     expect(selected.flagDetailDisplay.flagDetail).toMatchObject({
       flagComment_cy: null,
-      otherDescription: null,
+      otherDescription: 'Old description',
       otherDescription_cy: null
     });
     expect(formGroup.get(CaseFlagFormFields.COMMENTS_WELSH)).toBeNull();

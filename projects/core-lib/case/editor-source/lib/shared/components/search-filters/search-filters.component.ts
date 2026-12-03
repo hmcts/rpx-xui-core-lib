@@ -81,6 +81,12 @@ export class SearchFiltersComponent implements OnInit {
   }
 
   public ngOnInit(): void {
+    // Legacy search criteria have no verified user owner.
+    try {
+      this.windowService.removeLocalStorage(FORM_GROUP_VALUE_LOC_STORAGE);
+    } catch {
+      this.logger.warn('Legacy search criteria could not be removed from local storage.');
+    }
     const savedJurisdiction = this.getValuesFromLocalStorage();
     const jurisdiction = this.jurisdictions.some(item => item.id === savedJurisdiction?.id)
       ? savedJurisdiction : null;
@@ -136,8 +142,6 @@ export class SearchFiltersComponent implements OnInit {
   }
 
   public populateValuesInLocalStorage(): void {
-    this.windowService.setLocalStorage(FORM_GROUP_VALUE_LOC_STORAGE,
-      JSON.stringify(this.selected.formGroup.value));
     this.windowService.setLocalStorage(META_FIELDS_LOC_STORAGE, JSON.stringify(this.selected.metadataFields));
     try {
       const compJurisd = compressToUTF16(JSON.stringify(this.selected.jurisdiction));
@@ -209,16 +213,11 @@ export class SearchFiltersComponent implements OnInit {
     ).subscribe(searchInputs => {
       this.searchInputs = searchInputs.sort(this.orderService.sortAsc);
 
-      const formValue = this.windowService.getLocalStorage(FORM_GROUP_VALUE_LOC_STORAGE);
-      const formValueObject = this.parseStoredObject(FORM_GROUP_VALUE_LOC_STORAGE, formValue);
       searchInputs.forEach(item => {
         if (item.field.elementPath) {
           item.field.id = `${item.field.id}.${item.field.elementPath}`;
         }
         item.field.label = item.label;
-        if (formValueObject) {
-          item.field.value = formValueObject[item.field.id] as CaseField['value'];
-        }
       });
       this.getCaseFields();
     }, error => this.logger.error('Search input fields request will be discarded.', { error }));

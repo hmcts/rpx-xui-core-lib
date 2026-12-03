@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { Subscription } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
 import { CaseEditDataService } from '../../../commons/case-edit-data/case-edit-data.service';
 import { CaseField, ErrorMessage, Journey } from '../../../domain';
 import { FlagType } from '../../../domain/case-flag';
@@ -238,10 +239,11 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
   validateCaseFields(caseFields: any[]) {
     caseFields.forEach((field: { formatted_value?: Record<string, unknown>; value: Record<string, unknown> }) => {
       if (field.formatted_value) {
+        if (field.value === field.formatted_value) {
+          field.value = { ...field.value };
+        }
         Object.keys(field.formatted_value).forEach((valueKey) => {
-          if (field.formatted_value[valueKey] !== field.value[valueKey]) {
-            field.value[valueKey] = field.formatted_value[valueKey];
-          }
+          field.value[valueKey] = cloneDeep(field.formatted_value[valueKey]);
         });
       }
     });

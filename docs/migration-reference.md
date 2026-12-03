@@ -615,3 +615,17 @@ A saved jurisdiction is restored only if it exists in the current jurisdiction l
 ### Plain-text www autolink validation
 
 Core requires literal dots in `www` autolinks. Toolkit treated any character as a separator, which incorrectly rejected text such as `<wwwxexample.com>` and caused excessive backtracking on long unfinished values. Core accepts those non-link lookalikes as plain text, continues to reject genuine `<www.example.com>` Markdown autolinks, and handles unfinished values without the overlapping label partitions. Existing values are not rewritten. The editor contract checks both separators before its long-input case so reverting the expression fails without freezing the test browser.
+
+### Case Search criteria and saved preferences
+
+Core no longer writes or restores `search-form-group-value`. That key has no verified user owner and can contain names, case references or other entered criteria. Core attempts to remove only that legacy key when the filter component initializes, including when no jurisdiction is available. If removal is denied, it emits a fixed warning without the criteria or error details and continues to ignore the key. The old value can remain on disk in that case; no successful deletion is claimed. Existing jurisdiction storage errors keep their previous behavior.
+
+This intentionally removes automatic restoration of entered search criteria after reload or component recreation. Current form values and Apply payloads still work, including nested fields, lists and collections. Saved jurisdiction/case-type choices, metadata field IDs, definition-provided defaults, unrelated preferences and Reset retain their contracts. Core also ignores values another legacy writer places in this key after initialization. It does not control that writer or establish every application's logout behavior. Actual consumer logout and mixed-version integration need separate verification; an owner-scoped saved-criteria feature would require real identity and lifecycle wiring.
+
+The local `search-filters` gallery has reload, initial legacy-state and unrelated-preference checks. Native component tests cover malformed legacy data, default values, empty jurisdiction lists and denied deletion. The complete `test:all` developer gate exercises these alongside the other supported local flows.
+
+### Case-flag snapshots and English descriptions
+
+Core hydrates formatted values into independent mutable values, including inputs whose root or nested objects already share references. Unrelated raw root keys remain. Switching from an edited flag to another flag can therefore restore abandoned changes from an unchanged formatted baseline. This prevents new snapshot aliasing; it cannot reconstruct an original baseline already overwritten before hydration.
+
+When translation is unchecked, Core discards the unsubmitted translation-step form controls and retains the English Other-description source value. Re-entering the translation step and editing only Welsh therefore keeps the original English description. This corrects Toolkit behavior. Current Welsh checkbox clearing remains unchanged; whether existing saved Welsh translations should be deleted is an unresolved product-policy question, not a new decision made by this migration. Native production-sequence tests cover hydration, abandoned edits, sibling selection and translation-form re-entry; they do not replace real consumer acceptance.

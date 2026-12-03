@@ -150,7 +150,7 @@ describe('Update flag component legacy contracts', () => {
     component.validateTranslationNeeded();
 
     expect(flagDetail.flagComment_cy).toBeNull();
-    expect(flagDetail.otherDescription).toBeNull();
+    expect(flagDetail.otherDescription).toBe('Other');
     expect(flagDetail.otherDescription_cy).toBeNull();
     expect(formGroup.contains(CaseFlagFormFields.COMMENTS_WELSH)).toBe(false);
     expect(formGroup.contains(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)).toBe(false);
