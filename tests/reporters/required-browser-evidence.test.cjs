@@ -295,6 +295,7 @@ hmcts-primary-navigation|primary navigation is hidden from signed-out users and 
 hmcts-primary-navigation|primary navigation translates links and renders the optional branded header accessibly
 workbasket-filters|Workbasket filters renders its selectors and host fields accessibly
 workbasket-filters|Workbasket filters applies the selected state with its query parameters and resets
+workbasket-filters|Workbasket filters disables dependent controls when no case types or states are available
 search-results|search results gallery renders synthetic cases and selects only shareable cases
 search-results|search results gallery sorts locally and changes pages
 search-results|search results gallery emits delegated sort and page changes

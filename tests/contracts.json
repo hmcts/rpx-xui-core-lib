@@ -1551,6 +1551,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "Workbasket filters disables dependent controls when no case types or states are available",
+        "feature": "workbasket-filters"
+      },
+      {
+        "projectName": "chromium",
         "title": "search results gallery renders synthetic cases and selects only shareable cases",
         "feature": "search-results"
       },

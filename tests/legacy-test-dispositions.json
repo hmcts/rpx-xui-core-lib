@@ -3027,6 +3027,53 @@
       "gaps": [
         "Verify the no-task route with a consuming application before cutover."
       ]
+    },
+    {
+      "id": "toolkit-workbasket-empty-options",
+      "family": "toolkit",
+      "contract": "Workbasket filters disable dependent selectors when the host supplies no case types for a jurisdiction or no states for the selected case type; applying the latter omits the absent state from query parameters.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should disable case type dropdown if default is filtered out due to CRUD and no other case types",
+            "should disable states dropdown if default is filtered out due to CRUD and no other states"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Workbasket Filters component contracts clears dynamic filters when switching to a jurisdiction without case types"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Workbasket filters disables dependent controls when no case types or states are available"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/workbasket-filters"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core keeps case-type and state filtering in the consuming host and verifies the real selective-entry controls against the resulting empty option sets. It does not claim to implement or test the host's CRUD authorization policy.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
+        "tests/editor/workbasket-filters-component-coverage.spec.ts",
+        "tests/browser/workbasket-filters/workbasket-filters.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The gallery supplies already-filtered option arrays; it does not validate a consuming application's CRUD authorization or provider wiring."
+      ]
     }
   ]
 }

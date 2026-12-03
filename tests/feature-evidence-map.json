@@ -4397,6 +4397,11 @@
             "projectName": "chromium",
             "title": "Workbasket filters applies the selected state with its query parameters and resets",
             "feature": "workbasket-filters"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Workbasket filters disables dependent controls when no case types or states are available",
+            "feature": "workbasket-filters"
           }
         ],
         "package": [
