@@ -436,6 +436,10 @@ The event-start empty-task fallback now uses the case resolved on the route to n
 
 The task resolver now has direct Core contracts for reading `eventId` and `caseId` from the route query, passing those values with the current case type and jurisdiction to Work Allocation, returning the response task list, and logging without a lookup when case context is missing. The multiple-tasks error page is covered for case identity, shared-spinner cleanup and the rendered alert, heading and return link in Chromium. The old Toolkit resolver test sets route `params` even though the resolver reads query parameters and does not assert the lookup arguments; the Core test exercises the actual route contract. These synthetic-host checks do not prove consuming-application route providers, Work Allocation wiring or screen-reader acceptance.
 
+### Event submission recovery
+
+Core now releases the task-preflight view when its decision arrives, so a rejected submission can show the existing answers again. A failed event POST retains client context and task-completion metadata for correction and retry. Once an event response has been accepted, that context is cleared even if subsequent task completion fails; the existing task-completion warning flow remains responsible for that outcome. This intentionally corrects Toolkit's unconditional error-path cleanup. Focused tests cover validation errors, callback warnings and transport failures followed by a successful retry, plus accepted-event/task-completion failure cleanup. Actual host-app navigation and acceptance still need consumer validation.
+
 ### Readonly collection rendering
 
 Readonly collection tables now keep a converted field per rendered cell while its input contents are unchanged. This avoids destroying and recreating search-result readers on each change-detection pass. A bounded per-cell snapshot also detects nested in-place value changes, preserving the existing mutable CCD value contract. This adds a content comparison during checks; it is not a measured whole-application speed claim. The public `toCaseField` helper retains its conversion behavior.
