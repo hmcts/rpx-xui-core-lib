@@ -2,10 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { PaletteService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
-import { FieldReadModule, PALETTE_REGISTRY, ReadComplexFieldCollectionTableComponent, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { FieldReadModule, READ_FIELD_RESOLVER, PALETTE_REGISTRY, ReadComplexFieldCollectionTableComponent, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { BehaviorSubject, of } from 'rxjs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { SearchResultReadResolver } from '../../projects/core-lib/case/search-results/search-result-read-resolver';
 
 export const registered = true;
 
@@ -30,12 +32,12 @@ function tableField(column = 'Name', sortType = 'Text'): CaseField {
 }
 
 let fixture: ComponentFixture<ReadComplexFieldCollectionTableComponent> | undefined;
-afterEach(() => { fixture?.destroy(); fixture = undefined; });
+afterEach(() => { fixture?.destroy(); fixture = undefined; vi.restoreAllMocks(); });
 
-async function mount(definition = tableField()) {
+async function mount(definition = tableField(), searchResolver = false) {
   await TestBed.configureTestingModule({
     imports: [FieldReadModule],
-    providers: [provideRouter([]), provideCoreMarkdown(), PaletteService,
+    providers: [...(searchResolver ? [{ provide: READ_FIELD_RESOLVER, useClass: SearchResultReadResolver }] : []), provideRouter([]), provideCoreMarkdown(), PaletteService,
       { provide: PALETTE_REGISTRY, useValue: PaletteService },
       { provide: RpxTranslationService, useValue: { language$: new BehaviorSubject('en'), language: 'en', getTranslation$: (value: string) => of(value) } }]
   }).compileComponents();
@@ -60,6 +62,42 @@ function cells(row: HTMLElement): string[] {
 }
 
 describe('Readonly collection table public composition', () => {
+  it('keeps search-result cell readers stable across unchanged checks', async () => {
+    const original = SearchResultReadResolver.prototype.resolve;
+    let creations = 0;
+    vi.spyOn(SearchResultReadResolver.prototype, 'resolve').mockImplementation(function (this: SearchResultReadResolver, definition: CaseField) {
+      if (++creations > 50) throw new Error('Unchanged collection cells recreated more than 50 readers');
+      return original.call(this, definition);
+    });
+    const mounted = await mount(tableField(), true);
+    const readers = Array.from((mounted.nativeElement as HTMLElement).querySelectorAll('ccd-read-text-field'));
+    expect(readers.length).toBeGreaterThan(0);
+    const initial = creations;
+    for (let i = 0; i < 3; i++) await render(mounted);
+    expect(creations).toBe(initial);
+    const current = Array.from((mounted.nativeElement as HTMLElement).querySelectorAll('ccd-read-text-field'));
+    expect(current).toHaveLength(readers.length);
+    current.forEach((element, index) => expect(element).toBe(readers[index]));
+    expect(headings(mounted).map(cells)).toEqual([['Zulu', '10'], ['Alpha', '2']]);
+    mounted.componentInstance.rows[0].Name = 'Updated';
+    await render(mounted);
+    expect(headings(mounted).map(cells)).toEqual([['Updated', '10'], ['Alpha', '2']]);
+    expect((mounted.nativeElement as HTMLElement).contains(readers.find(element => element.textContent?.trim() === 'Alpha')!)).toBe(true);
+  });
+
+  it('reflects an in-place update to a nested collection cell', async () => {
+    const definition = tableField('Name', 'DynamicList');
+    const items = [{ code: 'before', label: 'Before update' }, { code: 'after', label: 'After update' }, { code: 'sibling', label: 'Sibling value' }];
+    definition.value[0].value.Name = { value: items[0], list_items: items };
+    definition.value[1].value.Name = { value: items[2], list_items: items };
+    const mounted = await mount(definition, true);
+    expect(cells(headings(mounted)[0])[0]).toContain('Before update');
+    definition.value[0].value.Name.value = items[1];
+    await render(mounted);
+    expect(cells(headings(mounted)[0])[0]).toContain('After update');
+    expect(cells(headings(mounted)[1])[0]).toContain('Sibling value');
+  });
+
   it('projects declared column order and exact row values through real field readers', async () => {
     const definition = tableField();
     definition.display_context_parameter = '#TABLE(Amount, Name)';

@@ -5091,6 +5091,8 @@
       "feature": "Case editor: readonly collection tables",
       "contracts": {
         "editorUnit": [
+          "Readonly collection table public composition keeps search-result cell readers stable across unchanged checks",
+          "Readonly collection table public composition reflects an in-place update to a nested collection cell",
           "Readonly collection table public composition projects declared column order and exact row values through real field readers",
           "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
           "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",

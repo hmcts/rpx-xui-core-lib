@@ -1,3 +1,4 @@
+import { CollectionCaseFieldPipe } from './lib/shared/components/palette/complex/collection-case-field.pipe';
 import { DashPipe } from './lib/shared/components/palette/utils/dash.pipe';
 import { ReadOrderSummaryRowComponent } from './lib/shared/components/palette/order-summary/read-order-summary-row.component';
 import { CommonModule } from '@angular/common';
@@ -99,7 +100,7 @@ const declarations = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, CaseReferenceModule, RpxTranslationPipeModule],
+  imports: [CollectionCaseFieldPipe, CommonModule, RouterModule, CaseReferenceModule, RpxTranslationPipeModule],
   declarations: [...declarations, MarkdownRendererComponent],
   exports: declarations
 })

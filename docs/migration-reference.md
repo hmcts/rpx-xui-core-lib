@@ -436,6 +436,10 @@ The event-start empty-task fallback now uses the case resolved on the route to n
 
 The task resolver now has direct Core contracts for reading `eventId` and `caseId` from the route query, passing those values with the current case type and jurisdiction to Work Allocation, returning the response task list, and logging without a lookup when case context is missing. The multiple-tasks error page is covered for case identity, shared-spinner cleanup and the rendered alert, heading and return link in Chromium. The old Toolkit resolver test sets route `params` even though the resolver reads query parameters and does not assert the lookup arguments; the Core test exercises the actual route contract. These synthetic-host checks do not prove consuming-application route providers, Work Allocation wiring or screen-reader acceptance.
 
+### Readonly collection rendering
+
+Readonly collection tables now keep a converted field per rendered cell while its input contents are unchanged. This avoids destroying and recreating search-result readers on each change-detection pass. A bounded per-cell snapshot also detects nested in-place value changes, preserving the existing mutable CCD value contract. This adds a content comparison during checks; it is not a measured whole-application speed claim. The public `toCaseField` helper retains its conversion behavior.
+
 ### Workbasket Filters selective entry (in progress)
 
 When composing filters with Core results, bind `[resultsHeadingId]="results.headingId"` and declare `#results` on the intended `ccd-search-result`. Both `rpx-workbasket-filters` and the `ccd-workbasket-filters` adapter forward this optional destination. Core results use unique heading IDs, so each filter instance needs its own target. Omitting the input retains the legacy fixed-ID lookup; it cannot identify a Core results table. The target must be rendered when Apply runs.
