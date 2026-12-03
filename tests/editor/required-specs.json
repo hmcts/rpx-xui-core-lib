@@ -834,6 +834,7 @@
   "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
   "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
   "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data",
+  "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data",
   "Toolkit array-clearing compatibility preserves an empty array when mapping hidden values to null",
   "Toolkit array-clearing compatibility maps object keys and primitive values to null while preserving the object shape",
   "Condition parser migration contract parses quoted and numeric values with equals and not-equals operators",

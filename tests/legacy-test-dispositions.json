@@ -1954,14 +1954,15 @@
     {
       "id": "toolkit-readonly-table-text-sort",
       "family": "toolkit",
-      "contract": "Readonly table headers toggle the existing Text and RichTextArea comparator in both directions without losing row data.",
+      "contract": "Readonly table headers preserve text, rich-text and numeric ordering in both directions without losing row data.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this discovery)",
           "scenarios": [
             "should sort rows based on column name",
-            "should sort rows based on a RichTextArea column"
+            "should sort rows based on a RichTextArea column",
+            "should sort rows based on Number type"
           ]
         }
       ],
@@ -1973,6 +1974,10 @@
         {
           "lane": "editorUnit",
           "id": "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data"
         }
       ],
       "entryPoints": [
@@ -1981,7 +1986,7 @@
       "disposition": "redesign",
       "rationale": "Exercise the actual template header and visible real reader output, with exact ordering, retained row object identity and numeric sibling values. Current Number ascending/descending contract remains credited. Preserve existing string relational order; this does not introduce locale-aware sorting or promise HTML-semantic sorting.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
         "tests/editor/readonly-table-contracts.spec.ts"
       ],
       "owner": {
