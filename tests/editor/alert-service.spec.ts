@@ -223,15 +223,18 @@ describe('Event trigger resolver migration behavior', () => {
     return { eventTrigger, getEventTrigger, navigate, resolver, route };
   }
 
-  it('requests the selected event with the route case type, identifiers and default warning decision', async () => {
+  it('uses the case event route for existing cases and preserves case type for create-case events', async () => {
     const { eventTrigger, getEventTrigger, navigate, resolver, route } = createResolver(
       { jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123' }, { eid: 'event-1' }
     );
 
     await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
 
-    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', 'false');
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith(undefined, 'event-1', 'case-123', 'false');
     expect(navigate).not.toHaveBeenCalled();
+    const createCase = createResolver({ jurisdiction: 'TEST', caseType: 'Type' }, { eid: 'event-1' });
+    await expect(createCase.resolver.resolve(createCase.route)).resolves.toBe(createCase.eventTrigger);
+    expect(createCase.getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', null, 'false');
   });
 
   it('uses current-route identifiers when the parent route does not contain them', async () => {
@@ -241,7 +244,7 @@ describe('Event trigger resolver migration behavior', () => {
 
     await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
 
-    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', 'false');
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith(undefined, 'event-1', 'case-123', 'false');
   });
 
   it('uses current-route identifiers when the route has no parent', async () => {
@@ -251,8 +254,9 @@ describe('Event trigger resolver migration behavior', () => {
 
     await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
 
-    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', 'false');
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith(undefined, 'event-1', 'case-123', 'false');
   });
+
 });
 
 describe('Editor notifier migration contract', () => {

@@ -4653,7 +4653,7 @@
       "contracts": {
         "editorUnit": [
           "Editor alert migration contract shows the event-trigger failure message and preserves its rejection",
-          "Event trigger resolver migration behavior requests the selected event with the route case type, identifiers and default warning decision",
+          "Event trigger resolver migration behavior uses the case event route for existing cases and preserves case type for create-case events",
           "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them",
           "Event trigger resolver migration behavior uses current-route identifiers when the route has no parent",
           "Event trigger resolver route and cache contracts rejects a route with missing jurisdiction data when stored case context is absent or belongs to another case",

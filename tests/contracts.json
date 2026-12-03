@@ -4172,7 +4172,7 @@
       "Challenged access accessibility requires a nonblank explanation only when Other is selected",
       "Challenged access accessibility submits the selected reason with only its applicable conditional value and refreshes before success navigation",
       "Challenged access accessibility cancels challenged access by returning to My Work",
-      "Event trigger resolver migration behavior requests the selected event with the route case type, identifiers and default warning decision",
+      "Event trigger resolver migration behavior uses the case event route for existing cases and preserves case type for create-case events",
       "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them",
       "Event trigger resolver migration behavior uses current-route identifiers when the route has no parent",
       "Event trigger resolver route and cache contracts rejects a route with missing jurisdiction data when stored case context is absent or belongs to another case",

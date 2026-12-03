@@ -402,7 +402,7 @@ describe('Editor low-coverage behavior contracts', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(component.caseDetails).toBe(caseView);
     expect(component.eventTrigger).toBe(trigger);
-    expect(getEventTrigger).toHaveBeenCalledWith('benefit', 'appeal', 'case-1');
+    expect(getEventTrigger).toHaveBeenCalledWith(undefined, 'appeal', 'case-1');
     expect(announceEventTrigger).toHaveBeenCalledWith(trigger);
     expect(component.isDataLoaded()).toBe(true);
     expect(component.submit()({ event_id: 'appeal' } as never)).toEqual(createEvent.mock.results[0].value);
