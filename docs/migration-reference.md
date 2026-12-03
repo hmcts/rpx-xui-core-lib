@@ -17,6 +17,10 @@ The following remote `master` snapshots were fetched and compared with the migra
 
 No production-code changes were needed from these four snapshots. Re-fetch before the next Core change; these SHAs do not certify what upstream contains after this review.
 
+### Remote master recheck — 2026-12-03
+
+The four remote `master` refs were checked again before continuing Core work. They are unchanged from the reviewed snapshots above: CommonLib `880125eec3a561ba5e4938a4fed8a6077688fb0e`, CCD Case UI Toolkit `64356ad3baa57f6dbb5b40bd946eda80317e2f8a`, Translation `674b66f3ee9f486e78e85f3463a5ffa9ba7b8549`, and Node Lib `ebcdb88c8d8fdb819d035d1942d380ea0b647ec9`. The source checkouts have unrelated uncommitted work, so they were left untouched; this was a remote-ref check, not a fresh comparison against changed local source.
+
 ## Design and contribution
 
 - [EXUI-5327](https://hmcts.atlassian.net/browse/EXUI-5327)
@@ -511,6 +515,8 @@ The editor's form module reuses the existing Core `DateInputComponent` and `Date
 ### Current and prospective consumer compatibility
 
 After building, run `node scripts/core-yarn.mjs test:compatibility` for the planned full dependency graph. Run `node scripts/check-compatibility.mjs --current` to install the actual built package metadata in the same five host profiles. Use Node 24.22.2 for both commands. The current mode writes to `test-results/compatibility-current`; the prospective mode retains `test-results/compatibility`. Both retain strict baseline/immutable install checks, translation identity checks and unresolved decision gates. A successful installation alone does not establish consumer adoption.
+
+The current-package rehearsal was rerun on 2026-12-03 against Core commit `da8cba69cb8fa46804232237af9f7181d37df8cf` (Node 24.22.2; package SHA-256 `619a17a4d0496b60a58bc1969f8dc0d662710add13df03413a13dab99f5faf6a`). All five host package installs exited zero, but the strict matrix remains blocked by peer diagnostics and failed Translation identity probes in Core, Web App, Manage Organisations and Approve Org; the standalone MC API has no identity probe. Yarn's peer explanation confirms Approve Org's real cohort conflict: Core adds an Angular Router `^20.3.27` request while `@ngrx/router-store` 21.1.1 requires `^21.0.0`, and Core requests `ngx-editor` 19.0.0-beta.1 while Approve Org locks 19.1.1, whose Angular peers require version 22 or later. Do not widen Core's peer ranges to hide these conflicts. The same 14 support and identity decisions remain unresolved, so P5 is not accepted and the dependent P6/P7 bulk waves remain gated. This rehearsal is package-graph evidence, not a real application build, release or adoption check.
 
 Core accepts Media Viewer `4.2.48 || 4.2.49`; the development build stays pinned to 4.2.49. The 4.2.48 immutable artifact has identical declarations and runtime JavaScript apart from Angular compiler-version metadata, and passed the isolated editor native tests and 23 Chromium journeys. This does not establish real document-viewing, annotation or application acceptance. Viewer 4.2.45 and unpublished future versions are outside this verified selection. The legacy Translation class-identity requirement remains a separate cutover gate.
 
