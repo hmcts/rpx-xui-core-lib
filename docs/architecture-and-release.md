@@ -86,7 +86,7 @@ When adding or renaming an i18n contract, update `tests/contracts.json`, `tests/
 
 ### Legacy test dispositions
 
-[The disposition record](../tests/legacy-test-dispositions.json) links 44 curated public behaviour groups to frozen legacy scenarios, their runners and existing required Core test IDs. It records reuse or redesign rationale, known gaps and pending source-owner and consumer acceptance. It is a partial cross-reference, not a complete parity claim or a new test runner. The [Node contract crosswalk](../docs/validation/node-contract-dispositions.md) records the complete engineering mapping for its frozen source scope; owner, deviation and backend acceptance remain pending.
+[The disposition record](../tests/legacy-test-dispositions.json) links 63 curated public behaviour groups to frozen legacy scenarios, their runners and existing required Core test IDs. It records reuse or redesign rationale, known gaps and pending source-owner and consumer acceptance. It is a partial cross-reference, not a complete parity claim or a new test runner. The [Node contract crosswalk](../docs/validation/node-contract-dispositions.md) records the complete engineering mapping for its frozen source scope; owner, deviation and backend acceptance remain pending.
 
 When moving a contract, add its legacy intent and Core references to this record. Keep unresolved intent explicit; do not retire a requirement without its owner’s acceptance. The existing `test:contracts` checks reject unknown case references and duplicate group IDs. Execute the relevant tests separately; a valid record is not a passing test run.
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 61 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 63 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -3072,6 +3072,58 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Consuming applications must verify real route resolution and return navigation before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-event-completion-cancelled-task",
+      "family": "toolkit",
+      "contract": "A cancelled or completed event task presents the cancellation guidance, returns to the task route on Cancel, and clears the stored task context before emitting successful continuation.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-cancelled/case-event-completion-task-cancelled.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "displays error message task cancelled",
+            "emits event can be completed true when clicked on continue button"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event task cancellation clears stored completion context and emits successful continuation"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "cancelled event completion renders its guidance and clears the task context on Continue"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core keeps the existing visible error and continuation contract. Its editor-unit test checks the component directly; a required Chromium Playwright journey also verifies the rendered guidance, task return URL, storage cleanup and emitted result.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-cancelled/case-event-completion-task-cancelled.component.spec.ts",
+        "tests/editor/case-event-completion-cancelled.spec.ts",
+        "tests/editor/cancelled-task-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host uses synthetic session storage and does not establish consuming-application provider wiring or cutover acceptance."
       ]
     },
     {

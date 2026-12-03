@@ -1996,7 +1996,9 @@
           "Case edit task completion boundary contracts discards an unrelated task but preserves client language when its description does not identify this event",
           "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id",
           "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day",
-          "Case event lifecycle uses resolved case details when an event starts with no available tasks"
+          "Case event lifecycle uses resolved case details when an event starts with no available tasks",
+          "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route",
+          "Case event task cancellation clears stored completion context and emits successful continuation"
         ],
         "editorDrivers": [
           {
@@ -2006,6 +2008,10 @@
           {
             "projectName": "chromium",
             "title": "ambiguous event tasks render the accessible multiple-tasks page and return link"
+          },
+          {
+            "projectName": "chromium",
+            "title": "cancelled event completion renders its guidance and clears the task context on Continue"
           }
         ]
       }

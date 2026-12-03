@@ -64,6 +64,23 @@ test('ambiguous event tasks render the accessible multiple-tasks page and return
   expect(errors).toEqual([]);
 });
 
+test('cancelled event completion renders its guidance and clears the task context on Continue', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCancelledEventCompletionHost());
+
+  await expect(page.locator('.govuk-heading-m')).toHaveText('Task cancelled/marked as done');
+  await expect(page.getByText('This task has been cancelled or marked as done.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cancel', exact: true }))
+    .toHaveAttribute('href', '/cases/case-details/DIVORCE/FinancialRemedy/case-1/tasks');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+
+  await expect(page.getByTestId('continue-result')).toHaveText('true');
+  expect(await page.evaluate(() => globalThis.readCancelledEventCompletionState().removedItems)).toEqual(['clientContext']);
+  expect(errors).toEqual([]);
+});
+
 test('error-summary navigation keeps the editor route and unsaved form values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createErrorSummaryHost());

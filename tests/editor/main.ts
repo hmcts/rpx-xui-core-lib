@@ -14,6 +14,7 @@ import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summa
 import { createMultipleTasksEventStartHost, createNoTasksEventStartHost } from './event-start-host';
 import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
+import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
 
 @NgModule({ providers: [provideZonelessChangeDetection()] })
 class ZonelessHostTestingModule {}
@@ -56,5 +57,7 @@ Object.assign(globalThis, {
   createNoTasksEventStartHost,
   createMultipleTasksEventStartHost,
   createStaffUserIdentityHost,
-  createReadUserFieldsHost
+  createReadUserFieldsHost,
+  createCancelledEventCompletionHost,
+  readCancelledEventCompletionState
 });
