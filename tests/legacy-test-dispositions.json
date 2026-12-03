@@ -3302,6 +3302,48 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-judicialworker-service",
+      "family": "toolkit",
+      "contract": "Judicial user lookup preserves the Toolkit Work Allocation request and error contract in Core.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/judicial-worker.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "posts the requested judicial user IDs and service ID to Work Allocation",
+            "reports the HTTP error and rethrows it to the caller"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "JudicialworkerService migration contract posts the requested judicial users and service to Work Allocation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "JudicialworkerService migration contract records and rethrows a failed judicial-user request"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core preserves the Toolkit endpoint, request body and HTTP error propagation. Direct service tests complement the reassignment and task-assignment component tests, which mock this service at their component boundary.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/judicial-worker.service.spec.ts",
+        "tests/editor/judicial-worker-service.spec.ts",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }

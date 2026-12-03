@@ -4392,7 +4392,9 @@
       "CaseworkerService migration contract filters names case-insensitively after role filtering",
       "CaseworkerService migration contract trims display names and omits absent email values",
       "CaseworkerService migration contract returns no users when the role and name filters do not match",
-      "CaseworkerService migration contract records and rethrows a failed staff search"
+      "CaseworkerService migration contract records and rethrows a failed staff search",
+      "JudicialworkerService migration contract posts the requested judicial users and service to Work Allocation",
+      "JudicialworkerService migration contract records and rethrows a failed judicial-user request"
     ]
   },
   "cookieBannerUnit": {
