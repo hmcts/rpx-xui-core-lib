@@ -117,7 +117,9 @@
             "aot": false,
             "styles": [],
             "polyfills": ["reflect-metadata"],
-            "assets": [],
+            "assets": [
+              { "glob": "**/*", "input": "tests/editor/fixtures", "output": "/fixtures" }
+            ],
             "optimization": false,
             "sourceMap": true,
             "outputHashing": "none",

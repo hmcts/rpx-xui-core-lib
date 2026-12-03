@@ -2556,6 +2556,14 @@
       {
         "projectName": "chromium",
         "title": "cancelled event completion renders its guidance and clears the task context on Continue"
+      },
+      {
+        "projectName": "chromium",
+        "title": "downloads the selected case document with its original filename and bytes"
+      },
+      {
+        "projectName": "chromium",
+        "title": "opens the selected case document in the print popup"
       }
     ]
   },

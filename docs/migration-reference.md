@@ -464,6 +464,8 @@ The case editor's conditional-show parser is generated from its checked-in Peggy
 
 The case-flag display pipe follows the [Toolkit async contract fix](https://github.com/hmcts/ccd-case-ui-toolkit/pull/2360). It releases the previous subscription when the input is cleared or the requested field is absent. When a different field's translation emits synchronously, its value or language fallback now appears on the first evaluation.
 
+The case-file reader's Chromium contracts verify that download keeps the selected document's filename and bytes, and that printing waits for the popup document to load. Toolkit called `print()` immediately after opening the URL; Core waits for the load event so the browser does not print the initial blank popup. The print test routes a local HTML fixture to the synthetic document URL, so it verifies popup navigation and print invocation, not PDF rendering, live document-service behavior or consumer adoption. See the [case-file action disposition](../tests/legacy-test-dispositions.json).
+
 The editor preserves the Toolkit's broad public `FormGroup` types. Its submit template uses Angular type escapes for the existing assumption that the `data` control is a form group; those escapes do not validate arbitrary host-provided controls at runtime.
 
 Core's callback-errors component unsubscribes its own error stream when it is destroyed; the Toolkit component left that subscription active. Events emitted after destruction therefore no longer update the old component.

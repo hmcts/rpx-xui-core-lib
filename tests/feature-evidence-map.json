@@ -5176,6 +5176,16 @@
           "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected",
           "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
           "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "downloads the selected case document with its original filename and bytes"
+          },
+          {
+            "projectName": "chromium",
+            "title": "opens the selected case document in the print popup"
+          }
         ]
       }
     },

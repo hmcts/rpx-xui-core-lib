@@ -15,6 +15,7 @@ import { createMultipleTasksEventStartHost, createNoTasksEventStartHost } from '
 import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
 import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
+import { createFileViewReadHost } from './file-view-read-host';
 
 @NgModule({ providers: [provideZonelessChangeDetection()] })
 class ZonelessHostTestingModule {}
@@ -60,5 +61,10 @@ Object.assign(globalThis, {
   createStaffUserIdentityHost,
   createReadUserFieldsHost,
   createCancelledEventCompletionHost,
-  readCancelledEventCompletionState
+  readCancelledEventCompletionState,
+  createFileViewReadHost
 });
+
+if (new URLSearchParams(location.search).has('file-view-read')) {
+  void createFileViewReadHost();
+}

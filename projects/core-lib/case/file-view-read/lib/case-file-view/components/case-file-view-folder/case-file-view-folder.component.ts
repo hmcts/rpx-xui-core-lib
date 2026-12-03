@@ -316,7 +316,7 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
 
   public printDocument(url: string): void {
     const printWindow = window.open(url);
-    printWindow.print();
+    printWindow?.addEventListener('load', () => printWindow.print(), { once: true });
   }
 
   public downloadFile(url: string, downloadFileName: string): void {

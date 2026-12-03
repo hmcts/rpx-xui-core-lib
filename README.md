@@ -45,6 +45,8 @@ The rich-text editor accepts legacy `<strong>` and `<em>` markup but saves those
 
 When Work Allocation returns no event tasks, Core uses the case already resolved on the route to reach the no-tasks page. Toolkit indexed the empty task list and generated invalid `undefined` route segments; Core covers the correction with a unit contract and a Chromium journey. Consumer route confirmation remains open.
 
+Case-file printing waits for the popup document to finish loading before calling `print()`. Toolkit called `print()` immediately after opening the URL, which can print a blank popup. Core's Chromium test verifies the loaded document and print call using a local fixture; real PDF rendering and consumer adoption remain to be checked.
+
 For focused checks, report locations, coverage, visual and cross-browser workflows, and replaying evidence, see the [development and testing guide](docs/development.md).
 
 ## Package and migration

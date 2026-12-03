@@ -3362,6 +3362,56 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-case-file-document-actions",
+      "family": "toolkit",
+      "contract": "Case-file document actions download the selected file with its original name and bytes and print it only after its popup document loads.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "scenarios": [
+            "should call the printDocument function when the triggerDocumentAction function is called with actionType \"document\"",
+            "should call the downloadFile function when the triggerDocumentAction function is called with actionType \"download\""
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "downloads the selected case document with its original filename and bytes"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens the selected case document in the print popup"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/file-view-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core mounts the public case-file reader and verifies downloaded filename and bytes plus a loaded print popup in Chromium. The source tests only verify that the component delegates to the action methods.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
+        "tests/editor/file-view-read.spec.mjs",
+        "tests/editor/file-view-read-host.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-file capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service."
+      ]
     }
   ]
 }
