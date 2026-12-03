@@ -1,6 +1,7 @@
-import { Component, ContentChild, EventEmitter, Inject, Input, OnInit, Output, TemplateRef } from '@angular/core';
+import { Component, ContentChild, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, TemplateRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 import { safeJsonParse } from '@hmcts/rpx-xui-core-lib/util/json';
@@ -37,7 +38,7 @@ function compareOrder(a: { order?: number }, b: { order?: number }): number {
   styleUrls: ['./workbasket-filters.component.scss'],
   standalone: false
 })
-export class WorkbasketFiltersComponent implements OnInit {
+export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   public static readonly PARAM_JURISDICTION = 'jurisdiction';
   public static readonly PARAM_CASE_TYPE = 'case-type';
   public static readonly PARAM_CASE_STATE = 'case-state';
@@ -47,6 +48,8 @@ export class WorkbasketFiltersComponent implements OnInit {
   public fieldRenderer?: TemplateRef<WorkbasketFilterRendererContext>;
 
   private inputRequestId = 0;
+  private routeQuerySubscription?: Subscription;
+  private workbasketInputSubscription?: Subscription;
   public readonly applyFromRenderer = (init: boolean | null): void => this.apply(init);
 
   @Input()
@@ -119,12 +122,18 @@ export class WorkbasketFiltersComponent implements OnInit {
       this.selected.caseType = ct ? ct : null;
     }
     this.jurisdictionService.announceSelectedJurisdiction(this.selected.jurisdiction);
-    this.route.queryParams.subscribe(params => {
+    this.routeQuerySubscription = this.route.queryParams.subscribe(params => {
       if (!this.initialised || !params || !Object.keys(params).length) {
         this.initFilters(false);
         this.initialised = true;
       }
     });
+  }
+
+  public ngOnDestroy(): void {
+    this.routeQuerySubscription?.unsubscribe();
+    this.workbasketInputSubscription?.unsubscribe();
+    this.inputRequestId += 1;
   }
 
   public apply(init: boolean | null): void {
@@ -236,7 +245,7 @@ export class WorkbasketFiltersComponent implements OnInit {
       this.clearWorkbasketInputs();
       if (!this.isApplyButtonDisabled()) {
         const requestId = ++this.inputRequestId;
-        this.workbasketInputFilterService.getWorkbasketInputs(this.selected.jurisdiction.id, this.selected.caseType.id).pipe(
+        this.workbasketInputSubscription = this.workbasketInputFilterService.getWorkbasketInputs(this.selected.jurisdiction.id, this.selected.caseType.id).pipe(
           take(1)
         ).subscribe(workbasketInputs => {
           if (requestId !== this.inputRequestId) return;
@@ -394,6 +403,7 @@ export class WorkbasketFiltersComponent implements OnInit {
   }
 
   private clearWorkbasketInputs() {
+    this.workbasketInputSubscription?.unsubscribe();
     this.inputRequestId += 1;
     this.workbasketInputsReady = false;
     this.workbasketInputs = [];

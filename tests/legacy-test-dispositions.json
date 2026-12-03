@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 63 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 65 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -3209,6 +3209,10 @@
           "id": "Workbasket Filters component contracts ignores a stale successful response after the selection changes"
         },
         {
+          "lane": "editorUnit",
+          "id": "selective Workbasket Filters entry stops route and input subscriptions when destroyed"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -3224,6 +3228,7 @@
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/workbasket-filters/workbasket-filters.component.spec.ts",
         "tests/editor/workbasket-filters-component-coverage.spec.ts",
+        "tests/editor/workbasket-filters-entry.spec.ts",
         "tests/browser/workbasket-filters/workbasket-filters.spec.mjs"
       ],
       "owner": {

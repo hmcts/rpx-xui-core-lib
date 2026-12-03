@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { WorkbasketFiltersComponent, WorkbasketFiltersModule, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import type { WorkbasketFilterAlerts, WorkbasketFilterStorage, WorkbasketInput, WorkbasketInputSource, WorkbasketJurisdictionAnnouncer } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const workbasketInput = {
@@ -313,5 +313,39 @@ describe('selective Workbasket Filters entry', () => {
     pending[2].complete();
     expect(component.workbasketInputs).toEqual([]);
     expect(Object.keys(component.formGroup.controls)).toEqual([]);
+  });
+
+  it('stops route and input subscriptions when destroyed', () => {
+    const routeParams = new Subject<Record<string, string>>();
+    const pendingInputs = new Subject<WorkbasketInput[]>();
+    const requestTeardown = vi.fn();
+    const routeSnapshot = { queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant' } };
+    const source: WorkbasketInputSource = {
+      getWorkbasketInputs: vi.fn(() => new Observable<WorkbasketInput[]>(subscriber => {
+        const subscription = pendingInputs.subscribe(subscriber);
+        return () => {
+          requestTeardown();
+          subscription.unsubscribe();
+        };
+      }))
+    };
+
+    TestBed.configureTestingModule({
+      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+      providers: [
+        ...testProviders(source),
+        { provide: ActivatedRoute, useValue: { queryParams: routeParams, snapshot: routeSnapshot } }
+      ]
+    });
+    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+    fixture.detectChanges();
+    routeParams.next({});
+    expect(source.getWorkbasketInputs).toHaveBeenCalledExactlyOnceWith('PROBATE', 'Grant');
+
+    fixture.destroy();
+
+    expect(requestTeardown).toHaveBeenCalledOnce();
+    routeParams.next({});
+    expect(source.getWorkbasketInputs).toHaveBeenCalledOnce();
   });
 });
