@@ -230,10 +230,38 @@ describe('Judicial writer real control lifecycle', () => {
     await h.fixture.whenStable();
     expect(h.hydration.observed).toBe(false);
     expect(h.input().value).toBe('Ada (ada@example.test)');
+    h.input().focus();
+    h.input().blur();
+    render(h.fixture);
+    h.writer().onAutocompleteClosed();
+    render(h.fixture);
+    expect(h.input().value).toBe('Ada (ada@example.test)');
+    expect(h.fixture.componentInstance.field.value).toEqual({ idamId: ada.idamId, personalCode: ada.personalCode });
     h.hydration.next([user('Ignored')]);
     render(h.fixture);
     expect(h.writer().judicialUserControl.value).toEqual(ada);
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: ada.idamId, personalCode: ada.personalCode } });
+  });
+
+  it('clears a hydrated identity after unmatched replacement text loses focus', async () => {
+    const ada = user('Ada');
+    const h = await mount({ saved: ada });
+    h.hydration.next([ada]);
+    render(h.fixture);
+    await h.fixture.whenStable();
+    expect(h.payload().Judge).toEqual({ idamId: ada.idamId, personalCode: ada.personalCode });
+
+    (await h.request('Unmatched replacement')).response.next([]);
+    render(h.fixture);
+    h.input().focus();
+    h.input().blur();
+    h.writer().onAutocompleteClosed();
+    render(h.fixture);
+
+    await h.fixture.whenStable();
+    expect(h.input().value).toBe('');
+    expect(h.writer().judicialUserControl.hasError('required')).toBe(true);
+    expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
   });
 
   it('uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal', async () => {

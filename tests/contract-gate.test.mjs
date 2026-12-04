@@ -996,6 +996,8 @@ addedBrowserJourneys.push(
   'Case Search gallery clears legacy criteria before a jurisdiction is selected',
 );
 
+addedBrowserJourneys.push('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal');
+
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
 
 function nativeTap(names) {

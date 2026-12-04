@@ -4984,12 +4984,17 @@
           "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data",
           "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal",
           "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable",
-          "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control"
+          "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control",
+          "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
         ],
         "browser": [
           {
             "projectName": "chromium",
             "title": "reference writers recover a judicial lookup error and submit both selected identity fields"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference writers retain a saved judicial identity after focus blur and autocomplete dismissal"
           }
         ]
       }

@@ -1998,5 +1998,6 @@
   "Case flag data preservation detaches nested aliased baselines before subsequent edits",
   "Case flag data preservation detaches root aliased baselines before subsequent edits",
   "Case flag data preservation preserves the English Other description through unchecked translation and re-entry",
-  "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
+  "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked",
+  "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
 ]

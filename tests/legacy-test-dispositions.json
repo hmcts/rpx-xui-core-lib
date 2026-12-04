@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 70 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 72 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -4433,6 +4433,166 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Control-level browser execution does not establish every consuming application validation message or integration. The legacy title-pattern example proves rejection, not the parser distinction between a URL destination and optional title."
+      ]
+    },
+    {
+      "id": "toolkit-judicial-saved-identity",
+      "family": "toolkit",
+      "contract": "Saved judicial identity survives focus and dismissal, while unselected replacement strings clear stale identity keys.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should load judicial user",
+            "should clear the field if the user searches for a judicial user but makes no selection",
+            "should clear the CaseField value, and idamId and personalCode values if the user clears the judicial user field"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle registers optional auxiliary validation without changing case keys or a safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle replaces both serialized identities when a second real autocomplete option is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers recover a judicial lookup error and submit both selected identity fields"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers retain a saved judicial identity after focus blur and autocomplete dismissal"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Real control and Material/gallery assertions preserve original identity fields and safe sibling data through saved hydration/focus, and retain Core unselected-string invalidation. Corrects inherited hydration/blur data loss without sticky selection state.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
+        "tests/editor/judicial-user-writer.spec.ts",
+        "tests/browser/reference-writers/reference-writers.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial behavior-group cross-reference, not complete upstream suite parity.",
+        "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
+      ]
+    },
+    {
+      "id": "common-hmcts-error-summary-focus",
+      "family": "common",
+      "contract": "HMCTS summary renders heading and title feedback and focuses valid fields without changing URL/history or unsaved values.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-error-summary/hmcts-error-summary.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should create",
+            "should have h2 element when there is header",
+            "should prefix document title with \"Error:\" when errors are set",
+            "should remove \"Error:\" prefix from document title when errors are cleared"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "error summary focuses the summary, links to a present field and reports missing targets as text",
+            "feature": "hmcts-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "clearing errors hides the summary and removes only the error title prefix",
+            "feature": "hmcts-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "warning state does not expose an error summary or change the page title",
+            "feature": "hmcts-shell"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-error-summary"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retains CommonLib title/header feedback and focus; native anchors provide Enter activation while preventDefault avoids Core RouterLink query/history changes. Actual routed gallery checks original URL including query and fragment, history, unsaved field and document time origin.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-error-summary/hmcts-error-summary.component.spec.ts",
+        "tests/browser/hmcts-shell/hmcts-shell.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Local gallery proves the component navigation contract, not every consumer or screen-reader acceptance.",
+        "Separate editor ErrorMessage component is outside this correction."
       ]
     }
   ]

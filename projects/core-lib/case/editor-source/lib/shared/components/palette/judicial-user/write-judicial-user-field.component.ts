@@ -174,7 +174,8 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
   private updateValueAfterBlur(event: { relatedTarget?: { role?: string } }): void {
     // If the user types into the JudicialUser field but doesn't select a value from the autocomplete list, reset the
     // FormControl value to null to ensure it fails validation (can check the event.relatedTarget property)
-    if (event.relatedTarget?.role !== 'option' && !this.judicialUserSelected) {
+    if (event.relatedTarget?.role !== 'option' && !this.judicialUserSelected
+      && typeof this.judicialUserControl.value === 'string') {
       // If relatedTarget.role is not "option", it means the user didn't select a value
       this.judicialUserControl.setValue(null);
     }

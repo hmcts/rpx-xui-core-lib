@@ -332,7 +332,8 @@ query-writer|external follow-up links to the query and does not offer the close 
 query-writer|a new query shows required-field errors and only emits after correction
 query-writer|an empty response is rejected while the original query remains visible
 search-filters|Case Search gallery discards legacy criteria on reload while retaining saved preferences
-search-filters|Case Search gallery clears legacy criteria before a jurisdiction is selected`.split('\n').map(row => {
+search-filters|Case Search gallery clears legacy criteria before a jurisdiction is selected
+reference-writers|reference writers retain a saved judicial identity after focus blur and autocomplete dismissal`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
