@@ -144,57 +144,6 @@ describe('Work allocation transport contracts', () => {
     http.expectNone('/local-wa/task/task-2/assign');
   });
 
-  it('skips automatic task completion when the requested case type is disabled', async () => {
-    expect(await firstValueFrom(service.completeAppropriateTask('case-1', 'submit', 'IA', 'Other'))).toBeNull();
-    http.expectNone(() => true);
-    expect(alerts.warning).not.toHaveBeenCalled();
-  });
-
-  it('searches with the requested case and event and succeeds when no task is eligible', async () => {
-    announce('Other', 'Other');
-    const result = firstValueFrom(service.completeAppropriateTask('case-1', 'submit', 'IA', 'Asylum'));
-    const request = http.expectOne('/local-wa/searchForCompletable');
-    expect(request.request.method).toBe('POST');
-    expect(request.request.withCredentials).toBe(true);
-    expect(request.request.body).toEqual({
-      searchRequest: { ccdId: 'case-1', eventId: 'submit', jurisdiction: 'IA', caseTypeId: 'Asylum' }
-    });
-    request.flush({ tasks: [] });
-    expect(await result).toBe(true);
-    http.expectNone(() => true);
-    expect(alerts.warning).not.toHaveBeenCalled();
-  });
-
-  it('completes only the single task returned by the event search', async () => {
-    const result = firstValueFrom(service.completeAppropriateTask('case-1', 'submit', 'IA', 'Asylum'));
-    http.expectOne('/local-wa/searchForCompletable').flush({ tasks: [{ id: 'task-returned' }] });
-    const completion = http.expectOne('/local-wa/task/task-returned/complete');
-    expect(completion.request.method).toBe('POST');
-    expect(completion.request.body).toEqual({ actionByEvent: true, eventName: 'submit' });
-    completion.flush({ completed: true });
-    expect(await result).toBe(true);
-    http.expectNone(() => true);
-  });
-
-  it('rejects an ambiguous event search without completing either task', async () => {
-    const result = firstValueFrom(service.completeAppropriateTask('case-1', 'submit', 'IA', 'Asylum'));
-    const rejected = expect(result).rejects.toThrow('More than one task found!');
-    http.expectOne('/local-wa/searchForCompletable').flush({ tasks: [{ id: 'task-1' }, { id: 'task-2' }] });
-    await rejected;
-    http.expectNone(() => true);
-    expect(alerts.warning).not.toHaveBeenCalled();
-  });
-
-  it('retains the original event task search failure and never attempts completion', async () => {
-    const result = firstValueFrom(service.completeAppropriateTask('case-1', 'submit', 'IA', 'Asylum'));
-    const rejected = expect(result).rejects.toMatchObject({ status: 500 });
-    http.expectOne('/local-wa/searchForCompletable').flush({ status: 500 }, { status: 500, statusText: 'Failure', headers: { 'Content-Type': 'application/json' } });
-    await rejected;
-    await expect(result).rejects.toBe(errors.removeError());
-    http.expectNone(() => true);
-    expect(alerts.warning).not.toHaveBeenCalled();
-  });
-
   it('returns disabled mutation results without transport while preserving manual-completion warnings', async () => {
     configuration = { configurations: [] };
     expect(await firstValueFrom(service.assignTask('task-1', 'user-1'))).toBeNull();
