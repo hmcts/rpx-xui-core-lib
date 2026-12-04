@@ -145,6 +145,18 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
     }
     const browser = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html'), ...(failing ? ['--diagnostic-matrix', '--failure-artifacts'] : ['--browser-only'])], { cwd: root, encoding: 'utf8', timeout: failing ? 180_000 : 90_000 });
     assert.equal(browser.status, 0, browser.error ? String(browser.error) : browser.stdout + browser.stderr);
+    if (failing) {
+      const unavailableRoot = path.join(workspace, 'unavailable-coverage');
+      const unavailableReport = path.join(unavailableRoot, 'test-results/odhin/browser');
+      fs.cpSync(path.join(fixture, 'report/browser'), unavailableReport, { recursive: true });
+      const { attachSourceCoverageSection } = await import('../../scripts/source-coverage-report.mjs');
+      assert.throws(() => attachSourceCoverageSection(unavailableRoot, { runId: 'reporter-self-check', invocationId: randomUUID() }), /ENOENT/);
+      const diagnostic = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(unavailableReport, 'index.html'), '--diagnostic-matrix', '--failure-artifacts'], { cwd: root, encoding: 'utf8', timeout: 180_000 });
+      assert.equal(diagnostic.status, 0, diagnostic.error ? String(diagnostic.error) : diagnostic.stdout + diagnostic.stderr);
+      const unverified = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(unavailableReport, 'index.html')], { cwd: root, encoding: 'utf8', timeout: 45_000 });
+      assert.equal(unverified.status, 1, 'unavailable coverage cannot pass non-diagnostic acceptance');
+      assert.match(unverified.stderr, /Unavailable source coverage requires diagnostic mode/);
+    }
     if (!failing) {
       const missingMatrix = spawnSync(process.execPath, [path.join(__dirname, 'browser-check.cjs'), path.join(fixture, 'report/browser/index.html')], { cwd: root, encoding: 'utf8', timeout: 45_000 });
       assert.equal(missingMatrix.status, 1, 'a pre-aggregate report cannot pass the complete browser check');

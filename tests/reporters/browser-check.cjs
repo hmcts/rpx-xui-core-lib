@@ -41,7 +41,9 @@ async function main() {
     const cache = path.basename(path.dirname(report)) === 'cache-upgrade';
     const diagnosticMatrix = process.argv.includes('--diagnostic-matrix');
     const withMatrix = !cache && !process.argv.includes('--browser-only');
-    const withCoverage = process.argv.includes('--source-coverage');
+    const unavailableCoverage = await page.locator('#source-coverage-evidence[data-evidence-state="unavailable"]').count() === 1;
+    assert.ok(!unavailableCoverage || diagnosticMatrix, 'Unavailable source coverage requires diagnostic mode');
+    const withCoverage = process.argv.includes('--source-coverage') || (diagnosticMatrix && unavailableCoverage);
     const expectedTabs = ['Dashboard', 'Tests'];
     if (!cache) expectedTabs.push('Browser contracts');
     if (withMatrix) expectedTabs.push('Feature evidence');
@@ -164,28 +166,35 @@ async function main() {
       await tabs.getByRole('tab', { name: 'Source coverage', exact: true }).click();
       assert.equal(await page.getByRole('tabpanel', { name: 'Source coverage' }).locator('#source-coverage-evidence').isVisible(), true);
       assert.equal(await coverage.evaluate(section => getComputedStyle(section).borderRadius), '16px');
-      const summary = JSON.parse(fs.readFileSync(path.join(path.dirname(report), 'source-coverage/summary.json'), 'utf8'));
-      assert.equal(await coverage.getByText(summary.scope, { exact: true }).isVisible(), true);
-      const rows = coverage.locator('tbody tr');
-      const layers = [...Object.entries(summary.layers).map(([name, result]) => [name, result.aggregate]), ['Combined', summary.aggregate]];
-      assert.deepEqual(await rows.locator('th').allTextContents(), layers.map(([name]) => name));
-      const expectedCells = layers.map(([, aggregate]) => ['lines', 'statements', 'functions', 'branches'].map(key =>
-        `${aggregate[key].pct === null ? 'Unknown' : aggregate[key].pct + '%'} (${aggregate[key].covered}/${aggregate[key].total})`));
-      const actualCells = await rows.evaluateAll(items => items.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)));
-      assert.deepEqual(actualCells, expectedCells, 'displayed metrics match the verified summary');
-      await page.setViewportSize({ width: 390, height: 844 });
-      const region = coverage.getByRole('region', { name: 'Source coverage metrics' });
-      await region.focus();
-      // Ordered key presses prove real keyboard scrolling through the coverage columns.
-      for (let attempt = 0; attempt < 60; attempt += 1) await page.keyboard.press('ArrowRight', { delay: 20 });
-      await page.waitForFunction(element => element.scrollLeft + element.clientWidth >= element.scrollWidth - 2,
-        await region.elementHandle(), { timeout: 3000 });
-      assert.ok(await region.evaluate(element => element.scrollLeft > 0), 'coverage columns remain reachable on mobile');
-      const link = coverage.getByRole('link', { name: 'Open source coverage', exact: true });
-      await link.click();
-      await page.waitForURL(pathToFileURL(path.join(path.dirname(report), 'source-coverage/index.html')).href);
-      assert.ok(await page.locator('.coverage-summary tbody tr').count() > 0, 'the linked owned-source report loads');
-      await page.goBack();
+      if (unavailableCoverage) {
+        assert.ok(diagnosticMatrix, 'Unavailable source coverage requires diagnostic mode');
+        assert.equal(await coverage.getByText('Source coverage is unavailable because this run’s evidence could not be verified. No coverage or acceptance claim is made. Inspect the retained run diagnostics.', { exact: true }).isVisible(), true);
+        assert.equal(await coverage.locator('table, a').count(), 0, 'unavailable coverage has no metrics or source-detail links');
+        assert.doesNotMatch(await coverage.textContent(), /[0-9%]/, 'unavailable coverage makes no numeric claim');
+      } else {
+        const summary = JSON.parse(fs.readFileSync(path.join(path.dirname(report), 'source-coverage/summary.json'), 'utf8'));
+        assert.equal(await coverage.getByText(summary.scope, { exact: true }).isVisible(), true);
+        const rows = coverage.locator('tbody tr');
+        const layers = [...Object.entries(summary.layers).map(([name, result]) => [name, result.aggregate]), ['Combined', summary.aggregate]];
+        assert.deepEqual(await rows.locator('th').allTextContents(), layers.map(([name]) => name));
+        const expectedCells = layers.map(([, aggregate]) => ['lines', 'statements', 'functions', 'branches'].map(key =>
+          `${aggregate[key].pct === null ? 'Unknown' : aggregate[key].pct + '%'} (${aggregate[key].covered}/${aggregate[key].total})`));
+        const actualCells = await rows.evaluateAll(items => items.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)));
+        assert.deepEqual(actualCells, expectedCells, 'displayed metrics match the verified summary');
+        await page.setViewportSize({ width: 390, height: 844 });
+        const region = coverage.getByRole('region', { name: 'Source coverage metrics' });
+        await region.focus();
+        // Ordered key presses prove real keyboard scrolling through the coverage columns.
+        for (let attempt = 0; attempt < 60; attempt += 1) await page.keyboard.press('ArrowRight', { delay: 20 });
+        await page.waitForFunction(element => element.scrollLeft + element.clientWidth >= element.scrollWidth - 2,
+          await region.elementHandle(), { timeout: 3000 });
+        assert.ok(await region.evaluate(element => element.scrollLeft > 0), 'coverage columns remain reachable on mobile');
+        const link = coverage.getByRole('link', { name: 'Open source coverage', exact: true });
+        await link.click();
+        await page.waitForURL(pathToFileURL(path.join(path.dirname(report), 'source-coverage/index.html')).href);
+        assert.ok(await page.locator('.coverage-summary tbody tr').count() > 0, 'the linked owned-source report loads');
+        await page.goBack();
+      }
     }
     await page.setViewportSize({ width: 1280, height: 720 });
     await dashboard.click();

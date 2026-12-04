@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { currentIdentity } from '../scripts/evidence-identity.mjs';
@@ -102,15 +104,83 @@ test('attaches verified coverage to the Odhín browser report independently of s
   assert.ok(existsSync(join(root, 'test-results/odhin/browser/source-coverage/index.html')));
 });
 
-test('does not attach coverage to a report when any same-run receipt is invalid', t => {
-  const root = fixture(t);
-  const reportPath = 'test-results/odhin/browser/index.html';
-  write(root, reportPath, '<html><body>Failed test results remain visible</body></html>');
-  alterReceipt(root, 'node', receipt => { receipt.runId = randomUUID(); });
+for (const failure of ['missing layer receipt', 'invalid same-run receipt']) {
+  test(`retains an unavailable coverage panel and original error for ${failure}`, t => {
+    const root = fixture(t);
+    const reportPath = 'test-results/odhin/browser/index.html';
+    write(root, reportPath, '<html><body><main>Failed test results remain visible</main></body></html>');
+    write(root, 'test-results/odhin/browser/source-coverage/index.html', 'STALE PUBLIC COVERAGE');
+    json(root, 'test-results/source-coverage/summary.json', { stale: true });
+    const privateValue = 'PRIVATE-RECEIPT-DETAIL-MUST-NOT-LEAK';
+    if (failure === 'missing layer receipt') rmSync(join(root, receiptPath('editor')));
+    else alterReceipt(root, 'node', receipt => { receipt.runId = privateValue; });
 
-  assert.throws(() => attachSourceCoverageSection(root), /identity|run/i);
-  assert.doesNotMatch(readFileSync(join(root, reportPath), 'utf8'), /source-coverage-evidence/);
+    assert.throws(() => attachSourceCoverageSection(root), error => {
+      assert.ok(error instanceof Error);
+      assert.ok('code' in error);
+      if (failure === 'missing layer receipt') {
+        assert.equal(error.code, 'ENOENT');
+        assert.ok('path' in error);
+        assert.equal(error.path, join(root, receiptPath('editor')));
+      } else {
+        assert.equal(error.code, 'ERR_ASSERTION');
+        assert.ok('actual' in error);
+        assert.equal(error.actual, privateValue);
+        assert.match(error.message, /identity|run/i);
+      }
+      return true;
+    });
+    const html = readFileSync(join(root, reportPath), 'utf8');
+    assert.match(html, /Failed test results remain visible/);
+    assert.equal((html.match(/id="source-coverage-evidence"/g) ?? []).length, 1);
+    assert.match(html, /data-evidence-state="unavailable"/);
+    assert.match(html, /Source coverage/);
+    assert.match(html, /unavailable|unverified/i);
+    assert.doesNotMatch(html, /<table|href=|\d+%|STALE PUBLIC COVERAGE|PRIVATE-RECEIPT-DETAIL|source-coverage-report-/);
+    assert.equal(existsSync(join(root, 'test-results/odhin/browser/source-coverage')), false);
+    assert.equal(existsSync(join(root, 'test-results/source-coverage/summary.json')), false);
+  });
+}
+
+test('unavailable panel write failures do not mask the original rejected receipt', t => {
+  const root = fixture(t);
+  const reportPath = join(root, 'test-results/odhin/browser/index.html');
+  const originalHtml = '<html><body>Failed test results remain visible</body></html>';
+  write(root, 'test-results/odhin/browser/index.html', originalHtml);
+  const privateValue = 'PRIVATE-RECEIPT-DETAIL-MUST-NOT-LEAK';
+  alterReceipt(root, 'node', receipt => { receipt.runId = privateValue; });
+  const diagnostics = [];
+  t.mock.method(console, 'error', (...args) => diagnostics.push(args));
+  const originalWrite = fs.writeFileSync;
+  const writeFailure = Object.assign(new Error('PRIVATE-WRITE-DETAIL-MUST-NOT-LEAK'), { code: 'EACCES' });
+  /** @type {typeof fs.writeFileSync} */
+  const failingWrite = (path, data, options) => {
+    if (path === reportPath) throw writeFailure;
+    return originalWrite(path, data, options);
+  };
+  const mockedWrite = t.mock.method(fs, 'writeFileSync', failingWrite);
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => attachSourceCoverageSection(root), error => {
+      assert.ok(error instanceof Error);
+      assert.ok('code' in error);
+      assert.ok('actual' in error);
+      assert.equal(error.code, 'ERR_ASSERTION');
+      assert.equal(error.actual, privateValue);
+      return true;
+    });
+  } finally {
+    mockedWrite.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(fs.writeFileSync, originalWrite);
+  assert.equal(writeFileSync, originalWrite);
+  assert.equal(diagnostics.length, 1);
+  assert.match(diagnostics[0].join(' '), /Unable to add unavailable source coverage.*EACCES/i);
+  assert.doesNotMatch(diagnostics[0].join(' '), /PRIVATE-RECEIPT-DETAIL|PRIVATE-WRITE-DETAIL/);
+  assert.equal(readFileSync(reportPath, 'utf8'), originalHtml);
   assert.equal(existsSync(join(root, 'test-results/odhin/browser/source-coverage')), false);
+  assert.equal(existsSync(join(root, 'test-results/source-coverage/summary.json')), false);
 });
 
 test('Editor coverage must be strictly above 85% for every metric', () => {

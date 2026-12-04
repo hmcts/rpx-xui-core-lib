@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 76 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
-    "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
+    "description": "Curated public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "coreReference": "Core required IDs in tests/contracts.json and the direct assertions cited by each group. This is a disposition cross-reference; executed reports and their source identity are separate evidence."
   },
   "sources": {
     "common": {
