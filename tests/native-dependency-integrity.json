@@ -347,12 +347,12 @@
         }
       }
     },
-    "@lmdb/lmdb-darwin-arm64@npm:3.5.11": {
+    "@lmdb/lmdb-darwin-arm64@npm:3.5.12": {
       "name": "@lmdb/lmdb-darwin-arm64",
-      "version": "3.5.11",
+      "version": "3.5.12",
       "conditions": "os=darwin & cpu=arm64",
-      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-darwin-arm64/-/lmdb-darwin-arm64-3.5.11.tgz",
-      "integrity": "sha512-8+e3UduMy9VLY6dFV4eFZC7pfz9MbA3cDJqQ31IcekeUp97KYG+5CkMvpRA3vYFRcRch4px59JmmNsdCkP0upA==",
+      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-darwin-arm64/-/lmdb-darwin-arm64-3.5.12.tgz",
+      "integrity": "sha512-2Z9xQ2xSdvotoJ1rgCeUAZgksBHvW7sPwjf/bNTua9vqxthJrRKMduGgvy8xpJ8Go9VxpuxftySsrzzvHFhxpQ==",
       "files": {
         "index.js": {
           "type": "file",
@@ -362,12 +362,12 @@
         "node.napi.node": {
           "type": "file",
           "executable": true,
-          "sha512": "64ae03b0a987c9b4af6dd712239267b81573baa74fc857eb8f3986c3a93eec3914ca00890162813b8f9deab31668c31621bbeeaa49ca56d9ff0d871a132d8bea"
+          "sha512": "482149bcddf9e932819fb52d1bd986bd9f8aa4588590b0af0386c96addbe8663729c0f143d22e409d71e005ecf6540166e3d5cfb60192465388be6e4fb4b8184"
         },
         "package.json": {
           "type": "file",
           "executable": false,
-          "sha512": "e9084d7a890ea7db82860ad03641096338710e8934661e1841677adb22ca88d6231e8a68516cadf23138ae1f631de893069185606a62c4bace080b4974bb298e"
+          "sha512": "4e72c53604d937e8cf7ce0df4d998fb6d4c6e4b527a1e5eaaf043bad2ffa85c42f4b4d7331054a06dcc8ae03a60ee22ec52344c7e0239cabc3df58a22370d4ed"
         },
         "README.md": {
           "type": "file",
@@ -376,12 +376,12 @@
         }
       }
     },
-    "@lmdb/lmdb-darwin-x64@npm:3.5.11": {
+    "@lmdb/lmdb-darwin-x64@npm:3.5.12": {
       "name": "@lmdb/lmdb-darwin-x64",
-      "version": "3.5.11",
+      "version": "3.5.12",
       "conditions": "os=darwin & cpu=x64",
-      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-darwin-x64/-/lmdb-darwin-x64-3.5.11.tgz",
-      "integrity": "sha512-0bj2iJwSqAsH0uU7gZqbHt6S0R2YP6DSXxQqBJiD0c1tQu+luiHDgg14bNYkfCz6npNx9sTxD1ncXLKwrUuWtA==",
+      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-darwin-x64/-/lmdb-darwin-x64-3.5.12.tgz",
+      "integrity": "sha512-Tm/K/cfwV8jUFxjs0ht+xBfJvsqfCzJ1oRo2AEQ9DYjIDzq5ZPPLG3EeByuh+NHAbjjvqhTjof3pHUPjktQkGw==",
       "files": {
         "index.js": {
           "type": "file",
@@ -391,12 +391,12 @@
         "node.napi.node": {
           "type": "file",
           "executable": true,
-          "sha512": "d3573b1173a480ec7e7e8203eebed1a68f727b68362e3ab01331e08195cf67412971ee0a13b4971a1440b6646d5b1af255f4d64d911bfedb407d5efe9883c425"
+          "sha512": "9e1584285b6dbc49aeafc9def92f31b8ad2ff71c3034516374d20d416eba668c64c07ef760f7cc740e9a6d9cc6f0c6fdd0727de90b74b0dca7e3577e4d444e37"
         },
         "package.json": {
           "type": "file",
           "executable": false,
-          "sha512": "8251bbe0a27b3cd6ca65f856374652f72d56889a65db5c45847d32150654a6eccac54ee132defc30ae7baf9ae98284b1d66b0ab377e00a2f22bc518613ffba06"
+          "sha512": "b0dbd92b0817ea9854da1be814239c98689837a7c9603ad5b7647f294cbe55116629e3b9a66816b25e4a8e47c83f77bd5f2cee2b9908aedab946273501a905e2"
         },
         "README.md": {
           "type": "file",
@@ -405,12 +405,12 @@
         }
       }
     },
-    "@lmdb/lmdb-linux-arm64@npm:3.5.11": {
+    "@lmdb/lmdb-linux-arm64@npm:3.5.12": {
       "name": "@lmdb/lmdb-linux-arm64",
-      "version": "3.5.11",
+      "version": "3.5.12",
       "conditions": "os=linux & cpu=arm64",
-      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-linux-arm64/-/lmdb-linux-arm64-3.5.11.tgz",
-      "integrity": "sha512-J91Pk0CvvH67zN3wNpju8Hf9nsNZ46lja70YYOabmauc2XbofKk89QMj1WZ5Vv/zMB2hAxylknqebiTROlqBXA==",
+      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-linux-arm64/-/lmdb-linux-arm64-3.5.12.tgz",
+      "integrity": "sha512-q3m77VuS5wex/ybR9fOAVNPpqWsrPqGsmIJZyf2Oi6se/i/LY6X9Bk/6G3SUv45xRGZdHVVcPN8GcTXLRyc8Zw==",
       "files": {
         "index.js": {
           "type": "file",
@@ -440,7 +440,7 @@
         "package.json": {
           "type": "file",
           "executable": false,
-          "sha512": "a38e4b8bff2b262ae5ac92fd818c85c1c3360b63ec72e29000281121684c772114c13b92c7c9d2d3994ec805d73bcbdc854af0e2fc3af23f1a3de61cceb16f67"
+          "sha512": "b26ee7dcd569119ddce3fc3c7e7fbe19505cd2231fe19bb678be741ab037f3593a3d2ecf129e58fcff63a1ed3918e7e3a68f4654890f5a70ad4e8f7571bbe1eb"
         },
         "README.md": {
           "type": "file",
@@ -449,12 +449,12 @@
         }
       }
     },
-    "@lmdb/lmdb-linux-x64@npm:3.5.11": {
+    "@lmdb/lmdb-linux-x64@npm:3.5.12": {
       "name": "@lmdb/lmdb-linux-x64",
-      "version": "3.5.11",
+      "version": "3.5.12",
       "conditions": "os=linux & cpu=x64",
-      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-linux-x64/-/lmdb-linux-x64-3.5.11.tgz",
-      "integrity": "sha512-CzSR9ZCliHich4RdPpCnUZQFfk7GvHVV+mWGSaFTaVwe5rnbYF5Rm/L+uvBMFXNg6EoFj9eNGpU2aOc2TLpo5w==",
+      "tarball": "https://registry.npmjs.org/@lmdb/lmdb-linux-x64/-/lmdb-linux-x64-3.5.12.tgz",
+      "integrity": "sha512-Upu2Ro+30ElbyoxlvVtxbgyszMlK9tFs1MWfD6POsWyut769NSWj4eg3r71BBpiMTSqBYfrY6Ie1qHdoRrgiOg==",
       "files": {
         "index.js": {
           "type": "file",
@@ -484,7 +484,7 @@
         "package.json": {
           "type": "file",
           "executable": false,
-          "sha512": "bc2b7668130df6d6733d5539a2c00949c7f6450605f489fcbb172ff6dd7b204d087db7c6d3f6cc8325cbb0e380fc8deabebbc1c950bd04ce448351a413c0e852"
+          "sha512": "4683cb85f44ff828bcd9e77959f67e00351d987ed21acab05613a2a2d549315a64a92d0be9f8bc3cd95b1dcfdfa0faf6b301b49077f79454182733fe304cfd37"
         },
         "README.md": {
           "type": "file",
@@ -1394,6 +1394,51 @@
         }
       }
     },
+    "fsevents@patch:fsevents@npm%3A2.3.3#optional!builtin<compat/fsevents>::version=2.3.3&hash=df0bf1": {
+      "name": "fsevents",
+      "version": "2.3.3",
+      "conditions": "os=darwin",
+      "tarball": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
+      "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
+      "files": {
+        "fsevents.d.ts": {
+          "type": "file",
+          "executable": false,
+          "sha512": "c7934edbfd43aca00e4e71f2a9d04e024e2af78b8f078ec44b7101b1545efc5654eba80c66998aa8db4a6a94fb023b83165d1701c092d03d703147b8e594b125"
+        },
+        "fsevents.js": {
+          "type": "file",
+          "executable": false,
+          "sha512": "f619a71d4ad1d74ababc3887df8be8aa9ace7d5061ba369a7b3624a3572d8be081ffe2b152277a1c81040ff63bdaddb5c532815a9f2053333b2828ee6bd0b4d8"
+        },
+        "fsevents.node": {
+          "type": "file",
+          "executable": true,
+          "sha512": "5918ad5e690852dcd802a82ad48a2cc21dd49ed1b4b6f4770235e8961357932d0c56d903da0547f62cfd64b376bbbf9313d6d10806ba42d7f83b4cbedeaba872"
+        },
+        "LICENSE": {
+          "type": "file",
+          "executable": false,
+          "sha512": "a55beb27f8159815957d1072bdfda98edeaf28e26c90c39b202db7cbef36439ef6f566397edfab68afae882369d3b861f02d4d7548f8f424fe7cf89d4d7a00d2"
+        },
+        "package.json": {
+          "type": "file",
+          "executable": false,
+          "sha512": "d71e95be28f26e4cb29f2c9accacee74b56aeab5d3b0b6413d6aa1c76183db10f9c2ae693ab5e6852ffae834a990aa86ba83d94b1208ef675cd7099e9ec1be5c"
+        },
+        "README.md": {
+          "type": "file",
+          "executable": false,
+          "sha512": "b6dc19b9c386e8008449176f8dfb28c67f6ef9f7109b1b8f3f093e790808a350fdef216bc78d1fc0c5f6bc7a9d3a510cf53fd60935d6cbb590e4b8cc346960b0"
+        },
+        "vfs.js": {
+          "type": "file",
+          "executable": false,
+          "sha512": "29eece888a75c603d9a424fb39fbf47569e000deb1c3c32b98ac415874baa2de8b5009093aa16b288223cdbe70d7ba5fb204f4146da40274728c42ac96c1072a"
+        }
+      },
+      "patchSha512": "11c931c6eba809b393cfa767af68d9a2f720320d8b8be1c04555a70375a75c29ab47767922e00acbcf4a2665af825fb519e09200a079324f31013fe73791c9b0"
+    },
     "lightningcss-darwin-arm64@npm:1.33.0": {
       "name": "lightningcss-darwin-arm64",
       "version": "1.33.0",
@@ -1509,51 +1554,6 @@
           "sha512": "616798e2bf34a4c3099cb9c8e58769bdf46fda1dd1934928011cb73eb9fc394da1ba822bb473e7fc4bfac2db90b4604f94f2a1b72b6acd87b122de8aed6e7b09"
         }
       }
-    },
-    "fsevents@patch:fsevents@npm%3A2.3.3#optional!builtin<compat/fsevents>::version=2.3.3&hash=df0bf1": {
-      "name": "fsevents",
-      "version": "2.3.3",
-      "conditions": "os=darwin",
-      "tarball": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz",
-      "integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
-      "files": {
-        "fsevents.d.ts": {
-          "type": "file",
-          "executable": false,
-          "sha512": "c7934edbfd43aca00e4e71f2a9d04e024e2af78b8f078ec44b7101b1545efc5654eba80c66998aa8db4a6a94fb023b83165d1701c092d03d703147b8e594b125"
-        },
-        "fsevents.js": {
-          "type": "file",
-          "executable": false,
-          "sha512": "f619a71d4ad1d74ababc3887df8be8aa9ace7d5061ba369a7b3624a3572d8be081ffe2b152277a1c81040ff63bdaddb5c532815a9f2053333b2828ee6bd0b4d8"
-        },
-        "fsevents.node": {
-          "type": "file",
-          "executable": true,
-          "sha512": "5918ad5e690852dcd802a82ad48a2cc21dd49ed1b4b6f4770235e8961357932d0c56d903da0547f62cfd64b376bbbf9313d6d10806ba42d7f83b4cbedeaba872"
-        },
-        "LICENSE": {
-          "type": "file",
-          "executable": false,
-          "sha512": "a55beb27f8159815957d1072bdfda98edeaf28e26c90c39b202db7cbef36439ef6f566397edfab68afae882369d3b861f02d4d7548f8f424fe7cf89d4d7a00d2"
-        },
-        "package.json": {
-          "type": "file",
-          "executable": false,
-          "sha512": "d71e95be28f26e4cb29f2c9accacee74b56aeab5d3b0b6413d6aa1c76183db10f9c2ae693ab5e6852ffae834a990aa86ba83d94b1208ef675cd7099e9ec1be5c"
-        },
-        "README.md": {
-          "type": "file",
-          "executable": false,
-          "sha512": "b6dc19b9c386e8008449176f8dfb28c67f6ef9f7109b1b8f3f093e790808a350fdef216bc78d1fc0c5f6bc7a9d3a510cf53fd60935d6cbb590e4b8cc346960b0"
-        },
-        "vfs.js": {
-          "type": "file",
-          "executable": false,
-          "sha512": "29eece888a75c603d9a424fb39fbf47569e000deb1c3c32b98ac415874baa2de8b5009093aa16b288223cdbe70d7ba5fb204f4146da40274728c42ac96c1072a"
-        }
-      },
-      "patchSha512": "11c931c6eba809b393cfa767af68d9a2f720320d8b8be1c04555a70375a75c29ab47767922e00acbcf4a2665af825fb519e09200a079324f31013fe73791c9b0"
     }
   }
 }

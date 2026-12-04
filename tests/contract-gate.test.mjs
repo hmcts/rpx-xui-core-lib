@@ -392,8 +392,26 @@ const i18nNames = [
   "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
   "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
   "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested",
+  "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it",
 ];
-const i18nJourneys = ['contact links are keyboard reachable and remain accessible through data changes', 'case reference formatting preserves links and handles drafts', 'contact details show optional fields and translate labels', 'spinner displays default, updated and translated text', 'a late Welsh response preserves English and is reused after switching back', 'locale switches reuse persisted translations across English and page reloads', 'a translation HTTP failure returns the source fallback without caching and retries successfully', 'a malformed Welsh response falls back without caching and retries successfully', 'local gallery translates through its own synthetic service', 'local gallery demonstrates a synthetic service failure', 'local translation endpoint validates requests'];
+const i18nJourneys = [
+  "contact links are keyboard reachable and remain accessible through data changes",
+  "case reference formatting preserves links and handles drafts",
+  "contact details show optional fields and translate labels",
+  "spinner displays default, updated and translated text",
+  "a late Welsh response preserves English and is reused after switching back",
+  "locale switches reuse persisted translations across English and page reloads",
+  "a translation HTTP failure returns the source fallback without caching and retries successfully",
+  "a malformed Welsh response falls back without caching and retries successfully",
+  "local gallery translates through its own synthetic service",
+  "local gallery demonstrates a synthetic service failure",
+  "local translation endpoint validates requests",
+  "switches English and Welsh with the keyboard after replacing the language control",
+  "has no Axe violations in English and translated Welsh states",
+  "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+  "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
+  "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback"
+];
 const dueDateJourneys = [
   'due-date displays urgency, date and accessible labels at cutoff boundaries',
   'due-date updates urgency when thresholds change and high urgency wins',
