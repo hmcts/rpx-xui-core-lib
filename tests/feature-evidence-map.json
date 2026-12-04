@@ -504,7 +504,10 @@
           "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
           "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
           "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested",
-          "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it"
+          "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it",
+          "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation",
+          "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
+          "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
         ],
         "editorUnit": [
           "RpxTranslatePipe create an instance",
@@ -2154,7 +2157,9 @@
           "Case progress sequential startup outcomes renders and announces the event editor only after both sequential startup requests succeed",
           "Case resolver navigation-dependent recovery contract returns an event-submit 404 to the case list without caching an unavailable case",
           "Case resolver navigation-dependent recovery contract sends an ordinary case 404 to no results rather than using stale event-submit history",
-          "Case resolver navigation-dependent recovery contract routes a non-404 failure through error and role-specific default pages while preserving the error"
+          "Case resolver navigation-dependent recovery contract routes a non-404 failure through error and role-specific default pages while preserving the error",
+          "Case service original assertion parity classifies both incomplete event statuses while rejecting complete and unknown statuses",
+          "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result"
         ],
         "editorDrivers": [
           {
@@ -3944,7 +3949,10 @@
           "CommonLib service-message date-window parity does not render a message when its start is later than its end and exposes the warning",
           "CommonLib service-message date-window parity does not render a message with a malformed end date and exposes the warning",
           "CommonLib service-message date-window parity renders a message inside a valid neighboring date window without a date warning",
-          "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound"
+          "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound",
+          "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup",
+          "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden",
+          "CommonLib service-message child parity normalizes nullish message content to an empty string"
         ]
       }
     },
@@ -5539,7 +5547,18 @@
           "Fixed-choice writer editing contracts keeps optional multiselect emptiness valid and preserves click order and the independent owner",
           "Fixed-choice writer editing contracts restores declared checkbox choices while retaining an existing unlisted code instead of silently filtering saved data",
           "Fixed-choice writer editing contracts updates scalar views through real control reset and disable reenable without changing submitted siblings",
-          "Fixed-choice writer editing contracts reuses edited scalar controls on real writer remount without overwriting dirty values or the other owner"
+          "Fixed-choice writer editing contracts reuses edited scalar controls on real writer remount without overwriting dirty values or the other owner",
+          "Fixed choice reader migration contract FixedList reader renders F as \"Female\"",
+          "Fixed choice reader migration contract FixedList reader renders undefined as \"\"",
+          "Fixed choice reader migration contract FixedList reader renders null as \"\"",
+          "Fixed choice reader migration contract FixedRadioList reader renders F as \"Female\"",
+          "Fixed choice reader migration contract FixedRadioList reader renders undefined as \"\"",
+          "Fixed choice reader migration contract FixedRadioList reader renders null as \"\"",
+          "Fixed choice reader migration contract FixedListPipe maps matching code to its display label",
+          "Fixed choice reader migration contract FixedListPipe maps unknown code to its display label",
+          "Fixed choice reader migration contract FixedListPipe maps undefined code to its display label",
+          "Fixed choice reader migration contract FixedListPipe maps null code to its display label",
+          "FixedList writer migration contract renders ordered labels and reflects null then programmatic code selection in the select"
         ],
         "browser": [
           {
@@ -6074,6 +6093,15 @@
           "LabelSubstitutor directive typed-value parity formats a read-only Date case value before substituting it into the label",
           "LabelSubstitutor directive typed-value parity formats the editable Date value and gives it precedence over the saved case value",
           "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty"
+        ]
+      }
+    },
+    {
+      "feature": "Case history: internal source contracts",
+      "contracts": {
+        "editorUnit": [
+          "Case service original assertion parity requests case history from its configured endpoint with event-view media headers",
+          "Case service original assertion parity hydrates returned case history without losing nested event and tab values"
         ]
       }
     }

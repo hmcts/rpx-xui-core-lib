@@ -5658,6 +5658,263 @@
       "gaps": [
         "Original scans are advisory and recorded findings. The Core assertion covers its controlled host, not real Welsh content, whole-application document language or human assistive-technology acceptance."
       ]
+    },
+    {
+      "id": "toolkit-fixed-choice-reader-writer-values",
+      "family": "toolkit",
+      "contract": "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/read-fixed-list-field.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/read-fixed-radio-list-field.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/write-fixed-list-field.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedList reader renders F as \"Female\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedList reader renders undefined as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedList reader renders null as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedRadioList reader renders F as \"Female\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedRadioList reader renders undefined as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedRadioList reader renders null as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps matching code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps unknown code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps undefined code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps null code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FixedList writer migration contract renders ordered labels and reflects null then programmatic code selection in the select"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/read-fixed-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/read-fixed-radio-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/write-fixed-list-field.component.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Writer imports use the public case/editor-source entry. Presentation pipes are test doubles; real translated copy and consumer composition are outside these contracts."
+      ]
+    },
+    {
+      "id": "common-service-message-child-output-and-sanitizer",
+      "family": "common",
+      "contract": "Service-message content is sanitized and hiding emits the same message object.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "Service-message content is sanitized and hiding emits the same message object."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message child parity normalizes nullish message content to an empty string"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/service-messages"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
+      ],
+      "owner": {
+        "role": "common capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Native public-component assertions do not replace whole-application keyboard, theme or assistive-technology validation."
+      ]
+    },
+    {
+      "id": "translation-replacement-and-late-request-composition",
+      "family": "translation",
+      "contract": "Whitespace replacements are omitted, adjacent replacements retain order and late exact subscribers share a dispatched request.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "Whitespace replacements are omitted, adjacent replacements retain order and late exact subscribers share a dispatched request."
+          ]
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "Whitespace replacements are omitted, adjacent replacements retain order and late exact subscribers share a dispatched request."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts"
+      ],
+      "owner": {
+        "role": "translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "These native compositions complement browser and real-cache tests; the complete original assertion comparison remains open."
+      ]
+    },
+    {
+      "id": "toolkit-case-service-history-and-profile-contracts",
+      "family": "toolkit",
+      "contract": "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/services/case-history.service.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/eventStatusService/event-status.service.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/event-trigger.resolver.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity requests case history from its configured endpoint with event-view media headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity hydrates returned case history without losing nested event and tab values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity classifies both incomplete event statuses while rejecting complete and unknown statuses"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/services/case-history.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/eventStatusService/event-status.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/event-trigger.resolver.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "CaseHistoryService and its model are internal direct source imports: the first two tests prove source behavior only, not a public export or physically installed consumer integration. Other service assertions use the public entry."
+      ]
     }
   ]
 }

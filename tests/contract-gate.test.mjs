@@ -393,6 +393,9 @@ const i18nNames = [
   "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
   "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested",
   "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it",
+  "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation",
+  "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
+  "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
 ];
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",
