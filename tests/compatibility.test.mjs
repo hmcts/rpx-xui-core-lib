@@ -674,7 +674,7 @@ test('LMDB cache workaround stays in the Core development cohort, outside consum
     '@lmdb/lmdb-darwin-x64': '3.5.11',
     '@lmdb/lmdb-linux-arm': '3.5.11',
     '@lmdb/lmdb-linux-arm64': '3.5.12',
-    '@lmdb/lmdb-linux-x64': '3.5.11',
+    '@lmdb/lmdb-linux-x64': '3.5.12',
     '@lmdb/lmdb-win32-arm64': '3.5.12',
     '@lmdb/lmdb-win32-x64': '3.5.11',
   };
