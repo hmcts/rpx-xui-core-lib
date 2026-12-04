@@ -48,7 +48,12 @@ test('generic pagination retains the null payload on both public outputs', () =>
 
 test('user-list and standalone HMCTS pagination share one component identity', () => {
   assert.equal(UserListHmctsPaginationComponent, DirectHmctsPaginationComponent);
-  assert.equal(new DirectHmctsPaginationComponent().navigationLabel, 'Pagination navigation');
+  const pagination = new DirectHmctsPaginationComponent();
+  assert.equal(pagination.navigationLabel, 'Pagination navigation');
+  assert.equal(pagination.maxSize, 7);
+  assert.equal(pagination.pageSize, 10);
+  assert.equal(pagination.showPageNumbers, true);
+  assert.equal(pagination.showResultCount, true);
 });
 
 test('both pagination entries allow a caller to distinguish navigation landmarks', () => {

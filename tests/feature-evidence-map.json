@@ -3787,6 +3787,21 @@
           {
             "projectName": "chromium",
             "title": "CCD pagination exposes the current page as non-interactive current-page text"
+          },
+          {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination exposes first, middle and final ranges",
+            "feature": "pagination"
+          },
+          {
+            "projectName": "chromium",
+            "title": "HMCTS contract display flags preserve multi-page navigation independently",
+            "feature": "pagination"
+          },
+          {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination reports the corrected page after its list shrinks",
+            "feature": "pagination"
           }
         ],
         "package": [

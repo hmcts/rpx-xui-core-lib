@@ -2173,6 +2173,24 @@
         "title": "sharing can remove one assignee when another remains assigned",
         "feature": "selected-cases",
         "file": "tests/browser/selected-cases/share-case.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "HMCTS contract pagination exposes first, middle and final ranges",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "HMCTS contract display flags preserve multi-page navigation independently",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "HMCTS contract pagination reports the corrected page after its list shrinks",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
       }
     ]
   },

@@ -6151,6 +6151,77 @@
       "gaps": [
         "This is direct internal-helper proof, not a new public export. The same assertion runs in two native lanes. The separately documented failed-fallback cache policy difference remains."
       ]
+    },
+    {
+      "id": "common-hmcts-pagination-contract",
+      "family": "common",
+      "contract": "The HMCTS paginator renders its result range, preserves page navigation when display flags change, and reports correction after the backing list shrinks.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-pagination/hmcts-pagination.component.spec.ts",
+          "runner": "CommonLib Jasmine/Karma spec from pinned revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "creates with the documented default inputs",
+            "passes the pagination id and maximum size to the pagination directive",
+            "renders the current result range and navigation links",
+            "renders the updated range and previous link on a later page",
+            "hides page number links when showPageNumbers is false",
+            "hides the result count when showResultCount is false",
+            "forwards a page change with its exact page number",
+            "forwards a page bounds correction with its exact page number"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "user-list and standalone HMCTS pagination share one component identity"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination exposes first, middle and final ranges"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract display flags preserve multi-page navigation independently"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination reports the corrected page after its list shrinks"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-pagination"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core browser contracts exercise rendered first/middle/final ranges, independent display-flag navigation, and visible correction after the list shrinks. These are a bounded browser-level transfer of the corresponding public interactions; they do not establish every original component-level assertion.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-pagination/hmcts-pagination.component.spec.ts",
+        "tests/browser/pagination/pagination.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The direct id and maxSize forwarding contract to ngx-pagination is not asserted.",
+        "The original direct pageChange.emit(3) assertion is not replicated as a direct output assertion; the browser journey selects page 3 and verifies that the host page value becomes 3.",
+        "The original direct pageBoundsCorrection.emit(2) assertion is not replicated; the browser journey verifies a real shrink correction and the host receives corrected page 1.",
+        "These mappings remain a partial reconciliation of the eight original unit assertions."
+      ]
     }
   ]
 }

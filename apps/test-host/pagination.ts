@@ -62,11 +62,29 @@ import { PaginationModule as CcdPaginationModule } from '@hmcts/rpx-xui-core-lib
       <xuilib-hmcts-pagination id="empty-list" [navigationLabel]="'Empty list pagination'" [pageSize]="10" />
       <button type="button" (click)="emptyItems = []">Show no results</button>
     </section>
+    <section *ngIf="hmctsContractMode" aria-label="HMCTS contract list paging">
+      <p *ngFor="let item of hmctsContractItems | paginate: { itemsPerPage: hmctsContractPageSize, currentPage: hmctsContractPage, id: hmctsContractId }">{{ item }}</p>
+      <xuilib-hmcts-pagination [id]="hmctsContractId" [navigationLabel]="'HMCTS contract list pagination'"
+        [pageSize]="hmctsContractPageSize" [maxSize]="hmctsContractMaxSize"
+        [showPageNumbers]="hmctsContractShowPageNumbers" [showResultCount]="hmctsContractShowResultCount"
+        (pageChange)="hmctsContractPage = $event" (pageBoundsCorrection)="correctHmctsContractPage($event)" />
+      <output data-testid="hmcts-contract-page">{{ hmctsContractPage }}</output>
+      <output data-testid="hmcts-contract-bounds-page">{{ hmctsContractBoundsPage }}</output>
+      <button type="button" (click)="hmctsContractShowPageNumbers = !hmctsContractShowPageNumbers">
+        {{ hmctsContractShowPageNumbers ? 'Hide page numbers' : 'Show page numbers' }}
+      </button>
+      <button type="button" (click)="hmctsContractShowResultCount = !hmctsContractShowResultCount">
+        {{ hmctsContractShowResultCount ? 'Hide result count' : 'Show result count' }}
+      </button>
+      <button type="button" (click)="showOneHmctsContractPage()">Show one HMCTS contract page</button>
+    </section>
   </main>`,
 })
 class PaginationGallery {
+  readonly hmctsContractMode = new URL(window.location.href).searchParams.get('hmctsContract') === 'true';
   readonly items = Array.from({ length: 25 }, (_, index) => `Synthetic item ${index + 1}`);
   ccdItems = Array.from({ length: 25 }, (_, index) => `CCD item ${index + 1}`);
+  hmctsContractItems = Array.from({ length: 25 }, (_, index) => `HMCTS contract item ${index + 1}`);
   readonly singleItem = ['Single synthetic item'];
   emptyItems = ['Synthetic result'];
   ccdPage = 1;
@@ -76,6 +94,13 @@ class PaginationGallery {
   moreItems = true;
   firstPage = 1;
   secondPage = 1;
+  hmctsContractPage = 1;
+  hmctsContractBoundsPage = 0;
+  readonly hmctsContractId = 'hmcts-contract-list';
+  readonly hmctsContractPageSize = 10;
+  readonly hmctsContractMaxSize = 7;
+  hmctsContractShowPageNumbers = true;
+  hmctsContractShowResultCount = true;
   lastEvent = 'none';
 
   record(action: 'next' | 'previous', payload: unknown): void {
@@ -91,6 +116,15 @@ class PaginationGallery {
   correctCcdPage(page: number): void {
     this.ccdBoundsPage = page;
     this.ccdPage = page;
+  }
+
+  correctHmctsContractPage(page: number): void {
+    this.hmctsContractBoundsPage = page;
+    this.hmctsContractPage = page;
+  }
+
+  showOneHmctsContractPage(): void {
+    this.hmctsContractItems = this.hmctsContractItems.slice(0, 5);
   }
 }
 

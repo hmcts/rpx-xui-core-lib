@@ -19,7 +19,7 @@ Original browser baselines also passed at those pinned snapshots: CommonLib's 25
 
 CommonLib's separate strict automated accessibility run completed all 92 cases: 58 passed and 34 failed, with no scanner execution errors. Those findings need ownership and Core-counterpart triage; they are not 34 confirmed Core defects. Automated scanner and heuristic results do not replace assistive-technology acceptance. The original Toolkit packaged-consumer check was not run in this baseline. These results establish a reference for the comparison, not equivalent Core execution.
 
-The clean Core checkpoint `f4030b0336903445a1ac8091716443d118535d14` passed the complete local `test:all` gate with 3,560 required contracts and final lint. That count combines native, browser and package checks; tooling self-checks run separately. Behaviours can appear in multiple lanes, so it does not mean 3,560 unique original scenarios were ported. Later changes require their own exact-candidate execution.
+The clean Core checkpoint `9f4db50fe6cb88a5a4f90a9ff938715beea5a99d` passed the complete local `test:all` gate with 3,613 required outcomes, final lint and production/full dependency audits on Node 24.22.2. That count combines native, browser and package checks; tooling self-checks run separately. Behaviours can appear in multiple lanes, so it does not mean 3,613 unique original scenarios were ported. Measured Editor coverage was 93.26% lines, 93.36% statements, 91.97% functions and 86.81% branches, within the report scope described below. Later changes require their own exact-candidate execution; this local checkpoint does not establish CI, full assertion parity or application acceptance.
 
 ## What closes parity
 
