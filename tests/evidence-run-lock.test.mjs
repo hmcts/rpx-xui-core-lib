@@ -93,7 +93,7 @@ test('cancellation keeps group ownership after its leader exits while a descenda
   let supervisorStderr = '';
   supervisor.stdout.setEncoding('utf8').on('data', chunk => { supervisorStdout += chunk; });
   supervisor.stderr.setEncoding('utf8').on('data', chunk => { supervisorStderr += chunk; });
-  const exited = once(supervisor, 'close');
+  const exited = once(supervisor, 'close', { signal: t.signal });
   let group, descendant;
   const wait = async (predicate, message) => {
     const deadline = Date.now() + 3000;
@@ -113,8 +113,8 @@ test('cancellation keeps group ownership after its leader exits while a descenda
     let descendantProbe;
     try { process.kill(descendant, 0); descendantProbe = 'alive'; }
     catch (error) { descendantProbe = `${error.code}: ${error.message}`; }
-    const beforeExitProcesses = spawnSync('/bin/ps', ['-axo', 'pid=,ppid=,pgid=,stat=,command='], { encoding: 'utf8', timeout: 1000 });
-    const beforeExitRows = beforeExitProcesses.stdout?.split('\n').filter(row => row.trim().split(/\s+/)[2] === String(group));
+    const beforeExitProcesses = spawnSync('/bin/ps', ['-axo', 'pid=,pgid=,stat='], { encoding: 'utf8', timeout: 1000 });
+    const beforeExitRows = beforeExitProcesses.stdout?.split('\n').filter(row => row.trim().split(/\s+/)[1] === String(group));
     assert.equal(descendantProbe, 'alive', JSON.stringify({ group, descendant, supervisorExitCode: supervisor.exitCode, supervisorSignalCode: supervisor.signalCode, supervisorStdout, supervisorStderr, psStatus: beforeExitProcesses.status, psError: beforeExitProcesses.error?.message, groupRows: beforeExitRows }, null, 2));
     const [code, signal] = await exited;
     assert.equal(code, null);
@@ -134,7 +134,7 @@ test('cancellation keeps group ownership after its leader exits while a descenda
   } finally {
     if (group) { try { process.kill(-group, 'SIGKILL'); } catch {} }
     if (supervisor.exitCode === null && supervisor.signalCode === null) supervisor.kill('SIGKILL');
-    await exited;
+    await exited.catch(() => {});
   }
 });
 
