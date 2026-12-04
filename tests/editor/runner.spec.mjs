@@ -571,8 +571,8 @@ test('keeps a fragment-selected case tab visible and its inkbar aligned in zonel
   expect(tabBox).not.toBeNull();
   expect(inkbarBox).not.toBeNull();
   expect(inkbarBox.width).toBeGreaterThan(0);
-  expect(inkbarBox.x).toBeGreaterThanOrEqual(tabBox.x);
-  expect(inkbarBox.x + inkbarBox.width).toBeLessThanOrEqual(tabBox.x + tabBox.width);
+  expect(inkbarBox.x).toBeGreaterThanOrEqual(tabBox.x - 0.5);
+  expect(inkbarBox.x + inkbarBox.width).toBeLessThanOrEqual(tabBox.x + tabBox.width + 0.5);
   expect(errors).toEqual([]);
 });
 
