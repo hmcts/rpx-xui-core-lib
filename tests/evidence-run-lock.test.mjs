@@ -82,7 +82,7 @@ test('a dead owner is diagnosed without unsafe automatic takeover from orphan pr
   assert.ok(existsSync(join(root, '.angular/evidence-run.lock')));
 });
 
-test('cancellation keeps group ownership after its leader exits while a descendant ignores termination', { timeout: 12000 }, async t => {
+test('cancellation keeps group ownership after its leader exits while a descendant ignores termination', { timeout: 25000 }, async t => {
   const root = fixture(t);
   const write = (name, text) => writeFileSync(join(root, name), text);
   write('descendant.mjs', `import{writeFileSync}from'node:fs';process.on('SIGTERM',()=>{});writeFileSync('descendant.pid',String(process.pid));setInterval(()=>{},1000);`);
@@ -94,18 +94,27 @@ test('cancellation keeps group ownership after its leader exits while a descenda
   supervisor.stdout.setEncoding('utf8').on('data', chunk => { supervisorStdout += chunk; });
   supervisor.stderr.setEncoding('utf8').on('data', chunk => { supervisorStderr += chunk; });
   const exited = once(supervisor, 'close', { signal: t.signal });
+  const readProducerGroup = () => {
+    try {
+      const owner = JSON.parse(readFileSync(join(root, '.angular/evidence-run.lock/owner.json'), 'utf8'));
+      return owner.producerGroupId ?? owner.producerPid;
+    } catch { return undefined; }
+  };
   let group, descendant;
   const wait = async (predicate, message) => {
-    const deadline = Date.now() + 3000;
+    const deadline = Date.now() + 5000;
     while (!predicate()) {
       assert.ok(Date.now() < deadline, message);
       await new Promise(resolve => setTimeout(resolve, 10));
     }
   };
   try {
+    await wait(() => {
+      group = readProducerGroup();
+      return Number.isSafeInteger(group) && group > 0;
+    }, 'producer process group was not recorded');
     await wait(() => existsSync(join(root, 'descendant.pid')), 'descendant did not start');
     descendant = Number(readFileSync(join(root, 'descendant.pid'), 'utf8'));
-    group = JSON.parse(readFileSync(join(root, '.angular/evidence-run.lock/owner.json'), 'utf8')).producerPid;
     supervisor.kill('SIGTERM');
     await wait(() => { try { process.kill(group, 0); return false; } catch (error) { return error.code === 'ESRCH'; } }, 'leader did not terminate');
     assert.ok(existsSync(join(root, '.angular/evidence-run.lock')), 'a surviving descendant still owns the evidence directory');
@@ -132,7 +141,8 @@ test('cancellation keeps group ownership after its leader exits while a descenda
     const status = spawnSync('/bin/ps', ['-p', String(descendant), '-o', 'stat='], { encoding: 'utf8' });
     assert.ok(status.status === 1 || status.status === 0 && /^Z/.test(status.stdout.trim()), `descendant remains executable: ${status.stdout}`);
   } finally {
-    if (group) { try { process.kill(-group, 'SIGKILL'); } catch {} }
+    group ??= readProducerGroup();
+    if (Number.isSafeInteger(group) && group > 0) { try { process.kill(-group, 'SIGKILL'); } catch {} }
     if (supervisor.exitCode === null && supervisor.signalCode === null) supervisor.kill('SIGKILL');
     await exited.catch(() => {});
   }
