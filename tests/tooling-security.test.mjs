@@ -66,7 +66,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@lmdb/lmdb-linux-arm': '3.5.11',
     '@lmdb/lmdb-linux-arm64': '3.5.12',
     '@lmdb/lmdb-linux-x64': '3.5.12',
-    '@lmdb/lmdb-win32-arm64': '3.5.11',
+    '@lmdb/lmdb-win32-arm64': '3.5.12',
     '@lmdb/lmdb-win32-x64': '3.5.11',
   });
   for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.10');
