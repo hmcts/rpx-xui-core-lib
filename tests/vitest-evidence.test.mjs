@@ -74,3 +74,171 @@ test('native Vitest permits only the exact parse diagnostic bound to its reviewe
   report.consoleErrors[0].taskId = 'other-test';
   assert.throws(() => vitestOutcomes(JSON.stringify(report)));
 });
+
+// Failure screenshots must remain useful after the packed workspace is removed.
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, truncateSync, chmodSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { prepareNativeFailureScreenshots, retainNativeFailureScreenshots } from './reporters/native-failure-screenshots.mjs';
+
+const failurePng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jH5kAAAAASUVORK5CYII=', 'base64');
+function screenshotFixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'native-failure-shots-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const outputRoot = join(root, 'dist/test-out/current');
+  mkdirSync(outputRoot, { recursive: true });
+  const module = (name, state = 'fail', run = outputRoot) => {
+    const filepath = join(run, name); mkdirSync(dirname(filepath), { recursive: true }); writeFileSync(filepath, '// synthetic compiled test');
+    return { filepath, state, outputRoot: run };
+  };
+  const shot = (file, name = 'failure.png', data = failurePng) => {
+    const path = join(file.outputRoot, '__screenshots__', file.filepath.split('/').at(-1), name);
+    mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, data); return path;
+  };
+  const receipt = join(root, 'test-results/editor/vitest.json');
+  return { root, outputRoot, module, shot, receipt };
+}
+
+test('native failure PNGs retain paths and hashes after compiled output is deleted', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); const passed = f.module('passed.spec.js', 'pass');
+  f.shot(failed, 'nested/failure.png'); f.shot(passed); const stale = f.module('stale.spec.js', 'fail', join(f.root, 'dist/test-out/stale')); f.shot(stale);
+  const preparation = prepareNativeFailureScreenshots(f.root, f.receipt);
+  const result = retainNativeFailureScreenshots(preparation, [failed, passed]);
+  assert.equal(result.files.length, 1); assert.deepEqual(result.unavailableModules, []);
+  const retained = result.files[0];
+  assert.equal(retained.source, 'dist/test-out/current/__screenshots__/failed.spec.js/nested/failure.png');
+  assert.equal(retained.path, 'vitest.json.failure-screenshots/' + retained.source);
+  assert.equal(retained.sha256, createHash('sha256').update(failurePng).digest('hex'));
+  rmSync(join(f.root, 'dist'), { recursive: true });
+  assert.deepEqual(readFileSync(join(dirname(f.receipt), retained.path)), failurePng);
+  assert.equal(existsSync(join(dirname(f.receipt), 'vitest.json.failure-screenshots/dist/test-out/stale')), false);
+});
+
+test('native screenshot preparation clears only its own previous evidence', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); f.shot(failed);
+  const first = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  writeFileSync(join(dirname(f.receipt), 'keep.txt'), 'keep');
+  prepareNativeFailureScreenshots(f.root, f.receipt);
+  assert.equal(existsSync(join(dirname(f.receipt), first.files[0].path)), false);
+  assert.equal(readFileSync(join(dirname(f.receipt), 'keep.txt'), 'utf8'), 'keep');
+});
+
+test('native failure evidence reports missing PNGs without inventing an attachment', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js');
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  assert.deepEqual(result.files, []);
+  assert.deepEqual(result.unavailableModules, ['dist/test-out/current/failed.spec.js']);
+});
+
+test('native screenshot retention rejects modules from different generated runs', t => {
+  const f = screenshotFixture(t); const current = f.module('current.spec.js'); const stale = f.module('stale.spec.js', 'fail', join(f.root, 'dist/test-out/stale'));
+  assert.throws(() => retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [current, stale]), /run|root/i);
+});
+
+for (const boundary of ['source-file', 'source-directory', 'module-file', 'destination']) {
+  test(`native screenshot retention rejects a ${boundary} symlink`, t => {
+    const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); const shot = f.shot(failed);
+    const outside = join(f.root, 'outside.png'); writeFileSync(outside, failurePng);
+    if (boundary === 'source-file') { rmSync(shot); symlinkSync(outside, shot); }
+    if (boundary === 'source-directory') { const dir = dirname(shot); rmSync(dir, { recursive: true }); symlinkSync(f.root, dir); }
+    if (boundary === 'module-file') { rmSync(failed.filepath); symlinkSync(outside, failed.filepath); }
+    if (boundary === 'destination') {
+      mkdirSync(dirname(f.receipt), { recursive: true });
+      symlinkSync(f.root, join(dirname(f.receipt), 'vitest.json.failure-screenshots'));
+      assert.throws(() => prepareNativeFailureScreenshots(f.root, f.receipt), /symbolic|symlink/i); return;
+    }
+    assert.throws(() => retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]), /symbolic|symlink|owned|module/i);
+  });
+}
+
+test('native screenshot retention rejects a module outside its owned workspace', t => {
+  const f = screenshotFixture(t); const other = mkdtempSync(join(tmpdir(), 'native-shot-other-')); t.after(() => rmSync(other, { recursive: true, force: true }));
+  const file = f.module('outside.spec.js', 'fail', join(other, 'dist/test-out/current'));
+  assert.throws(() => retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [file]), /owned|root/i);
+});
+
+test('native screenshot retention rejects non-PNG contents and ignores non-PNG files', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); f.shot(failed, 'private.txt', Buffer.from('not an attachment'));
+  const preparation = prepareNativeFailureScreenshots(f.root, f.receipt);
+  assert.deepEqual(retainNativeFailureScreenshots(preparation, [failed]).files, []);
+  f.shot(failed, 'failure.png', Buffer.from('not a PNG'));
+  assert.throws(() => retainNativeFailureScreenshots(preparation, [failed]), /PNG/i);
+});
+
+test('native screenshot retention rejects a generated-run directory symlink', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); f.shot(failed);
+  const alias = join(f.root, 'dist/test-out/alias'); symlinkSync(f.outputRoot, alias);
+  const throughAlias = { ...failed, filepath: join(alias, 'failed.spec.js'), outputRoot: alias };
+  assert.throws(() => retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [throughAlias]), /symbolic|symlink/i);
+});
+
+test('native screenshot retention rejects a nested destination symlink', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); f.shot(failed);
+  const preparation = prepareNativeFailureScreenshots(f.root, f.receipt);
+  symlinkSync(f.root, join(preparation.artifactRoot, 'dist'));
+  assert.throws(() => retainNativeFailureScreenshots(preparation, [failed]), /symbolic|symlink/i);
+});
+
+
+test('native failure screenshot count is bounded and omissions are explicit', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js');
+  for (let i = 0; i < 65; i++) f.shot(failed, `${String(i).padStart(2, '0')}.png`);
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  assert.equal(result.files.length, 64);
+  assert.equal(result.truncated, true);
+  assert.equal(result.omittedFiles.length, 1); assert.match(result.omittedFiles[0].source, /failed\.spec\.js\/\d+\.png$/);
+  assert.equal(result.omittedFiles[0].reason, 'file-count-limit'); assert.equal(result.omittedFiles[0].bytes, failurePng.length);
+  assert.deepEqual(result.unavailableModules, []);
+});
+
+test('native failure screenshot byte budget rejects an unreadable oversized sparse file before reading', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js');
+  const large = f.shot(failed); truncateSync(large, 32 * 1024 * 1024 + 1); chmodSync(large, 0);
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  assert.deepEqual(result.files, []); assert.equal(result.truncated, true);
+  assert.deepEqual(result.omittedFiles, [{ source: 'dist/test-out/current/__screenshots__/failed.spec.js/failure.png', reason: 'byte-limit', bytes: 32 * 1024 * 1024 + 1 }]);
+  assert.deepEqual(result.unavailableModules, []);
+});
+
+test('native passed modules need no screenshot path validation', t => {
+  const f = screenshotFixture(t);
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [{ state: 'pass', filepath: '/irrelevant/no-file', outputRoot: '/irrelevant/no-root' }]);
+  assert.deepEqual(result, { files: [], unavailableModules: [], omittedFiles: [], truncated: false, scanTruncated: false, scanTruncation: null });
+});
+
+
+test('native failure screenshot byte budget is cumulative across files', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js');
+  const size = 17 * 1024 * 1024;
+  for (const name of ['a.png', 'b.png']) truncateSync(f.shot(failed, name), size);
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  assert.equal(result.files.length, 1); assert.equal(result.truncated, true);
+  assert.equal(result.omittedFiles.length, 1); assert.match(result.omittedFiles[0].source, /failed\.spec\.js\/[ab]\.png$/);
+  assert.equal(result.omittedFiles[0].reason, 'byte-limit'); assert.equal(result.omittedFiles[0].bytes, size);
+});
+
+
+test('native screenshot enumeration and omission metadata are bounded', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js');
+  for (let i = 0; i < 200; i++) f.shot(failed, `${i}.png`);
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  assert.equal(result.files.length, 64); assert.equal(result.omittedFiles.length, 64);
+  assert.equal(result.scanTruncated, true); assert.equal(result.scanTruncation.reason, 'omission-record-limit');
+  assert.match(result.scanTruncation.source, /\.png$/);
+});
+
+test('native screenshot enumeration bounds unrelated directory entries', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js');
+  for (let i = 0; i < 600; i++) f.shot(failed, `${i}.txt`, Buffer.from('not evidence'));
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  assert.equal(result.scanTruncated, true); assert.equal(result.scanTruncation.reason, 'scanned-entry-limit');
+  assert.deepEqual(result.unavailableModules, []); assert.deepEqual(result.files, []);
+});
+
+test('native screenshot enumeration bounds directory depth', t => {
+  const f = screenshotFixture(t); const failed = f.module('failed.spec.js'); f.shot(failed, 'nested/'.repeat(20) + 'failure.png');
+  const result = retainNativeFailureScreenshots(prepareNativeFailureScreenshots(f.root, f.receipt), [failed]);
+  assert.equal(result.scanTruncated, true); assert.equal(result.scanTruncation.reason, 'directory-depth-limit');
+  assert.deepEqual(result.unavailableModules, []);
+});

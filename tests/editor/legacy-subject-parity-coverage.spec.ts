@@ -6,14 +6,11 @@ import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { OrganisationConverter } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { OrganisationService } from '../../projects/core-lib/case/read-fields/lib/shared/services/organisation/organisation.service';
+import { OrganisationConverter, OrganisationService, ReadOrganisationFieldRawComponent, ReadOrganisationFieldTableComponent } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { CloseQueryComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/close-query/close-query.component';
 import { QueryEventCompletionComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/query-event-completion/query-event-completion.component';
 import { QueryWriteAddDocumentsComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component';
 import { EventLogDetailsComponent } from '../../projects/core-lib/case/history-read/lib/history/event-log/event-log-details.component';
-import { ReadOrganisationFieldRawComponent } from '../../projects/core-lib/case/read-fields/lib/shared/components/palette/organisation/read-organisation-field-raw.component';
-import { ReadOrganisationFieldTableComponent } from '../../projects/core-lib/case/read-fields/lib/shared/components/palette/organisation/read-organisation-field-table.component';
 import { WriteOrganisationComplexFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/organisation/write-organisation-complex-field.component';
 
 export const registered = true;

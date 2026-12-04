@@ -5,8 +5,8 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { ReadLinkedCasesFieldComponent, LinkedCasesService } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
-import { AbstractAppConfig } from '../../projects/core-lib/case/notifier/lib/app.config';
-import { CommonDataService } from '../../projects/core-lib/case/read-fields/lib/shared/services/common-data-service/common-data-service';
+import { AbstractAppConfig } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CommonDataService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 export const registered = true;
 

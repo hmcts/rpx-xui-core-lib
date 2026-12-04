@@ -1,14 +1,14 @@
+import { HttpClient } from '@angular/common/http';
 import { describe, expect, it, vi } from 'vitest';
 import { Observable, Subject, of, throwError } from 'rxjs';
-import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AbstractAppConfig, CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CommonDataService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import {
   LinkedCasesFromTableComponent as CoreLinkedCasesFromTableComponent,
   LinkedCasesToTableComponent as CoreLinkedCasesToTableComponent,
   LinkedCasesService as CoreLinkedCasesService,
   ReadLinkedCasesFieldComponent as CoreReadLinkedCasesFieldComponent
 } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
-import { AbstractAppConfig } from '../../projects/core-lib/case/notifier/lib/app.config';
-import { CommonDataService } from '../../projects/core-lib/case/read-fields/lib/shared/services/common-data-service/common-data-service';
 import { LinkedCasesToTableComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component';
 
 export const registered = true;
@@ -276,16 +276,21 @@ describe('Linked cases from read table migration contract', () => {
       {} as never
     );
     service.caseDetails = caseDetails as never;
-    const commonDataService = {
-      getRefData: vi.fn()
-        .mockReturnValueOnce(throwError(() => new Error('offline')))
-        .mockReturnValueOnce(of({ list_of_values: [{ value_en: 'Reason' }] }))
+    const reason = {
+      category_key: 'CaseLinkingReasonCode', key: 'CLRC015', value_en: 'Reason', value_cy: 'Rheswm',
+      hint_text_en: '', hint_text_cy: '', lov_order: 0, parent_category: '', parent_key: '', active_flag: 'Y'
     };
+    const commonDataService = new CommonDataService(new HttpClient({
+      handle: () => throwError(() => new Error('Unexpected reference-data request'))
+    }));
+    const getRefData = vi.spyOn(commonDataService, 'getRefData')
+      .mockReturnValueOnce(throwError(() => new Error('offline')))
+      .mockReturnValueOnce(of({ list_of_values: [reason] }));
     const component = new CoreReadLinkedCasesFieldComponent(
       { snapshot: { data: { case: caseDetails } } } as never,
       service,
       { getRDCommonDataApiUrl: () => '/refdata' } as unknown as AbstractAppConfig,
-      commonDataService as unknown as CommonDataService
+      commonDataService
     );
     const refresh = vi.fn();
     service.refreshRequests.subscribe(refresh);
@@ -294,16 +299,16 @@ describe('Linked cases from read table migration contract', () => {
     component.getFailureLinkedToNotification(true);
     component.getFailureLinkedFromNotification(true);
     expect(component.isServerReasonCodeError).toBe(true);
-    expect(commonDataService.getRefData).toHaveBeenCalledTimes(1);
+    expect(getRefData).toHaveBeenCalledTimes(1);
 
     component.reloadCurrentRoute();
 
     expect(refresh).toHaveBeenCalledOnce();
-    expect(commonDataService.getRefData).toHaveBeenCalledTimes(2);
+    expect(getRefData).toHaveBeenCalledTimes(2);
     expect(component.isServerLinkedToError).toBe(false);
     expect(component.isServerLinkedFromError).toBe(false);
     expect(component.isServerReasonCodeError).toBe(false);
     expect(service.isServerReasonCodeError).toBe(false);
-    expect(service.linkCaseReasons).toEqual([{ value_en: 'Reason' }]);
+    expect(service.linkCaseReasons).toEqual([reason]);
   });
 });

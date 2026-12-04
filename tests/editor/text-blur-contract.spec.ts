@@ -6,7 +6,7 @@ import { PaletteUtilsModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { WriteTextFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/text/write-text-field.component';
+import { WriteTextFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 
 describe('Text writer blur submission', () => {
   for (const [value, expected] of [['  AB12 3CD  ', 'AB12 3CD'], ['AB12 3CD', 'AB12 3CD'], [null, null], ['   ', '']] as const) {

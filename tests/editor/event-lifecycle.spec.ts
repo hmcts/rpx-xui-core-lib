@@ -473,6 +473,8 @@ describe('Case event lifecycle', () => {
       router: { events: routerEvents },
       loadingService,
       caseDetails,
+      route: { snapshot: { data: { case: caseDetails } } },
+      activityPollingService: { isEnabled: false },
       subs: [],
       ignoreWarning: false,
       isEventButtonClicked: false,
@@ -494,7 +496,9 @@ describe('Case event lifecycle', () => {
     loadingService.unregisterSharedSpinner(otherSpinner);
     expect(loadingService.hasSharedSpinner()).toBe(false);
     expect(active).toBe(false);
-    component['subs'].forEach(subscription => subscription.unsubscribe());
+    expect(routerEvents.observed).toBe(true);
+    component.ngOnDestroy();
+    expect(routerEvents.observed).toBe(false);
   });
 
   it('releases the event spinner on owner teardown without clearing another operation', async () => {

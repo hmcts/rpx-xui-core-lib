@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { JUnitReporter } from 'vitest/node';
+import { fileURLToPath } from 'node:url';
+import { prepareNativeFailureScreenshots, retainNativeFailureScreenshots } from './native-failure-screenshots.mjs';
 
 export function collectVitestResults(files = [], errors = [], consoleErrors = [], reason) {
   const tests = [];
@@ -23,6 +25,7 @@ export default class VitestEvidenceReporter extends JUnitReporter {
     const receipt = process.env.XUI_VITEST_RECEIPT;
     if (!receipt) throw new Error('XUI_VITEST_RECEIPT is required for contract evidence');
     super({ outputFile: `${receipt}.xml`, addFileAttribute: true });
+    this.screenshots = prepareNativeFailureScreenshots(fileURLToPath(new URL('../../', import.meta.url)), receipt);
   }
 
   consoleErrors = [];
@@ -36,6 +39,21 @@ export default class VitestEvidenceReporter extends JUnitReporter {
     const output = process.env.XUI_VITEST_RECEIPT;
     if (!output) throw new Error('XUI_VITEST_RECEIPT is required for contract evidence');
     mkdirSync(dirname(output), { recursive: true });
-    writeFileSync(output, JSON.stringify(collectVitestResults(modules.map(module => module.task), errors, this.consoleErrors, reason), null, 2) + '\n');
+    const report = collectVitestResults(modules.map(module => module.task), errors, this.consoleErrors, reason);
+    let retentionError;
+    try {
+      report.failureScreenshots = retainNativeFailureScreenshots(this.screenshots, modules.map(module => ({
+        filepath: module.task.filepath, state: module.task.result?.state, outputRoot: module.project.config.root
+      })));
+      for (const file of report.failureScreenshots.files) {
+        console.log(`Native failure screenshot retained relative to receipt directory: ${file.path}`);
+      }
+    } catch (error) {
+      report.complete = false;
+      report.failureScreenshotError = error.message;
+      retentionError = error;
+    }
+    writeFileSync(output, JSON.stringify(report, null, 2) + '\n');
+    if (retentionError) throw retentionError;
   }
 }

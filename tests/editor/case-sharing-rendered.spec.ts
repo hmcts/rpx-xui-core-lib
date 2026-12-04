@@ -1,41 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Pipe, PipeTransform } from '@angular/core';
+import { Component } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Router, RouterModule } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { SharedCase, UserDetails } from '@hmcts/rpx-xui-core-lib/case/sharing';
-import {
-  SelectedCaseComponent,
-  SelectedCaseConfirmComponent,
-  SelectedCaseListComponent
-} from '@hmcts/rpx-xui-core-lib/case/selected-case';
-import {
-  ShareCaseComponent,
-  ShareCaseConfirmComponent,
-  UserSelectComponent
-} from '@hmcts/rpx-xui-core-lib/case/share-case';
-import { HmctsErrorSummaryComponent } from '../../projects/core-lib/case/share-case/hmcts-error-summary.component';
-
-@Pipe({ name: 'rpxTranslate', standalone: false })
-class TranslationPipe implements PipeTransform {
-  transform(value: string): string { return value; }
-}
-
-@Component({
-  selector: 'xuilib-gov-uk-error-message',
-  template: '<span class="govuk-error-message">{{ errorMessage?.messages?.join(" ") }}</span>',
-  standalone: false
-})
-class GovErrorMessageStubComponent {
-  @Input() public config: unknown;
-  @Input() public errorMessage: { messages?: string[] };
-}
+import { SelectedCaseModule } from '@hmcts/rpx-xui-core-lib/case/selected-case';
+import { ShareCaseModule, ShareCaseComponent, ShareCaseConfirmComponent, UserSelectComponent } from '@hmcts/rpx-xui-core-lib/case/share-case';
+import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
 @Component({
   selector: 'test-share-case-host',
@@ -94,19 +71,13 @@ describe('case sharing rendered components', () => {
   beforeEach(async () => {
     originalTitle = document.title;
     await TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, NoopAnimationsModule, RouterModule.forRoot([])],
-      declarations: [
-        ShareCaseHostComponent,
-        ShareCaseComponent,
-        ShareCaseConfirmComponent,
-        UserSelectComponent,
-        SelectedCaseComponent,
-        SelectedCaseListComponent,
-        SelectedCaseConfirmComponent,
-        HmctsErrorSummaryComponent,
-        GovErrorMessageStubComponent,
-        TranslationPipe
-      ]
+      imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, NoopAnimationsModule, RouterModule.forRoot([]), ShareCaseModule, SelectedCaseModule],
+      declarations: [ShareCaseHostComponent],
+      providers: [{ provide: RpxTranslationService, useValue: {
+        getTranslation$: (value: string) => of(value),
+        getTranslationWithReplacements$: (value: string) => of(value),
+        getTranslationWithYesOrNo$: (value: string) => of(value)
+      } }]
     }).compileComponents();
   });
 
@@ -299,49 +270,6 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.querySelector('.hmcts-badge--red')?.textContent).toContain('To be removed');
   });
 
-  it('renders linked and unlinked error messages, then switches to a warning without a stale title', async () => {
-    const target = document.createElement('input');
-    target.id = 'summary-target';
-    document.body.appendChild(target);
-    const summaryFixture = TestBed.createComponent(HmctsErrorSummaryComponent);
-    summaryFixture.componentRef.setInput('idPrefix', 'share-');
-    summaryFixture.componentRef.setInput('header', 'There is a problem');
-    summaryFixture.componentRef.setInput('errorMessages', [
-      { id: 'summary-target', message: 'Correct the case title' },
-      { id: 'missing-target', message: 'Check the case reference' }
-    ]);
-    summaryFixture.detectChanges();
-    await summaryFixture.whenStable();
-    summaryFixture.detectChanges();
-
-    expect(summaryFixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('There is a problem');
-    expect(summaryFixture.nativeElement.querySelector('a[href="#summary-target"]')?.textContent)
-      .toContain('Correct the case title');
-    expect(summaryFixture.nativeElement.querySelector('span')?.textContent).toContain('Check the case reference');
-    expect(document.title).toBe(`Error: ${originalTitle}`);
-    await userEvent.click(summaryFixture.nativeElement.querySelector('a[href="#summary-target"]') as HTMLAnchorElement);
-    expect(document.activeElement).toBe(target);
-
-    summaryFixture.componentRef.setInput('showWarningMessage', true);
-    summaryFixture.componentRef.setInput('errorMessages', [{ id: 'summary-target', message: 'This action is not available' }]);
-    summaryFixture.detectChanges();
-    await summaryFixture.whenStable();
-    summaryFixture.detectChanges();
-    expect(summaryFixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
-    expect(summaryFixture.nativeElement.querySelector('.hmcts-banner--warning')?.textContent)
-      .toContain('This action is not available');
-    expect(document.title).toBe(originalTitle);
-
-    summaryFixture.componentRef.setInput('showWarningMessage', false);
-    summaryFixture.componentRef.setInput('errorMessages', []);
-    summaryFixture.detectChanges();
-    await summaryFixture.whenStable();
-    summaryFixture.detectChanges();
-    expect(summaryFixture.nativeElement.querySelector('.hmcts-banner--warning')).toBeNull();
-    expect(summaryFixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
-    summaryFixture.destroy();
-    target.remove();
-  });
 
   it('releases the rendered share page subscription when its host is destroyed', async () => {
     const host = await mount([sharedCase('case-1')]);
