@@ -7,8 +7,10 @@ const axios = createRequire(require.resolve('@hmcts/rpx-xui-core-lib/node/http')
 const previousDefault = axios.defaults.headers.common['Content-Type'];
 const { http } = require('@hmcts/rpx-xui-core-lib/node/http');
 assert.equal(require('@hmcts/rpx-xui-core-lib/node/http').http, http);
-assert.equal(axios.defaults.headers.common['Content-Type'], 'application/json');
-assert.equal(http.defaults.headers.common['Content-Type'], previousDefault);
+assert.notEqual(http, axios);
+assert.equal(axios.defaults.headers.common['Content-Type'], previousDefault);
+assert.equal(http.defaults.headers.common['Content-Type'], 'application/json');
+assert.ok(http.defaults.timeout > 0 && http.defaults.timeout <= 15000, 'HTTP client must have a deadline no longer than 15 seconds');
 const originalDelete = http.delete;
 const sentinel = new Proxy(originalDelete, {});
 http.delete = sentinel;
@@ -35,6 +37,7 @@ http.delete = originalDelete;
     assert.deepEqual(result.data.body, { message: 'example' });
     assert.match(result.data.contentType, /^application\/json/);
     await assert.rejects(http.get(`${url}/failure`), (error) => axios.isAxiosError(error) && /** @type {{ response?: { status?: number } }} */ (error).response?.status === 503);
+    assert.equal(axios.defaults.headers.common['Content-Type'], previousDefault);
   } finally {
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve(undefined)));
   }
