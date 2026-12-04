@@ -14,7 +14,7 @@ function fixture(t) {
   mkdirSync(join(root, 'scripts'));
   mkdirSync(join(root, 'tests/scheduled-browser'), { recursive: true });
   copyFileSync(new URL('./scheduled-browser/run.mjs', import.meta.url), join(root, 'tests/scheduled-browser/run.mjs'));
-  write('tests/scheduled-browser/contracts.mjs', `export const engines=['chromium','firefox','webkit'];export const requiredTitles=()=>[],requiredJourneys=()=>[],verifyMatrixReport=()=>({});`);
+  write('tests/scheduled-browser/contracts.mjs', `export * from ${JSON.stringify(new URL('./scheduled-browser/contracts.mjs', import.meta.url).href)};export const requiredTitles=()=>[],requiredJourneys=()=>[],verifyMatrixReport=()=>({});`);
   write('tests/contracts.json', '{}');
   for (const name of ['run-evidence-suite.mjs', 'evidence-run-lock.mjs', 'run-unit-suite.mjs', 'run-source-coverage.mjs', 'diagnostic-current.mjs', 'diagnostic-lanes.mjs']) copyFileSync(new URL(`../scripts/${name}`, import.meta.url), join(root, 'scripts', name));
   write('scripts/evidence-identity.mjs', `export const currentIdentity = () => ({sourceSha:'${'a'.repeat(40)}',runId:process.env.CORE_EVIDENCE_RUN_ID,attempt:'1',invocationId:process.env.CORE_EVIDENCE_RUN_ID,dirty:false});`);
@@ -88,8 +88,9 @@ for (const signal of /** @type {NodeJS.Signals[]} */ (['SIGINT', 'SIGTERM'])) {
     const child = spawn(process.execPath, entry === 'scheduled-browser/run.mjs' ? ['tests/scheduled-browser/run.mjs', 'firefox'] : [`scripts/${entry}`], { cwd: root, env: { ...process.env, CI: '' }, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     const exited = once(child, 'exit');
     let producerPid;
-    child.stdout.resume();
-    child.stderr.resume();
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout = (stdout + chunk).slice(-8192); });
+    child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8192); });
     try {
       await until(() => existsSync(join(root, 'producer-ready')), 'owned producer did not start');
       producerPid = Number(readFileSync(join(root, 'producer-ready'), 'utf8'));
@@ -104,6 +105,9 @@ for (const signal of /** @type {NodeJS.Signals[]} */ (['SIGINT', 'SIGTERM'])) {
       assert.equal(existsSync(join(root, '.angular/evidence-run.lock')), false);
       assert.equal(existsSync(join(root, 'post-step-dispatched')), false);
       assert.equal(existsSync(join(root, 'descendant-stopped')), true);
+    } catch (error) {
+      t.diagnostic(JSON.stringify({ exitCode: child.exitCode, signalCode: child.signalCode, stdout, stderr }));
+      throw error;
     } finally {
       if (!existsSync(join(root, 'producer-stopped'))) {
         try { producerPid ??= JSON.parse(readFileSync(join(root, '.angular/evidence-run.lock/owner.json'), 'utf8')).producerPid; } catch {}
