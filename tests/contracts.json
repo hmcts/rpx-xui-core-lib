@@ -3283,6 +3283,21 @@
         "projectName": "chromium",
         "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case edit form validation accepts corrected required values and preserves optional values",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case edit form validation hides conditional fields and omits their values while hidden",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case edit form validation blocks submission and shows the required error for an empty field",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },

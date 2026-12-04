@@ -674,13 +674,11 @@
         },
         {
           "path": "playwright_tests/tests/case-edit-form.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/case-edit-form.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/case-file-media.positive.spec.ts",
@@ -9846,6 +9844,73 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Live Work Allocation configuration, backend authorization and consuming-application acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-form-validation-state",
+      "family": "toolkit",
+      "contract": "The case edit form preserves optional values, blocks submission for missing mandatory values, and excludes hidden conditional values while retaining them when shown again.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/case-edit-form.positive.spec.ts",
+          "runner": "Playwright Chromium at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Accepts a corrected required value and preserves the optional value.",
+            "Shows, validates, hides and omits a conditional required field."
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/case-edit-form.negative.spec.ts",
+          "runner": "Playwright Chromium at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Keeps the form invalid while the required field is empty and displays its required error."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation accepts corrected required values and preserves optional values"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation hides conditional fields and omits their values while hidden"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation blocks submission and shows the required error for an empty field"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/forms/validation"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core test host renders the real CaseEditFormComponent and field writers from CaseEditorModule with the pinned Toolkit form definitions; the browser tests cover the upstream validation, optional-value and conditional-value outcomes.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-edit-form.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-edit-form.negative.spec.ts",
+        "tests/editor/case-edit-form-validation-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit editor maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host validates the library component contract but does not replace acceptance in a consuming application with its backend and assistive-technology setup."
       ]
     },
     {

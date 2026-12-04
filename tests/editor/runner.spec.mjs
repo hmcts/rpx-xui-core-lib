@@ -570,6 +570,74 @@ test('Toolkit case flag read workflow renders external support without case-leve
   expect(errors).toEqual([]);
 });
 
+test('Toolkit case edit form validation accepts corrected required values and preserves optional values', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
+  await expect(page.getByRole('heading', { name: 'Case edit form validation and state' })).toBeVisible();
+  await page.getByRole('group', { name: 'Show conditional field' }).getByLabel('No').check();
+
+  await page.getByRole('textbox', { name: 'Optional field' }).fill('Keep this value');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  await expect(page.getByTestId('editor-page')).toHaveText('1');
+
+  await page.getByRole('textbox', { name: 'Required field', exact: true }).fill('Complete this field');
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByTestId('editor-page')).toHaveText('2');
+  await expect(page.getByTestId('editor-optional-value')).toHaveText('Keep this value');
+  expect(await page.evaluate(() => globalThis.readEditorFormValue())).toHaveProperty('editor-required', 'Complete this field');
+});
+
+test('Toolkit case edit form validation hides conditional fields and omits their values while hidden', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
+  const toggle = page.getByRole('group', { name: 'Show conditional field' });
+  const conditional = page.getByRole('textbox', { name: 'Conditional required field' });
+
+  await expect(conditional).toBeHidden();
+  await toggle.getByLabel('Yes').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readConditionalFieldHidden())).toBe(false);
+  await page.evaluate(() => globalThis.detectCaseEditFormChanges());
+  await expect(conditional).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+
+  await conditional.fill('retained while visible');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  await page.getByRole('textbox', { name: 'Required field', exact: true }).fill('Complete this field');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled();
+
+  await toggle.getByLabel('No').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readConditionalFieldHidden())).toBe(true);
+  await page.evaluate(() => globalThis.detectCaseEditFormChanges());
+  await expect(conditional).toBeHidden();
+  expect(await page.evaluate(() => globalThis.readEditorFormValue())).not.toHaveProperty('editor-conditional');
+
+  await toggle.getByLabel('Yes').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readConditionalFieldHidden())).toBe(false);
+  await page.evaluate(() => globalThis.detectCaseEditFormChanges());
+  await expect(conditional).toBeVisible();
+  await expect(conditional).toHaveValue('retained while visible');
+  expect(await page.evaluate(() => globalThis.readEditorFormValue())).toHaveProperty('editor-conditional', 'retained while visible');
+});
+
+test('Toolkit case edit form validation blocks submission and shows the required error for an empty field', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
+  await expect(page.getByRole('heading', { name: 'Case edit form validation and state' })).toBeVisible();
+
+  const required = page.getByRole('textbox', { name: 'Required field' });
+  await required.fill('temporary value');
+  await required.fill('');
+  await required.blur();
+
+  await expect(page.locator('ccd-case-edit-form').getByText('Required field is required', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  await expect(page.getByTestId('editor-page')).toHaveText('1');
+  expect(errors).toEqual([]);
+});
+
 test('a collection PVP flag prefixes the rendered banner while keeping the full active-flag count', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
