@@ -159,7 +159,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     }
     if (Object.keys(this.formGroup.controls).length === 0) {
       const storedFormGroup = safeJsonParse<unknown>(
-        this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+        this.getOwnedLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
         null
       );
       this.selected.formGroup = storedFormGroup && Object.keys(storedFormGroup as object).length > 0 ? storedFormGroup as FormGroup : null;
@@ -173,7 +173,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
     this.selected.page = 1;
     this.selected.metadataFields = this.getMetadataFields();
     if (init) {
-      this.windowService.setLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE, JSON.stringify(queryParams));
+      this.setOwnedLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE, JSON.stringify(queryParams));
       if (Object.keys(this.formGroup.controls).length > 0) {
         // Find all "special case" JudicialUser FormControl keys and remove the corresponding values from the
         // FormGroup value because these values are not intended to be stored and subsequently passed as query string
@@ -181,7 +181,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
         const judicialUserControlValuesToRemove =
           Object.keys(this.formGroup.controls).filter((key) => key.endsWith('_judicialUserControl'));
         judicialUserControlValuesToRemove.forEach((controlKey) => delete this.formGroup.value[controlKey]);
-        this.windowService.setLocalStorage(FORM_GROUP_VAL_LOC_STORAGE, JSON.stringify(this.formGroup.value));
+        this.setOwnedLocalStorage(FORM_GROUP_VAL_LOC_STORAGE, JSON.stringify(this.formGroup.value));
       }
     }
     // Announce selected jurisdiction via JurisdictionService
@@ -202,6 +202,51 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
       this.resetFieldsWhenNoDefaults();
       this.onReset.emit(true);
     }, 500);
+  }
+
+  private getOwnedLocalStorage(key: string): string | null {
+    const rawValue = this.windowService.getLocalStorage(key);
+    if (!rawValue) {
+      return null;
+    }
+    const ownerHash = this.getFilterOwnerHash();
+    const stored = safeJsonParse<unknown>(rawValue, null);
+    if (ownerHash && stored && typeof stored === 'object' && !Array.isArray(stored)) {
+      const record = stored as Record<string, unknown>;
+      if (record.ownerHash === ownerHash && typeof record.value === 'string') {
+        return record.value;
+      }
+    }
+    // Legacy entries have no provable owner. Discard them rather than restoring
+    // one user's case criteria into another user's session.
+    this.windowService.removeLocalStorage(key);
+    return null;
+  }
+
+  private setOwnedLocalStorage(key: string, value: string): void {
+    const ownerHash = this.getFilterOwnerHash();
+    if (!ownerHash) {
+      // Without an authenticated owner hash, persistence cannot be isolated.
+      this.windowService.removeLocalStorage(key);
+      return;
+    }
+    this.windowService.setLocalStorage(key, JSON.stringify({ ownerHash, value }));
+  }
+
+  private getFilterOwnerHash(): string | undefined {
+    try {
+      if (typeof window === 'undefined') {
+        return undefined;
+      }
+      const userDetails = safeJsonParse<unknown>(window.sessionStorage.getItem('userDetails'), null);
+      if (!userDetails || typeof userDetails !== 'object' || Array.isArray(userDetails)) {
+        return undefined;
+      }
+      const ownerHash = (userDetails as Record<string, unknown>).filterOwnerHash;
+      return typeof ownerHash === 'string' && ownerHash.length > 0 ? ownerHash : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   public getMetadataFields(): string[] | undefined {
@@ -254,7 +299,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
           if (requestId !== this.inputRequestId) return;
           this.workbasketInputsReady = true;
           this.workbasketInputs = [...workbasketInputs].sort(compareOrder);
-          const formValue = this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
+          const formValue = this.getOwnedLocalStorage(FORM_GROUP_VAL_LOC_STORAGE);
           const savedFormValues = safeJsonParse<unknown>(formValue);
           const savedFormValuesObject = savedFormValues && typeof savedFormValues === 'object' && !Array.isArray(savedFormValues)
             ? savedFormValues as Record<string, unknown>
@@ -309,7 +354,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   public updateFormGroupFilters(): void {
     // Read the form group from local storage
     const formGroupLS = safeJsonParse<Record<string, unknown>>(
-      this.windowService.getLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
+      this.getOwnedLocalStorage(FORM_GROUP_VAL_LOC_STORAGE),
       null
     );
 
@@ -344,7 +389,7 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
    * Query parameters, when available, take precedence over workbasket defaults.
    */
   private initFilters(init: boolean) {
-    const savedQueryParams = safeJsonParse<unknown>(this.windowService.getLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE));
+    const savedQueryParams = safeJsonParse<unknown>(this.getOwnedLocalStorage(SAVED_QUERY_PARAM_LOC_STORAGE));
     const routeSnapshot: ActivatedRouteSnapshot = this.route.snapshot;
     if (savedQueryParams && typeof savedQueryParams === 'object' && !Array.isArray(savedQueryParams)) {
       routeSnapshot.queryParams = savedQueryParams as Record<string, string>;
@@ -431,7 +476,10 @@ export class WorkbasketFiltersComponent implements OnDestroy, OnInit {
   private setFocusToTop() {
     window.scrollTo(0, 0);
 
-    const topContainer = document.getElementById(this.resultsHeadingId ?? 'search-result-heading__text');
+    const topContainer = this.resultsHeadingId == null
+      ? document.getElementById('search-result-heading__text')
+        ?? document.querySelector<HTMLElement>('caption .search-result-heading__text')
+      : document.getElementById(this.resultsHeadingId);
     if (topContainer) {
       topContainer.focus();
     }

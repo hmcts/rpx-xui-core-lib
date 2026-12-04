@@ -11,11 +11,19 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
 @Component({
   selector: 'core-find-person-host',
   imports: [FindPersonModule],
-  template: `<main><h1>Find person</h1>
-    <xuilib-find-person [idValue]="firstId" [submitted]="false" [subTitle]="hint" [domain]="role" [findPersonGroup]="first" (personSelected)="select($event)"></xuilib-find-person>
+  template: `@if (remountMode) {
+    <main><h1>Find person remount compatibility</h1>
+      @if (showPrior) { <xuilib-find-person title="Previous picker" [findPersonGroup]="prior"></xuilib-find-person> }
+      @if (showTarget) { <xuilib-find-person title="Target picker" [findPersonGroup]="target"></xuilib-find-person> }
+      <button type="button" (click)="showPrior = false">Remove previous picker</button>
+      <button type="button" (click)="showTarget = true">Mount target picker</button>
+      <button type="button" (click)="focusLegacyPersonField()">Focus person field</button>
+    </main>
+  } @else { <main><h1>Find person</h1>
+    <xuilib-find-person [idValue]="firstId" [disabled]="false" [submitted]="false" [subTitle]="hint" [domain]="role" [findPersonGroup]="first" (personSelected)="select($event)"></xuilib-find-person>
     <xuilib-find-person idValue="second" [subTitle]="hint" [domain]="role" [findPersonGroup]="second"></xuilib-find-person>
-    <xuilib-find-person title="First default" [subTitle]="hint" [domain]="role" [findPersonGroup]="third"></xuilib-find-person>
-    @if (!singleDefault) { <xuilib-find-person title="Second default" [subTitle]="hint" [domain]="role" [findPersonGroup]="fourth"></xuilib-find-person> }
+    <xuilib-find-person title="First default" [idValue]="singleDefault ? '' : 'third'" [subTitle]="hint" [domain]="role" [findPersonGroup]="third"></xuilib-find-person>
+    @if (!singleDefault) { <xuilib-find-person title="Additional picker" idValue="fourth" [subTitle]="hint" [domain]="role" [findPersonGroup]="fourth"></xuilib-find-person> }
     <a [href]="singleDefault ? '/find-person?unique#inputSelectPerson' : '/find-person#inputSelectPerson'">Go to default person</a>
     <button type="button" (click)="translation.language = 'cy'">Welsh</button>
     <button type="button" (click)="translation.language = 'en'">English</button>
@@ -25,7 +33,7 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
     <button type="button" (click)="clearErrors()">Clear errors</button>
     <button type="button" (click)="hint = ''">Hide hints</button>
     <p data-testid="selected">{{selected}}</p>
-  </main>`
+  </main> }`
 })
 class FindPersonGallery {
   constructor(public translation: RpxTranslationService) {}
@@ -34,11 +42,17 @@ class FindPersonGallery {
   readonly third = new FormGroup({});
   readonly fourth = new FormGroup({});
   readonly singleDefault = new URLSearchParams(window.location.search).has('unique');
+  readonly remountMode = new URLSearchParams(window.location.search).has('legacy-remount');
+  readonly prior = new FormGroup({});
+  readonly target = new FormGroup({});
+  showPrior = true;
+  showTarget = false;
   firstId = "first";
   hint = "Type the name of the person and select them.";
   markChildren() { for (const group of [this.first, this.second, this.third, this.fourth]) group.get("findPersonControl")?.setErrors({ required: true }); }
   markErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors({ error: "Example error" }); }
   clearErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null); }
+  focusLegacyPersonField() { document.getElementById('inputSelectPerson')?.focus(); }
   readonly role = PersonRole.ADMIN;
   selected = '';
   select(person: Person | null) { this.selected = person?.name ?? ''; }

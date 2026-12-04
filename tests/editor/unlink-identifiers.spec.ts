@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { of, Subject, Subscription, throwError } from 'rxjs';
 import { Component, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
@@ -45,6 +45,7 @@ describe('Unlink case migration contract', () => {
   it('reports a lookup failure without changing the linked cases', () => {
     const component = Object.create(UnLinkCasesComponent.prototype);
     component.linkedCases = [{ caseReference: '123' }];
+    component.requests = new Subscription();
     component.casesService = { getCaseViewV2: () => throwError(() => new Error('lookup failed')) };
     component.linkedCasesService = { casesToUnlink: [], linkedCases: component.linkedCases };
     component.notifyAPIFailure = new EventEmitter<boolean>();
@@ -54,6 +55,66 @@ describe('Unlink case migration contract', () => {
     expect(component.isServerError).toBe(true);
     expect(emitted).toEqual([true]);
     expect(component.linkedCases).toEqual([{ caseReference: '123' }]);
+  });
+
+  it('treats a response without the CaseLink field as unavailable instead of reading fields[0]', () => {
+    const component = Object.create(UnLinkCasesComponent.prototype);
+    component.requests = new Subscription();
+    const getAllLinkedCaseInformation = vi.fn();
+    component.notifyAPIFailure = new EventEmitter<boolean>();
+    component.linkedCasesService = { caseId: 'current', linkedCases: [], cachedFieldValues: null, caseFieldValue: [] };
+    component.casesService = { getCaseViewV2: () => of({ tabs: [{ id: 'caseLinksTab', fields: [{ id: 'notCaseLinks', value: 'wrong' }] }] }) };
+    component.getAllLinkedCaseInformation = getAllLinkedCaseInformation;
+
+    expect(() => component.getLinkedCases()).not.toThrow();
+    expect(component.linkedCases).toEqual([]);
+    expect(getAllLinkedCaseInformation).not.toHaveBeenCalled();
+  });
+
+  it('renders an error when any linked-case lookup fails', async () => {
+    const service = {
+      linkedCases: [{ caseReference: 'CASE-1' }, { caseReference: 'CASE-2' }],
+      casesToUnlink: [] as string[], getCaseName: () => 'Linked case'
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: (id: string) => id === 'CASE-1'
+          ? of({ case_id: id }) : throwError(() => new Error('linked case unavailable')) } },
+        { provide: LinkedCasesService, useValue: service }, MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Something went wrong');
+    fixture.destroy();
+  });
+
+  it('cancels a linked-case lookup when the unlink journey is destroyed', async () => {
+    const pendingLookup = new Subject<{ case_id: string }>();
+    const service = {
+      linkedCases: [{ caseReference: 'CASE-1' }],
+      casesToUnlink: [] as string[], getCaseName: () => 'Linked case'
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: () => pendingLookup } },
+        { provide: LinkedCasesService, useValue: service }, MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+    expect(pendingLookup.observed).toBe(true);
+    fixture.destroy();
+    expect(pendingLookup.observed).toBe(false);
+
+    pendingLookup.next({ case_id: 'CASE-1' });
+    pendingLookup.complete();
+    expect((service.linkedCases[0] as { caseName?: string }).caseName).toBeUndefined();
   });
 
   it('selects and clears the intended unlink case by its label or keyboard', async () => {

@@ -21,6 +21,8 @@ export class S2SAuth extends EventEmitter {
     // Cache of S2S tokens, indexed by microservice name
     protected store: { [key: string]: S2SToken } = {}
 
+    private pendingLease: Promise<string | undefined> | undefined
+
     protected logger: XuiLogger
 
     constructor(logger: XuiLogger = getLogger('auth:s2s')) {
@@ -36,7 +38,11 @@ export class S2SAuth extends EventEmitter {
      * @param store The cache for storing S2S tokens, indexed by microservice name
      */
     public configure = (s2sConfig: S2SConfig, store?: { [key: string]: S2SToken }): RequestHandler => {
-        this.s2sConfig = s2sConfig
+        const providerChanged = this.s2sConfig.microservice === s2sConfig.microservice &&
+            (this.s2sConfig.s2sEndpointUrl !== s2sConfig.s2sEndpointUrl || this.s2sConfig.s2sSecret !== s2sConfig.s2sSecret)
+        if (!store && providerChanged) delete this.store[s2sConfig.microservice]
+        this.s2sConfig = { ...s2sConfig }
+        this.pendingLease = undefined
         if (store) {
             this.store = store
         }
@@ -47,7 +53,11 @@ export class S2SAuth extends EventEmitter {
 
     public s2sHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
+            const config = this.s2sConfig
             const token = await this.serviceTokenGenerator()
+            this.assertCurrentConfig(config)
+
+            if (!token) throw new Error('S2S lease returned no token')
 
             if (token) {
                 req.headers.ServiceAuthorization = `Bearer ${token}`
@@ -71,7 +81,7 @@ export class S2SAuth extends EventEmitter {
         if (!this.store[this.s2sConfig.microservice]) {
             return false
         }
-        return currentTime < this.store[this.s2sConfig.microservice].expiresAt
+        return currentTime + 60 < this.store[this.s2sConfig.microservice].expiresAt
     }
 
     public getToken = (): S2SToken => {
@@ -85,16 +95,19 @@ export class S2SAuth extends EventEmitter {
     }
 
     private generateToken = async (): Promise<string | undefined> => {
+        const config = this.s2sConfig
+        const store = this.store
         this.logger.info('Generating new S2S token')
 
-        const token = await this.postS2SLease()
+        const token = await this.postS2SLease(config)
         if (!token) {
             return undefined
         }
 
+        this.assertCurrentConfig(config)
         const tokenData: DecodedJWT = jwtDecode(token)
 
-        this.store[this.s2sConfig.microservice] = {
+        store[config.microservice] = {
             expiresAt: tokenData.exp,
             token,
         } as S2SToken
@@ -102,8 +115,8 @@ export class S2SAuth extends EventEmitter {
         return token
     }
 
-    private readonly postS2SLease = async (): Promise<string | undefined> => {
-        const { s2sSecret, microservice, s2sEndpointUrl } = this.s2sConfig
+    private readonly postS2SLease = async (config: S2SConfig): Promise<string | undefined> => {
+        const { s2sSecret, microservice, s2sEndpointUrl } = config
         const secretBytes = new ScureBase32Plugin().decode(s2sSecret)
         const guardrails = createGuardrails({ MIN_SECRET_BYTES: secretBytes.length })
         const oneTimePassword = await generate({ secret: s2sSecret, guardrails, strategy: 'totp' })
@@ -117,12 +130,25 @@ export class S2SAuth extends EventEmitter {
         return request.data
     }
 
+    private assertCurrentConfig = (config: S2SConfig): void => {
+        if (this.s2sConfig !== config) throw new Error('S2S configuration changed during token acquisition')
+    }
+
     public serviceTokenGenerator = async (): Promise<string | undefined> => {
+        const config = this.s2sConfig
         if (this.validateCache()) {
             const tokenData = this.getToken()
             return tokenData.token
         } else {
-            return await this.generateToken()
+            if (!this.pendingLease) {
+                const pending = this.generateToken().finally(() => {
+                    if (this.pendingLease === pending) this.pendingLease = undefined
+                })
+                this.pendingLease = pending
+            }
+            const token = await this.pendingLease
+            this.assertCurrentConfig(config)
+            return token
         }
     }
 

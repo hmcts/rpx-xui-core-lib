@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { lstat, readFile, readdir, realpath } from 'node:fs/promises';
-import { join, resolve, sep } from 'node:path';
+import { lstat, mkdir, readFile, readdir, realpath, rm } from 'node:fs/promises';
+import { dirname, join, resolve, sep } from 'node:path';
 
 const repository = 'https://github.com/hmcts/rpx-xui-translation.git';
 const project = 'projects/rpx-xui-translation-core-facade';
@@ -20,6 +20,22 @@ function run(command, args, cwd) {
 function verifyHead(source, commit) {
   assert.equal(run('/usr/bin/git', ['rev-parse', 'HEAD'], source).toString().trim(), commit, 'Counterpart source HEAD differs from profile');
   assert.equal(run('/usr/bin/git', ['status', '--porcelain', '--untracked-files=all'], source).length, 0, 'Counterpart source must be clean');
+}
+
+function verifyPackedArchive(tarball, output, expectedFiles) {
+  const names = Object.keys(expectedFiles).sort();
+  const entries = run('/usr/bin/tar', ['-tzf', tarball], output).toString().trimEnd().split('\n');
+  assert.deepEqual(entries.sort(), names.map(name => `package/${name}`), 'Counterpart archive entries must match the four source files exactly');
+  const details = run('/usr/bin/tar', ['-tvzf', tarball], output).toString().trimEnd().split('\n');
+  assert.ok(details.length === names.length && details.every(line => line.startsWith('-')), 'Counterpart requires regular archive files without links');
+  const packedFiles = {};
+  for (const name of names) {
+    const entry = `package/${name}`;
+    const bytes = run('/usr/bin/tar', ['-xOf', tarball, entry], output);
+    assert.ok(bytes.equals(expectedFiles[name]), `Packed file differs from frozen source: ${name}`);
+    packedFiles[entry] = hash(bytes);
+  }
+  return packedFiles;
 }
 
 async function sourceInputs(source, profile) {
@@ -78,20 +94,54 @@ export async function prepareTranslationCounterpart({ profile, source, output })
   assert.equal(claimed.repositoryLicenceSha256, before.hashes.LICENCE, 'Counterpart licence claim differs');
   assert.equal(claimed.sha256, sha256, 'Counterpart tarball hash claim differs');
 
-  const entries = run('/usr/bin/tar', ['-tzf', tarball], output).toString().trimEnd().split('\n');
-  assert.deepEqual(entries.sort(), files.map(name => `package/${name}`), 'Counterpart archive entries must match the four source files exactly');
-  const details = run('/usr/bin/tar', ['-tvzf', tarball], output).toString().trimEnd().split('\n');
-  assert.ok(details.length === files.length && details.every(line => line.startsWith('-')), 'Counterpart requires regular archive files without links');
-  const packedFiles = {};
-  for (const name of files) {
-    const entry = `package/${name}`;
-    const bytes = run('/usr/bin/tar', ['-xOf', tarball, entry], output);
-    assert.ok(bytes.equals(before.bytes[`${project}/${name}`]), `Packed file differs from frozen source: ${name}`);
-    packedFiles[entry] = hash(bytes);
-  }
+  const packedFiles = verifyPackedArchive(tarball, output, Object.fromEntries(files.map(name => [name, before.bytes[`${project}/${name}`]])));
   verifyHead(source, profile.commit);
   await sourceInputs(source, profile);
   assert.equal(hash(await readFile(tarball)), sha256, 'Counterpart tarball changed during verification');
   return { tarball, evidence: { schemaVersion: 1, repository, sourceSha: profile.commit,
     profileSha256: hash(JSON.stringify(profile)), sourceFiles: before.hashes, packedFiles, sha256 } };
+}
+
+/** Pack the frozen public facade bytes as a local preview fixture; this does not claim a live or clean upstream checkout. */
+export async function prepareVendoredTranslationCounterpart({ profile, source, output }) {
+  assert.equal(profile?.repository, repository, 'Unexpected counterpart repository');
+  assert.match(profile.upstreamCommit, /^[a-f0-9]{40}$/, 'Invalid upstream source reference');
+  assert.ok(profile.files && typeof profile.files === 'object' && !Array.isArray(profile.files), 'Missing frozen inputs');
+  assert.deepEqual(Object.keys(profile.files).sort(), [...files].sort(), 'Vendored counterpart must contain exactly the four facade files');
+  source = await realpath(source);
+  output = resolve(output);
+  assert.ok(output !== source && !output.startsWith(source + sep), 'Counterpart output must be outside source');
+  try { await lstat(output); throw new Error('Counterpart output must be fresh'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  const sourceBytes = {};
+  for (const name of files) {
+    assert.match(profile.files[name], /^[a-f0-9]{64}$/, `Invalid frozen input hash: ${name}`);
+    const file = join(source, name);
+    assert.ok((await lstat(file)).isFile() && await realpath(file) === file, 'Vendored counterpart inputs must be regular files without symlinks');
+    sourceBytes[name] = await readFile(file);
+    assert.equal(hash(sourceBytes[name]), profile.files[name], `Counterpart input hash differs: ${name}`);
+  }
+  const manifest = JSON.parse(sourceBytes['package.json'].toString());
+  assert.equal(manifest.name, 'rpx-xui-translation', 'Unexpected counterpart package');
+  assert.equal(manifest.version, '0.0.0-core-preview.0', 'Counterpart must use the private preview version');
+  assert.equal(manifest.private, true, 'Counterpart must remain private');
+  assert.deepEqual(manifest.peerDependencies, { '@hmcts/rpx-xui-core-lib': '0.0.0' }, 'Counterpart must use the exact Core peer');
+  assert.deepEqual(manifest.files?.slice().sort(), files.filter(name => name !== 'package.json').sort(), 'Counterpart package must publish exactly the pinned facade files');
+  await mkdir(output, { recursive: true });
+  const cache = join(output, '..', 'npm-cache');
+  const npmCli = await realpath(join(dirname(process.execPath), 'npm'));
+  const npm = spawnSync(process.execPath, [npmCli, 'pack', '--json', '--pack-destination', output], {
+    cwd: source, encoding: 'utf8', timeout: 60_000,
+    env: { ...process.env, npm_config_cache: cache, npm_config_logs_max: '0' }
+  });
+  assert.equal(npm.status, 0, `Counterpart npm pack failed: ${npm.stderr ?? npm.error?.message ?? ''}`);
+  const packed = JSON.parse(npm.stdout);
+  await rm(cache, { recursive: true, force: true });
+  assert.ok(Array.isArray(packed) && packed.length === 1 && packed[0].filename === filename, 'npm pack did not produce the expected counterpart package');
+  const tarball = join(output, filename);
+  assert.deepEqual((await readdir(output)).sort(), [filename], 'Counterpart pack output must contain only the tarball');
+  const packedFiles = verifyPackedArchive(tarball, output, sourceBytes);
+  const sha256 = hash(await readFile(tarball));
+  return { tarball, evidence: { schemaVersion: 1, repository, upstreamCommit: profile.upstreamCommit,
+    profileSha256: hash(JSON.stringify(profile)), sourceFiles: { ...profile.files }, packedFiles, sha256 } };
 }

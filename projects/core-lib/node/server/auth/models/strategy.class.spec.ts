@@ -89,6 +89,7 @@ test('valid callbacks do not log authorization state values', async () => {
 
 test.each([
     ['provider error', new Error('provider returned synthetic-secret at https://idam.test/private'), 'Authentication service error'],
+    ['timeout without transport details', Object.assign(new Error('synthetic timeout'), { name: 'TimeoutError' }), 'Authentication service timed out'],
     [
         'timeout',
         Object.assign(new Error('request timed out at https://idam.test/private'), {
@@ -304,4 +305,29 @@ test('verifyLogin does not log user profile data on access denial', () => {
     const diagnostic = JSON.stringify([...(logger.log as jest.Mock).mock.calls, ...(logger.info as jest.Mock).mock.calls])
     expect(diagnostic).not.toContain('synthetic-user@example.test')
     expect(diagnostic).not.toContain('synthetic-private-identity')
+})
+
+
+test.each([['missing message', {}], ['undefined message', { message: undefined }], ['non-string message', { message: 123 }]])('denied callback with incomplete provider info redirects to login: %s', async (_label, info) => {
+    const strategy = new TestStrategy(getMockLogger())
+    jest.spyOn(passport, 'authenticate').mockImplementation((_name, _options, callback) => {
+        callback?.(null, false, info)
+        return jest.fn()
+    })
+    const response = { locals: {}, redirect: jest.fn() } as unknown as Response
+    await strategy.callbackHandler({ query: { state: 'synthetic-state' }, session: {} } as unknown as Request, response, jest.fn())
+    expect(response.redirect).toHaveBeenCalledWith('/auth/login')
+})
+
+
+test.each([false, 'loopback'])('proxy initialization preserves the host trust policy %s', (policy) => {
+    const strategy = new TestStrategy(getMockLogger())
+    const use = jest.spyOn((strategy as unknown as { router: Router }).router, 'use')
+    strategy.initializeTrustProxy()
+    const app = { get: jest.fn().mockReturnValue(policy), set: jest.fn() }
+    const next = jest.fn()
+    for (const [handler] of use.mock.calls) {
+        (handler as unknown as (req: Request, res: Response, next: () => void) => void)({ app } as unknown as Request, {} as Response, next)
+    }
+    expect(app.set).not.toHaveBeenCalled()
 })

@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { Subscription } from 'rxjs';
 import { ErrorMessage, Journey } from '../../../../../domain';
 import { CaseFlagState, FlagDetail, FlagDetailDisplayWithFormGroupPath } from '../../domain';
 import {
@@ -15,12 +16,20 @@ import {
 import { AbstractJourneyComponent } from '../../../base-field';
 import { MultipageComponentStateService } from "../../../../../services";
 
+type FlagCommentControl = FormControl & {
+  editedLanguage?: string;
+  commentsMode?: 'localized' | 'translation';
+  englishSourceValue?: unknown;
+  initialDisplayValue?: unknown;
+  displayedLanguage?: string;
+};
+
 @Component({
   selector: 'ccd-update-flag',
   templateUrl: './update-flag.component.html',
   standalone: false
 })
-export class UpdateFlagComponent extends AbstractJourneyComponent implements OnInit, Journey {
+export class UpdateFlagComponent extends AbstractJourneyComponent implements OnDestroy, OnInit, Journey {
   @Input() public formGroup: FormGroup;
   @Input() public displayContextParameter: string;
 
@@ -28,6 +37,7 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnI
 
   public selectedFlag: FlagDetailDisplayWithFormGroupPath;
   public updateFlagTitle = '';
+  public updateFlagDescription = '';
   public errorMessages: ErrorMessage[] = [];
   public commentsNotEnteredErrorMessage: UpdateFlagErrorMessage = null;
   public commentsCharLimitErrorMessage: UpdateFlagErrorMessage = null;
@@ -40,6 +50,7 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnI
   private readonly textMaxCharLimit = 200;
   private readonly selectedManageCaseLocation = 'selectedManageCaseLocation';
   private flagDetail: FlagDetail;
+  private commentsSubscription: Subscription;
   public caseFlagDisplayContextParameter = CaseFlagDisplayContextParameter;
   public externalUserUpdate = false;
   public internalUserUpdate = false;
@@ -80,7 +91,44 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnI
       } else {
         existingComments = this.flagDetail.flagComment || this.flagDetail.flagComment_cy;
       }
-      this.formGroup.addControl(CaseFlagFormFields.COMMENTS, new FormControl(existingComments));
+      let commentsControl = this.formGroup.get(CaseFlagFormFields.COMMENTS) as FlagCommentControl | null;
+      if (!commentsControl) {
+        commentsControl = new FormControl(existingComments) as FlagCommentControl;
+        this.formGroup.addControl(CaseFlagFormFields.COMMENTS, commentsControl);
+      }
+      const welshCommentsControl = this.formGroup.get(CaseFlagFormFields.COMMENTS_WELSH) as FormControl | null;
+      if (commentsControl.commentsMode === 'translation' && welshCommentsControl) {
+        const englishSourceValue = commentsControl.value;
+        const displayWelsh = this.rpxTranslationService.language === 'cy';
+        const displayedValue = displayWelsh ? welshCommentsControl.value : englishSourceValue;
+        commentsControl.englishSourceValue = englishSourceValue;
+        commentsControl.setValue(displayedValue, { emitEvent: false });
+        commentsControl.editedLanguage = displayWelsh ? 'cy' : 'en';
+        commentsControl.displayedLanguage = commentsControl.editedLanguage;
+        commentsControl.initialDisplayValue = displayedValue;
+        commentsControl.commentsMode = 'localized';
+      } else {
+        const hasEnglishSource = !!this.flagDetail.flagComment;
+        const hasWelshSource = !!this.flagDetail.flagComment_cy;
+        const displayedLanguage = this.rpxTranslationService.language === 'cy'
+          ? hasWelshSource ? 'cy' : hasEnglishSource ? 'en' : 'cy'
+          : hasEnglishSource ? 'en' : hasWelshSource ? 'cy' : 'en';
+        commentsControl.commentsMode ??= 'localized';
+        commentsControl.englishSourceValue ??= this.flagDetail.flagComment ?? null;
+        commentsControl.displayedLanguage ??= displayedLanguage;
+        commentsControl.editedLanguage ??= displayedLanguage;
+        commentsControl.initialDisplayValue ??= commentsControl.value;
+      }
+      this.commentsSubscription = commentsControl.valueChanges.subscribe(() => {
+        commentsControl.editedLanguage = this.rpxTranslationService.language;
+        if (commentsControl.commentsMode === 'localized') {
+          if (commentsControl.editedLanguage === 'en') {
+            commentsControl.englishSourceValue = commentsControl.value;
+          } else if (welshCommentsControl) {
+            welshCommentsControl?.setValue(commentsControl.value, { emitEvent: false });
+          }
+        }
+      });
       this.formGroup.addControl(CaseFlagFormFields.STATUS, new FormControl(currentFlagStatusKey));
       // Populate status reason only if the user is not external
       this.formGroup.addControl(CaseFlagFormFields.STATUS_CHANGE_REASON, new FormControl(
@@ -107,25 +155,33 @@ export class UpdateFlagComponent extends AbstractJourneyComponent implements OnI
     }
   }
 
+  public ngOnDestroy(): void {
+    this.commentsSubscription?.unsubscribe();
+    super.ngOnDestroy();
+  }
+
   public setUpdateCaseFlagTitle(flagDetail: FlagDetail): string {
     switch (this.displayContextParameter) {
       case CaseFlagDisplayContextParameter.UPDATE:
       case CaseFlagDisplayContextParameter.UPDATE_2_POINT_1:
         if (flagDetail?.name) {
           const subTypeValue = flagDetail.subTypeValue || flagDetail.subTypeValue_cy
-            ? `, ${flagDetail.subTypeValue || flagDetail.subTypeValue_cy}`
-            : '';
+            ? flagDetail.subTypeValue || flagDetail.subTypeValue_cy
+            : null;
           const otherDescription = flagDetail.otherDescription || flagDetail.otherDescription_cy
-            ? `, ${flagDetail.otherDescription || flagDetail.otherDescription_cy}`
-            : '';
-          return subTypeValue
-            ? `${CaseFlagWizardStepTitle.UPDATE_FLAG_TITLE} "${flagDetail.name}${subTypeValue}"`
-            : `${CaseFlagWizardStepTitle.UPDATE_FLAG_TITLE} "${flagDetail.name}${otherDescription}"`;
+            ? flagDetail.otherDescription || flagDetail.otherDescription_cy
+            : null;
+          const description = subTypeValue ? subTypeValue : otherDescription;
+          this.updateFlagDescription = `"${flagDetail.name}${description ? `, ${description}` : ''}"`;
+          return CaseFlagWizardStepTitle.UPDATE_FLAG_TITLE;
         }
+        this.updateFlagDescription = '';
         return `${CaseFlagWizardStepTitle.UPDATE_FLAG_TITLE}`;
       case CaseFlagDisplayContextParameter.UPDATE_EXTERNAL:
+        this.updateFlagDescription = '';
         return CaseFlagWizardStepTitle.UPDATE_FLAG_TITLE_EXTERNAL;
       default:
+        this.updateFlagDescription = '';
         return CaseFlagWizardStepTitle.NONE;
     }
   }

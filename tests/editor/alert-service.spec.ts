@@ -52,6 +52,37 @@ describe('Public feedback entry identity', () => {
 });
 
 describe('Editor alert migration contract', () => {
+  for (const level of ['warning', 'success'] as const) {
+    it(`updates ${level} translations asynchronously and releases them on clear`, () => {
+      const translation = new Subject<string>();
+      const service = new AlertService({ events: new Subject(), url: '/case' } as unknown as ConstructorParameters<typeof AlertService>[0], { getTranslation$: () => translation } as unknown as ConstructorParameters<typeof AlertService>[1]);
+      const messages: string[] = [];
+      const subscription = service.alerts.subscribe(alert => { if (alert) messages.push(alert.message); });
+      service[level]({ phrase: 'Synthetic message' });
+      expect(messages).toEqual([]);
+      translation.next('English source');
+      translation.next('Welsh test translation');
+      expect(messages).toEqual(['English source', 'Welsh test translation']);
+      service.clear();
+      expect(translation.observed).toBe(false);
+      translation.next('late');
+      expect(messages).toEqual(['English source', 'Welsh test translation']);
+      subscription.unsubscribe();
+    });
+  }
+
+  it('releases router and translation subscriptions when the alert owner is destroyed', () => {
+    const events = new Subject<NavigationStart>();
+    const translation = new Subject<string>();
+    const service = new AlertService({ events, url: '/case' } as unknown as ConstructorParameters<typeof AlertService>[0], { getTranslation$: () => translation } as unknown as ConstructorParameters<typeof AlertService>[1]);
+    service.warning({ phrase: 'Synthetic message' });
+    expect(events.observed).toBe(true);
+    expect(translation.observed).toBe(true);
+    (service as AlertService & { ngOnDestroy(): void }).ngOnDestroy();
+    expect(events.observed).toBe(false);
+    expect(translation.observed).toBe(false);
+  });
+
   it('shows the event-trigger failure message and preserves its rejection', async () => {
     const router = { events: new Subject<NavigationStart>(), url: '/cases/case-details/TEST/Type/123', navigate: vi.fn() };
     const translations = { getTranslation$: (phrase: string) => of((phrase || '').trim()) };

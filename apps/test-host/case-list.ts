@@ -5,7 +5,7 @@ import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core
 import { CaseListModule, TableConfig } from '@hmcts/rpx-xui-core-lib/ui/case-list';
 
 interface CaseRow {
-  case_id: string;
+  case_id?: string | number;
   reference: string;
   name: string;
   created: string;
@@ -25,12 +25,15 @@ interface CaseRow {
     <output data-testid="selected-count">{{selected.length}}</output>
     <output data-testid="secondary-selected-count">{{secondarySelected.length}}</output>
     <ccd-case-list [caption]="'Secondary cases'" [cases]="secondaryCases" [tableConfig]="tableConfig"
+      idValue="secondary"
       [selectionEnabled]="true" [selectedCases]="secondarySelected"
       (selection)="secondarySelected = $event"></ccd-case-list>
     <ccd-case-list [caption]="'Empty cases'" [cases]="emptyCases" [tableConfig]="tableConfig"
+      idValue="empty"
       [selectionEnabled]="true" [selectedCases]="emptySelected"
       (selection)="emptySelected = $event"></ccd-case-list>
     <ccd-case-list [caption]="'Unspecified cases'" [cases]="$any(undefinedCases)" [tableConfig]="tableConfig"
+      idValue="unspecified"
       [selectionEnabled]="true" [selectedCases]="undefinedSelected"
       (selection)="undefinedSelected = $event"></ccd-case-list>
   </main>`,
@@ -44,6 +47,8 @@ class CaseListGallery {
   ];
   readonly secondaryCases: CaseRow[] = [
     { case_id: 'case-2001', reference: 'REF-2001', name: 'Synthetic Secondary Case', created: '2024-04-13T12:00:00Z' },
+    { case_id: 0, reference: 'REF-2002', name: 'Synthetic Zero Case', created: '2024-04-14T12:00:00Z' },
+    { reference: 'REF-2003', name: 'Synthetic Unidentified Case', created: '2024-04-15T12:00:00Z' },
   ];
   readonly emptyCases: CaseRow[] = [];
   readonly undefinedCases: CaseRow[] | undefined;

@@ -59,13 +59,20 @@ test('accepting analytics consent stores it for a year and enables opted-in Dyna
 
 test('rejecting analytics consent persists false and does not enable Dynatrace', async ({ page, context }) => {
   await page.addInitScript(() => {
+    const readCalls = () => JSON.parse(localStorage.getItem('synthetic-dtrum-calls') ?? '{"enable":0,"replay":0}');
+    const writeCalls = calls => localStorage.setItem('synthetic-dtrum-calls', JSON.stringify(calls));
     /** @type {Window & typeof globalThis & { dtrum?: { enable(): void; enableSessionReplay(enabled: boolean): void } }} */
     const instrumentedWindow = window;
-    instrumentedWindow.dtrum = { enable: () => { throw new Error('must not enable before consent'); }, enableSessionReplay: () => { throw new Error('must not enable before consent'); } };
+    instrumentedWindow.dtrum = {
+      enable: () => { const calls = readCalls(); calls.enable += 1; writeCalls(calls); },
+      enableSessionReplay: enabled => { if (enabled) { const calls = readCalls(); calls.replay += 1; writeCalls(calls); } },
+    };
   });
   await page.goto('/cookie-banner');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('synthetic-dtrum-calls') ?? '{"enable":0,"replay":0}'))).toEqual({ enable: 0, replay: 0 });
   await page.getByRole('button', { name: 'Reject analytics cookies' }).click();
   await expect(page.getByRole('region', { name: 'Cookies on Case service' })).toBeHidden();
   await expect(page.getByTestId('cookie-decision')).toHaveText('rejected');
   expect((await context.cookies()).find(item => item.name === 'core-cookie-banner-consent')?.value).toBe('false');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('synthetic-dtrum-calls') ?? '{"enable":0,"replay":0}'))).toEqual({ enable: 0, replay: 0 });
 });

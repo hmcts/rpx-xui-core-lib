@@ -63,6 +63,7 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
   private tid: string;
   private createEventSubscription: Subscription;
   private searchTasksSubscription: Subscription;
+  protected pendingTaskCompletion: { taskId: string; triggerName: string } | null = null;
 
   public queryCreateContextEnum = QueryCreateContext;
   public eventCompletionParams: EventCompletionParams;
@@ -71,6 +72,7 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
   public attachments: QueryMessageDocument[];
 
   public errorMessages: ErrorMessage[] = [];
+  public taskCompletionError: HttpError | null = null;
   public filteredTasks: Task[] = [];
   public readyToSubmit: boolean;
   public isSubmitting: boolean = false;
@@ -124,11 +126,7 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
           next: (response: { tasks?: Task[] }) => {
           // Filter task by query id
             if (this.tid) {
-              if (response.tasks?.length > 1) {
-                this.filteredTasks = response.tasks?.filter((task: Task) => task.id === this.tid);
-              } else {
-                this.filteredTasks = response.tasks;
-              }
+              this.filteredTasks = response.tasks?.filter((task: Task) => task.id === this.tid) ?? [];
               this.readyToSubmit = true;
             }
           },
@@ -172,48 +170,68 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.pendingTaskCompletion) {
+      this.retryTaskCompletion();
+      return;
+    }
+
     const data = this.qmCaseQueriesCollectionData;
-    const createEvent$ = this.createEvent(data);
 
     // Make sure qmCaseQueriesCollectionData is present and non-empty
     const keys = data && typeof data === 'object' ? Object.keys(data) : [];
     const fieldId = keys.length ? keys[0] : undefined;
 
+    const task = this.queryCreateContext === QueryCreateContext.RESPOND ? this.filteredTasks?.[0] : undefined;
+    const triggerName = this.caseViewTrigger?.name;
+    if (this.queryCreateContext === QueryCreateContext.RESPOND && (!task?.id || !triggerName)) {
+      this.logger.error('No response task or event trigger was found.');
+      this.errorMessages = [
+        {
+          title: 'Error',
+          description: 'No task to complete was found',
+          fieldId: 'field-id'
+        }
+      ];
+      window.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    this.errorMessages = [];
+    this.error = null;
+    this.taskCompletionError = null;
+    const taskCompletion = this.queryCreateContext === QueryCreateContext.RESPOND
+      ? { taskId: task!.id, triggerName: triggerName! }
+      : null;
+    const createEvent$ = this.createEvent(data);
+
     this.isSubmitting = true;
 
     if (this.queryCreateContext === QueryCreateContext.RESPOND) {
-      if (this.filteredTasks?.length > 0) {
-        this.createEventSubscription = createEvent$.pipe(
-          switchMap((createEventResponse) => {
-            const confirmationBody = createEventResponse?.after_submit_callback_response?.confirmation_body;
-            const confirmationHeader = createEventResponse?.after_submit_callback_response?.confirmation_header;
-            this.callbackConfirmationMessage.emit({ body: confirmationBody, header: confirmationHeader });
+      this.createEventSubscription = createEvent$.pipe(
+        switchMap((createEventResponse) => {
+          const confirmationBody = createEventResponse?.after_submit_callback_response?.confirmation_body;
+          const confirmationHeader = createEventResponse?.after_submit_callback_response?.confirmation_header;
+          this.callbackConfirmationMessage.emit({ body: confirmationBody, header: confirmationHeader });
 
-            // Emit the extracted collection value (or null if not found)
-            this.createEventResponse.emit(fieldId ? createEventResponse?.data?.[fieldId] ?? null : null);
+          // Emit the extracted collection value (or null if not found)
+          this.createEventResponse.emit(fieldId ? createEventResponse?.data?.[fieldId] ?? null : null);
 
-            return this.workAllocationService.completeTask(
-              this.filteredTasks[0].id,
-              this.caseViewTrigger.name
-            );
-          })
-        ).subscribe({
-          next: () => this.finaliseSubmission(),
-          error: (error) => this.handleError(error)
-        });
-      } else {
-        this.logger.error('No task to complete was found.');
-        this.errorMessages = [
-          {
-            title: 'Error',
-            description: 'No task to complete was found',
-            fieldId: 'field-id'
-          }
-        ];
-        this.isSubmitting = false;
-        window.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
-        return;
-      }
+          this.pendingTaskCompletion = taskCompletion;
+          return this.workAllocationService.completeTask(
+            taskCompletion!.taskId,
+            taskCompletion!.triggerName
+          );
+        })
+      ).subscribe({
+        next: () => {
+          this.pendingTaskCompletion = null;
+          this.taskCompletionError = null;
+          this.finaliseSubmission();
+        },
+        error: (error) => this.pendingTaskCompletion
+          ? this.handleTaskCompletionError(error)
+          : this.handleError(error)
+      });
     } else {
       this.createEventSubscription = createEvent$.subscribe({
         next: (callbackResponse) => {
@@ -226,6 +244,29 @@ export class QueryCheckYourAnswersComponent implements OnInit, OnDestroy {
         error: (error) => this.handleError(error)
       });
     }
+  }
+
+  private retryTaskCompletion(): void {
+    const pending = this.pendingTaskCompletion;
+    if (!pending) return;
+
+    this.isSubmitting = true;
+    this.taskCompletionError = null;
+    this.createEventSubscription = this.workAllocationService.completeTask(pending.taskId, pending.triggerName).subscribe({
+      next: () => {
+        this.pendingTaskCompletion = null;
+        this.finaliseSubmission();
+      },
+      error: (error) => this.handleTaskCompletionError(error)
+    });
+  }
+
+  private handleTaskCompletionError(error: HttpError): void {
+    this.logger.error('Query response saved but work allocation task completion failed.', { error });
+    this.taskCompletionError = error;
+    this.error = null;
+    this.isSubmitting = false;
+    window.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
   }
 
   // Preserve the Toolkit callback response shape until the service contract is typed.

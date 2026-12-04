@@ -1,4 +1,4 @@
-import { AfterContentChecked, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Optional, Output, ViewEncapsulation } from '@angular/core';
 
 @Component({
     selector: 'xuilib-checkbox-list',
@@ -7,11 +7,14 @@ import { AfterContentChecked, ChangeDetectorRef, Component, EventEmitter, Input,
     encapsulation: ViewEncapsulation.None,
     standalone: false
 })
-export class CheckboxListComponent<T> implements OnChanges, AfterContentChecked {
+export class CheckboxListComponent<T> implements OnChanges {
   private static nextId = 0;
   public readonly idPrefix = `xui-checkbox-list-${CheckboxListComponent.nextId++}`;
 
-  constructor(private readonly ref: ChangeDetectorRef) {
+  // Retain the Toolkit constructor contract for callers that still instantiate
+  // this component directly; change detection is handled by Angular now.
+  public constructor(@Optional() _legacyChangeDetectorRef?: ChangeDetectorRef) {
+    void _legacyChangeDetectorRef;
   }
 
   /**
@@ -66,11 +69,6 @@ export class CheckboxListComponent<T> implements OnChanges, AfterContentChecked 
     this.setupPreselection();
     // Now check the current selection to make sure it's valid.
     this.checkSelection();
-  }
-
-  // checks the data projected into the component
-  public ngAfterContentChecked(): void {
-    this.ref.detectChanges();
   }
 
   /**
@@ -133,7 +131,7 @@ export class CheckboxListComponent<T> implements OnChanges, AfterContentChecked 
     this.pSelectionMade = true;
 
     // Now emit an event so any containers know about the change to selection.
-    this.selectionChange.emit(this.pSelection);
+    this.selectionChange.emit(this.selection);
   }
 
   /**

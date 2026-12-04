@@ -153,7 +153,6 @@
           "WriteRichTextAreaFieldComponent should clear the list toolbar state after removing a nested Roman item",
           "WriteRichTextAreaFieldComponent should continue numbering across pasted bullet lists separated by bold Word headings",
           "WriteRichTextAreaFieldComponent should continue numbering across pasted bullet lists split by blank Word paragraphs",
-          "WriteRichTextAreaFieldComponent should continue to normalise adjacent Markdown reference syntax",
           "WriteRichTextAreaFieldComponent should convert a Word clipboard heading while retaining its explicit bold formatting",
           "WriteRichTextAreaFieldComponent should convert a Word heading style without exposing implicit heading bold as an explicit mark",
           "WriteRichTextAreaFieldComponent should convert a fully selected nested bullet hierarchy to the default ordered list styles",
@@ -284,7 +283,14 @@
           "Rich text interaction branch contracts returns no value for pasted markup with no meaningful content",
           "Rich text toolbar accessibility branch contracts uses the first toolbar control as Escape fallback when no control is the tab stop",
           "Rich text toolbar accessibility branch contracts ignores toolbar focus and modified navigation from non-controls",
-          "Rich text toolbar accessibility branch contracts restores bold formatting with the toolbar undo and redo commands"
+          "Rich text toolbar accessibility branch contracts restores bold formatting with the toolbar undo and redo commands",
+          "WriteRichTextAreaFieldComponent should preserve adjacent bracketed text when it has no Markdown reference definition",
+          "Rich text editor migrated behavior preserves paragraph boundaries when pasting plain text with line breaks",
+          "Rich text editor migrated behavior preserves adjacent bracketed placeholders when normalising editor values",
+          "Rich text editor migrated behavior normalises text-only Markdown references only when the clipboard contains the matching definition",
+          "Rich text editor migrated behavior keeps the rendered editor in sync when editor-originated values are sanitised",
+          "Rich text editor migrated behavior does not flag ordinary legal placeholders as unsafe markup",
+          "Rich text editor migrated behavior keeps inline heading-like spans inside paragraphs during Word paste normalisation"
         ]
       }
     },
@@ -336,7 +342,9 @@
           "radio group validator reports invalid children with its legacy error key",
           "radio group validator accepts a group whose children are valid",
           "radio group validator accepts an empty group as CommonLib does",
-          "radio group validator rejects use on a non-group control with a clear error"
+          "radio group validator retains the legacy null result for a leaf control",
+          "checkbox validator supports FormArray selection thresholds",
+          "radio validator supports FormArray validity and empty containers"
         ],
         "package": [
           "package.validation-graph",
@@ -430,7 +438,7 @@
           "RpxTranslationService language changes does not replace English with a stale failed-request fallback",
           "RpxTranslationService language changes returns English for phrases matching inherited Object property names",
           "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing",
-          "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request",
+          "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
           "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata",
           "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
           "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate",
@@ -474,7 +482,28 @@
           "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream",
           "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No",
           "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction",
-          "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments"
+          "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments",
+          "replacePlaceholders preserves the whole phrase when the replacement map is empty",
+          "replacePlaceholders matches translatable placeholder keys literally",
+          "replacePlaceholders treats replacement values as literal text without recursive substitution",
+          "RpxTranslatePipe transform keeps one stream across equivalent render arguments and observes in-place changes",
+          "RpxTranslatePipe transform releases the previous phrase when its rendered value becomes blank",
+          "translation boundary validation keeps language preference across deep application paths",
+          "translation boundary validation writes a persistent root preference and prefers it to a stale deeper cookie",
+          "translation real cache recovery does not write already-expired cache rows for validity {}",
+          "translation real cache recovery does not write already-expired cache rows for validity {\"days\":0}",
+          "translation real cache recovery does not write already-expired cache rows for validity {\"days\":-1}",
+          "translation real cache recovery retries a failed phrase in the same service after a bounded cooldown",
+          "RpxTranslationService Null/Undefined handling emits an empty translation for an empty replacement phrase",
+          "translation provider lifecycle releases a phrase cache observer only when its final subscriber leaves",
+          "translation provider lifecycle does not retain cache observers for values that cannot be translated",
+          "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
+          "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
+          "canonical translation provider scope forChild retains the root HttpClient identity",
+          "translation real cache recovery purges persisted translations and cancels active writes before a new session",
+          "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
+          "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
+          "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested"
         ],
         "editorUnit": [
           "RpxTranslatePipe create an instance",
@@ -514,7 +543,7 @@
           "RpxTranslationService phrase dictionary keys keeps hasOwnProperty and subsequent phrases working across a language change and HTTP success",
           "RpxTranslationService public API composition keeps explicit literal replacements out of translation requests",
           "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata",
-          "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request",
+          "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
           "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments",
           "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing",
           "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
@@ -567,7 +596,20 @@
           "translation real cache recovery keeps literal values out of requests and real IndexedDB across language changes",
           "translation real cache recovery recovers from a rejected expired deletion with real IndexedDB and a fresh service",
           "translation real cache recovery recovers from a rejected invalid deletion with real IndexedDB and a fresh service",
-          "translation real cache recovery shows the source fallback after a transient service failure without caching it, then retries translation"
+          "translation real cache recovery shows the source fallback after a transient service failure without caching it, then retries translation",
+          "replacePlaceholders preserves the whole phrase when the replacement map is empty",
+          "replacePlaceholders matches translatable placeholder keys literally",
+          "replacePlaceholders treats replacement values as literal text without recursive substitution",
+          "RpxTranslatePipe transform keeps one stream across equivalent render arguments and observes in-place changes",
+          "RpxTranslatePipe transform releases the previous phrase when its rendered value becomes blank",
+          "translation boundary validation keeps language preference across deep application paths",
+          "translation boundary validation writes a persistent root preference and prefers it to a stale deeper cookie",
+          "RpxTranslationService Null/Undefined handling emits an empty translation for an empty replacement phrase",
+          "translation provider lifecycle releases a phrase cache observer only when its final subscriber leaves",
+          "translation provider lifecycle does not retain cache observers for values that cannot be translated",
+          "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
+          "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
+          "canonical translation provider scope forChild retains the root HttpClient identity"
         ]
       }
     },
@@ -611,6 +653,16 @@
             "projectName": "chromium",
             "title": "installed core keeps literal values out of requests and IndexedDB after reload"
           }
+        ],
+        "editorUnit": [
+          "translation real cache recovery does not write already-expired cache rows for validity {}",
+          "translation real cache recovery does not write already-expired cache rows for validity {\"days\":0}",
+          "translation real cache recovery does not write already-expired cache rows for validity {\"days\":-1}",
+          "translation real cache recovery purges persisted translations and cancels active writes before a new session",
+          "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
+          "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
+          "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested",
+          "translation real cache recovery retries a failed phrase in the same service after a bounded cooldown"
         ]
       }
     },
@@ -678,6 +730,10 @@
             "projectName": "chromium",
             "title": "due-date translates visible and accessible labels",
             "feature": "due-date"
+          },
+          {
+            "projectName": "chromium",
+            "title": "due-date counts calendar days instead of elapsed 24-hour periods"
           }
         ]
       }
@@ -772,7 +828,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "Approve Org nested role validation updates parent invite validity and submitted errors",
+            "title": "nested checkbox validator updates the diagnostic parent form validity and submitted errors",
             "feature": "validation"
           }
         ]
@@ -958,7 +1014,8 @@
           "projects/core-lib/node/server/security/csp.spec.ts CSP HTTP integration uses only the report-only header when the exact flag is true",
           "projects/core-lib/node/server/security/csp.spec.ts CSP HTTP integration forwards malformed directive failures through Express without serving protected content",
           "projects/core-lib/node/server/security/csp.spec.ts csp middleware snapshots own root and directive getters once per request and ignores inherited root directives",
-          "projects/core-lib/node/server/security/csp.spec.ts csp middleware retains caller-owned explicit arrays so later edits affect subsequent requests"
+          "projects/core-lib/node/server/security/csp.spec.ts csp middleware retains caller-owned explicit arrays so later edits affect subsequent requests",
+          "projects/core-lib/node/server/security/csp.spec.ts default script policy does not authorize attacker-controlled analytics containers by host"
         ],
         "browser": [
           {
@@ -1045,8 +1102,18 @@
           "LaunchDarklyService getValueOnce completes after its first ready value",
           "LaunchDarklyService closes the old client when the client ID changes and ignores its late events",
           "LaunchDarklyService returns the safe default when re-identification fails instead of exposing old-context flags",
-          "LaunchDarklyService fails closed when the SDK errors during identity change, even if identify later resolves",
-          "LaunchDarklyService closes its client and ignores pending identify work when destroyed"
+          "LaunchDarklyService accepts the current successful identify after an unrelated SDK error",
+          "LaunchDarklyService closes its client and ignores pending identify work when destroyed",
+          "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context",
+          "LaunchDarklyService does not identify an equivalent context again while the initial client is becoming ready",
+          "LaunchDarklyService shares an equivalent in-flight identity request without invalidating its completion",
+          "LaunchDarklyService re-identifies the same key when its roles context changes",
+          "LaunchDarklyService re-identifies the same key when its orgId context changes",
+          "LaunchDarklyService re-identifies the same key when its custom context changes",
+          "LaunchDarklyService retries an identical context after identify fails without exposing the previous flags",
+          "LaunchDarklyService detects caller mutation of the original context instead of comparing a shared reference",
+          "LaunchDarklyService rejects stale identify completion after an SDK error and a newer context",
+          "LaunchDarklyService supplies boolean and array defaults through the public convenience methods"
         ],
         "package": [
           "package.launch-darkly-selective-entry"
@@ -1201,9 +1268,9 @@
         "refDataUnit": [
           "reference data HTTP endpoints and encoded service-code parameter match the source",
           "reference data shares duplicate codes, retains input order and reuses successful cache",
-          "reference data service-code errors cache the empty fallback without retry",
+          "reference data service-code errors return an empty fallback and retry on next use",
           "reference data direct region stream propagates errors and retries on a later subscription",
-          "reference data empty service codes complete without emitting or making a request",
+          "reference data empty service codes emit an empty list without a request",
           "reference data shared request survives one consumer cancellation and populates the cache",
           "both reference data token alias directions share one service across injector boundaries",
           "reference data shares one in-flight HTTP request across concurrent consumers"
@@ -1271,6 +1338,10 @@
         "package": [
           "package.case-sharing-state-behavior",
           "package.case-sharing-state-graph"
+        ],
+        "editorUnit": [
+          "CaseSharingStateService state contract keeps read state and observable state synchronized for share, unshare and cancel",
+          "CaseSharingStateService state contract emits a new state when the last case is removed and leaves state alone for a missing id"
         ]
       }
     },
@@ -1355,14 +1426,12 @@
         "unit": [
           "search requires three characters and cancels previous in-flight request",
           "lookup failure emits null and selection retains object identity",
-          "keyboard validation preserves supported navigation and rejects numeric input",
           "service-code filtering excludes selected and duplicate locations",
           "reset and booking session inputs retain source behavior",
           "constructor uses the supplied location and session instances without copying",
           "input change emits both source events with the entered term",
           "lookup uses configured arguments and excludes previously selected locations",
-          "service lookup handles empty search and filters by configured property",
-          "keyboard input preserves legacy accepted keys and legacy keyCode fallback"
+          "service lookup handles empty search and filters by configured property"
         ],
         "browser": [
           {
@@ -1394,6 +1463,10 @@
             "projectName": "chromium",
             "title": "blank opt-in preserves the external name and explicit text takes precedence",
             "feature": "search-location"
+          },
+          {
+            "projectName": "chromium",
+            "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys"
           }
         ],
         "package": [
@@ -1785,6 +1858,10 @@
             "projectName": "chromium",
             "title": "retained parent control drives lookup before and after component recreation",
             "feature": "find-person"
+          },
+          {
+            "projectName": "chromium",
+            "title": "legacy error-summary focus id remains stable after a previous picker is removed"
           }
         ],
         "package": [
@@ -1805,7 +1882,7 @@
         "browser": [
           {
             "projectName": "chromium",
-            "title": "multiple default lookup instances keep input and description ids unique",
+            "title": "a default lookup and explicitly identified instances keep input and description ids unique",
             "feature": "find-person"
           }
         ]
@@ -1834,7 +1911,8 @@
           "work-type parent single selection and submit respect subscription lifecycle",
           "task-name uses the cached result for an unaffected service after incompatible data",
           "task-name setting the same service preserves an active lookup",
-          "uncached task-name request uses the same endpoint and leaves storage untouched"
+          "uncached task-name request uses the same endpoint and leaves storage untouched",
+          "work-type disable state honors the field-level flag regardless of input binding order"
         ],
         "browser": [
           {
@@ -1911,6 +1989,10 @@
             "projectName": "chromium",
             "title": "task-name ignores stale error after the service changes",
             "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "task-name legacy focus id remains stable after the component is recreated"
           }
         ],
         "package": [
@@ -1927,7 +2009,7 @@
         "browser": [
           {
             "projectName": "chromium",
-            "title": "default task-name instances receive unique ids while work-type retains legacy IDs",
+            "title": "task-name uses its stable default and explicit ids while work-type retains legacy IDs",
             "feature": "task-lookups"
           },
           {
@@ -1972,7 +2054,6 @@
           "Case event lifecycle preserves task context and answers after a validation submission failure until a successful retry",
           "Case event lifecycle preserves task context and answers after a warning submission failure until a successful retry",
           "Case event lifecycle preserves task context and answers after a transport submission failure until a successful retry",
-          "Case event lifecycle restores an enabled submit button after an immediately unavailable task check",
           "Case event lifecycle retains the form for manual retry after task preflight failures and submits the case only once",
           "Case event lifecycle continues an optional event with no task when the explicit task disappeared",
           "Case event lifecycle selects the owned task independently of row order and absent identity aliases",
@@ -1982,7 +2063,6 @@
           "Case event lifecycle retains default shared-spinner cleanup and sign-in for existing draft and HTTP delete callers",
           "Case event lifecycle releases draft and query loading on exit while preserving other operations and the ordinary handoff",
           "Case event lifecycle preserves prior query parameters and fragments when cancelling an event",
-          "Case event lifecycle initializes routed case data, polls outside Angular and releases both resources",
           "Case event lifecycle receives notifier case data and unsubscribes when the routed case is absent",
           "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields",
           "Case event lifecycle reports task-completion, incomplete callback and successful outcomes",
@@ -2012,9 +2092,6 @@
           "EventStartGuard branch contracts blocks ambiguous unselected tasks and routes to the multiple-tasks page",
           "Event tasks resolver contracts maps the current case and event response to its task list",
           "Event tasks resolver contracts logs and skips lookup when the current case details are unavailable",
-          "Multiple tasks page spinner contracts uses the resolved case identity on the error page",
-          "Multiple tasks page spinner contracts unregisters the shared spinner when one is active",
-          "Multiple tasks page spinner contracts does not unregister a spinner when none is active",
           "Case resolver fallback branch contracts announces no-read-access when the route has no case ID and safely defaults a missing URL",
           "Case resolver fallback branch contracts reuses a matching cached case on a child route without fetching it again",
           "Case resolver fallback branch contracts routes a bad request and an event-submit not-found to their specific recovery pages",
@@ -2025,14 +2102,24 @@
           "Event completion state-machine branch contracts routes a terminated task to the cancelled-task state without permitting completion",
           "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task",
           "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment",
-          "Event completion state-machine branch contracts warns and reports failed checks for a missing task, a missing task state or a request error",
           "Event completion state-machine branch contracts does not allow assigned or unassigned transitions when the client context has no task",
           "Case edit task completion boundary contracts discards an unrelated task but preserves client language when its description does not identify this event",
           "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id",
           "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day",
           "Case event lifecycle uses resolved case details when an event starts with no available tasks",
           "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route",
-          "Case event task cancellation clears stored completion context and emits successful continuation"
+          "Case event task cancellation clears stored completion context and emits successful continuation",
+          "Event completion migration contract round trips literal entity text and Unicode through the client context encoding",
+          "Event completion migration contract leaves malformed stored context untouched without interrupting event completion",
+          "Case event lifecycle restores an enabled submit button after a retryable task check failure",
+          "Case event lifecycle submits the event once after the user continues without a missing task",
+          "Case event lifecycle returns to the case when the previous navigation is the task-required event-start handoff",
+          "Case event lifecycle releases only its shared spinner and event lock when guard cancels the trigger navigation",
+          "Case event lifecycle releases only its shared spinner and event lock when event-start renders a task outcome",
+          "Case event lifecycle releases only its shared spinner and event lock when the trigger navigation errors",
+          "Case event lifecycle releases the event spinner on owner teardown without clearing another operation",
+          "Case event lifecycle initializes routed case data, polls outside Angular and releases its subscriptions",
+          "Migrated Toolkit component parity renders event details and substitutes a dash for empty summary and comment"
         ],
         "editorDrivers": [
           {
@@ -2058,7 +2145,8 @@
           "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed",
           "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
           "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
-          "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover"
+          "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover",
+          "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB"
         ],
         "unit": [
           "Activity polling public disposal cancels pending work before its batch is sent",
@@ -2112,7 +2200,6 @@
           "Query-management case-isolation contract chooses the earliest eligible collection on a civil new-query journey",
           "Query-management case-isolation contract uses the sole eligible field even when other fields are not query collections",
           "Query-management case-isolation contract clears prior-case state and reports failure when the new field cannot be resolved",
-          "Query-management case-isolation contract does not emit a case-A payload when a new case cannot resolve its query field",
           "Query-management case-isolation contract does not emit a case-A payload when a response message cannot be resolved for the new case",
           "Query response component contracts loads the route case and logs a failed case lookup without breaking initialization",
           "Query response component contracts ignores empty collections and reports a missing first collection",
@@ -2145,7 +2232,6 @@
           "Document upload migration contract ignores an earlier accepted upload after the replacement file is rejected",
           "Document viewer migration contract opens allowlisted HTML documents directly and does not send them to Media Viewer",
           "Document viewer migration contract hands non-HTML documents to Media Viewer with the generated token and payload",
-          "Document viewer migration contract adds case identity from the case view before handing a document to Media Viewer",
           "Document viewer migration contract does not open a viewer when the document value is absent",
           "Document viewer migration contract unsubscribes a pending case-view request when destroyed",
           "Query attachment migration contract preserves document links and filename in the CCD collection format",
@@ -2222,7 +2308,42 @@
           "Case printer branch contracts shows the no-documents message for an empty response",
           "Case printer branch contracts is not loaded until both the case and document data exist",
           "Case printer branch contracts does not navigate when a special viewer route has no rendered destination tab",
-          "Case printer branch contracts shows the service error without leaving a rejected print promise"
+          "Case printer branch contracts shows the service error without leaving a rejected print promise",
+          "Query-management case-isolation contract uses the service-down fallback when a new query cannot resolve its collection field",
+          "Query-management case-isolation contract skips field resolution and keeps the legacy fallback when event data is absent",
+          "Document binary URL safety rewrites canonical remote Document Management URLs to the configured same-origin proxy",
+          "Document binary URL safety rewrites canonical Hearing Recording URLs to the configured same-origin route",
+          "Document binary URL safety keeps the configured CDAM exclusion on the legacy document route",
+          "Document binary URL safety rewrites a remote document endpoint to the local proxy instead of returning its remote origin",
+          "Document binary URL safety rejects a external URL outside the configured document routes instead of returning it as an openable URL",
+          "Document binary URL safety rejects a protocol-relative external URL instead of returning it as an openable URL",
+          "Document binary URL safety rejects a JavaScript URL instead of returning it as an openable URL",
+          "Document binary URL safety rejects a data URL instead of returning it as an openable URL",
+          "Document binary URL safety rejects a newline before a document-looking path instead of returning it as an openable URL",
+          "Document viewer migration contract opens the viewer before the case request resolves and sends case identity when it does",
+          "Document viewer migration contract closes the pending viewer and reports a failed case lookup",
+          "Document viewer migration contract does not start another popup or case request while a lookup is pending",
+          "Document viewer migration contract opens allowlisted HTML directly without requesting case details",
+          "Document viewer migration contract does not start the case request when the browser blocks the viewer popup",
+          "Document viewer migration contract closes the reserved viewer if the component is destroyed before the request finishes",
+          "Document viewer migration contract does not open a viewer when the document URL cannot be validated",
+          "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint",
+          "Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint",
+          "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording suffix",
+          "Document URL pipe migration contracts preserves the legacy formatting contract for Document Management suffix",
+          "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Document Management origin",
+          "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin",
+          "Document upload migration contract rejects a filename with an allowed extension followed by another extension",
+          "Document upload migration contract accepts a filename whose last extension matches an unanchored metadata pattern",
+          "Document upload migration contract enforces a literal extension list for missing extension separator",
+          "Document upload migration contract enforces a literal extension list for disguised final extension",
+          "Document upload migration contract enforces a literal extension list for uppercase allowed extension",
+          "Document upload migration contract enforces a literal extension list for second allowed extension",
+          "Migrated Toolkit component parity binds the close-query checkbox to the supplied form and renders its warning",
+          "Migrated Toolkit component parity passes completion parameters to the child and forwards its callback to the handler",
+          "Migrated Toolkit component parity maps attachment documents, filters incomplete rows, emits uploaded documents and unsubscribes on destroy",
+          "Document upload migration contract enforces a literal extension list for compound extension",
+          "Document upload migration contract enforces a literal extension list for compound extension separators"
         ],
         "editorDrivers": [
           {
@@ -2259,17 +2380,17 @@
           "Editor HTTP error contract preserves varied callback error payloads by reference",
           "Case reference shared identity uses the same pipe class across editor and Core entry points",
           "Case reference shared identity renders both formatted references and drafts with both modules imported",
-          "Editor HTTP error handler contract preserves a headerless network failure as status zero",
-          "Editor HTTP error handler contract redirects an unauthorised absent response without a body status",
-          "Editor HTTP error handler contract redirects an unauthorised text/html response without a body status",
-          "Editor HTTP error handler contract redirects an unauthorised application/json response without a body status",
+          "Editor HTTP error handler contract normalizes a headerless network failure to the legacy service-error status",
+          "Editor HTTP error handler contract keeps the legacy fallback for an unauthorised absent response without a body status",
+          "Editor HTTP error handler contract keeps the legacy fallback for an unauthorised text/html response without a body status",
+          "Editor HTTP error handler contract keeps the legacy fallback for an unauthorised application/json response without a body status",
           "Editor HTTP error handler contract keeps an explicit JSON body status and callback references",
           "Editor HTTP error handler contract retains forbidden and rate-limit mappings during conversion",
-          "Editor HTTP error handler contract preserves status zero on a plain error object",
+          "Editor HTTP error handler contract keeps the legacy default for status zero on a plain error object",
           "Editor HTTP error handler contract retains the default status for missing errors and errors without status",
           "Editor HTTP error handler contract passes an existing HTTP error through unchanged",
           "Editor HTTP error handler contract does not redirect when authentication recovery is disabled",
-          "Editor HTTP error handler contract uses the transport status when direct model conversion has no body status",
+          "Editor HTTP error handler contract keeps the legacy default when direct model conversion has no body status",
           "Editor error summary accessibility associates one heading for each generic or event error branch",
           "Editor error summary accessibility associates one heading for each generic or callback viewer error branch",
           "Case editor submission data contract clears the case flag snapshot after a successful event response",
@@ -2444,7 +2565,18 @@
           "Condition parser migration contract distinguishes a bare wildcard from a text prefix for numeric fields",
           "Condition parser migration contract matches a negated wildcard only when the field is blank or missing",
           "Condition parser migration contract detects different multi-select values regardless of selection order",
-          "Condition parser migration contract matches only the addressed nested collection row and leaves missing rows unmatched"
+          "Condition parser migration contract matches only the addressed nested collection row and leaves missing rows unmatched",
+          "Editor HTTP error handler contract keeps the legacy service-error fallback for absent transport status 404",
+          "Editor HTTP error handler contract keeps the legacy service-error fallback for text/html transport status 404",
+          "Editor HTTP error handler contract keeps the legacy service-error fallback for absent transport status 502",
+          "Editor HTTP error handler contract keeps the legacy service-error fallback for text/html transport status 502",
+          "Editor HTTP error handler contract maps the Node refresh rejection envelope to the legacy sign-in contract",
+          "Editor HTTP error handler contract preserves a plain nonzero status 401 and its message",
+          "Editor HTTP error handler contract preserves a plain nonzero status 403 and its message",
+          "Editor HTTP error handler contract preserves a plain nonzero status 502 and its message",
+          "Editor low-coverage behavior contracts does not attach a form subscription after destruction while the page-change timer is pending",
+          "StructuredLoggerService string redaction still redacts common sensitive key spellings and bearer values",
+          "StructuredLoggerService string redaction redacts large ordinary unmatched text without excessive backtracking"
         ]
       }
     },
@@ -2703,7 +2835,6 @@
           "GreyBarService migration contract adds and removes conditional styling only for non-collection fields",
           "GreyBarService migration contract tracks fields toggled to show and clears them when reset",
           "Page fields migration contract selects current page controls and preserves field ordering",
-          "Case view tabs migration contract selects a URL fragment by label and scrolls the selected tab into view",
           "Case resolver cache identity loads a requested draft through the draft service",
           "Case resolver cache identity loads the requested child case and records its own case information",
           "Case resolver cache identity preserves lookup redirects and rejects other failures without writing case information",
@@ -2833,7 +2964,54 @@
           "Case field predicates migration contract returns false when field or display context is absent",
           "Case field predicates migration contract matches each display context without case sensitivity",
           "Case field predicates migration contract does not match a field against a different display context",
-          "Case field predicates migration contract recognises label fields and safely rejects absent or non-label field types"
+          "Case field predicates migration contract recognises label fields and safely rejects absent or non-label field types",
+          "Page validation migration contract allows an absent optional non-document control",
+          "Page validation migration contract allows an absent optional Document with no show condition",
+          "Page validation migration contract rejects an absent mandatory Document with no show condition",
+          "Page validation migration contract allows an empty optional JudicialUser control using its legacy suffixed control name",
+          "Page validation migration contract rejects an empty mandatory JudicialUser control using its legacy suffixed control name",
+          "Page validation migration contract rejects an empty mandatory StaffUser control using its legacy suffixed control name",
+          "Placeholder migration contract treats case-data dollar replacement symbols as literal text",
+          "Placeholder migration contract resolves many dotted placeholders on a wide form with one bounded root clone",
+          "FormErrorService migrated contracts skips a missing collection row and still maps later server errors",
+          "Editor form validation contracts accepts balanced bracket prose without a Markdown link destination",
+          "ReadFieldsFilterPipe remaining public branch behavior strips the collection parent prefix when evaluating the hydrated row value",
+          "Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition",
+          "Text writer blur submission keeps rendered text and the caller-owned submitted value consistent for \"  AB12 3CD  \"",
+          "Text writer blur submission keeps rendered text and the caller-owned submitted value consistent for \"AB12 3CD\"",
+          "Text writer blur submission keeps rendered text and the caller-owned submitted value consistent for null",
+          "Text writer blur submission keeps rendered text and the caller-owned submitted value consistent for \"   \"",
+          "PhoneUK migration contracts renders the supplied read-only phone value",
+          "PhoneUK migration contracts renders an empty read-only value for undefined",
+          "PhoneUK migration contracts renders an empty read-only value for null",
+          "PhoneUK migration contracts registers a read-only value in the supplied form group",
+          "PhoneUK migration contracts registers a phone control linked to the field ID and initializes its saved value",
+          "PhoneUK migration contracts renders an accessible telephone input with the saved value, hint and stable prefixed ID",
+          "PhoneUK migration contracts keeps typed edits synchronized with the registered case field control",
+          "Palette utility migration contracts identifies mandatory state for null field through the real field service",
+          "Palette utility migration contracts identifies mandatory state for absent context through the real field service",
+          "Palette utility migration contracts identifies mandatory state for empty context through the real field service",
+          "Palette utility migration contracts identifies mandatory state for optional context through the real field service",
+          "Palette utility migration contracts identifies mandatory state for readonly context through the real field service",
+          "Palette utility migration contracts identifies mandatory state for mandatory context through the real field service",
+          "Palette utility migration contracts identifies mandatory state for lowercase context through the real field service",
+          "Palette utility migration contracts formats the dash fallback for empty string",
+          "Palette utility migration contracts formats the dash fallback for null",
+          "Palette utility migration contracts formats the dash fallback for undefined",
+          "Palette utility migration contracts formats the dash fallback for text",
+          "Palette utility migration contracts formats the dash fallback for whitespace",
+          "Palette utility migration contracts maps the fixed radio label for first code",
+          "Palette utility migration contracts maps the fixed radio label for second code",
+          "Palette utility migration contracts maps the fixed radio label for third code",
+          "Palette utility migration contracts maps the fixed radio label for unknown code",
+          "Palette utility migration contracts maps the fixed radio label for undefined code",
+          "Palette utility migration contracts maps the fixed radio label for null code",
+          "Judicial writer real control lifecycle removes nested autocomplete helpers while retaining declared case fields with similar names",
+          "Judicial writer real control lifecycle reports unselected nested JudicialUser text through its containing Complex form group",
+          "Migrated Toolkit component parity renders the selected organisation through the raw reader",
+          "Migrated Toolkit component parity renders the selected organisation through the table reader",
+          "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields",
+          "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group"
         ]
       }
     },
@@ -3022,7 +3200,30 @@
           "Case flag data preservation detaches nested aliased baselines before subsequent edits",
           "Case flag data preservation detaches root aliased baselines before subsequent edits",
           "Case flag data preservation preserves the English Other description through unchecked translation and re-entry",
-          "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
+          "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked",
+          "Case flag reference data migration contract rejects empty or malformed flag responses through the observable error channel",
+          "Confirm flag status accessibility labels the reason textarea and associates its hint and validation messages",
+          "Case flag data preservation does not save an untouched English fallback as a Welsh flag comment",
+          "Case flag data preservation preserves a saved Welsh flag comment when its fallback control is untouched",
+          "Case flag data preservation saves a changed comment as Welsh when edited in the Welsh interface",
+          "Manual language entry re-entry restores the checked toggle and input value when the language page is recreated",
+          "Flag update dynamic display text shows free-text language details without sending them through translation",
+          "Flag update dynamic display text shows free-text flag descriptions without sending them through translation",
+          "Case flag writer rendered journey moves focus from the error summary to the location radios",
+          "Case flag writer rendered journey moves focus from the error summary to the flag-type radios",
+          "Manage case flags labels and keyboard selection keeps the manage-selection validation target programmatically focusable",
+          "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates",
+          "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent",
+          "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally",
+          "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive",
+          "Case flag table rendered contracts renders the None row when details are absent or empty",
+          "Case flag data preservation saves an English comment edit as English if the interface switches to Welsh before submission",
+          "Case flag data preservation saves a Welsh comment edit as Welsh if the interface switches to English before submission",
+          "Case flag data preservation uses source and Welsh flag comments when entering translation from the Welsh update screen",
+          "Case flag data preservation carries a dirty Welsh single-control edit into the Welsh translation field on handoff",
+          "Case flag data preservation does not save an untouched Welsh fallback as an English flag comment",
+          "Case flag data preservation preserves a Welsh comment when the translation step is re-entered",
+          "Case flag data preservation keeps Welsh comment ownership through update, translation, back and re-entry"
         ]
       }
     },
@@ -3118,7 +3319,20 @@
           "Linked cases writer recovery contracts clears a stale validation message without changing pages when the child reports no errors",
           "Linked cases writer recovery contracts uses the ordered linking reasons returned by refdata without adding a missing Other option",
           "Linked cases writer recovery contracts returns from unlink answers through selection to the start without leaving the case",
-          "Linked cases writer recovery contracts returns from link selection to the introduction without opening another route"
+          "Linked cases writer recovery contracts returns from link selection to the introduction without opening another route",
+          "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request",
+          "Linked cases from read table migration contract retries outgoing case-view lookups on the mounted table after a refresh request",
+          "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL",
+          "Linked case reasons migration contract does not add the same proposed case twice when Propose is activated while lookup is pending",
+          "Linked case reasons migration contract ignores a case lookup response after the link journey component is destroyed",
+          "Unlink case migration contract cancels a linked-case lookup when the unlink journey is destroyed",
+          "Unlink case migration contract renders an error when any linked-case lookup fails",
+          "Unlink case migration contract treats a response without the CaseLink field as unavailable instead of reading fields[0]",
+          "Linked case reasons migration contract reports a case-reference error when no Other reason is configured",
+          "Linked cases writer public composition keeps page headings outside the writer when it initializes",
+          "Linked-case host heading ownership preserves all host headings when reader initializes its view",
+          "Linked-case host heading ownership preserves all host headings when outgoing table initializes its view",
+          "Linked-case host heading ownership preserves all host headings when incoming table initializes its view"
         ],
         "editorDrivers": [
           {
@@ -3205,7 +3419,31 @@
           "Media viewer handoff sends to the current origin and stops after the matching acknowledgement",
           "Media viewer handoff ignores acknowledgements from the wrong origin, window or token",
           "Media viewer handoff stops retrying and releases the opener after the retry limit",
-          "Media viewer handoff stops retrying when the viewer window closes"
+          "Media viewer handoff stops retrying when the viewer window closes",
+          "Deferred media viewer handoff opens the popup synchronously and sends data only after it is ready",
+          "Deferred media viewer handoff closes the reserved popup when loading its case data fails"
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "opens the Media Viewer synchronously before case details arrive, then sends the resolved document",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "closes the reserved Media Viewer and reports case lookup failures",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "opens allowlisted HTML documents directly without a case lookup",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "does not open a document link with an unsafe external URL",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         ]
       }
     },
@@ -3254,6 +3492,19 @@
         "package": [
           "package.selected-case-behavior",
           "package.selected-case-graph"
+        ],
+        "editorUnit": [
+          "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
+          "case sharing rendered components renders and removes a deselected case through the host state contract",
+          "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
+          "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
+          "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page",
+          "case sharing rendered components selects an assigned person through the rendered remove-from-all-cases control",
+          "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",
+          "case sharing rendered components releases the rendered share page subscription when its host is destroyed",
+          "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection",
+          "Share case error summary focus waits until the new summary exists before focusing it",
+          "share-case user select privacy keeps user names visible without submitting them to the translation pipe"
         ]
       }
     },
@@ -3477,6 +3728,14 @@
             "projectName": "chromium",
             "title": "HMCTS paginator hides page controls and result count for a single-page list",
             "feature": "pagination"
+          },
+          {
+            "projectName": "chromium",
+            "title": "HMCTS paginator reports a zero range for an empty result set"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CCD pagination exposes the current page as non-interactive current-page text"
           }
         ],
         "package": [
@@ -3502,7 +3761,11 @@
           "address models and address option labels keep the CommonLib public field contract",
           "address option keeps the supplied default row label without inventing an address value",
           "address component rejects a blank postcode and emits the CommonLib lookup outputs",
-          "address component retains manual and international selection events"
+          "address component retains manual and international selection events",
+          "address service encodes postcode delimiters as a query parameter value",
+          "address component removes all postcode whitespace before lookup",
+          "address component ignores a stale postcode response after a newer lookup starts",
+          "postcode formatter capitalizes each word token without changing later substrings"
         ],
         "browser": [
           {
@@ -3620,7 +3883,9 @@
           "refresh replaces the previous feature stream",
           "a malformed dismissal cookie does not prevent messages from displaying",
           "filters messages by role and date, and persists a dismissal",
-          "releases the feature subscription when destroyed"
+          "releases the feature subscription when destroyed",
+          "an invalid role pattern skips only its own message",
+          "null and later valid emissions clear stale banners and validation errors"
         ],
         "browser": [
           {
@@ -3654,7 +3919,17 @@
           "an exact judicial full-name result is selected and emitted automatically",
           "an exact judicial match appends its IDAM ID when the selected control is a FormArray",
           "duplicate exact judicial names remain available for explicit selection",
-          "new raw judicial input cancels before debounce and destruction prevents its pending search"
+          "new raw judicial input cancels before debounce and destruction prevents its pending search",
+          "judicial preserves typed text on unchanged FormControl validation and clears it on reset",
+          "judicial preserves typed text on unchanged FormArray validation and clears it on reset",
+          "judicial marks a raw input dirty before debounce so immediate validation preserves its text",
+          "judicial parent reset cancels an input still waiting for debounce",
+          "judicial resets active lookup ownership and ignores its late response",
+          "judicial preserves a cleared raw input during validation before debounce",
+          "judicial refreshes a changed parent identity even when its display label is unchanged",
+          "judicial unchanged validation preserves the pending debounced query",
+          "judicial changed identity cancels pending input even when its display label matches",
+          "judicial blank search resets its own selected control and clears options"
         ],
         "browser": [
           {
@@ -3671,6 +3946,14 @@
             "projectName": "chromium",
             "title": "duplicate exact judicial names stay visible without auto-selecting either person",
             "feature": "hearing-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "judge lookup retains unselected text during parent validation and clears on reset"
+          },
+          {
+            "projectName": "chromium",
+            "title": "lookup disabled inputs lock the native fields and can be enabled again"
           }
         ],
         "package": [
@@ -3691,7 +3974,18 @@
           "an exact venue-name result is selected and emitted automatically",
           "an exact venue match appends its EPIMMS ID when the selected control is a FormArray",
           "duplicate exact venue names remain available for explicit selection",
-          "new raw venue input cancels before debounce and destruction prevents its pending search"
+          "new raw venue input cancels before debounce and destruction prevents its pending search",
+          "venue preserves typed text on unchanged FormControl validation and clears it on reset",
+          "venue preserves typed text on unchanged FormArray validation and clears it on reset",
+          "venue marks a raw input dirty before debounce so immediate validation preserves its text",
+          "venue parent reset cancels an input still waiting for debounce",
+          "venue resets active lookup ownership and ignores its late response",
+          "venue preserves a cleared raw input during validation before debounce",
+          "venue refreshes a changed parent identity even when its display label is unchanged",
+          "venue unchanged validation preserves the pending debounced query",
+          "venue changed identity cancels pending input even when its display label matches",
+          "venue undefined search resets its own selected control and clears options",
+          "venue empty string search resets its own selected control and clears options"
         ],
         "browser": [
           {
@@ -3708,6 +4002,10 @@
             "projectName": "chromium",
             "title": "duplicate exact venue names stay visible without auto-selecting either venue",
             "feature": "hearing-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "venue lookup retains unselected text during parent validation and clears on reset"
           }
         ],
         "package": [
@@ -3720,12 +4018,11 @@
       "contracts": {
         "unit": [
           "case list retains its public table configuration and date formatting contract",
-          "case selection changes once for the supported legacy Space key event",
-          "case list does not synthesize a Space-key selection in browsers using native checkbox change",
           "an empty case list is not reported as fully selected",
           "an undefined cases input is normalized before selection and rendering",
           "case list emits the requested current page",
-          "browser service classifies legacy browser user-agent strings"
+          "browser service classifies legacy browser user-agent strings",
+          "case selection uses the configured row ID when case_id is absent"
         ],
         "browser": [
           {
@@ -3740,7 +4037,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "case list exposes accessible selection names and has no duplicate checkbox IDs",
+            "title": "case list preserves legacy checkbox selectors and namespaces IDs across instances",
             "feature": "case-list"
           },
           {
@@ -3781,7 +4078,8 @@
           "malformed JSON still throws and leaves stored data untouched",
           "getUserId retains ID-first and UID-fallback behavior",
           "initial-setting and error notification state retain their public defaults",
-          "the browser package graph contains filter state and its low-level runtime dependencies"
+          "the browser package graph contains filter state and its low-level runtime dependencies",
+          "a filter stream can refresh its owner-scoped snapshot after user details load"
         ],
         "package": [
           "package.filter-state-graph",
@@ -3861,7 +4159,10 @@
           "conditional fields toggle required validators, location reset and radio activation",
           "nested skill checkbox selection maps back to keys and keeps the selected groups",
           "skill groups sort by English alphabetic order regardless of letter case",
-          "known person and task values update only declared controls and the task clear sentinel empties task fields"
+          "known person and task values update only declared controls and the task clear sentinel empties task fields",
+          "max-selected validation accepts an empty selection and reports only selections above the limit",
+          "changing a field clears every value in a dependent checkbox FormArray",
+          "template condition checks do not emit form changes that clear the submitted state"
         ],
         "browser": [
           {
@@ -3883,6 +4184,10 @@
           {
             "projectName": "chromium",
             "title": "a local filter is not exposed to another known owner"
+          },
+          {
+            "projectName": "chromium",
+            "title": "filter stream restores an owner-scoped setting after user details load"
           }
         ],
         "package": [
@@ -4002,7 +4307,10 @@
           "Full-access viewer tab navigation branches normalizes the tasks route to its rendered tab",
           "Full-access viewer tab navigation branches normalizes the hearings route to its rendered tab",
           "Full-access viewer tab navigation branches selects the tab named by a banner link and leaves selection unchanged for an unknown label",
-          "Full-access viewer default tab fallback opens the first active tab when the case type has no preferred tab"
+          "Full-access viewer default tab fallback opens the first active tab when the case type has no preferred tab",
+          "Full-access viewer default tab fallback does not navigate when no active or rendered tab remains",
+          "Case view tabs migration contract scrolls a URL-selected tab into view after the initial visible tab set",
+          "Case view tabs migration contract preserves direct construction outside Angular injection context"
         ],
         "editorDrivers": [
           {
@@ -4032,6 +4340,11 @@
           {
             "projectName": "chromium",
             "title": "Toolkit specific-access success page shows the requested case and My access destination"
+          },
+          {
+            "projectName": "chromium",
+            "title": "keeps a fragment-selected case tab visible and its inkbar aligned in zoneless mode",
+            "file": "tests/editor/runner.spec.mjs"
           }
         ],
         "package": [
@@ -4047,7 +4360,6 @@
           "checkbox columns and selection preserve legacy order without mutating the prior value",
           "textarea and file upload preserve configured hint and error descriptions",
           "file upload retains legacy label sizing and reload default",
-          "radios preserves the caller-owned option model",
           "invitation and standalone form-group entries share their wrapper and fieldset classes",
           "date, form-group, form-label and input entries share their canonical fieldset and label classes",
           "the standalone host-removal directive preserves the existing selector"
@@ -4102,6 +4414,10 @@
             "projectName": "chromium",
             "title": "radio controls with equal configured keys retain independent ownership noforms",
             "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "GOV.UK controls preserve CommonLib raw labels when the language changes"
           }
         ],
         "package": [
@@ -4124,7 +4440,8 @@
           "Google Analytics initializes one external script and queues the original configuration without inline markup",
           "Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init",
           "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script",
-          "analytics script insertion failures are reported, leave services retryable, and do not duplicate initialization"
+          "analytics script insertion failures are reported, leave services retryable, and do not duplicate initialization",
+          "analytics loaders do not append external scripts when the host has no CSP nonce"
         ],
         "browser": [
           {
@@ -4456,8 +4773,13 @@
           "Workbasket Filters component contracts ignores failure from a stale request and recovers from failure in the current request",
           "Workbasket Filters component contracts ignores a stale successful response after the selection changes",
           "selective Workbasket Filters entry stops route and input subscriptions when destroyed",
-          "Workbasket Filters component contracts keeps an existing alert and focuses the search results when the renderer applies filters",
-          "Workbasket Filters component contracts retains active controls when the region is unchanged or the form has no region control"
+          "Workbasket Filters component contracts retains active controls when the region is unchanged or the form has no region control",
+          "Workbasket Filters component contracts keeps an existing alert when the renderer applies filters",
+          "Workbasket Filters component contracts does not restore or retain workbasket criteria owned by another user",
+          "Workbasket Filters component contracts discards unowned legacy values and skips persistence when the owner is unknown",
+          "WorkbasketInputFilterService Toolkit parity requests the selected case type using the legacy URL and media type",
+          "WorkbasketInputFilterService Toolkit parity maps response labels and optional display context onto the field values",
+          "WorkbasketInputFilterService Toolkit parity rejects an older response after a newer jurisdiction or case type request starts"
         ],
         "browser": [
           {
@@ -4536,7 +4858,6 @@
           "Scoped field read resolution discards an older delayed read when a surviving table cell receives another field",
           "Scoped field read resolution forwards an active rejected read and ignores a rejection after disposal",
           "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor",
-          "Search and editor field registry preserves first-custom-token precedence and legacy malformed launcher handling",
           "Search result data transport keeps classic search GET filters and releases its loading token on response",
           "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error",
           "Search result table accessibility moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter false",
@@ -4569,7 +4890,13 @@
           "Search result component contracts does not synthesize a Space selection when native checkbox handling applies",
           "Search result component contracts uses the Firefox fallback for the legacy Space key event",
           "Search result component contracts uses the Safari fallback for the legacy Space key event",
-          "Search result component contracts uses the IE/Edge fallback for the legacy Space key event"
+          "Search result component contracts uses the IE/Edge fallback for the legacy Space key event",
+          "Search result table accessibility renders projected workbasket fields, binds the core form and applies on Enter through the legacy adapter",
+          "Search and editor field registry preserves first-custom-token precedence and renders malformed launchers as unsupported",
+          "Search result table accessibility defaults Workbasket Apply focus to a rendered Core results heading",
+          "Search result table accessibility toggles local Toolkit sort direction and exposes it through aria-sort",
+          "Search result table accessibility recognises the standardized space key in the legacy browser selection fallback",
+          "Search result pagination summary recounts drafts for a new first-page result set but keeps the offset while paging"
         ],
         "package": [
           "package.search-results-installed"
@@ -4658,7 +4985,9 @@
           "Case Search filters removes 'object' legacy criteria when no jurisdictions are available",
           "Case Search filters removes 'array' legacy criteria when no jurisdictions are available",
           "Case Search filters removes 'malformed' legacy criteria when no jurisdictions are available",
-          "Case Search filters keeps filtering usable when removing legacy criteria is denied"
+          "Case Search filters keeps filtering usable when removing legacy criteria is denied",
+          "Case Search filters emits one search for native Apply button Enter and Space when the results heading is missing",
+          "Search filters provider scope reuses application-owned editor state in a child injector"
         ],
         "browser": [
           {
@@ -4701,7 +5030,10 @@
           "Editor alert migration contract uses the replacement translation stream for errors and stops it on clear",
           "Editor alert migration contract preserves a success through one navigation then clears it on the next",
           "Editor notifier migration contract replays the latest error to late subscribers without copying it",
-          "Editor notifier migration contract replays the latest navigation to late subscribers without copying it"
+          "Editor notifier migration contract replays the latest navigation to late subscribers without copying it",
+          "Editor alert migration contract updates warning translations asynchronously and releases them on clear",
+          "Editor alert migration contract updates success translations asynchronously and releases them on clear",
+          "Editor alert migration contract releases router and translation subscriptions when the alert owner is destroyed"
         ]
       }
     },
@@ -4728,7 +5060,8 @@
           "Condition parser public entry and diagnostic contracts accepts the sole exported start rule and rejects unknown rules",
           "Condition parser public entry and diagnostic contracts retains punctuation in nested field references and CCD values",
           "Condition parser public entry and diagnostic contracts formats a syntax error with the matching source text and mapped display offset",
-          "Condition parser public entry and diagnostic contracts formats a syntax error location when its source text is unavailable"
+          "Condition parser public entry and diagnostic contracts formats a syntax error location when its source text is unavailable",
+          "Event start guard case identity loads case details when the notifier still contains a different case"
         ]
       }
     },
@@ -4745,7 +5078,8 @@
           "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response",
           "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists",
           "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation",
-          "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors"
+          "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors",
+          "Query check-your-answers contracts retries task completion after a saved response without creating the response again"
         ],
         "package": [
           "package.query-qualification-installed"
@@ -4861,7 +5195,6 @@
           "Markdown caller-owned opaque parser context preserves a public Hooks subclass with private state",
           "Markdown caller-owned opaque tokenizer preserves a public Tokenizer subclass with private state",
           "Markdown service-owned provider policy keeps inherited root policy despite child token overrides and gives a configured child its own service",
-          "Markdown service-owned provider policy reports the required adapter for an unregistered stock service before displaying HTML",
           "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration",
           "Markdown explicit-link presence compatibility preserves legacy edge cases and scans long bracket-only content without backtracking",
           "Multipage journey state migration contract advances only the first unfinished journey",
@@ -4869,7 +5202,13 @@
           "Multipage journey state migration contract returns to the last journey that is not at its start",
           "Multipage journey state migration contract routes Previous to the instigator when empty or at the start of every journey",
           "Multipage journey state migration contract routes next to the instigator when no journey remains or every journey is finished",
-          "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+          "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state",
+          "Markdown service-owned provider policy fails during component initialization when stock Markdown lacks the Core adapter",
+          "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text",
+          "Markdown links in substituted case labels keeps interpolated link text inert when the label template is translated to Welsh",
+          "Markdown links in substituted case labels renders an interpolated HTML anchor as text rather than a clickable external link",
+          "Markdown links in substituted case labels does not change placeholder interpolation outside Markdown label rendering",
+          "Markdown invalid URL fallback keeps surrounding label text when a bare URL has an invalid host"
         ]
       }
     },
@@ -4985,7 +5324,10 @@
           "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal",
           "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable",
           "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control",
-          "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+          "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus",
+          "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns empty service details",
+          "Judicial writer real control lifecycle uses the service-name fallback when the primary lookup returns null service details",
+          "Judicial writer real control lifecycle keeps autocomplete alive when both service lookups fail and a later lookup recovers"
         ],
         "browser": [
           {
@@ -5046,7 +5388,18 @@
           "Work allocation transport contracts searches with the requested case and event and succeeds when no task is eligible",
           "Work allocation transport contracts completes only the single task returned by the event search",
           "Work allocation transport contracts rejects an ambiguous event search without completing either task",
-          "Work allocation transport contracts retains the original event task search failure and never attempts completion"
+          "Work allocation transport contracts retains the original event task search failure and never attempts completion",
+          "Case event task cancellation explains when task status is unknown and offers an explicit event-only continuation",
+          "Event completion state-machine branch contracts offers explicit continue when task completion is unavailable from a missing task response",
+          "Event completion state-machine branch contracts offers explicit continue when task completion is unavailable from a response without task state",
+          "Event completion state-machine branch contracts offers explicit continue when task completion is unavailable from a definitive not-found response",
+          "Event completion state-machine branch contracts keeps HTTP 401 lookup failures retryable instead of silently bypassing task checks",
+          "Event completion state-machine branch contracts keeps HTTP 403 lookup failures retryable instead of silently bypassing task checks",
+          "Event completion state-machine branch contracts keeps HTTP 503 lookup failures retryable instead of silently bypassing task checks",
+          "Event completion state-machine branch contracts keeps a non-HTTP lookup failure retryable",
+          "Multiple tasks page uses resolved case identity without clearing a shared spinner from another owner",
+          "No-task event navigation fallback uses resolved case metadata when tasks are undefined",
+          "No-task event navigation fallback uses resolved case metadata when tasks are []"
         ]
       }
     },
@@ -5071,7 +5424,17 @@
           "Collection real child form contracts initializes a real nested Address writer inside a persisted collection row without losing its sibling",
           "updates actual public zoneless application DOM and serialized rows after real dialog removal without TestBed or manual ticks",
           "Editor low-coverage behavior contracts applies create access recursively through complex and collection fields",
-          "Editor low-coverage behavior contracts keeps collection creation checks safe for empty and non-container fields"
+          "Editor low-coverage behavior contracts keeps collection creation checks safe for empty and non-container fields",
+          "Collection real child form contracts names the real remove dialog from its question and uses viewport bounded layout",
+          "Collection real child form contracts associates non-Text simple collection headings with their rendered Email inputs",
+          "Collection real child form contracts keeps segmented Date collection IDs unique across saved and newly added rows",
+          "Collection writer branch contracts does not throw when collection permissions have no COLLECTION parameter",
+          "Collection writer branch contracts still reads permissions from a COLLECTION parameter after unrelated parameters",
+          "Collection real child form contracts associates the collection heading with the Money input rendered inside its CVA",
+          "Collection real child form contracts keeps compound collection choices named by the row legend and their own option labels",
+          "Collection writer branch contracts targets the real input when a Date or DateTime collection uses the formatted picker",
+          "Collection writer branch contracts leaves choice groups to their row fieldset legend instead of labelling a non-input wrapper",
+          "Collection real child form contracts names collection RichTextArea textboxes from the row legend and refreshes the name and id after removal"
         ],
         "browser": [
           {
@@ -5142,7 +5505,10 @@
           "Date container public composition dispatches an ordinary Date to the real native writer and preserves edited parent controls and submission",
           "Date container public composition keeps the native DateTime branch and time fields when no entry format is supplied",
           "Date container public composition dispatches a formatted Date to the real picker without replacing the owning controls",
-          "Date container public composition dispatches a formatted DateTime to the real picker without replacing the owning controls"
+          "Date container public composition dispatches a formatted DateTime to the real picker without replacing the owning controls",
+          "Date container public composition Datetime picker owns an isolated date-format object for each component",
+          "Date container public composition Datetime picker translates its input accessible name instead of exposing a pipe expression",
+          "Date container public composition Datetime picker cancels its deferred formatting and status subscription on destroy"
         ]
       }
     },
@@ -5156,7 +5522,8 @@
           "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
           "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
           "Readonly collection table public composition sorts RichTextArea rows in both directions through the actual header without losing row data",
-          "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data"
+          "Readonly collection table public composition sorts Number rows numerically in both directions through the actual header without losing row data",
+          "Readonly collection table public composition sorts a collection column ascending after one Enter activation"
         ]
       }
     },
@@ -5249,7 +5616,20 @@
           "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
           "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection",
           "Case file document actions adds Change folder only when moving is permitted",
-          "Case file document actions emits the corresponding output for each available menu action"
+          "Case file document actions emits the corresponding output for each available menu action",
+          "Migrated case-file folder keeps selection and expansion attached to stable identities when names repeat",
+          "Migrated case-file folder keeps stable document identity when identity fields contain the old delimiter",
+          "Migrated case-file folder uses the transformed binary URL for download and print, and handles blocked print popups",
+          "Migrated case-file folder applies the real document URL transform before downloading",
+          "Migrated case-file folder isolates a successful print window and prints only after its document loads",
+          "Case-file document action menu keyboard contract moves through menu items, closes on Escape and restores focus to its own trigger",
+          "Case file document actions renders a document-specific menu name and menuitem roles from the real template",
+          "Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending",
+          "Case-file folder menu migration contracts emits the exact sort column and direction for Z to A descending",
+          "Case-file folder menu migration contracts emits the exact sort column and direction for Recent first",
+          "Case-file folder menu migration contracts emits the exact sort column and direction for Oldest first",
+          "Case-file folder menu migration contracts emits only the selected Expand All action",
+          "Case-file folder menu migration contracts emits only the selected Collapse All action"
         ],
         "editorDrivers": [
           {
@@ -5325,7 +5705,6 @@
           "Case edit navigation and completion contract removes a stale completion record and leaves a task for a different event unmatched",
           "Case edit navigation and completion contract reports previous-page availability, cancels, and confirms through existing outputs",
           "Case edit navigation and completion contract requires reassignment when a matching task belongs to another user",
-          "Case edit navigation and completion contract restores the saved event URL after a refresh and displays the redirect notice",
           "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status",
           "Case edit navigation and completion contract routes back only when a previous visible page exists",
           "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled",
@@ -5389,7 +5768,14 @@
           "Case edit page submission and recovery contract keeps the original link on cancel and clears the cached case and journey",
           "Case edit previous-page state contracts only moves the wizard state when no active page number exists",
           "Case edit previous-page state contracts only moves the wizard state when an active page number exists",
-          "Case edit task completion boundary contracts routes a final page to the submit screen when the summary is enabled"
+          "Case edit task completion boundary contracts routes a final page to the submit screen when the summary is enabled",
+          "Case edit navigation and completion contract restores the full saved event URL after a refresh and displays the redirect notice",
+          "Case edit page migrated flow keeps the submit state set when the validated final-page transition starts event submission",
+          "Case edit page additional coverage contracts serializes draft saves and updates the latest data after the first draft id is returned",
+          "Check your answers link accessibility names each rendered Change link with its field and navigates to that answer",
+          "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal",
+          "Wizard factory migration contracts creates a working ordered wizard without replacing page identities or mutating route pages",
+          "Wizard factory migration contracts retains conditional page filtering on the created wizard"
         ]
       }
     },
@@ -5590,6 +5976,38 @@
           "conditional-show instance hiddenCannotChange should call static method with appropriate parameters"
         ]
       }
+    },
+    {
+      "feature": "Case banners",
+      "contracts": {
+        "editorUnit": [
+          "BannersService migrated HTTP contracts retains repeated jurisdiction ids and CCD media headers and unwraps the returned banners",
+          "BannersService migrated HTTP contracts supports an empty jurisdiction selection and an empty banner result",
+          "BannersService migrated HTTP contracts preserves transport failures for the caller rather than reporting a successful empty list"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: draft persistence",
+      "contracts": {
+        "editorUnit": [
+          "DraftService Toolkit parity creates a draft with the expected endpoint, body, and media type",
+          "DraftService Toolkit parity updates a draft with its normalized identifier and update media type",
+          "DraftService Toolkit parity routes an absent draft identifier through create",
+          "DraftService Toolkit parity reads and deletes using the normalized draft identifier and operation media types",
+          "DraftService Toolkit parity records and rethrows the original error for each draft operation"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: profile service",
+      "contracts": {
+        "editorUnit": [
+          "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers",
+          "ProfileService Toolkit parity shares one request and replays its result to later subscribers",
+          "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+        ]
+      }
     }
   ],
   "suiteGroups": [
@@ -5599,7 +6017,8 @@
       "suiteTokens": [
         "projects/core-lib/node/server/auth/models/strategy.class.spec.ts",
         "projects/core-lib/node/server/auth/models/csrf-provenance.spec.ts",
-        "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts"
+        "projects/core-lib/node/server/auth/models/session-and-route-credentials.spec.ts",
+        "projects/core-lib/node/server/auth/models/proxy-policy.spec.ts"
       ]
     },
     {
@@ -5620,7 +6039,9 @@
       "feature": "Node token refresh integration",
       "lane": "nodeServerUnit",
       "suiteTokens": [
-        "projects/core-lib/node/server/auth/oidc/models/keep-alive-refresh.spec.ts"
+        "projects/core-lib/node/server/auth/oidc/models/keep-alive-refresh.spec.ts",
+        "projects/core-lib/node/server/auth/oidc/models/refresh-recovery.contract.spec.ts",
+        "projects/core-lib/node/server/auth/oidc/models/refresh-coordination.spec.ts"
       ]
     },
     {
@@ -5657,6 +6078,13 @@
       "lane": "nodeServerUnit",
       "suiteTokens": [
         "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts"
+      ]
+    },
+    {
+      "feature": "Node outbound HTTP",
+      "lane": "nodeServerUnit",
+      "suiteTokens": [
+        "projects/core-lib/node/server/common/http/http.spec.ts"
       ]
     }
   ],

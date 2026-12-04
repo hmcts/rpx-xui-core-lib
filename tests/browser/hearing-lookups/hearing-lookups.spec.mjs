@@ -70,3 +70,36 @@ test('duplicate exact venue names stay visible without auto-selecting either ven
   await expect(page.getByRole('option', { name: 'Shared Venue', exact: true })).toHaveCount(2);
   await expect(page.getByTestId('selected-venue')).toBeEmpty();
 });
+
+for (const kind of ['judge', 'venue']) test(`${kind} lookup retains unselected text during parent validation and clears on reset`, async ({ page }) => {
+  await page.goto('/hearing-lookups');
+  const input = page.getByRole('combobox', { name: `Find a ${kind}` });
+  const typed = kind === 'judge' ? 'Partial judge' : 'Partial venue';
+  await input.fill(typed);
+  // An option or empty-result state proves the real debounce/search has completed.
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await page.getByRole('button', { name: `Validate ${kind}`, exact: true }).click();
+  await expect(page.getByTestId(`${kind}-validation`)).toHaveText(`Select a ${kind}`);
+  await expect(input).toHaveValue(typed);
+  await page.getByRole('button', { name: kind === 'judge' ? 'Reset judge' : 'Add venue', exact: true }).click();
+  await expect(input).toHaveValue('');
+});
+
+test('lookup disabled inputs lock the native fields and can be enabled again', async ({ page }) => {
+  await page.goto('/hearing-lookups');
+  const judge = page.getByRole('combobox', { name: 'Find a judge' });
+  const venue = page.getByRole('combobox', { name: 'Find a venue', exact: true });
+  await expect(judge).toBeEnabled();
+  await expect(venue).toBeEnabled();
+  await page.getByRole('button', { name: 'Toggle lookup availability' }).click();
+  await expect(judge).toBeDisabled();
+  await expect(venue).toBeDisabled();
+  await page.getByRole('button', { name: 'Toggle lookup availability' }).click();
+  await expect(judge).toBeEnabled();
+  await expect(venue).toBeEnabled();
+  await judge.fill('alex');
+  await expect(page.getByRole('option', { name: 'Alex Judge (alex.judge@example.test)' })).toBeVisible();
+  await judge.press('Escape');
+  await venue.fill('synthetic');
+  await expect(page.getByRole('option', { name: 'Synthetic Hearing Centre' })).toBeVisible();
+});

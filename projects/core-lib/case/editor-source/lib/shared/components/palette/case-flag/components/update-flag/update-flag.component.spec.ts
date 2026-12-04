@@ -76,12 +76,15 @@ describe('Update flag component legacy contracts', () => {
 
   it('builds update titles from subtype or description and handles each context', () => {
     const { component, flagDetail } = createComponent({ subTypeValue: 'Urgent', otherDescription: 'Other' });
-    expect(component.setUpdateCaseFlagTitle(flagDetail as never)).toBe('Update flag "Support, Urgent"');
+    expect(component.setUpdateCaseFlagTitle(flagDetail as never)).toBe('Update flag');
+    expect(component.updateFlagDescription).toBe('"Support, Urgent"');
     flagDetail.subTypeValue = undefined;
-    expect(component.setUpdateCaseFlagTitle(flagDetail as never)).toBe('Update flag "Support, Other"');
+    expect(component.setUpdateCaseFlagTitle(flagDetail as never)).toBe('Update flag');
+    expect(component.updateFlagDescription).toBe('"Support, Other"');
     flagDetail.otherDescription = undefined;
     flagDetail.subTypeValue_cy = 'Brys';
-    expect(component.setUpdateCaseFlagTitle(flagDetail as never)).toBe('Update flag "Support, Brys"');
+    expect(component.setUpdateCaseFlagTitle(flagDetail as never)).toBe('Update flag');
+    expect(component.updateFlagDescription).toBe('"Support, Brys"');
     expect(component.setUpdateCaseFlagTitle({} as never)).toBe('Update flag');
     component.displayContextParameter = CaseFlagDisplayContextParameter.UPDATE_EXTERNAL;
     expect(component.setUpdateCaseFlagTitle(flagDetail as never)).toBe('Tell us why the support is no longer needed');

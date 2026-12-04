@@ -52,6 +52,14 @@ const UNSAFE_RICH_TEXT_TAGS = new Set([
   'video'
 ]);
 
+// These visible text forms are unambiguously executable or active markup. Other
+// angle-bracket phrases are common in legal drafting (for example, <form N244>
+// and <date on which the order was made>) and must remain usable as plain text.
+const UNSAFE_RICH_TEXT_TEXT_TAGS = new Set([
+  'a', 'applet', 'embed', 'frame', 'frameset', 'iframe', 'math', 'noscript',
+  'object', 'portal', 'script', 'svg', 'template'
+]);
+
 const UNSAFE_RICH_TEXT_URL_ATTRIBUTES = new Set([
   'action',
   'cite',
@@ -95,6 +103,37 @@ export function containsUnsafeRichTextMarkup(value: string): boolean {
   });
 }
 
+export function containsUnsafeRichTextText(value: string): boolean {
+  const inspectableValue = normaliseObfuscatedRichTextMarkup(value || '');
+  if (containsObfuscatedUnsafeRichTextTag(inspectableValue, true)) {
+    return true;
+  }
+
+  const documentElement = new DOMParser().parseFromString(inspectableValue, 'text/html');
+  const elements = Array.prototype.slice.call(documentElement.querySelectorAll('*')) as HTMLElement[];
+
+  return elements.some((element) => {
+    if (UNSAFE_RICH_TEXT_TEXT_TAGS.has(element.tagName.toLowerCase())) {
+      return true;
+    }
+
+    return Array.prototype.slice.call(element.attributes).some((attribute: Attr) => {
+      const attributeName = attribute.name.toLowerCase();
+      const attributeValue = attribute.value.replace(/[\u0000-\u0020\u007f-\u009f]/g, '');
+      if (attributeName.startsWith('on') && attributeValue) {
+        return true;
+      }
+      if (attributeName === 'srcdoc' && attributeValue) {
+        return true;
+      }
+      if (attributeName === 'style' && attributeValue) {
+        return true;
+      }
+      return UNSAFE_RICH_TEXT_URL_ATTRIBUTES.has(attributeName) && UNSAFE_RICH_TEXT_URL_PATTERN.test(attributeValue);
+    });
+  });
+}
+
 function normaliseObfuscatedRichTextMarkup(value: string): string {
   let normalisedValue = '';
 
@@ -119,7 +158,7 @@ function normaliseObfuscatedRichTextMarkup(value: string): string {
   return normalisedValue;
 }
 
-function containsObfuscatedUnsafeRichTextTag(value: string): boolean {
+function containsObfuscatedUnsafeRichTextTag(value: string, allowSafePlaceholders = false): boolean {
   for (let index = 0; index < value.length; index++) {
     if (value[index] !== '<') {
       continue;
@@ -140,14 +179,14 @@ function containsObfuscatedUnsafeRichTextTag(value: string): boolean {
     while (cursor < value.length) {
       const character = value[cursor];
       if (isRichTextControlOrWhitespace(value.charCodeAt(cursor))) {
-        if (isRejectedRichTextTextTag(tagName)) {
+        if (isRejectedRichTextTextTag(tagName, allowSafePlaceholders)) {
           return true;
         }
         cursor++;
         continue;
       }
       if (character === '>' || character === '/') {
-        if (isRejectedRichTextTextTag(tagName)) {
+        if (isRejectedRichTextTextTag(tagName, allowSafePlaceholders)) {
           return true;
         }
         break;
@@ -164,8 +203,10 @@ function containsObfuscatedUnsafeRichTextTag(value: string): boolean {
   return false;
 }
 
-function isRejectedRichTextTextTag(tagName: string): boolean {
-  return tagName === 'a' || UNSAFE_RICH_TEXT_TAGS.has(tagName);
+function isRejectedRichTextTextTag(tagName: string, allowSafePlaceholders = false): boolean {
+  return allowSafePlaceholders
+    ? UNSAFE_RICH_TEXT_TEXT_TAGS.has(tagName)
+    : tagName === 'a' || UNSAFE_RICH_TEXT_TAGS.has(tagName);
 }
 
 function isRichTextControlOrWhitespace(characterCode: number): boolean {

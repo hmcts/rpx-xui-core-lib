@@ -23,10 +23,14 @@ export class RefDataService {
 
   public getLocationsByServiceCodes(serviceCodes: string[]): Observable<LocationByEPIMMSModel[]> {
     const observables: Observable<LocationByEPIMMSModel[]>[] = [];
+    if (serviceCodes.length === 0) return of([]);
     serviceCodes.forEach(serviceCode => {
       if (!this.locationsByServiceCodesCache[serviceCode]) {
         this.locationsByServiceCodesCache[serviceCode] = this.refDataDataAccessService.getLocationsByServiceCode(serviceCode).pipe(
-          catchError(() => of({ court_venues: [] })),
+          catchError(() => {
+            delete this.locationsByServiceCodesCache[serviceCode];
+            return of({ court_venues: [] });
+          }),
           map(responseData => responseData.court_venues),
           shareReplay()
         );
@@ -36,7 +40,7 @@ export class RefDataService {
     });
 
     return forkJoin(observables).pipe(
-      map((values) => values.reduce((acc, val) => acc.concat(val)), []),
+      map((values) => values.reduce((acc, val) => acc.concat(val), [])),
       take(1)
     );
   }

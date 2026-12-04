@@ -1,3 +1,4 @@
+import identity from '../../scripts/browser-contract-identity.cjs';
 import assert from 'node:assert/strict';
 
 export const engines = ['chromium', 'firefox', 'webkit'];
@@ -19,9 +20,17 @@ export function requiredTitles(contracts, repeated = false) {
   return repeated ? repeatedTitles : titles.filter(title => !visualTitles.includes(title));
 }
 
-export function verifyMatrixReport(report, engine, titles, { discovery = false, repeated = false } = {}) {
+export function requiredJourneys(contracts, repeated = false) {
+  const byTitle = new Map(contracts.browser.required.map(item => [item.title, item]));
+  return requiredTitles(contracts, repeated).map(title => ({ title, file: identity.expectedBrowserFile(byTitle.get(title).file) }));
+}
+
+export function verifyMatrixReport(report, engine, journeys, { discovery = false, repeated = false } = {}) {
   assert(engines.includes(engine), 'Unknown scheduled browser engine');
-  assert(Array.isArray(titles) && titles.length && new Set(titles).size === titles.length, 'Empty or duplicate expected inventory');
+  assert(Array.isArray(journeys) && journeys.length && journeys.every(item => typeof item?.title === 'string') && new Set(journeys.map(item => item.title)).size === journeys.length, 'Empty or duplicate expected inventory');
+  const files = new Map(journeys.map(item => [item.title, identity.expectedBrowserFile(item.file)]));
+  const titles = journeys.map(item => item.title);
+  const context = identity.browserContext(report.config, 'scheduled');
   assert.deepEqual(report.errors, [], 'Global scheduled browser errors');
   assert.equal(report.config.projects.length, 1, 'Expected exactly one matrix project');
   const project = report.config.projects[0];
@@ -35,6 +44,7 @@ export function verifyMatrixReport(report, engine, titles, { discovery = false, 
     for (const suite of suites) {
       for (const spec of suite.specs ?? []) {
         assert(counts.has(spec.title), `Unexpected scheduled browser contract: ${spec.title}`);
+        assert.equal(identity.browserFile(spec.file, context), files.get(spec.title), `Scheduled browser source file differs: ${spec.title}`);
         assert(Array.isArray(spec.tests) && spec.tests.length, 'Missing scheduled browser executions');
         for (const test of spec.tests) {
           assert.equal(test.projectName, engine, 'Unexpected execution project');

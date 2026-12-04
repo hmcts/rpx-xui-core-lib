@@ -160,43 +160,54 @@ describe('selective Workbasket Filters entry', () => {
   });
 
   it('persists current filters without stale or judicial-user-only values', async () => {
-    const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
-    const stored = new Map<string, string>([
-      ['workbasket-filter-form-group-value', JSON.stringify({ regionList: 'North', previousFilter: 'old', emptyFilter: null })]
-    ]);
-    const storage: WorkbasketFilterStorage = {
-      getLocalStorage: key => stored.get(key) ?? null,
-      setLocalStorage: (key, value) => { stored.set(key, value); },
-      removeLocalStorage: key => { stored.delete(key); }
-    };
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-    TestBed.configureTestingModule({
-      imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
-      providers: testProviders(source, {}, storage)
-    });
-    const fixture = TestBed.createComponent(WorkbasketFiltersHost);
-    fixture.detectChanges();
-    const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
-    component.formGroup = new FormGroup({
-      regionList: new FormControl('South'),
-      previousFilter: new FormControl('old'),
-      emptyFilter: new FormControl(null),
-      assigned_judicialUserControl: new FormControl('private identity')
-    });
+    const previousUserDetails = window.sessionStorage.getItem('userDetails');
+    window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: 'synthetic-owner' }));
+    try {
+      const source: WorkbasketInputSource = { getWorkbasketInputs: vi.fn(() => of([])) };
+      const stored = new Map<string, string>([
+        ['workbasket-filter-form-group-value', JSON.stringify({ ownerHash: 'synthetic-owner', value: JSON.stringify({ regionList: 'North', previousFilter: 'old', emptyFilter: null }) })]
+      ]);
+      const storage: WorkbasketFilterStorage = {
+        getLocalStorage: key => stored.get(key) ?? null,
+        setLocalStorage: (key, value) => { stored.set(key, value); },
+        removeLocalStorage: key => { stored.delete(key); }
+      };
+      vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+      TestBed.configureTestingModule({
+        imports: [WorkbasketFiltersHost, RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 0, validity: { days: 1 }, testMode: true })],
+        providers: testProviders(source, {}, storage)
+      });
+      const fixture = TestBed.createComponent(WorkbasketFiltersHost);
+      fixture.detectChanges();
+      const component = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+      component.formGroup = new FormGroup({
+        regionList: new FormControl('South'),
+        previousFilter: new FormControl('old'),
+        emptyFilter: new FormControl(null),
+        assigned_judicialUserControl: new FormControl('private identity')
+      });
 
-    component.apply(true);
+      component.apply(true);
 
-    expect(component.formGroup.get('previousFilter')?.value).toBeNull();
-    expect(component.formGroup.get('assigned_judicialUserControl')?.value).toBe('private identity');
-    expect(JSON.parse(stored.get('workbasket-filter-form-group-value') ?? '{}')).toEqual({
-      regionList: 'South', previousFilter: null, emptyFilter: null
-    });
-    expect(JSON.parse(stored.get('savedQueryParams') ?? '{}')).toEqual({
-      jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open'
-    });
-    expect(fixture.componentInstance.applied.at(-1)).toMatchObject({
-      queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }
-    });
+      expect(component.formGroup.get('previousFilter')?.value).toBeNull();
+      expect(component.formGroup.get('assigned_judicialUserControl')?.value).toBe('private identity');
+      const storedFilters = JSON.parse(stored.get('workbasket-filter-form-group-value') ?? '{}');
+      expect(storedFilters.ownerHash).toBe('synthetic-owner');
+      expect(JSON.parse(storedFilters.value)).toEqual({
+        regionList: 'South', previousFilter: null, emptyFilter: null
+      });
+      const storedQuery = JSON.parse(stored.get('savedQueryParams') ?? '{}');
+      expect(storedQuery.ownerHash).toBe('synthetic-owner');
+      expect(JSON.parse(storedQuery.value)).toEqual({
+        jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open'
+      });
+      expect(fixture.componentInstance.applied.at(-1)).toMatchObject({
+        queryParams: { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' }
+      });
+    } finally {
+      if (previousUserDetails === null) window.sessionStorage.removeItem('userDetails');
+      else window.sessionStorage.setItem('userDetails', previousUserDetails);
+    }
   });
 
   it('uses URL query values ahead of configured defaults', async () => {

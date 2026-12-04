@@ -426,7 +426,19 @@ for (const [index, dialog] of ['delete-or-cancel', 'document', 'remove', 'save-o
   for (const key of ['Enter', 'Space']) {
     test(`closes the ${dialog} dialog using ${key}`, async ({ page }) => {
       await page.goto('/');
+      await page.setViewportSize({ width: 375, height: 667 });
       await page.evaluate(index => globalThis.createDialogCloseHost(index), index);
+      const questions = [
+        'Are you sure you want to delete this draft?', 'Are you sure you want to replace the existing file?',
+        'Are you sure you want to remove the item?', 'Would you like to save changes to this page?'
+      ];
+      const panel = page.getByRole('dialog', { name: questions[index], exact: true });
+      await expect(panel).toBeVisible();
+      const bounds = await panel.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(375);
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
       const close = page.getByRole('button', { name: 'Close', exact: true });
       expect(await close.evaluate(element => element.tabIndex)).toBe(0);
       await close.focus();
@@ -499,8 +511,115 @@ test('renders the migrated full-access case tab and field', async ({ page }) => 
   const tab = page.getByRole('tab', { name: 'Overview' });
   await expect(tab).toBeVisible();
   await tab.click();
+  await expect(page.locator('ccd-read-text-field')).toContainText('Fictional summary');
   await expect(page.getByText('Fictional summary')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('keeps a fragment-selected case tab visible and its inkbar aligned in zoneless mode', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseViewerFullAccessHost());
+  expect(await page.evaluate(() => globalThis.caseViewerUsesNoopNgZone())).toBe(true);
+
+  const selectedLabel = 'Financial details and payments';
+  await page.evaluate(label => globalThis.alignCaseViewerTabFromFragment(label), selectedLabel);
+  const selectedTab = page.getByRole('tab', { name: selectedLabel });
+  await expect(selectedTab).toHaveAttribute('aria-selected', 'true');
+  await expect(selectedTab).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => globalThis.readCaseViewerTabScrollDistance())).toBeGreaterThan(0);
+
+  const [tabBox, inkbarBox] = await Promise.all([
+    selectedTab.boundingBox(),
+    selectedTab.locator('.mdc-tab-indicator__content--underline').boundingBox()
+  ]);
+  expect(tabBox).not.toBeNull();
+  expect(inkbarBox).not.toBeNull();
+  expect(inkbarBox.width).toBeGreaterThan(0);
+  expect(inkbarBox.x).toBeGreaterThanOrEqual(tabBox.x);
+  expect(inkbarBox.x + inkbarBox.width).toBeLessThanOrEqual(tabBox.x + tabBox.width);
+  expect(errors).toEqual([]);
+});
+
+test('opens the Media Viewer synchronously before case details arrive, then sends the resolved document', async ({ page }) => {
+  await page.context().route(/\/media-viewer\?/, route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html><body><script>
+      window.addEventListener('message', event => {
+        if (event.data?.type !== 'MEDIA_VIEWER_HANDOFF') return;
+        document.body.dataset.payload = event.data.payload;
+        document.body.dataset.received = 'true';
+        event.source?.postMessage({ type: 'MEDIA_VIEWER_HANDOFF_RECEIVED', token: event.data.token }, event.origin);
+      });
+    </script></body></html>`
+  }));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('pdf'));
+
+  const popupPromise = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open evidence.pdf' }).click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL(/\/media-viewer\?mvToken=/);
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(1);
+  expect(await popup.locator('body').getAttribute('data-received')).toBeNull();
+
+  await page.evaluate(() => globalThis.resolveDocumentViewerCaseView());
+  await expect(popup.locator('body')).toHaveAttribute('data-received', 'true');
+  expect(JSON.parse(await popup.locator('body').getAttribute('data-payload'))).toMatchObject({
+    case_id: 'case-123', case_jurisdiction: 'PUBLIC',
+    document_binary_url: '/documentsv2/document-123/binary'
+  });
+  await expect.poll(() => page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(1);
+});
+
+test('closes the reserved Media Viewer and reports case lookup failures', async ({ page }) => {
+  await page.context().route(/\/media-viewer\?/, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('pdf'));
+
+  const popupPromise = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open evidence.pdf' }).click();
+  const popup = await popupPromise;
+  const dialogPromise = page.waitForEvent('dialog');
+  const failureEmission = page.evaluate(() => globalThis.failDocumentViewerCaseView());
+  const dialog = await dialogPromise;
+  expect(dialog.message()).toContain('Unable to load case details');
+  await dialog.accept();
+  await failureEmission;
+  await expect.poll(() => popup.isClosed()).toBe(true);
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(1);
+});
+
+test('opens allowlisted HTML documents directly without a case lookup', async ({ page }) => {
+  await page.context().route(/\/documentsv2\//, route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><html><body>Document opened</body></html>'
+  }));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('html'));
+
+  const popupPromise = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open notice.html' }).click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL(/\/documentsv2\/document-123\/binary$/);
+  await expect(popup.getByText('Document opened')).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(0);
+});
+
+test('does not open a document link with an unsafe external URL', async ({ page }) => {
+  let popupCount = 0;
+  page.on('popup', () => { popupCount += 1; });
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('unsafe'));
+
+  const dialogPromise = page.waitForEvent('dialog');
+  const click = page.getByRole('button', { name: 'Open notice.html' }).click();
+  const dialog = await dialogPromise;
+  expect(dialog.message()).toContain('invalid');
+  await dialog.accept();
+  await click;
+  expect(popupCount).toBe(0);
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(0);
 });
 
 test('full-access viewer updates its event button label when callback errors are reported', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('Approve Org nested role validation updates parent invite validity and submitted errors', async ({ page }) => {
+test('nested checkbox validator updates the diagnostic parent form validity and submitted errors', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Validation diagnostic pilot' })).toBeVisible();
 

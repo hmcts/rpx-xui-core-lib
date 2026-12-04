@@ -2237,21 +2237,21 @@ describe('WriteRichTextAreaFieldComponent', () => {
       <html>
         <head>
           <style>
-            p.word-heading { font: bold 12pt Times; }
+            p.word-heading { font: 12pt Times; mso-outline-level: 1; }
             p.word-body { font: 12pt Times; }
           </style>
         </head>
         <body>
-          <p class="word-heading">Parental responsibility</p>
+          <p class="word-heading"><b>Parental responsibility</b></p>
           <p class="word-body">Regular paragraph text</p>
-          <p class="word-heading">Other recitals</p>
+          <p class="word-heading"><b>Other recitals</b></p>
         </body>
       </html>`;
 
     const normalisedHtml = component.normalisePastedHtml(wordHtml);
 
-    expectTextToHaveAncestorTags(normalisedHtml, 'Parental responsibility', ['h1', 'strong']);
-    expectTextToHaveAncestorTags(normalisedHtml, 'Other recitals', ['h1', 'strong']);
+    expectTextToHaveAncestorTags(normalisedHtml, 'Parental responsibility', ['h1', 'b']);
+    expectTextToHaveAncestorTags(normalisedHtml, 'Other recitals', ['h1', 'b']);
     expect(normalisedHtml).not.toContain('<style');
     expect(normalisedHtml).not.toContain('class=');
   });
@@ -2970,11 +2970,11 @@ describe('WriteRichTextAreaFieldComponent', () => {
     expect(formGroup.controls[FIELD_ID].hasError('markDownPattern')).toBe(false);
   }));
 
-  it('should continue to normalise adjacent Markdown reference syntax', fakeAsync(() => {
+  it('should preserve adjacent bracketed text when it has no Markdown reference definition', fakeAsync(() => {
     formGroup.controls[FIELD_ID].setValue('<p>[test][hello]</p>');
     tick();
 
-    expect(formGroup.controls[FIELD_ID].value).toContain('<p>test</p>');
+    expect(formGroup.controls[FIELD_ID].value).toContain('<p>[test][hello]</p>');
   }));
 
   it('should preserve legal case citations in reference syntax', fakeAsync(() => {

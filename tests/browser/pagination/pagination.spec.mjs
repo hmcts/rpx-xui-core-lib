@@ -90,7 +90,7 @@ test('HMCTS paginator is independently usable and keeps separate list state', as
   await page.goto('/pagination');
   const first = page.getByRole('navigation', { name: 'First list pagination' });
   const second = page.getByRole('navigation', { name: 'Second list pagination' });
-  await first.getByRole('link', { name: /page 2/i }).click();
+  await first.getByRole('button', { name: /page 2/i }).click();
   await expect(page.getByTestId('hmcts-page')).toHaveText('2');
   await expect(page.getByTestId('hmcts-second-page')).toHaveText('1');
   await expect(first.locator('[aria-current="page"]')).toHaveText('2');
@@ -100,11 +100,11 @@ test('HMCTS paginator is independently usable and keeps separate list state', as
 test('HMCTS paginator reflects the final page and its visible result range', async ({ page }) => {
   await page.goto('/pagination');
   const navigation = page.getByRole('navigation', { name: 'First list pagination' });
-  await navigation.getByRole('link', { name: /page 3/i }).click();
+  await navigation.getByRole('button', { name: /page 3/i }).click();
 
   await expect(navigation.locator('[aria-current="page"]')).toHaveText('3');
-  await expect(navigation.getByRole('link', { name: /next/i })).toHaveCount(0);
-  await expect(navigation.getByRole('link', { name: /previous/i })).toBeVisible();
+  await expect(navigation.getByRole('button', { name: /next/i })).toHaveCount(0);
+  await expect(navigation.getByRole('button', { name: /previous/i })).toBeVisible();
   await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 21 to 25 of 25 results');
 });
 
@@ -114,7 +114,27 @@ test('HMCTS paginator hides page controls and result count for a single-page lis
 
   await expect(navigation.locator('.hmcts-pagination__list')).toHaveCount(0);
   await expect(navigation.locator('.hmcts-pagination__results')).toHaveCount(0);
-  await expect(navigation.getByRole('link')).toHaveCount(0);
+  await expect(navigation.getByRole('button')).toHaveCount(0);
+});
+
+test('HMCTS paginator reports a zero range for an empty result set', async ({ page }) => {
+  await page.goto('/pagination');
+  const section = page.getByRole('region', { name: 'HMCTS empty list paging' });
+  const navigation = section.getByRole('navigation', { name: 'Empty list pagination' });
+  await section.getByRole('button', { name: 'Show no results' }).click();
+
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 0 to 0 of 0 results');
+});
+
+test('CCD pagination exposes the current page as non-interactive current-page text', async ({ page }) => {
+  await page.goto('/pagination');
+  const navigation = page.getByRole('navigation', { name: 'CCD case list pagination' });
+  const currentPage = navigation.locator('[aria-current="page"]');
+
+  await expect(currentPage).toHaveText(/you're on page\s*1/i);
+  await expect(currentPage).not.toHaveAttribute('tabindex');
+  await expect(currentPage).not.toHaveAttribute('current');
+  await expect(currentPage.locator('xpath=ancestor::a')).toHaveCount(0);
 });
 
 test('pagination entries have no automated accessibility violations', async ({ page }) => {

@@ -56,10 +56,24 @@ export class QueryWriteDateInputComponent implements ControlValueAccessor {
   }
 
   private isValidDateInput(): boolean {
-    const isValidDay = this.day >= 1 && this.day <= 31;
-    const isValidMonth = this.month >= 1 && this.month <= 12;
-    const isValidYear = this.year !== null && this.year >= 1970;
+    const dayText = String(this.day ?? '').trim();
+    const monthText = String(this.month ?? '').trim();
+    const yearText = String(this.year ?? '').trim();
+    if (!/^\d+$/.test(dayText) || !/^\d+$/.test(monthText) || !/^\d+$/.test(yearText)) {
+      return false;
+    }
 
-    return isValidDay && isValidMonth && isValidYear;
+    const day = Number(dayText);
+    const month = Number(monthText);
+    const year = Number(yearText);
+    const isValidDay = day >= 1 && day <= 31;
+    const isValidMonth = month >= 1 && month <= 12;
+    const isValidYear = year >= 1970;
+    if (!isValidDay || !isValidMonth || !isValidYear) {
+      return false;
+    }
+
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   }
 }

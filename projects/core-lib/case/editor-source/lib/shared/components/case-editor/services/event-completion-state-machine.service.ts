@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { State, StateMachine } from '@edium/fsm';
 import { take } from 'rxjs/operators';
@@ -121,21 +122,26 @@ export class EventCompletionStateMachineService {
               break;
           }
         } else if (!taskResponse?.task) {
-          context.alertService.setPreserveAlerts(true);
-          context.alertService.warning({ phrase: 'Task statecheck : no task available for completion', replacements: {} });
-          this.abstractConfig?.logMessage?.(`Task statecheck : no task available for completion`);
-          this.finishFailedTaskCheck(state, context);
+          this.showTaskUnavailable(state, context, 'task lookup returned no task');
         } else {
-          context.alertService.setPreserveAlerts(true);
-          context.alertService.warning({ phrase: 'Task statecheck : no task state available for completion', replacements: {} });
-          this.abstractConfig?.logMessage?.(`Task statecheck : no task state available for completion`);
-          this.finishFailedTaskCheck(state, context);
+          this.showTaskUnavailable(state, context, 'task lookup returned no task state');
         }
       },
       error => {
-        context.alertService.error({ phrase: error.message });
-        this.finishFailedTaskCheck(state, context);
+        if (error instanceof HttpErrorResponse && error.status === 404) {
+          this.showTaskUnavailable(state, context, 'task lookup returned not found');
+        } else {
+          context.alertService.error({ phrase: error.message });
+          this.finishFailedTaskCheck(state, context);
+        }
       });
+  }
+
+  private showTaskUnavailable(state: State, context: EventCompletionStateMachineContext, reason: string): void {
+    this.abstractConfig?.logMessage?.(`Task unavailable during event completion: ${reason}`);
+    context.taskStatusUnavailable = true;
+    // The existing continue/cancel view requires the user to choose before dropping the task context.
+    state.trigger(EventCompletionStates.TaskCompetedOrCancelled);
   }
 
   private finishFailedTaskCheck(state: State, context: EventCompletionStateMachineContext): void {

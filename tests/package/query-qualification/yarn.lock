@@ -1143,7 +1143,7 @@ __metadata:
     "@angular/platform-browser": ^20.3.27
     "@angular/router": ^20.3.27
     "@hmcts/ccpay-web-component": 6.5.28
-    "@hmcts/media-viewer": 4.2.48 || 4.2.49
+    "@hmcts/media-viewer": 4.2.49
     "@ng-idle/core": 16.0.0
     "@ng-idle/keepalive": 16.0.0
     "@ngxmc/datetime-picker": 20.1.0

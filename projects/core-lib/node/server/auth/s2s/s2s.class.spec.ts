@@ -39,6 +39,62 @@ describe('S2SAuth', () => {
         s2sAuth.deleteCachedToken()
     })
 
+    it('forwards an empty lease response as an error instead of hanging the request', async () => {
+        post.mockResolvedValue({ data: '' })
+        const next = jest.fn()
+        await s2sAuth.s2sHandler({ headers: {} } as Request, {} as Response, next)
+        expect(next).toHaveBeenCalledTimes(1)
+        expect(next.mock.calls[0][0]).toBeInstanceOf(Error)
+    })
+
+    it('shares one pending lease across concurrent cache misses and retries after failure', async () => {
+        let rejectLease!: (error: Error) => void
+        post.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectLease = reject }))
+        const requests = Array.from({ length: 10 }, () => s2sAuth.serviceTokenGenerator())
+        await new Promise<void>((resolve) => setImmediate(resolve))
+        expect(post).toHaveBeenCalledTimes(1)
+        const failure = new Error('synthetic lease unavailable')
+        rejectLease(failure)
+        const results = await Promise.allSettled(requests)
+        expect(results.every((result) => result.status === 'rejected' && result.reason === failure)).toBe(true)
+        expect(await s2sAuth.serviceTokenGenerator()).toBe(postS2SResponse.data)
+        expect(post).toHaveBeenCalledTimes(2)
+    })
+
+    it('renews a cached token before the final minute of validity', async () => {
+        await s2sAuth.serviceTokenGenerator()
+        s2sAuth.getToken().expiresAt = Math.floor(Date.now() / 1000) + 30
+        await s2sAuth.serviceTokenGenerator()
+        expect(post).toHaveBeenCalledTimes(2)
+    })
+
+    it('rejects an old pending lease after reconfiguration without replacing the new cache or attaching old credentials', async () => {
+        let releaseOldLease!: (value: { data: string }) => void
+        post.mockImplementationOnce(() => new Promise((resolve) => { releaseOldLease = resolve }))
+        const request = { headers: {} } as Request
+        const next = jest.fn()
+        const oldRequest = s2sAuth.s2sHandler(request, {} as Response, next)
+        await new Promise<void>((resolve) => setImmediate(resolve))
+        const newToken = 'eyJhbGciOiJub25lIn0.eyJleHAiOjQxMDAwMDAwMDF9.signature'
+        post.mockResolvedValue({ data: newToken })
+        s2sAuth.configure({ ...s2sConfig, s2sEndpointUrl: 'http://new-s2s.local', s2sSecret: 'newSecret' })
+        expect(await s2sAuth.serviceTokenGenerator()).toBe(newToken)
+        releaseOldLease(postS2SResponse)
+        await oldRequest
+        expect(next).toHaveBeenCalledTimes(1)
+        expect(next.mock.calls[0][0]).toBeInstanceOf(Error)
+        expect(request.headers.ServiceAuthorization).toBeUndefined()
+        expect(s2sAuth.getToken().token).toBe(newToken)
+    })
+
+    it('does not reuse a previous provider cache for the same microservice after reconfiguration', async () => {
+        await s2sAuth.serviceTokenGenerator()
+        s2sAuth.configure({ ...s2sConfig, s2sEndpointUrl: 'http://new-s2s.local' })
+        await s2sAuth.serviceTokenGenerator()
+        expect(post).toHaveBeenCalledTimes(2)
+        expect(post.mock.calls[1][0]).toBe('http://new-s2s.local')
+    })
+
     it('should be true that S2SAuth is defined', () => {
         expect(S2SAuth).toBeDefined()
     })
@@ -155,7 +211,7 @@ describe('S2SAuth', () => {
         expect(result).toBeUndefined()
     })
 
-    it('should do nothing if no S2S token is returned or generated', async () => {
+    it('should fail the request if no S2S token is returned or generated', async () => {
         const req = {
             headers: {},
         } as Request
@@ -168,7 +224,8 @@ describe('S2SAuth', () => {
 
         const result = await promise
         expect(req.headers).toEqual({})
-        expect(next).not.toHaveBeenCalled()
+        expect(next).toHaveBeenCalledTimes(1)
+        expect(next.mock.calls[0][0]).toBeInstanceOf(Error)
         expect(result).toBeUndefined()
     })
 })

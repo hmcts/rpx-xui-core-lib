@@ -99,4 +99,41 @@ describe('Collection writer branch contracts', () => {
     expect(component.formArray.length).toBe(2);
   });
 
+  it('does not throw when collection permissions have no COLLECTION parameter', () => {
+    const component = createComponent();
+    component.caseField.display_context_parameter = '#TABLE(Name)';
+
+    expect(() => component.getCollectionPermission(component.caseField, 'allowInsert')).not.toThrow();
+    expect(component.getCollectionPermission(component.caseField, 'allowInsert')).toBe(false);
+    expect(component.getCollectionPermission(component.caseField, 'allowDelete')).toBe(false);
+  });
+
+  it('still reads permissions from a COLLECTION parameter after unrelated parameters', () => {
+    const component = createComponent();
+    component.caseField.display_context_parameter = '#TABLE(Name)#COLLECTION(allowInsert)';
+
+    expect(component.getCollectionPermission(component.caseField, 'allowInsert')).toBe(true);
+    expect(component.getCollectionPermission(component.caseField, 'allowDelete')).toBe(false);
+  });
+
+  it('targets the real input when a Date or DateTime collection uses the formatted picker', () => {
+    const component = createComponent();
+    const prefix = 'section_items_0_';
+
+    for (const type of ['Date', 'DateTime']) {
+      const field = { id: 'value', field_type: { type }, dateTimeEntryFormat: 'DD/MM/YYYY' } as unknown as CaseField;
+      expect(component.collectionItemLabelTargetId(field, prefix)).toBe(`${prefix}value-input`);
+    }
+  });
+
+  it('leaves choice groups to their row fieldset legend instead of labelling a non-input wrapper', () => {
+    const component = createComponent();
+    const prefix = 'section_items_0_';
+
+    for (const type of ['YesOrNo', 'FixedRadioList', 'DynamicRadioList', 'MultiSelectList', 'DynamicMultiSelectList', 'Complex']) {
+      const field = { id: 'value', field_type: { type } } as unknown as CaseField;
+      expect(component.collectionItemLabelTargetId(field, prefix)).toBeNull();
+    }
+  });
+
 });

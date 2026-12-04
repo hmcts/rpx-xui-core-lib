@@ -6,7 +6,7 @@
       [formControl]="searchControl"
       [matAutocomplete]="autoSearchLocation"
       class="autocomplete__input autocomplete__input--default search-box"
-      [disabled]="disabled === true"
+      [attr.disabled]="disabled === true ? '' : null"
       (keydown)="onKeyDown()"
       (input)="onKeyUp($event)"
       #inputSelectedLocation>

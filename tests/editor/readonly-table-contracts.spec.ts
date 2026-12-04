@@ -6,6 +6,8 @@ import { FieldReadModule, READ_FIELD_RESOLVER, PALETTE_REGISTRY, ReadComplexFiel
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { SortOrder } from '../../projects/core-lib/case/editor-source/lib/shared/domain';
 
 import { SearchResultReadResolver } from '../../projects/core-lib/case/search-results/search-result-read-resolver';
 
@@ -96,6 +98,16 @@ describe('Readonly collection table public composition', () => {
     await render(mounted);
     expect(cells(headings(mounted)[0])[0]).toContain('After update');
     expect(cells(headings(mounted)[1])[0]).toContain('Sibling value');
+  });
+
+  it('sorts a collection column ascending after one Enter activation', async () => {
+    const mounted = await mount(tableField('Name', 'Text'));
+    const sortLink = (mounted.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.sort-widget')!;
+    sortLink.focus();
+    await userEvent.keyboard('[Enter]');
+
+    expect(mounted.componentInstance.columnsHorizontalLabel.Name.sortOrder).toBe(SortOrder.ASCENDING);
+    expect(headings(mounted).map(cells)).toEqual([['Alpha', '2'], ['Zulu', '10']]);
   });
 
   it('projects declared column order and exact row values through real field readers', async () => {

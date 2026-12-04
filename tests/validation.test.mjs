@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { checkboxesBeCheckedValidator, dateValidator, radioGroupValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
 
 // Catches accidental truthiness, changed default, and off-by-one thresholds.
@@ -90,6 +90,22 @@ test('radio group validator accepts an empty group as CommonLib does', () => {
   assert.equal(radioGroupValidator()(new FormGroup({})), null);
 });
 
-test('radio group validator rejects use on a non-group control with a clear error', () => {
-  assert.throws(() => radioGroupValidator()(new FormControl('yes')), /radioGroupValidator requires a FormGroup/);
+test('radio group validator retains the legacy null result for a leaf control', () => {
+  assert.equal(radioGroupValidator()(new FormControl('yes')), null);
+});
+
+test('checkbox validator supports FormArray selection thresholds', () => {
+  const values = new FormArray([new FormControl(false), new FormControl(false)], checkboxesBeCheckedValidator());
+  assert.deepEqual(values.errors, { requireOneCheckboxToBeChecked: true });
+  values.at(1).setValue(true);
+  assert.equal(values.errors, null);
+  assert.deepEqual(checkboxesBeCheckedValidator(2)(values), { requireOneCheckboxToBeChecked: true });
+});
+
+test('radio validator supports FormArray validity and empty containers', () => {
+  const values = new FormArray([new FormControl('', Validators.required)], radioGroupValidator());
+  assert.deepEqual(values.errors, { isRadioGroupInvalid: true });
+  values.at(0).setValue('yes');
+  assert.equal(values.errors, null);
+  assert.equal(radioGroupValidator()(new FormArray([])), null);
 });

@@ -24,7 +24,7 @@ const read = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const receiptPath = layer => `test-results/source-coverage/${layer}/receipt.json`;
 const source = 'export function hit() {\n return 1;\n}\nexport function missed() { return 2; }\n';
 function native(layer) {
-  if (layer !== 'node') return { schemaVersion: 1, runner: 'vitest', vitestVersion: '4.1.12', complete: true, errors: [], consoleErrors: [], tests: [{ fullName: `${layer} passes`, status: 'pass' }] };
+  if (layer !== 'node') return { schemaVersion: 1, runner: 'vitest', vitestVersion: '4.1.12', complete: true, reason: 'passed', modules: [{ file: 'fixture.spec.ts', state: 'pass', errors: [] }], errors: [], consoleErrors: [], tests: [{ fullName: `${layer} passes`, status: 'pass' }] };
   return { success: true, wasInterrupted: false, numTotalTests: 1, numPassedTests: 1, numTotalTestSuites: 1, numPassedTestSuites: 1,
     numFailedTestSuites: 0, numFailedTests: 0, numPendingTestSuites: 0, numPendingTests: 0, numRuntimeErrorTestSuites: 0, numTodoTests: 0,
     openHandles: [], snapshot: { failure: false }, testResults: [{ name: 'projects/core-lib/node/server/fixture.spec.ts', status: 'passed', message: '', startTime: 1, endTime: 2,
@@ -77,13 +77,12 @@ test('writes standard owned HTML/lcov/JSON only after all three same-run receipt
   const summary = writeSourceCoverageReport(root);
   const output = join(root, 'test-results/odhin/browser/source-coverage');
   for (const name of ['index.html', 'lcov.info', 'coverage-final.json', 'summary.json']) assert.ok(existsSync(join(output, name)), name);
-  assert.equal(summary.mappedOwnedFiles.length, 4);
-  assert.deepEqual(summary.unmappedOwnedFiles, ['projects/core-lib/unmeasured.ts']);
+  assert.equal(summary.mappedOwnedFiles.length, 3);
+  assert.deepEqual(summary.unmappedOwnedFiles, []);
+  assert.deepEqual(summary.outsideMeasuredCapabilities, ['projects/core-lib/shared.ts', 'projects/core-lib/unmeasured.ts']);
   const published = read(root, 'test-results/odhin/browser/source-coverage/coverage-final.json');
-  assert.equal(published['projects/core-lib/shared.ts'].f[0], 3);
-  assert.equal(published['projects/core-lib/shared.ts'].f[1], 0);
-  assert.deepEqual(published['projects/core-lib/shared.ts'].b[0], [3, 0]);
-  assert.equal(published['projects/core-lib/shared.ts'].meta, undefined);
+  assert.equal(published['projects/core-lib/shared.ts'], undefined);
+  assert.equal(summary.layers.editor.aggregate.functions.total, 2);
   for (const path of files(output)) if (/\.(?:html|json|info)$/.test(path)) assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), /VENDOR_MUST_NOT_BE_PUBLISHED|node_modules\/vendor|raw\.json\.gz/);
   assert.match(readFileSync(join(output, 'lcov.info'), 'utf8'), /SF:projects\/core-lib/);
   assert.deepEqual(read(root, 'test-results/source-coverage/summary.json'), summary);

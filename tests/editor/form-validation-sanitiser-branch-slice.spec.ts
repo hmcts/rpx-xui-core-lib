@@ -59,6 +59,14 @@ describe('Editor form validation contracts', () => {
     expect(validate(new FormControl('<www.' + 'a'.repeat(8000) + '!'))).toBeNull();
   });
 
+  it('accepts balanced bracket prose without a Markdown link destination', () => {
+    const validate = FormValidatorsService.markDownPatternValidator();
+    for (const text of ['See [[Annex A]] attached', '[[1]]', '[[a]] no paren', '[[listing]] (ordinary prose)', '[[unbalanced]]]: //www.example.test']) {
+      expect(validate(new FormControl(text)), text).toBeNull();
+    }
+    expect(validate(new FormControl('[[listing]](https://example.test)'))).toEqual({ markDownPattern: {} });
+  });
+
   it('rejects link reference definitions and balanced multi-bracket links in plain text fields', () => {
     const validate = FormValidatorsService.markDownPatternValidator();
 

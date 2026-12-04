@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
-import { LinkedCasesFromTableComponent as CoreLinkedCasesFromTableComponent } from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
+import {
+  LinkedCasesFromTableComponent as CoreLinkedCasesFromTableComponent,
+  LinkedCasesToTableComponent as CoreLinkedCasesToTableComponent,
+  LinkedCasesService as CoreLinkedCasesService,
+  ReadLinkedCasesFieldComponent as CoreReadLinkedCasesFieldComponent
+} from '@hmcts/rpx-xui-core-lib/case/linked-cases-read';
+import { AbstractAppConfig } from '../../projects/core-lib/case/notifier/lib/app.config';
+import { CommonDataService } from '../../projects/core-lib/case/read-fields/lib/shared/services/common-data-service/common-data-service';
 import { LinkedCasesToTableComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component';
 
 export const registered = true;
@@ -14,7 +21,8 @@ describe('Linked cases table migration contract', () => {
     const linkedCasesService = {
       caseDetails: undefined as typeof caseDetails | undefined, isServerReasonCodeError: false,
       initialCaseLinks: [] as unknown[], linkedCases: [] as unknown[],
-      getCaseName: vi.fn((view: { case_type?: { name?: string } }) => view.case_type?.name ?? 'Case name missing')
+      getCaseName: vi.fn((view: { case_type?: { name?: string } }) => view.case_type?.name ?? 'Case name missing'),
+      refreshRequests: new Subject<void>()
     };
     const casesService = { getCaseViewV2: vi.fn() };
     const component = new LinkedCasesToTableComponent(
@@ -144,7 +152,8 @@ describe('Linked cases from read table migration contract', () => {
     const linkedCasesService = {
       caseDetails: undefined as unknown,
       isServerReasonCodeError: true,
-      mapLookupIDToValueFromJurisdictions: vi.fn((field: string, value: string) => `${field}:${value}`)
+      mapLookupIDToValueFromJurisdictions: vi.fn((field: string, value: string) => `${field}:${value}`),
+      refreshRequests: new Subject<void>()
     };
     const component = new CoreLinkedCasesFromTableComponent(route as never, casesService as never, linkedCasesService as never);
     return { component, casesService, linkedCasesService, caseData };
@@ -187,6 +196,28 @@ describe('Linked cases from read table migration contract', () => {
     expect(notified).toHaveBeenCalledWith(true);
   });
 
+  it('retries linked-case data through the current component after the refresh request', () => {
+    const { component, casesService, linkedCasesService } = makeReadTable(throwError(() => new Error('offline')));
+    const retryResponse = { linkedCases: [{
+      ccdCaseType: 'TYPE', state: 'OPEN', ccdJurisdiction: 'JUR', caseNameHmctsInternal: 'Recovered', caseReference: 'child'
+    }] };
+    casesService.getLinkedCases.mockReturnValueOnce(throwError(() => new Error('offline')))
+      .mockReturnValueOnce(of(retryResponse));
+
+    component.ngOnInit();
+    expect(component.isServerError).toBe(true);
+    expect(casesService.getLinkedCases).toHaveBeenCalledTimes(1);
+
+    linkedCasesService.isServerReasonCodeError = false;
+    linkedCasesService.refreshRequests.next();
+
+    expect(casesService.getLinkedCases).toHaveBeenCalledTimes(2);
+    expect(casesService.getLinkedCases).toHaveBeenLastCalledWith('case-1');
+    expect(component.isServerError).toBe(false);
+    expect(component.getLinkedCasesResponse[0].caseNameHmctsInternal).toBe('Recovered');
+    component.ngOnDestroy();
+  });
+
   it('exposes the short case reference, lead reasons, and show-hide toggle', () => {
     const { component } = makeReadTable(of({ linkedCases: [] }));
     component.caseId = '123456789012';
@@ -199,5 +230,80 @@ describe('Linked cases from read table migration contract', () => {
     expect(component.showHideLinkText).toBe('Hide');
     component.onClick();
     expect(component.showHideLinkText).toBe('Show');
+  });
+
+  it('retries outgoing case-view lookups on the mounted table after a refresh request', () => {
+    const refreshRequests = new Subject<void>();
+    const caseDetails = { case_id: 'case-1' };
+    const linkedCasesService = {
+      caseDetails: undefined as unknown,
+      isServerReasonCodeError: false,
+      refreshRequests,
+      getCaseName: vi.fn(() => 'Recovered case')
+    };
+    const casesService = {
+      getCaseViewV2: vi.fn()
+        .mockReturnValueOnce(throwError(() => new Error('offline')))
+        .mockReturnValueOnce(of({
+          case_id: 'child', case_type: { name: 'Civil', description: 'Civil cases', jurisdiction: { description: 'Civil' } },
+          state: { name: 'Open', description: 'In progress' }
+        }))
+    };
+    const component = new CoreLinkedCasesToTableComponent(
+      { snapshot: { data: { case: caseDetails } } } as never,
+      linkedCasesService as never,
+      casesService as never
+    );
+    component.caseField = { id: 'caseLinks', value: [{ id: 'child', value: { CaseReference: 'child' } }] } as never;
+
+    component.ngOnInit();
+    expect(component.isServerError).toBe(true);
+    expect(casesService.getCaseViewV2).toHaveBeenCalledTimes(1);
+
+    refreshRequests.next();
+
+    expect(casesService.getCaseViewV2).toHaveBeenCalledTimes(2);
+    expect(casesService.getCaseViewV2).toHaveBeenLastCalledWith('child');
+    expect(component.isServerError).toBe(false);
+    expect(component.linkedCasesFromResponse[0].caseName).toBe('Recovered case');
+    component.ngOnDestroy();
+  });
+
+  it('retries linked-case and reason-code requests without navigating to the same URL', () => {
+    const caseDetails = { case_id: 'case-1', tabs: [] as unknown[], case_type: { id: 'type', jurisdiction: { id: 'jurisdiction' } } };
+    const service = new CoreLinkedCasesService(
+      { getJurisdictions: () => of([]) } as never,
+      {} as never
+    );
+    service.caseDetails = caseDetails as never;
+    const commonDataService = {
+      getRefData: vi.fn()
+        .mockReturnValueOnce(throwError(() => new Error('offline')))
+        .mockReturnValueOnce(of({ list_of_values: [{ value_en: 'Reason' }] }))
+    };
+    const component = new CoreReadLinkedCasesFieldComponent(
+      { snapshot: { data: { case: caseDetails } } } as never,
+      service,
+      { getRDCommonDataApiUrl: () => '/refdata' } as unknown as AbstractAppConfig,
+      commonDataService as unknown as CommonDataService
+    );
+    const refresh = vi.fn();
+    service.refreshRequests.subscribe(refresh);
+
+    component.ngOnInit();
+    component.getFailureLinkedToNotification(true);
+    component.getFailureLinkedFromNotification(true);
+    expect(component.isServerReasonCodeError).toBe(true);
+    expect(commonDataService.getRefData).toHaveBeenCalledTimes(1);
+
+    component.reloadCurrentRoute();
+
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(commonDataService.getRefData).toHaveBeenCalledTimes(2);
+    expect(component.isServerLinkedToError).toBe(false);
+    expect(component.isServerLinkedFromError).toBe(false);
+    expect(component.isServerReasonCodeError).toBe(false);
+    expect(service.isServerReasonCodeError).toBe(false);
+    expect(service.linkCaseReasons).toEqual([{ value_en: 'Reason' }]);
   });
 });

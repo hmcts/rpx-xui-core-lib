@@ -26,7 +26,7 @@ window.lookupHarness = {
   selector: 'core-task-lookups-host',
   imports: [CommonModule, FindTaskNameModule, SearchWorkTypeModule, FindWorkTypeModule],
   template: `<main><h1>Task and work lookups</h1>
-    @if (showTask) { <xuilib-find-task-name [idValue]="retained ? 'retained' : ''" [services]="taskServices" [subTitle]="taskSubtitle" [findTaskNameGroup]="taskForm" (taskNameSelected)="selectTask($event)"></xuilib-find-task-name> }
+    @if (showTask) { <xuilib-find-task-name [idValue]="retained ? 'retained' : ''" [disabled]="false" [services]="taskServices" [subTitle]="taskSubtitle" [findTaskNameGroup]="taskForm" (taskNameSelected)="selectTask($event)"></xuilib-find-task-name> }
     <button type="button" (click)="taskServices = 'B'">Change task service</button>
     @if (taskA11y) {
       <button type="button" (click)="taskForm.setErrors({error: 'Select a valid task name'})">Show task error</button>
@@ -36,7 +36,7 @@ window.lookupHarness = {
       <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
     }
     @if (customWorkTitle && !taskA11y) { <button type="button" (click)="translations.language = 'cy'">Cymraeg</button> }
-    @if (retained) { <button type="button" (click)="showTask = !showTask">Toggle task component</button> }
+    @if (retained || remountMode) { <button type="button" (click)="showTask = !showTask">Toggle task component</button> }
     @if (parentMode) {
       <xuilib-find-work-type [form]="workForm" [fields]="fields" [field]="field" [services]="services" [workTypeTitle]="workTypeTitle"
         [formSubmissionEvent$]="submitEvent" [disabled]="workDisabled"></xuilib-find-work-type>
@@ -45,10 +45,10 @@ window.lookupHarness = {
       <pre data-testid="work-form">{{ workForm.value | json }}</pre>
     } @else {
       @if (externalWorkLabel) { <label for="inputWorkTypeSearch">External custom label</label> }
-      <exui-search-work-type [form]="workForm" [field]="field" [showLabel]="!externalWorkLabel"></exui-search-work-type>
+      <exui-search-work-type [form]="workForm" [field]="field" [disabled]="false" [showLabel]="!externalWorkLabel"></exui-search-work-type>
     }
     @if (duplicates) {
-      <xuilib-find-task-name [findTaskNameGroup]="secondTaskForm"></xuilib-find-task-name>
+      <xuilib-find-task-name idValue="second" [findTaskNameGroup]="secondTaskForm"></xuilib-find-task-name>
       <button type="button" (click)="taskForm.setErrors({error: 'Select a valid task name'}); secondTaskForm.setErrors({error: 'Select a valid task name'})">Show duplicate task errors</button>
       <exui-search-work-type [form]="workForm" [field]="field"></exui-search-work-type>
     }
@@ -60,6 +60,7 @@ class TaskLookupsGallery implements AfterViewInit {
   readonly taskForm: FormGroup = new FormGroup({});
   readonly secondTaskForm = new FormGroup({});
   readonly retained = new URLSearchParams(window.location.search).has('retained');
+  readonly remountMode = new URLSearchParams(window.location.search).has('remount');
   readonly parentMode = new URLSearchParams(window.location.search).has('parent');
   readonly duplicates = new URLSearchParams(window.location.search).has('duplicates');
   readonly taskA11y = new URLSearchParams(window.location.search).has('taskA11y');

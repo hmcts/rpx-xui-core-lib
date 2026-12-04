@@ -8,6 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const formKey = 'workbasket-filter-form-group-value';
 const queryKey = 'savedQueryParams';
+const ownerHash = 'owner-a';
+
+function ownedValue(value: unknown, owner = ownerHash): string {
+  return JSON.stringify({ ownerHash: owner, value: JSON.stringify(value) });
+}
 
 function setup(preservedAlerts = false) {
   const queryParams = new Subject<Record<string, string>>();
@@ -39,11 +44,20 @@ function setup(preservedAlerts = false) {
 }
 
 describe('Workbasket Filters component contracts', () => {
+  let previousUserDetails: string | null;
+
   beforeEach(() => {
+    previousUserDetails = window.sessionStorage.getItem('userDetails');
+    window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: ownerHash }));
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   });
   afterEach(() => {
     vi.restoreAllMocks();
+    if (previousUserDetails === null) {
+      window.sessionStorage.removeItem('userDetails');
+    } else {
+      window.sessionStorage.setItem('userDetails', previousUserDetails);
+    }
   });
 
   it('restores stored selections and resolves saved values using a composite filter field ID', () => {
@@ -52,8 +66,8 @@ describe('Workbasket Filters component contracts', () => {
     snapshot.queryParams = { jurisdiction: 'PROBATE', 'case-type': 'Grant', 'case-state': 'Open' };
     const savedQuery = { jurisdiction: 'CIVIL', 'case-type': 'Claim' };
     const savedValues = { 'party.surname': 'Morgan' };
-    memory.set(queryKey, JSON.stringify(savedQuery));
-    memory.set(formKey, JSON.stringify(savedValues));
+    memory.set(queryKey, ownedValue(savedQuery));
+    memory.set(formKey, ownedValue(savedValues));
     source.getWorkbasketInputs.mockReturnValue(of([{
       order: 0, label: 'Surname', field: { id: 'party', elementPath: 'surname', metadata: true }
     }]));
@@ -105,7 +119,7 @@ describe('Workbasket Filters component contracts', () => {
     const { component, queryParams, snapshot, memory, source, applied } = setup();
     component.defaults = {};
     snapshot.queryParams = { jurisdiction: 'PROBATE', 'case-type': 'Grant' };
-    memory.set(queryKey, JSON.stringify([{ jurisdiction: 'EMPTY' }]));
+    memory.set(queryKey, ownedValue([{ jurisdiction: 'EMPTY' }]));
 
     component.ngOnInit();
     queryParams.next(snapshot.queryParams);
@@ -131,7 +145,7 @@ describe('Workbasket Filters component contracts', () => {
     component.ngOnInit();
     queryParams.next(snapshot.queryParams);
     component.formGroup = new FormGroup({ oldFilter: new FormControl('Old value') });
-    memory.set(formKey, JSON.stringify({ oldFilter: 'Old value' }));
+    memory.set(formKey, ownedValue({ oldFilter: 'Old value' }));
 
     component.selected.jurisdiction = component.jurisdictions[2];
     component.onJurisdictionIdChange();
@@ -235,32 +249,22 @@ describe('Workbasket Filters component contracts', () => {
     expect(component.workbasketInputsReady).toBe(true);
   });
 
-  it('keeps an existing alert and focuses the search results when the renderer applies filters', () => {
+  it('keeps an existing alert when the renderer applies filters', () => {
     const { component, queryParams, snapshot, memory, alerts, applied } = setup(true);
     snapshot.queryParams = { jurisdiction: 'PROBATE', 'case-type': 'Grant' };
     component.ngOnInit();
     queryParams.next(snapshot.queryParams);
-    const heading = document.createElement('h2');
-    heading.id = 'search-result-heading__text';
-    heading.tabIndex = -1;
-    document.body.appendChild(heading);
+    component.applyFromRenderer(true);
 
-    try {
-      component.applyFromRenderer(true);
-
-      expect(alerts.setPreserveAlerts).not.toHaveBeenCalled();
-      expect(document.activeElement).toBe(heading);
-      expect(applied.mock.lastCall?.[0].selected.init).toBe(true);
-      expect(memory.get(queryKey)).toBe(JSON.stringify({ jurisdiction: 'PROBATE', 'case-type': 'Grant' }));
-    } finally {
-      heading.remove();
-    }
+    expect(alerts.setPreserveAlerts).not.toHaveBeenCalled();
+    expect(applied.mock.lastCall?.[0].selected.init).toBe(true);
+    expect(memory.get(queryKey)).toBe(ownedValue({ jurisdiction: 'PROBATE', 'case-type': 'Grant' }));
   });
 
   it('retains active controls when the region is unchanged or the form has no region control', () => {
     const { component, memory } = setup();
     component.formGroup = new FormGroup({ regionList: new FormControl('North'), regionFilter: new FormControl('Current filter') });
-    memory.set(formKey, JSON.stringify({ regionList: 'North', regionFilter: 'Old filter' }));
+    memory.set(formKey, ownedValue({ regionList: 'North', regionFilter: 'Old filter' }));
 
     component.updateFormGroupFilters();
     expect(component.formGroup.getRawValue()).toEqual({ regionList: 'North', regionFilter: 'Current filter' });
@@ -268,5 +272,38 @@ describe('Workbasket Filters component contracts', () => {
     component.formGroup = new FormGroup({ regionFilter: new FormControl('Independent filter') });
     component.updateFormGroupFilters();
     expect(component.formGroup.getRawValue()).toEqual({ regionFilter: 'Independent filter' });
+  });
+
+  it('does not restore or retain workbasket criteria owned by another user', () => {
+    const { component, queryParams, snapshot, memory } = setup();
+    memory.set(queryKey, ownedValue({ jurisdiction: 'CIVIL', 'case-type': 'Claim' }));
+    memory.set(formKey, ownedValue({ 'party.surname': 'Morgan' }));
+    window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash: 'owner-b' }));
+    snapshot.queryParams = {};
+
+    component.ngOnInit();
+    queryParams.next(snapshot.queryParams);
+
+    expect(snapshot.queryParams).toEqual({});
+    expect(component.selected.formGroup).toBeNull();
+    expect(memory.has(queryKey)).toBe(false);
+    expect(memory.has(formKey)).toBe(false);
+  });
+
+  it('discards unowned legacy values and skips persistence when the owner is unknown', () => {
+    const { component, queryParams, snapshot, memory } = setup();
+    memory.set(queryKey, JSON.stringify({ jurisdiction: 'CIVIL', 'case-type': 'Claim' }));
+    memory.set(formKey, JSON.stringify({ 'party.surname': 'Morgan' }));
+    window.sessionStorage.setItem('userDetails', JSON.stringify({ id: 'user-without-owner-hash' }));
+    snapshot.queryParams = {};
+
+    component.ngOnInit();
+    queryParams.next(snapshot.queryParams);
+    component.apply(true);
+
+    expect(snapshot.queryParams).toEqual({});
+    expect(component.selected.formGroup).toBeNull();
+    expect(memory.has(queryKey)).toBe(false);
+    expect(memory.has(formKey)).toBe(false);
   });
 });

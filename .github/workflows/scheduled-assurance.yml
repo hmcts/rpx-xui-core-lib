@@ -30,7 +30,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
+      - run: |
+          node scripts/verify-yarn-release.mjs
+          node .yarn/releases/yarn-4.19.0.cjs install --immutable --mode=skip-build
+          node scripts/native-dependency-integrity.mjs
+          node .yarn/releases/yarn-4.19.0.cjs rebuild
       - name: Run the unchanged complete Chromium foundation gate
         timeout-minutes: 45
         run: node .yarn/releases/yarn-4.19.0.cjs test:all
@@ -71,7 +75,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
+      - run: |
+          node scripts/verify-yarn-release.mjs
+          node .yarn/releases/yarn-4.19.0.cjs install --immutable --mode=skip-build
+          node scripts/native-dependency-integrity.mjs
+          node .yarn/releases/yarn-4.19.0.cjs rebuild
       - run: node .yarn/releases/yarn-4.19.0.cjs build
       - name: Verify all functional contracts and repeated Welsh translation races
         env:

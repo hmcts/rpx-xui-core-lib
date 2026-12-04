@@ -1,0 +1,100 @@
+import { HttpHeaders } from '@angular/common/http';
+import { firstValueFrom, of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
+import { CaseEventData, DRAFT_PREFIX } from '../../projects/core-lib/case/editor-source/lib/shared/domain';
+import { DraftService } from '../../projects/core-lib/case/editor-source/lib/shared/services/draft/draft.service';
+import { HttpErrorService, HttpService } from '../../projects/core-lib/case/editor-source/lib/shared/services/http';
+
+const eventData = { event: { id: 'create', summary: 'Summary', description: 'Description' }, event_token: 'token' } as CaseEventData;
+
+function setup() {
+  const http = {
+    get: vi.fn<HttpService['get']>(() => of({ case_id: '123' })),
+    post: vi.fn<HttpService['post']>(() => of({ id: 'draft-123' })),
+    put: vi.fn<HttpService['put']>(() => of({ id: 'draft-123' })),
+    delete: vi.fn<HttpService['delete']>(() => of({}))
+  };
+  const config = {
+    getCreateOrUpdateDraftsUrl: vi.fn(() => '/case-types/CASE/drafts'),
+    getViewOrDeleteDraftsUrl: vi.fn((id: string) => `/drafts/${id}`)
+  };
+  const errors = { setError: vi.fn() };
+  const service = new DraftService(http as unknown as HttpService, config as unknown as AbstractAppConfig,
+    errors as unknown as HttpErrorService);
+  return { service, http, config, errors };
+}
+
+function expectHeaders(options: { headers?: HttpHeaders } | undefined, mediaType: string) {
+  expect(options?.headers?.get('experimental')).toBe('true');
+  expect(options?.headers?.get('Accept')).toBe(mediaType);
+  expect(options?.headers?.get('Content-Type')).toBe('application/json');
+}
+
+describe('DraftService Toolkit parity', () => {
+  it('creates a draft with the expected endpoint, body, and media type', async () => {
+    const { service, http } = setup();
+    await expect(firstValueFrom(service.createDraft('CASE', eventData))).resolves.toEqual({ id: 'draft-123' });
+    expect(http.post).toHaveBeenCalledOnce();
+    const [url, body, options] = http.post.mock.calls[0];
+    expect(url).toBe('/case-types/CASE/drafts');
+    expect(body).toBe(eventData);
+    expect(options.observe).toBe('body');
+    expectHeaders(options, DraftService.V2_MEDIATYPE_DRAFT_CREATE);
+  });
+
+  it('updates a draft with its normalized identifier and update media type', async () => {
+    const { service, http } = setup();
+    await expect(firstValueFrom(service.createOrUpdateDraft('CASE', `${DRAFT_PREFIX}123`, eventData)))
+      .resolves.toEqual({ id: 'draft-123' });
+    expect(http.put).toHaveBeenCalledOnce();
+    const [url, body, options] = http.put.mock.calls[0];
+    expect(url).toBe('/case-types/CASE/drafts/123');
+    expect(body).toBe(eventData);
+    expect(options.observe).toBe('body');
+    expectHeaders(options, DraftService.V2_MEDIATYPE_DRAFT_UPDATE);
+    expect(http.post).not.toHaveBeenCalled();
+  });
+
+  it('routes an absent draft identifier through create', async () => {
+    const { service, http } = setup();
+    await firstValueFrom(service.createOrUpdateDraft('CASE', '', eventData));
+    expect(http.post).toHaveBeenCalledOnce();
+    expect(http.put).not.toHaveBeenCalled();
+  });
+
+  it('reads and deletes using the normalized draft identifier and operation media types', async () => {
+    const { service, http, config } = setup();
+    await firstValueFrom(service.getDraft(`${DRAFT_PREFIX}123`));
+    await firstValueFrom(service.deleteDraft(`${DRAFT_PREFIX}123`));
+    expect(config.getViewOrDeleteDraftsUrl).toHaveBeenNthCalledWith(1, '123');
+    expect(config.getViewOrDeleteDraftsUrl).toHaveBeenNthCalledWith(2, '123');
+    expect(http.get).toHaveBeenCalledOnce();
+    expect(http.delete).toHaveBeenCalledOnce();
+    expectHeaders(http.get.mock.calls[0][1], DraftService.V2_MEDIATYPE_DRAFT_READ);
+    expectHeaders(http.delete.mock.calls[0][1], DraftService.V2_MEDIATYPE_DRAFT_DELETE);
+  });
+
+  it('records and rethrows the original error for each draft operation', async () => {
+    const { service, http, errors } = setup();
+    const failure = new Error('draft request failed');
+    http.post.mockReturnValue(throwError(() => failure));
+    http.put.mockReturnValue(throwError(() => failure));
+    http.get.mockReturnValue(throwError(() => failure));
+    http.delete.mockReturnValue(throwError(() => failure));
+
+    const operations = [
+      service.createDraft('CASE', eventData),
+      service.updateDraft('CASE', '123', eventData),
+      service.getDraft(`${DRAFT_PREFIX}123`),
+      service.deleteDraft(`${DRAFT_PREFIX}123`)
+    ];
+    for (const operation of operations) {
+      await expect(firstValueFrom(operation)).rejects.toBe(failure);
+    }
+    expect(errors.setError).toHaveBeenCalledTimes(4);
+    for (let index = 0; index < 4; index += 1) {
+      expect(errors.setError).toHaveBeenNthCalledWith(index + 1, failure);
+    }
+  });
+});

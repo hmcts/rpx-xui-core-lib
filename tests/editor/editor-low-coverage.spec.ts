@@ -315,6 +315,25 @@ describe('Editor low-coverage behavior contracts', () => {
     expect(changed).toHaveBeenLastCalledWith(null);
     expect(touched).toHaveBeenCalledTimes(2);
 
+    component.day = 31;
+    component.month = 2;
+    component.year = 2026;
+    component.updateDate();
+    expect(changed).toHaveBeenLastCalledWith(null);
+    expect(changed).not.toHaveBeenLastCalledWith(new Date(2026, 2, 3));
+
+    component.day = 29;
+    component.month = 2;
+    component.year = 2024;
+    component.updateDate();
+    expect(changed).toHaveBeenLastCalledWith(new Date(2024, 1, 29));
+
+    component.day = 29;
+    component.month = 2;
+    component.year = 2023;
+    component.updateDate();
+    expect(changed).toHaveBeenLastCalledWith(null);
+
     component.setDisabledState(true);
     expect(component.disabled).toBe(true);
     component.setDisabledState(false);
@@ -443,5 +462,29 @@ describe('Editor low-coverage behavior contracts', () => {
     component.ngOnDestroy();
     expect(pageSubscription.closed).toBe(true);
     expect(formSubscription.closed).toBe(true);
+  });
+
+  it('does not attach a form subscription after destruction while the page-change timer is pending', () => {
+    vi.useFakeTimers();
+    try {
+      const pageChangeSubject = new Subject<boolean>();
+      const valuesChanged = vi.fn();
+      const formGroup = new FormGroup({ name: new FormControl('Initial') });
+      const component = Object.assign(new CaseEditFormComponent({ sanitise: (value: unknown) => value } as never), {
+        formGroup, pageChangeSubject, valuesChanged: { emit: valuesChanged }
+      }) as CaseEditFormComponent;
+
+      component.ngAfterViewInit();
+      pageChangeSubject.next(true);
+      component.ngOnDestroy();
+      vi.runOnlyPendingTimers();
+
+      formGroup.get('name')?.setValue('Changed after destroy');
+      vi.advanceTimersByTime(200);
+
+      expect(valuesChanged).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

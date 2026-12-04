@@ -57,7 +57,7 @@
   },
   {
     "id": "viewer-metadata",
-    "selection": "Core optional 4.2.48 || 4.2.49; prospective and frozen Webapp/MO select 4.2.49",
+    "selection": "Core optional peer 4.2.49, matching Toolkit 7.4.28 at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a and the pinned Webapp/Manage Org masters. CommonLib 3.2.29 at 880125eec3a561ba5e4938a4fed8a6077688fb0e has no direct Media Viewer requirement. The 4.2.48 artifact evidence is historical and does not establish current peer support",
     "conflict": "Viewer 4.2.49 FESM imports undeclared lodash and its PDF asset retains a Node canvas path",
     "required_proof": "External source/metadata ownership and asset/runtime proof; root hoisting does not repair metadata",
     "status": "blocked"

@@ -59,6 +59,16 @@ describe('ReadFieldsFilterPipe remaining public branch behavior', () => {
     expect(result[0].hidden).toBe(false);
   });
 
+  it('strips the collection parent prefix when evaluating the hydrated row value', () => {
+    const status = Object.assign(field('status', 'Text'), { show_condition: 'rows.status="Open"' });
+    const root = field('rows', 'Complex', { status: 'Open' }, [status]);
+
+    const result = new ReadFieldsFilterPipe().transform(root, true, undefined, true);
+
+    expect(result).toHaveLength(1);
+    expect(result[0].hidden).toBe(false);
+  });
+
   it('handles an empty form context and filters an empty unlabeled label field', () => {
     const parentForm = new FormGroup({ data: new FormControl(null) });
     const emptyForm = parentForm.controls.data;

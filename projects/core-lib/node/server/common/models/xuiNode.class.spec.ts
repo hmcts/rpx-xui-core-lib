@@ -6,6 +6,8 @@ import { XuiNodeMiddlewareInterface } from './xuiNodeMiddleware.interface'
 import { createMock } from '@golevelup/ts-jest';
 import { createMockPassportRequest } from './test/passportRequest.mock'
 import { Strategy } from '../../auth/models/strategy.class'
+import { OpenID } from '../../auth/oidc/models/openid.class'
+import { Issuer } from 'openid-client'
 import { XuiLogger } from '../util/debug.logger'
 
 class DelayedStrategy extends Strategy {
@@ -279,4 +281,43 @@ test('defaultAuthenticate, unauthenticated', () => {
     expect(resp.status).toHaveBeenCalledWith(401)
     expect(resp.send).toHaveBeenCalledWith({ message: 'Unauthorized' })
     expect(next).not.toHaveBeenCalled()
+})
+
+
+test('a recovered discovery dependency admits concurrent requests without registering middleware again', async () => {
+    const logger = createMock<typeof console>()
+    const authRouter = createRouter()
+    const nodeRouter = createRouter()
+    const strategy = new OpenID(authRouter, logger)
+    const unavailable = Object.assign(new Error('synthetic discovery unavailable'), { code: 'ECONNREFUSED' })
+    const issuer = new Issuer({ issuer: 'https://idam.test', authorization_endpoint: 'https://idam.test/auth', token_endpoint: 'https://idam.test/token' })
+    const discover = jest.spyOn(strategy, 'discoverIssuer').mockRejectedValueOnce(unavailable).mockRejectedValueOnce(unavailable).mockResolvedValue(issuer)
+    const useStrategy = jest.spyOn(strategy, 'useStrategy').mockImplementation(() => {})
+    for (const method of ['serializeUser', 'deserializeUser', 'initializeTrustProxy', 'initializePassport', 'initializeSession', 'initializeKeepAlive', 'initialiseCSRF', 'addHeaders'] as const) {
+        jest.spyOn(strategy, method).mockImplementation(() => {})
+    }
+    const xuiNode = new XuiNode(nodeRouter, ['auth'], logger)
+    jest.spyOn(xuiNode, 'importMiddleware').mockResolvedValue({ oidc: strategy } as unknown as Awaited<ReturnType<typeof xuiNode.importMiddleware>>)
+    const configure = jest.spyOn(strategy, 'configure')
+    const handler = xuiNode.configure({ auth: { oidc: authOptions } } as XuiNodeOptions)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    await expect(strategy.waitUntilReady()).rejects.toBe(unavailable)
+    const failed = jest.fn()
+    handler(createMockPassportRequest(null), createMock<Response>(), failed)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(failed).toHaveBeenCalledWith(unavailable)
+    expect(nodeRouter).not.toHaveBeenCalled()
+    handler(createMockPassportRequest(null), createMock<Response>(), failed)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(discover).toHaveBeenCalledTimes(2)
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 60000)
+    const next = jest.fn()
+    for (let index = 0; index < 10; index += 1) handler(createMockPassportRequest(null), createMock<Response>(), next)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(nodeRouter).toHaveBeenCalledTimes(10)
+    expect(next).not.toHaveBeenCalled()
+    expect(discover).toHaveBeenCalledTimes(3)
+    expect(useStrategy).toHaveBeenCalledTimes(1)
+    expect(configure).toHaveBeenCalledTimes(1)
+    expect(nodeRouter.use).toHaveBeenCalledTimes(1)
 })

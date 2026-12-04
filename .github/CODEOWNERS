@@ -1,1 +1,15 @@
 *   @hmcts/exui-team
+
+# Changes to executable tooling and its integrity records need repository-admin review.
+/.github/ @hmcts/xui-admins
+/.yarn/ @hmcts/xui-admins
+/.yarnrc.yml @hmcts/xui-admins
+/yarn.lock @hmcts/xui-admins
+/tests/reporters/vendor-odhin.py @hmcts/xui-admins
+/tests/reporters/upstream-1.1.8.files.json @hmcts/xui-admins
+/tests/fixtures/compatibility/ @hmcts/xui-admins
+/scripts/verify-yarn-release.mjs @hmcts/xui-admins
+/scripts/native-dependency-integrity.mjs @hmcts/xui-admins
+/scripts/update-native-dependency-integrity.mjs @hmcts/xui-admins
+/tests/native-dependency-integrity.json @hmcts/xui-admins
+/tests/reporters/upstream-1.1.8.provenance.json @hmcts/xui-admins

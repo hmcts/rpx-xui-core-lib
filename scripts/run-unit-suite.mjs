@@ -16,8 +16,8 @@ export const unitLayers = [
   ['i18nUnit', 'i18n'], ['editorUnit', 'editor']
 ];
 
-/** @param {(command: string, args: string[], options: import('node:child_process').SpawnSyncOptions) => { status?: number | null, signal?: string, error?: Error }} [execute] */
-export function runUnitLayers(root, execute = spawnSync) {
+/** @param {(command: string, args: string[], options: import('node:child_process').SpawnSyncOptions) => ({ status?: number | null, signal?: string, error?: Error } | Promise<{ status?: number | null, signal?: string, error?: Error }>)} [execute] */
+export async function runUnitLayers(root, execute = spawnSync) {
   const receipts = [], support = [];
   for (const [lane, command] of unitLayers) {
     const internallyRecorded = ['nodeServerUnit', 'i18nUnit', 'editorUnit'].includes(lane);
@@ -26,7 +26,7 @@ export function runUnitLayers(root, execute = spawnSync) {
     if (lane === 'nodeUnit') rmSync(resolve(root, supportPath), { force: true });
     const args = lane === 'i18nUnit' || lane === 'editorUnit'
       ? ['scripts/run-vitest-contracts.mjs', command] : ['scripts/core-yarn.mjs', command];
-    const result = execute(process.execPath, args, { cwd: root, env: process.env, stdio: 'inherit' });
+    const result = await execute(process.execPath, args, { cwd: root, env: process.env, stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Native unit lane ${lane} exited ${result.status ?? result.signal}`);
     if (preparation) recordNativeJUnit(root, preparation);
@@ -39,7 +39,7 @@ export function runUnitLayers(root, execute = spawnSync) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.length !== 2) throw new Error('Native unit suite takes no arguments');
   const root = fileURLToPath(new URL('../', import.meta.url));
-  withEvidenceRunLock(root, () => {
+  await withEvidenceRunLock(root, async execute => {
     let sourceSnapshot;
     try { sourceSnapshot = requireBuiltSourceSnapshot(root); }
     catch (error) { throw new Error('Native unit suite requires a current normal Core build. Run yarn build, then yarn test:unit.', { cause: error }); }
@@ -48,7 +48,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     try {
       rmSync(resolve(root, 'test-results/native-junit'), { recursive: true, force: true });
       mkdirSync(resolve(root, 'test-results/native-junit'), { recursive: true });
-      const { receipts, support } = runUnitLayers(root);
+      const { receipts, support } = await runUnitLayers(root, execute);
       const manifest = { schemaVersion: 1, completed: true, scope: 'Native product tests only; excludes browser drivers, packaging and full-suite acceptance',
         ...currentIdentity(root), sourceSnapshot, lanes: receipts, support };
       writeFileSync(resolve(root, 'test-results/native-junit/manifest.json'), JSON.stringify(manifest, null, 2) + '\n');

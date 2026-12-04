@@ -8,13 +8,30 @@ const yaml = require('js-yaml');
 
 const workflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/odhin-pages.yml'), 'utf8'));
 const ciWorkflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/ci.yml'), 'utf8'));
-const locateArtifact = workflow.jobs.publish.steps.find((step) => step.name === "Locate this run's report artifact");
+const reconcile = workflow.jobs.publish.steps.find((step) => step.id === 'report');
+const stagePages = workflow.jobs.publish.steps.find((step) => step.name === 'Stage bounded Pages report view');
+const pagesUpload = workflow.jobs.publish.steps.find((step) => step.name === 'Upload report site');
 const wait = workflow.jobs.publish.steps.find((step) => step.name === 'Wait for Pages artifact visibility');
 const ciSteps = ciWorkflow.jobs.build.steps;
 
 test('Pages publisher is limited to master and excludes cancelled source runs', () => {
   assert.deepEqual(workflow.on.workflow_run.branches, ['master']);
   assert.match(workflow.jobs.publish.if, /workflow_run\.conclusion != 'cancelled'/);
+  assert.equal(workflow.concurrency['cancel-in-progress'], false, 'running reconciliation completes before a later run scans for gaps');
+  assert.ok(reconcile, 'Pages workflow needs the history reconciliation step');
+  assert.match(reconcile.run, /reconcile-odhin-history\.cjs/);
+  assert.equal(workflow.jobs.publish.steps[0].with['fetch-depth'], 0, 'ancestry checks need the current default branch history');
+  assert.match(stagePages.run, /--max-runs 20 --max-bytes 786432000/);
+  assert.equal(pagesUpload.with.path, 'odhin-pages', 'Pages deploys the bounded snapshot, not the full archive branch');
+  assert.ok(workflow.jobs.publish['timeout-minutes'] >= 60, 'catch-up may need to reconcile several lost pending runs');
+});
+
+test('source Odhín artifacts record the workflow attempt in the artifact name', () => {
+  const upload = ciSteps.find((candidate) => candidate.name === 'Retain Odhín reports, including failed tests');
+  assert.ok(upload);
+  assert.equal(upload.with.name, 'core-lib-odhin-attempt-${{ github.run_attempt }}');
+  assert.match(reconcile.env.SOURCE_WORKFLOW_ID, /workflow_run\.workflow_id/);
+  assert.match(reconcile.run, /reconcile-odhin-history/);
 });
 
 test('source CI validates and retains browser reports after the contract command fails', () => {
@@ -33,43 +50,6 @@ test('CI allows final required-report verification to finish before the build jo
   assert.ok(contracts['timeout-minutes'] >= 55, 'the report verification needs time after the test sequence');
   assert.ok(build['timeout-minutes'] >= contracts['timeout-minutes'] + 10,
     'the build job needs room to retain and link evidence after contract verification');
-});
-
-test('eligible source runs skip publication cleanly when no Odhín artifact was generated', () => {
-  assert.ok(locateArtifact, 'Pages workflow needs an artifact lookup step');
-  const dir = mkdtempSync(join(tmpdir(), 'core-pages-missing-report-'));
-  try {
-    writeFileSync(join(dir, 'gh'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
-    const summary = join(dir, 'summary');
-    const output = join(dir, 'output');
-    const result = spawnSync('bash', ['-c', locateArtifact.run], {
-      encoding: 'utf8',
-      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_STEP_SUMMARY: summary, GITHUB_OUTPUT: output, GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'hmcts/rpx-xui-core-lib', SOURCE_RUN: '42' },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.doesNotMatch(result.stdout, /::error::/);
-    assert.match(readFileSync(output, 'utf8'), /available=false/);
-    assert.match(readFileSync(summary, 'utf8'), /Open source run/);
-    assert.match(readFileSync(summary, 'utf8'), /No browser Odhín artifact was generated/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('eligible source runs enable publication when their Odhín artifact exists', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'core-pages-report-present-'));
-  try {
-    writeFileSync(join(dir, 'gh'), '#!/bin/sh\nprintf "12345\\n"\n', { mode: 0o755 });
-    const output = join(dir, 'output');
-    const result = spawnSync('bash', ['-c', locateArtifact.run], {
-      encoding: 'utf8',
-      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: join(dir, 'summary'), GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'hmcts/rpx-xui-core-lib', SOURCE_RUN: '42' },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(readFileSync(output, 'utf8'), /available=true/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
 });
 
 test('the browser reports are generated before the package admission lane can stop the sequence', () => {
@@ -130,4 +110,70 @@ test('Pages publication fails after a bounded wait when the artifact stays absen
   assert.equal(result.attempts, 20);
   assert.equal(result.sleeps.length, 19);
   assert.match(result.stderr, /github-pages artifact.*not visible/i);
+});
+
+test('publication rejects forks, PR events and other refs even when their artifact exists', () => {
+  const vm = require('node:vm');
+  const expression = workflow.jobs.publish.if.replace(/^\s*\$\{\{|\}\}\s*$/g, '');
+  function allowed(overrides = {}, repository = 'hmcts/rpx-xui-core-lib') {
+    return vm.runInNewContext(expression, { github: { repository, event: {
+      repository: { default_branch: 'master' },
+      workflow_run: { head_repository: { full_name: 'hmcts/rpx-xui-core-lib' }, head_branch: 'master', conclusion: 'success', event: 'push', ...overrides }
+    } } });
+  }
+  assert.equal(allowed(), true);
+  assert.equal(allowed({ event: 'workflow_dispatch' }), true);
+  assert.equal(allowed({ head_repository: { full_name: 'outsider/fork' } }), false);
+  assert.equal(allowed({ event: 'pull_request' }), false);
+  assert.equal(allowed({ head_branch: 'feature' }), false);
+  assert.equal(allowed({ conclusion: 'cancelled' }), false);
+});
+
+for (const status of ['identical', 'behind', 'ahead', 'diverged', '']) {
+  test(`publication validates default-branch ancestry: ${status || 'missing'}`, () => {
+    const step = workflow.jobs.publish.steps.find(item => item.name === 'Verify source commit belongs to the default branch');
+    assert.ok(step, 'must verify ancestry before downloading or executing reports');
+    assert.ok(workflow.jobs.publish.steps.indexOf(step) < workflow.jobs.publish.steps.indexOf(reconcile));
+    const dir = mkdtempSync(join(tmpdir(), 'core-pages-ancestry-'));
+    try {
+      writeFileSync(join(dir, 'gh'), '#!/bin/sh\n[ "$1" = api ] || exit 10\n[ "$2" = "repos/$GITHUB_REPOSITORY/compare/$DEFAULT_BRANCH...$SOURCE_SHA" ] || exit 11\n[ "$3" = --jq ] && [ "$4" = .status ] || exit 12\nprintf "%s\\n" "$COMPARE_STATUS"\n', { mode: 0o755 });
+      const result = spawnSync('bash', ['-c', step.run], { encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: 'hmcts/rpx-xui-core-lib', DEFAULT_BRANCH: 'master', SOURCE_SHA: 'a'.repeat(40), COMPARE_STATUS: status } });
+      assert.equal(result.status === 0, status === 'identical' || status === 'behind', result.stderr);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+}
+
+test('new PR runs can cancel superseded PR evidence while master evidence completes', () => {
+  assert.equal(ciWorkflow.concurrency['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}");
+});
+
+// A scheduled advisory check must not start the full browser migration gate.
+test('daily dependency verification runs the strict audit without the build lane', () => {
+  assert.deepEqual(ciWorkflow.on.schedule, [{ cron: '23 6 * * *' }]);
+  assert.equal(ciWorkflow.jobs.build.if, "${{ github.event_name != 'schedule' }}");
+  const audit = ciWorkflow.jobs['dependency-audit'];
+  assert.equal(audit.if, undefined);
+  assert.equal(audit['continue-on-error'], undefined);
+  const step = audit.steps.find(item => item.name === 'Audit runtime and development vulnerabilities');
+  assert.match(step.run, /--all --recursive --no-deprecations --json/);
+  assert.match(step.run, /exit "\$audit_status"/);
+});
+
+test('CI verifies release and native bytes before dependency build scripts can run', () => {
+  const scheduled = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/scheduled-assurance.yml'), 'utf8'));
+  const compatibility = yaml.load(readFileSync(join(__dirname, '../../.github/workflows/compatibility-matrix.yml'), 'utf8'));
+  let installs = 0;
+  for (const document of [ciWorkflow, scheduled, compatibility]) for (const job of Object.values(document.jobs)) {
+    for (const step of job.steps ?? []) {
+      if (!step.run?.includes('install --immutable')) continue;
+      installs += 1;
+      const release = step.run.indexOf('node scripts/verify-yarn-release.mjs');
+      const install = step.run.indexOf('install --immutable --mode=skip-build');
+      const verify = step.run.indexOf('node scripts/native-dependency-integrity.mjs');
+      assert.ok(release >= 0 && install > release && verify > install, 'release -> scriptless install -> native integrity');
+      const rebuild = step.run.indexOf('rebuild');
+      assert.ok(rebuild < 0 || rebuild > verify, 'native verification precedes dependency rebuild');
+    }
+  }
+  assert.equal(installs, 5);
 });

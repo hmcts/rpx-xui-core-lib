@@ -11,7 +11,6 @@
         <span class="text-16">{{columnsAllLabels[heading].label | rpxTranslate}}</span>
         <a href="#"
            (click)="sortRowsByColumns(heading); $event.preventDefault()"
-           (keyup.enter)="sortRowsByColumns(heading)"
            class="sort-widget"
            [attr.aria-label]="'Sort ' + columnsAllLabels[heading].label | rpxTranslate"
            [innerHTML]="sortWidget(columnsAllLabels[heading])"></a>

@@ -8,8 +8,8 @@ import { FormValueService } from '../../../services/form/form-value.service';
 @Injectable()
 export class PlaceholderService {
 
-    public resolvePlaceholders(pageFormFields: object, stringToResolve: string): string {
-        const ps = new PlaceholderService.PlaceholderSubstitutor({pageFormFields, stringToResolve});
+    public resolvePlaceholders(pageFormFields: object, stringToResolve: string, escapeMarkdownValues = false): string {
+        const ps = new PlaceholderService.PlaceholderSubstitutor({pageFormFields, stringToResolve, escapeMarkdownValues});
         return ps.resolvePlaceholders();
     }
 
@@ -22,6 +22,7 @@ export namespace PlaceholderService {
         private static readonly MAX_WORK_UNITS = 64_000_000;
         private static readonly MAX_ROOT_FIELD_VISITS = 1_000_000;
         private static readonly MAX_INTERMEDIATE_TEXT_UNITS = 4_000_000;
+        private static readonly MAX_RESOLUTION_PASSES = 10_000;
 
         private static readonly PLACEHOLDER_CONTENT_PATTERN = /^[a-zA-Z0-9_.\]\[]+$/;
         private static readonly PLACEHOLDER_PATTERN = /\$\{[a-zA-Z0-9_.\]\[]+\}/;
@@ -46,31 +47,45 @@ ___
         private readonly resolvedFormValues: Record<string, unknown>[] = [];
         private readonly pageFormFields: object;
         private readonly originalStringToResolve: string;
+        private readonly escapeMarkdownValues: boolean;
         private workUnits = 0;
         private rootFieldVisits = 0;
         private limitReached = false;
+        private pageFormFieldsClone: object | undefined;
+        private hasPageFormFieldsClone = false;
 
         private static wrapPlaceholder(str: string): string {
             return `${this.PLACEHOLDER_START}${str}${this.PLACEHOLDER_END}`;
         }
 
-        constructor(values: { stringToResolve: string, pageFormFields: object }) {
+        constructor(values: { stringToResolve: string, pageFormFields: object, escapeMarkdownValues?: boolean }) {
             this.stringToResolve = values.stringToResolve;
             this.originalStringToResolve = values.stringToResolve;
             this.pageFormFields = values.pageFormFields;
+            this.escapeMarkdownValues = values.escapeMarkdownValues ?? false;
         }
 
         public resolvePlaceholders(): string {
             this.workUnits = 0;
             this.rootFieldVisits = 0;
             this.limitReached = false;
+            this.pageFormFieldsClone = undefined;
+            this.hasPageFormFieldsClone = false;
 
             if (typeof this.stringToResolve === 'string'
                 && this.stringToResolve.length > PlaceholderSubstitutor.MAX_INTERMEDIATE_TEXT_UNITS) {
                 this.limitReached = true;
             }
 
+            let priorString: string | undefined;
+            let twoPassesAgo: string | undefined;
+            let resolutionPasses = 0;
             while (!this.limitReached && this.hasUnresolvedPlaceholder()) {
+                if (++resolutionPasses > PlaceholderSubstitutor.MAX_RESOLUTION_PASSES) {
+                    this.limitReached = true;
+                    break;
+                }
+                const currentString = this.stringToResolve;
                 this.resetPlaceholderSubstitutor();
                 while (!this.limitReached && this.doesPlaceholderContainCollectionItems()) {
                     while (!this.limitReached && this.isScanningStringToResolve()) {
@@ -89,6 +104,12 @@ ___
                         this.appendOriginalStringIfCollectionItemAsPlaceholder();
                     }
                 }
+                if (this.stringToResolve === currentString || this.stringToResolve === twoPassesAgo) {
+                    this.limitReached = true;
+                    break;
+                }
+                twoPassesAgo = priorString;
+                priorString = currentString;
             }
             if (this.limitReached) {
                 this.stringToResolve = this.originalStringToResolve;
@@ -288,21 +309,29 @@ ___
 
         private getNumberOfCollectionItemsIfAny(): number {
             const fieldIds = this.fieldIdToSubstitute.split('.');
-            if (!this.chargePageFormFieldsClone()) {
-                return 1;
+            if (!this.hasPageFormFieldsClone) {
+                if (!this.chargePageFormFieldsClone()) {
+                    return 1;
+                }
+                this.pageFormFieldsClone = FieldsUtils.cloneObject(this.pageFormFields);
+                this.hasPageFormFieldsClone = true;
             }
-            let pageFormFieldsClone = FieldsUtils.cloneObject(this.pageFormFields);
+            let pageFormFieldsClone = this.pageFormFieldsClone as Record<string, unknown>;
             let numberCollectionItemsAsPlaceholder = 1;
 
             // tslint:disable-next-line
             for (let index = 0; index < fieldIds.length; index++) {
-                if (FieldsUtils.isCollection(pageFormFieldsClone)) {
+                if (Array.isArray(pageFormFieldsClone)) {
                     numberCollectionItemsAsPlaceholder = pageFormFieldsClone.length;
                     break;
                 } else if (pageFormFieldsClone[fieldIds[index]] === undefined) {
                     break;
                 } else {
-                    pageFormFieldsClone = pageFormFieldsClone[fieldIds[index]];
+                    const child = pageFormFieldsClone[fieldIds[index]];
+                    if (typeof child !== 'object' || child === null) {
+                        break;
+                    }
+                    pageFormFieldsClone = child as Record<string, unknown>;
                 }
             }
             return numberCollectionItemsAsPlaceholder;
@@ -322,7 +351,10 @@ ___
         }
 
         private substituteFromFormFields(): void {
-            this.doSubstitution(this.getSubstitutionValueOrEmpty());
+            const value = `${this.getSubstitutionValueOrEmpty()}`;
+            this.doSubstitution(this.escapeMarkdownValues
+                ? value.replace(/[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/g, match => `\\${match}`)
+                : value);
             if (!this.limitReached) {
                 this.resetScanIndexAfterSubstitution();
             }
@@ -368,15 +400,7 @@ ___
                 if (!this.consumeWork(nativeSearchUnits)) {
                     return;
                 }
-                replacementOutputLength = this.getNativeReplacementOutputLength(
-                    replacementValue,
-                    matchOffset,
-                    suffixLength - matchOffset - placeholder.length,
-                    placeholder.length
-                );
-                if (this.limitReached) {
-                    return;
-                }
+                replacementOutputLength = replacementValue.length;
                 if (!this.canAddTextUnits(sourceLength - placeholder.length, replacementOutputLength)) {
                     return;
                 }
@@ -388,36 +412,8 @@ ___
                 return;
             }
 
-            const replacedString = this.stringToResolve.substring(suffixStart).replace(placeholder, replacementValue);
+            const replacedString = this.stringToResolve.substring(suffixStart).replace(placeholder, () => replacementValue);
             this.stringToResolve = this.stringToResolve.substring(0, suffixStart).concat(replacedString);
-        }
-
-        private getNativeReplacementOutputLength(value: string, prefixLength: number, suffixLength: number, matchLength: number): number {
-            let outputLength = 0;
-            for (let index = 0; index < value.length; index++) {
-                const next = value.charAt(index + 1);
-                let addition = 1;
-                if (value.charAt(index) === '$') {
-                    if (next === '$') {
-                        index++;
-                    } else if (next === '&') {
-                        addition = matchLength;
-                        index++;
-                    } else if (next === '`') {
-                        addition = prefixLength;
-                        index++;
-                    } else if (next === "'") {
-                        addition = suffixLength;
-                        index++;
-                    }
-                }
-                if (addition > PlaceholderSubstitutor.MAX_INTERMEDIATE_TEXT_UNITS - outputLength) {
-                    this.limitReached = true;
-                    return 0;
-                }
-                outputLength += addition;
-            }
-            return outputLength;
         }
 
         private resetScanIndexAfterSubstitution(): void {

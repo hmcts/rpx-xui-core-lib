@@ -52,7 +52,7 @@
           class="node case-file__node"
           [attr.aria-label]="node.name"
           (click)="selectedNodeItem = node; clickedDocument.emit(node)"
-          [class.node--selected]="selectedNodeItem?.name === node.name">
+          [class.node--selected]="isSelectedNode(node)">
           <div class="node__icon" disabled aria-hidden="true">
             <img src="/assets/img/case-file-view/case-file-view-document.svg"
               class="node__iconImg"
@@ -75,6 +75,7 @@
             (downloadAction)="triggerDocumentAction('download', node)"
             (printAction)="triggerDocumentAction('print', node)"
             [allowMoving]="allowMoving"
+            [documentName]="node.name"
           >
           </ccd-case-file-view-folder-document-actions>
         </div>

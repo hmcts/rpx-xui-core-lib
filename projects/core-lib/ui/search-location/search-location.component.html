@@ -3,12 +3,11 @@
     [id]="inputId"
     [attr.aria-label]="accessibleLabel ? (accessibleLabel | rpxTranslate) : null"
     #char
-    (keydown)="removeInvalidString($event)"
     (input)="onInput()"
     [formControl]="searchTermFormControl"
     [matAutocomplete]="autoSearchLocation"
     class="govuk-input"
-    [attr.disabled]="disabled">
+    [disabled]="disabled">
   <mat-autocomplete class="mat-autocomplete-panel-extend" autoActiveFirstOption #autoSearchLocation="matAutocomplete">
     @if (filteredList$ | async; as filteredList) {
       @if (filteredList !== null) {

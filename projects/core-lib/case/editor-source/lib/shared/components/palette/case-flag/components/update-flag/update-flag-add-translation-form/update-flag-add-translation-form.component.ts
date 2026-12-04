@@ -40,8 +40,70 @@ export class UpdateFlagAddTranslationFormComponent extends AbstractJourneyCompon
     const flagDetail = this.selectedFlag?.flagDetailDisplay?.flagDetail;
     this.formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION, new FormControl(flagDetail?.otherDescription));
     this.formGroup.addControl(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH, new FormControl(flagDetail?.otherDescription_cy));
-    this.formGroup.addControl(CaseFlagFormFields.COMMENTS, new FormControl(flagDetail?.flagComment));
-    this.formGroup.addControl(CaseFlagFormFields.COMMENTS_WELSH, new FormControl(flagDetail?.flagComment_cy));
+
+    // The prior UpdateFlag step shows one localized comments control. The translation screen is different: its explicit
+    // COMMENTS and COMMENTS_WELSH fields always mean source and Welsh text, regardless of interface locale.
+    const currentComments = this.formGroup.get(CaseFlagFormFields.COMMENTS) as
+      (FormControl & {
+        editedLanguage?: string;
+        displayedLanguage?: string;
+        commentsMode?: 'localized' | 'translation';
+        englishSourceValue?: unknown;
+        initialDisplayValue?: unknown;
+      }) | null;
+    const currentWelshComments = this.formGroup.get(CaseFlagFormFields.COMMENTS_WELSH) as FormControl | null;
+    const isTranslationMode = currentComments?.commentsMode === 'translation' && !!currentWelshComments;
+    const hasLocalizedControl = currentComments?.commentsMode === 'localized';
+    const displayedLanguage = currentComments?.displayedLanguage ?? currentComments?.editedLanguage;
+    const savedDisplayValue = displayedLanguage === 'cy'
+      ? flagDetail?.flagComment_cy || flagDetail?.flagComment
+      : flagDetail?.flagComment || flagDetail?.flagComment_cy;
+    const localizedValueChanged = !!currentComments && (
+      currentComments.dirty || currentComments.value !== (currentComments.initialDisplayValue ?? savedDisplayValue)
+    );
+    let sourceComments = isTranslationMode
+      ? currentComments.value
+      : hasLocalizedControl
+        ? currentComments.englishSourceValue ?? flagDetail?.flagComment
+        : currentWelshComments
+          ? currentComments?.value ?? flagDetail?.flagComment
+          : flagDetail?.flagComment;
+    let welshComments = isTranslationMode
+      ? currentWelshComments.value
+      : currentWelshComments?.value ?? flagDetail?.flagComment_cy;
+    if (hasLocalizedControl && localizedValueChanged) {
+      const editedLanguage = currentComments.editedLanguage ?? displayedLanguage;
+      if (editedLanguage === 'cy') {
+        welshComments = currentComments.value;
+      } else if (editedLanguage === 'en') {
+        sourceComments = currentComments.value;
+      }
+    } else if (!hasLocalizedControl && !isTranslationMode && currentComments && !currentWelshComments) {
+      const fallbackLanguage = currentComments.displayedLanguage ?? currentComments.editedLanguage ??
+        (flagDetail?.flagComment_cy && !flagDetail?.flagComment ? 'cy' : 'en');
+      const savedValue = fallbackLanguage === 'cy' ? flagDetail?.flagComment_cy : flagDetail?.flagComment;
+      if (currentComments.dirty || currentComments.value !== savedValue) {
+        if (fallbackLanguage === 'cy') {
+          welshComments = currentComments.value;
+        } else {
+          sourceComments = currentComments.value;
+        }
+      }
+    }
+    const sourceCommentsControl = new FormControl(sourceComments) as FormControl & {
+      editedLanguage?: string;
+      displayedLanguage?: string;
+      commentsMode?: 'localized' | 'translation';
+      englishSourceValue?: unknown;
+      initialDisplayValue?: unknown;
+    };
+    sourceCommentsControl.editedLanguage = 'en';
+    sourceCommentsControl.displayedLanguage = 'en';
+    sourceCommentsControl.commentsMode = 'translation';
+    sourceCommentsControl.englishSourceValue = sourceComments;
+    sourceCommentsControl.initialDisplayValue = sourceComments;
+    this.formGroup.setControl(CaseFlagFormFields.COMMENTS, sourceCommentsControl);
+    this.formGroup.setControl(CaseFlagFormFields.COMMENTS_WELSH, new FormControl(welshComments));
   }
 
   public ngOnDestroy(): void {

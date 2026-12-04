@@ -130,9 +130,8 @@ export class DueDateComponent implements OnChanges, AfterContentChecked {
   // If fromDate is BEFORE toDate, it will be a positive number.
   // If fromDate is AFTER toDate, it will be a negative number.
   private getDaysDifference(fromDate: Date, toDate: Date): number {
-    const fromEpoch = fromDate.getTime();
-    const toEpoch = toDate.getTime();
-    const diffSecs = Math.floor((toEpoch - fromEpoch) / 1000);
-    return Math.floor(diffSecs / SECONDS_IN_A_DAY);
+    const fromDay = Date.UTC(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+    const toDay = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+    return Math.round((toDay - fromDay) / (SECONDS_IN_A_DAY * 1000));
   }
 }

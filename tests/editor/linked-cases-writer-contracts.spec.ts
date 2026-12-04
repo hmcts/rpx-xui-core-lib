@@ -118,6 +118,21 @@ async function mount(options: { trigger: string; links: SerializedLink[]; remove
 }
 
 describe('Linked cases writer public composition', () => {
+  it('keeps page headings outside the writer when it initializes', async () => {
+    const pageHeading = document.createElement('h1');
+    pageHeading.className = 'govuk-heading-l';
+    pageHeading.textContent = 'Page title';
+    document.body.prepend(pageHeading);
+
+    try {
+      await mount({ trigger: LinkedCasesEventTriggers.LINK_CASES, links: [link('CASE-456', 'CLRC002')] });
+      expect(pageHeading.isConnected).toBe(true);
+      expect(pageHeading.textContent).toBe('Page title');
+    } finally {
+      pageHeading.remove();
+    }
+  });
+
   it('serializes selected links to the host field and submit form when the link-cases journey completes', async () => {
     const selected = [link('CASE-456', 'CLRC002'), link('CASE-789', 'CLRC003')];
     const { fixture: rendered, writer, editForm, editData } = await mount({ trigger: LinkedCasesEventTriggers.LINK_CASES, links: selected });

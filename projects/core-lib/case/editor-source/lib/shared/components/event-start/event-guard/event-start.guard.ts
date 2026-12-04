@@ -38,7 +38,7 @@ export class EventStartGuard implements CanActivate {
     const taskId = route.queryParams['tid'];
     // check if we have the case details in the case notifier
     // if not, then fetch the case details using case notifier
-    const caseDataObservable = (!this.jurisdiction || !this.caseType || !this.caseId) ?
+    const caseDataObservable = (!this.jurisdiction || !this.caseType || !this.caseId || this.caseId !== caseId) ?
       this.caseNotifier.fetchAndRefresh(caseId).pipe(
         tap((caseDetails) => {
           this.jurisdiction = caseDetails?.case_type?.jurisdiction?.id;

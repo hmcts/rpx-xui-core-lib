@@ -1,0 +1,39 @@
+diff --git a/dist/provider.js b/dist/provider.js
+index 2faed405297efdf9d5030304ba1cb5190b58dcb0..58e14c46814d0f4ce838202290c28ff651f51c88 100644
+--- a/dist/provider.js
++++ b/dist/provider.js
+@@ -1,4 +1,4 @@
+-import { existsSync, promises } from 'node:fs';
++import { statSync, promises } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import { mergeProcessCovs } from '@bcoe/v8-coverage';
+ import astV8ToIstanbul from 'ast-v8-to-istanbul';
+@@ -16,6 +16,13 @@ var version = "4.1.12";
+ 
+ const FILE_PROTOCOL = "file://";
+ const debug = createDebug("vitest:coverage");
++function isSourceFile(filename) {
++	try {
++		return statSync(filename).isFile();
++	} catch {
++		return false;
++	}
++}
+ class V8CoverageProvider extends BaseCoverageProvider {
+ 	name = "v8";
+ 	version = version;
+@@ -52,12 +59,12 @@ class V8CoverageProvider extends BaseCoverageProvider {
+ 		// Include untested files when all tests were run (not a single file re-run)
+ 		// or if previous results are preserved by "cleanOnRerun: false"
+ 		if (this.options.include != null && (allTestsRun || !this.options.cleanOnRerun)) {
+-			const coveredFiles = coverageMap.files();
++			const coveredFiles = coverageMap.files().filter(isSourceFile);
+ 			const untestedCoverage = await this.getCoverageMapForUncoveredFiles(coveredFiles);
+ 			coverageMap.merge(untestedCoverage);
+ 		}
+ 		coverageMap.filter((filename) => {
+-			const exists = existsSync(filename);
++			const exists = isSourceFile(filename);
+ 			if (this.options.excludeAfterRemap) {
+ 				return exists && this.isIncluded(filename);
+ 			}

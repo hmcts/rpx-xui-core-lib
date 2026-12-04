@@ -266,7 +266,10 @@ export class SearchFiltersComponent implements OnInit {
   private setFocusToTop() {
     window.scrollTo(0, 0);
 
-    const topContainer = document.getElementById(this.resultsHeadingId ?? 'search-result-heading__text');
+    const topContainer = this.resultsHeadingId == null
+      ? document.getElementById('search-result-heading__text')
+        ?? document.querySelector<HTMLElement>('caption .search-result-heading__text')
+      : document.getElementById(this.resultsHeadingId);
     if (topContainer) {
       topContainer.focus();
     }

@@ -55,9 +55,8 @@ export function formatPostcodeAddress<T extends NormalizedPostcodeAddress>(addre
 }
 
 function titleCase(sentence: string): string {
-  sentence = sentence.toLowerCase();
-  sentence.split(' ').forEach(token => {
-    sentence = sentence.replace(token, token.charAt(0).toUpperCase() + token.slice(1));
-  });
-  return sentence;
+  return sentence.toLowerCase().split(/(\s+)/).map(token => {
+    if (!token || /^\s+$/.test(token)) return token;
+    return token.charAt(0).toUpperCase() + token.slice(1);
+  }).join('');
 }

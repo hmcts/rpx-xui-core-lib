@@ -144,19 +144,21 @@ describe('Case edit navigation and completion contract', () => {
     expect(component.getStatus({ callback_response_status: 'CALLBACK_ERROR', delete_draft_response_status: 'Deleted' })).toBe('CALLBACK_ERROR');
   });
 
-  it('restores the saved event URL after a refresh and displays the redirect notice', () => {
+  it('restores the full saved event URL after a refresh and displays the redirect notice', () => {
     const removeItem = vi.fn();
     const navigate = vi.fn();
+    const navigateByUrl = vi.fn();
     const route = {};
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
-      isPageRefreshed: true, initialUrl: '/cases/CASE-8/event/start', isRefreshModalVisible: false,
-      sessionStorageService: { removeItem }, router: { navigate }, route, eventTrigger: { wizard_pages: [] }
+      isPageRefreshed: true, initialUrl: '/cases/CASE-8/event/start?tid=task-9&origin=worklist#description', isRefreshModalVisible: false,
+      sessionStorageService: { removeItem }, router: { navigate, navigateByUrl }, route, eventTrigger: { wizard_pages: [] }
     }) as CaseEditComponent;
 
     expect(component.checkPageRefresh()).toBe(true);
     expect(component.isRefreshModalVisible).toBe(true);
     expect(removeItem).toHaveBeenCalledExactlyOnceWith('eventUrl');
-    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/cases/CASE-8/event/start'], { relativeTo: route });
+    expect(navigateByUrl).toHaveBeenCalledExactlyOnceWith('/cases/CASE-8/event/start?tid=task-9&origin=worklist#description');
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('redirects direct submit entry to the earliest ordered wizard page', () => {

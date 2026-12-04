@@ -5,6 +5,9 @@
     "entryFile": "public-api.ts"
   },
   "assets": [
+    { "input": "case/notifier", "glob": "LICENCE", "output": "case/notifier" },
+    { "input": "case/selected-case", "glob": "LICENCE", "output": "case/selected-case" },
+    { "input": "case/share-case", "glob": "LICENCE", "output": "case/share-case" },
     { "input": "case/testing", "glob": "LICENCE", "output": "case/testing" },
     { "input": "util/json", "glob": "LICENCE", "output": "util/json" },
     { "input": "ui/service-messages", "glob": "LICENCE", "output": "ui/service-messages" },
@@ -370,6 +373,9 @@
     { "input": "case/query-qualification", "glob": "LICENCE", "output": "case/query-qualification" }
   ],
   "allowedNonPeerDependencies": [
+    "@types/express",
+    "@types/express-serve-static-core",
+    "tslib",
     "@types/express-session",
     "@types/node",
     "@types/passport-oauth2",

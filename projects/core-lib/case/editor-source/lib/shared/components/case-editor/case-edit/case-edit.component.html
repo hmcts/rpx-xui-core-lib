@@ -1,10 +1,11 @@
 <router-outlet></router-outlet>
 <!-- Simple centered modal shown on refresh -->
 <div *ngIf="isRefreshModalVisible" class="refresh-modal-backdrop">
-  <div class="refresh-modal">
-    <h2 class="heading-h2">Page refreshed</h2>
-    <p>{{ 'As the page has been refreshed mandatory data is now missing. You will be redirected to the first page of this event.' }}</p>
-    <p>{{ 'Please select Ok to continue.' }}</p>
-    <button class="button" (click)="onRefreshModalOk()">Ok</button>
+  <div class="refresh-modal" role="dialog" aria-modal="true" aria-labelledby="core-refresh-dialog-title"
+       cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+    <h2 id="core-refresh-dialog-title" class="heading-h2">{{ 'Page refreshed' | rpxTranslate }}</h2>
+    <p>{{ 'As the page has been refreshed mandatory data is now missing. You will be redirected to the first page of this event.' | rpxTranslate }}</p>
+    <p>{{ 'Please select Ok to continue.' | rpxTranslate }}</p>
+    <button type="button" class="button" cdkFocusInitial (click)="onRefreshModalOk()">{{ 'Ok' | rpxTranslate }}</button>
   </div>
 </div>

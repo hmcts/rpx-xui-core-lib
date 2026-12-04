@@ -20,6 +20,6 @@ export class WriteDateFieldComponent extends AbstractFieldWriteComponent impleme
   }
 
   public getId() {
-    return this.caseField.getHierachicalId();
+    return this.id();
   }
 }

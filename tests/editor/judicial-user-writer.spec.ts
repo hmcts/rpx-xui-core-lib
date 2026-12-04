@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
-import { CaseField, CaseNotifier, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseField, CaseNotifier, SessionStorageService, WizardPage } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
   CaseFlagRefdataService, FieldLabelPipe, FirstErrorPipe, FormValidatorsService, WriteJudicialUserFieldComponent
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
@@ -14,6 +14,7 @@ import {
   FieldTypeSanitiser, FormValueService, IsCompoundPipe, JudicialUserModel, JurisdictionService
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { PageValidationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/page-validation.service';
 import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,12 +38,13 @@ function judicialField(): CaseField {
 @Component({
   standalone: false,
   providers: [RpxTranslatePipe],
-  template: `<ccd-write-judicial-user-field *ngIf="visible" [caseField]="field" [formGroup]="form" />`
+  template: `<ccd-write-judicial-user-field *ngIf="visible" [caseField]="field" [formGroup]="form" [parent]="parent" />`
 })
 class JudicialHost {
   visible = true;
   field = judicialField();
   form = new FormGroup<Record<string, AbstractControl>>({ safe: new FormControl('Cadw’r testun') });
+  parent?: FormGroup;
 }
 interface Search {
   term: string;
@@ -54,7 +56,11 @@ interface Options {
   optional?: boolean;
   saved?: JudicialUserModel;
   caseTypeFailure?: boolean;
+  caseTypeEmpty?: boolean;
+  caseTypeNull?: boolean;
+  serviceNameFailure?: boolean;
   notifiedCaseType?: string;
+  nested?: boolean;
 }
 function render(fixture: ComponentFixture<JudicialHost>): void {
   fixture.changeDetectorRef.markForCheck();
@@ -84,9 +90,14 @@ async function mount(options: Options = {}) {
     })
   };
   const reference = {
-    getHmctsServiceDetailsByCaseType: vi.fn((id: string) => options.caseTypeFailure
-      ? throwError(() => new Error(`No service for ${id}`)) : of([{ service_code: 'CASE-SERVICE' }])),
-    getHmctsServiceDetailsByServiceName: vi.fn((name: string) => of([{ service_code: `FALLBACK-${name}` }]))
+    getHmctsServiceDetailsByCaseType: vi.fn((id: string) => {
+      if (options.caseTypeFailure) return throwError(() => new Error(`No service for ${id}`));
+      if (options.caseTypeEmpty) return of([]);
+      if (options.caseTypeNull) return of(null);
+      return of([{ service_code: 'CASE-SERVICE' }]);
+    }),
+    getHmctsServiceDetailsByServiceName: vi.fn((name: string) => options.serviceNameFailure
+      ? throwError(() => new Error(`No service for ${name}`)) : of([{ service_code: `FALLBACK-${name}` }]))
   };
   await TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, MatInputModule, NoopAnimationsModule],
@@ -99,6 +110,11 @@ async function mount(options: Options = {}) {
       { provide: RpxTranslationService, useValue: { getTranslation$: (value: string) => of(value) } }]
   }).compileComponents();
   const fixture = TestBed.createComponent(JudicialHost);
+  if (options.nested) {
+    const nestedParent = new FormGroup({});
+    fixture.componentInstance.form = new FormGroup<Record<string, AbstractControl>>({ Parent: nestedParent });
+    fixture.componentInstance.parent = nestedParent;
+  }
   if (options.optional) fixture.componentInstance.field.display_context = 'OPTIONAL';
   if (options.saved) fixture.componentInstance.field.value = {
     idamId: options.saved.idamId, personalCode: options.saved.personalCode
@@ -139,6 +155,57 @@ async function mount(options: Options = {}) {
 describe('Judicial writer real control lifecycle', () => {
   afterEach(() => TestBed.resetTestingModule());
 
+  it('removes nested autocomplete helpers while retaining declared case fields with similar names', () => {
+    const declaredSuffixField = Object.assign(new CaseField(), {
+      id: 'Notes_judicialUserControl', field_type: { id: 'Text', type: 'Text' }
+    });
+    const nestedField = Object.assign(new CaseField(), {
+      id: 'Parent', field_type: { id: 'Complex', type: 'Complex', complex_fields: [judicialField(), declaredSuffixField] }
+    });
+    const collectionField = Object.assign(new CaseField(), {
+      id: 'Rows', field_type: {
+        id: 'Collection', type: 'Collection',
+        collection_field_type: { id: 'Complex', type: 'Complex', complex_fields: [judicialField()] }
+      }
+    });
+    const opaqueField = Object.assign(new CaseField(), {
+      id: 'Opaque', field_type: { id: 'Custom', type: 'Custom' }
+    });
+    const incompleteComplexField = Object.assign(new CaseField(), {
+      id: 'Incomplete', field_type: { id: 'Complex', type: 'Complex', complex_fields: [] }
+    });
+    const data = {
+      Parent: {
+        Judge: { idamId: null as string | null, personalCode: null as string | null },
+        Judge_judicialUserControl: 'unselected query',
+        Notes_judicialUserControl: 'declared case value'
+      },
+      Rows: [{ id: 'row-1', value: {
+        Judge: { idamId: null as string | null, personalCode: null as string | null }, Judge_judicialUserControl: 'unselected query'
+      } }, { id: 'malformed-row', value: 'retain unknown collection value' }],
+      Opaque: { arbitrary: { custom: 'preserve' } },
+      Incomplete: { unknownShape: 'preserve incomplete schema data' },
+      undeclared: 'remove'
+    };
+
+    new FormValueService(new FieldTypeSanitiser()).clearNonCaseFields(data, [
+      nestedField, collectionField, opaqueField, incompleteComplexField
+    ]);
+
+    expect(data).toEqual({
+      Parent: {
+        Judge: { idamId: null as string | null, personalCode: null as string | null },
+        Notes_judicialUserControl: 'declared case value'
+      },
+      Rows: [
+        { id: 'row-1', value: { Judge: { idamId: null as string | null, personalCode: null as string | null } } },
+        { id: 'malformed-row', value: 'retain unknown collection value' }
+      ],
+      Opaque: { arbitrary: { custom: 'preserve' } },
+      Incomplete: { unknownShape: 'preserve incomplete schema data' }
+    });
+  });
+
   for (const optional of [false, true]) it(`registers ${optional ? 'optional' : 'mandatory'} auxiliary validation without changing case keys or a safe sibling`, async () => {
     const h = await mount({ optional });
     const host = h.fixture.componentInstance;
@@ -167,6 +234,36 @@ describe('Judicial writer real control lifecycle', () => {
     await h.select(ada);
     expect(h.input().value).toBe('Ada (ada@example.test)');
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: ada.idamId, personalCode: ada.personalCode } });
+  });
+
+  it.each([
+    ['empty service details', { caseTypeEmpty: true }],
+    ['null service details', { caseTypeNull: true }]
+  ] as const)('uses the service-name fallback when the primary lookup returns %s', async (_description, options) => {
+    const h = await mount(options);
+    const search = await h.request('Ada');
+
+    expect(h.reference.getHmctsServiceDetailsByServiceName).toHaveBeenCalledWith('JUR');
+    expect(search.service).toBe('FALLBACK-JUR');
+  });
+
+  it('keeps autocomplete alive when both service lookups fail and a later lookup recovers', async () => {
+    const h = await mount({ caseTypeFailure: true, serviceNameFailure: true });
+    h.type('Ada');
+    await vi.waitFor(() => expect(h.writer().invalidSearchTerm).toBe(true), { timeout: 3000 });
+    expect(h.searches).toHaveLength(0);
+
+    vi.mocked(h.reference.getHmctsServiceDetailsByCaseType)
+      .mockReturnValueOnce(of([{ service_code: 'RECOVERED-SERVICE' }]));
+    const recovered = await h.request('Bobby');
+    expect(recovered.service).toBe('RECOVERED-SERVICE');
+    const bobby = user('Bobby');
+    recovered.response.next([bobby]);
+    render(h.fixture);
+    await h.select(bobby);
+
+    expect(h.writer().invalidSearchTerm).toBe(false);
+    expect(h.payload().Judge).toEqual({ idamId: bobby.idamId, personalCode: bobby.personalCode });
   });
 
   it('reports a search failure without terminating the later successful autocomplete search', async () => {
@@ -218,6 +315,30 @@ describe('Judicial writer real control lifecycle', () => {
 
     expect(h.writer().judicialUserSelected).toBe(false);
     expect(h.payload()).toEqual({ safe: 'Cadw’r testun', Judge: { idamId: null, personalCode: null } });
+  });
+
+  it('reports unselected nested JudicialUser text through its containing Complex form group', async () => {
+    const h = await mount({ optional: true, nested: true });
+    const child = h.fixture.componentInstance.field;
+    const parent = Object.assign(new CaseField(), {
+      id: 'Parent', label: 'Parent', display_context: 'OPTIONAL',
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [child] }
+    });
+    const page = Object.assign(new WizardPage(), { case_fields: [parent] });
+    const validation = new PageValidationService({
+      isReadOnly: () => false, isOptional: () => true, isMandatory: () => false
+    } as unknown as ConstructorParameters<typeof PageValidationService>[0]);
+    vi.spyOn(validation, 'isHidden').mockReturnValue(false);
+
+    h.writer().judicialUserControl.setValue('Unmatched search text');
+
+    expect(validation.getInvalidFields(page, new FormGroup({ data: h.fixture.componentInstance.form })).map(field => field.id))
+      .toEqual(['Parent']);
+    expect(h.fixture.componentInstance.parent!.get('Judge_judicialUserControl')?.invalid).toBe(true);
+    expect(h.fixture.componentInstance.form.get('Judge_judicialUserControl')).toBeNull();
+    const nestedPayload = structuredClone(h.fixture.componentInstance.form.getRawValue());
+    new FormValueService(new FieldTypeSanitiser()).clearNonCaseFields(nestedPayload, [parent]);
+    expect(nestedPayload).toEqual({ Parent: { Judge: { idamId: null, personalCode: null } } });
   });
 
   it('hydrates a saved personal code only once and displays its real name without replacing host identity data', async () => {

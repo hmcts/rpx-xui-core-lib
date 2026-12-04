@@ -1,7 +1,7 @@
 <app-case-event-completion-task-cancelled
     *ngIf="taskState === eventCompletionTaskStates.TaskCancelled"
     [context]="context"
-    (notifyEventCompletionCancelled)="setEventCanBeCompleted($event)">
+    (notifyEventCompletionCancelled)="continueWithoutTask($event)">
 </app-case-event-completion-task-cancelled>
 <app-case-event-completion-task-reassigned
     *ngIf="taskState === eventCompletionTaskStates.TaskReassigned"

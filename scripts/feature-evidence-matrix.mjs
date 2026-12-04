@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { checkContracts } from './check-contracts.mjs';
+import { checkLaneContracts } from './check-contracts.mjs';
 import { sourceSnapshot } from './evidence-source-snapshot.mjs';
 import publisher from '../tests/reporters/odhin-site-publisher.cjs';
 
@@ -52,13 +52,13 @@ export function validateMapping(inventory, mapping) {
 }
 const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-export function matrixState(root, expected, sequencePassed, checks = { checkContracts, sourceSnapshot }) {
+export function matrixState(root, expected, sequencePassed, checks = { checkLaneContracts, sourceSnapshot }) {
   try {
     const run = JSON.parse(readFileSync(resolve(root, 'test-results/lane-provenance/run.json'), 'utf8'));
     if (!sequencePassed || ['sourceSha', 'runId', 'attempt', 'invocationId'].some(key => !expected[key] || expected[key] !== run[key]) || checks.sourceSnapshot(root) !== run.sourceSnapshot) throw new Error('Run mismatch');
     const inventory = JSON.parse(readFileSync(resolve(root, 'tests/contracts.json'), 'utf8'));
     validateMapping(inventory, JSON.parse(readFileSync(resolve(root, 'tests/feature-evidence-map.json'), 'utf8')));
-    checks.checkContracts(root, expected);
+    checks.checkLaneContracts(root, expected);
     return 'verified';
   } catch { return 'unavailable'; }
 }

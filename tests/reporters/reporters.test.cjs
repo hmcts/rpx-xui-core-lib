@@ -10,7 +10,7 @@ const { chromium } = require('@playwright/test');
 const OdhinReporter = require('odhin-reports-playwright').default;
 const AdaptiveReporter = require('./odhin-adaptive.reporter.cjs');
 const { deriveFeatureName, enhanceGeneratedReport } = require('./odhin-report-enhancer.cjs');
-const { publishReport, slugifyBranch, validateSource } = require('./odhin-site-publisher.cjs');
+const { publishReport, slugifyBranch, validateSource, stagePagesSnapshot } = require('./odhin-site-publisher.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'core-odhin-self-check-'));
@@ -83,9 +83,9 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
     const { reporters } = await import('./config.mjs');
     const projectName = 'Chromium "quoted" ' + hostileText;
     const requiredBrowserContracts = [
-      { projectName, title: 'representative report case ' + hostileText, feature: 'validation' },
-      { projectName, title: 'translation case', feature: 'i18n' },
-      { projectName, title: 'not selected', feature: 'validation' },
+      { projectName, title: 'representative report case ' + hostileText, feature: 'validation', file: 'tests/browser/validation/report<metadata>.spec.cjs' },
+      { projectName, title: 'translation case', feature: 'i18n', file: 'tests/browser/i18n/translation.spec.cjs' },
+      { projectName, title: 'not selected', feature: 'validation', file: 'tests/browser/validation/report<metadata>.spec.cjs' },
     ];
     fs.mkdirSync(path.join(fixture, 'native'));
     fs.writeFileSync(path.join(fixture, 'native/browser.json'), '{"stale":true}');
@@ -98,8 +98,8 @@ test(${JSON.stringify('representative report case ' + hostileText)}, async ({ pa
         ...(options.outputFile ? { outputFile: path.join(fixture, 'native', path.basename(options.outputFile)) } : {}),
       }];
     });
-    fs.writeFileSync(path.join(fixture, 'playwright.config.cjs'), `module.exports = {testDir: ${JSON.stringify(fixture)}, retries: 0, use: {trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'off'}, outputDir: ${JSON.stringify(path.join(fixture, 'artifacts'))}, projects: [{name: ${JSON.stringify('Chromium "quoted" ' + hostileText)}}], reporter: ${JSON.stringify(productionReporters)}};`);
-    const run = spawnSync(process.execPath, [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', path.join(fixture, 'playwright.config.cjs')], { cwd: root, encoding: 'utf8', timeout: 90_000, env: { ...process.env, CI: 'true', PW_ODHIN_LIGHTWEIGHT: 'false' } });
+    fs.writeFileSync(path.join(fixture, 'tests/browser/playwright.config.mjs'), `export default {testDir: ${JSON.stringify(path.join(fixture, 'tests'))}, retries: 0, use: {trace: 'retain-on-failure', screenshot: 'only-on-failure', video: 'off'}, outputDir: ${JSON.stringify(path.join(fixture, 'artifacts'))}, projects: [{name: ${JSON.stringify('Chromium "quoted" ' + hostileText)}}], reporter: ${JSON.stringify(productionReporters)}};`);
+    const run = spawnSync(process.execPath, [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', path.join(fixture, 'tests/browser/playwright.config.mjs')], { cwd: root, encoding: 'utf8', timeout: 90_000, env: { ...process.env, CI: 'true', PW_ODHIN_LIGHTWEIGHT: 'false' } });
     assert.equal(run.status, failing ? 1 : 0, run.stdout + run.stderr);
     assert.deepEqual(validateSource(path.join(fixture, 'report')), ['browser']);
     const html = fs.readFileSync(path.join(fixture, 'report/browser/index.html'), 'utf8');
@@ -223,15 +223,73 @@ test('publisher retries incomplete index creation after a run is archived', () =
   assert.match(fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8'), /reports\/master/);
 });
 
+function makePublisherSource(sourceDir, body = 'report') {
+  const browser = path.join(sourceDir, 'browser');
+  fs.mkdirSync(path.join(browser, 'presentation'), { recursive: true });
+  fs.mkdirSync(path.join(browser, 'js'));
+  fs.writeFileSync(path.join(browser, 'index.html'), `<html><head></head><body><div id="odhin-feature-summary">Tests</div><script id="core-lib-report-ui" src="./presentation/report.js"></script><p>${body}</p></body></html>`);
+  for (const asset of ['presentation/report.css', 'presentation/report.js', 'presentation/feature.css', 'js/chartjs.js']) fs.writeFileSync(path.join(browser, asset), 'asset');
+}
+
+function archiveFixtureRun(archiveDir, id, body = `run ${id}`) {
+  const sourceDir = path.join(workspace, `publisher-source-${id}`);
+  makePublisherSource(sourceDir, body);
+  return publishReport({ sourceDir, siteDir: archiveDir, rawBranch: 'master', runKey: `${id}-attempt-1`, runId: String(id), runAttempt: '1', sha: `sha-${id}`, runUrl: `https://github.com/hmcts/rpx-xui-core-lib/actions/runs/${id}/attempts/1` });
+}
+
+test('bounded Pages snapshot keeps the newest reports complete and older saved URLs as archive landings', () => {
+  const archiveDir = path.join(workspace, 'bounded-pages-archive');
+  archiveFixtureRun(archiveDir, 1);
+  archiveFixtureRun(archiveDir, 2);
+  archiveFixtureRun(archiveDir, 3);
+  const pagesDir = path.join(workspace, 'bounded-pages-site');
+
+  const result = stagePagesSnapshot({ archiveDir, pagesDir, repositoryUrl: 'https://github.com/hmcts/rpx-xui-core-lib', maxRuns: 2, maxBytes: 20_000 });
+
+  assert.equal(result.includedRuns, 2);
+  assert.ok(result.bytes <= 20_000);
+  const newest = path.join(pagesDir, 'reports/master/runs/3-attempt-1');
+  const older = path.join(pagesDir, 'reports/master/runs/1-attempt-1');
+  assert.ok(fs.existsSync(path.join(newest, 'browser/presentation/report.js')));
+  assert.match(fs.readFileSync(path.join(older, 'index.html'), 'utf8'), /full report is retained in the immutable <code>odhin-reports<\/code> archive/i);
+  assert.match(fs.readFileSync(path.join(older, 'index.html'), 'utf8'), /actions\/runs\/1\/attempts\/1/);
+  assert.match(fs.readFileSync(path.join(older, 'browser/index.html'), 'utf8'), /Browse archived report files/);
+  assert.ok(!fs.existsSync(path.join(older, 'browser/presentation/report.js')));
+  assert.ok(fs.existsSync(path.join(archiveDir, 'reports/master/runs/1-attempt-1/browser/presentation/report.js')),
+    'trimming Pages must not prune the immutable report archive');
+  const branchIndex = fs.readFileSync(path.join(pagesDir, 'reports/master/index.html'), 'utf8');
+  assert.ok(branchIndex.indexOf('3-attempt-1') < branchIndex.indexOf('2-attempt-1'));
+  assert.doesNotMatch(branchIndex, /1-attempt-1/);
+});
+
+test('Pages size limit fails closed when the newest complete report cannot fit', () => {
+  const archiveDir = path.join(workspace, 'oversized-pages-archive');
+  archiveFixtureRun(archiveDir, 9, 'x'.repeat(100_000));
+  const pagesDir = path.join(workspace, 'oversized-pages-site');
+  fs.mkdirSync(pagesDir);
+  fs.writeFileSync(path.join(pagesDir, 'preserved.html'), 'current deployment');
+
+  assert.throws(() => stagePagesSnapshot({ archiveDir, pagesDir, repositoryUrl: 'https://github.com/hmcts/rpx-xui-core-lib', maxRuns: 20, maxBytes: 10_000 }), /newest complete report.*budget/i);
+  assert.equal(fs.readFileSync(path.join(pagesDir, 'preserved.html'), 'utf8'), 'current deployment');
+});
+
+test('Pages snapshot rejects symlinks in the immutable report archive', () => {
+  const archiveDir = path.join(workspace, 'symlink-pages-archive');
+  archiveFixtureRun(archiveDir, 10);
+  fs.symlinkSync(path.join(archiveDir, 'reports/master/runs/10-attempt-1/browser/index.html'), path.join(archiveDir, 'reports/master/runs/10-attempt-1/browser/linked-index.html'));
+
+  assert.throws(() => stagePagesSnapshot({ archiveDir, pagesDir: path.join(workspace, 'symlink-pages-site'), repositoryUrl: 'https://github.com/hmcts/rpx-xui-core-lib' }), /symbolic links/);
+});
+
 test('attachment names cannot escape the report directory', { timeout: 60_000 }, () => {
   const fixture = path.join(workspace, 'attachment-paths');
   const output = path.join(fixture, 'report');
-  fs.mkdirSync(fixture);
+  fs.mkdirSync(path.join(fixture, 'tests/browser'), { recursive: true });
   const image = path.join(fixture, 'source.png');
   const trace = path.join(fixture, 'source.zip');
   fs.writeFileSync(image, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aN9kAAAAASUVORK5CYII=', 'base64'));
   fs.writeFileSync(trace, 'controlled trace');
-  fs.writeFileSync(path.join(fixture, 'attachment.spec.cjs'), `const {test} = require(${JSON.stringify(require.resolve('@playwright/test'))});
+  fs.writeFileSync(path.join(fixture, 'tests/browser/attachment.spec.cjs'), `const {test} = require(${JSON.stringify(require.resolve('@playwright/test'))});
 test('attachment path', async ({}, info) => {
   await info.attach('../../../escaped', {body: Buffer.from('controlled'), contentType: 'image/png'});
   await info.attach(${JSON.stringify('..\\..\\escaped-back')}, {body: Buffer.from('controlled-back'), contentType: 'image/png'});
@@ -240,8 +298,8 @@ test('attachment path', async ({}, info) => {
   for (const kind of ['expected', 'actual', 'diff']) await info.attach('../../../comparison-' + kind + '.png', {path: ${JSON.stringify(image)}, contentType: 'image/png'});
   await info.attach('trace', {path: ${JSON.stringify(trace)}, contentType: 'application/zip'});
 });`);
-  fs.writeFileSync(path.join(fixture, 'playwright.config.cjs'), `module.exports = {testDir: ${JSON.stringify(fixture)}, outputDir: ${JSON.stringify(path.join(fixture, 'artifacts'))}, reporter: [[${JSON.stringify(path.join(__dirname, 'odhin-adaptive.reporter.cjs'))}, {outputFolder: ${JSON.stringify(output)}, indexFilename: 'index.html', lightweight: false, testOutput: false}]]};`);
-  const result = spawnSync(process.execPath, [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', path.join(fixture, 'playwright.config.cjs')], { cwd: root, encoding: 'utf8', timeout: 40_000 });
+  fs.writeFileSync(path.join(fixture, 'tests/browser/playwright.config.mjs'), `export default {testDir: ${JSON.stringify(path.join(fixture, 'tests'))}, outputDir: ${JSON.stringify(path.join(fixture, 'artifacts'))}, reporter: [[${JSON.stringify(path.join(__dirname, 'odhin-adaptive.reporter.cjs'))}, {outputFolder: ${JSON.stringify(output)}, indexFilename: 'index.html', lightweight: false, testOutput: false}]]};`);
+  const result = spawnSync(process.execPath, [path.join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', path.join(fixture, 'tests/browser/playwright.config.mjs')], { cwd: root, encoding: 'utf8', timeout: 40_000 });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(fs.existsSync(path.join(fixture, 'escaped.png')), false);
   assert.equal(fs.existsSync(path.join(fixture, 'escaped-back.png')), false);

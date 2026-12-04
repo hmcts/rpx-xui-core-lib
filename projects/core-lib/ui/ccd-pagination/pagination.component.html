@@ -22,10 +22,10 @@
           <span class="show-for-sr">{{ screenReaderPageLabel | rpxTranslate }} </span>
           <span>{{ (page.label === '...') ? page.label : (page.label | number:'') }}</span>
         </a>
-        <a tabindex="0" *ngIf="p.getCurrent() === page.value">
-          <span class="show-for-sr" [attr.current]="page" [attr.aria-label]="screenReaderCurrentLabel">{{ screenReaderCurrentLabel | rpxTranslate }} </span>
+        <span aria-current="page" *ngIf="p.getCurrent() === page.value">
+          <span class="show-for-sr">{{ screenReaderCurrentLabel | rpxTranslate }} </span>
           <span>{{ (page.label === '...') ? page.label : (page.label | number:'') }}</span>
-        </a>
+        </span>
       </li>
       <li class="pagination-next" [class.disabled]="p.isLastPage()" *ngIf="directionLinks">
         <a tabindex="0" *ngIf="!p.isLastPage()" (keyup.enter)="p.next()" (click)="p.next()"

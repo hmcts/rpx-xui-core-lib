@@ -49,7 +49,7 @@ function fixture(t) {
   return root;
 }
 function native(layer) {
-  if (layer !== 'node') return { schemaVersion: 1, runner: 'vitest', vitestVersion: '4.1.12', complete: true, errors: [], consoleErrors: [], tests: [{ fullName: `fixture ${layer} passes`, status: 'pass' }] };
+  if (layer !== 'node') return { schemaVersion: 1, runner: 'vitest', vitestVersion: '4.1.12', complete: true, reason: 'passed', modules: [{ file: 'fixture.spec.ts', state: 'pass', errors: [] }], errors: [], consoleErrors: [], tests: [{ fullName: `fixture ${layer} passes`, status: 'pass' }] };
   return {
     success: true, wasInterrupted: false, numTotalTests: 1, numPassedTests: 1, numTotalTestSuites: 1, numPassedTestSuites: 1,
     numFailedTestSuites: 0, numFailedTests: 0, numPendingTestSuites: 0, numPendingTests: 0, numRuntimeErrorTestSuites: 0, numTodoTests: 0,
@@ -143,7 +143,8 @@ for (const layer of ['editor', 'i18n', 'node']) {
     assert.equal(summary.aggregate.branches.total, 2);
     assert.equal(summary.aggregate.branches.covered, 1);
     const inventory = read(root, receipt.ownedInventory.path);
-    assert.ok(inventory.includes('projects/core-lib/case/testing/lib/public.mock.ts'));
+    assert.ok(!inventory.includes('projects/core-lib/case/testing/lib/public.mock.ts'));
+    assert.deepEqual(inventory, [witnessPaths[layer]]);
     assert.ok(!inventory.some(path => path.includes('/models/test/')));
     assert.equal(receipt.ownedInventorySha256, receipt.ownedInventory.sha256);
     assert.throws(() => recordSourceCoverage({ root, layer, preparation }), /already recorded/i);

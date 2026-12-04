@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -75,12 +75,14 @@ describe('Collection field migration contract', () => {
   });
   it('renders an accessible close button for each migrated dialog', async () => {
     for (let index = 0; index < dialogs.length; index++) {
-      const fixture = await createDialog(index);
-      const button = fixture.nativeElement.querySelector('.dialog-header .x') as HTMLElement;
+      const dialog = await createDialog(index);
+      const button = dialog.componentRef.location.nativeElement.querySelector('.dialog-header .x') as HTMLElement;
       expect(button.tagName).toBe('BUTTON');
       expect(button.getAttribute('type')).toBe('button');
       expect(button.getAttribute('aria-label')).toBe('Close');
-      fixture.destroy();
+      const closed = firstValueFrom(dialog.afterClosed());
+      dialog.close();
+      await closed;
     }
   });
   it('preserves distinct prefixes for complex items and labels', () => {

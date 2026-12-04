@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { forkJoin, Observable } from 'rxjs';
+import { forkJoin, Observable, Subject } from 'rxjs';
 import { CaseView, CaseLink, ESQueryType, LinkReason } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { Jurisdiction, JurisdictionService, LovRefDataModel } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { SearchService } from '@hmcts/rpx-xui-core-lib/case/search-data';
@@ -7,6 +7,8 @@ import { SearchService } from '@hmcts/rpx-xui-core-lib/case/search-data';
 @Injectable()
 export class LinkedCasesService {
   private static readonly CASE_NAME_MISSING_TEXT = 'Case name missing';
+  private readonly refreshRequestSubject = new Subject<void>();
+  public readonly refreshRequests = this.refreshRequestSubject.asObservable();
 
   // Preserve the Toolkit public type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -81,6 +83,10 @@ export class LinkedCasesService {
     this.hasContinuedFromStart = false;
     this.casesToUnlink = [];
     this.cachedFieldValues = null;
+  }
+
+  public requestRefresh(): void {
+    this.refreshRequestSubject.next();
   }
 
   // Preserve the Toolkit public type until consumers migrate.

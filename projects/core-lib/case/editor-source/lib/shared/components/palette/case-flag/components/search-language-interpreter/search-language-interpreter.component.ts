@@ -61,6 +61,7 @@ export class SearchLanguageInterpreterComponent extends AbstractJourneyComponent
       : SearchLanguageInterpreterStep.HINT_TEXT;
     this.formGroup.addControl(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM, new FormControl());
     this.formGroup.addControl(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY, new FormControl());
+    this.isCheckboxEnabled = !!this.formGroup.get(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY)?.value;
     this.multipageComponentStateService.getJourneyCollectionMainObject().journeyPageNumber = CaseFlagFieldState.FLAG_LANGUAGE_INTERPRETER;
     const searchControl = this.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM);
     this.filteredLanguages$ = searchControl.valueChanges.pipe(

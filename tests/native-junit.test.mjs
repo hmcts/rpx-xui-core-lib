@@ -1,3 +1,4 @@
+import { evidenceContext } from '../scripts/check-contracts.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -116,11 +117,11 @@ test('Jest native JUnit retains actual failure diagnostics and XML-safe astral t
   assert.equal(xmlText('\ud800\u0000\t😀'), '��\t😀');
 });
 
-test('native unit composition stops on the first failed or interrupted lane', t => {
+test('native unit composition stops on the first failed or interrupted lane', async t => {
   const root = fixture(t);
   for (const result of [{ status: 1 }, { status: null, signal: 'SIGTERM' }, { error: new Error('Cannot spawn native runner') }]) {
     let calls = 0;
-    assert.throws(() => runUnitLayers(root, () => { calls++; return result; }));
+    await assert.rejects(() => runUnitLayers(root, () => { calls++; return result; }));
     assert.equal(calls, 1);
     assert.equal(existsSync(join(root, 'test-results/native-junit/manifest.json')), false);
   }
@@ -137,9 +138,9 @@ test('native unit composition includes every registered product unit lane and no
 
 test('native Vitest JUnit compares actual hierarchy without losing literal title delimiters', t => {
   const root = fixture(t);
-  const native = collectVitestResults([{ tasks: [{ type: 'suite', name: 'Suite > literal', tasks: [
+  const native = collectVitestResults([{ filepath: 'example.spec.ts', result: { state: 'pass' }, tasks: [{ type: 'suite', name: 'Suite > literal', tasks: [
     { type: 'test', name: 'retains <identity> ŵ 😀', result: { state: 'pass' } }
-  ] }] }]);
+  ] }] }], [], [], 'passed');
   const required = native.tests.map(item => item.fullName);
   write(root, 'tests/contracts.json', JSON.stringify({ i18nUnit: { report: 'test-results/i18n/vitest.json', required } }));
   const preparation = prepareNativeJUnit(root, 'i18nUnit');
@@ -173,9 +174,9 @@ test('strict native JUnit parser accepts valid numeric entities and CDATA failur
 
 
 test('packed native JUnit binding rejects missing or mismatched XML and hashes actual native bytes', () => {
-  const native = JSON.stringify(collectVitestResults([{ tasks: [{ type: 'suite', name: 'Actual packed', tasks: [
+  const native = JSON.stringify(collectVitestResults([{ filepath: 'example.spec.ts', result: { state: 'pass' }, tasks: [{ type: 'suite', name: 'Actual packed', tasks: [
     { type: 'test', name: 'public token', result: { state: 'pass' } }
-  ] }] }]));
+  ] }] }], [], [], 'passed'));
   const xml = '<testsuites><testcase classname="native" name="Actual packed &gt; public token"/></testsuites>';
   const binding = verifyVitestJUnitPair(native, xml);
   assert.equal(binding.cases, 1);
@@ -183,4 +184,37 @@ test('packed native JUnit binding rejects missing or mismatched XML and hashes a
   assert.throws(() => verifyVitestJUnitPair(native, ''), /Empty native JUnit/);
   assert.throws(() => verifyVitestJUnitPair(native, xml.replace('public token', 'unexecuted token')), /differ from executed native cases/);
   assert.notEqual(verifyVitestJUnitPair(native + '\n', xml).nativeSha256, binding.nativeSha256);
+});
+
+test('native JUnit replay verifies an extracted artifact using the bound run identity without a Git checkout', t => {
+  const previous = process.env.CORE_EVIDENCE_RUN_ID;
+  process.env.CORE_EVIDENCE_RUN_ID = '12345678-1234-4123-8123-123456789abc';
+  t.after(() => { if (previous === undefined) delete process.env.CORE_EVIDENCE_RUN_ID; else process.env.CORE_EVIDENCE_RUN_ID = previous; });
+  const root = fixture(t), preparation = prepareNativeJUnit(root, 'refDataUnit');
+  produce(root);
+  const receipt = recordNativeJUnit(root, preparation);
+  const extracted = mkdtempSync(join(tmpdir(), 'core-native-replay-'));
+  t.after(() => rmSync(extracted, { recursive: true, force: true }));
+  for (const path of [preparation.native, preparation.xml, preparation.receipt]) write(extracted, path, readFileSync(join(root, path)));
+  const expected = Object.fromEntries(['sourceSha', 'runId', 'attempt', 'invocationId', 'dirty', 'sourceSnapshot'].map(key => [key, receipt[key]]));
+  assert.deepEqual(verifyNativeJUnitReceipt(extracted, 'refDataUnit', expected), receipt);
+  assert.throws(() => verifyNativeJUnitReceipt(extracted, 'refDataUnit', { ...expected, runId: 'different-run' }), /Stale native JUnit/);
+  write(extracted, preparation.xml, readFileSync(join(root, preparation.xml), 'utf8') + '\n');
+  assert.throws(() => verifyNativeJUnitReceipt(extracted, 'refDataUnit', expected), /artifact changed/);
+});
+
+
+test('standalone readback reuses the recorded local invocation for native receipts', t => {
+  const previous = process.env.CORE_EVIDENCE_RUN_ID;
+  process.env.CORE_EVIDENCE_RUN_ID = '12345678-1234-4123-8123-123456789abc';
+  t.after(() => { if (previous === undefined) delete process.env.CORE_EVIDENCE_RUN_ID; else process.env.CORE_EVIDENCE_RUN_ID = previous; });
+  const root = fixture(t), preparation = prepareNativeJUnit(root, 'refDataUnit');
+  produce(root);
+  const receipt = recordNativeJUnit(root, preparation);
+  const bound = Object.fromEntries(['sourceSha', 'runId', 'attempt', 'invocationId', 'dirty', 'sourceSnapshot'].map(key => [key, receipt[key]]));
+  write(root, 'test-results/lane-provenance/run.json', JSON.stringify(bound));
+  delete process.env.CORE_EVIDENCE_RUN_ID;
+  const context = evidenceContext([], root);
+  assert.equal(context.boundIdentity.invocationId, '12345678-1234-4123-8123-123456789abc');
+  assert.deepEqual(verifyNativeJUnitReceipt(root, 'refDataUnit', context.boundIdentity), receipt);
 });

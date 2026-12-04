@@ -48,4 +48,23 @@ describe('Full-access viewer default tab fallback', () => {
     expect(view.selectedTabIndex).toBe(0);
     expect(view.tabGroup.selectedIndex).toBe(0);
   });
+
+  it('does not navigate when no active or rendered tab remains', () => {
+    const caseDetails = Object.assign(new CaseView(), {
+      case_id: '1234567890123456',
+      case_type: { id: 'CASE_TYPE_WITHOUT_TABS', jurisdiction: { id: 'TEST' } },
+      tabs: []
+    });
+    const navigate = vi.fn();
+    const view = Object.assign(Object.create(CaseFullAccessViewComponent.prototype), {
+      caseDetails, prependedTabs: [], appendedTabs: [], sortedTabs: [],
+      location: { path: () => '/cases/case-details/TEST/CASE_TYPE_WITHOUT_TABS/1234567890123456' },
+      router: { navigate }, orderService: { sort: <T>(items: T[]): T[] => items },
+      zone: { onStable: EMPTY },
+      tabGroup: { _tabs: { toArray: (): never[] => [] }, realignInkBar: vi.fn() }
+    }) as CaseFullAccessViewComponent;
+
+    expect(() => view.organiseTabPosition()).not.toThrow();
+    expect(navigate).not.toHaveBeenCalled();
+  });
 });

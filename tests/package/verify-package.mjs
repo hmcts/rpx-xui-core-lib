@@ -4,7 +4,7 @@ import { verifyInstalledSearchResults } from './search-results/verify.mjs';
 import { verifyInstalledQualification } from './query-qualification/verify.mjs';
 import { verifyInstalledCaseIntake } from './case-intake/verify.mjs';
 import assert from 'node:assert/strict';
-import { prepareTranslationCounterpart } from '../../scripts/translation-counterpart.mjs';
+import { prepareVendoredTranslationCounterpart } from '../../scripts/translation-counterpart.mjs';
 import { currentIdentity } from '../../scripts/evidence-identity.mjs';
 import { requireBuiltSourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
 import { browserOutcomes } from '../../scripts/check-contracts.mjs';
@@ -18,7 +18,7 @@ import { checkNodeHttpDependencies, expressMinimum } from './node-http-dependenc
 import { createServer } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
-import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -99,6 +99,7 @@ try {
   const filterLicenceEntries = ['ui/filter-state', 'ui/find-location', 'ui/find-service', 'ui/search-service', 'ui/capitalize', 'ui/generic-filter'];
   const commonlibControlLicences = ['ui/form-group', 'ui/gov-checkboxes', 'ui/gov-file-upload', 'ui/gov-radio', 'ui/gov-radios', 'ui/gov-textarea'];
   const sourceLicenceEntries = [
+    'case/notifier', 'case/selected-case', 'case/share-case',
     ...filterLicenceEntries,
     'case/activity', 'case/read-fields', 'case/search-data', 'case/search-results',
     'case/definitions', 'case/create-case-filters', 'case/feedback', 'case/feedback/state', 'case/query-qualification',
@@ -124,6 +125,8 @@ try {
 
   // Fail before dependency setup when the legacy TypeScript entry point is absent.
   await check('package.physical-secondary-declaration', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    assert.equal(manifest.dependencies.tslib, '^2.8.1', 'The packed library must own its tslib dependency');
     assert.ok((await stat(join(dist, declaration))).isFile());
     assert.ok((await stat(join(dist, 'forms/validation/LICENCE'))).isFile());
     for (const entry of sourceLicenceEntries) {
@@ -302,20 +305,13 @@ try {
   });
 
   await check('package.node-public-type-closure', async () => {
-    const serverManifest = JSON.parse(await readFile(join(nodeOnlyConsumer, 'package.json'), 'utf8'));
-    serverManifest.dependencies.helmet = '^8.1.0';
-    await writeFile(join(nodeOnlyConsumer, 'package.json'), JSON.stringify(serverManifest) + '\n');
-    await run('node-type-peer-lock', [yarn, 'install', '--mode=update-lockfile'], nodeOnlyConsumer);
-    const typeLock = await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8');
-    await run('node-type-peer-install', [yarn, 'install', '--immutable'], nodeOnlyConsumer);
-    assert.equal(await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8'), typeLock);
+    await assert.rejects(stat(join(nodeOnlyConsumer, 'node_modules/helmet')), { code: 'ENOENT' });
     const compiler = join(root, 'node_modules/typescript/bin/tsc');
     const fixtures = [
       'node-node-types.ts',
       'node-server-types.ts',
       'node-auth-types.ts',
       'node-session-types.ts',
-      'node-security-type-closure.ts',
       'node-logging-types.ts',
       'node-strategy-extension-types.ts',
     ];
@@ -326,6 +322,18 @@ try {
         '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', fixture,
       ], nodeOnlyConsumer);
     }
+    const serverManifest = JSON.parse(await readFile(join(nodeOnlyConsumer, 'package.json'), 'utf8'));
+    serverManifest.dependencies.helmet = '^8.1.0';
+    await writeFile(join(nodeOnlyConsumer, 'package.json'), JSON.stringify(serverManifest) + '\n');
+    await run('node-type-peer-lock', [yarn, 'install', '--mode=update-lockfile'], nodeOnlyConsumer);
+    const typeLock = await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8');
+    await run('node-type-peer-install', [yarn, 'install', '--immutable'], nodeOnlyConsumer);
+    assert.equal(await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8'), typeLock);
+    await cp(join(root, 'tests/fixtures/package/node-security-type-closure.ts'), join(nodeOnlyConsumer, 'node-security-type-closure.ts'));
+    await run('node-public-types-node-security-type-closure', [
+      compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022',
+      '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', 'node-security-type-closure.ts',
+    ], nodeOnlyConsumer);
   });
 
   await check('package.express-5_3_0-peer', () => checkPackedExpress('node-server', nodeOnlyConsumer, ''));
@@ -382,32 +390,8 @@ try {
 
   const translationCounterpart = await check('package.translation-counterpart-artifact', async () => {
     const profile = JSON.parse(await readFile(join(root, 'tests/fixtures/compatibility/translation-counterpart.json'), 'utf8'));
-    assert.equal(profile.repository, 'https://github.com/hmcts/rpx-xui-translation.git');
-    assert.match(profile.commit, /^[a-f0-9]{40}$/);
-    const cacheRoot = join(root, '.angular/translation-counterpart');
-    const source = process.env.CORE_TRANSLATION_COUNTERPART_SOURCE
-      ? resolve(process.env.CORE_TRANSLATION_COUNTERPART_SOURCE) : join(cacheRoot, profile.commit);
-    if (!process.env.CORE_TRANSLATION_COUNTERPART_SOURCE && !await stat(source).then(() => true, error => {
-      if (error.code === 'ENOENT') { return false; }
-      throw error;
-    })) {
-      await mkdir(cacheRoot, { recursive: true });
-      const stage = await mkdtemp(join(cacheRoot, 'prepare-'));
-      try {
-        /** @type {Array<[string[], string]>} */
-        const commands = [
-          [['clone', '--no-checkout', '--filter=blob:none', '--depth=1', profile.repository, 'source'], stage],
-          [['fetch', '--depth=1', 'origin', profile.commit], join(stage, 'source')],
-          [['checkout', '--detach', profile.commit], join(stage, 'source')],
-        ];
-        for (const [args, cwd] of commands) {
-          const result = spawnSync('/usr/bin/git', args, { cwd, env, encoding: 'utf8', timeout: 180000 });
-          assert.equal(result.status, 0, `Translation counterpart source setup failed: ${result.stderr ?? result.error?.message}`);
-        }
-        await rename(join(stage, 'source'), source);
-      } finally { await rm(stage, { recursive: true, force: true }); }
-    }
-    const counterpart = await prepareTranslationCounterpart({ profile, source, output: join(evidence, 'translation-counterpart') });
+    const source = join(root, 'tests/fixtures/compatibility/translation-counterpart');
+    const counterpart = await prepareVendoredTranslationCounterpart({ profile, source, output: join(evidence, 'translation-counterpart') });
     report.package = { ...report.package, translationCounterpart: counterpart.evidence };
     await writeFile(join(evidence, 'translation-counterpart.json'), JSON.stringify(counterpart.evidence, null, 2) + '\n');
     return counterpart;

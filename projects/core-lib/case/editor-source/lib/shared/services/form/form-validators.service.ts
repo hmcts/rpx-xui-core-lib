@@ -173,6 +173,7 @@ export class FormValidatorsService {
       afterClosingRun++;
     }
 
+    if (source[afterClosingRun] !== '(') return null;
     return { openingRunCount, closingRunCount, afterOpenParen: afterClosingRun + 1 };
   }
 
@@ -187,6 +188,11 @@ export class FormValidatorsService {
 
 
   private static matchesReferenceUrlDef(line: string): boolean {
+    // Preserve legacy rejection of nested-bracket URL definitions, while allowing ordinary bracket prose.
+    const nestedReferences = line.matchAll(/(\[{2,10})[^[\]\r\n]{1,60}(\]{2,10}):[ \t]*(?:https?:)?\/\/[^\s<>]{1,2048}/gi);
+    for (const match of nestedReferences) {
+      if (match[1].length === match[2].length) return true;
+    }
     // Single-line, pragmatic CommonMark-style reference definition e.g. [text]: http://example.com
     const baseReferenceUrlPattern = /^[ \t]{0,3}\[([^\]]{1,100})\]:[ \t]*<?([^\s>]{1,2048})>?[ \t]*([^ \t\r\n].*)?$/m;
 

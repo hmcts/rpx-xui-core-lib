@@ -136,7 +136,7 @@ export class ConditionParser {
 
   private static checkMultiSelectListEquals(expectedValue: string, currentValue: unknown, conditionSeparator: string): boolean {
     const expectedValues = expectedValue.split(',').sort(compareCodeUnits).toString();
-    const values = currentValue ? (currentValue as { sort(): unknown[] }).sort().toString() : '';
+    const values = currentValue ? [...(currentValue as unknown[])].sort().toString() : '';
     if (conditionSeparator === ShowCondition.CONDITION_NOT_EQUALS) {
       return expectedValues !== values;
     } else {
@@ -147,7 +147,7 @@ export class ConditionParser {
   private static checkValueContains(expectedValue: string, currentValue: unknown): boolean {
     if (expectedValue.search(',') > -1) {
       const expectedValues = expectedValue.split(',').sort(compareCodeUnits);
-      const values = currentValue ? (currentValue as { sort(): unknown[] }).sort().toString() : '';
+      const values = currentValue ? [...(currentValue as unknown[])].sort().toString() : '';
       return expectedValues.every(item => values.search(item) >= 0);
     } else {
       const values = currentValue && Array.isArray(currentValue) ? currentValue.toString() : '';

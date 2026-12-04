@@ -71,6 +71,8 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
   public saveDraftSub: Subscription;
   public caseFormValidationErrorsSub: Subscription;
   private readonly logger = new StructuredLoggerService();
+  private saveDraftInFlight = false;
+  private pendingDraftSave?: CaseEventData;
 
   private readonly fieldsUtils = new FieldsUtils();
   private readonly placeholderService = new PlaceholderService();
@@ -144,7 +146,7 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
   }
 
   public ngOnInit(): void {
-    initDialog();
+    this.dialogConfig = initDialog();
     this.clearValidationErrors();
     this.eventTrigger = this.caseEdit.eventTrigger;
     this.editForm = this.caseEdit.form;
@@ -438,20 +440,24 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
       this.caseEdit.error = null;
       const caseEventData: CaseEventData = this.buildCaseEventData();
       const loadingSpinnerToken = this.loadingService.register();
+      let validationResponded = false;
       this.validateSub = this.caseEdit.validate(caseEventData, this.currentPage.id)
         .pipe(
           finalize(() => {
             this.loadingService.unregister(loadingSpinnerToken);
-            this.caseEdit.isSubmitting = false;
+            if (!validationResponded) this.caseEdit.isSubmitting = false;
           })
         )
         .subscribe((jsonData) => {
+          validationResponded = true;
           /* istanbul ignore else */
           if (jsonData) {
             this.updateFormData(jsonData as CaseEventData);
           }
+          this.caseEdit.isSubmitting = false;
           this.saveDraft();
-          void this.next().catch((error) => this.handleError(error));
+          const navigation = this.next();
+          if (navigation) void navigation.catch((error) => this.handleError(error));
         }, (error) => {
           this.handleError(error);
         });
@@ -701,10 +707,39 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
       const draftCaseEventData: CaseEventData = this.formValueService.sanitise(this.editForm.value) as CaseEventData;
       draftCaseEventData.event_token = this.eventTrigger.event_token;
       draftCaseEventData.ignore_warning = this.caseEdit.ignoreWarning;
-      this.saveDraftSub = this.caseEdit.saveDraft(draftCaseEventData).subscribe(
-        (draft) => this.eventTrigger.case_id = DRAFT_PREFIX + draft.id, error => this.handleError(error)
-      );
+      if (this.saveDraftInFlight) {
+        this.pendingDraftSave = draftCaseEventData;
+        return;
+      }
+      this.persistDraftSave(draftCaseEventData);
     }
+  }
+
+  private persistDraftSave(draftCaseEventData: CaseEventData): void {
+    this.saveDraftInFlight = true;
+    let draftCreated = false;
+    this.saveDraftSub = this.caseEdit.saveDraft(draftCaseEventData).pipe(
+      finalize(() => {
+        if (!draftCreated) {
+          this.saveDraftInFlight = false;
+          this.pendingDraftSave = undefined;
+        }
+      })
+    ).subscribe(
+      (draft) => {
+        draftCreated = true;
+        this.eventTrigger.case_id = DRAFT_PREFIX + draft.id;
+        this.saveDraftInFlight = false;
+        const pendingDraftSave = this.pendingDraftSave;
+        this.pendingDraftSave = undefined;
+        if (pendingDraftSave) this.persistDraftSave(pendingDraftSave);
+      },
+      error => {
+        this.saveDraftInFlight = false;
+        this.pendingDraftSave = undefined;
+        this.handleError(error);
+      }
+    );
   }
 
   private getCaseFields(): CaseField[] {

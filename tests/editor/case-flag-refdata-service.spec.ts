@@ -36,6 +36,16 @@ describe('Case flag reference data migration contract', () => {
     );
   });
 
+  it('rejects empty or malformed flag responses through the observable error channel', async () => {
+    for (const body of [null, {}, { flags: [] }, { flags: [null] }, { flags: [{}] }, { flags: [{ FlagDetails: [] }] }]) {
+      const service = new CaseFlagRefdataService(
+        { get: () => of(body) } as never,
+        { getCaseFlagsRefdataApiUrl: () => '/flags/:sid' } as never
+      );
+      await expect(firstValueFrom(service.getCaseFlagsRefdata('ABA1'))).rejects.toThrow('No flag types could be retrieved');
+    }
+  });
+
   it('returns null when reference-data endpoints are not configured', async () => {
     const get = vi.fn();
     const service = new CaseFlagRefdataService(

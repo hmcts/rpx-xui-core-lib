@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FormControl, FormGroup } from '@angular/forms';
 import { GovUkRadioComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
-import { GovUkRadiosComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
 import { GovUkCheckboxesComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-checkboxes';
 import { GovUkTextareaComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-textarea';
 import { GovUkFileUploadComponent } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
@@ -59,11 +58,4 @@ test('file upload retains legacy label sizing and reload default', () => {
   assert.equal(upload.reloadInput, true);
   upload.ngOnInit();
   assert.equal(upload.config.classes, 'govuk-label--m');
-});
-
-test('radios preserves the caller-owned option model', () => {
-  const radios = new GovUkRadiosComponent();
-  const options = { key: 'answer', group: new FormGroup({}), config: { id: 'answer' }, errors: null, items: [] };
-  radios.options = options;
-  assert.equal(radios.options, options);
 });

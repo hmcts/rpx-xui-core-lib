@@ -46,7 +46,7 @@
           <span class="govuk-visually-hidden">Error:</span> {{caseSelectionError}}
         </span>
         <button id="propose" type="button" class="govuk-button govuk-button--secondary" data-module="govuk-button"
-          (click)="submitCaseInfo()">Propose case link</button>
+          [disabled]="isLookingUpCase" (click)="submitCaseInfo()">Propose case link</button>
       </div>
       <hr>
       <br><br>

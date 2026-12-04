@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 72 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 76 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -1389,7 +1389,7 @@
         },
         {
           "lane": "refDataUnit",
-          "id": "reference data service-code errors cache the empty fallback without retry"
+          "id": "reference data service-code errors return an empty fallback and retry on next use"
         },
         {
           "lane": "refDataUnit",
@@ -1527,7 +1527,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
-            "selects Yes/No metadata and matches each input’s initial letter case from one request",
+            "selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
             "restores original Yes/No inputs after a successful response without answer metadata"
           ]
         }
@@ -1535,7 +1535,7 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
+          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request"
         },
         {
           "lane": "i18nUnit",
@@ -2999,7 +2999,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec’s “should reset all errors” case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
+      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec\u2019s \u201cshould reset all errors\u201d case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
         "tests/editor/form-error-service-coverage.spec.ts"
@@ -3058,7 +3058,7 @@
     {
       "id": "toolkit-event-start-multiple-tasks-page",
       "family": "toolkit",
-      "contract": "When a user is redirected because an event can complete multiple tasks, the error page retains the resolved case identity, releases only a registered shared spinner, and provides an accessible return to the case tasks tab.",
+      "contract": "When an event can complete multiple tasks, the page retains resolved case identity and an accessible return to case tasks. The operation that acquired a spinner releases it; an outcome page does not clear another operation's spinner.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
@@ -3073,15 +3073,15 @@
       "core": [
         {
           "lane": "editorUnit",
-          "id": "Multiple tasks page spinner contracts uses the resolved case identity on the error page"
+          "id": "Multiple tasks page uses resolved case identity without clearing a shared spinner from another owner"
         },
         {
           "lane": "editorUnit",
-          "id": "Multiple tasks page spinner contracts unregisters the shared spinner when one is active"
+          "id": "Case event lifecycle releases only its shared spinner and event lock when event-start renders a task outcome"
         },
         {
           "lane": "editorUnit",
-          "id": "Multiple tasks page spinner contracts does not unregister a spinner when none is active"
+          "id": "Case event lifecycle releases the event spinner on owner teardown without clearing another operation"
         },
         {
           "lane": "editorDrivers",
@@ -3095,7 +3095,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core preserves the component lifecycle contract and extends the source unit assertions with a real Chromium render of the error summary, heading and route link. The journey uses synthetic case details and does not establish consumer routing or assistive-technology acceptance.",
+      "rationale": "Core deliberately replaces the legacy outcome-page global spinner cleanup with operation-owned release, preventing an unrelated concurrent operation from losing its loading state. Real lifecycle tests cover route outcomes and owner teardown; the outcome component retains case identity and a return link. The Chromium journey uses synthetic case details and does not establish consumer service wiring or assistive-technology acceptance.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
         "tests/editor/event-start-resolution.spec.ts",
@@ -4593,6 +4593,527 @@
       "gaps": [
         "Local gallery proves the component navigation contract, not every consumer or screen-reader acceptance.",
         "Separate editor ErrorMessage component is outside this correction."
+      ]
+    },
+    {
+      "id": "common-search-judicials-validation-reset",
+      "family": "common",
+      "contract": "Search text survives unchanged validation; real selected-model changes and parent resets cancel stale work, and blank search clears its own model.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-judicials/search-judicials.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should call filter when input is more than 2 characters",
+            "should not filter in input characters are less then three",
+            "should reset form control and set to pristine when empty value is given"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial selection keeps the source object and emits the exact source events"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial control displays the selected model using the source formatted label"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial input follows parent control changes after initialization"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial selection appends the IDAM ID to an existing FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial request failures use the legacy empty state and later searches recover"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact judicial full-name result is selected and emitted automatically"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact judicial match appends its IDAM ID when the selected control is a FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "duplicate exact judicial names remain available for explicit selection"
+        },
+        {
+          "lane": "unit",
+          "id": "new raw judicial input cancels before debounce and destruction prevents its pending search"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial preserves typed text on unchanged FormControl validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial preserves typed text on unchanged FormArray validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial marks a raw input dirty before debounce so immediate validation preserves its text"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial parent reset cancels an input still waiting for debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial resets active lookup ownership and ignores its late response"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial preserves a cleared raw input during validation before debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial refreshes a changed parent identity even when its display label is unchanged"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial unchanged validation preserves the pending debounced query"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial changed identity cancels pending input even when its display label matches"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial blank search resets its own selected control and clears options"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "judicial lookup supports keyboard selection and an accessible name",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an exact judicial name auto-selects while retaining its visible input label",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "duplicate exact judicial names stay visible without auto-selecting either person",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "judge lookup retains unselected text during parent validation and clears on reset"
+          }
+        },
+        {
+          "lane": "package",
+          "id": "package.search-judicials-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-judicials"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retains source query thresholds, request and selection formats, and blank reset contracts. Corrects Core parent-validation text loss and proves immediate input/queued/active reset ownership, including same-label different-ID changes. Original spy-only/setup-artifact assertions are not counted as behavioral proof.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-judicials/search-judicials.component.spec.ts",
+        "tests/hearing-lookups/search-judicials.test.mjs",
+        "tests/browser/hearing-lookups/hearing-lookups.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial capability cross-reference, not a complete upstream scenario inventory.",
+        "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
+        "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-search-venue-validation-reset",
+      "family": "common",
+      "contract": "Search text survives unchanged validation; real selected-model changes and parent resets cancel stale work, and blank search clears its own model.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-venue/search-venue.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should wait for input before searching locations",
+            "should reset the selected control when the search value is undefined",
+            "should reset a dirty selected control to null and pristine on direct search('')"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues"
+        },
+        {
+          "lane": "unit",
+          "id": "venue selection keeps the source object and emits the exact source events"
+        },
+        {
+          "lane": "unit",
+          "id": "venue control displays the selected court name on initialization"
+        },
+        {
+          "lane": "unit",
+          "id": "venue input follows parent control changes after initialization"
+        },
+        {
+          "lane": "unit",
+          "id": "venue selection appends the EPIMMS ID to an existing FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "venue request failures use the legacy empty state and later searches recover"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact venue-name result is selected and emitted automatically"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact venue match appends its EPIMMS ID when the selected control is a FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "duplicate exact venue names remain available for explicit selection"
+        },
+        {
+          "lane": "unit",
+          "id": "new raw venue input cancels before debounce and destruction prevents its pending search"
+        },
+        {
+          "lane": "unit",
+          "id": "venue preserves typed text on unchanged FormControl validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "venue preserves typed text on unchanged FormArray validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "venue marks a raw input dirty before debounce so immediate validation preserves its text"
+        },
+        {
+          "lane": "unit",
+          "id": "venue parent reset cancels an input still waiting for debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "venue resets active lookup ownership and ignores its late response"
+        },
+        {
+          "lane": "unit",
+          "id": "venue preserves a cleared raw input during validation before debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "venue refreshes a changed parent identity even when its display label is unchanged"
+        },
+        {
+          "lane": "unit",
+          "id": "venue unchanged validation preserves the pending debounced query"
+        },
+        {
+          "lane": "unit",
+          "id": "venue changed identity cancels pending input even when its display label matches"
+        },
+        {
+          "lane": "unit",
+          "id": "venue undefined search resets its own selected control and clears options"
+        },
+        {
+          "lane": "unit",
+          "id": "venue empty string search resets its own selected control and clears options"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "venue lookup supports keyboard selection and unique labelled instances",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an exact venue name auto-selects while retaining its visible input label",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "duplicate exact venue names stay visible without auto-selecting either venue",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "venue lookup retains unselected text during parent validation and clears on reset"
+          }
+        },
+        {
+          "lane": "package",
+          "id": "package.search-venue-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-venue"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retains source query thresholds, request and selection formats, and blank reset contracts. Corrects Core parent-validation text loss and proves immediate input/queued/active reset ownership, including same-label different-ID changes. Original spy-only/setup-artifact assertions are not counted as behavioral proof.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-venue/search-venue.component.spec.ts",
+        "tests/hearing-lookups/search-venue.test.mjs",
+        "tests/browser/hearing-lookups/hearing-lookups.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial capability cross-reference, not a complete upstream scenario inventory.",
+        "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
+        "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-launch-darkly-context-lifecycle",
+      "family": "common",
+      "contract": "Default, live and one-shot flag methods remain; identical effective contexts do not reset ready state, while changed or failed identities keep isolation and retry.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/feature-toggle/launch-darkly.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should emit the default value before ready and the variation after ready",
+            "should update a cached value when the feature change event fires",
+            "should suppress duplicate cached values while allowing a changed value",
+            "should emit getValueOnce only after ready",
+            "should return the synchronous SDK variation with its default",
+            "should provide boolean and array defaults through the convenience methods"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService resolves the SDK factory from the Angular injection token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService uses the anonymous context when the caller passes no user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService uses the current context, emits defaults then live values, and observes flag changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies one SDK client and ignores completion from an older identity request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService getValueOnce completes after its first ready value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService closes the old client when the client ID changes and ignores its late events"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService returns the safe default when re-identification fails instead of exposing old-context flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService accepts the current successful identify after an unrelated SDK error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService closes its client and ignores pending identify work when destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService does not identify an equivalent context again while the initial client is becoming ready"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService shares an equivalent in-flight identity request without invalidating its completion"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies the same key when its roles context changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies the same key when its orgId context changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies the same key when its custom context changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService retries an identical context after identify fails without exposing the previous flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService detects caller mutation of the original context instead of comparing a shared reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService rejects stale identify completion after an SDK error and a newer context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService supplies boolean and array defaults through the public convenience methods"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/launch-darkly"
+      ],
+      "disposition": "redesign",
+      "rationale": "Preserves public flag observation/default methods while isolating the optional SDK, reusing one client and rejecting stale identities. New paired-failure checks prove equivalent full context no-op before generation/reset, including initial/in-flight calls. Context snapshot resists caller mutation; changed attributes and failed-identify retry remain covered.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/feature-toggle/launch-darkly.service.spec.ts",
+        "tests/editor/feature-toggle/launch-darkly.spec.ts",
+        "projects/core-lib/ui/launch-darkly/launch-darkly.service.ts",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Controlled SDK client tests are not live LaunchDarkly project, network-policy or consumer-provider acceptance.",
+        "No production flicker frequency is measured; complete legacy parity is not claimed."
+      ]
+    },
+    {
+      "id": "toolkit-page-validation-source-contracts",
+      "family": "toolkit",
+      "contract": "Page validation checks actual optional/mandatory document and suffixed user controls, excludes hidden/read-only fields and preserves form state.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/page-validation.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should allow empty values when field is OPTIONAL",
+            "should be invalid with empty document field when field is MANDATORY and not hidden",
+            "should allow empty document fields when MANDATORY and field is hidden",
+            "should allow empty document fields when OPTIONAL and field is not hidden",
+            "should allow empty document fields when OPTIONAL and field is hidden",
+            "should allow empty document fields when OPTIONAL",
+            "should not allow empty document fields when MANDATORY",
+            "should allow empty JudicialUser field when OPTIONAL",
+            "should not allow empty JudicialUser field when MANDATORY",
+            "should not allow empty StaffUser field when MANDATORY"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract reports invalid visible fields and excludes readonly fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects a missing visible mandatory Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing hidden mandatory Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing visible optional Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing hidden optional Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract allows an absent optional non-document control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract allows an absent optional Document with no show condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects an absent mandatory Document with no show condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract allows an empty optional JudicialUser control using its legacy suffixed control name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects an empty mandatory JudicialUser control using its legacy suffixed control name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects an empty mandatory StaffUser control using its legacy suffixed control name"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Six missing original scenarios use real CaseFieldService/models/Angular controls alongside existing visible/hidden Document checks. User-control cases pair invalid and valid states so absent/wrong control lookup cannot masquerade as success. Deliberately wrong suffixes fail all three strengthened user-control checks; source was restored exactly. No PageValidation runtime change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/page-validation.service.spec.ts",
+        "tests/editor/page-validation.spec.ts",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Toolkit validation maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Service/control checks do not establish complete event validation or every consumer integration.",
+        "The overall legacy disposition remains partial, not complete library parity."
       ]
     }
   ]

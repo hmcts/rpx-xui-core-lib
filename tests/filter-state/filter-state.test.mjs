@@ -182,6 +182,41 @@ test('streams replay restored state, publish changes per ID and emit null on cle
   assert.equal(sessionStorage.getItem(setting.id), null);
 });
 
+test('a filter stream can refresh its owner-scoped snapshot after user details load', () => {
+  sessionStorage.removeItem('userDetails');
+  localStorage.setItem(setting.id, JSON.stringify(ownedSetting));
+  const service = new FilterService();
+  const events = [];
+  const subscription = service.getStream(setting.id).subscribe(value => events.push(value));
+  try {
+    assert.deepEqual(events, [null]);
+    setUserDetails({ filterOwnerHash: ownerHash });
+    assert.deepEqual(events, [null]);
+
+    service.refreshStreams();
+
+    assert.deepEqual(events, [null, ownedSetting]);
+    assert.equal(localStorage.getItem(setting.id), JSON.stringify(ownedSetting));
+
+    sessionStorage.removeItem('userDetails');
+    service.refreshStreams();
+    assert.deepEqual(events, [null, ownedSetting, null]);
+    assert.equal(localStorage.getItem(setting.id), JSON.stringify(ownedSetting));
+
+    setUserDetails({ filterOwnerHash: ownerHash });
+    service.refreshStreams();
+    assert.deepEqual(events, [null, ownedSetting, null, ownedSetting]);
+    assert.equal(localStorage.getItem(setting.id), JSON.stringify(ownedSetting));
+
+    setUserDetails({ filterOwnerHash: otherOwnerHash });
+    service.refreshStreams();
+    assert.deepEqual(events, [null, ownedSetting, null, ownedSetting, null]);
+    assert.equal(localStorage.getItem(setting.id), null);
+  } finally {
+    subscription.unsubscribe();
+  }
+});
+
 test('malformed JSON still throws and leaves stored data untouched', () => {
   const service = new FilterService();
   localStorage.setItem(setting.id, '{');

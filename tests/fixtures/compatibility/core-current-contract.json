@@ -58,16 +58,16 @@
     "@angular/material-moment-adapter": "20.2.14",
     "@angular/platform-browser": "20.3.35",
     "@angular/router": "20.3.35",
-    "govuk-frontend": "6.6.0",
+    "govuk-frontend": "5.13.0",
     "ng-packagr": "20.3.2",
-    "rxjs": "7.8.2",
-    "typescript": "5.9.3",
-    "zone.js": "0.15.1",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.2",
     "prosemirror-model": "1.25.13",
     "prosemirror-schema-list": "1.6.1",
-    "prosemirror-state": "1.4.4"
+    "prosemirror-state": "1.4.4",
+    "rxjs": "7.8.2",
+    "typescript": "5.9.3",
+    "zone.js": "0.15.1"
   },
   "resolutions": {
     "tar": "npm:8.0.4",
@@ -80,7 +80,7 @@
     "eslint@npm:10.16.0/minimatch": "11.0.10",
     "@eslint/config-array@npm:0.23.7/minimatch": "11.0.10",
     "@typescript-eslint/typescript-estree@npm:8.72.2/minimatch": "11.0.10",
-    "dompurify@npm:^3.3.3": "npm:3.4.18",
+    "dompurify@npm:^3.3.3": "npm:3.5.0",
     "@npmcli/package-json@npm:7.0.5/glob": "14.0.7",
     "cacache@npm:20.0.4/glob": "14.0.7",
     "ignore-walk@npm:8.0.0/minimatch": "11.0.10",
@@ -109,8 +109,8 @@
     "@angular/core": "^20.3.27",
     "@angular/forms": "^20.3.27",
     "rxjs": "^7.8.0",
-    "@angular/material": "20.2.14",
-    "@angular/cdk": "20.2.14",
+    "@angular/material": "~20.2.14",
+    "@angular/cdk": "~20.2.14",
     "@angular/platform-browser": "^20.3.27",
     "express": "^5.3.0",
     "helmet": "^8.1.0",
@@ -118,9 +118,9 @@
     "@ng-idle/core": "16.0.0",
     "@ng-idle/keepalive": "16.0.0",
     "launchdarkly-js-client-sdk": "^3.8.1",
-    "@angular/material-moment-adapter": "20.2.14",
+    "@angular/material-moment-adapter": "~20.2.14",
     "@hmcts/ccpay-web-component": "6.5.28",
-    "@hmcts/media-viewer": "4.2.48 || 4.2.49",
+    "@hmcts/media-viewer": "4.2.49",
     "@ngxmc/datetime-picker": "20.1.0",
     "ngx-editor": "19.0.0-beta.1",
     "ngx-markdown": "20.1.0",
@@ -210,7 +210,7 @@
   },
   "libraryDependencies": {
     "@types/express-session": "1.19.0",
-    "@types/node": "24.10.1",
+    "@types/node": "^24.10.1",
     "@types/passport-oauth2": "^1.4.9",
     "@dr.pogodin/csurf": "^1.17.1",
     "connect-redis": "^9.0.0",
@@ -235,7 +235,10 @@
     "moment": "2.31.0",
     "reflect-metadata": "0.1.14",
     "underscore": "1.13.8",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "tslib": "^2.8.1",
+    "@types/express": "^5.0.6",
+    "@types/express-serve-static-core": "^5.0.0"
   },
   "libraryResolutions": {},
   "libraryOverrides": {},
@@ -246,6 +249,21 @@
       "entryFile": "public-api.ts"
     },
     "assets": [
+      {
+        "input": "case/notifier",
+        "glob": "LICENCE",
+        "output": "case/notifier"
+      },
+      {
+        "input": "case/selected-case",
+        "glob": "LICENCE",
+        "output": "case/selected-case"
+      },
+      {
+        "input": "case/share-case",
+        "glob": "LICENCE",
+        "output": "case/share-case"
+      },
       {
         "input": "case/testing",
         "glob": "LICENCE",
@@ -783,6 +801,9 @@
       }
     ],
     "allowedNonPeerDependencies": [
+      "@types/express",
+      "@types/express-serve-static-core",
+      "tslib",
       "@types/express-session",
       "@types/node",
       "@types/passport-oauth2",
@@ -835,13 +856,18 @@
     "@angular/material-moment-adapter": "20.2.14",
     "@angular/platform-browser": "20.3.35",
     "@angular/router": "20.3.35",
-    "govuk-frontend": "6.6.0",
+    "govuk-frontend": "5.13.0",
     "ng-packagr": "20.3.2",
+    "prosemirror-commands": "1.7.2",
+    "prosemirror-history": "1.5.2",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
     "rxjs": "7.8.2",
     "typescript": "5.9.3",
     "zone.js": "0.15.1",
     "@types/express-session": "1.19.0",
-    "@types/node": "24.10.1",
+    "@types/node": "24.19.4",
     "@types/passport-oauth2": "1.8.0",
     "@dr.pogodin/csurf": "1.18.2",
     "connect-redis": "9.0.0",
@@ -864,13 +890,11 @@
     "lz-string": "1.5.0",
     "marked": "16.4.2",
     "moment": "2.31.0",
-    "prosemirror-commands": "1.7.2",
-    "prosemirror-history": "1.5.2",
-    "prosemirror-model": "1.25.13",
-    "prosemirror-schema-list": "1.6.1",
-    "prosemirror-state": "1.4.4",
     "reflect-metadata": "0.1.14",
     "underscore": "1.13.8",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "tslib": "2.9.1",
+    "@types/express": "5.0.6",
+    "@types/express-serve-static-core": "5.1.3"
   }
 }

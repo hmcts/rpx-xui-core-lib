@@ -27,7 +27,7 @@
     </div>
   </ng-container>
 
-  <button [disabled]="!isSearchableAndSearchInputsReady()" type="button" class="button" (click)="apply()" (keyup.enter)="apply()" [title]="'Apply filter' | rpxTranslate"
+  <button [disabled]="!isSearchableAndSearchInputsReady()" type="button" class="button" (click)="apply()" [title]="'Apply filter' | rpxTranslate"
           [attr.aria-label]="'Apply filter' | rpxTranslate">
     {{'Apply' | rpxTranslate}}
   </button> &nbsp;&nbsp;&nbsp;

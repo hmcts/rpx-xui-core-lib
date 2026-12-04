@@ -1,3 +1,4 @@
+import { A11yModule } from '@angular/cdk/a11y';
 import { PortalModule } from '@angular/cdk/portal';
 import { CommonModule } from '@angular/common';
 import { NgModule, Provider } from '@angular/core';
@@ -64,6 +65,7 @@ export const headerProfileProviders: Provider[] = [
 @NgModule({
   imports: [
     CommonModule,
+    A11yModule,
     RouterModule,
     FormsModule,
     ReactiveFormsModule,

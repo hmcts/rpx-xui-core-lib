@@ -59,7 +59,6 @@ type ApplyEvent = {
 @Component({
   standalone: false,
   template: `
-    <h2 id="search-result-heading__text" tabindex="-1">Search result</h2>
     <ccd-search-filters-wrapper
       [resultsHeadingId]="resultsHeadingId"
       (onApply)="applied.push($event)"
@@ -193,6 +192,7 @@ describe('Case Search filters', () => {
     expect(dynamic()).toBeNull();
     expect(apply().disabled).toBe(true);
     request.flush({ searchInputs: searchInputs() });
+    fixture.componentInstance.resultTables = [1];
     await refresh(fixture);
     expect(wrapper.injector.get(SearchService).isDataValid('Family', 'Civil')).toBe(true);
     expect(wrapper.injector.get(JurisdictionService).getSelectedJurisdiction().getValue().currentCaseType.id).toBe('Civil');
@@ -225,7 +225,7 @@ describe('Case Search filters', () => {
     expect(payload.selected.formGroup).toBe(formGroup);
     expect(payload.selected).toMatchObject({ jurisdiction: { id: 'Family' }, caseType: { id: 'Civil' }, page: 1, metadataFields: ['[CASE_REFERENCE]'] });
     expect(payload.queryParams).toEqual({ jurisdiction: 'Family', 'case-type': 'Civil' });
-    expect(document.activeElement).toBe(root().querySelector('#search-result-heading__text'));
+    expect(document.activeElement).toBe(root().querySelector('caption h2'));
     expect(localStorage.getItem(keys.form)).toBeNull();
     expect(JSON.parse(localStorage.getItem(keys.caseType)!)).toMatchObject({ id: 'Civil' });
     expect(JSON.parse(decompressFromUTF16(localStorage.getItem(keys.jurisdiction)!))).toMatchObject({ id: 'Family', currentCaseType: { id: 'Civil' } });
@@ -416,7 +416,7 @@ describe('Case Search filters', () => {
   it('keeps Apply disabled when search input metadata fails and accepts a later selection', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     await render([jurisdiction('Family', [caseType('Civil'), caseType('Private')])]);
-    lookup('Civil').flush({ message: 'Search metadata unavailable' }, { status: 503, statusText: 'Service Unavailable' });
+    lookup('Civil').flush({ status: 503, message: 'Search metadata unavailable' }, { status: 503, statusText: 'Service Unavailable', headers: { 'Content-Type': 'application/json' } });
     await refresh(fixture);
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       message: 'Search input fields request will be discarded.',
@@ -492,6 +492,19 @@ describe('Case Search filters', () => {
     expect(localStorage.getItem(keys.form)).toBeNull();
   });
 
+  it('emits one search for native Apply button Enter and Space when the results heading is missing', async () => {
+    await render([jurisdiction('Family', [caseType('Civil')])]);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    fixture.componentInstance.resultsHeadingId = 'missing-results-heading';
+    await refresh(fixture);
+    for (const key of ['{Enter}', ' ']) {
+      fixture.componentInstance.applied.length = 0;
+      apply().focus();
+      await userEvent.keyboard(key);
+      expect(fixture.componentInstance.applied, key).toHaveLength(1);
+    }
+  });
+
   it('focuses only the explicitly chosen Core results heading on keyboard Apply', async () => {
     await render([jurisdiction('Family', [caseType('Civil')])]);
     lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
@@ -505,8 +518,7 @@ describe('Case Search filters', () => {
     const intendedId = (tables[1].componentInstance as SearchResultComponent).headingId;
     expect(chosen.id).toBe(intendedId);
     const siblingFocus = vi.spyOn(sibling, 'focus');
-    const legacyHeading = root().querySelector<HTMLHeadingElement>('#search-result-heading__text')!;
-    const legacyFocus = vi.spyOn(legacyHeading, 'focus');
+    expect(root().querySelector('#search-result-heading__text')).toBeNull();
 
     fixture.componentInstance.resultsHeadingId = intendedId;
     await refresh(fixture);
@@ -522,13 +534,12 @@ describe('Case Search filters', () => {
       await userEvent.keyboard('{Enter}');
       expect(document.activeElement).toBe(text);
     }
-    expect(legacyFocus).not.toHaveBeenCalled();
-
     fixture.componentInstance.resultsHeadingId = null;
     await refresh(fixture);
     input('Subject.Name').focus();
     await userEvent.keyboard('{Enter}');
-    expect(document.activeElement).toBe(legacyHeading);
-    expect(siblingFocus).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(sibling);
+    expect(document.activeElement).not.toBe(chosen);
+    expect(siblingFocus).toHaveBeenCalledOnce();
   });
 });

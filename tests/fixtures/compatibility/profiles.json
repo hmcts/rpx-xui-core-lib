@@ -8,9 +8,9 @@
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults; retained host telemetry/proxy runtime and production API webpack toolchain",
       "resolution_scope": "Exact pre-existing host-owned resolutions; applied graph is not unmodified and native peer errors remain blockers",
       "id": "rpx-xui-webapp",
-      "gitHead": "3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5",
+      "gitHead": "9983cb6fb2e92b83b828231abc0789fb14adba27",
       "manager": "4.17.1",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5/.yarn/releases/yarn-4.17.1.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/9983cb6fb2e92b83b828231abc0789fb14adba27/.yarn/releases/yarn-4.17.1.cjs",
       "manager_sha256": "471ffb15e0523663865bbf46a69e7d157ecf532412eb436c48dfab6e3f2abe88",
       "manifest_packageManager": "yarn@4.17.1",
       "engine": {
@@ -157,7 +157,7 @@
         "exceljs/uuid": "11.1.1",
         "flat": "~5.0.1",
         "form-data": "4.0.6",
-        "glob@npm:^10.0.0": "npm:14.0.5",
+        "glob@npm:^10.0.0": "npm:glob@14.0.6",
         "jsdom": "^27.4.0",
         "jsonwebtoken@npm:^9.0.0": "npm:9.0.3",
         "launchdarkly-js-sdk-common/uuid": "11.1.1",
@@ -178,22 +178,22 @@
         "typed-rest-client": "^2.0.0",
         "unzipper": "0.12.5",
         "webpack": "5.112.0",
-        "ws": "8.21.3",
+        "ws": "8.23.0",
         "xml2js": "^0.6.2",
         "ngx-markdown/katex": "^0.18.2",
         "mermaid/katex": "^0.18.2"
       },
       "source_contract": "source-contract.json",
-      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5/yarn.lock",
-      "lock_sha256": "f5e092ec376d8fe1867bf8fe15a3cfaafa110f13acede9cc3a43059273a1524d"
+      "lock_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/9983cb6fb2e92b83b828231abc0789fb14adba27/yarn.lock",
+      "lock_sha256": "274f451397a1c22bf73e845cb030c397a343d2ec2f38910a47e06ce0ac173adc"
     },
     {
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults",
       "resolution_scope": "Exact committed host-owned resolutions; native peer errors remain blockers",
       "id": "rpx-xui-manage-organisations",
-      "gitHead": "a2f8580f0815818e041650a4cce397c86789f9ca",
+      "gitHead": "552332dc58fd3d4361323707a32e2138b0ec3325",
       "manager": "4.9.2",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/a2f8580f0815818e041650a4cce397c86789f9ca/.yarn/releases/yarn-4.9.2.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-manage-organisations/552332dc58fd3d4361323707a32e2138b0ec3325/.yarn/releases/yarn-4.9.2.cjs",
       "manager_sha256": "ca4310f8ba997b4643a000ce512d9772e01c1485df35511114b325315960acb7",
       "manifest_packageManager": "yarn@4.9.2",
       "engine": {
@@ -355,9 +355,9 @@
       "requirement_scope": "All direct production or development requirements shared with the prospective graph, including root peer providers and public types; actual versions take precedence over fixture defaults",
       "resolution_scope": "Exact committed host-owned resolutions; native peer errors remain blockers",
       "id": "rpx-xui-approve-org",
-      "gitHead": "cc8a3ea8e06c49caee89e63214c1ea07cd6070e1",
+      "gitHead": "0c2860ed2d805dd8d0e8fd1776a54e5b7fb3449e",
       "manager": "4.10.3",
-      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-approve-org/cc8a3ea8e06c49caee89e63214c1ea07cd6070e1/.yarn/releases/yarn-4.10.3.cjs",
+      "manager_source_url": "https://raw.githubusercontent.com/hmcts/rpx-xui-approve-org/0c2860ed2d805dd8d0e8fd1776a54e5b7fb3449e/.yarn/releases/yarn-4.10.3.cjs",
       "manager_sha256": "cd71753d68307301d21034efaf20bd8eee81f9450af75f068477bf9011bb9ad4",
       "manifest_packageManager": "yarn@4.9.2",
       "engine": {
@@ -393,7 +393,7 @@
         "govuk-frontend": "5.14.0",
         "helmet": "^8.1.0",
         "jwt-decode": "^4.0.0",
-        "launchdarkly-js-client-sdk": "3.9.6",
+        "launchdarkly-js-client-sdk": "3.9.7",
         "ngx-editor": "19.1.1",
         "ngx-pagination": "^6.0.3",
         "redis": "^6.1.0",
@@ -426,18 +426,18 @@
         "@types/express-session": "1.19.0",
         "@types/node": "24.19.4",
         "@types/passport": "1.0.17",
-        "axios": "1.21.1",
+        "axios": "1.22.0",
         "express": "5.3.0",
         "govuk-frontend": "5.14.0",
         "helmet": "8.3.0",
         "jwt-decode": "4.0.0",
-        "launchdarkly-js-client-sdk": "3.9.6",
+        "launchdarkly-js-client-sdk": "3.9.7",
         "ngx-editor": "19.1.1",
         "ngx-pagination": "6.0.3",
-        "redis": "6.3.1",
+        "redis": "6.4.0",
         "rpx-xui-translation": "1.2.19",
         "rxjs": "7.8.2",
-        "tslib": "2.8.1",
+        "tslib": "2.9.1",
         "zone.js": "0.16.3"
       },
       "locked_toolchain": {
@@ -453,7 +453,7 @@
         "nodeLinker": "node-modules"
       },
       "host_resolutions": {
-        "odhin-reports-playwright/axios": "0.35.0",
+        "odhin-reports-playwright/axios": "0.36.0",
         "archiver-utils@npm:^2.1.0": "npm:5.0.2",
         "archiver-utils@npm:^3.0.4": "npm:5.0.2",
         "minimist": "^1.2.8",
@@ -466,12 +466,12 @@
         "xml2js": "^0.6.2",
         "critters": "^0.0.25",
         "form-data": "^4.0.6",
-        "glob@npm:^10.0.0": "npm:glob@14.0.6",
+        "glob@npm:^10.0.0": "npm:glob@14.0.7",
         "unzipper@^0.10.11": "0.12.5",
         "tough-cookie": "^6.0.2",
         "@angular/platform-server": "^20.3.35",
         "@angular/ssr": "20.3.42",
-        "shelljs": "^0.8.5",
+        "shelljs": "^0.10.0",
         "qs": "^6.17.1",
         "tar": "^7.5.22",
         "unzipper": "0.12.5",
@@ -482,7 +482,7 @@
   ],
   "standalone_mc_api": {
     "id": "mc-api-standalone",
-    "gitHead": "3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5",
+    "gitHead": "9983cb6fb2e92b83b828231abc0789fb14adba27",
     "manager": "4.7.0",
     "manager_source_url": "https://repo.yarnpkg.com/4.7.0/packages/yarnpkg-cli/bin/yarn.js",
     "actual_requirements": {
@@ -508,7 +508,7 @@
   },
   "core": {
     "id": "core",
-    "gitHead": "e2a51f94e30e19ef447533cc03f4adb89c6eb284",
+    "gitHead": "aace1190805d037bc7b5c9b4cb14f42fa24a8b1f",
     "manager": "4.19.0",
     "manager_sha256": "070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163",
     "manifest_packageManager": "yarn@4.19.0",
@@ -524,8 +524,8 @@
     "install_settings": {
       "nodeLinker": "node-modules",
       "npmPreapprovedPackages": [
-        "minimatch@11.0.8",
-        "glob@14.0.6"
+        "minimatch@11.0.10",
+        "glob@14.0.7"
       ],
       "nmHoistingLimits": "workspaces"
     },

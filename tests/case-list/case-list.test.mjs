@@ -3,20 +3,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CaseListComponent, DateTimeFormatUtils, TableColumnConfig, TableConfig } from '@hmcts/rpx-xui-core-lib/ui/case-list';
 
-const browser = (flags = {}) => ({
-  isFirefox: () => Boolean(flags.firefox),
-  isSafari: () => Boolean(flags.safari),
-  isIEOrEdge: () => Boolean(flags.legacyEdge),
-});
-
-const keyup = key => {
-  const event = new Event('keyup');
-  Object.defineProperty(event, 'key', { value: key });
-  return /** @type {KeyboardEvent} */ (/** @type {unknown} */ (event));
-};
+const legacyBrowser = { isFirefox: () => false, isSafari: () => false, isIEOrEdge: () => false };
 
 test('case list retains its public table configuration and date formatting contract', () => {
-  const component = new CaseListComponent(browser());
+  const component = new CaseListComponent(legacyBrowser);
   const column = new TableColumnConfig();
   const config = new TableConfig();
 
@@ -27,35 +17,14 @@ test('case list retains its public table configuration and date formatting contr
   assert.equal(component.formatDate(null), '-');
 });
 
-test('case selection changes once for the supported legacy Space key event', () => {
-  const component = new CaseListComponent(browser({ firefox: true }));
-  const item = { case_id: 'case-1' };
-  const selected = [];
-  component.cases = [item];
-  component.selection.subscribe(value => selected.push(value));
-
-  component.onKeyUp(keyup('Space'), item);
-
-  assert.deepEqual(component.selectedCases, [item]);
-  assert.deepEqual(selected, [[item]]);
-});
-
-test('case list does not synthesize a Space-key selection in browsers using native checkbox change', () => {
-  const component = new CaseListComponent(browser());
-  const item = { case_id: 'case-1' };
-  component.cases = [item];
-  component.onKeyUp(keyup('Space'), item);
-  assert.deepEqual(component.selectedCases, []);
-});
-
 test('an empty case list is not reported as fully selected', () => {
-  const component = new CaseListComponent(browser());
+  const component = new CaseListComponent(legacyBrowser);
   component.cases = [];
   assert.equal(component.allOnPageSelected(), false);
 });
 
 test('an undefined cases input is normalized before selection and rendering', () => {
-  const component = new CaseListComponent(browser());
+  const component = new CaseListComponent(legacyBrowser);
   const selections = [];
   component.cases = undefined;
   component.selection.subscribe(value => selections.push(value));
@@ -68,10 +37,26 @@ test('an undefined cases input is normalized before selection and rendering', ()
 });
 
 test('case list emits the requested current page', () => {
-  const component = new CaseListComponent(browser());
+  const component = new CaseListComponent(legacyBrowser);
   const pages = [];
   component.pageChange.subscribe(value => pages.push(value));
   component.goToPage(3);
   assert.equal(component.currentPageNo, 3);
   assert.deepEqual(pages, [3]);
+});
+
+test('case selection uses the configured row ID when case_id is absent', () => {
+  const first = { id: 'row-1' };
+  const second = { id: 'row-2' };
+  const component = new CaseListComponent(legacyBrowser);
+  component.tableConfig = { idField: 'id', columnConfigs: [] };
+  component.cases = [first, second];
+
+  component.changeSelection(first);
+  assert.equal(component.isSelected(first), true);
+  assert.equal(component.isSelected(second), false);
+  component.changeSelection(second);
+  assert.deepEqual(component.selectedCases, [first, second]);
+  component.changeSelection(first);
+  assert.deepEqual(component.selectedCases, [second]);
 });

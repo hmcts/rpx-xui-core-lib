@@ -31,7 +31,10 @@ describe('case confirmation rendering', () => {
     fixture.detectChanges();
     const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
     expect(form).not.toBeNull();
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    const submit = form.querySelector<HTMLButtonElement>('button[type=submit]');
+    expect(submit).not.toBeNull();
+    expect(submit!.textContent).toContain('Close and Return to case details');
+    submit!.click();
     expect(emit).toHaveBeenCalledExactlyOnceWith({ caseId: '123', status: 'complete' });
   });
 });

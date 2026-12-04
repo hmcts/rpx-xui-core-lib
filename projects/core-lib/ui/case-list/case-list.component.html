@@ -4,7 +4,7 @@
     <tr class="govuk-table__row">
       <td class="govuk-table__header" *ngIf="selectionEnabled">
         <div class="govuk-checkboxes__item">
-          <input class="govuk-checkboxes__input" type="checkbox" (change)="selectAll()"
+          <input class="govuk-checkboxes__input" [id]="selectAllId()" type="checkbox" (change)="selectAll()"
                  [checked]="allOnPageSelected()" [disabled]="!canAnyBeShared()"
                  [attr.aria-label]="'Select all cases in this list' | rpxTranslate" />
           <!-- The accessible name is on the input; this adjacent label draws the GOV.UK checkbox. -->
@@ -19,8 +19,8 @@
       <tr data-selector="table-row" class="govuk-table__row">
         <td data-selector="table-header" class="govuk-table__header" *ngIf="selectionEnabled">
           <div class="govuk-checkboxes__item">
-            <input class="govuk-checkboxes__input" type="checkbox" (change)="changeSelection(c)"
-                  [checked]="isSelected(c)" [disabled]="!canBeShared(c)" (keyup)="onKeyUp($event, c)"
+            <input class="govuk-checkboxes__input" [id]="caseCheckboxId(c, i)" type="checkbox" (change)="changeSelection(c)"
+                  [checked]="isSelected(c)" [disabled]="!canBeShared(c)"
                   [attr.aria-label]="('Select case' | rpxTranslate) + ' ' + ($any(c)[tableConfig.idField] || i)" />
             <!-- The accessible name is on the input; this adjacent label draws the GOV.UK checkbox. -->
             <span class="govuk-checkboxes__label" aria-hidden="true"></span>

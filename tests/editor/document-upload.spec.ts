@@ -93,6 +93,59 @@ describe('Document upload migration contract', () => {
     expect(component.formGroup.hasError('invalidFileFormat')).toBe(true);
     expect(component.fileUploadMessages).toBe(WriteDocumentFieldComponent.UPLOAD_ERROR_INVALID_FORMAT);
   });
+  it('rejects a filename with an allowed extension followed by another extension', () => {
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    const uploadFile = vi.fn(() => new Subject<UploadResponse>());
+    component.formGroup = new FormGroup({});
+    component.documentManagement = { uploadFile };
+    component.uploadedDocument = new FormGroup({});
+    component.updateDocumentForm = vi.fn();
+    component.fileUploadStateService = createUploadStateMock();
+
+    component.fileChangeEvent({ target: { files: [new File(['x'], 'evidence.pdf.exe')] } }, '\\.pdf');
+
+    expect(uploadFile).not.toHaveBeenCalled();
+    expect(component.formGroup.hasError('invalidFileFormat')).toBe(true);
+  });
+  it('accepts a filename whose last extension matches an unanchored metadata pattern', () => {
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    const upload = new Subject<UploadResponse>();
+    const uploadFile = vi.fn(() => upload);
+    component.formGroup = new FormGroup({});
+    component.documentManagement = { uploadFile };
+    component.uploadedDocument = new FormGroup({});
+    component.updateDocumentForm = vi.fn();
+    component.fileUploadStateService = createUploadStateMock();
+
+    component.fileChangeEvent({ target: { files: [new File(['x'], 'evidence.pdf')] } }, '\\.pdf');
+
+    expect(uploadFile).toHaveBeenCalledOnce();
+    component.fileUploadSubscription.unsubscribe();
+  });
+  it.each([
+    ['missing extension separator', 'notpdf', '.pdf, .docx', false],
+    ['disguised final extension', 'invoice.pdf.exe', '.pdf, .docx', false],
+    ['uppercase allowed extension', 'invoice.PDF', '.pdf, .docx', true],
+    ['second allowed extension', 'invoice.docx', '.pdf, .docx', true],
+    ['compound extension', 'archive.tar.gz', '.tar.gz', true],
+    ['compound extension separators', 'archivextarXgz', '.tar.gz', false]
+  ] as const)('enforces a literal extension list for %s', (_description, filename, allowedPattern, allowed) => {
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    const upload = new Subject<UploadResponse>();
+    const uploadFile = vi.fn(() => upload);
+    component.formGroup = new FormGroup({});
+    component.documentManagement = { uploadFile };
+    component.uploadedDocument = new FormGroup({});
+    component.updateDocumentForm = vi.fn();
+    component.fileUploadStateService = createUploadStateMock();
+
+    component.fileChangeEvent({ target: { files: [new File(['x'], filename)] } }, allowedPattern);
+
+    expect(uploadFile).toHaveBeenCalledTimes(allowed ? 1 : 0);
+    expect(component.formGroup.hasError('invalidFileFormat')).toBe(!allowed);
+    component.fileUploadSubscription?.unsubscribe();
+  });
+
   it('updates secure document references and clears the upload state', () => {
     const component = Object.create(WriteDocumentFieldComponent.prototype);
     component.fileSecureModeOn = true;

@@ -1,12 +1,12 @@
 import { CommonModule, Location } from '@angular/common';
-import { Component, Input, NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { Component, Input, NO_ERRORS_SCHEMA, NgZone, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { By } from '@angular/platform-browser';
-import { RpxTranslatePipe } from '@hmcts/rpx-xui-core-lib/i18n';
+import { RpxTranslatePipe, RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
 import { CaseView } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-view/case-view.model';
@@ -23,14 +23,12 @@ import { CaseFlagStateService } from '../../projects/core-lib/case/editor-source
 import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services';
 import { OrderService } from '../../projects/core-lib/case/editor-source/lib/shared/services/order/order.service';
 import { ActivityPollingService, AlertService, DraftService, ErrorNotifierService, LoadingService, NavigationNotifierService, SessionStorageService } from '../../projects/core-lib/case/editor-source/lib/shared/services';
+import { CcdTabFieldsPipe } from '../../projects/core-lib/case/editor-source/lib/shared/pipes/complex/ccd-tab-fields.pipe';
+import { FieldReadModule, PlaceholderService, READ_FIELD_RESOLVER, ReadTextFieldComponent } from '../../projects/core-lib/case/read-fields/public-api';
+import { FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslateStub implements PipeTransform {
-  transform(value: string): string { return value; }
-}
-
-@Pipe({ name: 'ccdCaseReference', standalone: false })
-class CaseReferenceStub implements PipeTransform {
   transform(value: string): string { return value; }
 }
 
@@ -42,25 +40,8 @@ class AlertStub {
 @Component({ selector: 'ccd-loading-spinner', template: '', standalone: false })
 class LoadingSpinnerStub {}
 
-@Pipe({ name: 'ccdTabFields', standalone: false })
-class TabFieldsStub implements PipeTransform {
-  transform(value: { fields?: unknown[] }): unknown[] { return value?.fields ?? []; }
-}
-
-@Pipe({ name: 'ccdReadFieldsFilter', standalone: false })
-class ReadFieldsFilterStub implements PipeTransform {
-  transform(value: unknown[]): unknown[] { return value; }
-}
-
-@Pipe({ name: 'ccdIsCompound', standalone: false })
-class CompoundFieldStub implements PipeTransform {
-  transform(): boolean { return false; }
-}
-
-@Component({ selector: 'ccd-field-read', template: '{{caseField?.value}}', standalone: false })
-class FieldReadStub {
-  @Input() public caseField: { value?: string };
-}
+@Component({ selector: 'editor-test-route-target', template: '', standalone: false })
+class RouteTargetStub {}
 
 let fixture: ReturnType<typeof TestBed.createComponent<CaseViewerComponent>>;
 let caseView: Subject<CaseView>;
@@ -81,18 +62,48 @@ export async function createCaseViewerHost(accessProcess: string, accessGranted:
 }
 
 export async function createCaseViewerFullAccessHost() {
+  const tabLabels = [
+    'Overview',
+    'Case history and previous events',
+    'Documents and correspondence',
+    'Applications and hearing outcomes',
+    'People and organisations involved',
+    'Linked cases and references',
+    'Financial details and payments',
+    'Orders, directions and deadlines'
+  ];
   const routeCase = {
     case_id: 'CASE-123',
     case_type: { id: 'civil', jurisdiction: { id: 'IA' } },
     triggers: [{ id: 'edit', name: 'Edit case', order: 1 }],
-    tabs: [{
-      id: 'overview',
-      label: 'Overview',
-      fields: [{ id: 'summary', label: 'Summary', value: 'Fictional summary', field_type: { type: 'Text' } }]
-    }],
+    tabs: tabLabels.map((label, index) => ({
+      id: `tab-${index}`,
+      label,
+      defaultFocus: index === 0,
+      fields: [{ id: `summary-${index}`, label: 'Summary', value: index === 0 ? 'Fictional summary' : `${label} details`, field_type: { id: 'Text', type: 'Text' } }]
+    })),
     metadataFields: []
   } as unknown as CaseView;
   return createHost({ case: routeCase });
+}
+
+export function alignCaseViewerTabFromFragment(label: string) {
+  const view = fixture.debugElement.query(By.directive(CaseFullAccessViewComponent))
+    .componentInstance as CaseFullAccessViewComponent;
+  const fragmentPath = `/cases/case-details/IA/civil/CASE-123#${encodeURIComponent(label)}`;
+  (view as unknown as { location: Pick<Location, 'path'> }).location = { path: () => fragmentPath };
+  view.organiseTabPosition();
+  fixture.changeDetectorRef.detectChanges();
+}
+
+export function caseViewerUsesNoopNgZone(): boolean {
+  return TestBed.inject(NgZone).constructor.name === 'NoopNgZone';
+}
+
+export function readCaseViewerTabScrollDistance(): number {
+  const view = fixture.debugElement.query(By.directive(CaseFullAccessViewComponent))
+    .componentInstance as CaseFullAccessViewComponent;
+  return (view.tabGroup as unknown as { _tabHeader?: { scrollDistance?: number } })?._tabHeader?.scrollDistance ?? 0;
 }
 
 export function notifyCaseViewerCallbackErrors() {
@@ -163,8 +174,8 @@ async function createHost(routeData: Record<string, unknown>) {
   caseView = new Subject<CaseView>();
 
   await TestBed.configureTestingModule({
-    imports: [CommonModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([])],
-    declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, EventTriggerComponent, TranslateStub, CaseReferenceStub, AlertStub, LoadingSpinnerStub, TabFieldsStub, ReadFieldsFilterStub, CompoundFieldStub, FieldReadStub],
+    imports: [CommonModule, FieldReadModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([{ path: '**', component: RouteTargetStub }]), RpxTranslationPipeModule],
+    declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, EventTriggerComponent, AlertStub, LoadingSpinnerStub, RouteTargetStub, CcdTabFieldsPipe],
     schemas: [NO_ERRORS_SCHEMA],
     providers: [
       { provide: ActivatedRoute, useValue: { snapshot: { data: routeData } } },
@@ -181,9 +192,19 @@ async function createHost(routeData: Record<string, unknown>) {
       { provide: ConvertHrefToRouterService, useValue: { getHrefMarkdownLinkContent: () => of('Default'), callAngularRouter: (): void => undefined } },
       { provide: SessionStorageService, useValue: { removeItem: (): void => undefined } },
       { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } },
+      { provide: RpxTranslationService, useValue: {
+        language: 'en',
+        language$: of('en'),
+        getTranslation$: (phrase: string) => of(phrase),
+        getTranslationWithReplacements$: (phrase: string) => of(phrase),
+        getTranslationWithYesOrNo$: (phrase: string) => of(phrase)
+      } },
       { provide: LoadingService, useValue: {} },
       { provide: LinkedCasesService, useValue: { resetLinkedCaseData: (): void => undefined } },
       { provide: CaseFlagStateService, useValue: { resetInitialCaseFlags: (): void => undefined } },
+      { provide: READ_FIELD_RESOLVER, useValue: { resolve: () => ReadTextFieldComponent } },
+      FieldsUtils,
+      PlaceholderService,
       Location
     ]
   }).compileComponents();

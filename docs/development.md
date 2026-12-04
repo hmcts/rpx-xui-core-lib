@@ -8,8 +8,11 @@ Use Node **24.22.2** from `.nvmrc` and the checked-in Yarn release. With asdf:
 core_node_path=$(asdf where nodejs "$(cat .nvmrc)")
 export PATH="$core_node_path/bin:$PATH"
 node --version
-node scripts/core-yarn.mjs --version
-node scripts/core-yarn.mjs install --immutable
+node scripts/verify-yarn-release.mjs &&
+node scripts/core-yarn.mjs --version &&
+node scripts/core-yarn.mjs install --immutable --mode=skip-build &&
+node scripts/native-dependency-integrity.mjs &&
+node scripts/core-yarn.mjs rebuild &&
 node scripts/core-yarn.mjs playwright install chromium
 ```
 
@@ -47,7 +50,7 @@ Review `test-results/odhin/browser/index.html`, `test-results/odhin/cache-upgrad
 PLAYWRIGHT_WORKERS=8 node scripts/core-yarn.mjs playwright test -c tests/browser/playwright.config.mjs
 ```
 
-On 2026-12-02, the 48-test Editor Chromium suite passed with `PLAYWRIGHT_WORKERS=6` on the 8-CPU/32-GB development machine; Playwright reported 14.5 seconds. This verifies that six workers work for this suite, but it is not a measured speed-up against a two-worker baseline and should not be treated as a universal default.
+On 2026-12-02, the 48-test Editor Chromium suite passed with `PLAYWRIGHT_WORKERS=6` on the 8-CPU/32-GB development machine; Playwright reported 14.5 seconds. This is a historical run, not the current suite size: use `tests/contracts.json` and the current run report for required driver counts. It verifies that six workers worked for that suite, but it is not a measured speed-up against a two-worker baseline and should not be treated as a universal default.
 
 For a focused editor investigation, run `node scripts/core-yarn.mjs test:editor`; the full gate also runs `test:editor:loading` and `test:editor:packed`. The loading check inspects built entry-point graphs; the packed check requires a successful `test:package` from the current source and reinstalls that exact tarball with the recorded consumer lock. Tests importing the public editor entry exercise that installed runtime. Internal specs with direct source imports still exercise copied source with the installed public dependencies. The check verifies that the installed Core editor and `ngx-editor` resolve the same consumer-provided ProseMirror packages.
 
@@ -103,7 +106,7 @@ The gallery serves the public `@hmcts/rpx-xui-core-lib/forms/validation` entry t
 
 Open the [translation gallery](http://127.0.0.1:4307/translation) to try Welsh text and a local service-failure scenario. The gallery returns fictional local responses and does not contact a translation service. The route is not part of the production library.
 
-Local checks require macOS or Linux with `/usr/bin/git` and Python 3. Lint covers ESLint, library TypeScript, strict validation-source and gallery/template checking, and JavaScript scripts/config/tests.
+Local checks verify native tooling on macOS arm64/x64 and glibc Linux arm64/x64, with `/usr/bin/git` and Python 3. Other platforms need their own reviewed native archive manifest before dependency build scripts can run. Lint covers ESLint, library TypeScript, strict validation-source and gallery/template checking, and JavaScript scripts/config/tests.
 
 ### Inspect source coverage
 
@@ -116,9 +119,9 @@ node scripts/core-yarn.mjs test:coverage
 
 This clears previous `test-results/` and runs the three native suites sequentially under the existing run lock. Open `test-results/odhin/browser/source-coverage/index.html`; the full Odhín report also has a separate **Source coverage** tab. Standard HTML, LCOV, owned JSON, source inventories and same-run receipts are retained. Raw provider data is compressed outside the published report.
 
-Percentages cover only mapped Core TypeScript. The summary lists candidate files that were not mapped, zero-hit counters and provider mapping warnings. Unmapped files are not silently treated as covered, and an empty denominator is unknown. This is not an all-library coverage percentage: other unit layers and installed-package/browser journeys keep their separate outcome evidence. A focused coverage run does not satisfy the full gate.
+Source coverage follows capability ownership: Editor covers all production case entries, i18n covers translation, and Node covers the server and runtime entries. Coverage builds compile owned sources that tests do not import, so the native provider can report their real zero-hit counters without executing them just to increase coverage. An executable file missing from the native maps blocks acceptance. Erased declarations and pure re-export files are recorded separately; test fixtures cannot raise production percentages. Other UI, forms and browser sources remain visibly outside these three metrics. Assertions from other test layers are not silently merged.
 
-Editor migration acceptance requires **strictly more than 85%** for lines, statements, functions and branches in the mapped Editor layer. Both `test:coverage` and the successful full `test:all` path enforce every metric against integer hit counts; exactly 85% fails. The summary and HTML report are written before the threshold check, so a coverage shortfall remains inspectable. Check all four values in `test-results/odhin/browser/source-coverage/summary.json`; test count or a passing suite alone does not meet the target. If an earlier required lane stops before all three source-coverage receipts exist, the run cannot claim complete source coverage.
+Editor acceptance requires **strictly more than 85%** for lines, statements, functions and branches. Both `test:coverage` and the successful full `test:all` path enforce integer hit ratios; 85% exactly fails. Reports remain inspectable after a shortfall. The pinned same-version Vitest provider patch prevents a directory source-map entry from hiding all its unexecuted descendant files. Retire that patch only when an upstream release passes the two real-provider regression tests and the all-files completeness check. Do not remove owned source files, change counters or lower the target to obtain a pass.
 
 The pinned Angular 20.3.43/Vitest 4.1.12 development patch enables generated-bundle collection and source-map attribution. The nonempty owned-source gate rejects the builder's former empty-success result. Coverage-disabled and installed-package runs retain their ordinary target configuration; revalidate this tooling patch when upgrading either runner.
 
@@ -131,3 +134,9 @@ node scripts/core-yarn.mjs check:contracts --report-root /path/to/extracted-evid
 ```
 
 Missing, partial or mismatched identity, lane receipts, report bytes or candidate bytes fail the gate. Preserve `test-results/` intact, including the candidate, native reports and lane receipts; `test:all` deletes prior reports. Historical receipts without lane provenance require their matching historical gate; there is no fallback to unbound receipts. The source snapshot covers tracked and nonignored working-tree files at the recorded checks, not ignored files or installed dependencies, and cannot detect a transient edit restored between checks. The self-asserted digests and identifiers correlate evidence but do not authenticate its producer or run; verify workflow and artifact provenance separately.
+
+Dependency advisories are checked daily at 06:23 UTC on the default branch, as well as on pull requests and pushes. This audit-only schedule does not start the browser gate or publish an Odhín report. A failing audit fails the workflow and retains the advisory report; repository maintainers must keep GitHub Actions failure notifications enabled. The separate three-browser nightly remains blocked as described above.
+
+Native dependency verification is offline. It compares the installed files with reviewed digests derived from npm archives whose SHA-512 integrity was checked before unpacking. Yarn intentionally omits conditional archive checksums, so `install --immutable` alone is insufficient for those binaries. Stop on a verifier error; do not regenerate the manifest from installed files. For a reviewed dependency update, use `node scripts/update-native-dependency-integrity.mjs > /private/tmp/native-integrity-proposed.json`, inspect the proposed exact-version provenance and file changes, then update the checked-in manifest.
+
+On the tested macOS setup, large gallery builds exceeded Node’s default heap. Use `NODE_OPTIONS=--max-old-space-size=6144 node scripts/core-yarn.mjs start` for the gallery, and an 8192 MiB limit for complete source-coverage runs. These are heap ceilings, not reserved memory. Reduce Playwright workers if other local workloads compete for memory; keep one gallery process per port. The focused browser checks in this remediation used two workers.

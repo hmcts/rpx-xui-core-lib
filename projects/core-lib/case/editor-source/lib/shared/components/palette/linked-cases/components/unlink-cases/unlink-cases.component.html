@@ -1,3 +1,4 @@
+<p *ngIf="isServerError" class="govuk-error-message" role="alert">{{serverErrorMessage}}</p>
 <div class="govuk-grid-row" *ngIf="linkedCases.length > 0">
   <div class="govuk-grid-column-full">
     <h1 class="govuk-heading-xl">Select the cases you want to unlink from this case</h1>

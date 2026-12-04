@@ -1,0 +1,7 @@
+{
+  "name": "odhin-reports-playwright",
+  "version": "1.1.8",
+  "tarball": "https://registry.npmjs.org/odhin-reports-playwright/-/odhin-reports-playwright-1.1.8.tgz",
+  "integrity": "sha512-rpg55UCggKjWfNqq9f6wl+w7z7AOfY0RqhBsQb7z9g9Cco2HPNK2wTLpUs12QSeiSGX43JcimASntapAh9DOjA==",
+  "archive": ".yarn/patches/odhin-reports-playwright-1.1.8-upstream.tgz"
+}
