@@ -1535,7 +1535,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
-            "selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
+            "selects Yes/No metadata and matches each input’s initial letter case from one request",
             "restores original Yes/No inputs after a successful response without answer metadata"
           ]
         }
@@ -1543,7 +1543,7 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request"
+          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
         },
         {
           "lane": "i18nUnit",
@@ -2799,7 +2799,7 @@
     {
       "id": "toolkit-full-access-case-viewer-rendering-and-controls",
       "family": "toolkit",
-      "contract": "The full-access case viewer renders conditional ordered tabs and field values, follows route tab selection, applies print and event-control rules, reports specific validation errors without disclosing denied-access details, and shows active-flag notices only in internal display mode.",
+      "contract": "The full-access case viewer renders conditional ordered tabs and field values, follows route tab selection and active Case Flags banner links, applies print and event-control rules, reports specific validation errors without disclosing denied-access details, and shows active-flag notices only in internal display mode. Active PVP flags nested in collection rows prefix the banner while preserving the total active-flag count.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
@@ -2815,7 +2815,9 @@
             "should not contain a print link if Draft",
             "should not contain a print link if printableDocumentsUrl not configured",
             "should pass flag to disable button when form valid but callback errors exist",
-            "should not display active Case Flags banner message for an external user, even if there are active Case Flags"
+            "should not display active Case Flags banner message for an external user, even if there are active Case Flags",
+            "should select the tab containing Case Flags data when the \"View case flags\" link in the banner message is clicked",
+            "should prefix active Case Flags banner message when an active Potentially Violent Person party flag exists in a collection"
           ]
         }
       ],
@@ -2854,6 +2856,22 @@
             "projectName": "chromium",
             "title": "full-access viewer updates its event button label when callback errors are reported"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case flag banner link selects the rendered Case flags tab after switching away",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "a collection PVP flag prefixes the rendered banner while keeping the full active-flag count",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -2862,9 +2880,10 @@
       "disposition": "redesign",
       "rationale": "Core mounts the real CaseViewerModule and full-access template, Material tabs, field readers and event selector. It verifies observable rendered behavior and subscription cleanup rather than calling the component in isolation.",
       "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
         "tests/editor/full-access-view.spec.ts",
-        "tests/editor/runner.spec.mjs"
+        "tests/editor/runner.spec.mjs",
+        "tests/editor/case-viewer-host.ts"
       ],
       "owner": {
         "role": "Toolkit case-viewer maintainer and SDET",
@@ -3015,7 +3034,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec\u2019s \u201cshould reset all errors\u201d case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
+      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec’s “should reset all errors” case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
         "tests/editor/form-error-service-coverage.spec.ts"
@@ -6221,6 +6240,699 @@
         "The original direct pageChange.emit(3) assertion is not replicated as a direct output assertion; the browser journey selects page 3 and verifies that the host page value becomes 3.",
         "The original direct pageBoundsCorrection.emit(2) assertion is not replicated; the browser journey verifies a real shrink correction and the host receives corrected page 1.",
         "These mappings remain a partial reconciliation of the eight original unit assertions."
+      ]
+    },
+    {
+      "id": "toolkit-wizard-model-navigation-parity",
+      "family": "toolkit",
+      "contract": "Wizard page lookup, ordering, field lookup and visible-page navigation preserve the pinned Toolkit behaviors.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/domain/wizard.model.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "hasPage(): should return true when page exists",
+            "hasPage(): should return false when page does not exists",
+            "when all pages visible: should return first by order",
+            "when all pages visible: should get page by id",
+            "when all pages visible: should get next page",
+            "when all pages visible: should get previous page",
+            "when all pages visible: should have previous page",
+            "when all pages visible: should throw error when page ID does not exist",
+            "when all pages visible: should return undefined when no next",
+            "when all pages visible: should return undefined when no previous",
+            "when all pages visible: should not have previous when first",
+            "find page containing caseFieldId: should get next page",
+            "find page containing caseFieldId: should return undefined if wizardPage does not exists",
+            "when some pages hidden: should return first visible page",
+            "when some pages hidden: should return undefined when getting hidden page",
+            "when some pages hidden: should return next visible page",
+            "when some pages hidden: should return undefined when no next visible page",
+            "when some pages hidden: should return previous visible page",
+            "when some pages hidden: should return undefined when no previous visible page",
+            "when some pages hidden: should return undefined when no visible page",
+            "when pages not initially ordered: should order the pages"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Wizard factory migration contracts creates a working ordered wizard without replacing page identities or mutating route pages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard factory migration contracts retains conditional page filtering on the created wizard"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard model original assertion parity distinguishes a present page from a missing page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard model original assertion parity returns no adjacent page at the visible boundaries and reports prior-page state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard model original assertion parity skips a hidden middle page in both navigation directions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard model original assertion parity returns undefined when every wizard page is hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard model original assertion parity finds a field after a page with no case fields and returns undefined for an absent field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Wizard model original assertion parity returns pages in reverse order without mutating navigation order"
+        }
+      ],
+      "entryPoints": [
+        "Internal Core editor model; this group does not assert a public package entry point."
+      ],
+      "disposition": "redesign",
+      "rationale": "The two existing factory tests map the seven original order, first/get/next/previous and hidden-page intents. Six focused model tests add direct hasPage, unknown-ID errors, navigation boundaries, hidden-middle navigation, all-hidden results, and field lookup. They cover the remaining 14 original intents without duplicating the factory assertions. A reverse-order non-mutation test is an additional Core caller-driven check, not an original Toolkit scenario.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/domain/wizard.model.spec.ts",
+        "tests/editor/remaining-palette-parity.spec.ts",
+        "tests/editor/wizard-model-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit wizard capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Evidence is direct against Core internal implementation, not a packed installed-consumer or application journey."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-wizard-guard-parity",
+      "family": "toolkit",
+      "contract": "Case-edit route resolution sends users to a valid wizard page or submit fallback while preserving route context and reporting an unknown page.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-edit-wizard.guard.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "by default, should not redirect",
+            "by default, should resolve successfully",
+            "when no fields: should redirect to submit page when fields are `null`",
+            "when no fields: should redirect to submit page when fields are empty",
+            "when no pages: should redirect to submit page when pages are `null`",
+            "when no pages: should redirect to submit page when pages are empty",
+            "when no `page` param in route: should redirect to first visible page of wizard",
+            "when no `page` param in route: should redirect when `page` param is empty",
+            "when no `page` param in route: should redirect to submit when all pages hidden",
+            "when accessing an unknown page: should redirect to first wizard page",
+            "when accessing an unknown page: should alert error"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity routes to submit when the event has null case fields and preserves query parameters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity routes to submit when the event has empty case fields and preserves query parameters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity routes to submit when the event has null wizard pages and preserves query parameters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity routes to submit when the event has empty wizard pages and preserves query parameters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity redirects when the route page parameter is missing to the first visible page and marks the internal redirect"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity redirects when the route page parameter is empty to the first visible page and marks the internal redirect"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity falls back to submit with redirect state when every wizard page is hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity resolves a configured page without redirecting"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditWizardGuard Toolkit migration parity raises the unknown-page alert only after the first-page redirect completes"
+        }
+      ],
+      "entryPoints": [
+        "Internal Core editor route guard; this group does not assert a public package entry point."
+      ],
+      "disposition": "redesign",
+      "rationale": "Nine Vitest outcomes use parameterized cases to exercise the 11 original assertions. They check null and empty fields/pages, absent and empty route parameters, all-hidden fallback, valid-page no-redirect behavior, query preservation, redirect state, and the exact delayed unknown-page alert after redirect resolution.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-edit-wizard.guard.spec.ts",
+        "tests/editor/wizard-guard-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-editor routing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Direct guard tests do not establish full router integration in a consuming application or packed-package identity."
+      ]
+    },
+    {
+      "id": "toolkit-valid-page-field-retention-parity",
+      "family": "toolkit",
+      "contract": "Submission retains the currently valid page fields and submitted values, while preserving user data on previous-page navigation.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/valid-page-list-caseFields.service.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should return valid data from case submition after deleting non-valid fields",
+            "should return valid data from EventJourney after deleting non-valid fields",
+            "should return same data if fromPrevious argument set to true",
+            "should return caseField list of valid page list"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Valid-page submission field retention parity returns exact visible-page field IDs using current form conditions instead of saved values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Valid-page submission field retention parity prunes hidden and unvisited fields in place while retaining exact submitted text zero and false values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Valid-page submission field retention parity preserves every submitted field when navigating from the previous page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Valid-page submission field retention parity retains submitted data when the valid page list or its visible field set is empty"
+        }
+      ],
+      "entryPoints": [
+        "Internal Core valid-page field service; this group does not assert a public package entry point."
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core tests replace original key-count-only checks with exact visible IDs and exact retained/pruned submitted objects, including falsy zero/false values, current form conditions, previous-page navigation and empty visible sets.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/valid-page-list-caseFields.service.spec.ts",
+        "tests/editor/valid-page-field-retention.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-editor submission maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Direct internal-service assertions do not establish the full packed consumer submission journey or application integration."
+      ]
+    },
+    {
+      "id": "toolkit-media-viewer-payload",
+      "family": "toolkit",
+      "contract": "Media Viewer payloads preserve the document URL, filename, type, annotation endpoint and case identity across Toolkit file-name categories.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/document-management/document-management.service.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should return media viewer data for PDF contentType",
+            "should return media viewer data for jpeg contentType",
+            "should return media viewer data for gif contentType",
+            "should return media viewer data for png contentType",
+            "should return contentType as docx for the word document",
+            "should return contentType as doc for the word document",
+            "should return contentType as xls for the excel document",
+            "should return contentType as xlsx for the excel document",
+            "should return contentType as txt for the txt document",
+            "should return contentType as rtf for the rtf document",
+            "should return media viewer data for other content types",
+            "should return media viewer data for tif content types"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Document management service migration contract preserves the complete Media Viewer payload for Toolkit document-name categories"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens the Media Viewer synchronously before case details arrive, then sends the resolved document"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "redesign",
+      "rationale": "The native test checks complete parsed payloads for the original supported, empty and unknown-extension cases and the Core-owned annotation/case fields. The existing browser journey now asserts those exact fields reach the Media Viewer message receiver. This verifies Core's handoff only; the separate Media Viewer application and consumer adoption remain external.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/document-management/document-management.service.spec.ts",
+        "tests/editor/document-tree.spec.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit document-read and Media Viewer handoff maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local browser journey uses a synthetic message receiver and does not test the separate Media Viewer application or consuming-app route configuration.",
+        "This mapping covers the Media Viewer cases in one Toolkit service spec, not every other upload, storage and URL-rewrite assertion in that spec."
+      ]
+    },
+    {
+      "id": "common-invitation-submit-without-payload",
+      "family": "common",
+      "contract": "Invitation form emits exactly one submit notification without a payload.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "emits submitForm without adding an event payload"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "invitation form defaults missing errors and emits a submit event"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/invitation"
+      ],
+      "disposition": "redesign",
+      "rationale": "Observe the public EventEmitter subscription and require exactly [undefined], while wrapping the public emit method to require one call with zero arguments as the original spy did. Production behavior is unchanged.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
+        "tests/organisation/invitation.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This bounded output assertion does not certify every invitation input, validation, composed browser or application contract."
+      ]
+    },
+    {
+      "id": "common-generic-pagination-disabled-previous",
+      "family": "common",
+      "contract": "Generic pagination renders the first-page Previous control as non-interactive text when the first record is one.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/pagination/pagination.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should not render Previous page as a hyperlink if first record is less than or equal to 1"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "generic pagination preserves null events and exposes keyboard-operable page actions"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/pagination"
+      ],
+      "disposition": "redesign",
+      "rationale": "The browser journey verifies the actual first-page anchor is absent and the Previous control is rendered as text after returning to the first record. This transfers the original boundary assertion into the existing public-component browser contract without changing production behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/pagination/pagination.component.spec.ts",
+        "tests/browser/pagination/pagination.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-case-printer-render-and-url",
+      "family": "toolkit",
+      "contract": "Case printing renders the active case and returned document names, types and local print URLs while preserving Toolkit URL handling for supported browser and empty-input cases.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/printer/case-printer.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should render a case header",
+            "should call getPrintDocuments() on init",
+            "should retrieve documents from route data",
+            "should display each document"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/printer/pipes/print-url.pipe.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should rewrite the remote Print Service URL correctly when the browser is Internet Explorer < 11",
+            "should rewrite the remote Print Service URL correctly when the browser is Internet Explorer 11",
+            "should rewrite the remote Print Service URL correctly when the browser is not Internet Explorer",
+            "should not rewrite the remote Print Service URL if it is null",
+            "should not rewrite the remote Print Service URL if it is undefined",
+            "should not rewrite the remote Print Service URL if it is an empty string"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case printer branch contracts loads print documents for the active case and stops listening after destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case printer branch contracts is not loaded until both the case and document data exist"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Print URL migration contract rewrites the remote print pathname for Internet Explorer before 11"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Print URL migration contract rewrites the remote print pathname for Internet Explorer 11"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Print URL migration contract rewrites the remote print pathname for a current browser"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Print URL migration contract preserves null input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Print URL migration contract preserves undefined input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Print URL migration contract preserves an empty string input"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the case printer document list with local print-service links"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core keeps the public printer component and URL pipe. Native assertions retain every Toolkit pipe input/browser branch, while the Chromium journey renders the actual printer template with a controlled service response and verifies the header, row values and local print links.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/printer/case-printer.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/printer/pipes/print-url.pipe.spec.ts",
+        "tests/editor/case-printer-url.spec.ts",
+        "tests/editor/case-printer-host.ts",
+        "tests/editor/case-printer.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit case-printer capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The host uses controlled case and print-service responses; live consumer route configuration and the production print service remain unverified."
+      ]
+    },
+    {
+      "id": "translation-empty-replacement-service-exact-source",
+      "family": "translation",
+      "contract": "The translation service returns the exact source phrase when replacements are empty and the phrase contains no whitespace.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+          "runner": "Pinned Translation Jasmine/Karma baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "returns the exact source for an empty replacement map without whitespace"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "The required Core test exercises the public translation-service method and asserts the exact emitted phrase, preserving the upstream assertion without depending on internal helper behavior. Both the dedicated Translation lane and the combined Editor lane require this exact outcome.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+        "tests/i18n/lib/rpx-translation.service.spec.ts"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This focused contract covers the exact empty-map service output only; it does not establish all translation request, cache or consumer integration behavior."
+      ]
+    },
+    {
+      "id": "common-find-person-display-name-fallback",
+      "family": "common",
+      "contract": "A judicial person without fullName displays name and email using the public fallback format.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "getDisplayName Judicial with no full name"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "judicial display name uses name and email when fullName is absent"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core already has the same public fallback, but its existing assertion covers a judicial record with fullName only. This contract directly verifies the upstream no-fullName case; the source spec has a separate mislabeled case, so the mapping follows its actual input and output.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
+        "tests/find-person-component/contracts.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-generic-filter-select-all-checkboxes",
+      "family": "common",
+      "contract": "The select-all option checks every option checkbox and clears every option checkbox when toggled off.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should select all checkboxes",
+            "should unselect all checkboxes"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Generic Filter select-all checks and clears every checkbox through the rendered control"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Chromium journey clicks the rendered select-all checkbox in both directions, asserts every rendered option's checked state, and checks the live FormGroup value. This covers the template change handler and state update instead of invoking the method directly.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
+        "tests/browser/generic-filter/generic-filter.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-event-start-guard-stale-case-rejection",
+      "family": "toolkit",
+      "contract": "Event start is denied when the notifier has another case and refresh cannot provide details for the route case.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/event-guard/event-start.guard.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "canActivate should return false if case info is not found in session storage"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event start guard case identity rejects activation when refreshed case details are unavailable"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Toolkit denies activation for a route/notifier case mismatch. Core first refreshes stale case details, then preserves the fail-closed result when refresh returns no case; the contract also proves Work Allocation is not called with stale case metadata.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/event-guard/event-start.guard.spec.ts",
+        "tests/editor/event-start-resolution.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Validate the real consuming application route and Work Allocation wiring before cutover."
+      ]
+    },
+    {
+      "id": "translation-placeholder-repeated-and-unknown",
+      "family": "translation",
+      "contract": "Replacement substitutes every known placeholder occurrence and leaves unknown placeholders unchanged.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+          "runner": "Jasmine via ng test at Translation master 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "replaces every occurrence and preserves unknown placeholders"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core tests repeated replacements and unknown tokens in adjacent helper paths, but lacked the exact combined public-helper output asserted upstream. This adds the direct parity assertion without changing runtime behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+        "tests/i18n/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Translation library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-s2s-empty-lease-fail-closed",
+      "family": "node",
+      "contract": "An empty S2S token lease is forwarded to the Express error path so the request cannot remain pending.",
+      "legacy": [
+        {
+          "path": "src/auth/s2s/s2s.class.spec.ts",
+          "runner": "Jest --env node at Node Lib master ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "should do nothing if no S2S token is returned or generated"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth forwards an empty lease response as an error instead of hanging the request"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node"
+      ],
+      "disposition": "redesign",
+      "rationale": "Intentional compatibility deviation: upstream returns without calling next() when the provider returns no token, leaving the Express request unresolved. Core calls next(error) instead, preventing the protected route from running and allowing the host error handler to finish the request. Consumers may now observe their configured error response for an empty lease; the fail-closed behavior is retained.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/s2s/s2s.class.spec.ts",
+        "projects/core-lib/node/server/auth/s2s/s2s.class.ts",
+        "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts",
+        "README.md",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer applications must verify the status and logging produced by their Express error handler for an empty S2S lease."
       ]
     }
   ]

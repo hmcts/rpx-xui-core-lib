@@ -27,6 +27,7 @@ import { CcdTabFieldsPipe } from '../../projects/core-lib/case/editor-source/lib
 import { FieldReadModule, PlaceholderService, READ_FIELD_RESOLVER, ReadTextFieldComponent } from '../../projects/core-lib/case/read-fields/public-api';
 import { FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
+import { NotificationBannerModule } from '@hmcts/rpx-xui-core-lib/case/editor-notification-banner';
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslateStub implements PipeTransform {
@@ -83,6 +84,42 @@ export async function createCaseViewerFullAccessHost() {
       defaultFocus: index === 0,
       fields: [{ id: `summary-${index}`, label: 'Summary', value: index === 0 ? 'Fictional summary' : `${label} details`, field_type: { id: 'Text', type: 'Text' } }]
     })),
+    metadataFields: []
+  } as unknown as CaseView;
+  return createHost({ case: routeCase });
+}
+
+export async function createCaseFlagsBannerHost() {
+  const routeCase = {
+    case_id: 'CASE-123',
+    case_type: { id: 'civil', jurisdiction: { id: 'IA' } },
+    triggers: [],
+    tabs: [
+      { id: 'overview', label: 'Overview', order: 1, fields: [{ id: 'summary', label: 'Summary', value: 'Fictional summary', field_type: { id: 'Text', type: 'Text' } }] },
+      { id: 'financial', label: 'Financial details and payments', order: 2, fields: [] },
+      { id: 'flags', label: 'Case flags', order: 3, fields: [
+        { id: 'launcher', field_type: { id: 'FlagLauncher', type: 'FlagLauncher' }, display_context_parameter: '#ARGUMENT(READ)' },
+        { id: 'partyFlags', field_type: { id: 'Flags', type: 'Complex', complex_fields: [] },
+          value: { details: [{ id: 'active', value: { name: 'Synthetic concern', status: 'Active' } }] } }
+      ] }
+    ],
+    metadataFields: []
+  } as unknown as CaseView;
+  return createHost({ case: routeCase });
+}
+
+export async function createPvpCollectionBannerHost() {
+  const routeCase = {
+    case_id: 'CASE-123',
+    case_type: { id: 'civil', jurisdiction: { id: 'IA' } },
+    triggers: [],
+    tabs: [{ id: 'flags', label: 'Case flags', order: 1, fields: [
+      { id: 'launcher', field_type: { id: 'FlagLauncher', type: 'FlagLauncher' }, display_context_parameter: '#ARGUMENT(READ)' },
+      { id: 'partyFlags', field_type: { id: 'Flags', type: 'Complex', complex_fields: [] },
+        value: { details: [{ id: 'ordinary', value: { flagCode: 'PF0003', status: 'Active' } }] } },
+      { id: 'collectionFlags', field_type: { id: 'Collection', type: 'Collection', collection_field_type: { id: 'Flags', type: 'Complex', complex_fields: [] } },
+        value: [{ id: 'collection-item-1', value: { details: [{ id: 'pvp', value: { flagCode: 'PF0021', status: 'Active' } }] } }] }
+    ] }],
     metadataFields: []
   } as unknown as CaseView;
   return createHost({ case: routeCase });
@@ -175,7 +212,7 @@ async function createHost(routeData: Record<string, unknown>) {
   caseView = new Subject<CaseView>();
 
   await TestBed.configureTestingModule({
-    imports: [CommonModule, FieldReadModule, CaseReferenceModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([{ path: '**', component: RouteTargetStub }]), RpxTranslationPipeModule],
+    imports: [CommonModule, FieldReadModule, CaseReferenceModule, NotificationBannerModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([{ path: '**', component: RouteTargetStub }]), RpxTranslationPipeModule],
     declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, EventTriggerComponent, AlertStub, LoadingSpinnerStub, RouteTargetStub, CcdTabFieldsPipe],
     schemas: [NO_ERRORS_SCHEMA],
     providers: [

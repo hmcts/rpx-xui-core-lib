@@ -153,6 +153,7 @@ const unitNames = [
   "checkbox validator supports FormArray selection thresholds",
   "radio validator supports FormArray validity and empty containers",
 ];
+unitNames.push('judicial display name uses name and email when fullName is absent');
 unitNames.push('selected case stops listening to shared state when destroyed',
   'SelectedCaseListComponent stops listening to shared state when destroyed',
   'SelectedCaseConfirmComponent stops listening to shared state when destroyed',
@@ -329,6 +330,7 @@ const i18nNames = [
   "RpxTranslationService Null/Undefined handling should handle shouldTranslate with various null/undefined edge cases",
   "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue",
   "RpxTranslationService Null/Undefined handling should handle getTranslationWithReplacements$ with empty replacements",
+  "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace",
   "canonical translation provider scope forChild inherits the root service and configuration identities",
   "canonical translation provider scope a child injector can override configuration without replacing the root service",
   "canonical translation provider scope renders the real public pipe through the root module",
@@ -399,6 +401,7 @@ const i18nNames = [
   "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
   "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
 ];
+i18nNames.push('replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders');
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",
   "case reference formatting preserves links and handles drafts",
@@ -862,6 +865,7 @@ const filterFeatureContracts = [
     browser: [
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
+      "Generic Filter select-all checks and clears every checkbox through the rendered control",
       "invalid Apply exposes template errors and Reset rebinds edits to the active form",
       "a local filter survives unavailable identity and restores after the same owner returns",
       "a local filter is not exposed to another known owner",

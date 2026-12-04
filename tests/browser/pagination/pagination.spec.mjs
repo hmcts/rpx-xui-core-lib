@@ -73,6 +73,8 @@ test('generic pagination preserves null events and exposes keyboard-operable pag
   await previous.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('generic-event')).toHaveText('previous:null');
+  await expect(navigation.getByRole('link', { name: 'Previous page' })).toHaveCount(0);
+  await expect(navigation.locator('.hmcts-pagination__item--prev > span')).toHaveText('Previous page');
 });
 
 test('generic pagination disables next after the final result page', async ({ page }) => {

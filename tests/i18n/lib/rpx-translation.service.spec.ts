@@ -256,6 +256,10 @@ describe('RpxTranslationService', () => {
       expect(await firstValueFrom(service.getTranslationWithReplacements$('   ', {}))).toBe('');
     });
 
+    it('returns the exact source for an empty replacement map without whitespace', async () => {
+      expect(await firstValueFrom(service.getTranslationWithReplacements$('Test', {}))).toBe('Test');
+    });
+
     it('should handle getTranslationWithReplacements$ with empty replacements', async () => {
       const phrase = 'Test  phrase'; // Note: phrase has two spaces
       const translation = await firstValueFrom(service.getTranslationWithReplacements$(phrase, {}));

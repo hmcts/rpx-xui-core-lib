@@ -46,6 +46,13 @@ test('display names and field-change event preserve the component contract', t =
   assert.equal(component.getDisplayName({ id: 'a', name: 'Name', fullName: 'Judge', email: 'a@example.test', domain: PersonRole.JUDICIAL }), 'Judge (a@example.test)');
 });
 
+test('judicial display name uses name and email when fullName is absent', t => {
+  const { component } = setup(t);
+  assert.equal(component.getDisplayName({
+    id: 'j', name: 'First Last', email: 'first.last@email.com', domain: PersonRole.JUDICIAL
+  }), 'First Last (first.last@email.com)');
+});
+
 
 test('find-person shared parent group uses one control with duplicate subscriptions', async t => {
   const first = setup(t);
