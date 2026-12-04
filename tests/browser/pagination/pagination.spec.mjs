@@ -73,6 +73,8 @@ test('generic pagination preserves null events and exposes keyboard-operable pag
   await previous.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('generic-event')).toHaveText('previous:null');
+  await expect(navigation.getByRole('link', { name: 'Previous page' })).toHaveCount(0);
+  await expect(navigation.locator('.hmcts-pagination__item--prev > span')).toHaveText('Previous page');
 });
 
 test('generic pagination disables next after the final result page', async ({ page }) => {
@@ -124,6 +126,72 @@ test('HMCTS paginator reports a zero range for an empty result set', async ({ pa
   await section.getByRole('button', { name: 'Show no results' }).click();
 
   await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 0 to 0 of 0 results');
+});
+
+test('HMCTS contract pagination exposes first, middle and final ranges', async ({ page }) => {
+  await page.goto('/pagination?hmctsContract=true');
+  const section = page.getByRole('region', { name: 'HMCTS contract list paging' });
+  const navigation = section.getByRole('navigation', { name: 'HMCTS contract list pagination' });
+
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 1 to 10 of 25 results');
+  await expect(navigation.getByRole('button', { name: /previous/i })).toHaveCount(0);
+  await expect(navigation.getByRole('button', { name: /next/i })).toBeVisible();
+
+  await navigation.getByRole('button', { name: /page 2/i }).click();
+  await expect(page.getByTestId('hmcts-contract-page')).toHaveText('2');
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 11 to 20 of 25 results');
+  await expect(navigation.getByRole('button', { name: /previous/i })).toBeVisible();
+  await expect(navigation.getByRole('button', { name: /next/i })).toBeVisible();
+
+  await navigation.getByRole('button', { name: /page 3/i }).click();
+  await expect(page.getByTestId('hmcts-contract-page')).toHaveText('3');
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 21 to 25 of 25 results');
+  await expect(navigation.getByRole('button', { name: /next/i })).toHaveCount(0);
+  await expect(navigation.getByRole('button', { name: /previous/i })).toBeVisible();
+});
+
+test('HMCTS contract display flags preserve multi-page navigation independently', async ({ page }) => {
+  await page.goto('/pagination?hmctsContract=true');
+  const section = page.getByRole('region', { name: 'HMCTS contract list paging' });
+  const navigation = section.getByRole('navigation', { name: 'HMCTS contract list pagination' });
+
+  await section.getByRole('button', { name: 'Hide page numbers' }).click();
+  await expect(navigation.locator('.hmcts-pagination__list')).toBeVisible();
+  await expect(navigation.getByRole('button', { name: /page 2/i })).toHaveCount(0);
+  await expect(navigation.getByRole('button', { name: /next/i })).toBeVisible();
+  await navigation.getByRole('button', { name: /next/i }).click();
+  await expect(page.getByTestId('hmcts-contract-page')).toHaveText('2');
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 11 to 20 of 25 results');
+  await expect(navigation.getByRole('button', { name: /previous/i })).toBeVisible();
+  await expect(navigation.getByRole('button', { name: /next/i })).toBeVisible();
+
+  await navigation.getByRole('button', { name: /previous/i }).click();
+  await section.getByRole('button', { name: 'Show page numbers' }).click();
+  await section.getByRole('button', { name: 'Hide result count' }).click();
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveCount(0);
+  await expect(navigation.getByRole('button', { name: /page 2/i })).toBeVisible();
+  await expect(navigation.getByRole('button', { name: /next/i })).toBeVisible();
+  await navigation.getByRole('button', { name: /page 2/i }).click();
+  await expect(page.getByTestId('hmcts-contract-page')).toHaveText('2');
+  await expect(navigation.getByRole('button', { name: /previous/i })).toBeVisible();
+  await expect(navigation.getByRole('button', { name: /next/i })).toBeVisible();
+});
+
+test('HMCTS contract pagination reports the corrected page after its list shrinks', async ({ page }) => {
+  await page.goto('/pagination?hmctsContract=true');
+  const section = page.getByRole('region', { name: 'HMCTS contract list paging' });
+  const navigation = section.getByRole('navigation', { name: 'HMCTS contract list pagination' });
+
+  await navigation.getByRole('button', { name: /page 3/i }).click();
+  await expect(page.getByTestId('hmcts-contract-page')).toHaveText('3');
+  await expect(page.getByTestId('hmcts-contract-bounds-page')).toHaveText('0');
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 21 to 25 of 25 results');
+  await section.getByRole('button', { name: 'Show one HMCTS contract page' }).click();
+
+  await expect(page.getByTestId('hmcts-contract-bounds-page')).toHaveText('1');
+  await expect(page.getByTestId('hmcts-contract-page')).toHaveText('1');
+  await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 1 to 5 of 5 results');
+  await expect(navigation.getByRole('button', { name: /previous|next/i })).toHaveCount(0);
 });
 
 test('CCD pagination exposes the current page as non-interactive current-page text', async ({ page }) => {

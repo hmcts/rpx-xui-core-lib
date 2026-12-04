@@ -62,6 +62,33 @@ describe('Document management service migration contract', () => {
     expect(instance.getContentType({ document_filename: 'empty.' })).toBe('');
   });
 
+  it('preserves the complete Media Viewer payload for Toolkit document-name categories', () => {
+    const instance = service({
+      getAnnotationApiUrl: () => '/em-anno',
+      getRemoteHrsUrl: () => '',
+      getHrsUrl: () => '/hearing-recordings',
+      getRemoteDocumentManagementUrl: () => '',
+      getDocumentManagementUrl: () => '/documents',
+      getDocumentManagementUrlV2: () => '/documentsv2',
+      getCdamExclusionList: () => ''
+    });
+    const documents = [
+      ['sample.pdf', 'pdf'], ['sample.jpeg', 'image'], ['sample.gif', 'image'], ['sample.png', 'image'],
+      ['sample.doc', 'word'], ['sample.docx', 'word'], ['sample.xls', 'excel'], ['sample.xlsx', 'excel'],
+      ['sample.txt', 'txt'], ['sample.rtf', 'rtf'], ['sample.', ''], ['sample', '<unknown>'],
+      ['sample.tif', 'tif'], ['sample.TiF', 'TiF'], ['sample.TFF', 'TFF'], ['sample.tiff', 'tiff'],
+      ['sample.TiFf', 'TiFf'], ['sample.TIFF', 'TIFF']
+    ];
+
+    expect(documents.map(([document_filename]) => JSON.parse(instance.getMediaViewerInfo({
+      document_binary_url: '/documents/document-123/binary', document_filename,
+      id: 'document-123', jurisdiction: 'PUBLIC'
+    })))).toEqual(documents.map(([document_filename, content_type]) => ({
+      document_binary_url: '/documents/document-123/binary', document_filename, content_type,
+      annotation_api_url: '/em-anno', case_id: 'document-123', case_jurisdiction: 'PUBLIC'
+    })));
+  });
+
   it('rewrites remote binary origins to the configured secure or legacy document store', () => {
     const config = {
       getRemoteHrsUrl: () => 'remote-hrs', getHrsUrl: () => 'hrs',

@@ -253,6 +253,7 @@ filter-renderers|Staff Admin lookup uses service option objects and displays ven
 filter-renderers|single location selection keeps its committed text on submission
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
 generic-filter|Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations
+generic-filter|Generic Filter select-all checks and clears every checkbox through the rendered control
 generic-filter|invalid Apply exposes template errors and Reset rebinds edits to the active form
 generic-filter|a local filter survives unavailable identity and restores after the same owner returns
 generic-filter|a local filter is not exposed to another known owner
@@ -350,7 +351,11 @@ i18n|switches English and Welsh with the keyboard after replacing the language c
 i18n|has no Axe violations in English and translated Welsh states
 i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
-i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback`.split('\n').map(row => {
+i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
+selected-cases|sharing can remove one assignee when another remains assigned
+pagination|HMCTS contract pagination exposes first, middle and final ranges
+pagination|HMCTS contract display flags preserve multi-page navigation independently
+pagination|HMCTS contract pagination reports the corrected page after its list shrinks`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

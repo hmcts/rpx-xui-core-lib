@@ -7,7 +7,7 @@ const port = Number(process.env.CORE_EDITOR_PORT || 4315);
 
 export default defineConfig({
   testDir: '.',
-  testMatch: ['runner.spec.mjs', 'file-view-read.spec.mjs'],
+  testMatch: ['runner.spec.mjs', 'file-view-read.spec.mjs', 'case-printer.spec.mjs'],
   outputDir: `${root}/test-results/editor/browser`,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

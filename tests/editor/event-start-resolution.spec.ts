@@ -81,6 +81,31 @@ describe('Event start guard case identity', () => {
       'edit', 'new-case', 'NewType', 'NewJurisdiction'
     );
   });
+
+  it('rejects activation when refreshed case details are unavailable', async () => {
+    const oldCase = { case_id: 'old-case', case_type: { id: 'OldType', jurisdiction: { id: 'OldJurisdiction' } } };
+    const caseNotifier = {
+      caseView: of(oldCase),
+      fetchAndRefresh: vi.fn(() => of(null))
+    };
+    const workAllocation = { getTasksByCaseIdAndEventId: vi.fn() };
+    const router = { url: '/cases/case-details/NewJurisdiction/NewType/new-case', navigate: vi.fn(), getCurrentNavigation: (): null => null };
+    const sessionStorage = {
+      getItem: vi.fn((key: string) => key === 'userDetails' ? JSON.stringify({ id: 'user-1' }) : null),
+      setItem: vi.fn(), removeItem: vi.fn()
+    };
+    const guard = new EventStartGuard(
+      workAllocation as never, router as never, sessionStorage as never,
+      { logMessage: vi.fn() } as never, { getCookie: () => 'en' } as never, caseNotifier as never
+    );
+
+    await expect(firstValueFrom(guard.canActivate({
+      params: { cid: 'new-case', eid: 'edit' }, queryParams: {}
+    } as never))).resolves.toBe(false);
+
+    expect(caseNotifier.fetchAndRefresh).toHaveBeenCalledExactlyOnceWith('new-case');
+    expect(workAllocation.getTasksByCaseIdAndEventId).not.toHaveBeenCalled();
+  });
 });
 
 describe('Multiple tasks page', () => {

@@ -106,6 +106,7 @@ function counterpartProof() {
 }
 
 const unitNames = [
+  "case sharing undoes a pending share across every case without changing unrelated user decisions",
   'rejects an empty group with the default minimum',
   'rejects unchecked controls',
   'accepts one actual true by default',
@@ -152,6 +153,7 @@ const unitNames = [
   "checkbox validator supports FormArray selection thresholds",
   "radio validator supports FormArray validity and empty containers",
 ];
+unitNames.push('judicial display name uses name and email when fullName is absent');
 unitNames.push('selected case stops listening to shared state when destroyed',
   'SelectedCaseListComponent stops listening to shared state when destroyed',
   'SelectedCaseConfirmComponent stops listening to shared state when destroyed',
@@ -280,6 +282,7 @@ const nodeNames = [
   'invalid patterns throw SyntaxError for a string or nonempty roles',
 ];
 const i18nNames = [
+  "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty",
   "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream",
   "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No",
   "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction",
@@ -327,6 +330,7 @@ const i18nNames = [
   "RpxTranslationService Null/Undefined handling should handle shouldTranslate with various null/undefined edge cases",
   "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue",
   "RpxTranslationService Null/Undefined handling should handle getTranslationWithReplacements$ with empty replacements",
+  "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace",
   "canonical translation provider scope forChild inherits the root service and configuration identities",
   "canonical translation provider scope a child injector can override configuration without replacing the root service",
   "canonical translation provider scope renders the real public pipe through the root module",
@@ -397,6 +401,7 @@ const i18nNames = [
   "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
   "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
 ];
+i18nNames.push('replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders');
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",
   "case reference formatting preserves links and handles drafts",
@@ -445,6 +450,7 @@ const primitiveJourneys = [
   "non-heading label preserves supplied text when language changes",
 ];
 const addedBrowserJourneys = [
+  "sharing can remove one assignee when another remains assigned",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",
@@ -859,6 +865,7 @@ const filterFeatureContracts = [
     browser: [
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
       "Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations",
+      "Generic Filter select-all checks and clears every checkbox through the rendered control",
       "invalid Apply exposes template errors and Reset rebinds edits to the active form",
       "a local filter survives unavailable identity and restores after the same owner returns",
       "a local filter is not exposed to another known owner",
@@ -1086,6 +1093,12 @@ addedBrowserJourneys.push(...[
 
 unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
 addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
+
+addedBrowserJourneys.push(
+  'HMCTS contract pagination exposes first, middle and final ranges',
+  'HMCTS contract display flags preserve multi-page navigation independently',
+  'HMCTS contract pagination reports the corrected page after its list shrinks'
+);
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
 

@@ -74,6 +74,22 @@ test('Work Allocation composes scalar service, booking location, person, task an
   await expect.poll(async () => (await widgetState(page)).form.location).toEqual([]);
 });
 
+test('Generic Filter select-all checks and clears every checkbox through the rendered control', async ({ page }) => {
+  collectPageDiagnostics(page);
+  await page.goto('/generic-filter?mode=checkbox');
+  const widget = page.locator('xuilib-generic-filter');
+  const selectAll = widget.getByRole('checkbox', { name: 'All services' });
+  const services = [selectAll, widget.getByRole('checkbox', { name: 'Alpha service' }), widget.getByRole('checkbox', { name: 'Beta service' })];
+
+  await selectAll.check();
+  for (const checkbox of services) await expect(checkbox).toBeChecked();
+  await expect.poll(async () => (await widgetState(page)).form.services).toEqual([true, true, true]);
+
+  await selectAll.uncheck();
+  for (const checkbox of services) await expect(checkbox).not.toBeChecked();
+  await expect.poll(async () => (await widgetState(page)).form.services).toEqual([false, false, false]);
+});
+
 test('filter stream restores an owner-scoped setting after user details load', async ({ page }) => {
   await page.goto('/generic-filter?mode=identity');
   await expect(page.getByTestId('persisted')).toHaveText('null');

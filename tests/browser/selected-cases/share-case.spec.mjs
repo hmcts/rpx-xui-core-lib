@@ -76,6 +76,29 @@ test('sharing can remove a selected existing user from all cases', async ({ page
   await expect(page.getByText('At least one person must be assigned to each case').first()).toBeVisible();
 });
 
+test('sharing can remove one assignee when another remains assigned', async ({ page }) => {
+  await page.goto('/share-case?multipleAssignees=1');
+  await page.locator('#remove-user-input').selectOption({ label: 'Alex Example - alex@example.invalid' });
+  await page.getByRole('button', { name: /Remove user/ }).click();
+
+  const caseSection = page.locator('#govuk-accordion__section-case-one');
+  const accordion = caseSection.locator('button.govuk-accordion__section-button');
+  if (await accordion.getAttribute('aria-expanded') === 'false') await accordion.click();
+
+  const rows = caseSection.locator('tbody tr');
+  const alexRow = rows.filter({ hasText: 'alex@example.invalid' });
+  const samRow = rows.filter({ hasText: 'sam@example.invalid' });
+  await expect(alexRow.locator('.hmcts-badge--red')).toHaveText('To be removed');
+  await expect(samRow).toHaveCount(1);
+  await expect(samRow.locator('.hmcts-badge')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/confirmation$/);
+  const confirmation = page.locator('#casesToConfirm');
+  await expect(confirmation).toContainText('alex@example.invalid');
+  await expect(confirmation.locator('.hmcts-badge--red')).toHaveText('To be removed');
+});
+
 
 test('simultaneous sharing forms retain separate cases', async ({ page }) => {
   await page.goto('/share-case?multiple=1');

@@ -516,6 +516,40 @@ test('renders the migrated full-access case tab and field', async ({ page }) => 
   expect(errors).toEqual([]);
 });
 
+test('case flag banner link selects the rendered Case flags tab after switching away', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsBannerHost());
+
+  const bannerLink = page.getByRole('link', { name: 'View case flags' });
+  const flagsTab = page.getByRole('tab', { name: 'Case flags' });
+  await expect(bannerLink).toBeVisible();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'false');
+  await bannerLink.click();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'true');
+
+  await page.getByRole('tab', { name: 'Financial details and payments' }).click();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'false');
+  await bannerLink.click();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('a collection PVP flag prefixes the rendered banner while keeping the full active-flag count', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createPvpCollectionBannerHost());
+
+  await expect(page.locator('.govuk-notification-banner')).toContainText(
+    'POTENTIALLY VIOLENT PERSON. There are 2 active flags on this case.'
+  );
+  expect(errors).toEqual([]);
+});
+
 test('keeps a fragment-selected case tab visible and its inkbar aligned in zoneless mode', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -566,9 +600,10 @@ test('opens the Media Viewer synchronously before case details arrive, then send
 
   await page.evaluate(() => globalThis.resolveDocumentViewerCaseView());
   await expect(popup.locator('body')).toHaveAttribute('data-received', 'true');
-  expect(JSON.parse(await popup.locator('body').getAttribute('data-payload'))).toMatchObject({
+  expect(JSON.parse(await popup.locator('body').getAttribute('data-payload'))).toEqual({
     case_id: 'case-123', case_jurisdiction: 'PUBLIC',
-    document_binary_url: '/documentsv2/document-123/binary'
+    document_binary_url: '/documentsv2/document-123/binary', document_filename: 'evidence.pdf',
+    content_type: 'pdf', annotation_api_url: '/em-anno'
   });
   await expect.poll(() => page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(1);
 });
@@ -973,5 +1008,90 @@ test('links the interpreter summary to manual entry and submits the manual text'
   await manual.fill('Portuguese');
   expect(await submitInterpreterFlag(host, next)).toMatchObject({
     subTypeKey: null, subTypeValue: null, subTypeValue_cy: 'Portuguese'
+  });
+});
+
+test.describe('Wizard page browser contract', () => {
+  test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.status !== testInfo.expectedStatus) {
+      const state = await page.evaluate(() => typeof globalThis.readWizardSubmissionState === 'function'
+        ? globalThis.readWizardSubmissionState() : { unavailable: 'Wizard host did not initialise' })
+        .catch(error => ({ unavailable: error.message }));
+      await testInfo.attach('synthetic-wizard-state', { body: JSON.stringify(state, null, 2), contentType: 'application/json' });
+    }
+  });
+
+  async function open(page) {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.goto('/');
+    await page.evaluate(() => globalThis.createWizardSubmissionHost());
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/details(?:\?|$)/);
+    await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
+    return errors;
+  }
+  async function continueTo(page, heading, route) {
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toContain(`/synthetic-wizard/${route}`);
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+  }
+  async function finish(page, errors) {
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+    await page.getByRole('button', { name: 'Send synthetic event', exact: true }).click();
+    await expect.poll(async () => (await page.evaluate(() => globalThis.readWizardSubmissionState())).submissionCallbacks.length).toBe(1);
+    const state = await page.evaluate(() => globalThis.readWizardSubmissionState());
+    expect(state.unexpectedRequests).toEqual([]);
+    expect(errors).toEqual([]);
+    expect(state.submissionCallbacks).toEqual([{
+      data: { note: 'Edited sibling retained', showExtra: 'No', finalNote: 'Final value retained' },
+      event: { id: 'update', summary: '', description: '' }, event_token: 'synthetic-wizard-token', ignore_warning: false
+    }]);
+    return state;
+  }
+
+  test('skips a hidden conditional page and emits exact sibling fields to the consumer submission callback', async ({ page }) => {
+    const errors = await open(page);
+    await page.getByRole('textbox', { name: /^Unrelated note/ }).fill('Edited sibling retained');
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/review(?:\?|$)/);
+    await expect(page.getByRole('textbox', { name: /^Extra detail/ })).toHaveCount(0);
+    const state = await finish(page, errors);
+    expect(state.validationCallbacks.map(value => value.pageId)).toEqual(['details', 'review']);
+    expect(state.validPageIds).toEqual(['details', 'review']);
+    expect(state.validationCallbacks[0].payload.data).toEqual({ note: 'Edited sibling retained', showExtra: 'No' });
+  });
+
+  test('retains unsent edits across Previous and omits the hidden field from the consumer submission callback', async ({ page }) => {
+    const errors = await open(page);
+    await page.getByRole('textbox', { name: /^Unrelated note/ }).fill('Edited sibling retained');
+    await page.getByRole('radio', { name: 'Yes', exact: true }).check();
+    await continueTo(page, 'Extra details', 'extra');
+    await page.getByRole('textbox', { name: /^Extra detail/ }).fill('Unsent extra text');
+    await page.getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/details(?:\?|$)/);
+    await expect(page.getByRole('textbox', { name: /^Unrelated note/ })).toHaveValue('Edited sibling retained');
+    await expect(page.getByRole('radio', { name: 'Yes', exact: true })).toBeChecked();
+    await continueTo(page, 'Extra details', 'extra');
+    await expect(page.getByRole('textbox', { name: /^Extra detail/ })).toHaveValue('Unsent extra text');
+    await page.getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/review(?:\?|$)/);
+    await expect(page.getByRole('textbox', { name: /^Extra detail/ })).toHaveCount(0);
+    const state = await finish(page, errors);
+    expect(state.validationCallbacks.map(value => value.pageId)).toEqual(['details', 'details', 'details', 'review']);
+    expect(state.validationCallbacks.every(value => value.pageId !== 'extra')).toBe(true);
+    expect(state.validPageIds).toEqual(['details', 'review']);
   });
 });

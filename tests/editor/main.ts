@@ -7,7 +7,7 @@ import { createRichTextHost, readRichTextSetValueId, readRichTextValue, setRichT
 import { createDatetimeToggleHost, refreshDatetimeToggleHost } from './datetime-toggle-host';
 import { createDialog } from './collection-dialog-host';
 import { createCaseFlagHost, readCaseFlagSelection, readCaseFlagState } from './case-flags-host';
-import { alignCaseViewerTabFromFragment, caseViewerUsesNoopNgZone, createCaseAccessOutcomeHost, createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, notifyCaseViewerCallbackErrors, readCaseViewerRequestUrl, readCaseViewerTabScrollDistance } from './case-viewer-host';
+import { alignCaseViewerTabFromFragment, caseViewerUsesNoopNgZone, createCaseAccessOutcomeHost, createCaseFlagsBannerHost, createPvpCollectionBannerHost, createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, notifyCaseViewerCallbackErrors, readCaseViewerRequestUrl, readCaseViewerTabScrollDistance } from './case-viewer-host';
 import { createDocumentUploadHost, readDocumentUploadState, resolveDocumentUpload } from './document-upload-host';
 import { createLinkedCasesBackHost, createLinkedCasesHost, createUnlinkJourneyHost, readLinkedCasesBackNavigation, readLinkedCasesState, readUnlinkJourneyState, reloadLinkedCases } from './linked-cases-host';
 import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summary-host';
@@ -16,7 +16,9 @@ import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
 import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
 import { createFileViewReadHost } from './file-view-read-host';
+import { createWizardSubmissionHost, readWizardSubmissionState } from './wizard-submission-host';
 import { createDocumentViewerHost, destroyDocumentViewerHost, failDocumentViewerCaseView, readDocumentViewerRequestCount, resolveDocumentViewerCaseView } from './document-viewer-host';
+import { createCasePrinterHost } from './case-printer-host';
 
 @NgModule({ providers: [provideZonelessChangeDetection()] })
 class ZonelessHostTestingModule {}
@@ -28,6 +30,8 @@ getTestBed().initTestEnvironment([BrowserTestingModule, ZonelessHostTestingModul
 });
 
 Object.assign(globalThis, {
+  createWizardSubmissionHost,
+  readWizardSubmissionState,
   createRichTextHost: async (preexistingControl?: boolean, initialValue?: string, reuseParentFormGroup?: boolean) => { await createRichTextHost(preexistingControl, initialValue, reuseParentFormGroup); return true; },
   readRichTextValue,
   readRichTextSetValueId,
@@ -41,6 +45,8 @@ Object.assign(globalThis, {
   readCaseFlagState,
   createCaseViewerHost,
   createCaseViewerFullAccessHost,
+  createCaseFlagsBannerHost,
+  createPvpCollectionBannerHost,
   alignCaseViewerTabFromFragment,
   caseViewerUsesNoopNgZone,
   readCaseViewerTabScrollDistance,
@@ -69,6 +75,7 @@ Object.assign(globalThis, {
   readCancelledEventCompletionState,
   createFileViewReadHost,
   createDocumentViewerHost,
+  createCasePrinterHost,
   destroyDocumentViewerHost,
   failDocumentViewerCaseView,
   readDocumentViewerRequestCount,

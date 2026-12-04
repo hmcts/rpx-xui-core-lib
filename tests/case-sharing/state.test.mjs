@@ -104,3 +104,27 @@ test('case sharing cancels pending unshare by email and emits the updated state'
   assert.deepEqual(events[1][0].pendingUnshares, []);
   subscription.unsubscribe();
 });
+
+test('case sharing undoes a pending share across every case without changing unrelated user decisions', () => {
+  const other = { ...person, email: 'other@example.invalid', idamId: 'other-id' };
+  const service = new CaseSharingStateService();
+  service.setCases([
+    base('one', { sharedWith: [other], pendingShares: [person, other], pendingUnshares: [other] }),
+    base('two', { sharedWith: [other], pendingShares: [person, other], pendingUnshares: [other] })
+  ]);
+  const before = service.getCases();
+  const emissions = [];
+  const subscription = service.state.subscribe(value => emissions.push(value));
+
+  const result = service.requestUnshare(person);
+
+  assert.deepEqual(result.map(item => item.pendingShares), [[other], [other]]);
+  assert.deepEqual(result.map(item => item.pendingUnshares), [[other], [other]]);
+  assert.deepEqual(result.map(item => item.sharedWith), [[other], [other]]);
+  assert.deepEqual(result.map(item => item.caseId), ['one', 'two']);
+  assert.deepEqual(before.map(item => item.pendingShares), [[person, other], [person, other]]);
+  assert.equal(service.getCases(), result);
+  assert.equal(emissions.length, 2);
+  assert.equal(emissions[1], result);
+  subscription.unsubscribe();
+});

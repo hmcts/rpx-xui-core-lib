@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { replacePlaceholders, splitPhraseIntoComponents, splitWithLiterals } from '../../../../../projects/core-lib/i18n/lib/helpers/replace-placeholders/replace-placeholders.helper';
 
 describe('replacePlaceholders', () => {
+  it('replaces repeated known placeholders and preserves unknown placeholders', () => {
+    expect(replacePlaceholders('%COUNT%/%COUNT%/%UNKNOWN%', { COUNT: '1234' })).toBe('1234/1234/%UNKNOWN%');
+  });
+
+  it('preserves an exactly spaced source phrase when the replacement map is empty', () => {
+    expect(replacePlaceholders('Test  phrase', {})).toBe('Test  phrase');
+  });
+
   it('preserves the whole phrase when the replacement map is empty', () => {
     expect(splitPhraseIntoComponents('  Hello world  ', {})).toEqual(['Hello world']);
     expect(splitPhraseIntoComponents('   ', {})).toEqual([]);
