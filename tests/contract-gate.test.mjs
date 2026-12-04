@@ -254,7 +254,7 @@ unitNames.push('Google Analytics shim queues Arguments objects for initializatio
 
 const nodeNames = [
   'Node authentication and session constants retain the legacy values',
-  'Node security policy retains the legacy directives',
+  'Node security policy retains required directives and requires nonces for analytics scripts',
   "getUserSessionTimeout matches configuration order and sorts roles in place",
   "getUserSessionTimeout returns the same mutable fallback for unmatched and empty roles",
   "getUserSessionTimeout throws for an invalid pattern only when there are roles to examine",

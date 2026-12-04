@@ -993,7 +993,7 @@
       "feature": "Node content security policy",
       "contracts": {
         "nodeUnit": [
-          "Node security policy retains the legacy directives"
+          "Node security policy retains required directives and requires nonces for analytics scripts"
         ],
         "nodeServerUnit": [
           "projects/core-lib/node/server/security/csp.spec.ts csp middleware should set a nonce on res.locals",
