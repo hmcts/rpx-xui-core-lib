@@ -106,7 +106,7 @@ The gallery serves the public `@hmcts/rpx-xui-core-lib/forms/validation` entry t
 
 Open the [translation gallery](http://127.0.0.1:4307/translation) to try Welsh text and a local service-failure scenario. The gallery returns fictional local responses and does not contact a translation service. The route is not part of the production library.
 
-Local checks verify native tooling on macOS arm64/x64 and glibc Linux arm64/x64, with `/usr/bin/git` and Python 3. Other platforms need their own reviewed native archive manifest before dependency build scripts can run. Lint covers ESLint, library TypeScript, strict validation-source and gallery/template checking, and JavaScript scripts/config/tests.
+Local checks verify native tooling on macOS arm64/x64 and glibc Linux arm64/x64, with `/usr/bin/git`, Python 3 and `/bin/ps` process inspection. Use a normal local terminal or an approved execution context that permits Chromium and owned-process inspection; restricted sandbox denials are environment failures. Other platforms need their own reviewed native archive manifest before dependency build scripts can run. Lint covers ESLint, library TypeScript, strict validation-source and gallery/template checking, and JavaScript scripts/config/tests.
 
 ### Inspect source coverage
 

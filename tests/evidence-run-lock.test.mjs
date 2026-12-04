@@ -88,8 +88,12 @@ test('cancellation keeps group ownership after its leader exits while a descenda
   write('descendant.mjs', `import{writeFileSync}from'node:fs';process.on('SIGTERM',()=>{});writeFileSync('descendant.pid',String(process.pid));setInterval(()=>{},1000);`);
   write('leader.mjs', `import{spawn}from'node:child_process';spawn(process.execPath,['descendant.mjs'],{stdio:'inherit'});setInterval(()=>{},1000);`);
   write('supervisor.mjs', `import{withEvidenceRunLock}from${JSON.stringify(lockModule)};await withEvidenceRunLock(process.cwd(),async execute=>{await execute(process.execPath,['leader.mjs'],{stdio:'inherit'})});`);
-  const supervisor = spawn(process.execPath, ['supervisor.mjs'], { cwd: root, stdio: 'ignore' });
-  const exited = once(supervisor, 'exit');
+  const supervisor = spawn(process.execPath, ['supervisor.mjs'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  let supervisorStdout = '';
+  let supervisorStderr = '';
+  supervisor.stdout.setEncoding('utf8').on('data', chunk => { supervisorStdout += chunk; });
+  supervisor.stderr.setEncoding('utf8').on('data', chunk => { supervisorStderr += chunk; });
+  const exited = once(supervisor, 'close');
   let group, descendant;
   const wait = async (predicate, message) => {
     const deadline = Date.now() + 3000;
@@ -106,11 +110,25 @@ test('cancellation keeps group ownership after its leader exits while a descenda
     await wait(() => { try { process.kill(group, 0); return false; } catch (error) { return error.code === 'ESRCH'; } }, 'leader did not terminate');
     assert.ok(existsSync(join(root, '.angular/evidence-run.lock')), 'a surviving descendant still owns the evidence directory');
     assert.equal(supervisor.exitCode, null);
-    process.kill(descendant, 0);
+    let descendantProbe;
+    try { process.kill(descendant, 0); descendantProbe = 'alive'; }
+    catch (error) { descendantProbe = `${error.code}: ${error.message}`; }
+    const beforeExitProcesses = spawnSync('/bin/ps', ['-axo', 'pid=,ppid=,pgid=,stat=,command='], { encoding: 'utf8', timeout: 1000 });
+    const beforeExitRows = beforeExitProcesses.stdout?.split('\n').filter(row => row.trim().split(/\s+/)[2] === String(group));
+    assert.equal(descendantProbe, 'alive', JSON.stringify({ group, descendant, supervisorExitCode: supervisor.exitCode, supervisorSignalCode: supervisor.signalCode, supervisorStdout, supervisorStderr, psStatus: beforeExitProcesses.status, psError: beforeExitProcesses.error?.message, groupRows: beforeExitRows }, null, 2));
     const [code, signal] = await exited;
     assert.equal(code, null);
     assert.equal(signal, 'SIGTERM');
-    assert.equal(existsSync(join(root, '.angular/evidence-run.lock')), false);
+    const lockPath = join(root, '.angular/evidence-run.lock');
+    const lockExists = existsSync(lockPath);
+    let owner;
+    if (lockExists) {
+      try { owner = JSON.parse(readFileSync(join(lockPath, 'owner.json'), 'utf8')); }
+      catch (error) { owner = `unreadable: ${error.message}`; }
+    }
+    const processes = spawnSync('/bin/ps', ['-axo', 'pid=,pgid=,stat='], { encoding: 'utf8', timeout: 1000 });
+    const groupRows = processes.stdout?.split('\n').filter(row => row.trim().split(/\s+/)[1] === String(group));
+    assert.equal(lockExists, false, JSON.stringify({ code, signal, group, descendant, owner, supervisorStdout, supervisorStderr, psStatus: processes.status, psSignal: processes.signal, psError: processes.error?.message, groupRows }, null, 2));
     const status = spawnSync('/bin/ps', ['-p', String(descendant), '-o', 'stat='], { encoding: 'utf8' });
     assert.ok(status.status === 1 || status.status === 0 && /^Z/.test(status.stdout.trim()), `descendant remains executable: ${status.stdout}`);
   } finally {
