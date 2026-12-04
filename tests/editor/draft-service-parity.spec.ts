@@ -1,4 +1,5 @@
 import { HttpHeaders } from '@angular/common/http';
+import type { CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
@@ -9,8 +10,21 @@ import { HttpErrorService, HttpService } from '../../projects/core-lib/case/edit
 const eventData = { event: { id: 'create', summary: 'Summary', description: 'Description' }, event_token: 'token' } as CaseEventData;
 
 function setup() {
+  const draftView: CaseView = {
+    case_id: '123',
+    case_type: { id: 'CASE', name: 'Synthetic case', description: 'Case type description',
+      jurisdiction: { id: 'TEST', name: 'Test jurisdiction', description: 'Jurisdiction description' } },
+    state: { id: 'Draft', name: 'Draft state', description: 'State description' },
+    channels: ['online'],
+    tabs: [{ id: 'details', label: 'Details', fields: [] }],
+    triggers: [{ id: 'resume', name: 'Resume draft', description: 'Resume event' }],
+    events: [{ id: 7, timestamp: '2026-01-02T10:00:00Z', summary: 'Draft saved', comment: 'Synthetic comment',
+      event_id: 'save', event_name: 'Save draft', state_id: 'Draft', state_name: 'Draft state',
+      user_id: 11, user_last_name: 'Example', user_first_name: 'Synthetic',
+      significant_item: { type: 'document', description: 'Synthetic item', url: '/synthetic/document' } }]
+  };
   const http = {
-    get: vi.fn<HttpService['get']>(() => of({ case_id: '123' })),
+    get: vi.fn<HttpService['get']>(() => of(draftView)),
     post: vi.fn<HttpService['post']>(() => of({ id: 'draft-123' })),
     put: vi.fn<HttpService['put']>(() => of({ id: 'draft-123' })),
     delete: vi.fn<HttpService['delete']>(() => of({}))
@@ -22,7 +36,7 @@ function setup() {
   const errors = { setError: vi.fn() };
   const service = new DraftService(http as unknown as HttpService, config as unknown as AbstractAppConfig,
     errors as unknown as HttpErrorService);
-  return { service, http, config, errors };
+  return { service, http, config, errors, draftView };
 }
 
 function expectHeaders(options: { headers?: HttpHeaders } | undefined, mediaType: string) {
@@ -64,13 +78,17 @@ describe('DraftService Toolkit parity', () => {
   });
 
   it('reads and deletes using the normalized draft identifier and operation media types', async () => {
-    const { service, http, config } = setup();
-    await firstValueFrom(service.getDraft(`${DRAFT_PREFIX}123`));
+    const { service, http, config, draftView } = setup();
+    await expect(firstValueFrom(service.getDraft(`${DRAFT_PREFIX}123`))).resolves.toEqual(draftView);
     await firstValueFrom(service.deleteDraft(`${DRAFT_PREFIX}123`));
     expect(config.getViewOrDeleteDraftsUrl).toHaveBeenNthCalledWith(1, '123');
     expect(config.getViewOrDeleteDraftsUrl).toHaveBeenNthCalledWith(2, '123');
     expect(http.get).toHaveBeenCalledOnce();
     expect(http.delete).toHaveBeenCalledOnce();
+    expect(http.get.mock.calls[0][0]).toBe('/drafts/123');
+    expect(http.delete.mock.calls[0][0]).toBe('/drafts/123');
+    expect(http.get.mock.calls[0][1].observe).toBe('body');
+    expect(http.delete.mock.calls[0][1].observe).toBe('body');
     expectHeaders(http.get.mock.calls[0][1], DraftService.V2_MEDIATYPE_DRAFT_READ);
     expectHeaders(http.delete.mock.calls[0][1], DraftService.V2_MEDIATYPE_DRAFT_DELETE);
   });

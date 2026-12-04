@@ -1,7 +1,7 @@
 import { ActivatedRouteSnapshot, convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { EventTriggerResolver } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/services/event-trigger.resolver';
+import { EventTriggerResolver } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 
 export const registered = true;
 
@@ -35,6 +35,7 @@ function makeResolver(options: {
   const getEventTrigger = vi.fn(() => options.requestError
     ? throwError(() => options.requestError)
     : of(eventTrigger));
+  const getProfile = vi.fn(() => of({ userId: 'user-1' }));
   const announceProfile = vi.fn();
   const error = vi.fn();
   const setPreserveAlerts = vi.fn();
@@ -45,7 +46,7 @@ function makeResolver(options: {
   const resolver = new EventTriggerResolver(
     { getEventTrigger } as unknown as Dependencies[0],
     { error, setPreserveAlerts } as unknown as Dependencies[1],
-    { get: () => of({ userId: 'user-1' }) } as unknown as Dependencies[2],
+    { get: getProfile } as unknown as Dependencies[2],
     { announceProfile } as unknown as Dependencies[3],
     router as unknown as Dependencies[4],
     {} as Dependencies[5],
@@ -53,7 +54,7 @@ function makeResolver(options: {
     {} as Dependencies[7],
     { getItem } as unknown as Dependencies[8]
   );
-  return { resolver, getEventTrigger, announceProfile, error, setPreserveAlerts, announceError, navigate, router, getItem, eventTrigger };
+  return { resolver, getEventTrigger, getProfile, announceProfile, error, setPreserveAlerts, announceError, navigate, router, getItem, eventTrigger };
 }
 
 describe('Event trigger resolver route and cache contracts', () => {
@@ -108,7 +109,7 @@ describe('Event trigger resolver route and cache contracts', () => {
   });
 
   it('reuses a cached event on a child route and fetches again after the cache is reset', async () => {
-    const { resolver, eventTrigger, getEventTrigger } = makeResolver();
+    const { resolver, eventTrigger, getEventTrigger, getProfile } = makeResolver();
     const rootRoute = makeRoute({
       parent: { jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123' },
       params: { cid: 'case-123', eid: 'event-1' }
@@ -121,10 +122,12 @@ describe('Event trigger resolver route and cache contracts', () => {
     await expect(resolver.resolve(rootRoute)).resolves.toBe(eventTrigger);
     await expect(resolver.resolve(childRoute)).resolves.toBe(eventTrigger);
     expect(getEventTrigger).toHaveBeenCalledTimes(1);
+    expect(getProfile).toHaveBeenCalledTimes(1);
 
     resolver.resetCachedEventTrigger();
     await expect(resolver.resolve(childRoute)).resolves.toBe(eventTrigger);
     expect(getEventTrigger).toHaveBeenCalledTimes(2);
+    expect(getProfile).toHaveBeenCalledTimes(2);
   });
 
   it('preserves resolver errors and routes to the case Tasks tab when failure occurs outside the case viewer', async () => {
