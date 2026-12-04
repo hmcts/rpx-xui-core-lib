@@ -60,14 +60,14 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
     'express@npm:5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
-    'lmdb': '3.5.11',
-    '@lmdb/lmdb-darwin-arm64': '3.5.11',
-    '@lmdb/lmdb-darwin-x64': '3.5.11',
-    '@lmdb/lmdb-linux-arm': '3.5.11',
-    '@lmdb/lmdb-linux-arm64': '3.5.11',
-    '@lmdb/lmdb-linux-x64': '3.5.11',
-    '@lmdb/lmdb-win32-arm64': '3.5.11',
-    '@lmdb/lmdb-win32-x64': '3.5.11',
+    'lmdb': '3.5.12',
+    '@lmdb/lmdb-darwin-arm64': '3.5.12',
+    '@lmdb/lmdb-darwin-x64': '3.5.12',
+    '@lmdb/lmdb-linux-arm': '3.5.12',
+    '@lmdb/lmdb-linux-arm64': '3.5.12',
+    '@lmdb/lmdb-linux-x64': '3.5.12',
+    '@lmdb/lmdb-win32-arm64': '3.5.12',
+    '@lmdb/lmdb-win32-x64': '3.5.12',
   });
   for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.10');
   assert.equal(require(pacote.resolve('tar/package.json')).version, '8.0.4');
@@ -85,6 +85,20 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
   assert.equal(patchedMerge.name, '@shivammathur/deepmerge');
   assert.equal(patchedMerge.version, '4.3.2');
+});
+
+test('LMDB platform overrides retain the wrapper declared optional dependency cohort', () => {
+  const manifest = require('../package.json');
+  // Read metadata only: loading the native module belongs after integrity verification.
+  const wrapper = JSON.parse(fs.readFileSync(new URL('../node_modules/lmdb/package.json', import.meta.url), 'utf8'));
+  assert.equal(wrapper.version, manifest.resolutions.lmdb);
+  const platforms = Object.entries(wrapper.optionalDependencies).filter(([name]) => name.startsWith('@lmdb/'));
+  assert.ok(platforms.length > 0, 'LMDB must declare its native platform dependencies');
+  for (const [name, version] of platforms) {
+    assert.ok(typeof version === 'string', 'LMDB platform dependencies must declare version strings');
+    assert.match(version, /^\d+\.\d+\.\d+$/, 'Review the LMDB cohort policy if upstream stops using exact optional versions');
+    assert.equal(manifest.resolutions[name], version, `${name} must match the installed wrapper declared cohort`);
+  }
 });
 
 test('glob applies its brace expansion bound to ignore patterns', async t => {
