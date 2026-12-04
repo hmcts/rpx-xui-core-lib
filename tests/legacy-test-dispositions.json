@@ -638,6 +638,11 @@
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
         {
+          "path": "playwright_tests/jenkins/validate.spec.groovy",
+          "disposition": "supporting",
+          "rationale": "Jenkins pipeline validation rather than a test of Toolkit library behavior; retained in the pinned inventory but excluded from Core behavior parity mapping."
+        },
+        {
           "path": "playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."

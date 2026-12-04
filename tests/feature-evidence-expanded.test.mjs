@@ -187,11 +187,11 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   }
 });
 
-test('the pinned CommonLib and Toolkit test-file inventories expose unmapped files', () => {
+test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and supporting files', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
     common: { count: 118, sha256: '9c59237e5db3ff5c249554794651dd8e8d871c9021146c07a92b274b83a2a53f' },
-    toolkit: { count: 347, sha256: '651c008d526c1137e5166cb68635671bea8db69bed14fc756e35c38c11de1b5c' },
+    toolkit: { count: 348, sha256: '1b1f27a82fdea31a42b2f1d3d847c188d7efaed320bc2fa0712e6dda24a2e075' },
   };
 
   for (const [family, contract] of Object.entries(expected)) {
@@ -207,10 +207,14 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped fil
     const recordsByPath = new Map(records.map(record => [record.path, record]));
     for (const record of records) {
       if (record.disposition === 'mapped') assert.ok(mapped.has(record.path), `${family}/${record.path}: missing behavior group`);
-      else {
-        assert.equal(record.disposition, 'unassessed', `${family}/${record.path}: unsupported inventory disposition`);
+      else if (record.disposition === 'unassessed') {
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it remains unassessed`);
         assert.ok(!mapped.has(record.path), `${family}/${record.path}: mapped file cannot be marked unassessed`);
+      } else {
+        assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
+        assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it is supporting evidence`);
+        assert.ok(!mapped.has(record.path), `${family}/${record.path}: supporting file cannot be marked mapped`);
       }
     }
     for (const group of groups) {
