@@ -8,6 +8,12 @@ import { gunzipSync } from 'node:zlib';
 import { verifyYarnRelease } from './verify-yarn-release.mjs';
 
 const digest = bytes => createHash('sha512').update(bytes).digest('hex');
+// Preserve locale-independent UTF-16 ordering for existing manifest and archive comparisons.
+function compareCodeUnits(left, right) {
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
+}
 const matrix = ['darwin', 'linux'].flatMap(os => ['arm64', 'x64'].map(cpu => ({ os, cpu, libc: 'glibc' })));
 function conditionsMatch(conditions, host) {
   assert.equal(typeof conditions, 'string', 'Missing native package conditions');
@@ -85,7 +91,7 @@ export function verifyNativeDependencies(root, manifest, lock, state, host = { o
   assert.equal(manifest?.version, 1, 'Invalid native integrity manifest version');
   assert.ok(manifest.packages && !Array.isArray(manifest.packages), 'Missing native integrity manifest packages');
   const packages = supportedConditionalPackages(lock);
-  assert.deepEqual(Object.keys(manifest.packages).sort(), Object.keys(packages).sort(), 'Native integrity manifest differs from supported locked cohort');
+  assert.deepEqual(Object.keys(manifest.packages).sort(compareCodeUnits), Object.keys(packages).sort(compareCodeUnits), 'Native integrity manifest differs from supported locked cohort');
   verifyYarnRelease(root, manifest.yarnRelease);
   const repository = realpathSync(root); let locations = 0;
   for (const [locator, item] of Object.entries(packages)) {
@@ -110,7 +116,7 @@ export function verifyNativeDependencies(root, manifest, lock, state, host = { o
       for (const part of location.split('/')) { path = resolve(path, part); assert.ok(!lstatSync(path).isSymbolicLink(), 'Native install location contains a symlink escape'); }
       assert.ok(realpathSync(path).startsWith(`${repository}${sep}`), 'Native install location escapes repository');
       const actual = installedFiles(path);
-      assert.deepEqual(Object.keys(actual).sort(), Object.keys(approved.files).sort(), `Native integrity file set differs: ${locator} at ${location}`);
+      assert.deepEqual(Object.keys(actual).sort(compareCodeUnits), Object.keys(approved.files).sort(compareCodeUnits), `Native integrity file set differs: ${locator} at ${location}`);
       for (const [file, expected] of Object.entries(approved.files)) { canonicalPath(file); assert.deepEqual(actual[file], expected, `Native integrity file/type/mode mismatch: ${locator}/${file}`); }
       const pkg = JSON.parse(readFileSync(resolve(path, 'package.json'), 'utf8'));
       assert.equal(pkg.name, approved.name, 'Native installed package identity mismatch'); assert.equal(pkg.version, approved.version, 'Native installed package version mismatch');

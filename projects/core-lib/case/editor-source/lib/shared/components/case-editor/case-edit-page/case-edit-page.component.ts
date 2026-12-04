@@ -456,8 +456,7 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
           }
           this.caseEdit.isSubmitting = false;
           this.saveDraft();
-          const navigation = this.next();
-          if (navigation) void navigation.catch((error) => this.handleError(error));
+          void this.next()?.catch((error) => this.handleError(error));
         }, (error) => {
           this.handleError(error);
         });

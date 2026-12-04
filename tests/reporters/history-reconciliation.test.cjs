@@ -74,6 +74,34 @@ test('source-run ancestry is checked against the checked-out current master comm
   }
 });
 
+test('source-run ancestry checks do not execute Git resolved from PATH', () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'odhin-git-path-shadow-'));
+  const shadow = fs.mkdtempSync(path.join(os.tmpdir(), 'odhin-git-shadow-bin-'));
+  const marker = path.join(directory, 'shadow-executed');
+  const previousPath = process.env.PATH;
+  const previousMarker = process.env.ODHIN_GIT_SHADOW_MARKER;
+  try {
+    fs.writeFileSync(path.join(shadow, 'git'), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$ODHIN_GIT_SHADOW_MARKER"\nexec /usr/bin/git "$@"\n', { mode: 0o755 });
+    execFileSync('/usr/bin/git', ['init', '--initial-branch=master', directory], { stdio: 'ignore' });
+    const git = (...args) => execFileSync('/usr/bin/git', ['-C', directory, ...args], { encoding: 'utf8' }).trim();
+    fs.writeFileSync(path.join(directory, 'master.txt'), 'first'); git('add', '-A');
+    execFileSync('/usr/bin/git', ['-C', directory, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'first'], { stdio: 'ignore' });
+    const ancestor = git('rev-parse', 'HEAD');
+    fs.writeFileSync(path.join(directory, 'master.txt'), 'second'); git('add', '-A');
+    execFileSync('/usr/bin/git', ['-C', directory, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'second'], { stdio: 'ignore' });
+    const head = git('rev-parse', 'HEAD');
+    process.env.PATH = `${shadow}${path.delimiter}${previousPath ?? ''}`;
+    process.env.ODHIN_GIT_SHADOW_MARKER = marker;
+    assert.equal(isAncestorOfMaster(ancestor, head, directory), true);
+    assert.equal(fs.existsSync(marker), false, 'Git must resolve to the trusted executable rather than PATH');
+  } finally {
+    if (previousPath === undefined) delete process.env.PATH; else process.env.PATH = previousPath;
+    if (previousMarker === undefined) delete process.env.ODHIN_GIT_SHADOW_MARKER; else process.env.ODHIN_GIT_SHADOW_MARKER = previousMarker;
+    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(shadow, { recursive: true, force: true });
+  }
+});
+
 test('reconciliation binds downloaded report artifacts to the source run attempt', () => {
   const run = { id: '123', attempt: '2', sha: priorSha, branch: 'master' };
   const artifacts = [

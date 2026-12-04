@@ -200,13 +200,13 @@ function sha256File(file) {
 }
 
 function isAncestorOfMaster(sha, masterSha, cwd = process.cwd()) {
-  const sourceObject = spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, encoding: 'utf8' });
+  const sourceObject = spawnSync('/usr/bin/git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, encoding: 'utf8' });
   if (sourceObject.error) throw sourceObject.error;
   if (sourceObject.status !== 0) {
     if (sourceObject.status === 1 || /not a valid object name|could not get object info|missing object/i.test(sourceObject.stderr ?? '')) return false;
     throw new Error(`Cannot inspect source commit ${sha}: ${sourceObject.stderr || sourceObject.status}`);
   }
-  const result = spawnSync('git', ['merge-base', '--is-ancestor', sha, masterSha], { cwd, encoding: 'utf8' });
+  const result = spawnSync('/usr/bin/git', ['merge-base', '--is-ancestor', sha, masterSha], { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
   if (result.status === 0) return true;
   if (result.status === 1) return false;
@@ -304,7 +304,7 @@ if (require.main === module) {
       repository: process.env.GITHUB_REPOSITORY,
       branch: process.env.DEFAULT_BRANCH,
       workflowId: process.env.SOURCE_WORKFLOW_ID,
-      masterSha: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+      masterSha: execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
       serverUrl: process.env.GITHUB_SERVER_URL,
       archiveDir: process.env.ARCHIVE_DIR,
       summaryFile: process.env.GITHUB_STEP_SUMMARY,

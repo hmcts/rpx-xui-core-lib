@@ -31,6 +31,13 @@ describe('Condition parser migration contract', () => {
     expect(ConditionParser.evaluate({ choices: values }, ConditionParser.parse('choices CONTAINS \"beta,Zeta\"'))).toBe(true);
     expect(ConditionParser.evaluate({ choices: values }, ConditionParser.parse('choices CONTAINS \"beta,missing\"'))).toBe(false);
     expect(values).toEqual(['beta', 'alpha', 'Zeta']);
+
+    const legacyValues: unknown[] = [undefined, 'zebra'];
+    expect(ConditionParser.evaluate(
+      { choices: legacyValues },
+      ConditionParser.parse('choices=",zebra"')
+    )).toBe(false);
+    expect(legacyValues).toEqual([undefined, 'zebra']);
   });
 
   it('matches a trailing wildcard only at the start of a text value', () => {

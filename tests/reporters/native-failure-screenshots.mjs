@@ -91,8 +91,11 @@ export function retainNativeFailureScreenshots(preparation, modules) {
       if (stat.isDirectory()) {
         const entries = opendirSync(path);
         try {
-          let entry;
-          while (!scanTruncation && (entry = entries.readSync()) !== null) visit(join(path, entry.name), depth + 1);
+          for (let entryBudget = maxScannedEntries; entryBudget > 0 && !scanTruncation; entryBudget--) {
+            const entry = entries.readSync();
+            if (entry === null) break;
+            visit(join(path, entry.name), depth + 1);
+          }
         } finally { entries.closeSync(); }
       } else if (path.endsWith('.png')) {
         assert.ok(stat.isFile(), 'Native failure PNG must be a regular file');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import assert from 'node:assert/strict';
-import { requiredJourneys, requiredTitles, repeatedTitles, visualTitles, verifyMatrixReport } from './contracts.mjs';
+import { requiredJourneys, requiredTitles, repeatedTitles, selectEngineOutput, visualTitles, verifyMatrixReport } from './contracts.mjs';
 const titles = ['real first', 'real second'];
 const journeys = titles.map(title => ({ title, file: 'tests/browser/fixture.spec.mjs' }));
 function report(engine = 'firefox', repeated = false) {
@@ -24,6 +24,18 @@ test('all three engines require complete first-attempt functional and repeated o
   for (const engine of ['chromium', 'firefox', 'webkit']) {
     assert.equal(verifyMatrixReport(report(engine), engine, journeys).executions, 2);
     assert.equal(verifyMatrixReport(report(engine, true), engine, journeys, { repeated: true }).executions, 10);
+  }
+});
+test('scheduled engine selection returns only canonical output-directory names', () => {
+  const root = '/ci/source';
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    assert.deepEqual(selectEngineOutput(engine, root), {
+      engine,
+      directory: `/ci/source/test-results/scheduled-browser/${engine}`
+    });
+  }
+  for (const value of ['../outside', 'chromium/../../outside', '', 'constructor', '__proto__']) {
+    assert.throws(() => selectEngineOutput(value, root), /engine/i);
   }
 });
 test('discovery accepts unexecuted results but requires the complete inventory', () => {

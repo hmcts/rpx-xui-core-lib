@@ -5,16 +5,15 @@ import { resolve } from 'node:path';
 import { currentIdentity } from '../../scripts/evidence-identity.mjs';
 import { requireBuiltSourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
 import { withEvidenceRunLock } from '../../scripts/evidence-run-lock.mjs';
-import { engines, requiredJourneys, verifyMatrixReport } from './contracts.mjs';
+import { selectEngineOutput, requiredJourneys, verifyMatrixReport } from './contracts.mjs';
 
-const engine = process.argv[2];
-assert(process.argv.length === 3 && engines.includes(engine), 'Usage: node tests/scheduled-browser/run.mjs chromium|firefox|webkit');
+assert.equal(process.argv.length, 3, 'Usage: node tests/scheduled-browser/run.mjs chromium|firefox|webkit');
 assert.equal(process.version, 'v24.22.2', 'Scheduled assurance requires Node24.22.2');
 const root = process.cwd();
+const { engine, directory } = selectEngineOutput(process.argv[2], root);
 await withEvidenceRunLock(root, async execute => {
   const sourceSnapshot = requireBuiltSourceSnapshot(root);
   const identity = { ...currentIdentity(root), sourceSnapshot, matrixInvocationId: randomUUID() };
-  const directory = resolve(root, 'test-results/scheduled-browser', engine);
   rmSync(directory, { recursive: true, force: true });
   mkdirSync(directory, { recursive: true });
   const contracts = JSON.parse(readFileSync(resolve(root, 'tests/contracts.json'), 'utf8'));

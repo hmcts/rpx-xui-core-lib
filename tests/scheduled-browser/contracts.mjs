@@ -1,7 +1,16 @@
 import identity from '../../scripts/browser-contract-identity.cjs';
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
 
 export const engines = ['chromium', 'firefox', 'webkit'];
+export function selectEngineOutput(requested, root) {
+  switch (requested) {
+    case 'chromium': return { engine: 'chromium', directory: resolve(root, 'test-results/scheduled-browser/chromium') };
+    case 'firefox': return { engine: 'firefox', directory: resolve(root, 'test-results/scheduled-browser/firefox') };
+    case 'webkit': return { engine: 'webkit', directory: resolve(root, 'test-results/scheduled-browser/webkit') };
+    default: throw new Error('Unknown scheduled browser engine');
+  }
+}
 export const visualTitles = ['en', 'cy'].flatMap(language => ['normal', 'focus', 'error'].map(state => `preserves ${language} ${state} label, hint and control layout`));
 export const repeatedTitles = [
   'locale switches reuse persisted translations across English and page reloads',
