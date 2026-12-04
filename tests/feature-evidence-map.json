@@ -503,7 +503,8 @@
           "translation real cache recovery purges persisted translations and cancels active writes before a new session",
           "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
           "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
-          "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested"
+          "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested",
+          "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it"
         ],
         "editorUnit": [
           "RpxTranslatePipe create an instance",
@@ -609,7 +610,35 @@
           "translation provider lifecycle does not retain cache observers for values that cannot be translated",
           "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
           "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
-          "canonical translation provider scope forChild retains the root HttpClient identity"
+          "canonical translation provider scope forChild retains the root HttpClient identity",
+          "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it"
+        ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "switches English and Welsh with the keyboard after replacing the language control",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
+            "title": "has no Axe violations in English and translated Welsh states",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
+            "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
+            "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
+            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+            "feature": "i18n"
+          }
         ]
       }
     },
@@ -2119,7 +2148,13 @@
           "Case event lifecycle releases only its shared spinner and event lock when the trigger navigation errors",
           "Case event lifecycle releases the event spinner on owner teardown without clearing another operation",
           "Case event lifecycle initializes routed case data, polls outside Angular and releases its subscriptions",
-          "Migrated Toolkit component parity renders event details and substitutes a dash for empty summary and comment"
+          "Migrated Toolkit component parity renders event details and substitutes a dash for empty summary and comment",
+          "Case progress sequential startup outcomes does not request or announce an event trigger when case details fail to load",
+          "Case progress sequential startup outcomes keeps the editor unavailable and trigger unannounced when event lookup fails after case load",
+          "Case progress sequential startup outcomes renders and announces the event editor only after both sequential startup requests succeed",
+          "Case resolver navigation-dependent recovery contract returns an event-submit 404 to the case list without caching an unavailable case",
+          "Case resolver navigation-dependent recovery contract sends an ordinary case 404 to no results rather than using stale event-submit history",
+          "Case resolver navigation-dependent recovery contract routes a non-404 failure through error and role-specific default pages while preserving the error"
         ],
         "editorDrivers": [
           {
@@ -3904,6 +3939,12 @@
             "title": "service messages have no automated accessibility violations",
             "feature": "service-messages"
           }
+        ],
+        "editorUnit": [
+          "CommonLib service-message date-window parity does not render a message when its start is later than its end and exposes the warning",
+          "CommonLib service-message date-window parity does not render a message with a malformed end date and exposes the warning",
+          "CommonLib service-message date-window parity renders a message inside a valid neighboring date window without a date warning",
+          "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound"
         ]
       }
     },
@@ -5119,7 +5160,9 @@
         "editorUnit": [
           "Case timeline loading contract loads the requested case and announces its complete view without replacing event identities",
           "Case timeline loading contract treats an empty event list as loaded rather than leaving the timeline pending",
-          "Case timeline loading contract reports a failed case fetch without announcing an incomplete view"
+          "Case timeline loading contract reports a failed case fetch without announcing an incomplete view",
+          "Case timeline rendered navigation contract opens the selected event details and returns to the same event timeline",
+          "Case timeline rendered navigation contract alerts on a failed case lookup and leaves both timeline views unrendered"
         ]
       }
     },
@@ -6014,6 +6057,23 @@
           "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers",
           "ProfileService Toolkit parity shares one request and replays its result to later subscribers",
           "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: typed label substitution",
+      "contracts": {
+        "editorUnit": [
+          "LabelSubstitutor directive typed-value parity interpolates a read-only FixedList case value as its display label",
+          "LabelSubstitutor directive typed-value parity uses the editable FixedList form value instead of the saved case value",
+          "LabelSubstitutor directive typed-value parity interpolates read-only MultiSelectList values as labels in selected order",
+          "LabelSubstitutor directive typed-value parity uses editable MultiSelectList values and their labels instead of saved selections",
+          "LabelSubstitutor directive typed-value parity formats a read-only MoneyGBP case value before substituting it into the label",
+          "LabelSubstitutor directive typed-value parity formats the editable MoneyGBP value and gives it precedence over the saved case value",
+          "LabelSubstitutor directive typed-value parity leaves a null MoneyGBP placeholder empty",
+          "LabelSubstitutor directive typed-value parity formats a read-only Date case value before substituting it into the label",
+          "LabelSubstitutor directive typed-value parity formats the editable Date value and gives it precedence over the saved case value",
+          "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty"
         ]
       }
     }

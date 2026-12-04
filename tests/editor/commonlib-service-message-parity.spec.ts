@@ -1,0 +1,127 @@
+import { Pipe, PipeTransform } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
+import { FeatureToggleService } from '@hmcts/rpx-xui-core-lib/ui/feature-toggle';
+import {
+  ServiceMessageComponent,
+  ServiceMessagesComponent,
+  ServiceMessages
+} from '@hmcts/rpx-xui-core-lib/ui/service-messages';
+import { afterEach, describe, expect, it } from 'vitest';
+
+@Pipe({ name: 'rpxTranslate', standalone: false })
+class TranslationPipe implements PipeTransform {
+  transform(value: string): string { return value; }
+}
+
+describe('CommonLib service-message date-window parity', () => {
+  let fixture: ComponentFixture<ServiceMessagesComponent> | undefined;
+
+  afterEach(() => {
+    fixture?.destroy();
+    fixture = undefined;
+    TestBed.resetTestingModule();
+  });
+
+  async function renderMessages() {
+    const messages = new Subject<ServiceMessages[]>();
+    const featureToggle = { getValue: () => messages };
+
+    await TestBed.configureTestingModule({
+      declarations: [ServiceMessagesComponent, ServiceMessageComponent, TranslationPipe],
+      providers: [{ provide: FeatureToggleService, useValue: featureToggle }]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ServiceMessagesComponent);
+    fixture.componentInstance.userRoles = ['caseworker'];
+    fixture.componentInstance.featureToggleKey = 'service-message-parity';
+    fixture.componentInstance.serviceMessageCookie = 'core-commonlib-parity-hidden';
+    fixture.detectChanges();
+
+    return { messages, fixture };
+  }
+
+  it('does not render a message when its start is later than its end and exposes the warning', async () => {
+    const { messages, fixture: rendered } = await renderMessages();
+    const now = Date.now();
+    messages.next([{
+      index: 27,
+      roles: 'caseworker',
+      message_en: 'Invalid range',
+      message_cy: '',
+      begin: new Date(now - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      end: new Date(now - 3 * 24 * 60 * 60 * 1000).toISOString()
+    }]);
+    rendered.changeDetectorRef.markForCheck();
+    await rendered.whenStable();
+    rendered.detectChanges();
+
+    expect(rendered.componentInstance.isBannerError).toBe(true);
+    expect(rendered.nativeElement.querySelector('xuilib-service-message')).toBeNull();
+    expect(rendered.nativeElement.querySelector('.hmcts-banner__message p')?.textContent)
+      .toBe('The start date is greater than the end date. Message index: 27');
+  });
+
+  it('does not render a message with a malformed end date and exposes the warning', async () => {
+    const { messages, fixture: rendered } = await renderMessages();
+    messages.next([{
+      index: 29,
+      roles: 'caseworker',
+      message_en: 'Malformed end date',
+      message_cy: '',
+      begin: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      end: 'not-a-date'
+    }]);
+    rendered.changeDetectorRef.markForCheck();
+    await rendered.whenStable();
+    rendered.detectChanges();
+
+    expect(rendered.componentInstance.isBannerError).toBe(true);
+    expect(rendered.nativeElement.querySelector('xuilib-service-message')).toBeNull();
+    expect(rendered.nativeElement.querySelector('.hmcts-banner__message p')?.textContent)
+      .toBe('Invalid end date. Message index: 29');
+  });
+
+  it('renders a message inside a valid neighboring date window without a date warning', async () => {
+    const { messages, fixture: rendered } = await renderMessages();
+    const now = Date.now();
+    messages.next([{
+      index: 28,
+      roles: 'caseworker',
+      message_en: 'Current notice',
+      message_cy: '',
+      begin: new Date(now - 24 * 60 * 60 * 1000).toISOString(),
+      end: new Date(now + 24 * 60 * 60 * 1000).toISOString()
+    }]);
+    rendered.changeDetectorRef.markForCheck();
+    await rendered.whenStable();
+    rendered.detectChanges();
+
+    expect(rendered.componentInstance.isBannerError).toBe(false);
+    expect(rendered.nativeElement.querySelector('xuilib-service-message h2')?.textContent)
+      .toBe('Current notice');
+    expect(rendered.nativeElement.querySelector('.hmcts-banner__message p')).toBeNull();
+  });
+
+  it('renders messages with no date bounds or either single date bound', async () => {
+    const { messages, fixture: rendered } = await renderMessages();
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    messages.next([
+      { index: 31, roles: 'caseworker', message_en: 'No date bounds', message_cy: '' },
+      { index: 32, roles: 'caseworker', message_en: 'End date only', message_cy: '', end: tomorrow },
+      { index: 33, roles: 'caseworker', message_en: 'Start date only', message_cy: '', begin: yesterday }
+    ]);
+    rendered.changeDetectorRef.markForCheck();
+    await rendered.whenStable();
+    rendered.detectChanges();
+
+    const headings = Array.from(
+      rendered.nativeElement.querySelectorAll('xuilib-service-message h2') as NodeListOf<HTMLElement>,
+      heading => heading.textContent?.trim()
+    );
+    expect(headings).toEqual(['No date bounds', 'End date only', 'Start date only']);
+    expect(rendered.componentInstance.isBannerError).toBe(false);
+    expect(rendered.nativeElement.querySelector('.hmcts-banner__message p')).toBeNull();
+  });
+});

@@ -214,4 +214,17 @@ describe('translation boundary validation', () => {
     expect(writes).not.toHaveBeenCalled();
   });
 
+  it('uses the test-mode fallback on HTTP 503 without caching it', async () => {
+    vi.useFakeTimers();
+    service.ngOnDestroy();
+    service = new RpxTranslationService({ ...config, testMode: true }, TestBed.inject(HttpClient));
+    service.language = 'cy';
+    const values: string[] = [];
+    service.getTranslation$('source').subscribe(value => values.push(value));
+    await vi.advanceTimersByTimeAsync(20);
+    http.expectOne('/translations/cy').flush({ error: 'Synthetic unavailable' }, { status: 503, statusText: 'Service Unavailable' });
+    expect(values.at(-1)).toBe('[Test translation for source]');
+    expect(writes).not.toHaveBeenCalled();
+  });
+
 });

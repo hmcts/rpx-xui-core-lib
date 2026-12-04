@@ -58,6 +58,7 @@ Import browser capabilities from their selective `@hmcts/rpx-xui-core-lib/` entr
 
 - [Architecture, package layout, Node and translation contracts, compatibility and release assurance](docs/architecture-and-release.md)
 - [Component and consumer migration reference](docs/migration-reference.md)
+- [Original-library parity baseline and certification criteria](docs/validation/library-parity.md)
 - Analytics setup: `browser/window` supplies a lazy browser default. Hosts must bridge the response nonce to Angular’s `CSP_NONCE` to load analytics scripts; see [authorization notes](docs/migration-reference.md#analytics-script-authorization).
 - Event recovery: failed event submissions retain task context for correction and retry; context is cleared after an accepted event. See the migration reference for the compatibility change.
 - Task outcomes: lookup failures retain usable reassignment guidance, and task-summary links keep focus within the event. Details and evidence limits are in the migration reference.
@@ -74,7 +75,7 @@ Import browser capabilities from their selective `@hmcts/rpx-xui-core-lib/` entr
 - HTTP errors retain Toolkit status precedence: opaque or headerless responses use the legacy 500 fallback; structured JSON status and the existing 403/429 rules retain their meaning. See [error handling](docs/migration-reference.md#http-error-status-compatibility).
 - Lookup validation preserves typed text while real parent changes and resets cancel stale searches; equivalent LaunchDarkly contexts retain ready flags without redundant identification. See [lookup notes](docs/migration-reference.md#hearing-lookups) and [feature-state notes](docs/migration-reference.md#launchdarkly-feature-toggles).
 - Node hosts must configure ingress proxy trust and mount body parsers before auth if using body CSRF tokens. Outbound Core HTTP defaults to a 15-second deadline. See [Node host requirements](docs/migration-reference.md#node-startup-ingress-and-outbound-requests).
-- Translation releases unused observers, retries temporary fallbacks on a later request and offers `clearCache()` for logout. Private replacement values must use `literals`; see [translation and cache requirements](docs/migration-reference.md#translation-state-cache-and-language-preference).
+- Translation keeps HTTP-error and malformed-response fallbacks out of its cache and retries on later requests. This changes legacy HTTP-error fallback persistence. It releases unused observers and offers `clearCache()` for logout. Private replacement values must use `literals`; see [translation and cache requirements](docs/migration-reference.md#translation-state-cache-and-language-preference).
 - [Visual testing](tests/visual/README.md) and [three-browser checks](tests/scheduled-browser/README.md)
 
 Publication and full consumer compatibility remain blocked; review the linked guides and real consumer evidence before adoption.
