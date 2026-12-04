@@ -5838,6 +5838,18 @@
         {
           "lane": "i18nUnit",
           "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
         }
       ],
       "entryPoints": [
@@ -5856,7 +5868,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "These native compositions complement browser and real-cache tests; the complete original assertion comparison remains open."
+        "These native compositions complement browser and real-cache tests; the complete original assertion comparison remains open.",
+        "These shared specs execute in both Translation and Editor lanes. The two lane outcomes are separate evidence, not additional distinct legacy scenarios."
       ]
     },
     {
