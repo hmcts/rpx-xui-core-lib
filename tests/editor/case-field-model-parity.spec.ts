@@ -87,6 +87,7 @@ describe('CaseField model Toolkit compatibility', () => {
     const field = caseField('Text');
     const objectValue = { value: 'Ali', source: 'definition' };
 
+    expect(field.value).toBeUndefined();
     field.value = 'Ali';
     expect(field.value).toBe('Ali');
     field.value = objectValue;
