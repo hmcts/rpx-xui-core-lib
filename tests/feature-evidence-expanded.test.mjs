@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parse } from 'node-html-parser';
 import { validateMapping, renderMatrix } from '../scripts/feature-evidence-matrix.mjs';
@@ -183,5 +184,37 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   for (const path of expectedFiles) assert.ok(referenced.has(path), `${path}: missing behavior group`);
   for (const group of groups) {
     for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
+  }
+});
+
+test('the pinned CommonLib and Toolkit test-file inventories expose unmapped files', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = {
+    common: { count: 118, sha256: '9c59237e5db3ff5c249554794651dd8e8d871c9021146c07a92b274b83a2a53f' },
+    toolkit: { count: 347, sha256: '651c008d526c1137e5166cb68635671bea8db69bed14fc756e35c38c11de1b5c' },
+  };
+
+  for (const [family, contract] of Object.entries(expected)) {
+    const records = ledger.sources[family].testFiles;
+    assert.ok(Array.isArray(records), `${family} source inventory must be recorded`);
+    const paths = records.map(record => record.path).sort();
+    assert.equal(paths.length, contract.count, `${family} source file count`);
+    assert.equal(new Set(paths).size, paths.length, `${family} inventory paths must be unique`);
+    assert.equal(createHash('sha256').update(paths.join('\n')).digest('hex'), contract.sha256, `${family} inventory must match the pinned source tree`);
+
+    const groups = ledger.groups.filter(group => group.family === family);
+    const mapped = new Set(groups.flatMap(group => group.legacy.map(legacy => legacy.path)));
+    const recordsByPath = new Map(records.map(record => [record.path, record]));
+    for (const record of records) {
+      if (record.disposition === 'mapped') assert.ok(mapped.has(record.path), `${family}/${record.path}: missing behavior group`);
+      else {
+        assert.equal(record.disposition, 'unassessed', `${family}/${record.path}: unsupported inventory disposition`);
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it remains unassessed`);
+        assert.ok(!mapped.has(record.path), `${family}/${record.path}: mapped file cannot be marked unassessed`);
+      }
+    }
+    for (const group of groups) {
+      for (const legacy of group.legacy) assert.ok(recordsByPath.has(legacy.path), `${family}/${legacy.path}: missing from pinned inventory`);
+    }
   }
 });
