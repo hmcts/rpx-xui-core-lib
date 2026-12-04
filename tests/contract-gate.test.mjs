@@ -106,6 +106,7 @@ function counterpartProof() {
 }
 
 const unitNames = [
+  "case sharing undoes a pending share across every case without changing unrelated user decisions",
   'rejects an empty group with the default minimum',
   'rejects unchecked controls',
   'accepts one actual true by default',
@@ -280,6 +281,7 @@ const nodeNames = [
   'invalid patterns throw SyntaxError for a string or nonempty roles',
 ];
 const i18nNames = [
+  "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty",
   "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream",
   "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No",
   "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction",
@@ -445,6 +447,7 @@ const primitiveJourneys = [
   "non-heading label preserves supplied text when language changes",
 ];
 const addedBrowserJourneys = [
+  "sharing can remove one assignee when another remains assigned",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",

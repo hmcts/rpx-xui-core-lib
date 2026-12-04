@@ -2317,5 +2317,22 @@
   "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result",
   "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation",
   "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
-  "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
+  "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
+  "CaseField model Toolkit compatibility builds the hierarchical ID for a root field",
+  "CaseField model Toolkit compatibility builds a child-to-grandparent hierarchical ID",
+  "CaseField model Toolkit compatibility returns the current field ID instead of recursing indefinitely through a circular parent chain",
+  "CaseField model Toolkit compatibility retains CCD display context parameters when hydrating a CaseField definition",
+  "CaseField model Toolkit compatibility normalizes a raw DynamicList value without an option wrapper to null",
+  "CaseField model Toolkit compatibility normalizes a raw DynamicMultiSelectList value without an option wrapper to null",
+  "CaseField model Toolkit compatibility preserves ordinary Text values and does not expose fixed-list options",
+  "CaseField model Toolkit compatibility classifies display contexts case-insensitively and rejects unset or unrelated values",
+  "CaseField model Toolkit compatibility distinguishes Complex and Collection types from ordinary fields",
+  "CaseField model Toolkit compatibility enables complex display only for readonly Complex and Collection fields",
+  "CaseField model Toolkit compatibility enables complex entry only for editable Complex and Collection fields",
+  "CaseField model Toolkit compatibility extracts the first date display format from a mixed CCD parameter list",
+  "CaseField model Toolkit compatibility extracts the first date entry format from a mixed CCD parameter list",
+  "CaseField model Toolkit compatibility returns null for absent, empty or empty-bracket date format parameters",
+  "CaseField model Toolkit compatibility initializes dynamic options and replaces them when a longer list arrives",
+  "CaseField model Toolkit compatibility does not replace a longer dynamic option list with shorter, null or undefined data",
+  "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
 ]

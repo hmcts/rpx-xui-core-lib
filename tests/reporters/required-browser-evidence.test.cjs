@@ -350,7 +350,8 @@ i18n|switches English and Welsh with the keyboard after replacing the language c
 i18n|has no Axe violations in English and translated Welsh states
 i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
-i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback`.split('\n').map(row => {
+i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
+selected-cases|sharing can remove one assignee when another remains assigned`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

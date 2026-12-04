@@ -5936,6 +5936,221 @@
       "gaps": [
         "CaseHistoryService and its model are internal direct source imports: the first two tests prove source behavior only, not a public export or physically installed consumer integration. Other service assertions use the public entry."
       ]
+    },
+    {
+      "id": "toolkit-case-field-model-contracts",
+      "family": "toolkit",
+      "contract": "CaseField retains hierarchy, hydrated metadata, typed values, display modes, date parameters and dynamic options.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/definition/case-field-model.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "CaseField retains hierarchy, hydrated metadata, typed values, display modes, date parameters and dynamic options."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility builds the hierarchical ID for a root field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility builds a child-to-grandparent hierarchical ID"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility returns the current field ID instead of recursing indefinitely through a circular parent chain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility retains CCD display context parameters when hydrating a CaseField definition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility normalizes a raw DynamicList value without an option wrapper to null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility normalizes a raw DynamicMultiSelectList value without an option wrapper to null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility preserves ordinary Text values and does not expose fixed-list options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility classifies display contexts case-insensitively and rejects unset or unrelated values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility distinguishes Complex and Collection types from ordinary fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility enables complex display only for readonly Complex and Collection fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility enables complex entry only for editable Complex and Collection fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility extracts the first date display format from a mixed CCD parameter list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility extracts the first date entry format from a mixed CCD parameter list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility returns null for absent, empty or empty-bracket date format parameters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility initializes dynamic options and replaces them when a longer list arrives"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseField model Toolkit compatibility does not replace a longer dynamic option list with shorter, null or undefined data"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Reconcile meaningful original assertions and explicit additional coverage. Tables may consolidate original declarations; outcomes in multiple lanes are not distinct migrated scenarios. This is a partial mapping, not a run or consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/domain/definition/case-field-model.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Table assertions consolidate original declarations, including a duplicate root-ID case. The suite is not the complete Toolkit comparison."
+      ]
+    },
+    {
+      "id": "common-undo-pending-share-all-cases",
+      "family": "common",
+      "contract": "Undoing a pending share without a case ID updates every case while retaining unrelated decisions.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/case-sharing-state/case-sharing-state.service.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "Undoing a pending share without a case ID updates every case while retaining unrelated decisions."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "case sharing undoes a pending share across every case without changing unrelated user decisions"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/sharing-state"
+      ],
+      "disposition": "reuse",
+      "rationale": "Reconcile meaningful original assertions and explicit additional coverage. Tables may consolidate original declarations; outcomes in multiple lanes are not distinct migrated scenarios. This is a partial mapping, not a run or consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/case-sharing-state/case-sharing-state.service.spec.ts"
+      ],
+      "owner": {
+        "role": "common capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Public package state assertions do not establish backend sharing or consuming-application integration."
+      ]
+    },
+    {
+      "id": "common-sharing-positive-assignee-browser",
+      "family": "common",
+      "contract": "The composed sharing flow can remove one assignee and continue when another existing assignee remains.",
+      "legacy": [
+        {
+          "path": "e2e/src/case-sharing.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "The composed sharing flow can remove one assignee and continue when another existing assignee remains."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "sharing can remove one assignee when another remains assigned"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/share-case"
+      ],
+      "disposition": "redesign",
+      "rationale": "Reconcile meaningful original assertions and explicit additional coverage. Tables may consolidate original declarations; outcomes in multiple lanes are not distinct migrated scenarios. This is a partial mapping, not a run or consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/case-sharing.spec.ts"
+      ],
+      "owner": {
+        "role": "common capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This is additional positive browser coverage complementing the original sole-assignee replacement flow. The original canRemove feature-toggle unit assertion is already covered in Core and is not an unported gap. The synthetic gallery shows pending changes, not a backend payload."
+      ]
+    },
+    {
+      "id": "translation-empty-map-exact-spacing",
+      "family": "translation",
+      "contract": "The internal replacement helper preserves exact source spacing when the replacement map is empty.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "The internal replacement helper preserves exact source spacing when the replacement map is empty."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Reconcile meaningful original assertions and explicit additional coverage. Tables may consolidate original declarations; outcomes in multiple lanes are not distinct migrated scenarios. This is a partial mapping, not a run or consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts"
+      ],
+      "owner": {
+        "role": "translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This is direct internal-helper proof, not a new public export. The same assertion runs in two native lanes. The separately documented failed-fallback cache policy difference remains."
+      ]
     }
   ]
 }
