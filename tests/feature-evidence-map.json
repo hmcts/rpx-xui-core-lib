@@ -614,7 +614,10 @@
           "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
           "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
           "canonical translation provider scope forChild retains the root HttpClient identity",
-          "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it"
+          "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it",
+          "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation",
+          "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
+          "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
         ],
         "browser": [
           {

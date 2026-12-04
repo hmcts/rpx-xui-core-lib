@@ -2314,5 +2314,8 @@
   "Case service original assertion parity requests case history from its configured endpoint with event-view media headers",
   "Case service original assertion parity hydrates returned case history without losing nested event and tab values",
   "Case service original assertion parity classifies both incomplete event statuses while rejecting complete and unknown statuses",
-  "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result"
+  "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result",
+  "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation",
+  "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
+  "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
 ]
