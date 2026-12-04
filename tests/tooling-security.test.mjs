@@ -60,11 +60,11 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
     'express@npm:5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
-    'lmdb': '3.5.11',
+    'lmdb': '3.5.12',
     '@lmdb/lmdb-darwin-arm64': '3.5.11',
     '@lmdb/lmdb-darwin-x64': '3.5.11',
     '@lmdb/lmdb-linux-arm': '3.5.11',
-    '@lmdb/lmdb-linux-arm64': '3.5.11',
+    '@lmdb/lmdb-linux-arm64': '3.5.12',
     '@lmdb/lmdb-linux-x64': '3.5.11',
     '@lmdb/lmdb-win32-arm64': '3.5.11',
     '@lmdb/lmdb-win32-x64': '3.5.11',
