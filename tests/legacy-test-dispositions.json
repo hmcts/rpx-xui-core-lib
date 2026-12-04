@@ -7888,7 +7888,9 @@
           "scenarios": [
             "display labels and selection ordering",
             "editable form values take precedence over saved values",
-            "money/date formatting and empty invalid/null values"
+            "money/date formatting and empty invalid/null values",
+            "NOCACHE marker at the middle and end of a placeholder",
+            "multiple NOCACHE placeholders and a marker-only placeholder"
           ]
         }
       ],
@@ -7932,6 +7934,22 @@
         {
           "lane": "editorUnit",
           "id": "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract removes a NOCACHE marker in the middle of a placeholder before resolving it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract removes a NOCACHE marker at the end of a placeholder before resolving it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract removes NOCACHE markers from multiple placeholders before resolving them"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract does not cache a marker-only placeholder and lets the real resolver clear its missing field"
         }
       ],
       "entryPoints": [

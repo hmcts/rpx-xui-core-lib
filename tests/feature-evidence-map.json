@@ -6155,7 +6155,11 @@
           "LabelSubstitutor directive typed-value parity leaves a null MoneyGBP placeholder empty",
           "LabelSubstitutor directive typed-value parity formats a read-only Date case value before substituting it into the label",
           "LabelSubstitutor directive typed-value parity formats the editable Date value and gives it precedence over the saved case value",
-          "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty"
+          "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty",
+          "Label substitution migration contract removes a NOCACHE marker in the middle of a placeholder before resolving it",
+          "Label substitution migration contract removes a NOCACHE marker at the end of a placeholder before resolving it",
+          "Label substitution migration contract removes NOCACHE markers from multiple placeholders before resolving them",
+          "Label substitution migration contract does not cache a marker-only placeholder and lets the real resolver clear its missing field"
         ]
       }
     },
