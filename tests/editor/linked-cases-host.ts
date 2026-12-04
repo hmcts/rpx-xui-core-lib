@@ -3,7 +3,7 @@ import { Component, Pipe, PipeTransform, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
 import { ReadLinkedCasesFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/read-linked-cases-field.component';
 import { LinkedCasesFromTableComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-from-table.component';
@@ -43,6 +43,7 @@ class LinkFromReasonStub implements PipeTransform {
 
 let fixture: ReturnType<typeof TestBed.createComponent<ReadLinkedCasesFieldComponent>>;
 let navigation: unknown[][] = [];
+let linkedCaseRequests = { to: 0, from: 0, refreshes: 0 };
 let backNavigationFixture: ComponentFixture<BeforeYouStartComponent> | ComponentFixture<NoLinkedCasesComponent>;
 let backNavigation: unknown[][] = [];
 let unlinkJourneyFixture: ComponentFixture<UnlinkJourneyHost>;
@@ -55,6 +56,7 @@ let unlinkJourneyService: {
 export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
   TestBed.resetTestingModule();
   navigation = [];
+  linkedCaseRequests = { to: 0, from: 0, refreshes: 0 };
   const caseField = {
     id: 'caseLinks',
     value: [{ id: 'CASE-456', value: { CaseReference: 'CASE-456', ReasonForLink: [] as unknown[] } }]
@@ -65,24 +67,33 @@ export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
     state: { name: 'Open', description: 'Open' },
     tabs: [{ fields: [caseField] }]
   };
+  const refreshRequests = new Subject<void>();
   const linkedCases = {
     caseDetails: { case_type: 'civil', case_id: 'CASE-123' },
     serverJurisdictionError: failing === 'both',
     isServerReasonCodeError: false,
+    refreshRequests: refreshRequests.asObservable(),
+    requestRefresh: () => { linkedCaseRequests.refreshes += 1; refreshRequests.next(); },
     mapLookupIDToValueFromJurisdictions: (_field: string, value: string) => value,
     getCaseName: () => 'Linked case'
   };
   const casesService = {
-    getCaseViewV2: () => failing === 'to' || failing === 'both'
-      ? throwError(() => new Error('linked-to unavailable'))
-      : of({
-        case_id: 'CASE-456',
-        case_type: { id: 'civil', name: 'civil', description: 'Civil', jurisdiction: { id: 'family', description: 'Family' } },
-        state: { name: 'Open', description: 'Open' }
-      }),
-    getLinkedCases: () => failing === 'from' || failing === 'both'
-      ? throwError(() => new Error('linked-from unavailable'))
-      : of({ linkedCases: [] })
+    getCaseViewV2: () => {
+      linkedCaseRequests.to += 1;
+      return failing === 'to' || failing === 'both'
+        ? throwError(() => new Error('linked-to unavailable'))
+        : of({
+          case_id: 'CASE-456',
+          case_type: { id: 'civil', name: 'civil', description: 'Civil', jurisdiction: { id: 'family', description: 'Family' } },
+          state: { name: 'Open', description: 'Open' }
+        });
+    },
+    getLinkedCases: () => {
+      linkedCaseRequests.from += 1;
+      return failing === 'from' || failing === 'both'
+        ? throwError(() => new Error('linked-from unavailable'))
+        : of({ linkedCases: [] });
+    }
   };
 
   await TestBed.configureTestingModule({
@@ -127,6 +138,7 @@ export function readLinkedCasesState() {
     fromFailure: fromSection?.textContent.includes(error),
     combinedFailures: sections.filter(section => section.textContent.includes(combinedError)).length,
     navigation,
+    requests: { ...linkedCaseRequests },
     toRows: root.querySelector('table[aria-label="table to display cases linked TO"] tbody')?.textContent.trim(),
     fromRows: root.querySelector('table[aria-label="table to display cases linked from"] tbody')?.textContent.trim()
   };

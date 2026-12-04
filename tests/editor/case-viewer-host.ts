@@ -26,6 +26,7 @@ import { ActivityPollingService, AlertService, DraftService, ErrorNotifierServic
 import { CcdTabFieldsPipe } from '../../projects/core-lib/case/editor-source/lib/shared/pipes/complex/ccd-tab-fields.pipe';
 import { FieldReadModule, PlaceholderService, READ_FIELD_RESOLVER, ReadTextFieldComponent } from '../../projects/core-lib/case/read-fields/public-api';
 import { FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslateStub implements PipeTransform {
@@ -174,7 +175,7 @@ async function createHost(routeData: Record<string, unknown>) {
   caseView = new Subject<CaseView>();
 
   await TestBed.configureTestingModule({
-    imports: [CommonModule, FieldReadModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([{ path: '**', component: RouteTargetStub }]), RpxTranslationPipeModule],
+    imports: [CommonModule, FieldReadModule, CaseReferenceModule, MatTabsModule, ReactiveFormsModule, RouterModule.forRoot([{ path: '**', component: RouteTargetStub }]), RpxTranslationPipeModule],
     declarations: [CaseViewerComponent, CaseBasicAccessViewComponent, CaseFullAccessViewComponent, EventTriggerComponent, AlertStub, LoadingSpinnerStub, RouteTargetStub, CcdTabFieldsPipe],
     schemas: [NO_ERRORS_SCHEMA],
     providers: [

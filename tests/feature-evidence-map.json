@@ -3345,7 +3345,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "linked-case browser shows the combined failure and retries the linked-cases route"
+            "title": "linked-case browser retries both failed lookups without changing the route"
           },
           {
             "projectName": "chromium",

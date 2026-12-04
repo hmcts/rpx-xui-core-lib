@@ -808,18 +808,23 @@ test('linked-case browser reports an incoming lookup failure without failing the
   expect(state.toRows).toContain('Linked case');
 });
 
-test('linked-case browser shows the combined failure and retries the linked-cases route', async ({ page }) => {
+test('linked-case browser retries both failed lookups without changing the route', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createLinkedCasesHost('both'));
 
   const state = await page.evaluate(() => globalThis.readLinkedCasesState());
   expect(state.combinedFailures).toBe(2);
+  expect(state.requests).toEqual({ to: 1, from: 1, refreshes: 0 });
   expect(state.retryLinks).toEqual(['Reload the Linked cases tab', 'Reload the Linked cases tab']);
+  const route = page.url();
 
   await page.getByRole('link', { name: 'Reload the Linked cases tab' }).first().click();
-  expect(await page.evaluate(() => globalThis.readLinkedCasesState())).toMatchObject({
-    navigation: [[['cases', 'case-details', 'family', 'civil', 'CASE-123'], { fragment: 'Linked cases' }]]
-  });
+  await expect.poll(async () => page.evaluate(() => globalThis.readLinkedCasesState().requests))
+    .toEqual({ to: 2, from: 2, refreshes: 1 });
+  const afterRetry = await page.evaluate(() => globalThis.readLinkedCasesState());
+  expect(afterRetry.combinedFailures).toBe(2);
+  expect(afterRetry.navigation).toEqual([]);
+  expect(page.url()).toBe(route);
 });
 
 test('linked-case before-you-start error returns to the case links tab', async ({ page }) => {
@@ -952,7 +957,7 @@ test('displays and submits a bilingual interpreter option in Welsh', async ({ pa
   await switchLanguage.click();
   await expect(language).toHaveValue('Cymraeg');
   expect(await submitInterpreterFlag(host, next)).toMatchObject({
-    subTypeKey: 'CY', subTypeValue: null, subTypeValue_cy: 'Cymraeg'
+    subTypeKey: 'CY', subTypeValue: 'Welsh', subTypeValue_cy: 'Cymraeg'
   });
 });
 
