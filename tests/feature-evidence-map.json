@@ -1325,12 +1325,12 @@
       "feature": "Case sharing state behavior",
       "contracts": {
         "unit": [
-          "case sharing initializes and copies selected cases while preserving nested references",
-          "case sharing emits deduplicated pending shares and host must synchronize emitted state",
+          "case sharing projects public fields and preserves legacy nested references",
+          "case sharing updates current state eagerly and does not require a host echo",
           "case sharing unshares and cancels only the selected case",
           "case sharing removes a case only when more than one exists",
           "case sharing DI supports one instance with a synthetic alias",
-          "case sharing removal mutates the same array and distinct state does not emit again",
+          "case sharing removal emits a new array and ignores a missing case id",
           "case sharing pending additions and access use email while unshare uses user id",
           "case sharing removes a pending share by user id only for the requested case",
           "case sharing cancels pending unshare by email and emits the updated state"
@@ -1341,7 +1341,7 @@
         ],
         "editorUnit": [
           "CaseSharingStateService state contract keeps read state and observable state synchronized for share, unshare and cancel",
-          "CaseSharingStateService state contract emits a new state when the last case is removed and leaves state alone for a missing id"
+          "CaseSharingStateService state contract emits immutable removals while preserving the final case and ignoring missing ids"
         ]
       }
     },

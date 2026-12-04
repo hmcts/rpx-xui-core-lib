@@ -34,21 +34,28 @@ describe('CaseSharingStateService state contract', () => {
     expect(emissions).toHaveLength(5);
   });
 
-  it('emits a new state when the last case is removed and leaves state alone for a missing id', () => {
+  it('emits immutable removals while preserving the final case and ignoring missing ids', () => {
     const service = new CaseSharingStateService();
-    service.setCases([{ caseId: 'only-case', caseTitle: 'Only case' }]);
+    service.setCases([{ caseId: 'first-case', caseTitle: 'First case' }, { caseId: 'last-case', caseTitle: 'Last case' }]);
     const emissions: SharedCase[][] = [];
-    service.state.subscribe(value => emissions.push(value));
+    const subscription = service.state.subscribe(value => emissions.push(value));
     const original = service.getCases();
+    try {
+      service.removeCase('missing');
+      expect(service.getCases()).toBe(original);
+      expect(emissions).toHaveLength(1);
 
-    service.removeCase('missing');
-    expect(service.getCases()).toBe(original);
-    expect(emissions).toHaveLength(1);
+      service.removeCase('first-case');
+      const remaining = service.getCases();
+      expect(remaining.map(item => item.caseId)).toEqual(['last-case']);
+      expect(remaining).not.toBe(original);
+      expect(original.map(item => item.caseId)).toEqual(['first-case', 'last-case']);
+      expect(emissions).toHaveLength(2);
+      expect(emissions[1]).toBe(remaining);
 
-    service.removeCase('only-case');
-    expect(service.getCases()).toEqual([]);
-    expect(service.getCases()).not.toBe(original);
-    expect(emissions).toHaveLength(2);
-    expect(emissions[1]).toEqual([]);
+      service.removeCase('last-case');
+      expect(service.getCases()).toBe(remaining);
+      expect(emissions).toHaveLength(2);
+    } finally { subscription.unsubscribe(); }
   });
 });

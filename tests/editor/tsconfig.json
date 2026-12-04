@@ -126,6 +126,18 @@
       ],
       "@hmcts/rpx-xui-core-lib/ui/form-label": [
         "../../projects/core-lib/ui/form-label/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/sharing": [
+        "../../projects/core-lib/case/sharing/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/sharing-state": [
+        "../../projects/core-lib/case/sharing-state/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/selected-case": [
+        "../../projects/core-lib/case/selected-case/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/case/share-case": [
+        "../../projects/core-lib/case/share-case/public-api.ts"
       ]
     },
     "outDir": "../../test-results/i18n-compiled"

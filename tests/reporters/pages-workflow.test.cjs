@@ -145,6 +145,18 @@ for (const status of ['identical', 'behind', 'ahead', 'diverged', '']) {
 
 test('new PR runs can cancel superseded PR evidence while master evidence completes', () => {
   assert.equal(ciWorkflow.concurrency['cancel-in-progress'], "${{ github.event_name == 'pull_request' }}");
+
+  const group = (eventName, runId, pullRequestNumber) => ciWorkflow.concurrency.group.replace(/\$\{\{\s*(.*?)\s*\}\}/g,
+    (_match, expression) => require('node:vm').runInNewContext(expression, { github: {
+      workflow: 'Core CI', event_name: eventName, run_id: runId, ref: 'refs/heads/master',
+      event: { pull_request: { number: pullRequestNumber } }
+    } }));
+  assert.equal(new Set([101, 102, 103].map(runId => group('push', runId))).size, 3,
+    'separate master runs must not replace an older pending source run');
+  assert.equal(group('pull_request', 101, 11), group('pull_request', 102, 11), 'a newer same-PR run supersedes its predecessor');
+  assert.notEqual(group('pull_request', 101, 11), group('pull_request', 102, 12));
+  assert.notEqual(group('push', 101), group('workflow_dispatch', 101));
+  assert.notEqual(group('schedule', 101), group('workflow_dispatch', 101));
 });
 
 // A scheduled advisory check must not start the full browser migration gate.

@@ -22,11 +22,13 @@ export class CaseSharingStateService {
 
   public setCases(cases: SharedCase[]): void {
     this.publish(cases.map(aCase => ({
-      ...aCase,
-      roles: aCase.roles?.slice(),
-      sharedWith: aCase.sharedWith?.slice(),
-      pendingShares: aCase.pendingShares?.slice(),
-      pendingUnshares: aCase.pendingUnshares?.slice()
+      caseId: aCase.caseId,
+      caseTitle: aCase.caseTitle,
+      caseTypeId: aCase.caseTypeId,
+      roles: aCase.roles,
+      sharedWith: aCase.sharedWith,
+      pendingShares: aCase.pendingShares,
+      pendingUnshares: aCase.pendingUnshares
     })));
   }
 
@@ -136,6 +138,9 @@ export class CaseSharingStateService {
   }
 
   public removeCase(caseId: string): void {
+    if (this.caseState.length <= 1) {
+      return;
+    }
     const newState = this.caseState.filter(sharedCase => sharedCase.caseId !== caseId);
     if (newState.length !== this.caseState.length) {
       this.publish(newState);
