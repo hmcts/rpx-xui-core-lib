@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import { RedisSessionStore } from './redisSessionStore.class'
 import { createMock } from '@golevelup/ts-jest';
 import { RedisSessionMetadata, SessionMetadata } from './sessionMetadata.interface'
@@ -8,6 +9,7 @@ import session from 'express-session'
 import { RedisStore } from 'connect-redis'
 import { SESSION } from '../session.constants'
 import { XuiLogger } from '../../common/util/debug.logger'
+import { XuiNode } from '../../common/models/xuiNode.class'
 
 describe('getStore()', () => {
     const flushPromises = () => new Promise(process.nextTick)
@@ -419,4 +421,31 @@ test('emitEvent ignores errors when only ready subscribers exist', () => {
 
     expect(onReady).not.toHaveBeenCalled()
     expect(emit).not.toHaveBeenCalled()
+})
+
+test('Redis session ready and error events reach XuiNode listeners with the original payloads', () => {
+    const store = new RedisSessionStore(createMock<Router>(), createMock<XuiLogger>())
+    const client = new EventEmitter() as unknown as RedisClientType
+    const node = new XuiNode(createMock<Router>(), [], createMock<XuiLogger>())
+    const ready = jest.fn()
+    const failed = jest.fn()
+    const error = new Error('synthetic Redis failure')
+
+    store.redisClientReadyListener(client)
+    store.redisClientErrorListener(client)
+    node.on(SESSION.EVENT.REDIS_CLIENT_READY, ready)
+    node.on(SESSION.EVENT.REDIS_CLIENT_ERROR, failed)
+    node.proxyEvents(store)
+
+    expect(store.getEvents()).toEqual(expect.arrayContaining([
+        SESSION.EVENT.REDIS_CLIENT_READY,
+        SESSION.EVENT.REDIS_CLIENT_ERROR,
+    ]))
+    client.emit('ready')
+    client.emit('error', error)
+
+    expect(ready).toHaveBeenCalledTimes(1)
+    expect(ready).toHaveBeenCalledWith(client)
+    expect(failed).toHaveBeenCalledTimes(1)
+    expect(failed).toHaveBeenCalledWith(error)
 })

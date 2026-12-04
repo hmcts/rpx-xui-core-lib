@@ -2832,7 +2832,14 @@
       "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger keeps shared suffixes isolated by their complete namespaces",
       "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger namespace filters cannot enable another prefix with the same suffix",
       "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger reuses the same emitted namespace and color across custom delimiters",
-      "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger resolves console instrumentation installed after its creation"
+      "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger resolves console instrumentation installed after its creation",
+      "projects/core-lib/node/server/auth/models/strategy.class.spec.ts auth status routes report whether the request is authenticated",
+      "projects/core-lib/node/server/auth/models/strategy.class.spec.ts base keep-alive handler calls next once",
+      "projects/core-lib/node/server/auth/models/strategy.class.spec.ts destroySession succeeds when the request has no session",
+      "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth verify adapts OAuth tokens and profile to the Passport user payload",
+      "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts applyMiddleware waits for the middleware readiness check by default",
+      "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts applyMiddleware rejects when a middleware readiness check rejects",
+      "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts Redis session ready and error events reach XuiNode listeners with the original payloads"
     ]
   },
   "editorDrivers": {

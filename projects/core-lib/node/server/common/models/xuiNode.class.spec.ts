@@ -191,6 +191,39 @@ test('applyMiddlewareLayer() should call importMiddleware with the baseDir and m
     expect(spyOnImportMiddleware).toHaveBeenCalledWith(middleware)
 })
 
+test('applyMiddleware waits for the middleware readiness check by default', async () => {
+    let release: () => void = () => {}
+    const readiness = new Promise<void>((resolve) => { release = resolve })
+    const middleware = Object.assign(new EventEmitter(), {
+        getEvents: () => [],
+        configure: () => jest.fn(),
+        waitUntilReady: () => readiness,
+    })
+    const node = new XuiNode(createRouter(), [], createMock<typeof console>())
+    jest.spyOn(node, 'importMiddleware').mockResolvedValue({ redisStore: middleware } as never)
+    const pending = node.applyMiddleware('session', { session: { redisStore: {} } } as XuiNodeOptions)
+    let settled = false
+    void pending.then(() => { settled = true }, () => { settled = true })
+    await new Promise<void>((resolve) => setImmediate(resolve))
+
+    expect(settled).toBe(false)
+    release()
+    await expect(pending).resolves.toBeUndefined()
+})
+
+test('applyMiddleware rejects when a middleware readiness check rejects', async () => {
+    const error = new Error('middleware readiness failed')
+    const middleware = Object.assign(new EventEmitter(), {
+        getEvents: () => [],
+        configure: () => jest.fn(),
+        waitUntilReady: () => Promise.reject(error),
+    })
+    const node = new XuiNode(createRouter(), [], createMock<typeof console>())
+    jest.spyOn(node, 'importMiddleware').mockResolvedValue({ redisStore: middleware } as never)
+
+    await expect(node.applyMiddleware('session', { session: { redisStore: {} } } as XuiNodeOptions)).rejects.toBe(error)
+})
+
 test('importMiddleware should throw error', async () => {
     await expect(xuiNode.importMiddleware('invalidMiddleware')).rejects.toThrow('unknown middleware')
 })
