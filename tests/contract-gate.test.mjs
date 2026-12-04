@@ -16,11 +16,14 @@ import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 const contractInventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
 
 test('installed qualification requires both passing Chromium journeys exactly once', () => {
-  const options = { id: JSON.stringify(['chromium', 'public qualification controls raise the required error and restore the stored selection']), passed: true };
-  const markdown = { id: JSON.stringify(['chromium', 'public qualification Markdown responds to Welsh and preserves the English-only fallback']), passed: true };
+  const file = 'tests/package/query-qualification/browser.spec.mjs';
+  const options = { id: JSON.stringify(['chromium', 'public qualification controls raise the required error and restore the stored selection']), file, passed: true };
+  const markdown = { id: JSON.stringify(['chromium', 'public qualification Markdown responds to Welsh and preserves the English-only fallback']), file, passed: true };
   assertQualificationOutcomes(Object.freeze([markdown, options]));
   for (const invalid of [[options], [markdown, markdown], [options, markdown, options], [options, { ...markdown, passed: false }],
-    [options, { ...markdown, id: JSON.stringify(['firefox', JSON.parse(markdown.id)[1]]) }]]) {
+    [options, { ...markdown, id: JSON.stringify(['firefox', JSON.parse(markdown.id)[1]]) }],
+    [options, { ...markdown, passed: false, retries: 1 }],
+    [options, { ...markdown, file: 'tests/package/search-results/browser.spec.mjs' }]]) {
     assert.throws(() => assertQualificationOutcomes(invalid), assert.AssertionError);
   }
 });
@@ -31,13 +34,16 @@ test('installed intake requires each passing Chromium case exactly once', () => 
     'installed Create Case intake chooses the single eligible path and announces it before Start output',
     'installed Definitions reports a failed lookup through the host HTTP and spinner'
   ];
-  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  const file = 'tests/package/case-intake/browser.spec.mjs';
+  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), file, passed: true }));
   assertInstalledIntakeOutcomes(Object.freeze([...cases].reverse()));
   const [first, ...rest] = cases;
   for (const invalid of [
     rest, [...cases, first], [rest[0], ...rest],
     [{ ...first, passed: false }, ...rest],
-    [{ id: JSON.stringify(['firefox', titles[0]]), passed: true }, ...rest]
+    [{ id: JSON.stringify(['firefox', titles[0]]), file, passed: true }, ...rest],
+    [{ ...first, passed: false, retries: 1 }, ...rest],
+    [{ ...first, file: 'tests/package/query-qualification/browser.spec.mjs' }, ...rest]
   ]) {
     assert.throws(() => assertInstalledIntakeOutcomes(invalid), assert.AssertionError);
   }
@@ -1791,7 +1797,8 @@ test('installed search requires every passing Chromium case once in any order', 
     'installed search client and pagination builder preserve host HTTP and loading contracts',
     'ordinary installed results defer advanced readers and history loads without sibling or host vendor chunks'
   ];
-  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  const file = 'tests/package/search-results/browser.spec.mjs';
+  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), file, passed: true }));
   const reversed = Object.freeze([...cases].reverse());
   assertInstalledSearchOutcomes(reversed);
   const [first, ...rest] = cases;
@@ -1800,7 +1807,9 @@ test('installed search requires every passing Chromium case once in any order', 
     [...cases, first],
     [rest[0], ...rest],
     [{ ...first, passed: false }, ...rest],
-    [{ id: JSON.stringify(['firefox', titles[0]]), passed: true }, ...rest]
+    [{ id: JSON.stringify(['firefox', titles[0]]), file, passed: true }, ...rest],
+    [{ ...first, passed: false, retries: 1 }, ...rest],
+    [{ ...first, file: 'tests/package/query-qualification/browser.spec.mjs' }, ...rest]
   ]) {
     assert.throws(() => assertInstalledSearchOutcomes(invalid), assert.AssertionError);
   }

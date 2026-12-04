@@ -101,3 +101,45 @@ test('a source symlink cannot escape its declared checkout root', t => {
   symlinkSync(join(external, 'feature.spec.mjs'), join(root, 'tests/browser/feature.spec.mjs'));
   assert.throws(() => browserOutcomes(report('browser/feature.spec.mjs', 'browser', root)), /outside/);
 });
+
+for (const [lane, directory] of [
+  ['packedLoading', 'tests/packed-loading'],
+  ['packageCaseIntake', 'tests/package/case-intake'],
+  ['packageQualification', 'tests/package/query-qualification'],
+  ['packageSearchResults', 'tests/package/search-results'],
+]) {
+  test(`${lane} binds its own config and source rather than the main browser lane`, () => {
+    const data = report('contract.spec.mjs');
+    data.config = { configFile: `/__w/core/core/${directory}/playwright.config.mjs`, rootDir: `/__w/core/core/${directory}` };
+    assert.equal(browserOutcomes(data, lane)[0].file, `${directory}/contract.spec.mjs`);
+    assert.throws(() => browserOutcomes(data), /configuration/);
+    data.config.rootDir = '/__w/other/tests';
+    assert.throws(() => browserOutcomes(data, lane), /root/);
+  });
+}
+
+test('generated CSP evidence requires its trusted config path and repository source root', () => {
+  const data = report('csp.spec.mjs');
+  data.config = { configFile: '/tmp/installed-csp/playwright.config.cjs', rootDir: '/__w/core/core/tests/browser/node-security' };
+  const expected = { repository: '/__w/core/core', configFile: '/tmp/installed-csp/playwright.config.cjs' };
+  assert.equal(browserOutcomes(data, 'packageCsp', expected)[0].file, 'tests/browser/node-security/csp.spec.mjs');
+  assert.throws(() => browserOutcomes(data, 'packageCsp'), /config|context/i);
+  assert.throws(() => browserOutcomes(data, 'packageCsp', { ...expected, configFile: '/tmp/other/playwright.config.cjs' }), /configuration/);
+  assert.throws(() => browserOutcomes(data, 'packageCsp', { ...expected, repository: '/__w/other' }), /root/);
+  data.suites[0].specs[0].file = '../csp.spec.mjs';
+  assert.throws(() => browserOutcomes(data, 'packageCsp', expected), /path|source/);
+});
+
+test('a generated config cannot override a fixed browser lane', () => {
+  assert.throws(() => browserOutcomes(report(), 'browser', { repository: '/__w/core/core', configFile: '/tmp/forged.cjs' }), /config|context/i);
+});
+
+test('an existing source symlink loop is not treated as an absent replay path', t => {
+  const root = mkdtempSync(join(process.platform === 'darwin' ? '/private/tmp' : tmpdir(), 'browser-contract-loop-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'tests/browser'), { recursive: true });
+  writeFileSync(join(root, 'tests/browser/playwright.config.mjs'), '');
+  const loop = join(root, 'tests/browser/loop');
+  symlinkSync(loop, loop, process.platform === 'win32' ? 'junction' : 'dir');
+  assert.throws(() => browserOutcomes(report(`${loop}/feature.spec.mjs`, 'browser', root)), { code: 'ELOOP' });
+});

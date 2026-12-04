@@ -51,14 +51,14 @@ The following recipe supports a full Git clone or a linked worktree, including s
   git -C "$visual_source" remote remove origin
   git diff --cached --binary | git -C "$visual_source" apply --allow-empty --index --binary -
   git diff --binary | git -C "$visual_source" apply --allow-empty --binary -
-  git ls-files --others --exclude-standard -z | tar --null -T - -cf - | tar -C "$visual_source" -xf -
+  git ls-files --others --exclude-standard -z | COPYFILE_DISABLE=1 tar --no-xattrs --null -T - -cf - | tar -C "$visual_source" -xf -
   test -d "$visual_source/.git"
   test ! -e "$visual_source/.git/objects/info/alternates"
 
   docker run -d --name "$visual_container" --platform linux/amd64 --cpus=2 --memory=8g --shm-size=1g \
     --mount "type=volume,source=$visual_volume,target=/work" \
     rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64-nonroot sleep infinity
-  tar --no-xattrs -C "$visual_source" -cf - . | docker exec -i "$visual_container" tar --no-same-owner -C /work -xf -
+  COPYFILE_DISABLE=1 tar --no-xattrs -C "$visual_source" -cf - . | docker exec -i "$visual_container" tar --no-same-owner -C /work -xf -
   docker exec "$visual_container" /bin/bash -lc '
     set -euo pipefail
     export PATH=/usr/local/bin:$PATH

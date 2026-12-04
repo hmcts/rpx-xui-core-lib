@@ -18,10 +18,12 @@ export function productionAuditArgs(yarn) {
 }
 
 export function verifyProductionBrowserOutcomes(outcomes) {
+  const sourceFile = 'tests/packed-loading/production.spec.mjs';
   assert.deepEqual(outcomes.map(outcome => outcome.id).sort((left, right) => left.localeCompare(right)),
     titles.map(title => JSON.stringify(['chromium', title])).sort((left, right) => left.localeCompare(right)),
     'Both production browser contracts must run exactly once');
   assert.ok(outcomes.every(outcome => outcome.passed), 'Production loading cannot be skipped, retried or failed');
+  assert.ok(outcomes.every(outcome => outcome.file === sourceFile), `Production loading evidence must come from ${sourceFile}`);
 }
 
 export async function verifyProductionLoading({ root, scratch, candidate, evidence, identity, packageSha256, env, run, check, availableLocalPort }) {
@@ -82,7 +84,7 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     env.CORE_PRODUCTION_BUILDER = builder;
     try {
       await run(name + suffix + '-browser', [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'production.spec.mjs'], root);
-      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
+      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
       verifyProductionBrowserOutcomes(outcomes);
     } finally {
       for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT', 'CORE_DATE_CHUNK', 'CORE_SESSION_CHUNK', 'CORE_PRODUCTION_BUILDER']) delete env[key];

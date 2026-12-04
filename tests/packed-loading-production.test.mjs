@@ -12,14 +12,16 @@ test('production package audit excludes development-only build tooling', () => {
   ]);
 });
 
-test('production browser admission requires both exact passing cases once', () => {
+test('production browser admission requires both exact passing cases once from its registered source file', () => {
+  const file = 'tests/packed-loading/production.spec.mjs';
   const outcomes = [
     'optimized installed package activates and reuses date and session chunks without losing host-owned form values',
     'optimized installed package contains a missing session chunk without losing the active form and restores availability in a fresh context'
-  ].map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  ].map(title => ({ id: JSON.stringify(['chromium', title]), file, passed: true }));
   assert.doesNotThrow(() => verifyProductionBrowserOutcomes(outcomes));
   for (const invalid of [outcomes.slice(0, 1), [...outcomes, outcomes[1]], [outcomes[0], outcomes[0]],
-    [outcomes[0], { ...outcomes[1], passed: false }], [outcomes[0], { ...outcomes[1], id: 'unlisted' }]]) {
+    [outcomes[0], { ...outcomes[1], passed: false }], [outcomes[0], { ...outcomes[1], id: 'unlisted' }],
+    [outcomes[0], { ...outcomes[1], file: 'tests/packed-loading/filter.spec.mjs' }]]) {
     assert.throws(() => verifyProductionBrowserOutcomes(invalid));
   }
 });

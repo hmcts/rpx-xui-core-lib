@@ -622,16 +622,20 @@ try {
       const browserReport = join(evidence, `${label}-browser.json`);
       const config = { testDir: join(root, 'tests/browser/node-security'), testMatch: 'csp.spec.mjs', forbidOnly: true, workers: 1, retries: 0,
         timeout: 15000, outputDir: join(evidence, `${label}-browser-artifacts`), reporter: [['line'], ['json', { outputFile: browserReport }]],
-        projects: [{ name: 'chromium', use: { browserName: 'chromium', headless: true } }] };
+        projects: [{ name: 'chromium', use: { browserName: 'chromium', headless: true, trace: 'retain-on-failure', video: 'off' } }] };
       const configFile = join(cohort, 'playwright.config.cjs');
       await writeFile(configFile, `process.env.CORE_CSP_HOST_MODULE=${JSON.stringify(pathToFileURL(join(cohort, 'node-security-host.mjs')).href)};\nmodule.exports=${JSON.stringify(config)};\n`);
       await run(`${label}-browser`, [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', configFile], cohort);
-      const outcomes = browserOutcomes(JSON.parse(await readFile(browserReport, 'utf8')));
+      const outcomes = browserOutcomes(JSON.parse(await readFile(browserReport, 'utf8')), 'packageCsp', { repository: root, configFile });
       const expected = JSON.parse(await readFile(join(root, 'tests/contracts.json'), 'utf8')).browser.required.filter(test => test.feature === 'node-security');
       assert.ok(expected.length > 0, 'CSP cohort must have required browser cases');
       assert.equal(outcomes.length, expected.length, 'CSP cohort must execute every registered browser case');
       assert.ok(outcomes.every(test => test.passed), 'CSP cohort cannot pass with skipped, retried or failed browser cases');
-      for (const test of expected) assert.equal(outcomes.filter(result => result.id === JSON.stringify([test.projectName, test.title])).length, 1, 'CSP cohort required browser case missing or duplicated');
+      for (const test of expected) {
+        const matches = outcomes.filter(result => result.id === JSON.stringify([test.projectName, test.title]));
+        assert.equal(matches.length, 1, 'CSP cohort required browser case missing or duplicated');
+        assert.equal(matches[0].file, test.file, 'CSP cohort browser case source differs from its registered file');
+      }
     });
   }
 
@@ -664,16 +668,21 @@ try {
     env.CORE_SESSION_CHUNK = graph.session;
     try {
       await run('loading-browser', [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'loading.spec.mjs'], root);
-      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
+      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
       const expected = [
         'installed package keeps date and session pages lazy and usable',
         'installed lookup uses the consuming application HTTP provider and renders results',
         'installed session guard allows a protected route when user details are absent',
         'installed session guard allows a protected route when user details are valid JSON',
         'installed session guard redirects malformed user details to the lazy error page without exposing the stored value'
-      ];
+      ].map(title => ({ title, file: 'tests/packed-loading/loading.spec.mjs' }));
       assert.equal(outcomes.length, expected.length, 'Every installed loading and session-guard browser case must execute once');
-      for (const title of expected) assert.equal(outcomes.filter(test => test.id === JSON.stringify(['chromium', title]) && test.passed).length, 1, 'Installed browser cases cannot be missing, skipped, retried or duplicated');
+      for (const test of expected) {
+        const matches = outcomes.filter(result => result.id === JSON.stringify(['chromium', test.title]));
+        assert.equal(matches.length, 1, 'Installed browser cases cannot be missing, retried or duplicated');
+        assert.equal(matches[0].passed, true, 'Installed browser cases cannot be skipped or failed');
+        assert.equal(matches[0].file, test.file, 'Installed browser case source differs from the packed-loading spec');
+      }
     } finally {
       for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT', 'CORE_DATE_CHUNK', 'CORE_SESSION_CHUNK']) delete env[key];
     }
@@ -687,13 +696,18 @@ try {
     env.CORE_LOADING_OUTPUT = join(evidence, 'translation-counterpart-browser');
     try {
       await run('translation-counterpart-browser', [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'translation.spec.mjs'], root);
-      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
+      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
       const expected = [
         'installed Translation counterpart shares providers, requests and browser cache with Core',
         'installed Translation counterpart cancels its scoped owner without destroying the Core root',
-      ];
+      ].map(title => ({ title, file: 'tests/packed-loading/translation.spec.mjs' }));
       assert.equal(outcomes.length, expected.length, 'Every counterpart browser case must execute');
-      for (const title of expected) assert.equal(outcomes.filter(test => test.id === JSON.stringify(['chromium', title]) && test.passed).length, 1, 'Counterpart browser cases cannot be missing, skipped, retried or duplicated');
+      for (const test of expected) {
+        const matches = outcomes.filter(result => result.id === JSON.stringify(['chromium', test.title]));
+        assert.equal(matches.length, 1, 'Counterpart browser cases cannot be missing, retried or duplicated');
+        assert.equal(matches[0].passed, true, 'Counterpart browser cases cannot be skipped or failed');
+        assert.equal(matches[0].file, test.file, 'Counterpart browser case source differs from its packed-loading spec');
+      }
     } finally {
       for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT']) delete env[key];
     }
@@ -711,10 +725,11 @@ try {
       try {
         const diagnostic = await run(name, [join(root, 'node_modules/@playwright/test/cli.js'), 'test',
           '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'filter.spec.mjs'], root, split ? 1 : 0);
-        const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
+        const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
         assert.equal(outcomes.length, 1, 'The installed filter probe must execute exactly once');
         assert.equal(outcomes[0].id, JSON.stringify(['chromium', 'the installed Generic Filter Apply updates the directly injected FilterService stream']));
         assert.equal(outcomes[0].passed, !split);
+        assert.equal(outcomes[0].file, 'tests/packed-loading/filter.spec.mjs', 'Filter browser case source differs from the packed-loading spec');
         if (split) assert.match(diagnostic, /Generic Filter Apply must notify the directly injected FilterService stream[\s\S]*Received: null/);
       } finally {
         for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT', 'CORE_FILTER_SPLIT']) delete env[key];

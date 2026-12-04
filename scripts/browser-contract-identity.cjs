@@ -6,6 +6,11 @@ const browserDefinitions = Object.freeze({
   editorDrivers: { config: 'tests/editor/playwright.config.mjs', testRoot: 'tests/editor' },
   visual: { config: 'tests/visual/playwright.config.mjs', testRoot: 'tests/visual' },
   scheduled: { config: 'tests/scheduled-browser/playwright.config.mjs', testRoot: 'tests/browser' },
+  packedLoading: { config: 'tests/packed-loading/playwright.config.mjs', testRoot: 'tests/packed-loading' },
+  packageCaseIntake: { config: 'tests/package/case-intake/playwright.config.mjs', testRoot: 'tests/package/case-intake' },
+  packageQualification: { config: 'tests/package/query-qualification/playwright.config.mjs', testRoot: 'tests/package/query-qualification' },
+  packageSearchResults: { config: 'tests/package/search-results/playwright.config.mjs', testRoot: 'tests/package/search-results' },
+  packageCsp: { config: null, testRoot: 'tests/browser/node-security' },
 });
 
 function pathParts(input) {
@@ -23,7 +28,8 @@ function absolutePath(input) {
   if (!parsed.absolute) throw new Error('Browser source context must be absolute');
   // Existing local aliases may be resolved; absent remote CI paths remain valid lexical evidence paths.
   if (process.platform === 'win32' || parsed.value.startsWith('/')) {
-    try { return pathParts(realpathSync.native(parsed.value)).value; } catch { /* Replay does not require the producer's filesystem. */ }
+    try { return pathParts(realpathSync.native(parsed.value)).value; }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   return parsed.value;
 }
@@ -34,13 +40,22 @@ function expectedBrowserFile(file) {
   return parsed.value;
 }
 
-function browserContext(config, lane) {
+// Generated paths come from the cohort launcher, never from the report being checked.
+function browserContext(config, lane, generatedConfiguration) {
   const definition = browserDefinitions[lane];
   if (!definition) throw new Error('Unknown browser evidence lane');
   const configFile = absolutePath(config?.configFile);
-  const suffix = `/${definition.config}`;
-  if (!configFile.endsWith(suffix)) throw new Error('Browser evidence configuration file differs from its lane');
-  const repository = configFile.slice(0, -suffix.length);
+  let repository;
+  if (definition.config === null) {
+    if (!generatedConfiguration) throw new Error('Generated browser configuration context is required');
+    if (configFile !== absolutePath(generatedConfiguration.configFile)) throw new Error('Browser evidence configuration file differs from its generated configuration');
+    repository = absolutePath(generatedConfiguration.repository);
+  } else {
+    if (generatedConfiguration !== undefined) throw new Error('Generated configuration cannot override a fixed browser evidence lane');
+    const suffix = `/${definition.config}`;
+    if (!configFile.endsWith(suffix)) throw new Error('Browser evidence configuration file differs from its lane');
+    repository = configFile.slice(0, -suffix.length);
+  }
   const testRoot = `${repository}/${definition.testRoot}`;
   if (absolutePath(config?.rootDir) !== testRoot) throw new Error('Browser evidence source root differs from its configuration');
   return { repository, testRoot };

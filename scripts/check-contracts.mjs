@@ -41,8 +41,8 @@ export function unitOutcomes(text) {
   return outcomes;
 }
 
-export function browserOutcomes(report, lane = 'browser') {
-  const context = browserIdentity.browserContext(report?.config, lane);
+export function browserOutcomes(report, lane = 'browser', generatedConfiguration) {
+  const context = browserIdentity.browserContext(report?.config, lane, generatedConfiguration);
   if (!Array.isArray(report.errors) || report.errors.length || !Array.isArray(report.suites)) {
     throw new Error('Malformed browser report or global browser errors');
   }
