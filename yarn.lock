@@ -2801,9 +2801,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lmdb/lmdb-linux-arm64@npm:3.5.11":
-  version: 3.5.11
-  resolution: "@lmdb/lmdb-linux-arm64@npm:3.5.11"
+"@lmdb/lmdb-linux-arm64@npm:3.5.12":
+  version: 3.5.12
+  resolution: "@lmdb/lmdb-linux-arm64@npm:3.5.12"
   conditions: os=linux & cpu=arm64
   languageName: node
   linkType: hard
@@ -7332,15 +7332,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:3.4.18":
-  version: 3.4.18
-  resolution: "dompurify@npm:3.4.18"
+"dompurify@npm:3.5.0":
+  version: 3.5.0
+  resolution: "dompurify@npm:3.5.0"
   dependencies:
     "@types/trusted-types": "npm:^2.0.7"
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 10c0/03c96d4e04ce6588014d008c09bb80e97dc1f905acc28d0be0cf14ea6974f788f5706cac409a5b7b7a73831dbce15ac7ca68c6fe08b2e1522254f06ce6647e87
+  checksum: 10c0/e01e1ee94c70f30da9ba923f34d07aa1e4135e57d0f6c5da5b7e0de6a5ff9bed15bb3af0996cf112786768b7e9aea3408fb5b5c776c42739ad4871c5216b8df5
   languageName: node
   linkType: hard
 
@@ -10431,18 +10431,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lmdb@npm:3.5.11":
-  version: 3.5.11
-  resolution: "lmdb@npm:3.5.11"
+"lmdb@npm:3.5.12":
+  version: 3.5.12
+  resolution: "lmdb@npm:3.5.12"
   dependencies:
     "@harperfast/extended-iterable": "npm:^1.0.3"
-    "@lmdb/lmdb-darwin-arm64": "npm:3.5.11"
-    "@lmdb/lmdb-darwin-x64": "npm:3.5.11"
-    "@lmdb/lmdb-linux-arm": "npm:3.5.11"
-    "@lmdb/lmdb-linux-arm64": "npm:3.5.11"
-    "@lmdb/lmdb-linux-x64": "npm:3.5.11"
-    "@lmdb/lmdb-win32-arm64": "npm:3.5.11"
-    "@lmdb/lmdb-win32-x64": "npm:3.5.11"
+    "@lmdb/lmdb-darwin-arm64": "npm:3.5.12"
+    "@lmdb/lmdb-darwin-x64": "npm:3.5.12"
+    "@lmdb/lmdb-linux-arm": "npm:3.5.12"
+    "@lmdb/lmdb-linux-arm64": "npm:3.5.12"
+    "@lmdb/lmdb-linux-x64": "npm:3.5.12"
+    "@lmdb/lmdb-win32-arm64": "npm:3.5.12"
+    "@lmdb/lmdb-win32-x64": "npm:3.5.12"
     msgpackr: "npm:^1.11.2"
     node-addon-api: "npm:^6.1.0"
     node-gyp: "npm:latest"
@@ -10466,7 +10466,7 @@ __metadata:
       optional: true
   bin:
     download-lmdb-prebuilds: bin/download-prebuilds.js
-  checksum: 10c0/35355fd0ad8c7e70a8103c8789b9477b9797d5e9a766b79c501ad339780a441a23cf2736807cf5bd898c579b219902dea24b40169ac69043ed83a18a3a2ea977
+  checksum: 10c0/753a9ed7587816c4a59ef54e30a8fc007e33af33364e6251f658ae9b0a4073a0d3f461c44cb95572edae0bdaf94b408fde9c93b909aef09e4f60c6271b9c6957
   languageName: node
   linkType: hard
 
