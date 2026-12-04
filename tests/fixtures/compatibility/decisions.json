@@ -23,7 +23,7 @@
   {
     "id": "zone",
     "selection": "0.15.1 supported initial core cohort",
-    "conflict": "Angular20.3.35 peer~0.15.0 excludes frozen host0.16.2/0.16.3",
+    "conflict": "The selected Core Angular 20 cohort requires Zone ~0.15.0, excluding the frozen hosts' 0.16.2/0.16.3",
     "required_proof": "Explicit host alignment or supported framework cohort; no ignored peers",
     "status": "blocked"
   },
@@ -36,7 +36,7 @@
   },
   {
     "id": "host-angular",
-    "selection": "20.3.35 library cohort",
+    "selection": "Current declared Core Angular 20 library cohort; see core-current-contract.json",
     "conflict": "Core peers allow ^20.3.27 and its synthetic packed 20.3.31 cohort passes. Frozen hosts lock framework/compiler/router 20.3.35 and CLI/builder 20.3.42. Zone and NgRx cohort differences and missing prospective providers still need application validation",
     "required_proof": "A coherent supported host framework/compiler/Zone/NgRx cohort with real app build, runtime and owner acceptance; the former exact Core20.3.35 pin conflict is resolved",
     "status": "blocked"
