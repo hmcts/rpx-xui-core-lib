@@ -704,8 +704,7 @@
         },
         {
           "path": "playwright_tests/tests/case-flags-workflow.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/case-notifier.negative.spec.ts",
@@ -9847,6 +9846,58 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Live Work Allocation configuration, backend authorization and consuming-application acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-case-flags-read-workflow",
+      "family": "toolkit",
+      "contract": "Case flag read views combine grouped party flags and case-level flags for internal users; external users see party support requests without case-level data or change controls.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/case-flags-workflow.spec.ts",
+          "runner": "Playwright Chromium at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Renders internal grouped party flags and case-level flags.",
+            "Renders the external support view without case-level flags or change controls."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/flags-read",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core browser host uses the real FlagsReadModule and ReadCaseFlagFieldComponent with the pinned Toolkit route-data shapes, then verifies the rendered internal and external user journeys.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-flags-workflow.spec.ts",
+        "tests/editor/case-flags-read-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-flags maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real application roles, backend data and consumer accessibility acceptance remain separate gates."
       ]
     }
   ]

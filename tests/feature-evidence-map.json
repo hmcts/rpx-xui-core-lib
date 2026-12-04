@@ -6248,6 +6248,23 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Toolkit case flag read workflow",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders grouped internal party flags and case-level flags",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [

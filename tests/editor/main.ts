@@ -1,4 +1,5 @@
 import { mountFlagWriterHost } from './flag-writer-host';
+import { createCaseFlagsReadHost } from './case-flags-read-host';
 import '@angular/compiler';
 import { NgModule, provideZonelessChangeDetection } from '@angular/core';
 import { getTestBed } from '@angular/core/testing';
@@ -40,6 +41,7 @@ Object.assign(globalThis, {
   refreshDatetimeToggleHost,
   createDialogCloseHost: async (index: number) => { await createDialog(index); return true; },
   mountFlagWriterHost,
+  createCaseFlagsReadHost,
   createCaseFlagHost: async (persistedStatus?: string) => { await createCaseFlagHost(persistedStatus); return true; },
   readCaseFlagSelection,
   readCaseFlagState,

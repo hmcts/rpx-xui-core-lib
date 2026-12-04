@@ -537,6 +537,39 @@ test('case flag banner link selects the rendered Case flags tab after switching 
   expect(errors).toEqual([]);
 });
 
+test('Toolkit case flag read workflow renders grouped internal party flags and case-level flags', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal'));
+
+  const workflow = page.getByTestId('case-flags-workflow');
+  await expect(workflow.getByRole('heading', { name: 'Case flags' })).toBeVisible();
+  const partyTable = workflow.getByRole('table', { name: 'Witness One' });
+  await expect(partyTable).toHaveCount(1);
+  await expect(partyTable).toContainText('POTENTIALLY VIOLENT PERSON');
+  await expect(partyTable).toContainText('Reasonable adjustment');
+  await expect(workflow.getByRole('table', { name: 'Case level flags' })).toContainText('Judge review required');
+  expect(errors).toEqual([]);
+});
+
+test('Toolkit case flag read workflow renders external support without case-level flags or change controls', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('external'));
+
+  const workflow = page.getByTestId('case-flags-workflow');
+  await expect(workflow.getByRole('heading', { name: 'Support requested' })).toBeVisible();
+  await expect(workflow.getByRole('table')).toHaveCount(1);
+  await expect(workflow.getByRole('table')).toContainText('Reasonable adjustment');
+  await expect(workflow.getByRole('table')).toContainText('Needs step-free access');
+  await expect(workflow.getByText('Case-level flag')).toHaveCount(0);
+  await expect(workflow.getByText('Judge review required')).toHaveCount(0);
+  await expect(workflow.getByRole('button', { name: /change/i })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('a collection PVP flag prefixes the rendered banner while keeping the full active-flag count', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
