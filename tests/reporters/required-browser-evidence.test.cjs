@@ -345,7 +345,12 @@ gov-controls|GOV.UK controls preserve CommonLib raw labels when the language cha
 pagination|HMCTS paginator reports a zero range for an empty result set
 pagination|CCD pagination exposes the current page as non-interactive current-page text
 search-location|location search accepts punctuation, digits and Welsh characters and supports editing keys
-task-lookups|task-name legacy focus id remains stable after the component is recreated`.split('\n').map(row => {
+task-lookups|task-name legacy focus id remains stable after the component is recreated
+i18n|switches English and Welsh with the keyboard after replacing the language control
+i18n|has no Axe violations in English and translated Welsh states
+i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
+i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
+i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
