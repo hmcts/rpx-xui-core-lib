@@ -2822,9 +2822,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lmdb/lmdb-win32-arm64@npm:3.5.11":
-  version: 3.5.11
-  resolution: "@lmdb/lmdb-win32-arm64@npm:3.5.11"
+"@lmdb/lmdb-win32-arm64@npm:3.5.12":
+  version: 3.5.12
+  resolution: "@lmdb/lmdb-win32-arm64@npm:3.5.12"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
