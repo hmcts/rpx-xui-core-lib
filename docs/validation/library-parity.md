@@ -31,7 +31,7 @@ For each supported capability, record:
 4. Any intentional difference and the existing decision or outstanding acceptance needed for it. Do not recreate approvals already recorded or count unsupported invalid inputs as supported legacy contracts without evidence.
 5. Unassessed and uncovered requirements, with no required row silently omitted from the completion claim.
 
-The [legacy disposition ledger](../../tests/legacy-test-dispositions.json) is a partial cross-reference. Its `scope.complete` remains false until the exhaustive comparison is reconciled. Larger Core test counts do not close its missing rows.
+The [legacy disposition ledger](../../tests/legacy-test-dispositions.json) is a partial cross-reference. Its `scope.complete` remains false until the exhaustive comparison is reconciled. Larger Core test counts do not close its missing rows. At the pinned revisions, the Node-lib inventory now accounts for all 17 source test files (16 mapped to behavior groups; one no-op `expect(true)` placeholder explicitly retired), and the Translation inventory maps all 10 source test files. This is file-level accounting, not proof that every assertion in those files has an equivalent Core assertion. CommonLib and Toolkit do not yet have exhaustive source test-file inventories.
 
 ## Coverage comparison
 

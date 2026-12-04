@@ -12,7 +12,49 @@
     },
     "translation": {
       "repository": "https://github.com/hmcts/rpx-xui-translation",
-      "revision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549"
+      "revision": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+      "testFiles": [
+        {
+          "path": "playwright_tests/accessibility/translation-demo.a11y.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "playwright_tests/smoke/translation-demo.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "playwright_tests/smoke/translation-language.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+          "disposition": "mapped"
+        }
+      ]
     },
     "toolkit": {
       "repository": "https://github.com/hmcts/ccd-case-ui-toolkit",
@@ -20,7 +62,78 @@
     },
     "node": {
       "repository": "https://github.com/hmcts/rpx-xui-node-lib",
-      "revision": "ebcdb88c8d8fdb819d035d1942d380ea0b647ec9"
+      "revision": "ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+      "testFiles": [
+        {
+          "path": "src/auth/models/strategy.class.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/auth/s2s/s2s.class.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/models/xuiNode.class.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/arrayPatternMatch.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/contentSecurityPolicy.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/csp.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/debug.logger.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/hasKey.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/sortArray.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/stringPatternMatch.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/common/util/userTimeout.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/index.spec.ts",
+          "disposition": "retired",
+          "rationale": "The active assertion is expect(true); the only API import is commented out."
+        },
+        {
+          "path": "src/session/models/fileSessionStore.class.spec.ts",
+          "disposition": "mapped"
+        },
+        {
+          "path": "src/session/models/redisSessionStore.class.spec.ts",
+          "disposition": "mapped"
+        }
+      ]
     }
   },
   "groups": [
@@ -312,12 +425,26 @@
           "scenarios": [
             "caches a late Welsh response without overwriting English"
           ]
+        },
+        {
+          "path": "playwright_tests/smoke/translation-language.spec.ts",
+          "runner": "Pinned Translation Playwright test at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "A delayed successful Welsh response is cached after English is selected and is reused after switching back."
+          ]
         }
       ],
       "core": [
         {
           "lane": "i18nUnit",
           "id": "RpxTranslationService language changes caches a late Welsh response without overwriting English"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a late Welsh response preserves English and is reused after switching back"
+          }
         }
       ],
       "entryPoints": [
@@ -328,7 +455,9 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
         "tests/i18n/lib/rpx-translation.language.spec.ts",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-language.spec.ts",
+        "tests/browser/i18n/translation.spec.mjs"
       ],
       "owner": {
         "role": "Translation capability maintainer and SDET",
@@ -348,6 +477,13 @@
           "runner": "Jasmine/fakeAsync under official Angular Karma target rpx-xui-translation:test",
           "scenarios": [
             "does not replace English with a stale failed-request fallback"
+          ]
+        },
+        {
+          "path": "playwright_tests/smoke/translation-language.spec.ts",
+          "runner": "Pinned Translation Playwright test at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "A delayed HTTP 500 response caches the legacy fallback after English is selected; switching back to Welsh reuses it without another request."
           ]
         }
       ],
@@ -373,7 +509,8 @@
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
         "tests/i18n/lib/rpx-translation.language.spec.ts",
         "tests/feature-evidence-map.json",
-        "tests/browser/i18n/parity.spec.mjs"
+        "tests/browser/i18n/parity.spec.mjs",
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-language.spec.ts"
       ],
       "owner": {
         "role": "Translation capability maintainer and SDET",
@@ -6934,6 +7071,344 @@
       "gaps": [
         "Consumer applications must verify the status and logging produced by their Express error handler for an empty S2S lease."
       ]
+    },
+    {
+      "id": "node-oauth2-user-details-request",
+      "family": "node",
+      "contract": "OAuth2 user-profile lookup requests the configured details endpoint with the supplied bearer token and forwards provider failures to Passport.",
+      "legacy": [
+        {
+          "path": "src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "getUserDetails calls /details with a Bearer authorization header"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts getUserDetails() should call http.get"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts userProfile passes /details failures to Passport once"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth/oauth2"
+      ],
+      "disposition": "reuse",
+      "rationale": "The active legacy request assertion is retained; Core additionally proves that a failed details request reaches Passport exactly once.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node Lib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-role-pattern-matching",
+      "family": "node",
+      "contract": "Role matching preserves the original partial JavaScript regular-expression behavior for single roles and role arrays.",
+      "legacy": [
+        {
+          "path": "src/common/util/arrayPatternMatch.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "A role array matches user-manager and dot patterns, and rejects dwp."
+          ]
+        },
+        {
+          "path": "src/common/util/stringPatternMatch.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "A role string matches case-, pui and dot patterns, and rejects dwp-."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeUnit",
+          "id": "arrayPatternMatch() matches [\"pui-organisation-manager\", \"pui-user-manager\", \"pui-finance-manager\"] to user-manager expecting true"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "arrayPatternMatch() matches [\"pui-organisation-manager\", \"pui-user-manager\", \"pui-finance-manager\"] to . expecting true"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "arrayPatternMatch() matches [\"pui-organisation-manager\", \"pui-user-manager\", \"pui-finance-manager\"] to dwp expecting false"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "isRoleMatch() matches pui-case-manager to case-"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "isRoleMatch() matches pui-case-manager to pui"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "isRoleMatch() matches pui-case-manager to dwp-"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "isRoleMatch() matches pui to ."
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node"
+      ],
+      "disposition": "reuse",
+      "rationale": "The original match examples are covered directly by the Core package entry. Core also has separate checks for empty roles and invalid regular-expression syntax.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/arrayPatternMatch.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/stringPatternMatch.spec.ts"
+      ],
+      "owner": {
+        "role": "Node Lib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-content-security-policy-contracts",
+      "family": "node",
+      "contract": "The Node security policy and CSP middleware preserve the original directives, per-request nonce, optional sources, report-only setting and response header.",
+      "legacy": [
+        {
+          "path": "src/common/util/contentSecurityPolicy.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "getContentSecurityPolicy passes the established SECURITY_POLICY object to Helmet."
+          ]
+        },
+        {
+          "path": "src/common/util/csp.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "CSP middleware sets a nonce and passes nonce directives to Helmet.",
+            "CSP middleware merges configured extra directives.",
+            "CSP middleware sets the response header and calls next.",
+            "CSP_REPORT_ONLY enables report-only mode.",
+            "CSP extra sources are read from environment variables."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeUnit",
+          "id": "Node security policy retains required directives and requires nonces for analytics scripts"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/security/csp.spec.ts csp middleware should set a nonce on res.locals"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/security/csp.spec.ts csp middleware should call helmet.contentSecurityPolicy with correct directives"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/security/csp.spec.ts csp middleware should add extra directives from options"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/security/csp.spec.ts csp middleware should set Content-Security-Policy header"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/security/csp.spec.ts csp middleware honours CSP_REPORT_ONLY env flag"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/security/csp.spec.ts csp middleware merges extras from environment variables"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/security"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains each active upstream assertion and adds real Express/Helmet HTTP tests for fresh nonces, malformed directives and protected-route failure behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/contentSecurityPolicy.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/csp.spec.ts"
+      ],
+      "owner": {
+        "role": "Node Lib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-debug-logger-console-instrumentation",
+      "family": "node",
+      "contract": "A logger created before console instrumentation uses the current console.info function when it emits output.",
+      "legacy": [
+        {
+          "path": "src/common/util/debug.logger.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "Late console.info instrumentation receives debug output; the earlier function does not."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/common/util/debug.logger.spec.ts logger resolves console instrumentation installed after its creation"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/logging"
+      ],
+      "disposition": "reuse",
+      "rationale": "The corresponding Core assertion verifies the same late-installed console hook; adjacent tests also cover namespace isolation and delimiter normalization.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/debug.logger.spec.ts"
+      ],
+      "owner": {
+        "role": "Node Lib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-object-utility-contracts",
+      "family": "node",
+      "contract": "The public hasKey and sortArray helpers preserve inherited-property lookup and in-place lexical sorting.",
+      "legacy": [
+        {
+          "path": "src/common/util/hasKey.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "hasKey returns true for a present own property and false for an absent property."
+          ]
+        },
+        {
+          "path": "src/common/util/sortArray.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "sortArray returns the same array in lexicographic order."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeUnit",
+          "id": "hasKey includes inherited keys and rejects absent keys"
+        },
+        {
+          "lane": "nodeUnit",
+          "id": "sortArray returns the same array sorted in place"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core preserves the upstream behavior and adds inherited keys, undefined values, Unicode ordering, sparse arrays and invalid element handling.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/hasKey.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/sortArray.spec.ts"
+      ],
+      "owner": {
+        "role": "Node Lib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "node-index-placeholder-test",
+      "family": "node",
+      "contract": "The original index smoke test does not assert any Node-lib behavior.",
+      "legacy": [
+        {
+          "path": "src/index.spec.ts",
+          "runner": "Pinned Node-lib unit test at ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "scenarios": [
+            "The active test only asserts true; its import of XuiNodeLib is commented out."
+          ]
+        }
+      ],
+      "core": [],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server"
+      ],
+      "disposition": "retire",
+      "rationale": "Retire this placeholder assertion because it cannot establish an exported API or runtime contract.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/index.spec.ts"
+      ],
+      "owner": {
+        "role": "Node Lib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "No behavioral assertion exists in the legacy test to migrate."
+      ]
+    },
+    {
+      "id": "translation-match-case-initial-letter",
+      "family": "translation",
+      "contract": "Translation answer metadata adopts the initial-letter casing of the source answer and leaves either empty input unchanged.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
+          "runner": "Pinned Translation unit test at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "An uppercase source initial capitalizes the translated answer.",
+            "A lowercase source initial lowercases the translated answer.",
+            "An empty source or translated answer is returned without casing changes."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "matchCase should return the second string with the same case as the first string if the first character is uppercase"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "matchCase should return the second string in lowercase if the first character is lowercase"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "matchCase should return the second string as is if either string is empty"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core carries the three upstream answer-casing assertions unchanged in intent.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
+        "tests/i18n/lib/helpers/match-case/match-case.helper.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }

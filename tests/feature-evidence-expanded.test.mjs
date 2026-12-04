@@ -116,3 +116,72 @@ test('legacy behavior dispositions reference real Core contracts and retain pend
   }
   assert.deepEqual([...families].sort(), Object.keys(ledger.sources).sort());
 });
+
+test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expectedFiles = [
+    'src/auth/models/strategy.class.spec.ts',
+    'src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts',
+    'src/auth/oauth2/models/oauth2.class.spec.ts',
+    'src/auth/oidc/models/openid.class.spec.ts',
+    'src/auth/s2s/s2s.class.spec.ts',
+    'src/common/models/xuiNode.class.spec.ts',
+    'src/common/util/arrayPatternMatch.spec.ts',
+    'src/common/util/contentSecurityPolicy.spec.ts',
+    'src/common/util/csp.spec.ts',
+    'src/common/util/debug.logger.spec.ts',
+    'src/common/util/hasKey.spec.ts',
+    'src/common/util/sortArray.spec.ts',
+    'src/common/util/stringPatternMatch.spec.ts',
+    'src/common/util/userTimeout.spec.ts',
+    'src/index.spec.ts',
+    'src/session/models/fileSessionStore.class.spec.ts',
+    'src/session/models/redisSessionStore.class.spec.ts',
+  ];
+  const records = ledger.sources.node.testFiles;
+  assert.ok(Array.isArray(records), 'Node source inventory must be recorded');
+  assert.deepEqual(records.map(record => record.path).sort(), expectedFiles.sort());
+
+  const nodeGroups = ledger.groups.filter(group => group.family === 'node');
+  const behaviorMapped = new Set(nodeGroups
+    .filter(group => group.disposition !== 'retire')
+    .flatMap(group => group.legacy.map(legacy => legacy.path)));
+  const dispositions = new Map(nodeGroups.flatMap(group => group.legacy.map(legacy => [legacy.path, group.disposition])));
+  for (const record of records) {
+    if (record.disposition === 'mapped') assert.ok(behaviorMapped.has(record.path), `${record.path}: missing behavior group`);
+    else {
+      assert.equal(record.disposition, 'retired', `${record.path}: unsupported inventory disposition`);
+      assert.ok(record.rationale?.trim(), `${record.path}: retirement rationale`);
+      assert.equal(dispositions.get(record.path), 'retire', `${record.path}: retirement must have a ledger disposition`);
+    }
+  }
+  for (const group of nodeGroups) {
+    for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
+  }
+});
+
+test('the pinned Translation test-file inventory is mapped to Core scenarios', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expectedFiles = [
+    'playwright_tests/accessibility/translation-demo.a11y.spec.ts',
+    'playwright_tests/smoke/translation-demo.spec.ts',
+    'playwright_tests/smoke/translation-language.spec.ts',
+    'projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts',
+    'projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts',
+  ];
+  const records = ledger.sources.translation.testFiles;
+  assert.ok(Array.isArray(records), 'Translation source inventory must be recorded');
+  assert.deepEqual(records.map(record => record.path).sort(), expectedFiles.sort());
+
+  const groups = ledger.groups.filter(group => group.family === 'translation');
+  const referenced = new Set(groups.flatMap(group => group.legacy.map(legacy => legacy.path)));
+  for (const path of expectedFiles) assert.ok(referenced.has(path), `${path}: missing behavior group`);
+  for (const group of groups) {
+    for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
+  }
+});
