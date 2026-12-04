@@ -80,7 +80,7 @@
     "eslint@npm:10.16.0/minimatch": "11.0.10",
     "@eslint/config-array@npm:0.23.7/minimatch": "11.0.10",
     "@typescript-eslint/typescript-estree@npm:8.72.2/minimatch": "11.0.10",
-    "dompurify@npm:^3.3.3": "npm:3.4.18",
+    "dompurify@npm:^3.3.3": "npm:3.5.0",
     "@npmcli/package-json@npm:7.0.5/glob": "14.0.7",
     "cacache@npm:20.0.4/glob": "14.0.7",
     "ignore-walk@npm:8.0.0/minimatch": "11.0.10",
