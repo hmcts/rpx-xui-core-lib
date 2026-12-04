@@ -5115,6 +5115,146 @@
         "Service/control checks do not establish complete event validation or every consumer integration.",
         "The overall legacy disposition remains partial, not complete library parity."
       ]
+    },
+    {
+      "id": "toolkit-event-start-assignment-routing",
+      "family": "toolkit",
+      "contract": "Owned task selection routes the real event-start state machine to the event and writes exact task/user/language context; unassigned, foreign and ambiguous assignments do not start the event.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/services/event-start-state-machine.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "allows an owned task from the task tab",
+            "allows the single owned task from the event dropdown",
+            "routes an unassigned task to its error page",
+            "routes a task assigned to another user to its error page"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity task tab selects its owned task among multiple assignments"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity event dropdown selects the only owned task"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity legacy uid retains ownership and language"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity unassigned task cannot start an event"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity another user assignment cannot start an event"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity ambiguous owned tasks require explicit selection"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve the active upstream outcome assertions and strengthen exact outputs, negative cases and isolation. Test-only work; no product behavior change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/services/event-start-state-machine.service.spec.ts",
+        "tests/editor/event-start-resolution.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consuming application acceptance remains required; these local controlled contracts do not establish live Work Allocation authorization or complete Toolkit test parity."
+      ]
+    },
+    {
+      "id": "toolkit-search-sort-type-empty-parity",
+      "family": "toolkit",
+      "contract": "Every supported comparator preserves numerical or case-insensitive ordering and null/undefined normalization; unsupported field types have no comparator.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search-result/sorting/search-result-view-item-comparator-factory.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Number and MoneyGBP comparison and empty values",
+            "text-like field comparison and empty values",
+            "MultiSelectList comparison and empty values",
+            "unsupported Complex and Collection types"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search sorting migration contract compares numbers, text and multiselect values with existing null handling"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-data"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve the active upstream outcome assertions and strengthen exact outputs, negative cases and isolation. Test-only work; no product behavior change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/search-result/sorting/search-result-view-item-comparator-factory.spec.ts",
+        "tests/editor/search-sort.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consuming application acceptance remains required; these local controlled contracts do not establish live Work Allocation authorization or complete Toolkit test parity."
+      ]
+    },
+    {
+      "id": "toolkit-conditional-collection-row-prefix",
+      "family": "toolkit",
+      "contract": "Conditional fields resolve the parent row prefix and update only that row visibility and validation when its dependency changes.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/conditional-show-form.directive.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "builds collection paths from the current row container prefix"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve the active upstream outcome assertions and strengthen exact outputs, negative cases and isolation. Test-only work; no product behavior change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/conditional-show-form.directive.spec.ts",
+        "tests/editor/conditional-directive.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consuming application acceptance remains required; these local controlled contracts do not establish live Work Allocation authorization or complete Toolkit test parity."
+      ]
     }
   ]
 }

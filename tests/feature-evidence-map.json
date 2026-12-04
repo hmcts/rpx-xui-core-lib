@@ -3011,7 +3011,8 @@
           "Migrated Toolkit component parity renders the selected organisation through the raw reader",
           "Migrated Toolkit component parity renders the selected organisation through the table reader",
           "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields",
-          "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group"
+          "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group",
+          "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix"
         ]
       }
     },
@@ -5400,7 +5401,13 @@
           "Event completion state-machine branch contracts keeps a non-HTTP lookup failure retryable",
           "Multiple tasks page uses resolved case identity without clearing a shared spinner from another owner",
           "No-task event navigation fallback uses resolved case metadata when tasks are undefined",
-          "No-task event navigation fallback uses resolved case metadata when tasks are []"
+          "No-task event navigation fallback uses resolved case metadata when tasks are []",
+          "Event-start task routing parity task tab selects its owned task among multiple assignments",
+          "Event-start task routing parity event dropdown selects the only owned task",
+          "Event-start task routing parity legacy uid retains ownership and language",
+          "Event-start task routing parity unassigned task cannot start an event",
+          "Event-start task routing parity another user assignment cannot start an event",
+          "Event-start task routing parity ambiguous owned tasks require explicit selection"
         ]
       }
     },

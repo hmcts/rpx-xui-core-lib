@@ -2266,5 +2266,12 @@
   "Document upload migration contract enforces a literal extension list for compound extension separators",
   "Case flag data preservation does not save an untouched Welsh fallback as an English flag comment",
   "Case flag data preservation preserves a Welsh comment when the translation step is re-entered",
-  "Case flag data preservation keeps Welsh comment ownership through update, translation, back and re-entry"
+  "Case flag data preservation keeps Welsh comment ownership through update, translation, back and re-entry",
+  "Event-start task routing parity task tab selects its owned task among multiple assignments",
+  "Event-start task routing parity event dropdown selects the only owned task",
+  "Event-start task routing parity legacy uid retains ownership and language",
+  "Event-start task routing parity unassigned task cannot start an event",
+  "Event-start task routing parity another user assignment cannot start an event",
+  "Event-start task routing parity ambiguous owned tasks require explicit selection",
+  "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix"
 ]

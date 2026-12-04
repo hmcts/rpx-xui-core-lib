@@ -127,3 +127,85 @@ describe('No-task event navigation fallback', () => {
     );
   });
 });
+
+describe('Event-start task routing parity', () => {
+  type Context = Parameters<EventStartStateMachineService['initialiseStateMachine']>[0];
+  type Task = Context['tasks'][number];
+
+  function task(id: string, assignee: string | null): Task {
+    return { id, assignee, task_state: assignee ? 'assigned' : 'unassigned',
+      jurisdiction: 'IA', case_type_id: 'Asylum', case_id: 'case-1' } as Task;
+  }
+
+  function run(tasks: Task[], taskId: string | null, user: { id?: string; uid?: string }, language: string | null) {
+    const session = new Map([['userDetails', JSON.stringify(user)], ['unrelated', 'keep']]);
+    const storage = {
+      getItem: vi.fn((key: string) => session.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => { session.set(key, value); }),
+      removeItem: vi.fn()
+    };
+    const route = { snapshot: { data: { case: { case_type: { id: 'Asylum', jurisdiction: { id: 'IA' } } } } } };
+    const navigate = vi.fn();
+    const context = { tasks, taskId, caseId: 'case-1', eventId: 'edit', router: { navigate }, route,
+      sessionStorageService: storage, cookieService: { getCookie: () => language } } as unknown as Context;
+    const service = new EventStartStateMachineService({ logMessage: vi.fn() } as never);
+    const machine = service.initialiseStateMachine(context);
+    service.createStates(machine);
+    service.addTransitions();
+    service.startStateMachine(machine);
+    expect(machine.currentState.id).toBe(EventStartStates.FINAL);
+    expect(session.get('unrelated')).toBe('keep');
+    expect(session.get('userDetails')).toBe(JSON.stringify(user));
+    expect(storage.removeItem).not.toHaveBeenCalled();
+    return { context, session, storage, navigate, route };
+  }
+
+  it.each([
+    { name: 'task tab selects its owned task among multiple assignments', selectedId: 'second',
+      user: { id: 'user-1' }, language: 'cy', expectedLanguage: 'cy',
+      tasks: [task('first', 'user-1'), task('second', 'user-1')] },
+    { name: 'event dropdown selects the only owned task', selectedId: null,
+      user: { id: 'user-1' }, language: null, expectedLanguage: 'en',
+      tasks: [task('other', 'other-user'), task('second', 'user-1'), task('unassigned', null)] },
+    { name: 'legacy uid retains ownership and language', selectedId: 'second',
+      user: { uid: 'user-1' }, language: 'cy', expectedLanguage: 'cy',
+      tasks: [task('second', 'user-1')] }
+  ])('$name', ({ tasks, selectedId, user, language, expectedLanguage }) => {
+    const before = Date.now();
+    const { context, session, storage, navigate, route } = run(tasks, selectedId, user, language);
+    const selected = tasks.find(item => item.id === 'second');
+    expect(context.selectedTask).toBe(selected);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/cases/case-details/IA/Asylum/case-1/trigger/edit'], { relativeTo: route }
+    );
+    expect(storage.setItem.mock.calls.map(([key]) => key)).toEqual(['taskEventCompletionInfo', 'clientContext']);
+    const completion = JSON.parse(session.get('taskEventCompletionInfo'));
+    expect(completion).toEqual({ caseId: 'case-1', eventId: 'edit', userId: 'user-1',
+      taskId: 'second', createdTimestamp: expect.any(Number) });
+    expect(completion.createdTimestamp).toBeGreaterThanOrEqual(before);
+    expect(completion.createdTimestamp).toBeLessThanOrEqual(Date.now());
+    expect(JSON.parse(session.get('clientContext'))).toEqual({ client_context: {
+      user_task: { task_data: selected, complete_task: true },
+      user_language: { language: expectedLanguage }
+    } });
+  });
+
+  it.each([
+    { name: 'unassigned task cannot start an event', tasks: [task('one', null)], suffix: 'task-unassigned' },
+    { name: 'another user assignment cannot start an event', tasks: [task('one', 'other-user')], suffix: 'task-assigned' },
+    { name: 'ambiguous owned tasks require explicit selection', tasks: [task('one', 'user-1'), task('two', 'user-1')],
+      suffix: 'multiple-tasks-exist' }
+  ])('$name', ({ tasks, suffix }) => {
+    const { context, session, storage, navigate, route } = run(tasks, null, { id: 'user-1' }, 'en');
+    expect(context.selectedTask).toBeUndefined();
+    const options = suffix === 'multiple-tasks-exist' ? { relativeTo: route } : {
+      queryParams: suffix === 'task-assigned' ? tasks[0] : {}, relativeTo: route
+    };
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      [`/cases/case-details/IA/Asylum/case-1/${suffix}`], options
+    );
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(session.has('clientContext')).toBe(false);
+    expect(session.has('taskEventCompletionInfo')).toBe(false);
+  });
+});
