@@ -16,7 +16,8 @@ const entries = ['definitions', 'create-case-filters'];
 const browserCases = [
   'installed Create Case intake shows eligible events in order and resets dependent selections',
   'installed Create Case intake chooses the single eligible path and announces it before Start output',
-  'installed Definitions reports a failed lookup through the host HTTP and spinner'
+  'installed Definitions reports a failed lookup through the host HTTP and spinner',
+  'installed Definitions uses the legacy default status when an error body omits status'
 ];
 
 /** @param {ReadonlyArray<{ id: string, file: string, passed: boolean }>} outcomes */

@@ -32,7 +32,8 @@ test('installed intake requires each passing Chromium case exactly once', () => 
   const titles = [
     'installed Create Case intake shows eligible events in order and resets dependent selections',
     'installed Create Case intake chooses the single eligible path and announces it before Start output',
-    'installed Definitions reports a failed lookup through the host HTTP and spinner'
+    'installed Definitions reports a failed lookup through the host HTTP and spinner',
+    'installed Definitions uses the legacy default status when an error body omits status'
   ];
   const file = 'tests/package/case-intake/browser.spec.mjs';
   const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), file, passed: true }));
