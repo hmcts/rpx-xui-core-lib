@@ -24,7 +24,9 @@ test('the shared label supports the legacy raw and translated label modes', asyn
   await page.getByRole('button', { name: 'Cymraeg' }).click();
   await expect(page.locator('label[for="raw-label"]')).toHaveText('Synthetic name');
   await expect(page.locator('label[for="translated-label"]')).toHaveText('Enw synthetig');
-  await expect(page.getByRole('textbox', { name: 'Enw synthetig', exact: true })).toHaveCount(1);
+  await expect(page.locator('#raw-label')).toHaveAccessibleName('Synthetic name');
+  await expect(page.locator('#translated-label')).toHaveAccessibleName('Enw synthetig');
+  await expect(page.locator('#input-label')).toHaveAccessibleName('Enw synthetig');
 });
 
 test('remaining GOV.UK controls update their reactive form values through real browser input', async ({ page }) => {
