@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { catchError, of, Subscription } from 'rxjs';
 import {
   FieldsUtils,
   SessionStorageService
@@ -42,7 +42,8 @@ export class CaseEventCompletionTaskReassignedComponent implements OnInit, OnDes
     this.caseType = task.case_type_id;
 
     // Current user is a caseworker?
-    this.caseworkerSubscription = this.caseworkerService.getUserByIdamId(task.assignee as string).subscribe(caseworker => {
+    this.caseworkerSubscription = this.caseworkerService.getUserByIdamId(task.assignee as string)
+      .pipe(catchError(() => of(null))).subscribe(caseworker => {
       if (caseworker) {
         this.assignedUserName = `${caseworker.firstName} ${caseworker.lastName}`;
       }
@@ -50,6 +51,7 @@ export class CaseEventCompletionTaskReassignedComponent implements OnInit, OnDes
       if (!this.assignedUserName) {
         // Current user is a judicial user?
         this.judicialworkerSubscription = this.judicialworkerService.getJudicialworkers([task.assignee], task.jurisdiction)
+        .pipe(catchError(() => of(null)))
         .subscribe(judicialworkers => {
           if (judicialworkers) {
             const judicialworker = judicialworkers.find(x => x.sidam_id === task.assignee);

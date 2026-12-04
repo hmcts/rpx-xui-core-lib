@@ -7,14 +7,14 @@
     <div class="govuk-error-summary__body">
       <ul class="govuk-list govuk-error-summary__list">
         <li>
-          <a href="#">{{'Task reassigned' | rpxTranslate}}</a>
+          <a href="#" (click)="$event.preventDefault(); problemHeading.focus()">{{'Task reassigned' | rpxTranslate}}</a>
         </li>
       </ul>
     </div>
   </div>
 
   <div class="govuk-form-group govuk-form-group--error">
-    <h2 class="govuk-heading-m">{{'Task reassigned' | rpxTranslate}}</h2>
+    <h2 #problemHeading class="govuk-heading-m" tabindex="-1">{{'Task reassigned' | rpxTranslate}}</h2>
     <p>{{'This task has been reassigned to' | rpxTranslate}} {{assignedUserName}}.</p>
     <p>{{'Click Continue to reassign the task to you and save your progress.' | rpxTranslate}}</p>
     <p>{{'Alternatively, click Cancel to return to the tasks tab without saving your progress.' | rpxTranslate}}</p>

@@ -501,11 +501,12 @@ export class CaseEditComponent implements OnInit, OnDestroy {
       return this.postCompleteTaskIfRequired();
     }),finalize(() => {
         this.loadingService.unregister(loadingSpinnerToken);
-        // on event completion ensure the previous event clientContext/taskEventCompletionInfo removed
-        // Note - Not removeTaskFromClientContext because could interfere with other logic
-        this.abstractConfig.logMessage(`Clearing client context and task event completion info after event ${this.eventCompletionParams?.eventId} submission of case Id ${this.eventCompletionParams?.caseId} and task Id ${this.eventCompletionParams?.task?.id}`);
-        this.sessionStorageService.removeItem(CaseEditComponent.CLIENT_CONTEXT);
-        this.sessionStorageService.removeItem(CaseEditComponent.TASK_EVENT_COMPLETION_INFO)
+        // A rejected event must retain its task context for correction and retry.
+        if (eventResponse) {
+          this.abstractConfig.logMessage(`Clearing client context and task event completion info after event ${this.eventCompletionParams?.eventId} submission of case Id ${this.eventCompletionParams?.caseId} and task Id ${this.eventCompletionParams?.task?.id}`);
+          this.sessionStorageService.removeItem(CaseEditComponent.CLIENT_CONTEXT);
+          this.sessionStorageService.removeItem(CaseEditComponent.TASK_EVENT_COMPLETION_INFO);
+        }
         this.isSubmitting = false;
       }))
       .subscribe(
@@ -630,6 +631,7 @@ export class CaseEditComponent implements OnInit, OnDestroy {
   }
 
   public onEventCanBeCompleted({ eventTrigger, eventCanBeCompleted, caseDetails, form, submit }: CaseEditonEventCanBeCompleted): void {
+    this.isEventCompletionChecksRequired = false;
     if (eventCanBeCompleted) {
       // Submit
       const caseEventData = this.generateCaseEventData({ eventTrigger, form });

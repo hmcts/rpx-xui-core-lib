@@ -41,6 +41,47 @@ class TaskCheckHost {
 }
 
 describe('Case event lifecycle', () => {
+  it.each(['validation', 'warning', 'transport'])('preserves task context and answers after a %s submission failure until a successful retry', kind => {
+    const session = storage();
+    const context = JSON.stringify({ client_context: { language: 'cy', user_task: { task_data: owned, complete_task: true } } });
+    session.setItem('clientContext', context);
+    session.setItem('taskEventCompletionInfo', 'synthetic-completion-record');
+    const form = new FormGroup({ data: new FormGroup({ note: new FormControl('Unsaved answer') }) });
+    const first = new Subject<object>();
+    const retry = new Subject<object>();
+    const completeTask = vi.fn(() => of({}));
+    const submitted = vi.fn();
+    const failure = kind === 'transport' ? new Error('Synthetic connection failure')
+      : kind === 'validation' ? { callbackErrors: ['Correct the answer'] } : { callbackWarnings: ['Review the answer'] };
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      sessionStorageService: session, caseDetails, form, eventTrigger: { name: 'Edit' }, abstractConfig: config,
+      isSubmitting: true, isEventCompletionChecksRequired: true,
+      loadingService: new LoadingService(), workAllocationService: { completeTask },
+      callbackErrorsSubject: new Subject(), caseNotifier: { removeCachedCase: vi.fn() },
+      submitted: { emit: submitted }, generateCaseEventData: () => ({ data: form.value.data })
+    }) as CaseEditComponent;
+    const submit = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(retry);
+    const args = { eventCanBeCompleted: true, form, submit, eventTrigger: editor.eventTrigger, caseDetails: editor.caseDetails } as Parameters<CaseEditComponent['onEventCanBeCompleted']>[0];
+    editor.onEventCanBeCompleted(args);
+    first.error(failure);
+    expect.soft(editor.isEventCompletionChecksRequired).toBe(false);
+    expect.soft(session.getItem('clientContext')).toBe(context);
+    expect.soft(session.getItem('taskEventCompletionInfo')).toBe('synthetic-completion-record');
+    expect(editor.isSubmitting).toBe(false);
+    expect(form.value.data.note).toBe('Unsaved answer');
+    expect(completeTask).not.toHaveBeenCalled();
+    expect(submitted).not.toHaveBeenCalled();
+    form.controls.data.controls.note.setValue('Corrected answer');
+    editor.onEventCanBeCompleted(args);
+    retry.next({ id: '101' }); retry.complete();
+    expect(submit).toHaveBeenCalledTimes(2);
+    expect(submit.mock.calls[1][0]).toEqual({ data: { note: 'Corrected answer' } });
+    expect(completeTask).toHaveBeenCalledExactlyOnceWith('owned', 'Edit');
+    expect(submitted).toHaveBeenCalledOnce();
+    expect(session.getItem('clientContext')).toBeNull();
+    expect(session.getItem('taskEventCompletionInfo')).toBeNull();
+  });
+
   it('restores an enabled submit button after an immediately unavailable task check', async () => {
     const service = new EventCompletionStateMachineService(config as unknown as ConstructorParameters<typeof EventCompletionStateMachineService>[0]);
     await TestBed.configureTestingModule({ declarations: [TaskCheckHost, CaseEventCompletionComponent], providers: [
@@ -113,6 +154,8 @@ describe('Case event lifecycle', () => {
     expect(work.completeTask).toHaveBeenCalledExactlyOnceWith('owned', 'Edit');
     completion.error(new Error('completion unavailable'));
     expect(session.getItem('taskCompletionError')).toBe('true');
+    expect(session.getItem('clientContext')).toBeNull();
+    expect(session.getItem('taskEventCompletionInfo')).toBeNull();
     expect(submitted).toHaveBeenCalledOnce();
     expect(createEvent).toHaveBeenCalledOnce();
   });

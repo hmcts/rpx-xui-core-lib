@@ -4,7 +4,6 @@ import { provideRouter, Router } from '@angular/router';
 import { Idle } from '@ng-idle/core';
 import { Keepalive } from '@ng-idle/keepalive';
 import { Subject } from 'rxjs';
-import { windowProvider, windowToken } from '@hmcts/rpx-xui-core-lib/browser/window';
 import { GoogleAnalyticsService } from '@hmcts/rpx-xui-core-lib/ui/google-analytics';
 import { GoogleTagManagerService } from '@hmcts/rpx-xui-core-lib/ui/google-tag-manager';
 import { ManageSessionServices } from '@hmcts/rpx-xui-core-lib/ui/manage-session';
@@ -93,7 +92,6 @@ export function startRuntimeServicesGallery() {
         { path: '', component: RuntimeCasePage },
         { path: 'runtime-services/case/:id', component: RuntimeCasePage },
       ]),
-      { provide: windowToken, useFactory: windowProvider },
       { provide: Idle, useClass: BrowserIdleProbe },
       { provide: Keepalive, useClass: BrowserKeepaliveProbe },
     ],

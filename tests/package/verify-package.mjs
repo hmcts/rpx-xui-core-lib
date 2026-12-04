@@ -347,7 +347,7 @@ try {
       }
       bootstrapApplication(ConsumerCohort, { providers: [provideZonelessChangeDetection(), importProvidersFrom(ReactiveFormsModule)] });
     `);
-    await writeFile(join(uiConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\n');
+    await writeFile(join(uiConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n');
     await writeFile(join(uiConsumer, 'package.json'), `${JSON.stringify({
       name: 'core-lib-angular-cohort-consumer',
       version: '0.0.0',

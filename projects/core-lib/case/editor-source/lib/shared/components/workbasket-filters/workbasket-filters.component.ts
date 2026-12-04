@@ -10,6 +10,9 @@ import { WorkbasketInput } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters
 })
 export class WorkbasketFiltersComponent {
   @Input()
+  public resultsHeadingId?: string | null;
+
+  @Input()
   // Preserve the published Toolkit input contract.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public jurisdictions: any;

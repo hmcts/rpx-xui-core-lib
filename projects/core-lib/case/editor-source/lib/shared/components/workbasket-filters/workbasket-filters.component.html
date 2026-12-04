@@ -1,6 +1,7 @@
 <rpx-workbasket-filters
   [jurisdictions]="jurisdictions"
   [defaults]="defaults"
+  [resultsHeadingId]="resultsHeadingId"
   (onApply)="onApply.emit($event)"
   (onReset)="onReset.emit($event)">
   <ng-template let-workbasketInputs let-formGroup="formGroup" let-apply="apply">

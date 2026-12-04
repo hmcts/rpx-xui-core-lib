@@ -98,7 +98,7 @@ export class EventTriggerResolver implements Resolve<CaseEventTrigger> {
     const profile$ = this.profileService.get().pipe(
       tap(profile => this.profileNotifier.announceProfile(profile))
     );
-    const eventTrigger$ = this.casesService.getEventTrigger(caseTypeId, eventTriggerId, cid, ignoreWarning);
+    const eventTrigger$ = this.casesService.getEventTrigger(cid ? undefined : caseTypeId, eventTriggerId, cid, ignoreWarning);
 
     return forkJoin([profile$, eventTrigger$])
       .pipe(

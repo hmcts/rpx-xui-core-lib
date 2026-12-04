@@ -74,6 +74,12 @@ test('cancelled event completion renders its guidance and clears the task contex
   await expect(page.getByText('This task has been cancelled or marked as done.', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cancel', exact: true }))
     .toHaveAttribute('href', '/cases/case-details/DIVORCE/FinancialRemedy/case-1/tasks');
+  const eventUrl = page.url();
+  await page.locator('.govuk-error-summary a').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.govuk-heading-m')).toBeFocused();
+  await expect(page).toHaveURL(eventUrl);
+  expect(await page.evaluate(() => globalThis.readCancelledEventCompletionState().removedItems)).toEqual([]);
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
 
   await expect(page.getByTestId('continue-result')).toHaveText('true');
@@ -538,6 +544,33 @@ test('renders case details from the notifier when resolved route data is absent'
   await page.evaluate(() => globalThis.emitCaseViewerDetails('STANDARD', 'FULL'));
   await expect(page.locator('ccd-case-full-access-view')).toBeVisible();
   await expect(page.locator('ccd-case-basic-access-view')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Toolkit specific-access rejection page shows its case context and return destinations', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseAccessOutcomeHost('rejected'));
+
+  await expect(page.getByRole('heading', { name: 'Request for access denied', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What happens next', level: 2 })).toBeVisible();
+  await expect(page.getByText('The requester has been denied access to this case.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Return to My tasks' })).toHaveAttribute('href', 'tasks/list');
+  await expect(page.getByRole('link', { name: 'Return to the Tasks tab for this case' }))
+    .toHaveAttribute('href', 'cases/case-details/IA/civil/CASE-123');
+  expect(errors).toEqual([]);
+});
+
+test('Toolkit specific-access success page shows the requested case and My access destination', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseAccessOutcomeHost('success'));
+
+  await expect(page.getByRole('heading', { name: /Request sent/ })).toBeVisible();
+  await expect(page.locator('.govuk-panel__body')).toContainText('1234123412341234');
+  await expect(page.getByRole('link', { name: 'My access' })).toHaveAttribute('href', 'work/my-work/my-access');
   expect(errors).toEqual([]);
 });
 

@@ -46,7 +46,7 @@ export class CaseProgressComponent implements OnInit {
     this.casesService.getCaseViewV2(this.case).toPromise()
       .then(caseView => {
         this.caseDetails = caseView;
-        return this.casesService.getEventTrigger(caseView.case_type.id, this.event, caseView.case_id).toPromise();
+        return this.casesService.getEventTrigger(undefined, this.event, caseView.case_id).toPromise();
       })
       .then(eventTrigger => {
         this.eventTriggerService.announceEventTrigger(eventTrigger);

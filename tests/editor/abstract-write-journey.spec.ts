@@ -121,10 +121,16 @@ describe('AbstractFieldWriteJourneyComponent navigation contract', () => {
     journey.journeyPageNumber = 2;
 
     journey.returnPage();
+    expect(journey.journeyPageNumber).toBe(2);
+    expect(journey.pageChanges).toBe(1);
     journey.advancePage();
 
     expect(journey.journeyPageNumber).toBe(2);
     expect(journey.pageChanges).toBe(2);
+    journey.childJourney.searchLanguageInterpreterHint = '';
+    journey.returnPage();
+    expect(journey.journeyPageNumber).toBe(1);
+    expect(journey.pageChanges).toBe(3);
   });
 
   it('allows parent navigation before the child view has been initialized', () => {

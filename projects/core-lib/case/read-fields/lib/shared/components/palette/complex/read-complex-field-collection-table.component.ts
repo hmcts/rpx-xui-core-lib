@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { plainToClassFromExist } from 'class-transformer';
+import { collectionCaseField } from './collection-case-field.pipe';
 import { SortOrder } from '@hmcts/rpx-xui-core-lib/case/models';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { AbstractFieldReadComponent } from '../base-field/abstract-field-read.component';
@@ -89,13 +89,7 @@ export class ReadComplexFieldCollectionTableComponent extends AbstractFieldReadC
   // Preserve the Toolkit public type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public toCaseField(id: string, label: string, fieldType: any, value: any): CaseField {
-    return plainToClassFromExist(new CaseField(), {
-      id,
-      label,
-      display_context: 'READONLY',
-      value,
-      field_type: fieldType
-    });
+    return collectionCaseField(id, label, fieldType, value);
   }
 
   // Preserve the Toolkit ordering callback signature for existing templates.

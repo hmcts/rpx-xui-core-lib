@@ -103,7 +103,7 @@ describe('Event trigger resolver route and cache contracts', () => {
       params: { cid: 'case-123', eid: 'event-1' }, queryParams: { ignoreWarning: value }
     }))).resolves.toBe(eventTrigger);
 
-    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', 'case-123', expected);
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith(undefined, 'event-1', 'case-123', expected);
     expect(announceProfile).toHaveBeenCalledExactlyOnceWith({ userId: 'user-1' });
   });
 

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 65 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "description": "Curated 68 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
     "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
   },
   "sources": {
@@ -3366,7 +3366,7 @@
     {
       "id": "toolkit-case-file-document-actions",
       "family": "toolkit",
-      "contract": "Case-file document actions download the selected file with its original name and bytes and print it only after its popup document loads.",
+      "contract": "Case-file action menus preserve the available user actions and permission gate; browser contracts verify keyboard activation, authorized move-dialog entry, downloads and print-popup readiness.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
@@ -3374,6 +3374,17 @@
           "scenarios": [
             "should call the printDocument function when the triggerDocumentAction function is called with actionType \"document\"",
             "should call the downloadFile function when the triggerDocumentAction function is called with actionType \"download\""
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-document-actions/case-file-view-folder-document-actions.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "should create",
+            "should emit changeFolderAction on clicking \"Change folder\" button",
+            "should emit openInANewTabAction on clicking \"Open in a new tab\" button",
+            "should emit downloadAction on clicking \"Download\" button",
+            "should emit printAction on clicking \"Print\" button"
           ]
         }
       ],
@@ -3391,17 +3402,54 @@
             "projectName": "chromium",
             "title": "opens the selected case document in the print popup"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case file document actions adds Change folder only when moving is permitted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case file document actions emits the corresponding output for each available menu action"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens the selected document through the action menu with Enter"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "opens the move-folder dialog from an authorized document menu"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "submits the chosen destination folder for the selected document"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "hides Change folder for a read-only document"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "redesign",
-      "rationale": "Core mounts the public case-file reader and verifies downloaded filename and bytes plus a loaded print popup in Chromium. The source tests only verify that the component delegates to the action methods.",
+      "rationale": "Core tests the four action outputs and move-dialog payload, then exercises the public reader in Chromium for keyboard activation, authorized move-dialog entry, rendered destination selection and save submission, read-only suppression, exact downloaded bytes and popup readiness. The browser host records the move-service boundary while keeping document services local.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
         "tests/editor/file-view-read.spec.mjs",
-        "tests/editor/file-view-read-host.ts"
+        "tests/editor/file-view-read-host.ts",
+        "tests/editor/file-view-folder-document-actions.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-file capability maintainer and SDET",
@@ -3410,7 +3458,625 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service."
+        "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service.",
+        "The browser host records the Media Viewer handoff at the WindowService boundary; it does not open a real external Media Viewer or validate consumer route/provider wiring.",
+        "The browser host verifies the selected category and service arguments, not the live document service response, refreshed category list or consuming-application provider wiring."
+      ]
+    },
+    {
+      "id": "toolkit-case-access-outcome-pages",
+      "family": "toolkit",
+      "contract": "The specific-access request outcome pages show the correct result and retain the case-specific destination links.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should create component and show the correct message",
+            "should show the correct message for heading",
+            "should elements have correct message",
+            "should have the correct Case Reference in the \"Review specific access\" link URL"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-success/case-specific-access-success.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should create component and show the correct Case Reference",
+            "should have the correct Case Reference in the \"View case file\" link URL"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit specific-access rejection page shows its case context and return destinations"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit specific-access success page shows the requested case and My access destination"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core renders both real outcome components in Chromium, checking the visible result and case-specific navigation using the route context each component consumes.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-reject/case-review-specific-access-reject.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-success/case-specific-access-success.component.spec.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/editor/case-viewer-host.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host supplies synthetic ActivatedRoute data and an identity translation pipe; real application route/provider wiring and translated production content remain unverified."
+      ]
+    },
+    {
+      "id": "toolkit-conditional-show-model",
+      "family": "toolkit",
+      "contract": "Conditional show expressions evaluate field values, nested collections, contexts and hidden read-only fields as in the source model suite.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/domain/conditional-show.model.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "conditional-show matches when empty condition",
+            "conditional-show matches when dynamic list show condition",
+            "conditional-show matches when field has expected value",
+            "conditional-show matches when field has expected value and is a number",
+            "conditional-show matches when field starts with a string",
+            "conditional-show matches when should return true when multiple values match exactly",
+            "conditional-show matches when should return true when multiple values match exactly regardless of the order",
+            "conditional-show matches when should return true when value will match exactly on a complex field",
+            "conditional-show matches when should return true when value will match exactly on AddressUK complex field",
+            "conditional-show matches when should return true when value will match on a collection element with a complex field",
+            "conditional-show matches when field starts with a string and has empty value",
+            "conditional-show matches when should check empty path name condition",
+            "conditional-show matches when should check path name for complex with collection field",
+            "conditional-show matches when should check complex collection items path name",
+            "conditional-show matchByContextFields when empty condition",
+            "conditional-show matchByContextFields when field has expected value",
+            "conditional-show matchByContextFields when field has expected value and is a number",
+            "conditional-show matchByContextFields when field starts with a string",
+            "conditional-show matchByContextFields when should return true when multiple values match exactly",
+            "conditional-show matchByContextFields when should return true when multiple values match exactly regardless of the order",
+            "conditional-show matchByContextFields when should return true when complex values match exactly",
+            "conditional-show not matches when field value is not equal to condition",
+            "conditional-show not matches when field value does not start with the condition string",
+            "conditional-show not matches when field starts with a string and does not exist",
+            "conditional-show not matches when nested field is absent when a sibling matches the expected prefix",
+            "conditional-show not matches when should return false when multiple values does not match exactly",
+            "conditional-show not matches when field mentioned in condition has no value asked in EQUALS condition",
+            "conditional-show not matches when field mentioned in multi value condition has no value asked in EQUALS condition",
+            "conditional-show not matches when field mentioned in condition has no value asked in CONTAINS condition",
+            "conditional-show not matches when field mentioned in condition has no value",
+            "conditional-show not matches when field mentioned in single value condition has no value",
+            "conditional-show not matches when invalid field mentioned in complex field condition",
+            "conditional-show not matches when field mentioned in complex field condition has no value",
+            "conditional-show not matches when should return false when value will not match on a collection element with a complex field",
+            "conditional-show not matches when should return false when the provided path collection number is invalid",
+            "conditional-show not matches when should return false when the provided path is broken",
+            "conditional-show not matches ByContextFields when field value is not equal to condition",
+            "conditional-show not matches ByContextFields when field value does not start with the condition string",
+            "conditional-show not matches ByContextFields when should return false when multiple values does not match exactly",
+            "conditional-show not matches ByContextFields when should return false when values does not exist",
+            "conditional-show not matches ByContextFields when should return true when complex values match exactly",
+            "conditional-show multiple AND conditions should return true when all conditions are true",
+            "conditional-show multiple AND conditions should return false when any condition is false",
+            "conditional-show multiple AND conditions should evaluate AND conditions correctly when AND keyword is present in the value being matched",
+            "conditional-show multiple AND conditions should evaluate AND conditions correctly for a mix of EQUALS and CONTAINS",
+            "conditional-show multiple AND conditions should return true when all conditions are true when using Complex fields",
+            "conditional-show CONTAINS expression variations should return true when single value matches ",
+            "conditional-show CONTAINS expression variations should return true when values match",
+            "conditional-show CONTAINS expression variations should return true when value match regardless of order",
+            "conditional-show CONTAINS expression variations should return false when values do not match",
+            "conditional-show CONTAINS expression variations should return true when single value condition matches",
+            "conditional-show CONTAINS expression variations should return false for non multi select fields",
+            "conditional-show CONTAINS expression variations should return false when value does not exist",
+            "conditional-show CONTAINS expression variations should return true when multiple CONTAINS condition matches when using Complex field with AND and OR condition",
+            "conditional-show addPathPrefixToCondition() should not add path return condition as is when no path prefix available",
+            "conditional-show addPathPrefixToCondition() should not add path return condition as is when null path prefix available",
+            "conditional-show addPathPrefixToCondition() should return null when null path prefix and empty condition available",
+            "conditional-show addPathPrefixToCondition() should return null when null path prefix and null condition available",
+            "conditional-show addPathPrefixToCondition() should return empty string when empty path prefix and empty condition available",
+            "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-1",
+            "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-2",
+            "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-3",
+            "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-4",
+            "conditional-show addPathPrefixToCondition() should not add path with when already path prefixed",
+            "conditional-show addPathPrefixToCondition() should add path with simple condition",
+            "conditional-show addPathPrefixToCondition() should add path with simple AND condition",
+            "conditional-show NOT EQUALS Scenario1 show: comparator match with specific value",
+            "conditional-show NOT EQUALS Scenario2 show: is not blank",
+            "conditional-show NOT EQUALS Scenario2 hide: is not blank",
+            "conditional-show NOT EQUALS Scenario2 hide: is not blank with null value",
+            "conditional-show NOT EQUALS Scenario2 hide: is not blank with showCondition multiple spaces",
+            "conditional-show NOT EQUALS Scenario3 hide: has any value",
+            "conditional-show NOT EQUALS Scenario4 hide: comparator does not match value",
+            "conditional-show NOT EQUALS Scenario4 hide: multi select not equals",
+            "conditional-show NOT EQUALS OR conditional tests Scenario1: OR condition",
+            "conditional-show NOT EQUALS OR conditional tests Scenario2 positive: OR logic with equals",
+            "conditional-show NOT EQUALS OR conditional tests Scenario2 positive: OR logic with not equals",
+            "conditional-show NOT EQUALS OR conditional tests OR condition mixed with AND => equals condition",
+            "conditional-show NOT EQUALS OR conditional tests OR condition mixed with AND => not equals condition",
+            "conditional-show NOT EQUALS OR conditional tests AND condition mixed with OR => equals condition",
+            "conditional-show NOT EQUALS OR conditional tests AND condition mixed with OR => not equals condition",
+            "conditional-show static hiddenCannotChange should return false when the parameters are null",
+            "conditional-show static hiddenCannotChange should return false when ShowCondition is null",
+            "conditional-show static hiddenCannotChange should return false when ShowCondition is undefined",
+            "conditional-show static hiddenCannotChange should return false when caseFields is null",
+            "conditional-show static hiddenCannotChange should return false when caseFields is undefined",
+            "conditional-show static hiddenCannotChange should return false when there is no show_condition",
+            "conditional-show static hiddenCannotChange should return false when the dependent field is OPTIONAL",
+            "conditional-show static hiddenCannotChange should return false when the dependent field is MANDATORY",
+            "conditional-show static hiddenCannotChange should return false when at least one dependent field is OPTIONAL",
+            "conditional-show static hiddenCannotChange should return false when at least one dependent field is MANDATORY",
+            "conditional-show static hiddenCannotChange should return false when dependent field is nested within Complex field and OPTIONAL",
+            "conditional-show static hiddenCannotChange should return true when the dependent field is READONLY",
+            "conditional-show static hiddenCannotChange should return true when the dependent field is HIDDEN",
+            "conditional-show static hiddenCannotChange should return true when ALL dependent fields are HIDDEN or READONLY",
+            "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex field and HIDDEN",
+            "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex field that ITSELF is HIDDEN",
+            "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex Collection field and HIDDEN",
+            "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex Collection field that ITSELF is HIDDEN",
+            "conditional-show static hiddenCannotChange should return true when caseFields is empty",
+            "conditional-show static hiddenCannotChange should return true when dependent field does not exist in caseFields",
+            "conditional-show static hiddenCannotChange should return true when dependent field does not exist within Complex field",
+            "conditional-show static hiddenCannotChange should return true when dependent field does not exist within Complex Collection field",
+            "conditional-show instance hiddenCannotChange should call static method with appropriate parameters"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when empty condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when dynamic list show condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when field has expected value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when field has expected value and is a number"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when field starts with a string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should return true when multiple values match exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should return true when multiple values match exactly regardless of the order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should return true when value will match exactly on a complex field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should return true when value will match exactly on AddressUK complex field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should return true when value will match on a collection element with a complex field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when field starts with a string and has empty value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should check empty path name condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should check path name for complex with collection field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matches when should check complex collection items path name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matchByContextFields when empty condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matchByContextFields when field has expected value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matchByContextFields when field has expected value and is a number"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matchByContextFields when field starts with a string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matchByContextFields when should return true when multiple values match exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matchByContextFields when should return true when multiple values match exactly regardless of the order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show matchByContextFields when should return true when complex values match exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field value is not equal to condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field value does not start with the condition string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field starts with a string and does not exist"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when nested field is absent when a sibling matches the expected prefix"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when should return false when multiple values does not match exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field mentioned in condition has no value asked in EQUALS condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field mentioned in multi value condition has no value asked in EQUALS condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field mentioned in condition has no value asked in CONTAINS condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field mentioned in condition has no value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field mentioned in single value condition has no value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when invalid field mentioned in complex field condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when field mentioned in complex field condition has no value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when should return false when value will not match on a collection element with a complex field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when should return false when the provided path collection number is invalid"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches when should return false when the provided path is broken"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches ByContextFields when field value is not equal to condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches ByContextFields when field value does not start with the condition string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches ByContextFields when should return false when multiple values does not match exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches ByContextFields when should return false when values does not exist"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show not matches ByContextFields when should return true when complex values match exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show multiple AND conditions should return true when all conditions are true"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show multiple AND conditions should return false when any condition is false"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show multiple AND conditions should evaluate AND conditions correctly when AND keyword is present in the value being matched"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show multiple AND conditions should evaluate AND conditions correctly for a mix of EQUALS and CONTAINS"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show multiple AND conditions should return true when all conditions are true when using Complex fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return true when single value matches "
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return true when values match"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return true when value match regardless of order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return false when values do not match"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return true when single value condition matches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return false for non multi select fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return false when value does not exist"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show CONTAINS expression variations should return true when multiple CONTAINS condition matches when using Complex field with AND and OR condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should not add path return condition as is when no path prefix available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should not add path return condition as is when null path prefix available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should return null when null path prefix and empty condition available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should return null when null path prefix and null condition available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should return empty string when empty path prefix and empty condition available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-1"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-2"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-3"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-4"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should not add path with when already path prefixed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should add path with simple condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show addPathPrefixToCondition() should add path with simple AND condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario1 show: comparator match with specific value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario2 show: is not blank"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario2 hide: is not blank"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario2 hide: is not blank with null value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario2 hide: is not blank with showCondition multiple spaces"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario3 hide: has any value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario4 hide: comparator does not match value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS Scenario4 hide: multi select not equals"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS OR conditional tests Scenario1: OR condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS OR conditional tests Scenario2 positive: OR logic with equals"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS OR conditional tests Scenario2 positive: OR logic with not equals"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS OR conditional tests OR condition mixed with AND => equals condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS OR conditional tests OR condition mixed with AND => not equals condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS OR conditional tests AND condition mixed with OR => equals condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show NOT EQUALS OR conditional tests AND condition mixed with OR => not equals condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when the parameters are null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when ShowCondition is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when ShowCondition is undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when caseFields is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when caseFields is undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when there is no show_condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when the dependent field is OPTIONAL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when the dependent field is MANDATORY"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when at least one dependent field is OPTIONAL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when at least one dependent field is MANDATORY"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return false when dependent field is nested within Complex field and OPTIONAL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when the dependent field is READONLY"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when the dependent field is HIDDEN"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when ALL dependent fields are HIDDEN or READONLY"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex field and HIDDEN"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex field that ITSELF is HIDDEN"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex Collection field and HIDDEN"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex Collection field that ITSELF is HIDDEN"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when caseFields is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when dependent field does not exist in caseFields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when dependent field does not exist within Complex field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show static hiddenCannotChange should return true when dependent field does not exist within Complex Collection field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "conditional-show instance hiddenCannotChange should call static method with appropriate parameters"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserves all 104 expanded source cases and assertions. Uses Core public entry points and Vitest; synchronous waitForAsync setup becomes beforeEach, null/empty fixtures receive explicit types, Jasmine spy stubbing is retained, the expected broken-path diagnostic is asserted, and one duplicate source title is made descriptive.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/domain/conditional-show.model.spec.ts",
+        "tests/editor/conditional-show-model-parity.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit conditional-show capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Model-level assertions run in the Chromium editor lane. Real consumer form integration and complete conditional-show/parser scenario parity remain separate gates."
       ]
     }
   ]

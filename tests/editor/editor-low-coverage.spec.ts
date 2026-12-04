@@ -369,8 +369,10 @@ describe('Editor low-coverage behavior contracts', () => {
 
     expect(component.isDataLoaded()).toBe(true);
     expect(submit(data as never)).toEqual(createCase.mock.results[0].value);
+    expect(createCase).toHaveBeenCalledExactlyOnceWith('benefit', data);
     expect(data).toMatchObject({ draft_id: 'draft-case' });
     expect(validate(data as never, 'page-1')).toEqual(validateCase.mock.results[0].value);
+    expect(validateCase).toHaveBeenCalledExactlyOnceWith('benefit', data, 'page-1');
     expect(saveDraft(data as never)).toEqual(createOrUpdateDraft.mock.results[0].value);
     expect(createOrUpdateDraft).toHaveBeenCalledWith('benefit', 'draft-case', data);
     component.eventTrigger.can_save_draft = false;
@@ -402,7 +404,7 @@ describe('Editor low-coverage behavior contracts', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(component.caseDetails).toBe(caseView);
     expect(component.eventTrigger).toBe(trigger);
-    expect(getEventTrigger).toHaveBeenCalledWith('benefit', 'appeal', 'case-1');
+    expect(getEventTrigger).toHaveBeenCalledWith(undefined, 'appeal', 'case-1');
     expect(announceEventTrigger).toHaveBeenCalledWith(trigger);
     expect(component.isDataLoaded()).toBe(true);
     expect(component.submit()({ event_id: 'appeal' } as never)).toEqual(createEvent.mock.results[0].value);

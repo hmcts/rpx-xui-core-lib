@@ -74,6 +74,7 @@ describe('Document upload migration contract', () => {
     const service = new FileUploadStateService();
     service.beginUpload({});
     service.beginUpload({});
+    expect(service.isUploadInProgress()).toBe(true);
 
     service.setUploadInProgress(false);
 

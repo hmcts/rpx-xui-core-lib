@@ -345,7 +345,8 @@
         "editorUnit": [
           "Editor form validation contracts enforces mandatory text pattern and length bounds alongside the existing validator",
           "Editor form validation contracts validates existing nested event notes when the optional summary field is absent",
-          "Editor form validation contracts rejects link reference definitions and balanced multi-bracket links in plain text fields"
+          "Editor form validation contracts rejects link reference definitions and balanced multi-bracket links in plain text fields",
+          "Editor form validation contracts validates www autolinks with literal separators and handles long unfinished text"
         ]
       }
     },
@@ -1938,6 +1939,9 @@
       "feature": "Case editor: case state and events",
       "contracts": {
         "editorUnit": [
+          "Case event lifecycle preserves task context and answers after a validation submission failure until a successful retry",
+          "Case event lifecycle preserves task context and answers after a warning submission failure until a successful retry",
+          "Case event lifecycle preserves task context and answers after a transport submission failure until a successful retry",
           "Case event lifecycle restores an enabled submit button after an immediately unavailable task check",
           "Case event lifecycle retains the form for manual retry after task preflight failures and submits the case only once",
           "Case event lifecycle continues an optional event with no task when the explicit task disappeared",
@@ -2728,6 +2732,9 @@
           "Case editor submission data contract preserves a retained hidden scalar and restores nested values from the parent original data",
           "Case editor submission data contract runs the existing case-data sanitizers in order and includes the event token and warning choice",
           "Case event task reassignment falls back to the matching judicial user when no caseworker is found",
+          "Case event task reassignment renders a usable reassignment panel after staff-error",
+          "Case event task reassignment renders a usable reassignment panel after judicial-error",
+          "Case event task reassignment renders a usable reassignment panel after both-error",
           "Case event task reassignment uses caseworker identity first, reassigns a valid task and releases the lookup on destroy",
           "Case event task reassignment uses the other-user fallback when the judicial lookup has no response",
           "Case event task reassignment uses the safe other-user fallback and cannot continue without a task",
@@ -3158,6 +3165,7 @@
       "feature": "Case editor: media viewer handoff",
       "contracts": {
         "editorUnit": [
+          "Analytics window injection constructs both analytics services with the browser default and respects a consumer override",
           "Media viewer handoff does not register a listener when the popup is blocked",
           "Media viewer handoff sends to the current origin and stops after the matching acknowledgement",
           "Media viewer handoff ignores acknowledgements from the wrong origin, window or token",
@@ -3981,6 +3989,14 @@
           {
             "projectName": "chromium",
             "title": "renders case details from the notifier when resolved route data is absent"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit specific-access rejection page shows its case context and return destinations"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit specific-access success page shows the requested case and My access destination"
           }
         ],
         "package": [
@@ -4488,6 +4504,8 @@
           "Search and editor field registry preserves first-custom-token precedence and legacy malformed launcher handling",
           "Search result data transport keeps classic search GET filters and releases its loading token on response",
           "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error",
+          "Search result table accessibility moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter false",
+          "Search result table accessibility moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter true",
           "Search result table accessibility names case selection and disables ineligible rows",
           "Search result table accessibility emits one consumer sort for one keyboard activation",
           "Search result table accessibility keeps selection labels local to each result table",
@@ -4645,7 +4663,7 @@
       "contracts": {
         "editorUnit": [
           "Editor alert migration contract shows the event-trigger failure message and preserves its rejection",
-          "Event trigger resolver migration behavior requests the selected event with the route case type, identifiers and default warning decision",
+          "Event trigger resolver migration behavior uses the case event route for existing cases and preserves case type for create-case events",
           "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them",
           "Event trigger resolver migration behavior uses current-route identifiers when the route has no parent",
           "Event trigger resolver route and cache contracts rejects a route with missing jurisdiction data when stored case context is absent or belongs to another case",
@@ -5080,6 +5098,8 @@
       "feature": "Case editor: readonly collection tables",
       "contracts": {
         "editorUnit": [
+          "Readonly collection table public composition keeps search-result cell readers stable across unchanged checks",
+          "Readonly collection table public composition reflects an in-place update to a nested collection cell",
           "Readonly collection table public composition projects declared column order and exact row values through real field readers",
           "Readonly collection table public composition expands distinct nested values and exact formatted case links without mixing persisted rows",
           "Readonly collection table public composition sorts Text rows in both directions through the actual header without losing row data",
@@ -5175,7 +5195,9 @@
           "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
           "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected",
           "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
-          "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"
+          "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection",
+          "Case file document actions adds Change folder only when moving is permitted",
+          "Case file document actions emits the corresponding output for each available menu action"
         ],
         "editorDrivers": [
           {
@@ -5185,6 +5207,22 @@
           {
             "projectName": "chromium",
             "title": "opens the selected case document in the print popup"
+          },
+          {
+            "projectName": "chromium",
+            "title": "opens the selected document through the action menu with Enter"
+          },
+          {
+            "projectName": "chromium",
+            "title": "opens the move-folder dialog from an authorized document menu"
+          },
+          {
+            "projectName": "chromium",
+            "title": "submits the chosen destination folder for the selected document"
+          },
+          {
+            "projectName": "chromium",
+            "title": "hides Change folder for a read-only document"
           }
         ]
       }
@@ -5387,6 +5425,117 @@
         "editorUnit": [
           "JudicialworkerService migration contract posts the requested judicial users and service to Work Allocation",
           "JudicialworkerService migration contract records and rethrows a failed judicial-user request"
+        ]
+      }
+    },
+    {
+      "feature": "Conditional show expression model",
+      "contracts": {
+        "editorUnit": [
+          "conditional-show matches when empty condition",
+          "conditional-show matches when dynamic list show condition",
+          "conditional-show matches when field has expected value",
+          "conditional-show matches when field has expected value and is a number",
+          "conditional-show matches when field starts with a string",
+          "conditional-show matches when should return true when multiple values match exactly",
+          "conditional-show matches when should return true when multiple values match exactly regardless of the order",
+          "conditional-show matches when should return true when value will match exactly on a complex field",
+          "conditional-show matches when should return true when value will match exactly on AddressUK complex field",
+          "conditional-show matches when should return true when value will match on a collection element with a complex field",
+          "conditional-show matches when field starts with a string and has empty value",
+          "conditional-show matches when should check empty path name condition",
+          "conditional-show matches when should check path name for complex with collection field",
+          "conditional-show matches when should check complex collection items path name",
+          "conditional-show matchByContextFields when empty condition",
+          "conditional-show matchByContextFields when field has expected value",
+          "conditional-show matchByContextFields when field has expected value and is a number",
+          "conditional-show matchByContextFields when field starts with a string",
+          "conditional-show matchByContextFields when should return true when multiple values match exactly",
+          "conditional-show matchByContextFields when should return true when multiple values match exactly regardless of the order",
+          "conditional-show matchByContextFields when should return true when complex values match exactly",
+          "conditional-show not matches when field value is not equal to condition",
+          "conditional-show not matches when field value does not start with the condition string",
+          "conditional-show not matches when field starts with a string and does not exist",
+          "conditional-show not matches when nested field is absent when a sibling matches the expected prefix",
+          "conditional-show not matches when should return false when multiple values does not match exactly",
+          "conditional-show not matches when field mentioned in condition has no value asked in EQUALS condition",
+          "conditional-show not matches when field mentioned in multi value condition has no value asked in EQUALS condition",
+          "conditional-show not matches when field mentioned in condition has no value asked in CONTAINS condition",
+          "conditional-show not matches when field mentioned in condition has no value",
+          "conditional-show not matches when field mentioned in single value condition has no value",
+          "conditional-show not matches when invalid field mentioned in complex field condition",
+          "conditional-show not matches when field mentioned in complex field condition has no value",
+          "conditional-show not matches when should return false when value will not match on a collection element with a complex field",
+          "conditional-show not matches when should return false when the provided path collection number is invalid",
+          "conditional-show not matches when should return false when the provided path is broken",
+          "conditional-show not matches ByContextFields when field value is not equal to condition",
+          "conditional-show not matches ByContextFields when field value does not start with the condition string",
+          "conditional-show not matches ByContextFields when should return false when multiple values does not match exactly",
+          "conditional-show not matches ByContextFields when should return false when values does not exist",
+          "conditional-show not matches ByContextFields when should return true when complex values match exactly",
+          "conditional-show multiple AND conditions should return true when all conditions are true",
+          "conditional-show multiple AND conditions should return false when any condition is false",
+          "conditional-show multiple AND conditions should evaluate AND conditions correctly when AND keyword is present in the value being matched",
+          "conditional-show multiple AND conditions should evaluate AND conditions correctly for a mix of EQUALS and CONTAINS",
+          "conditional-show multiple AND conditions should return true when all conditions are true when using Complex fields",
+          "conditional-show CONTAINS expression variations should return true when single value matches ",
+          "conditional-show CONTAINS expression variations should return true when values match",
+          "conditional-show CONTAINS expression variations should return true when value match regardless of order",
+          "conditional-show CONTAINS expression variations should return false when values do not match",
+          "conditional-show CONTAINS expression variations should return true when single value condition matches",
+          "conditional-show CONTAINS expression variations should return false for non multi select fields",
+          "conditional-show CONTAINS expression variations should return false when value does not exist",
+          "conditional-show CONTAINS expression variations should return true when multiple CONTAINS condition matches when using Complex field with AND and OR condition",
+          "conditional-show addPathPrefixToCondition() should not add path return condition as is when no path prefix available",
+          "conditional-show addPathPrefixToCondition() should not add path return condition as is when null path prefix available",
+          "conditional-show addPathPrefixToCondition() should return null when null path prefix and empty condition available",
+          "conditional-show addPathPrefixToCondition() should return null when null path prefix and null condition available",
+          "conditional-show addPathPrefixToCondition() should return empty string when empty path prefix and empty condition available",
+          "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-1",
+          "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-2",
+          "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-3",
+          "conditional-show addPathPrefixToCondition() should add path with combination of AND/OR available in condition scenario-4",
+          "conditional-show addPathPrefixToCondition() should not add path with when already path prefixed",
+          "conditional-show addPathPrefixToCondition() should add path with simple condition",
+          "conditional-show addPathPrefixToCondition() should add path with simple AND condition",
+          "conditional-show NOT EQUALS Scenario1 show: comparator match with specific value",
+          "conditional-show NOT EQUALS Scenario2 show: is not blank",
+          "conditional-show NOT EQUALS Scenario2 hide: is not blank",
+          "conditional-show NOT EQUALS Scenario2 hide: is not blank with null value",
+          "conditional-show NOT EQUALS Scenario2 hide: is not blank with showCondition multiple spaces",
+          "conditional-show NOT EQUALS Scenario3 hide: has any value",
+          "conditional-show NOT EQUALS Scenario4 hide: comparator does not match value",
+          "conditional-show NOT EQUALS Scenario4 hide: multi select not equals",
+          "conditional-show NOT EQUALS OR conditional tests Scenario1: OR condition",
+          "conditional-show NOT EQUALS OR conditional tests Scenario2 positive: OR logic with equals",
+          "conditional-show NOT EQUALS OR conditional tests Scenario2 positive: OR logic with not equals",
+          "conditional-show NOT EQUALS OR conditional tests OR condition mixed with AND => equals condition",
+          "conditional-show NOT EQUALS OR conditional tests OR condition mixed with AND => not equals condition",
+          "conditional-show NOT EQUALS OR conditional tests AND condition mixed with OR => equals condition",
+          "conditional-show NOT EQUALS OR conditional tests AND condition mixed with OR => not equals condition",
+          "conditional-show static hiddenCannotChange should return false when the parameters are null",
+          "conditional-show static hiddenCannotChange should return false when ShowCondition is null",
+          "conditional-show static hiddenCannotChange should return false when ShowCondition is undefined",
+          "conditional-show static hiddenCannotChange should return false when caseFields is null",
+          "conditional-show static hiddenCannotChange should return false when caseFields is undefined",
+          "conditional-show static hiddenCannotChange should return false when there is no show_condition",
+          "conditional-show static hiddenCannotChange should return false when the dependent field is OPTIONAL",
+          "conditional-show static hiddenCannotChange should return false when the dependent field is MANDATORY",
+          "conditional-show static hiddenCannotChange should return false when at least one dependent field is OPTIONAL",
+          "conditional-show static hiddenCannotChange should return false when at least one dependent field is MANDATORY",
+          "conditional-show static hiddenCannotChange should return false when dependent field is nested within Complex field and OPTIONAL",
+          "conditional-show static hiddenCannotChange should return true when the dependent field is READONLY",
+          "conditional-show static hiddenCannotChange should return true when the dependent field is HIDDEN",
+          "conditional-show static hiddenCannotChange should return true when ALL dependent fields are HIDDEN or READONLY",
+          "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex field and HIDDEN",
+          "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex field that ITSELF is HIDDEN",
+          "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex Collection field and HIDDEN",
+          "conditional-show static hiddenCannotChange should return true when dependent field is nested within Complex Collection field that ITSELF is HIDDEN",
+          "conditional-show static hiddenCannotChange should return true when caseFields is empty",
+          "conditional-show static hiddenCannotChange should return true when dependent field does not exist in caseFields",
+          "conditional-show static hiddenCannotChange should return true when dependent field does not exist within Complex field",
+          "conditional-show static hiddenCannotChange should return true when dependent field does not exist within Complex Collection field",
+          "conditional-show instance hiddenCannotChange should call static method with appropriate parameters"
         ]
       }
     }
