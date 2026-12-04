@@ -379,7 +379,7 @@ These are intentional corrections to the inherited collection DOM and lifecycle 
 
 Consumers with custom DOM selectors, anchors or focus links must update references to the changed wrapper, simple-child or radio-option IDs when adopting Core. These corrections do not rewrite case record IDs or valid form values. Other compound-field naming and assistive-technology behavior still need their own qualification.
 
-Work-allocation production behavior is unchanged. Native tests exercise the actual public service and HTTP/error services against Angular's controlled HTTP backend: disabled responses, case context, URLs and bodies, completion timing, rejected requests, authentication forwarding and manual-completion warnings. Controlled auth/session/alert ports do not establish real identity-provider, backend authorization or application rollout evidence.
+Core retains Toolkit's public `WorkAllocationService.completeAppropriateTask` method. It returns `true` when no matching task exists or the single matching task completes, returns `null` when Work Allocation is disabled, and rejects ambiguous searches or failed search/completion requests. Unlike the inherited fire-and-forget implementation, Core waits for the completion response before reporting success. Native tests exercise the actual public service and HTTP/error services against Angular's controlled HTTP backend, including those outcomes, URLs and bodies, authentication forwarding and manual-completion warnings. Controlled auth/session/alert ports do not establish real identity-provider, backend authorization or application rollout evidence.
 
 With Node 24.22.2 selected, run the focused native contracts:
 
