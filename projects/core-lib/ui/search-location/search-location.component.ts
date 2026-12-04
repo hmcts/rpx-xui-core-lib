@@ -21,7 +21,21 @@ export class SearchLocationComponent implements OnInit {
   @Input() public accessibleLabel: string | null = null;
   @Input() public form: FormGroup;
   @Input() public field: FilterFieldConfig;
-  @Input() public disabled: boolean = null;
+  private disabledValue: boolean | null = null;
+
+  public get disabled(): boolean {
+    return this.disabledValue;
+  }
+
+  @Input()
+  public set disabled(value: boolean | null | undefined) {
+    this.disabledValue = value ?? null;
+    if (value === true) {
+      this.searchTermFormControl.disable({ emitEvent: false });
+    } else {
+      this.searchTermFormControl.enable({ emitEvent: false });
+    }
+  }
   @Input() public singleMode: boolean = false;
   @Input() public locationType: string = '';
   @Input() public serviceIds: string = '';
@@ -147,37 +161,6 @@ export class SearchLocationComponent implements OnInit {
     return locations.filter(
       location => !selectedLocations.map(selectedLocation => selectedLocation.epimms_id).includes(location.epimms_id) && location[this.propertyNameFilter]
     );
-  }
-
-  public removeInvalidString(formInputValue: KeyboardEvent) {
-    if (!this.isCharacterValid(formInputValue)) {
-      formInputValue.preventDefault();
-    }
-  }
-
-  public isCharacterValid(event: KeyboardEvent): boolean {
-    let pressed = undefined
-    if (event.key !== undefined) {
-      pressed = event.key;
-      if (pressed.length > 1) {
-        switch (pressed) {
-          case 'Tab':
-            return true;
-          case 'ArrowRight':
-            return true;
-          case 'ArrowLeft':
-            return true;
-          case 'Backspace':
-            return true;
-          case 'Enter':
-            return true;
-          default: return false;
-        }
-      }
-    } else if (event.keyCode !== undefined) {
-      pressed = String.fromCharCode(event.keyCode);
-    }
-    return pressed && (/[a-zA-Z \s'-]/).test(pressed);
   }
 
 }

@@ -1,4 +1,4 @@
-import { DOCUMENT, Inject, Injectable } from '@angular/core';
+import { CSP_NONCE, DOCUMENT, Inject, Injectable } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -22,13 +22,18 @@ export class GoogleAnalyticsService {
     private readonly router: Router,
     private readonly title: Title,
     @Inject(windowToken) window: Window,
-    @Inject(DOCUMENT) document: Document
+    @Inject(DOCUMENT) document: Document,
+    @Inject(CSP_NONCE) private readonly cspNonce: string | null = null
   ) {
     this.analyticsWindow = window as AnalyticsWindow;
     this.document = document;
   }
 
   public init(googleAnalyticsKey: string): void {
+    if (!this.cspNonce) {
+      console.warn('Google Analytics was not loaded because the host did not provide a CSP nonce.');
+      return;
+    }
     if (this.script) return;
     if (this.initialized && this.googleAnalyticsKey !== googleAnalyticsKey) return;
 
@@ -48,6 +53,7 @@ export class GoogleAnalyticsService {
     try {
       const script = this.document.createElement('script');
       script.async = true;
+      script.nonce = this.cspNonce;
       const scriptUrl = new URL('https://www.googletagmanager.com/gtag/js');
       scriptUrl.searchParams.set('id', googleAnalyticsKey);
       script.src = scriptUrl.toString();

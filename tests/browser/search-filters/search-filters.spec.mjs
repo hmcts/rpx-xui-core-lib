@@ -56,7 +56,7 @@ test('Case Search gallery applies list choices and clears stored filters on Rese
     formValues: { DfjArea: 'North', LocalAuthority: ['Authority 2'], Aliases: [{ id: 'alias-1', value: 'Original alias' }] }
   });
   await expect.poll(() => page.evaluate(keys => keys.map(key => localStorage.getItem(key) !== null), storageKeys))
-    .toEqual([true, true, true, true]);
+    .toEqual([false, true, true, true]);
 
   await filter.getByRole('button', { name: 'Reset filter', exact: true }).click();
   await expect(filter.getByRole('button', { name: 'Apply filter', exact: true })).toBeDisabled();
@@ -116,5 +116,56 @@ test('Case Search gallery recovers an unavailable saved jurisdiction and forward
   await filter.getByRole('button', { name: 'Apply filter', exact: true }).click();
   await expect.poll(() => appliedSelection(page)).toMatchObject({ queryParams: { jurisdiction: 'Family', 'case-type': 'CivilSearch' } });
   expect(requestedInputs).toEqual([metadataPath]);
+  expect(errors).toEqual([]);
+});
+
+
+test('Case Search gallery discards legacy criteria on reload while retaining saved preferences', async ({ page }) => {
+  const { filter, errors } = await openFilters(page);
+  const alias = filter.locator('ccd-write-collection-field input[type=text]');
+  await alias.fill('Current edited alias');
+  await filter.getByRole('button', { name: 'Apply filter', exact: true }).click();
+  await expect.poll(() => appliedSelection(page)).toMatchObject({
+    formValues: { Aliases: [{ id: 'alias-1', value: 'Current edited alias' }] }
+  });
+  const preferences = await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), storageKeys.slice(1));
+  await page.evaluate(() => {
+    localStorage.setItem('unrelated-view-preference', 'keep');
+    localStorage.setItem('search-form-group-value', JSON.stringify({
+      DfjArea: 'South', LocalAuthority: ['Authority 2'], Aliases: [{ id: 'alias-1', value: 'Legacy subject alias' }]
+    }));
+    sessionStorage.clear();
+  });
+  const definitions = page.waitForResponse(response => new URL(response.url()).pathname === definitionsPath);
+  const metadata = page.waitForResponse(response => new URL(response.url()).pathname === metadataPath);
+  await page.reload();
+  expect((await definitions).status()).toBe(200);
+  expect((await metadata).status()).toBe(200);
+
+  await expect(filter.getByRole('combobox', { name: /^Jurisdiction/ }).locator('option:checked')).toHaveText('Family');
+  await expect(filter.getByRole('combobox', { name: /^Case type/ }).locator('option:checked')).toHaveText('Civil search');
+  await expect(alias).toHaveValue('Original alias');
+  await expect(filter.getByRole('combobox', { name: 'DFJ Area', exact: true }).locator('option:checked')).not.toHaveText('South');
+  await expect(filter.getByRole('checkbox', { name: 'Authority 2', exact: true })).not.toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('search-form-group-value'))).toBeNull();
+  expect(await page.evaluate(keys => Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), storageKeys.slice(1)))
+    .toEqual(preferences);
+  expect(await page.evaluate(() => localStorage.getItem('unrelated-view-preference'))).toBe('keep');
+  expect(errors).toEqual([]);
+});
+
+test('Case Search gallery clears legacy criteria before a jurisdiction is selected', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('search-form-group-value', '{"Subject.Name":"Legacy subject"}');
+    localStorage.setItem('unrelated-view-preference', 'keep');
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/search-filters');
+  await expect(page.getByRole('heading', { name: 'Case Search filters', exact: true })).toBeVisible();
+  const filter = page.locator('ccd-search-filters-wrapper');
+  await expect(filter.getByRole('button', { name: 'Apply filter', exact: true })).toBeDisabled();
+  expect(await page.evaluate(() => localStorage.getItem('search-form-group-value'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('unrelated-view-preference'))).toBe('keep');
   expect(errors).toEqual([]);
 });

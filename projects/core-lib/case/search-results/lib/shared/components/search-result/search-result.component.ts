@@ -128,6 +128,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
   public draftsCount: number;
 
   public consumerSortParameters: { column: string, order: SortOrder, type: string } = { column: null, order: null, type: null };
+  private localSortColumnId: string | null = null;
 
   public selectedCases: SearchResultViewItem[] = [];
 
@@ -163,6 +164,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
       this.hideRows = false;
 
       this.sortParameters = undefined;
+      this.localSortColumnId = null;
       // Clone `resultView` to prevent sorting the external variable
       this.resultView = {
         columns: this.resultView.columns.slice(0),
@@ -175,7 +177,10 @@ export class SearchResultComponent implements OnChanges, OnInit {
       });
 
       this.hydrateResultView();
-      this.draftsCount = this.draftsCount ? this.draftsCount : this.numberOfDrafts();
+      const currentPage = changes['page']?.currentValue ?? this.selected?.page ?? 1;
+      if (currentPage === 1 || this.draftsCount === undefined) {
+        this.draftsCount = this.numberOfDrafts();
+      }
     }
     if (changes['page']) {
       this.selected.page = (changes['page']).currentValue;
@@ -378,11 +383,13 @@ export class SearchResultComponent implements OnChanges, OnInit {
     } else {
       if (this.comparator(column) === undefined) {
         return;
-      } else if (this.isSortAscending(column)) {
-        this.sortParameters = new SortParameters(this.comparator(column), SortOrder.ASCENDING);
-      } else {
-        this.sortParameters = new SortParameters(this.comparator(column), SortOrder.DESCENDING);
       }
+      const sameColumn = this.localSortColumnId === column.case_field_id;
+      const nextOrder = sameColumn && this.sortParameters?.sortOrder === SortOrder.DESCENDING
+        ? SortOrder.ASCENDING
+        : SortOrder.DESCENDING;
+      this.localSortColumnId = column.case_field_id;
+      this.sortParameters = new SortParameters(this.comparator(column), nextOrder);
     }
   }
 
@@ -430,8 +437,11 @@ export class SearchResultComponent implements OnChanges, OnInit {
 
   public isSortAscending(column: SearchResultViewColumn): boolean {
     // simple way to determine if the column param is sorted and if its asc/desc
-    if (this.consumerSortParameters.column === column.case_field_id) {
+    if (this.consumerSortingEnabled && this.consumerSortParameters.column === column.case_field_id) {
       return this.consumerSortParameters.order === SortOrder.ASCENDING;
+    }
+    if (!this.consumerSortingEnabled && this.localSortColumnId === column.case_field_id && this.sortParameters) {
+      return this.sortParameters.sortOrder === SortOrder.ASCENDING;
     }
     return null;
   }
@@ -485,7 +495,7 @@ export class SearchResultComponent implements OnChanges, OnInit {
   }
 
   public onKeyUp($event: KeyboardEvent, c: SearchResultViewItem): void {
-    if ($event.key === 'Space') {
+    if ($event.key === ' ' || $event.key === 'Spacebar') {
       if (this.browserService.isFirefox() || this.browserService.isSafari() || this.browserService.isIEOrEdge()) {
         this.changeSelection(c);
       }

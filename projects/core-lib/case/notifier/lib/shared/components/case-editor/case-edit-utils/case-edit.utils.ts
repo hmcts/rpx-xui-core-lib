@@ -1,3 +1,4 @@
+import { safeJsonParse } from '../../../json-utils';
 import { SessionStorageService } from '../../../services/session/session-storage.service';
 import { CLIENT_CONTEXT_KEY } from '../domain/client-context-key';
 
@@ -19,24 +20,16 @@ export class CaseEditUtils {
   public static readonly SUFFIX = ';';
 
   public convertNonASCIICharacters(rawString: string): string {
-    return rawString ? rawString.replace(/[^\x20-\x7E]/g, function (c) {
+    return rawString ? rawString.replace(/&/g, '&#38;').replace(/[^\x20-\x7E]/g, function (c) {
       return convertNonASCIICharacter(c);
     }) : '';
   }
 
   public convertHTMLEntities(editedString: string): string {
-    const revertedCharacterList = editedString.split(CaseEditUtils.PREFIX);
-    let rawString = revertedCharacterList[0];
-    for (let index = 1; index < revertedCharacterList.length; index++) {
-      const currentSection = revertedCharacterList[index];
-      const suffix = currentSection.indexOf(CaseEditUtils.SUFFIX);
-      if (suffix < 0) {
-        return rawString.concat(currentSection);
-      }
-      const characterCode = Number(currentSection.slice(0, suffix));
-      rawString = rawString.concat(String.fromCharCode(characterCode), currentSection.slice(suffix + CaseEditUtils.SUFFIX.length));
-    }
-    return rawString;
+    return editedString.replace(/&#(\d+);/g, (entity, code) => {
+      const value = Number(code);
+      return value <= 65535 ? String.fromCharCode(value) : entity;
+    });
   }
 }
 
@@ -45,7 +38,7 @@ export function removeTaskFromClientContext(sessionStorageService: SessionStorag
     return;
   }
   const clientContextString = sessionStorageService.getItem(CLIENT_CONTEXT_KEY);
-  const clientContext = clientContextString ? JSON.parse(clientContextString) : null;
+  const clientContext = safeJsonParse<{ client_context?: { user_task?: unknown } }>(clientContextString, null);
   if (clientContext?.client_context?.user_task) {
     delete clientContext.client_context.user_task;
     sessionStorageService.setItem(CLIENT_CONTEXT_KEY, JSON.stringify(clientContext));

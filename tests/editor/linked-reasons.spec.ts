@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { LinkCasesComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component';
 import { CasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/cases.service';
 import { LinkedCasesService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/services/linked-cases.service';
@@ -35,9 +35,10 @@ function createLinkCases(options: { hasNavigated?: boolean; editMode?: boolean; 
     state: { name: 'Open', description: 'Open state' }
   };
   const casesService = { getCaseViewV2: vi.fn(() => of(caseView)) };
+  const multipageComponentStateService = { addTojourneyCollection: vi.fn(), setJourneyState: vi.fn() };
   const component = new LinkCasesComponent(
     casesService as never, new FormBuilder(), new ValidatorsUtils(), service as never,
-    { addTojourneyCollection: vi.fn() } as never
+    multipageComponentStateService as never
   );
   component.ngOnInit();
   return { component, service, casesService, caseView, reasons };
@@ -166,6 +167,17 @@ describe('Linked case reasons migration contract', () => {
     expect(component.caseReasonCommentsError).toBe(LinkedCasesErrorMessages.otherDescriptionError);
   });
 
+  it('reports a case-reference error when no Other reason is configured', () => {
+    const { component } = createLinkCases();
+    component.linkCaseReasons = [{ key: 'JOIN', value_en: 'Progressed', value_cy: 'Ymlaen', selected: true } as never];
+    component.linkCaseForm.controls.caseNumber.setValue('123');
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    expect(() => component.showErrorInfo()).not.toThrow();
+    expect(component.caseNumberError).toBe(LinkedCasesErrorMessages.CaseNumberError);
+    vi.restoreAllMocks();
+  });
+
   it('normalizes proposed and initial references before matching them', () => {
     const { component } = createLinkCases({ initialRefs: ['1234567812345678'] });
     component.linkCaseForm.controls.caseNumber.setValue('1234-5678-1234-5678');
@@ -189,6 +201,37 @@ describe('Linked case reasons migration contract', () => {
     expect(component.selectedCases[0]).toMatchObject({ caseReference: caseView.case_id, caseType: 'Type', caseService: 'Tribunal' });
     expect(reasons.every(reason => !reason.selected)).toBe(true);
     expect(component.linkCaseForm.controls.caseNumber.value).toBe('');
+  });
+
+  it('does not add the same proposed case twice when Propose is activated while lookup is pending', () => {
+    const lookup = new Subject<typeof caseView>();
+    const { component, service, casesService, caseView } = createLinkCases();
+    casesService.getCaseViewV2.mockReturnValue(lookup as never);
+    component.linkCaseForm.controls.caseNumber.setValue('1234567812345678');
+
+    component.submitCaseInfo();
+    component.submitCaseInfo();
+
+    expect(casesService.getCaseViewV2).toHaveBeenCalledOnce();
+    lookup.next(caseView);
+    lookup.complete();
+    expect(component.selectedCases).toHaveLength(1);
+    expect(service.caseFieldValue).toHaveLength(1);
+  });
+
+  it('ignores a case lookup response after the link journey component is destroyed', () => {
+    const lookup = new Subject<typeof caseView>();
+    const { component, service, casesService, caseView } = createLinkCases();
+    casesService.getCaseViewV2.mockReturnValue(lookup as never);
+    component.linkCaseForm.controls.caseNumber.setValue('1234567812345678');
+
+    component.getCaseInfo();
+    component.ngOnDestroy();
+    lookup.next(caseView);
+    lookup.complete();
+
+    expect(service.caseFieldValue).toEqual([]);
+    expect(component.selectedCases).toEqual([]);
   });
 
   it('reports a failed case lookup without adding a proposal', () => {

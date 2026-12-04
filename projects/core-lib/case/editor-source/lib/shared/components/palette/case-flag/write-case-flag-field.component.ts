@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { AbstractControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { Subscription } from 'rxjs';
+import cloneDeep from 'lodash/cloneDeep';
 import { CaseEditDataService } from '../../../commons/case-edit-data/case-edit-data.service';
 import { CaseField, ErrorMessage, Journey } from '../../../domain';
 import { FlagType } from '../../../domain/case-flag';
@@ -238,10 +239,11 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
   validateCaseFields(caseFields: any[]) {
     caseFields.forEach((field: { formatted_value?: Record<string, unknown>; value: Record<string, unknown> }) => {
       if (field.formatted_value) {
+        if (field.value === field.formatted_value) {
+          field.value = { ...field.value };
+        }
         Object.keys(field.formatted_value).forEach((valueKey) => {
-          if (field.formatted_value[valueKey] !== field.value[valueKey]) {
-            field.value[valueKey] = field.formatted_value[valueKey];
-          }
+          field.value[valueKey] = cloneDeep(field.formatted_value[valueKey]);
         });
       }
     });
@@ -559,28 +561,73 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
               CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH).value;
           }
         }
-        // Ensure that any comments entered with language set to Welsh do not end up in the English comments field
-        if (this.rpxTranslationService.language !== 'cy') {
-          flagDetailToUpdate.value.flagComment = this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS)?.value;
-        }
-        // Populate from the *English* comments field if:
-        // * The Welsh comments field has no value (Welsh comments field acquires a value only when an HMCTS internal user has
-        // gone through the "add translation" step for Manage Case Flags), AND
-        // * The language is set to Welsh
-        // If the FormControl doesn't exist, it means this field wasn't visited as part of the "Update Flag" journey, so do
-        // *not* update its value (otherwise it will be overridden) - unless the user is external AND working in Welsh
-        if (this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS_WELSH) || this.rpxTranslationService.language === 'cy') {
-          flagDetailToUpdate.value.flagComment_cy = this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS_WELSH)?.value
-            ? this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS_WELSH)?.value
-            : this.rpxTranslationService.language === 'cy'
-              ? this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS)?.value
-              : null;
+        const welshCommentsControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS_WELSH);
+        const commentsControl = this.caseFlagParentFormGroup.get(CaseFlagFormFields.COMMENTS) as
+          (AbstractControl & {
+            editedLanguage?: string;
+            displayedLanguage?: string;
+            commentsMode?: 'localized' | 'translation';
+            englishSourceValue?: unknown;
+            initialDisplayValue?: unknown;
+          }) | null;
+        if (welshCommentsControl && commentsControl?.commentsMode === 'localized') {
+          const savedEnglish = flagDetailToUpdate.value.flagComment ?? null;
+          const savedWelsh = flagDetailToUpdate.value.flagComment_cy ?? null;
+          const englishSource = commentsControl.englishSourceValue;
+          if (englishSource !== undefined && englishSource !== savedEnglish) {
+            flagDetailToUpdate.value.flagComment = englishSource;
+          }
+          if ((welshCommentsControl.value ?? null) !== savedWelsh) {
+            flagDetailToUpdate.value.flagComment_cy = welshCommentsControl.value || null;
+          }
+          if (commentsControl.dirty || commentsControl.value !== commentsControl.initialDisplayValue) {
+            const editedLanguage = commentsControl.editedLanguage || commentsControl.displayedLanguage ||
+              this.getDisplayedCommentLanguage(flagDetailToUpdate.value);
+            if (editedLanguage === 'cy') {
+              flagDetailToUpdate.value.flagComment_cy = commentsControl.value;
+            } else {
+              flagDetailToUpdate.value.flagComment = commentsControl.value;
+            }
+          }
+        } else if (welshCommentsControl) {
+          // The explicit translation form has authoritative source and Welsh controls, even when either value is unchanged.
+          flagDetailToUpdate.value.flagComment = commentsControl?.value;
+          flagDetailToUpdate.value.flagComment_cy = welshCommentsControl.value || null;
+        } else if (commentsControl &&
+          (commentsControl.dirty || commentsControl.value !== (commentsControl.initialDisplayValue ??
+            this.getSavedCommentForLanguage(commentsControl, flagDetailToUpdate.value)))) {
+          // The ordinary update form has one localized control, so retain the language it displayed when populated.
+          const editedLanguage = commentsControl.editedLanguage ||
+            (commentsControl.dirty ? this.rpxTranslationService.language : undefined) ||
+            commentsControl.displayedLanguage || this.getDisplayedCommentLanguage(flagDetailToUpdate.value);
+          if (editedLanguage === 'cy') {
+            flagDetailToUpdate.value.flagComment_cy = commentsControl.value;
+          } else {
+            flagDetailToUpdate.value.flagComment = commentsControl.value;
+          }
         }
         flagDetailToUpdate.value.flagUpdateComment = this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS_CHANGE_REASON)?.value;
         flagDetailToUpdate.value.status = CaseFlagStatus[this.caseFlagParentFormGroup.get(CaseFlagFormFields.STATUS)?.value as keyof typeof CaseFlagStatus];
         flagDetailToUpdate.value.dateTimeModified = new Date().toISOString();
       }
     }
+  }
+
+  private getDisplayedCommentLanguage(flagDetail: Record<string, unknown>): string {
+    const preferredLanguage = this.rpxTranslationService.language;
+    const alternateLanguage = preferredLanguage === 'cy' ? 'en' : 'cy';
+    const preferredValue = preferredLanguage === 'cy' ? flagDetail.flagComment_cy : flagDetail.flagComment;
+    const alternateValue = alternateLanguage === 'cy' ? flagDetail.flagComment_cy : flagDetail.flagComment;
+    return preferredValue ? preferredLanguage : alternateValue ? alternateLanguage : preferredLanguage;
+  }
+
+  private getSavedCommentForLanguage(
+    commentsControl: AbstractControl & { editedLanguage?: string; displayedLanguage?: string },
+    flagDetail: Record<string, unknown>
+  ): unknown {
+    const language = commentsControl.editedLanguage || commentsControl.displayedLanguage ||
+      this.getDisplayedCommentLanguage(flagDetail);
+    return language === 'cy' ? flagDetail.flagComment_cy : flagDetail.flagComment;
   }
 
   public isAtFinalState(): boolean {
@@ -621,8 +668,8 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
       name: this.flagType?.name,
       name_cy: flagType?.name_cy,
       // Store fallback labels in their actual-language field for the flag summary.
-      subTypeValue: language === 'en' ? (selection ? englishLabel : manualLanguage) : !welshLabel ? englishLabel : null,
-      subTypeValue_cy: language === 'cy' ? (selection ? welshLabel : manualLanguage) : !englishLabel ? welshLabel : null,
+      subTypeValue: selection ? englishLabel : language === 'en' ? manualLanguage : null,
+      subTypeValue_cy: selection ? welshLabel : language === 'cy' ? manualLanguage : null,
       subTypeKey: selection?.key || null,
       otherDescription: flagType?.flagCode === this.otherFlagTypeCode &&
         otherDesc && this.rpxTranslationService.language === 'en'

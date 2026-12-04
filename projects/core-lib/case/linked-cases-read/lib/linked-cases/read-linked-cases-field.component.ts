@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { AbstractAppConfig, CaseField, CaseTab } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CommonDataService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { LinkedCasesService } from './services/linked-cases.service';
@@ -23,7 +23,6 @@ export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit {
 
   constructor(
     private readonly route: ActivatedRoute,
-    private readonly router: Router,
     private readonly linkedCasesService: LinkedCasesService,
     private readonly appConfig: AbstractAppConfig,
     private readonly commonDataService: CommonDataService,
@@ -36,17 +35,7 @@ export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit {
       this.caseField = tab?.fields?.find(field => field.id === 'caseLinks');
     }
     this.isServerJurisdictionError = this.linkedCasesService.serverJurisdictionError || false;
-    const reasonCodeAPIurl = `${this.appConfig.getRDCommonDataApiUrl()}/lov/categories/CaseLinkingReasonCode`;
-    this.commonDataService.getRefData(reasonCodeAPIurl).subscribe({
-      next: reasons => {
-        this.reasonListLoaded = true;
-        this.linkedCasesService.linkCaseReasons = reasons.list_of_values.sort((a, b) => (a.value_en > b.value_en) ? 1 : -1);
-      },
-      error: () => {
-        this.isServerReasonCodeError = true;
-        this.linkedCasesService.isServerReasonCodeError = true;
-      }
-    });
+    this.loadReasonCodes();
     this.serverLinkedApiError = {
       id: 'backendError', message: 'Some case information is not available at the moment'
     };
@@ -57,22 +46,35 @@ export class ReadLinkedCasesFieldComponent implements OnInit, AfterViewInit {
 
   public ngAfterViewInit(): void {
     this.linkedCasesService.caseFieldValue = this.caseField?.value ?? [];
-    let labelField = document.getElementsByClassName('govuk-heading-l');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
-    }
-    labelField = document.getElementsByClassName('heading-h2');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
-    }
-    labelField = document.getElementsByClassName('case-viewer-label');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
-    }
   }
 
   public reloadCurrentRoute(): void {
-    this.router.navigate(['cases', 'case-details', this.linkedCasesService.caseDetails.case_type.jurisdiction.id, this.linkedCasesService.caseDetails.case_type.id, this.linkedCasesService.caseDetails.case_id], { fragment: 'Linked cases' });
+    this.isServerLinkedFromError = false;
+    this.isServerLinkedToError = false;
+    this.isServerReasonCodeError = false;
+    this.linkedCasesService.isServerReasonCodeError = false;
+    this.linkedCasesService.serverLinkedApiError = null;
+
+    // The tab is already active, so navigating to the same URL can be skipped by
+    // Angular. Ask the mounted tables to rerun their data requests instead.
+    this.linkedCasesService.requestRefresh();
+    this.loadReasonCodes();
+  }
+
+  private loadReasonCodes(): void {
+    const reasonCodeAPIurl = `${this.appConfig.getRDCommonDataApiUrl()}/lov/categories/CaseLinkingReasonCode`;
+    this.commonDataService.getRefData(reasonCodeAPIurl).subscribe({
+      next: reasons => {
+        this.reasonListLoaded = true;
+        this.isServerReasonCodeError = false;
+        this.linkedCasesService.isServerReasonCodeError = false;
+        this.linkedCasesService.linkCaseReasons = reasons.list_of_values.sort((a, b) => (a.value_en > b.value_en) ? 1 : -1);
+      },
+      error: () => {
+        this.isServerReasonCodeError = true;
+        this.linkedCasesService.isServerReasonCodeError = true;
+      }
+    });
   }
 
   // Retain the Toolkit event-handler signature.

@@ -2,7 +2,7 @@
      [ngClass]="{'form-group-error': dateControl && !dateControl.valid && dateControl.dirty}">
   <fieldset>
     <legend>
-      <span class="form-label" *ngIf="caseField.label">{{(caseField | ccdFieldLabel)}}</span>
+      <span class="form-label" *ngIf="caseField.label" [id]="id() + '-label'">{{(caseField | ccdFieldLabel)}}</span>
       <span class="form-hint" *ngIf="caseField.hint_text">{{caseField.hint_text | rpxTranslate}}</span>
       <span class="error-message"
             *ngIf="dateControl && dateControl.errors && dateControl.dirty && !(minError || maxError)">{{(dateControl.errors | ccdFirstError:caseField.label)}}</span>
@@ -14,7 +14,9 @@
     <div class="datepicker-container">
       <input class="govuk-input"
              #input
-             attr.aria-label="Please enter a date and time in the format | rpxTranslate {{dateTimeEntryFormat}}"
+             [id]="id() + '-input'"
+             [attr.aria-labelledby]="caseField.label ? id() + '-label' : null"
+             [attr.aria-describedby]="id() + '-format'"
              [min]="minDate(caseField)"
              [max]="maxDate(caseField)"
              [formControl]="dateControl"
@@ -24,6 +26,9 @@
              (dateChange)="valueChanged()"
              ng-model-options="{timezone:'utc'}"
       >
+      <span class="govuk-visually-hidden" [id]="id() + '-format'">
+        {{'Please enter a date and time in the format' | rpxTranslate}} {{dateTimeEntryFormat}}
+      </span>
       <ngx-mat-datepicker-toggle matSuffix [for]="picker" id="pickerOpener"></ngx-mat-datepicker-toggle>
       <ngx-mat-datetime-picker #picker
                                [color]="color"

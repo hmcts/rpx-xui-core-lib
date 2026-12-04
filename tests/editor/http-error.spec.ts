@@ -50,21 +50,21 @@ describe('Editor HTTP error handler contract', () => {
     );
   });
 
-  it('preserves a headerless network failure as status zero', () => {
+  it('normalizes a headerless network failure to the legacy service-error status', () => {
     let received: HttpError;
     service.handle(new HttpErrorResponse({ status: 0 })).subscribe({ error: error => received = error });
-    expect(received.status).toBe(0);
+    expect(received.status).toBe(500);
     expect(received.message).toContain('Sorry, there is a problem');
     expect(signIn).not.toHaveBeenCalled();
   });
 
   for (const contentType of ['absent', 'text/html', 'application/json']) {
-    it(`redirects an unauthorised ${contentType} response without a body status`, () => {
+    it(`keeps the legacy fallback for an unauthorised ${contentType} response without a body status`, () => {
       const headers = contentType === 'absent' ? new HttpHeaders() : new HttpHeaders({ 'Content-Type': contentType });
       let received: HttpError;
       service.handle(new HttpErrorResponse({ status: 401, headers, error: {} })).subscribe({ error: error => received = error });
-      expect(received.status).toBe(401);
-      expect(signIn).toHaveBeenCalledTimes(1);
+      expect(received.status).toBe(500);
+      expect(signIn).not.toHaveBeenCalled();
     });
   }
 
@@ -86,9 +86,9 @@ describe('Editor HTTP error handler contract', () => {
     expect(limited.error).toContain('rate limited');
   });
 
-  it('preserves status zero on a plain error object', () => {
+  it('keeps the legacy default for status zero on a plain error object', () => {
     const result = HttpErrorService.convertToHttpError({ status: 0, message: 'Network unavailable' });
-    expect(result.status).toBe(0);
+    expect(result.status).toBe(500);
     expect(result.message).toBe('Network unavailable');
   });
 
@@ -107,13 +107,43 @@ describe('Editor HTTP error handler contract', () => {
 
   it('does not redirect when authentication recovery is disabled', () => {
     let received: HttpError;
-    service.handle(new HttpErrorResponse({ status: 401 }), false).subscribe({ error: error => received = error });
+    service.handle(new HttpErrorResponse({ status: 401, headers: new HttpHeaders({ 'Content-Type': 'application/json' }), error: { status: 401 } }), false).subscribe({ error: error => received = error });
     expect(received.status).toBe(401);
     expect(signIn).not.toHaveBeenCalled();
   });
 
-  it('uses the transport status when direct model conversion has no body status', () => {
-    expect(HttpError.from(new HttpErrorResponse({ status: 404, error: {} })).status).toBe(404);
-    expect(HttpError.from(new HttpErrorResponse({ status: 0 })).status).toBe(0);
+  it('keeps the legacy default when direct model conversion has no body status', () => {
+    expect(HttpError.from(new HttpErrorResponse({ status: 404, error: {} })).status).toBe(500);
+    expect(HttpError.from(new HttpErrorResponse({ status: 0 })).status).toBe(500);
   });
+  for (const status of [404, 502]) for (const contentType of ['absent', 'text/html']) {
+    it(`keeps the legacy service-error fallback for ${contentType} transport status ${status}`, () => {
+      const headers = contentType === 'absent' ? new HttpHeaders() : new HttpHeaders({ 'Content-Type': contentType });
+      let received: HttpError;
+      service.handle(new HttpErrorResponse({ status, headers, error: '<html>Gateway failure</html>' }))
+        .subscribe({ error: error => received = error });
+      expect(received.status).toBe(500);
+      expect(received.message).toBe('Sorry, there is a problem with this service. Please try again later.');
+      expect(signIn).not.toHaveBeenCalled();
+    });
+  }
+
+  it('maps the Node refresh rejection envelope to the legacy sign-in contract', () => {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    let received: HttpError;
+    service.handle(new HttpErrorResponse({ status: 401, headers, error: { status: 401, message: 'Unauthorized' } }))
+      .subscribe({ error: error => received = error });
+    expect(received.status).toBe(401);
+    expect(received.message).toBe('Unauthorized');
+    expect(signIn).toHaveBeenCalledTimes(1);
+  });
+
+  for (const status of [401, 403, 502]) it(`preserves a plain nonzero status ${status} and its message`, () => {
+    let received: HttpError;
+    service.handle({ status, message: 'Caller-owned failure' }).subscribe({ error: error => received = error });
+    expect(received.status).toBe(status);
+    expect(received.message).toBe('Caller-owned failure');
+    expect(signIn).toHaveBeenCalledTimes(status === 401 ? 1 : 0);
+  });
+
 });

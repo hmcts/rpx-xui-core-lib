@@ -178,4 +178,18 @@ describe('Manage case flags labels and keyboard selection', () => {
     expect(fixture.componentInstance.state?.errorMessages).toEqual([]);
     expect(fixture.componentInstance.state?.selectedFlag?.flagDetailDisplay.flagDetail.id).toBe('primary-second');
   });
+
+  it('keeps the manage-selection validation target programmatically focusable', async () => {
+    const { fixture, root } = await createHost('en');
+    const component = fixture.debugElement.children[0].children[0].componentInstance as ManageCaseFlagsComponent;
+    component.onNext();
+    fixture.detectChanges();
+
+    const target = root.querySelector('[data-testid="primary"] #conditional-radios-list') as HTMLDivElement;
+    expect(component.errorMessages[0].fieldId).toBe('conditional-radios-list');
+    expect(target.getAttribute('tabindex')).toBe('-1');
+    target.focus();
+    expect(document.activeElement).toBe(target);
+    fixture.destroy();
+  });
 });

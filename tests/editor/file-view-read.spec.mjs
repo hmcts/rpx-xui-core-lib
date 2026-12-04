@@ -7,7 +7,7 @@ async function openDocumentActions(page, documentName, query = '') {
   const controls = page.locator('ccd-case-file-view-field');
   await controls.getByLabel('Beers folder, 3 documents').click();
   const row = controls.getByRole('treeitem', { name: new RegExp(documentName) });
-  await row.locator('button[aria-haspopup="true"]').click();
+  await row.getByRole('button', { name: new RegExp(`^More options for ${documentName}$`) }).click();
   return controls;
 }
 

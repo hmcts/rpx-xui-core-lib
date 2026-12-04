@@ -1,7 +1,9 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, of, Subject } from 'rxjs';
-import { catchError, debounceTime, switchMap, takeUntil } from 'rxjs/operators';
+import cloneDeep from 'lodash/cloneDeep.js';
+import isEqual from 'lodash/isEqual.js';
+import { catchError, debounceTime, map, switchMap, takeUntil } from 'rxjs/operators';
 import { FindAPersonService, JudicialUserModel } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 @Component({
@@ -33,6 +35,7 @@ export class SearchJudicialsComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
   private readonly searchRequests$ = new Subject<string | null>();
   private latestSearchTerm = '';
+  private searchGeneration = 0;
 
   constructor(private readonly judicialService: FindAPersonService, formBuilder: FormBuilder) {
     this.formGroup = formBuilder.group({
@@ -46,12 +49,29 @@ export class SearchJudicialsComponent implements OnInit, OnDestroy {
     if (this.control) {
       this.formGroup.controls.selectedFormControl = this.control;
       this.formGroup.controls.formControl.setValue(this.getControlValueDisplayText(), { emitEvent: false });
-      this.control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      const control = this.control;
+      let previousValue = cloneDeep(control.value);
+      control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+        const changed = !isEqual(previousValue, value);
+        previousValue = cloneDeep(value);
+        if (!changed && !control.pristine) return;
+        ++this.searchGeneration;
         this.formGroup.controls.formControl.setValue(this.getControlValueDisplayText(), { emitEvent: false });
+        this.latestSearchTerm = '';
+        this.displayedJudicials = [];
+        this.searchRequests$.next(null);
+        this.searchInProgress = false;
+        this.showAutocomplete = false;
       });
     }
 
-    this.keyUpSubject$.pipe(debounceTime(500), takeUntil(this.destroy$)).subscribe(value => this.search(value));
+    this.keyUpSubject$.pipe(
+      map(value => ({ value, generation: this.searchGeneration })),
+      debounceTime(500),
+      takeUntil(this.destroy$),
+    ).subscribe(({ value, generation }) => {
+      if (generation === this.searchGeneration) this.search(value);
+    });
     this.searchRequests$.pipe(
       switchMap(term => term
         ? this.searchJudicials(term, this.serviceId).pipe(catchError(() => of([])))
@@ -88,6 +108,8 @@ export class SearchJudicialsComponent implements OnInit, OnDestroy {
   public onKeyUp(event: Event): void {
     const input = event.target as HTMLInputElement | null;
     if (!input || typeof input.value !== 'string') return;
+    // Parent validation can run before the search debounce.
+    this.formGroup.controls.selectedFormControl.markAsDirty();
     // Cancel the active request at input time, not after the debounce window.
     this.searchRequests$.next(null);
     this.displayedJudicials = [];

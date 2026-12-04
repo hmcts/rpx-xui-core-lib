@@ -5,7 +5,7 @@ import { lstat, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { prepareTranslationCounterpart } from '../scripts/translation-counterpart.mjs';
+import { prepareTranslationCounterpart, prepareVendoredTranslationCounterpart } from '../scripts/translation-counterpart.mjs';
 
 const repository = 'https://github.com/hmcts/rpx-xui-translation.git';
 const project = 'projects/rpx-xui-translation-core-facade';
@@ -186,4 +186,58 @@ test('rejects an existing output directory and an unrelated profile repository',
   await assert.rejects(prepareTranslationCounterpart(options), /fresh/);
   options.profile.repository = 'https://example.invalid/unrelated.git';
   await assert.rejects(prepareTranslationCounterpart(options), /repository/);
+});
+
+async function vendoredFixture(t) {
+  const root = await mkdtemp(join(tmpdir(), 'core-translation-vendored-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const source = join(root, 'snapshot');
+  await mkdir(source);
+  const packageJson = { name: 'rpx-xui-translation', version: '0.0.0-core-preview.0', private: true,
+    peerDependencies: { '@hmcts/rpx-xui-core-lib': '0.0.0' }, files: names.filter(name => name !== 'package.json') };
+  const contents = { 'LICENCE': 'Pinned upstream licence\n', 'index.d.ts': "export * from '@hmcts/rpx-xui-core-lib/i18n';\n",
+    'index.mjs': "export * from '@hmcts/rpx-xui-core-lib/i18n';\n", 'package.json': JSON.stringify(packageJson, null, 2) + '\n' };
+  for (const [name, value] of Object.entries(contents)) await writeFile(join(source, name), value);
+  const profile = { repository, upstreamCommit: '5'.repeat(40), files: Object.fromEntries(Object.entries(contents).map(([name, value]) => [name, sha256(Buffer.from(value))])) };
+  return { source, output: join(root, 'packed'), profile };
+}
+
+test('vendored counterpart packs exactly four frozen files without claiming a live Git checkout', async t => {
+  const options = await vendoredFixture(t);
+  const result = await prepareVendoredTranslationCounterpart(options);
+  assert.deepEqual(result.evidence.sourceFiles, options.profile.files);
+  assert.equal(result.evidence.upstreamCommit, options.profile.upstreamCommit);
+  assert.equal(Object.hasOwn(result.evidence, 'sourceSha'), false);
+  assert.equal(result.evidence.sha256, sha256(await readFile(result.tarball)));
+  const entries = spawnSync('/usr/bin/tar', ['-tzf', result.tarball], { encoding: 'utf8' });
+  assert.equal(entries.status, 0, entries.stderr);
+  assert.deepEqual(entries.stdout.trim().split('\n').sort(), names.map(name => `package/${name}`).sort());
+});
+
+test('vendored counterpart refuses bytes that differ from the pinned snapshot', async t => {
+  const options = await vendoredFixture(t);
+  await writeFile(join(options.source, 'index.mjs'), 'changed bytes\n');
+  await assert.rejects(prepareVendoredTranslationCounterpart(options), /input hash/);
+});
+
+test('vendored counterpart never executes an npm shadow from PATH', async t => {
+  const options = await vendoredFixture(t);
+  const bin = join(options.output, '..', 'shadow-bin');
+  const marker = join(bin, 'executed');
+  await mkdir(bin);
+  await writeFile(join(bin, 'npm'), '#!/bin/sh\n/usr/bin/touch "$COUNTERPART_NPM_MARKER"\nexit 19\n', { mode: 0o755 });
+  const previousPath = process.env.PATH;
+  const previousMarker = process.env.COUNTERPART_NPM_MARKER;
+  try {
+    process.env.PATH = `${bin}:${previousPath ?? ''}`;
+    process.env.COUNTERPART_NPM_MARKER = marker;
+    const result = await prepareVendoredTranslationCounterpart(options);
+    assert.equal(result.evidence.upstreamCommit, options.profile.upstreamCommit);
+    await assert.rejects(lstat(marker), { code: 'ENOENT' }, 'The npm PATH shadow must never execute');
+  } finally {
+    if (previousPath === undefined) delete process.env.PATH;
+    else process.env.PATH = previousPath;
+    if (previousMarker === undefined) delete process.env.COUNTERPART_NPM_MARKER;
+    else process.env.COUNTERPART_NPM_MARKER = previousMarker;
+  }
 });

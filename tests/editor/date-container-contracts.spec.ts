@@ -10,9 +10,11 @@ import { CaseField, FieldType, FormatTranslatorService } from '@hmcts/rpx-xui-co
 import { DateInputComponent, DateInputModule } from '@hmcts/rpx-xui-core-lib/case/editor-date';
 import { CaseFieldService, DatetimePickerComponent, PaletteUtilsModule, WriteDateContainerFieldComponent, WriteDateFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { FieldTypeSanitiser, FormValueService, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { MAT_DATE_FORMATS } from '@angular/material/core';
+import { CUSTOM_MOMENT_FORMATS } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/datetime-picker/datetime-picker-utils';
 import { BehaviorSubject, of } from 'rxjs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 export const registered = true;
 
@@ -28,9 +30,9 @@ class DateContainerHost {
 let fixture: ComponentFixture<DateContainerHost> | undefined;
 afterEach(() => { fixture?.destroy(); fixture = undefined; });
 
-async function mount(type: 'Date' | 'DateTime', format?: string) {
+async function mount(type: 'Date' | 'DateTime', format?: string, stabilize = true) {
   await TestBed.configureTestingModule({
-    imports: [CommonModule, ReactiveFormsModule, PaletteUtilsModule, DateInputModule, MatButtonModule,
+    imports: [CommonModule, ReactiveFormsModule, PaletteUtilsModule, DateInputModule, MatButtonModule, RpxTranslationPipeModule,
       NgxMatDatepickerActions, NgxMatDatepickerApply, NgxMatDatepickerInput, NgxMatDatepickerToggle, NgxMatDatetimepicker],
     declarations: [DateContainerHost, WriteDateContainerFieldComponent, WriteDateFieldComponent, DatetimePickerComponent],
     providers: [provideNoopAnimations(), provideCoreMarkdown(), FormatTranslatorService, CaseFieldService,
@@ -46,8 +48,10 @@ async function mount(type: 'Date' | 'DateTime', format?: string) {
   expect(host.field.dateTimeEntryFormat).toBe(format ?? null);
   document.body.appendChild(fixture.nativeElement);
   fixture.detectChanges();
-  await fixture.whenStable();
-  fixture.detectChanges();
+  if (stabilize) {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
   return { fixture, host };
 }
 
@@ -111,4 +115,43 @@ describe('Date container public composition', () => {
       expect(submitted(host)).toEqual({ eventDate: expected, safe: 'Keep this note' });
     });
   }
+
+  it('Datetime picker owns an isolated date-format object for each component', async () => {
+    const { fixture } = await mount('DateTime', 'DD/MM/YYYY HH:mm');
+    const picker = fixture.debugElement.query(By.directive(DatetimePickerComponent));
+    const formats = picker.injector.get(MAT_DATE_FORMATS);
+
+    expect(formats).not.toBe(CUSTOM_MOMENT_FORMATS);
+    expect(formats.parse).not.toBe(CUSTOM_MOMENT_FORMATS.parse);
+    expect(formats.display).not.toBe(CUSTOM_MOMENT_FORMATS.display);
+    expect(CUSTOM_MOMENT_FORMATS.parse.dateInput).toBe('DD-MM-YYYY HH:mm:ss');
+    expect(CUSTOM_MOMENT_FORMATS.display.dateInput).toBe('DD-MM-YYYY HH:mm:ss');
+  });
+
+  it('Datetime picker translates its input accessible name instead of exposing a pipe expression', async () => {
+    const { fixture } = await mount('DateTime', 'DD/MM/YYYY HH:mm');
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('.datepicker-container input')!;
+    const root = fixture.nativeElement as HTMLElement;
+    const label = root.querySelector(`#${input.getAttribute('aria-labelledby')}`);
+    const description = root.querySelector(`#${input.getAttribute('aria-describedby')}`);
+
+    expect(input.getAttribute('aria-label')).toBeNull();
+    expect(label?.textContent).toContain('Event date');
+    expect(description?.textContent).not.toContain('| rpxTranslate');
+    expect(description?.textContent).toContain('DD/MM/YYYY HH:mm');
+    expect(description?.textContent).toContain('Please enter a date and time in the format');
+  });
+
+  it('Datetime picker cancels its deferred formatting and status subscription on destroy', async () => {
+    const { fixture } = await mount('DateTime', 'DD/MM/YYYY HH:mm', false);
+    const picker = fixture.debugElement.query(By.directive(DatetimePickerComponent)).componentInstance as DatetimePickerComponent;
+    const setFormat = vi.spyOn(picker, 'setDateTimeFormat');
+    const statusChanges = picker.dateControl.statusChanges as unknown as { observers: unknown[] };
+
+    expect(statusChanges.observers).toHaveLength(1);
+    fixture.destroy();
+    expect(statusChanges.observers).toHaveLength(0);
+    await new Promise(resolve => setTimeout(resolve, 1050));
+    expect(setFormat).not.toHaveBeenCalled();
+  });
 });

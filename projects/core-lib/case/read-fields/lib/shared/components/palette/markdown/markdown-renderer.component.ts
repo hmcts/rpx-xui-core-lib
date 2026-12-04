@@ -20,7 +20,9 @@ export class MarkdownRendererComponent implements OnChanges, AfterViewInit, OnDe
     private readonly renderer: Renderer2,
     private readonly errorHandler: ErrorHandler,
     private readonly viewContainerRef: ViewContainerRef
-  ) {}
+  ) {
+    if (markdownService.parse === MarkdownService.prototype.parse) markdownPolicy(markdownService);
+  }
 
   public ngOnChanges(): void { void this.render(); }
   public ngAfterViewInit(): void { this.reload = this.markdownService.reload$.subscribe(() => { void this.render(); }); }
@@ -84,7 +86,12 @@ export class MarkdownRendererComponent implements OnChanges, AfterViewInit, OnDe
     const url = href || '';
     const text = tokens?.map(token => token.raw).join('') || url;
     if (!text || text === url) {
-      const origin = new URL(url, window.location.href).origin;
+      let origin: string;
+      try {
+        origin = new URL(url, window.location.href).origin;
+      } catch {
+        return text;
+      }
       return origin === window.location.origin || url.startsWith('/') ? `<a href="${url}">${url}</a>` : url;
     }
     return hasExplicitLink ? `<a href="${url}">${text}</a>` : text;

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { LoadingService } from '../../../../services/loading/loading.service';
 
@@ -7,22 +7,18 @@ import { LoadingService } from '../../../../services/loading/loading.service';
   templateUrl: './multiple-tasks-exist.component.html',
   standalone: false
 })
-export class MultipleTasksExistComponent implements OnInit {
+export class MultipleTasksExistComponent {
 
   public caseId: string;
   public jurisdiction: string;
   public caseType: string;
 
-  constructor(private readonly route: ActivatedRoute, private readonly loadingService: LoadingService) {
+  constructor(private readonly route: ActivatedRoute, _loadingService: LoadingService) {
+    // Keep the legacy constructor injection slot while this page owns no spinner token.
+    void _loadingService;
     this.caseId = this.route.snapshot.data.case.case_id;
     this.jurisdiction = this.route.snapshot.data.case.case_type.jurisdiction.id;
     this.caseType = this.route.snapshot.data.case.case_type.id;
   }
 
-  public ngOnInit() {
-    // Check if the loading service has a shared spinner
-    if (this.loadingService.hasSharedSpinner()){
-      this.loadingService.unregisterSharedSpinner();
-    }
-  }
 }

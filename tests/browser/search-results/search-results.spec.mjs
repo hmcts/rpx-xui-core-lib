@@ -71,7 +71,8 @@ test('search results gallery translates every column heading while keeping case 
       Reference: 'Cyfeirnod',
       Party: 'Plaid',
       Date: 'Dyddiad',
-      Summary: 'Crynodeb'
+      Summary: 'Crynodeb',
+      'Safe emphasis': 'TRANSLATED USER CONTENT'
     };
     for (const fieldType of fieldTypes) translations[`Party ${fieldType}`] = `Plaid ${fieldType}`;
     const phrases = route.request().postDataJSON().phrases;
@@ -93,7 +94,9 @@ test('search results gallery translates every column heading while keeping case 
 
     const result = page.locator('ccd-search-result');
     await expect.poll(() => requestedPhrases).toEqual(expect.arrayContaining([`Party ${fieldType}`]));
+    expect(requestedPhrases).not.toContain('Safe emphasis');
     await expect(result.locator('.search-result-column-label')).toHaveText(['Cyfeirnod', 'Plaid', 'Dyddiad', 'Crynodeb', `Plaid ${fieldType}`]);
     await expect(result.locator('table > tbody').first()).toContainText('Safe emphasis');
+    await expect(result.locator('table > tbody').first()).not.toContainText('TRANSLATED USER CONTENT');
   }
 });

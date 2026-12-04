@@ -33,9 +33,13 @@ export class LoadingService {
     return this.sharedSpinners.length > 0;
   }
 
-  public unregisterSharedSpinner(): void {
-    this.registered.delete(this.sharedSpinners[0]);
-    this.sharedSpinners.shift();
+  public unregisterSharedSpinner(spinnerId?: string): void {
+    const spinnerIndex = spinnerId === undefined ? 0 : this.sharedSpinners.indexOf(spinnerId);
+    if (spinnerIndex < 0 || spinnerIndex >= this.sharedSpinners.length) {
+      return;
+    }
+    const [releasedSpinner] = this.sharedSpinners.splice(spinnerIndex, 1);
+    this.registered.delete(releasedSpinner);
     this.loading.next(this.registered.size > 0);
   }
 

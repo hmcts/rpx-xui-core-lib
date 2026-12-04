@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "scope": {
     "complete": false,
-    "description": "Curated 68 public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
-    "coreReference": "Core required IDs in tests/contracts.json; baseline 08f10184c34a4da5620bd45c4cef680527e3d276 with adjacent public-composition assertions. This record is not executed-test evidence."
+    "description": "Curated public behavior groups from four current source-library snapshots. This is a partial disposition cross-reference, not complete legacy scenario coverage, a test run, owner approval or consumer acceptance. Remaining legacy contracts must be reconciled before claiming parity.",
+    "coreReference": "Core required IDs in tests/contracts.json and the direct assertions cited by each group. This is a disposition cross-reference; executed reports and their source identity are separate evidence."
   },
   "sources": {
     "common": {
@@ -355,6 +355,13 @@
         {
           "lane": "i18nUnit",
           "id": "RpxTranslationService language changes does not replace English with a stale failed-request fallback"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback"
+          }
         }
       ],
       "entryPoints": [
@@ -365,7 +372,8 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
         "tests/i18n/lib/rpx-translation.language.spec.ts",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "tests/browser/i18n/parity.spec.mjs"
       ],
       "owner": {
         "role": "Translation capability maintainer and SDET",
@@ -1389,7 +1397,7 @@
         },
         {
           "lane": "refDataUnit",
-          "id": "reference data service-code errors cache the empty fallback without retry"
+          "id": "reference data service-code errors return an empty fallback and retry on next use"
         },
         {
           "lane": "refDataUnit",
@@ -1527,7 +1535,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
-            "selects Yes/No metadata and matches each input’s initial letter case from one request",
+            "selects Yes/No metadata and matches each input\u2019s initial letter case from one request",
             "restores original Yes/No inputs after a successful response without answer metadata"
           ]
         }
@@ -1535,7 +1543,7 @@
       "core": [
         {
           "lane": "i18nUnit",
-          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
+          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input\u2019s initial letter case from one request"
         },
         {
           "lane": "i18nUnit",
@@ -1596,6 +1604,13 @@
             "projectName": "chromium",
             "title": "aligned: core replaces an expired cache row written by published legacy"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty"
+          }
         }
       ],
       "entryPoints": [
@@ -1606,7 +1621,8 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
         "tests/cache-upgrade/cache.spec.mjs",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "tests/browser/i18n/parity.spec.mjs"
       ],
       "owner": {
         "role": "Translation capability maintainer and SDET",
@@ -2217,7 +2233,7 @@
     {
       "id": "toolkit-case-flag-update",
       "family": "toolkit",
-      "contract": "Updating an existing case flag preserves permitted status progression, required comments and reasons, external-user inactivity, and the selected flag payload.",
+      "contract": "Updating an existing case flag preserves permitted status progression, required comments and reasons, external-user inactivity, and the selected flag payload. Formatted baselines remain independent and English source descriptions survive discarding translation-step drafts.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
@@ -2268,18 +2284,40 @@
         {
           "lane": "editorUnit",
           "id": "Case flag update contracts accepts a 200-character status reason and rejects one character over the supported limit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation restores an abandoned nested flag edit after hydration and selection of another flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation detaches nested aliased baselines before subsequent edits"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation detaches root aliased baselines before subsequent edits"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation preserves the English Other description through unchecked translation and re-entry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/read-fields"
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises the update component validation and event contract plus the parent writer payload directly with native form objects. It preserves Toolkit-supported decisions without porting its Jasmine rendering scaffolding.",
+      "rationale": "Core exercises update validation and parent persistence with real native forms. It intentionally corrects formatted/raw aliasing and English-description loss, preserving status/reason rules, unrelated raw root keys and current Welsh checkbox clearing behavior.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag.component.spec.ts",
         "tests/editor/flag-update-contract.spec.ts",
         "tests/contracts.json",
-        "tests/feature-evidence-map.json"
+        "tests/feature-evidence-map.json",
+        "tests/editor/flag-data-retention.spec.ts",
+        "docs/migration-reference.md"
       ],
       "owner": {
         "role": "Toolkit capability maintainer and SDET",
@@ -2287,7 +2325,10 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "Current Welsh checkbox clearing behavior is retained; whether pre-existing Welsh translations should be deleted remains a product-policy question.",
+        "Native production-sequence tests do not establish real consumer integration or recover historical baselines already overwritten."
+      ]
     },
     {
       "id": "toolkit-full-access-case-viewer-composition",
@@ -2974,7 +3015,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec’s “should reset all errors” case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
+      "rationale": "Core ports the Toolkit service scenarios into its Node 24 Vitest contract lane and adds collection-row coverage for both supported control shapes. The source spec\u2019s \u201cshould reset all errors\u201d case tests Angular FormGroup.reset directly and does not exercise FormErrorService, so it is not counted as migrated service coverage.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-error.service.spec.ts",
         "tests/editor/form-error-service-coverage.spec.ts"
@@ -3033,7 +3074,7 @@
     {
       "id": "toolkit-event-start-multiple-tasks-page",
       "family": "toolkit",
-      "contract": "When a user is redirected because an event can complete multiple tasks, the error page retains the resolved case identity, releases only a registered shared spinner, and provides an accessible return to the case tasks tab.",
+      "contract": "When an event can complete multiple tasks, the page retains resolved case identity and an accessible return to case tasks. The operation that acquired a spinner releases it; an outcome page does not clear another operation's spinner.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
@@ -3048,15 +3089,15 @@
       "core": [
         {
           "lane": "editorUnit",
-          "id": "Multiple tasks page spinner contracts uses the resolved case identity on the error page"
+          "id": "Multiple tasks page uses resolved case identity without clearing a shared spinner from another owner"
         },
         {
           "lane": "editorUnit",
-          "id": "Multiple tasks page spinner contracts unregisters the shared spinner when one is active"
+          "id": "Case event lifecycle releases only its shared spinner and event lock when event-start renders a task outcome"
         },
         {
           "lane": "editorUnit",
-          "id": "Multiple tasks page spinner contracts does not unregister a spinner when none is active"
+          "id": "Case event lifecycle releases the event spinner on owner teardown without clearing another operation"
         },
         {
           "lane": "editorDrivers",
@@ -3070,7 +3111,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core preserves the component lifecycle contract and extends the source unit assertions with a real Chromium render of the error summary, heading and route link. The journey uses synthetic case details and does not establish consumer routing or assistive-technology acceptance.",
+      "rationale": "Core deliberately replaces the legacy outcome-page global spinner cleanup with operation-owned release, preventing an unrelated concurrent operation from losing its loading state. Real lifecycle tests cover route outcomes and owner teardown; the outcome component retains case identity and a return link. The Chromium journey uses synthetic case details and does not establish consumer service wiring or assistive-technology acceptance.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
         "tests/editor/event-start-resolution.spec.ts",
@@ -4077,6 +4118,1823 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Model-level assertions run in the Chromium editor lane. Real consumer form integration and complete conditional-show/parser scenario parity remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-search-criteria-privacy",
+      "family": "toolkit",
+      "contract": "Search applies current values and retains non-sensitive preferences without restoring unowned saved criteria; cleanup failure is observable and never enables reuse.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-filters/search-filters.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should select the first caseType from local storage",
+            "should select the first caseType from newly selected jurisdiction if nothing in local storage",
+            "should select the first caseType from newly selected jurisdiction if different in local storage already",
+            "should select the caseType when no local storage is present",
+            "should remove local storage once reset button is clicked"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters renders ordered CCD writers with a conditional nested control and preserves Apply and Reset"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters restores saved preferences without reusing legacy search criteria"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters recovers from malformed compressed jurisdiction storage"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters discards malformed legacy criteria before loading definition defaults"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters ignores malformed saved case type and uses the first available type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters does not reuse legacy criteria written after initialization"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters keeps Apply disabled when search input metadata fails and accepts a later selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters applies fixed-list and multi-select values from CCD search metadata"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters applies an edited text collection through the expanded search writer"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters focuses only the explicitly chosen Core results heading on keyboard Apply"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters ignores an unavailable saved jurisdiction without deleting it and accepts a current selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters uses the sole current jurisdiction when its saved jurisdiction is unavailable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters keeps an empty jurisdiction list usable when a saved jurisdiction is unavailable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters forwards a user jurisdiction selection through the public wrapper output"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters removes 'object' legacy criteria when no jurisdictions are available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters removes 'array' legacy criteria when no jurisdictions are available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters removes 'malformed' legacy criteria when no jurisdictions are available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters keeps filtering usable when removing legacy criteria is denied"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Case Search gallery applies list choices and clears stored filters on Reset",
+            "feature": "search-filters"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Case Search gallery applies a collection item and focuses the chosen result heading",
+            "feature": "search-filters"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection",
+            "feature": "search-filters"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Case Search gallery discards legacy criteria on reload while retaining saved preferences"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Case Search gallery clears legacy criteria before a jurisdiction is selected"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retains current Apply/form/default and preference contracts while intentionally retiring ownerless criteria persistence. Exact-key cleanup is best effort; a denied cleanup warns without criteria, and Core never reads or writes that key. No sessionStorage substitution or unverified identity hash is introduced.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-filters/search-filters.component.spec.ts",
+        "tests/editor/search-filters.spec.ts",
+        "tests/browser/search-filters/search-filters.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This is a behavior-level cross-reference, not a complete port of the source SearchFilters component suite.",
+        "Reload/component-recreation no longer restores entered criteria. Denied deletion can leave the legacy value on disk. Other writers and actual consumer logout or mixed-version identity wiring are not established by gallery tests."
+      ]
+    },
+    {
+      "id": "toolkit-form-validator-parity",
+      "family": "toolkit",
+      "contract": "Mandatory/optional text and rich-text controls retain Toolkit validation behavior, including Markdown patterns, limits and custom validated field types.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-validators.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should not add REQUIRED validator for OPTIONAL fields",
+            "should validate for OPTIONAL fields",
+            "should return add REQUIRED validator for MANDATORY fields",
+            "should not add a required validator to a mandatory JudicialUser complex group",
+            "should not add a required validator to a mandatory StaffUser complex group",
+            "should validate text field for MANDATORY with regular expression",
+            "should validate text field for MANDATORY without regular expression",
+            "should validate text field for MANDATORY with min and max",
+            "should validate text field for MANDATORY with email",
+            "should return add Markdown validator for MANDATORY fields",
+            "should return add Markdown validator for MANDATORY fields - autolinks",
+            "should return add Markdown validator for MANDATORY fields - bare www autolinks",
+            "should return add Markdown validator for MANDATORY fields - inline multi brackets",
+            "should return add Markdown validator for MANDATORY fields - reference box pattern",
+            "should return add Markdown validator for MANDATORY fields - reference url pattern",
+            "should return add Markdown validator for MANDATORY fields - reference url pattern with multi brackets",
+            "should return add Markdown validator for MANDATORY fields - reference url pattern with title",
+            "should return add Markdown validator for OPTIONAL fields",
+            "should return add Markdown validator for OPTIONAL fields - TextArea",
+            "should return add Markdown validator for OPTIONAL fields - RichTextArea",
+            "should allow legal placeholders followed by slash-separated alternatives in RichTextArea fields",
+            "should allow bracketed legal text separated by whitespace in RichTextArea fields",
+            "should continue to reject adjacent Markdown reference syntax in RichTextArea fields",
+            "should return add Markdown validator for MANDATORY fields - TextArea",
+            "should return add Markdown validator for MANDATORY fields - RichTextArea",
+            "should add Markdown validator for the specified control path"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should not add REQUIRED validator for OPTIONAL fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should validate for OPTIONAL fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add REQUIRED validator for MANDATORY fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should not add a required validator to a mandatory JudicialUser complex group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should not add a required validator to a mandatory StaffUser complex group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should validate text field for MANDATORY with regular expression"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should validate text field for MANDATORY without regular expression"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should validate text field for MANDATORY with min and max"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should validate text field for MANDATORY with email"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - autolinks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - bare www autolinks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - inline multi brackets"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - reference box pattern"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - reference url pattern"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - reference url pattern with multi brackets"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - reference url pattern with title"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for OPTIONAL fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for OPTIONAL fields - TextArea"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for OPTIONAL fields - RichTextArea"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should allow legal placeholders followed by slash-separated alternatives in RichTextArea fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should allow bracketed legal text separated by whitespace in RichTextArea fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should continue to reject adjacent Markdown reference syntax in RichTextArea fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - TextArea"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should return add Markdown validator for MANDATORY fields - RichTextArea"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity should add Markdown validator for the specified control path"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity leaves mandatory Date fields to their type-specific validator"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity leaves mandatory MoneyGBP fields to their type-specific validator"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity leaves mandatory Label fields to their type-specific validator"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValidatorsService Toolkit parity still requires a generic mandatory Complex field"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserves all 26 expanded original scenarios and assertions using real Angular FormControl/FormGroup objects and public Core imports. Four additional boundary cases verify custom-validated field passthrough and generic mandatory Complex validation. A local typed field fixture replaces the upstream test factory; no validator runtime changes are needed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-validators.service.spec.ts",
+        "tests/editor/form-validators-toolkit-parity.spec.ts",
+        "tests/editor/form-validation-sanitiser-branch-slice.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Control-level browser execution does not establish every consuming application validation message or integration. The legacy title-pattern example proves rejection, not the parser distinction between a URL destination and optional title."
+      ]
+    },
+    {
+      "id": "toolkit-judicial-saved-identity",
+      "family": "toolkit",
+      "contract": "Saved judicial identity survives focus and dismissal, while unselected replacement strings clear stale identity keys.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should load judicial user",
+            "should clear the field if the user searches for a judicial user but makes no selection",
+            "should clear the CaseField value, and idamId and personalCode values if the user clears the judicial user field"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle registers mandatory auxiliary validation without changing case keys or a safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle registers optional auxiliary validation without changing case keys or a safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle uses the base case type and service-name fallback before selecting actual identity data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle reports a search failure without terminating the later successful autocomplete search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle replaces both serialized identities when a second real autocomplete option is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears a selected identity when later text is not selected from the autocomplete"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle hydrates a saved personal code only once and displays its real name without replacing host identity data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle uses case-view identity ahead of filter identity and releases both notifier subscriptions on removal"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle cancels an older valid search and keeps only the newer actual options selectable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle replaces the auxiliary control on remount and ignores changes to the removed control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Judicial writer real control lifecycle clears a hydrated identity after unmatched replacement text loses focus"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers recover a judicial lookup error and submit both selected identity fields"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers retain a saved judicial identity after focus blur and autocomplete dismissal"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Real control and Material/gallery assertions preserve original identity fields and safe sibling data through saved hydration/focus, and retain Core unselected-string invalidation. Corrects inherited hydration/blur data loss without sticky selection state.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
+        "tests/editor/judicial-user-writer.spec.ts",
+        "tests/browser/reference-writers/reference-writers.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial behavior-group cross-reference, not complete upstream suite parity.",
+        "Hydration lookup failures and actual consumer identity/lifecycle integration are not established by the successful-hydration repair."
+      ]
+    },
+    {
+      "id": "common-hmcts-error-summary-focus",
+      "family": "common",
+      "contract": "HMCTS summary renders heading and title feedback and focuses valid fields without changing URL/history or unsaved values.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-error-summary/hmcts-error-summary.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should create",
+            "should have h2 element when there is header",
+            "should prefix document title with \"Error:\" when errors are set",
+            "should remove \"Error:\" prefix from document title when errors are cleared"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "error summary focuses the summary, links to a present field and reports missing targets as text",
+            "feature": "hmcts-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "clearing errors hides the summary and removes only the error title prefix",
+            "feature": "hmcts-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "warning state does not expose an error summary or change the page title",
+            "feature": "hmcts-shell"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-error-summary"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retains CommonLib title/header feedback and focus; native anchors provide Enter activation while preventDefault avoids Core RouterLink query/history changes. Actual routed gallery checks original URL including query and fragment, history, unsaved field and document time origin.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-error-summary/hmcts-error-summary.component.spec.ts",
+        "tests/browser/hmcts-shell/hmcts-shell.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Local gallery proves the component navigation contract, not every consumer or screen-reader acceptance.",
+        "Separate editor ErrorMessage component is outside this correction."
+      ]
+    },
+    {
+      "id": "common-search-judicials-validation-reset",
+      "family": "common",
+      "contract": "Search text survives unchanged validation; real selected-model changes and parent resets cancel stale work, and blank search clears its own model.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-judicials/search-judicials.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should call filter when input is more than 2 characters",
+            "should not filter in input characters are less then three",
+            "should reset form control and set to pristine when empty value is given"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial selection keeps the source object and emits the exact source events"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial control displays the selected model using the source formatted label"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial input follows parent control changes after initialization"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial selection appends the IDAM ID to an existing FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial request failures use the legacy empty state and later searches recover"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact judicial full-name result is selected and emitted automatically"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact judicial match appends its IDAM ID when the selected control is a FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "duplicate exact judicial names remain available for explicit selection"
+        },
+        {
+          "lane": "unit",
+          "id": "new raw judicial input cancels before debounce and destruction prevents its pending search"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial preserves typed text on unchanged FormControl validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial preserves typed text on unchanged FormArray validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial marks a raw input dirty before debounce so immediate validation preserves its text"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial parent reset cancels an input still waiting for debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial resets active lookup ownership and ignores its late response"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial preserves a cleared raw input during validation before debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial refreshes a changed parent identity even when its display label is unchanged"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial unchanged validation preserves the pending debounced query"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial changed identity cancels pending input even when its display label matches"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial blank search resets its own selected control and clears options"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "judicial lookup supports keyboard selection and an accessible name",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an exact judicial name auto-selects while retaining its visible input label",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "duplicate exact judicial names stay visible without auto-selecting either person",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "judge lookup retains unselected text during parent validation and clears on reset"
+          }
+        },
+        {
+          "lane": "package",
+          "id": "package.search-judicials-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-judicials"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retains source query thresholds, request and selection formats, and blank reset contracts. Corrects Core parent-validation text loss and proves immediate input/queued/active reset ownership, including same-label different-ID changes. Original spy-only/setup-artifact assertions are not counted as behavioral proof.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-judicials/search-judicials.component.spec.ts",
+        "tests/hearing-lookups/search-judicials.test.mjs",
+        "tests/browser/hearing-lookups/hearing-lookups.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial capability cross-reference, not a complete upstream scenario inventory.",
+        "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
+        "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-search-venue-validation-reset",
+      "family": "common",
+      "contract": "Search text survives unchanged validation; real selected-model changes and parent resets cancel stale work, and blank search clears its own model.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-venue/search-venue.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should wait for input before searching locations",
+            "should reset the selected control when the search value is undefined",
+            "should reset a dirty selected control to null and pristine on direct search('')"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues"
+        },
+        {
+          "lane": "unit",
+          "id": "venue selection keeps the source object and emits the exact source events"
+        },
+        {
+          "lane": "unit",
+          "id": "venue control displays the selected court name on initialization"
+        },
+        {
+          "lane": "unit",
+          "id": "venue input follows parent control changes after initialization"
+        },
+        {
+          "lane": "unit",
+          "id": "venue selection appends the EPIMMS ID to an existing FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "venue request failures use the legacy empty state and later searches recover"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact venue-name result is selected and emitted automatically"
+        },
+        {
+          "lane": "unit",
+          "id": "an exact venue match appends its EPIMMS ID when the selected control is a FormArray"
+        },
+        {
+          "lane": "unit",
+          "id": "duplicate exact venue names remain available for explicit selection"
+        },
+        {
+          "lane": "unit",
+          "id": "new raw venue input cancels before debounce and destruction prevents its pending search"
+        },
+        {
+          "lane": "unit",
+          "id": "venue preserves typed text on unchanged FormControl validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "venue preserves typed text on unchanged FormArray validation and clears it on reset"
+        },
+        {
+          "lane": "unit",
+          "id": "venue marks a raw input dirty before debounce so immediate validation preserves its text"
+        },
+        {
+          "lane": "unit",
+          "id": "venue parent reset cancels an input still waiting for debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "venue resets active lookup ownership and ignores its late response"
+        },
+        {
+          "lane": "unit",
+          "id": "venue preserves a cleared raw input during validation before debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "venue refreshes a changed parent identity even when its display label is unchanged"
+        },
+        {
+          "lane": "unit",
+          "id": "venue unchanged validation preserves the pending debounced query"
+        },
+        {
+          "lane": "unit",
+          "id": "venue changed identity cancels pending input even when its display label matches"
+        },
+        {
+          "lane": "unit",
+          "id": "venue undefined search resets its own selected control and clears options"
+        },
+        {
+          "lane": "unit",
+          "id": "venue empty string search resets its own selected control and clears options"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "venue lookup supports keyboard selection and unique labelled instances",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an exact venue name auto-selects while retaining its visible input label",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "duplicate exact venue names stay visible without auto-selecting either venue",
+            "feature": "hearing-lookups"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "venue lookup retains unselected text during parent validation and clears on reset"
+          }
+        },
+        {
+          "lane": "package",
+          "id": "package.search-venue-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-venue"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retains source query thresholds, request and selection formats, and blank reset contracts. Corrects Core parent-validation text loss and proves immediate input/queued/active reset ownership, including same-label different-ID changes. Original spy-only/setup-artifact assertions are not counted as behavioral proof.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-venue/search-venue.component.spec.ts",
+        "tests/hearing-lookups/search-venue.test.mjs",
+        "tests/browser/hearing-lookups/hearing-lookups.spec.mjs",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial capability cross-reference, not a complete upstream scenario inventory.",
+        "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
+        "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-launch-darkly-context-lifecycle",
+      "family": "common",
+      "contract": "Default, live and one-shot flag methods remain; identical effective contexts do not reset ready state, while changed or failed identities keep isolation and retry.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/feature-toggle/launch-darkly.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should emit the default value before ready and the variation after ready",
+            "should update a cached value when the feature change event fires",
+            "should suppress duplicate cached values while allowing a changed value",
+            "should emit getValueOnce only after ready",
+            "should return the synchronous SDK variation with its default",
+            "should provide boolean and array defaults through the convenience methods"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService resolves the SDK factory from the Angular injection token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService uses the anonymous context when the caller passes no user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService uses the current context, emits defaults then live values, and observes flag changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies one SDK client and ignores completion from an older identity request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService getValueOnce completes after its first ready value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService closes the old client when the client ID changes and ignores its late events"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService returns the safe default when re-identification fails instead of exposing old-context flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService accepts the current successful identify after an unrelated SDK error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService closes its client and ignores pending identify work when destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService retains ready flag values without identify or default flicker for an equivalent full context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService does not identify an equivalent context again while the initial client is becoming ready"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService shares an equivalent in-flight identity request without invalidating its completion"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies the same key when its roles context changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies the same key when its orgId context changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService re-identifies the same key when its custom context changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService retries an identical context after identify fails without exposing the previous flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService detects caller mutation of the original context instead of comparing a shared reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService rejects stale identify completion after an SDK error and a newer context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService supplies boolean and array defaults through the public convenience methods"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/launch-darkly"
+      ],
+      "disposition": "redesign",
+      "rationale": "Preserves public flag observation/default methods while isolating the optional SDK, reusing one client and rejecting stale identities. New paired-failure checks prove equivalent full context no-op before generation/reset, including initial/in-flight calls. Context snapshot resists caller mutation; changed attributes and failed-identify retry remain covered.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/feature-toggle/launch-darkly.service.spec.ts",
+        "tests/editor/feature-toggle/launch-darkly.spec.ts",
+        "projects/core-lib/ui/launch-darkly/launch-darkly.service.ts",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Controlled SDK client tests are not live LaunchDarkly project, network-policy or consumer-provider acceptance.",
+        "No production flicker frequency is measured; complete legacy parity is not claimed."
+      ]
+    },
+    {
+      "id": "toolkit-page-validation-source-contracts",
+      "family": "toolkit",
+      "contract": "Page validation checks actual optional/mandatory document and suffixed user controls, excludes hidden/read-only fields and preserves form state.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/page-validation.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should allow empty values when field is OPTIONAL",
+            "should be invalid with empty document field when field is MANDATORY and not hidden",
+            "should allow empty document fields when MANDATORY and field is hidden",
+            "should allow empty document fields when OPTIONAL and field is not hidden",
+            "should allow empty document fields when OPTIONAL and field is hidden",
+            "should allow empty document fields when OPTIONAL",
+            "should not allow empty document fields when MANDATORY",
+            "should allow empty JudicialUser field when OPTIONAL",
+            "should not allow empty JudicialUser field when MANDATORY",
+            "should not allow empty StaffUser field when MANDATORY"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract reports invalid visible fields and excludes readonly fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects a missing visible mandatory Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing hidden mandatory Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing visible optional Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract accepts a missing hidden optional Document while preserving its safe sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract allows an absent optional non-document control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract allows an absent optional Document with no show condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects an absent mandatory Document with no show condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract allows an empty optional JudicialUser control using its legacy suffixed control name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects an empty mandatory JudicialUser control using its legacy suffixed control name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Page validation migration contract rejects an empty mandatory StaffUser control using its legacy suffixed control name"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Six missing original scenarios use real CaseFieldService/models/Angular controls alongside existing visible/hidden Document checks. User-control cases pair invalid and valid states so absent/wrong control lookup cannot masquerade as success. Deliberately wrong suffixes fail all three strengthened user-control checks; source was restored exactly. No PageValidation runtime change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/page-validation.service.spec.ts",
+        "tests/editor/page-validation.spec.ts",
+        "docs/migration-reference.md"
+      ],
+      "owner": {
+        "role": "Toolkit validation maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Service/control checks do not establish complete event validation or every consumer integration.",
+        "The overall legacy disposition remains partial, not complete library parity."
+      ]
+    },
+    {
+      "id": "toolkit-event-start-assignment-routing",
+      "family": "toolkit",
+      "contract": "Owned task selection routes the real event-start state machine to the event and writes exact task/user/language context; unassigned, foreign and ambiguous assignments do not start the event.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/services/event-start-state-machine.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "allows an owned task from the task tab",
+            "allows the single owned task from the event dropdown",
+            "routes an unassigned task to its error page",
+            "routes a task assigned to another user to its error page"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity task tab selects its owned task among multiple assignments"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity event dropdown selects the only owned task"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity legacy uid retains ownership and language"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity unassigned task cannot start an event"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity another user assignment cannot start an event"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event-start task routing parity ambiguous owned tasks require explicit selection"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve the active upstream outcome assertions and strengthen exact outputs, negative cases and isolation. Test-only work; no product behavior change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/services/event-start-state-machine.service.spec.ts",
+        "tests/editor/event-start-resolution.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consuming application acceptance remains required; these local controlled contracts do not establish live Work Allocation authorization or complete Toolkit test parity."
+      ]
+    },
+    {
+      "id": "toolkit-search-sort-type-empty-parity",
+      "family": "toolkit",
+      "contract": "Every supported comparator preserves numerical or case-insensitive ordering and null/undefined normalization; unsupported field types have no comparator.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/search-result/sorting/search-result-view-item-comparator-factory.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Number and MoneyGBP comparison and empty values",
+            "text-like field comparison and empty values",
+            "MultiSelectList comparison and empty values",
+            "unsupported Complex and Collection types"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search sorting migration contract compares numbers, text and multiselect values with existing null handling"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-data"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve the active upstream outcome assertions and strengthen exact outputs, negative cases and isolation. Test-only work; no product behavior change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/search-result/sorting/search-result-view-item-comparator-factory.spec.ts",
+        "tests/editor/search-sort.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consuming application acceptance remains required; these local controlled contracts do not establish live Work Allocation authorization or complete Toolkit test parity."
+      ]
+    },
+    {
+      "id": "toolkit-conditional-collection-row-prefix",
+      "family": "toolkit",
+      "contract": "Conditional fields resolve the parent row prefix and update only that row visibility and validation when its dependency changes.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/conditional-show-form.directive.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "builds collection paths from the current row container prefix"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve the active upstream outcome assertions and strengthen exact outputs, negative cases and isolation. Test-only work; no product behavior change.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/conditional-show/conditional-show-form.directive.spec.ts",
+        "tests/editor/conditional-directive.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consuming application acceptance remains required; these local controlled contracts do not establish live Work Allocation authorization or complete Toolkit test parity."
+      ]
+    },
+    {
+      "id": "common-service-message-date-window-rendering",
+      "family": "common",
+      "contract": "Service messages reject reversed and malformed end dates with indexed warnings; valid and single/unbounded ranges remain visible.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts",
+          "runner": "Pinned original common baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "reversed dates are filtered with an indexed warning",
+            "malformed dates produce an indexed error",
+            "valid, missing-start, missing-end and unbounded dates remain visible"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message date-window parity does not render a message when its start is later than its end and exposes the warning"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message date-window parity does not render a message with a malformed end date and exposes the warning"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message date-window parity renders a message inside a valid neighboring date window without a date warning"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message date-window parity renders messages with no date bounds or either single date bound"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/service-messages"
+      ],
+      "disposition": "reuse",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-messages/service-messages.component.spec.ts"
+      ],
+      "owner": {
+        "role": "common capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This bounded parent-component group does not certify every adjacent child-component or consuming-application contract."
+      ]
+    },
+    {
+      "id": "toolkit-timeline-parent-navigation",
+      "family": "toolkit",
+      "contract": "The loaded timeline opens the selected event and returns to its list; failed loading alerts without publishing an incomplete view.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-timeline/case-timeline.component.spec.ts",
+          "runner": "Pinned original toolkit baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "timeline details selection and return",
+            "failed fetch alerts without announcing a case"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case timeline rendered navigation contract opens the selected event details and returns to the same event timeline"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case timeline rendered navigation contract alerts on a failed case lookup and leaves both timeline views unrendered"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-timeline/case-timeline.component.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Rendered parent composition uses typed child stubs; child implementation and real application navigation have separate proof."
+      ]
+    },
+    {
+      "id": "toolkit-resolver-navigation-recovery",
+      "family": "toolkit",
+      "contract": "Case fetch failure recovery uses current navigation history and user roles without caching a failed case.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/case.resolver.spec.ts",
+          "runner": "Pinned original toolkit baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "event-submit404 routes to case list",
+            "ordinary404 routes to no results after prior submit navigation",
+            "non404 preserves the failure and selects the role-specific default"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case resolver navigation-dependent recovery contract returns an event-submit 404 to the case list without caching an unavailable case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case resolver navigation-dependent recovery contract sends an ordinary case 404 to no results rather than using stale event-submit history"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case resolver navigation-dependent recovery contract routes a non-404 failure through error and role-specific default pages while preserving the error"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/case.resolver.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Other cache, draft, access and successful resolution contracts are outside this history/failure slice."
+      ]
+    },
+    {
+      "id": "toolkit-progress-sequential-startup",
+      "family": "toolkit",
+      "contract": "The editor appears and receives one trigger announcement only after both startup requests succeed; either failure leaves it unavailable.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-progress/case-progress.component.spec.ts",
+          "runner": "Pinned original toolkit baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "failed case lookup prevents event lookup and announcement",
+            "failed event lookup leaves the editor unavailable",
+            "successful requests preserve child input and announcement identities"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case progress sequential startup outcomes does not request or announce an event trigger when case details fail to load"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case progress sequential startup outcomes keeps the editor unavailable and trigger unannounced when event lookup fails after case load"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case progress sequential startup outcomes renders and announces the event editor only after both sequential startup requests succeed"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-progress/case-progress.component.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Saving, validation and consuming-application integration require their own contracts."
+      ]
+    },
+    {
+      "id": "toolkit-typed-label-substitution",
+      "family": "toolkit",
+      "contract": "The real label directive composes field metadata, saved/form values and placeholder resolution for FixedList, MultiSelectList, MoneyGBP and Date.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/label-substitutor.directive.spec.ts",
+          "runner": "Pinned original toolkit baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "display labels and selection ordering",
+            "editable form values take precedence over saved values",
+            "money/date formatting and empty invalid/null values"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity interpolates a read-only FixedList case value as its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity uses the editable FixedList form value instead of the saved case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity interpolates read-only MultiSelectList values as labels in selected order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity uses editable MultiSelectList values and their labels instead of saved selections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity formats a read-only MoneyGBP case value before substituting it into the label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity formats the editable MoneyGBP value and gives it precedence over the saved case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity leaves a null MoneyGBP placeholder empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity formats a read-only Date case value before substituting it into the label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity formats the editable Date value and gives it precedence over the saved case value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/label-substitutor.directive.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This is directive-output proof rather than rendered browser proof. FixedRadioList variants and broader language/cache branches are not certified by this tranche."
+      ]
+    },
+    {
+      "id": "translation-test-mode-http-fallback",
+      "family": "translation",
+      "contract": "HTTP503 in test mode renders its diagnostic source fallback without persisting it.",
+      "legacy": [
+        {
+          "path": "playwright_tests/smoke/translation-demo.spec.ts",
+          "runner": "Pinned original translation baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "test-mode output after an HTTP failure"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts"
+      ],
+      "owner": {
+        "role": "translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The existing explicit HTTP-error fallback cache-policy difference remains separately recorded for source-owner acceptance; this test adds no new cache policy."
+      ]
+    },
+    {
+      "id": "translation-replaced-control-keyboard",
+      "family": "translation",
+      "contract": "Both language controls remain keyboard reachable and operable when the active control is destroyed and recreated.",
+      "legacy": [
+        {
+          "path": "playwright_tests/smoke/translation-demo.spec.ts",
+          "runner": "Pinned original translation baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "Tab reachability, Enter to Welsh, removed old control, Tab and Space back to English"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "switches English and Welsh with the keyboard after replacing the language control"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts"
+      ],
+      "owner": {
+        "role": "translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The gallery control is a test fixture; application-owned focus and control composition need consumer validation."
+      ]
+    },
+    {
+      "id": "translation-language-state-accessibility",
+      "family": "translation",
+      "contract": "The synthetic Core translation host has automated accessibility evidence in English and translated Welsh, with accurate phrase language.",
+      "legacy": [
+        {
+          "path": "playwright_tests/accessibility/translation-demo.a11y.spec.ts",
+          "runner": "Pinned original translation baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "English state Axe scan",
+            "Welsh state Axe scan with language attribution"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "has no Axe violations in English and translated Welsh states"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/accessibility/translation-demo.a11y.spec.ts"
+      ],
+      "owner": {
+        "role": "translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Original scans are advisory and recorded findings. The Core assertion covers its controlled host, not real Welsh content, whole-application document language or human assistive-technology acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-fixed-choice-reader-writer-values",
+      "family": "toolkit",
+      "contract": "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/read-fixed-list-field.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/read-fixed-radio-list-field.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/write-fixed-list-field.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Fixed choices preserve ordered labels, nullish reader output and programmatic form-to-select updates."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/fixed-list.pipe.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Known codes resolve to display labels; unknown and nullish codes produce empty output."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedList reader renders F as \"Female\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedList reader renders undefined as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedList reader renders null as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedRadioList reader renders F as \"Female\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedRadioList reader renders undefined as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedRadioList reader renders null as \"\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps matching code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps unknown code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps undefined code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed choice reader migration contract FixedListPipe maps null code to its display label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FixedList writer migration contract renders ordered labels and reflects null then programmatic code selection in the select"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/read-fixed-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-radio-list/read-fixed-radio-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/write-fixed-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/fixed-list.pipe.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Writer imports use the public case/editor-source entry. Presentation pipes are test doubles; real translated copy and consumer composition are outside these contracts."
+      ]
+    },
+    {
+      "id": "common-service-message-child-output-and-sanitizer",
+      "family": "common",
+      "contract": "Service-message content is sanitized and hiding emits the same message object.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "Service-message content is sanitized and hiding emits the same message object."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message child parity sanitizes dangerous HTML with Angular while preserving safe markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message child parity renders sanitized rich text and emits the exact message object when hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib service-message child parity normalizes nullish message content to an empty string"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/service-messages"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts"
+      ],
+      "owner": {
+        "role": "common capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Native public-component assertions do not replace whole-application keyboard, theme or assistive-technology validation."
+      ]
+    },
+    {
+      "id": "translation-replacement-and-late-request-composition",
+      "family": "translation",
+      "contract": "Whitespace replacements are omitted, adjacent replacements retain order and late exact subscribers share a dispatched request.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "Whitespace replacements are omitted, adjacent replacements retain order and late exact subscribers share a dispatched request."
+          ]
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "Whitespace replacements are omitted, adjacent replacements retain order and late exact subscribers share a dispatched request."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts"
+      ],
+      "owner": {
+        "role": "translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "These native compositions complement browser and real-cache tests; the complete original assertion comparison remains open.",
+        "These shared specs execute in both Translation and Editor lanes. The two lane outcomes are separate evidence, not additional distinct legacy scenarios."
+      ]
+    },
+    {
+      "id": "toolkit-case-service-history-and-profile-contracts",
+      "family": "toolkit",
+      "contract": "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/services/case-history.service.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/eventStatusService/event-status.service.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/event-trigger.resolver.spec.ts",
+          "runner": "Pinned original assertion crosswalk at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Configured history requests preserve hydrated models, event status classification and profile-load failure behavior."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity requests case history from its configured endpoint with event-view media headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity hydrates returned case history without losing nested event and tab values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity classifies both incomplete event statuses while rejecting complete and unknown statuses"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Preserve meaningful original assertions with actual Core tests. A curated mapping is not exhaustive parity or a completed execution record.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/services/case-history.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/eventStatusService/event-status.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/services/event-trigger.resolver.spec.ts"
+      ],
+      "owner": {
+        "role": "toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "CaseHistoryService and its model are internal direct source imports: the first two tests prove source behavior only, not a public export or physically installed consumer integration. Other service assertions use the public entry."
       ]
     }
   ]

@@ -18,7 +18,7 @@ test('gallery foundation styles the public input focus and validation states', a
   await page.getByRole('button', { name: 'Show error', exact: true }).click();
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('#synthetic-name-error')).toBeVisible();
-  const errorColour = 'rgb(202, 53, 53)';
+  const errorColour = 'rgb(212, 53, 28)';
   await expect(page.locator('#synthetic-name-error .govuk-error-message')).toHaveCSS('color', errorColour);
   await expect(input).toHaveCSS('border-top-color', errorColour);
   await expect(page.getByTestId('form-value')).toHaveText('Preserved form value');

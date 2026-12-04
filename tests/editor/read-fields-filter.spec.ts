@@ -169,6 +169,29 @@ describe('Read field filtering migration contract', () => {
     expect(row.value).toEqual(originalRowValue);
   });
 
+  it('removes a collection parent prefix before evaluating a read-only row condition', () => {
+    const field = (id: string, type: string, value: unknown) => Object.assign(new CaseField(), {
+      id, value,
+      field_type: Object.assign(new FieldType(), { id: type, type })
+    });
+    const status = Object.assign(field('status', 'Text', 'visible'), {
+      show_condition: 'Complex1.status="Open"'
+    });
+    const complex = field('Complex1', 'Complex', { status: 'Open' });
+    complex.field_type.complex_fields = [status];
+    const row = field('row', 'Complex', { Complex1: complex.value });
+    const collection = field('rows', 'Collection', []);
+    complex.parent = row;
+    row.parent = collection;
+
+    const result = new CoreReadFieldsFilterPipe().transform(
+      complex, false, undefined, true, {} as never, 'parent_value', ''
+    );
+
+    expect(result).toHaveLength(1);
+    expect(result[0].hidden).toBe(false);
+  });
+
   it('keeps nested populated data in the general field filter', () => {
     const field = (id: string, type: string, value: unknown, label = '') => Object.assign(new CaseField(), { id, label, field_type: { id: type, type }, value });
     const parent = field('parent', 'Complex', { nested: { child: 'value' }, empty: '' });

@@ -184,10 +184,79 @@ export class DocumentManagementService {
   }
 
   private transformDocumentUrl(documentBinaryUrl: string): string {
-    const remoteHrsPattern = new RegExp(this.appConfig.getRemoteHrsUrl());
-    documentBinaryUrl = documentBinaryUrl.replace(remoteHrsPattern, this.appConfig.getHrsUrl());
-    const remoteDocumentManagementPattern = new RegExp(this.appConfig.getRemoteDocumentManagementUrl());
-    return documentBinaryUrl.replace(remoteDocumentManagementPattern, this.getDocStoreUrl());
+    if (typeof documentBinaryUrl !== 'string' || !documentBinaryUrl || documentBinaryUrl.trim() !== documentBinaryUrl ||
+      documentBinaryUrl.startsWith('//') || /[\u0000-\u001f\u007f\\]/.test(documentBinaryUrl)) {
+      return '';
+    }
+
+    const appOrigin = typeof window !== 'undefined' ? window.location?.origin : undefined;
+    const base = appOrigin ?? 'http://localhost';
+    let source: URL;
+    try {
+      source = new URL(documentBinaryUrl, base);
+    } catch {
+      return '';
+    }
+    if (!this.isHttpUrl(source)) {
+      return '';
+    }
+
+    try {
+      const remoteHrsPattern = this.createConfiguredPattern(this.appConfig.getRemoteHrsUrl());
+      if (remoteHrsPattern) {
+        documentBinaryUrl = documentBinaryUrl.replace(remoteHrsPattern, this.appConfig.getHrsUrl());
+      }
+      const remoteDocumentManagementPattern = this.createConfiguredPattern(this.appConfig.getRemoteDocumentManagementUrl());
+      if (remoteDocumentManagementPattern) {
+        documentBinaryUrl = documentBinaryUrl.replace(remoteDocumentManagementPattern, this.getDocStoreUrl());
+      }
+    } catch {
+      return '';
+    }
+
+    let destination: URL;
+    try {
+      destination = new URL(documentBinaryUrl, base);
+    } catch {
+      return '';
+    }
+    if (!this.isHttpUrl(destination)) {
+      return '';
+    }
+
+    const allowedOrigins = this.getAllowedDocumentOrigins(appOrigin);
+    return allowedOrigins.has(destination.origin) ? documentBinaryUrl : '';
+  }
+
+  private createConfiguredPattern(pattern: string): RegExp | undefined {
+    return pattern ? new RegExp(pattern) : undefined;
+  }
+
+  private isHttpUrl(url: URL): boolean {
+    return (url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password;
+  }
+
+  private getAllowedDocumentOrigins(appOrigin: string | undefined): Set<string> {
+    const origins = new Set<string>();
+    if (appOrigin) {
+      origins.add(appOrigin);
+    }
+    const base = appOrigin ?? 'http://localhost';
+    const configuredTargets = [
+      this.appConfig.getDocumentManagementUrl(),
+      this.appConfig.getDocumentManagementUrlV2(),
+      this.appConfig.getHrsUrl()
+    ];
+    for (const target of configuredTargets) {
+      if (!target) continue;
+      try {
+        const url = new URL(target, base);
+        if (this.isHttpUrl(url)) origins.add(url.origin);
+      } catch {
+        // Ignore invalid optional targets; the final destination still fails closed.
+      }
+    }
+    return origins;
   }
 
   private normaliseMimeType(contentType: string): string {

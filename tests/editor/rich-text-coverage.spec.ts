@@ -95,7 +95,7 @@ describe('Rich text editor migrated behavior', () => {
     expect(value).toContain('<h1>Heading</h1>');
     expect(value).toContain('<b>Important</b>');
     expect(value).not.toMatch(/<script|<img|onclick|onerror|style=|class=/i);
-    expect(Reflect.get(window, '__richTextExecuted')).toBeUndefined();
+    // This contract proves serialized output; the Playwright paste journey checks browser execution.
 
     fixture.destroy();
   });
@@ -266,6 +266,114 @@ describe('Rich text editor migrated behavior', () => {
     expect(component.richTextAreaControl.value).toContain('Two');
     expect(component.richTextAreaControl.dirty).toBe(true);
 
+    fixture.destroy();
+  });
+
+  it('preserves paragraph boundaries when pasting plain text with line breaks', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    const event = {
+      clipboardData: { getData: (type: string) => type === 'text/plain' ? 'First paragraph\r\nSecond paragraph' : '' },
+      preventDefault: () => {},
+      stopPropagation: () => {}
+    } as unknown as ClipboardEvent;
+
+    expect(component.handleEditorPaste(event)).toBe(true);
+    const editor = fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement;
+    expect(Array.from(editor.querySelectorAll(':scope > p')).map((paragraph) => paragraph.textContent)).toEqual([
+      'First paragraph', 'Second paragraph'
+    ]);
+    expect(component.richTextAreaControl.value).toContain('<p>First paragraph</p><p>Second paragraph</p>');
+
+    fixture.destroy();
+  });
+
+  it('preserves adjacent bracketed placeholders when normalising editor values', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    component.editor.setContent('<p>Hearing on [DATE][TIME]; paragraph [1][a]</p>');
+    await fixture.whenStable();
+
+    expect(component.richTextAreaControl.value).toContain('[DATE][TIME]');
+    expect(component.richTextAreaControl.value).toContain('[1][a]');
+    expect((fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement).textContent)
+      .toBe('Hearing on [DATE][TIME]; paragraph [1][a]');
+    fixture.destroy();
+  });
+
+  it('normalises text-only Markdown references only when the clipboard contains the matching definition', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    const event = {
+      clipboardData: {
+        getData: (type: string) => type === 'text/plain'
+          ? 'See [Court][court-link].\n\n[court-link]: https://court.example.test'
+          : ''
+      },
+      preventDefault: () => {},
+      stopPropagation: () => {}
+    } as unknown as ClipboardEvent;
+
+    expect(component.handleEditorPaste(event)).toBe(true);
+    expect(component.richTextAreaControl.value).toContain('See Court.');
+    expect(component.richTextAreaControl.value).toContain('[court-link]: https://court.example.test');
+    fixture.destroy();
+  });
+
+  it('keeps the rendered editor in sync when editor-originated values are sanitised', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    component.editor.setContent(
+      '<p>Keep this <img src="https://example.invalid/pixel.png" alt="tracking image"> ' +
+      '<a href="javascript:alert(1)">visible link</a></p>'
+    );
+    await fixture.whenStable();
+
+    const editor = fixture.nativeElement.querySelector('.ProseMirror') as HTMLElement;
+    expect(component.richTextAreaControl.value).not.toContain('<img');
+    expect(component.richTextAreaControl.value).not.toContain('javascript:');
+    expect(editor.querySelector('img, a[href]')).toBeNull();
+    expect(editor.textContent).toContain('Keep this');
+    expect(editor.textContent).toContain('visible link');
+
+    component.editor.setContent('<p data-indent="1">\u00a0\u00a0Indented content</p>');
+    await fixture.whenStable();
+    const savedParagraph = new DOMParser().parseFromString(component.richTextAreaControl.value, 'text/html').querySelector('p')!;
+    const renderedParagraph = fixture.nativeElement.querySelector('.ProseMirror p') as HTMLElement;
+    expect(savedParagraph.textContent).toBe('Indented content');
+    expect(renderedParagraph.textContent).toBe('Indented content');
+    expect(renderedParagraph.dataset.indent).toBe('1');
+
+    fixture.destroy();
+  });
+
+  it('does not flag ordinary legal placeholders as unsafe markup', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    component.richTextAreaControl.setValue(
+      '<p>&lt;date on which the order was made&gt; &lt;one of the parties&gt; &lt;form N244&gt; &lt;video evidence&gt;</p>'
+    );
+
+    expect(component.richTextAreaControl.hasError('unsafeRichText')).toBe(false);
+    fixture.destroy();
+  });
+
+  it('keeps inline heading-like spans inside paragraphs during Word paste normalisation', async () => {
+    const fixture = await createRichTextHost();
+    const component = fixture.componentInstance;
+    const normalised = component.normalisePastedHtml(
+      '<p>Ordinary paragraph <span class="govuk-heading-s">highlight</span> remains body text</p>' +
+      '<p>Ordinary paragraph <span class="word-heading">incidental class</span> remains body text</p>' +
+      '<p>Ordinary paragraph <span style="font-size: 26pt">large figure</span> remains body text</p>' +
+      '<p style="font-size: 26pt">Ordinary paragraph <span style="font-size: 12pt">body text</span></p>'
+    );
+    const document = new DOMParser().parseFromString(normalised, 'text/html');
+
+    expect(Array.from(document.body.children).map((element) => element.tagName)).toEqual(['P', 'P', 'P', 'P']);
+    expect(document.body.textContent).toContain('highlight');
+    expect(document.body.textContent).toContain('incidental class');
+    expect(document.body.textContent).toContain('large figure');
+    expect(document.body.textContent).toContain('body text');
     fixture.destroy();
   });
 

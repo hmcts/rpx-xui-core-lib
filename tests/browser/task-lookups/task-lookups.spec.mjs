@@ -17,6 +17,7 @@ test('task-name lookup rejects an old response after input changes', async ({ pa
 test('work-type lookup rejects an old response after input changes', async ({ page }) => {
   await page.goto('/task-lookups');
   const input = page.locator('#inputWorkTypeSearch');
+  await expect(input).toBeEnabled();
   await input.fill('old'); await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(1);
   await input.fill('new'); await page.evaluate(() => window.lookupHarness.answerWork(0, 'old'));
   await expect(page.getByRole('option', { name: 'old' })).toHaveCount(0);
@@ -64,21 +65,33 @@ test('task-name retained parent control emits after recreation', async ({ page }
   await input.fill('def'); await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(2);
 });
 
-test('default task-name instances receive unique ids while work-type retains legacy IDs', async ({ page }) => {
+test('task-name legacy focus id remains stable after the component is recreated', async ({ page }) => {
+  await page.goto('/task-lookups?remount');
+  const input = page.locator('#inputSelectTaskName');
+  await expect(input).toHaveCount(1);
+  await page.getByRole('button', { name: 'Toggle task component' }).click();
+  await expect(input).toHaveCount(0);
+  await page.getByRole('button', { name: 'Toggle task component' }).click();
+  await expect(input).toHaveCount(1);
+  await input.focus();
+  await expect(input).toBeFocused();
+});
+
+test('task-name uses its stable default and explicit ids while work-type retains legacy IDs', async ({ page }) => {
   await page.goto('/task-lookups?duplicates');
   await expect(page.locator('[id="inputSelectTaskName"]')).toHaveCount(1);
-  await expect(page.locator('[id="inputSelectTaskNametask-name-1"]')).toHaveCount(1);
+  await expect(page.locator('[id="inputSelectTaskNamesecond"]')).toHaveCount(1);
   await expect(page.locator('[id="inputWorkTypeSearch"]')).toHaveCount(2);
   await expect(page.locator('#inputSelectTaskName')).toHaveAttribute('aria-describedby', 'sub-title-hint');
-  await expect(page.locator('#inputSelectTaskNametask-name-1')).toHaveAttribute('aria-describedby', 'sub-title-hinttask-name-1');
+  await expect(page.locator('#inputSelectTaskNamesecond')).toHaveAttribute('aria-describedby', 'sub-title-hintsecond');
   await expect(page.locator('[id="sub-title-hint"]')).toHaveCount(1);
-  await expect(page.locator('[id="sub-title-hinttask-name-1"]')).toHaveCount(1);
-  await expect(page.locator('[id="inputSelectTaskNametask-name-1"]')).toHaveAccessibleName('select a task name');
+  await expect(page.locator('[id="sub-title-hintsecond"]')).toHaveCount(1);
+  await expect(page.locator('[id="inputSelectTaskNamesecond"]')).toHaveAccessibleName('select a task name');
   await page.getByRole('button', { name: 'Show duplicate task errors' }).click();
   await expect(page.locator('[id="validation-error"]')).toHaveCount(1);
-  await expect(page.locator('[id="validation-errortask-name-1"]')).toHaveCount(1);
+  await expect(page.locator('[id="validation-errorsecond"]')).toHaveCount(1);
   await expect(page.locator('#inputSelectTaskName')).toHaveAttribute('aria-describedby', 'sub-title-hint validation-error');
-  await expect(page.locator('#inputSelectTaskNametask-name-1')).toHaveAttribute('aria-describedby', 'sub-title-hinttask-name-1 validation-errortask-name-1');
+  await expect(page.locator('#inputSelectTaskNamesecond')).toHaveAttribute('aria-describedby', 'sub-title-hintsecond validation-errorsecond');
 });
 
 test('task-name reports a malformed response and accepts a later valid result', async ({ page }) => {

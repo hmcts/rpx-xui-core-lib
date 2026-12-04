@@ -259,3 +259,16 @@ describe('CSP HTTP integration', () => {
         } finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())) }
     })
 })
+
+
+test('default script policy does not authorize attacker-controlled analytics containers by host', async () => {
+    const server = await serve({ defaultCsp: SECURITY_POLICY })
+    try {
+        const response = await fetch(server.url)
+        const header = response.headers.get('content-security-policy') || ''
+        const scriptPolicy = header.split(';').find((directive) => directive.trim().startsWith('script-src ')) || ''
+        expect(scriptPolicy).toContain("'nonce-")
+        expect(scriptPolicy).not.toContain('google-analytics.com')
+        expect(scriptPolicy).not.toContain('googletagmanager.com')
+    } finally { await server.close() }
+})

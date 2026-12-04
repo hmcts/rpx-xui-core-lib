@@ -62,6 +62,12 @@ describe('Complex field form binding', () => {
 });
 
 describe('Placeholder migration contract', () => {
+  it('treats case-data dollar replacement symbols as literal text', () => {
+    const value = "$' | $` | $$";
+    expect(new PlaceholderService().resolvePlaceholders({ value }, 'before ${value} after'))
+      .toBe(`before ${value} after`);
+  });
+
   it('substitutes repeated values while leaving self-references empty', () => {
     const service = new PlaceholderService();
     expect(service.resolvePlaceholders({ name: 'Alex', age: 34, loop: '${loop}' }, '${name} ${age} ${name} ${loop}')).toBe('Alex 34 Alex ');
@@ -114,6 +120,22 @@ describe('Placeholder migration contract', () => {
 
     try {
       expect(new PlaceholderService().resolvePlaceholders(fields, 'Hello ${person.name}')).toBe('Hello Alex');
+      expect(clone).toHaveBeenCalledTimes(1);
+    } finally {
+      clone.mockRestore();
+    }
+  });
+  it('resolves many dotted placeholders on a wide form with one bounded root clone', () => {
+    const fields = {
+      ...Object.fromEntries(Array.from({ length: 5000 }, (_, index) => [`unused${index}`, 'X'])),
+      person: { name: 'Alex' }
+    };
+    const template = Array.from({ length: 120 }, () => '${person.name}').join(' ');
+    const clone = vi.spyOn(FieldsUtils, 'cloneObject');
+
+    try {
+      expect(new PlaceholderService().resolvePlaceholders(fields, template))
+        .toBe(Array.from({ length: 120 }, () => 'Alex').join(' '));
       expect(clone).toHaveBeenCalledTimes(1);
     } finally {
       clone.mockRestore();

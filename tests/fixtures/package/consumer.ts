@@ -105,3 +105,18 @@ import { FindPersonModule, FindPersonComponent, FindAPersonService, type SearchO
 export { FindPersonModule, FindPersonComponent, FindAPersonService };
 export const personSearch: SearchOptions = { searchTerm: 'test', userRole: PersonRole.ADMIN, services: ['test'] };
 export * from './node-security-types';
+
+// Existing Webapp subclasses construct the shared service without an SDK factory.
+import { LaunchDarklyService } from '@hmcts/rpx-xui-core-lib/ui/launch-darkly';
+export class LegacyHostLaunchDarklyService extends LaunchDarklyService {
+  constructor() { super(); }
+}
+
+import type { Router } from '@angular/router';
+import type { Title } from '@angular/platform-browser';
+import { GoogleAnalyticsService } from '@hmcts/rpx-xui-core-lib/ui/google-analytics';
+import { GoogleTagManagerService } from '@hmcts/rpx-xui-core-lib/ui/google-tag-manager';
+// Legacy direct constructors remain valid; a host nonce is still required to load scripts.
+export function constructLegacyAnalytics(router: Router, title: Title, window: Window, document: Document) {
+  return [new GoogleAnalyticsService(router, title, window, document), new GoogleTagManagerService(router, title, window, document)];
+}

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, DoCheck, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AbstractControl, FormControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { Editor } from 'ngx-editor';
 import { marks as editorMarks, nodes as editorNodes } from 'ngx-editor/schema';
@@ -28,7 +28,7 @@ import {
   transformTextNodes,
   wrapBoldInlineContents
 } from './rich-text-formatting';
-import { containsUnsafeRichTextMarkup, removeUnsafeRichTextElements, sanitiseRichTextDocument, sanitiseRichTextValue } from './rich-text-sanitizer';
+import { containsUnsafeRichTextMarkup, containsUnsafeRichTextText, removeUnsafeRichTextElements, sanitiseRichTextDocument, sanitiseRichTextValue } from './rich-text-sanitizer';
 
 type RichTextToolbarCommand = 'undo' | 'redo' | 'bold' | 'italic' | 'underline' | 'paragraph' | 'heading' | 'indent' | 'outdent' | 'ordered_list' | 'bullet_list';
 type RichTextListStyle = '' | 'ordered_list' | 'ordered_alpha' | 'ordered_roman' | 'bullet_list';
@@ -159,7 +159,7 @@ const richTextSchema = new Schema({ nodes: richTextNodes, marks: richTextMarks }
   encapsulation: ViewEncapsulation.None,
   standalone: false
 })
-export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent implements OnInit, AfterViewInit, OnDestroy {
+export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent implements OnInit, AfterViewInit, OnDestroy, DoCheck {
   @ViewChild('editorHost')
   public editorHost: ElementRef<HTMLElement>;
 
@@ -225,6 +225,17 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
   public ngAfterViewInit(): void {
     this.updateToolbarStateLater();
     this.syncAccessibilityLater();
+  }
+
+  public ngDoCheck(): void {
+    const editorElement = this.getEditableElement();
+    if (!editorElement) {
+      return;
+    }
+
+    if (editorElement.id !== this.id() || editorElement.getAttribute('aria-labelledby') !== this.accessibleLabelId()) {
+      this.syncAccessibilityState();
+    }
   }
 
   public ngOnDestroy(): void {
@@ -1112,7 +1123,18 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     if (html) {
       this.editor.commands.insertHTML(this.normalisePastedHtml(html)).exec();
     } else {
-      this.editor.commands.insertText(this.normalisePlainTextValue(text)).exec();
+      const plainText = this.normalisePlainTextPaste(text);
+      if (/\r?\n/.test(plainText)) {
+        const paragraphs = document.createElement('div');
+        plainText.replace(/\r\n?/g, '\n').split('\n').forEach((line) => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = line;
+          paragraphs.appendChild(paragraph);
+        });
+        this.editor.commands.insertHTML(this.normalisePastedHtml(paragraphs.innerHTML)).exec();
+      } else {
+        this.editor.commands.insertText(plainText).exec();
+      }
     }
     this.richTextAreaControl.markAsDirty();
     this.normaliseRichTextControlValue(this.richTextAreaControl.value);
@@ -1268,7 +1290,7 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     editorElement.id = this.id();
     editorElement.setAttribute('role', 'textbox');
     editorElement.setAttribute('aria-multiline', 'true');
-    editorElement.setAttribute('aria-labelledby', this.labelId());
+    editorElement.setAttribute('aria-labelledby', this.accessibleLabelId());
     editorElement.setAttribute('aria-required', `${this.caseField.display_context === Constants.MANDATORY}`);
     editorElement.setAttribute('aria-invalid', `${this.isInvalid()}`);
 
@@ -1292,6 +1314,18 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
       ids.push(this.errorId());
     }
     return ids.join(' ');
+  }
+
+  private accessibleLabelId(): string {
+    const ownLabel = document.getElementById(this.labelId());
+    if (ownLabel?.textContent?.trim()) {
+      return this.labelId();
+    }
+
+    const collectionLegend = this.getEditableElement()?.closest('fieldset')?.querySelector(':scope > legend') as HTMLElement | null;
+    return collectionLegend?.id && collectionLegend.textContent?.trim()
+      ? collectionLegend.id
+      : this.labelId();
   }
 
   private syncToolbarAccessibility(): void {
@@ -1367,7 +1401,8 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     }
 
     const normalisedValue = this.normaliseRichTextValue(value);
-    if (normalisedValue === value) {
+    const editorValue = this.editor.view.dom.innerHTML;
+    if (normalisedValue === value && editorValue === value) {
       return;
     }
 
@@ -1378,7 +1413,8 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
         emitModelToViewChange: false
       });
       if ((normalisedValue || this.editorHasMeaningfulRichTextContent())
-        && !this.differsOnlyByDocmosisBlankParagraphs(value, normalisedValue)) {
+        && !this.differsOnlyByDocmosisBlankParagraphs(editorValue, normalisedValue)
+        && editorValue !== normalisedValue) {
         this.editor.setContent(normalisedValue || '');
       }
     } finally {
@@ -1455,8 +1491,11 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
 
   private unsafeHtmlTextValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      const visibleText = this.htmlToText(control.value);
-      return containsUnsafeRichTextMarkup(visibleText) ? { unsafeRichText: {} } : null;
+      const value = control.value || '';
+      const visibleText = this.htmlToText(value);
+      return containsUnsafeRichTextMarkup(value) || containsUnsafeRichTextText(visibleText)
+        ? { unsafeRichText: {} }
+        : null;
     };
   }
 
@@ -1643,12 +1682,7 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
       return 1;
     }
 
-    const styledElements = [element].concat(Array.prototype.slice.call(element.querySelectorAll('[style]')) as HTMLElement[]);
-    const largestFontSize = styledElements.reduce((largestSize, styledElement) => {
-      const fontSize = cssLengthToPixels(cssStyleLength(styledElement.getAttribute('style') || '', 'font-size'));
-      return Math.max(largestSize, fontSize);
-    }, 0);
-    return largestFontSize >= 24 ? 1 : null;
+    return this.allTextUsesLargeWordFont(element) ? 1 : null;
   }
 
   private namedWordHeadingLevel(element: HTMLElement): number {
@@ -1659,17 +1693,14 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
         return storedHeadingLevel;
       }
 
-      const className = styledElement.className || '';
-      const style = styledElement.getAttribute('style') || '';
-      const headingDescription = `${className} ${style}`;
-      const namedHeadingLevel = /(?:Mso)?Heading\s*([1-6])(?:Char)?/i.exec(headingDescription);
+      const classNames = (styledElement.getAttribute('class') || '').split(/\s+/);
+      const wordHeadingClass = classNames.find((className) => /^(?:Mso)?Heading\s*([1-6])(?:Char)?$/i.test(className));
+      const namedHeadingLevel = wordHeadingClass && /(?:Mso)?Heading\s*([1-6])(?:Char)?/i.exec(wordHeadingClass);
       if (namedHeadingLevel) {
         return Number(namedHeadingLevel[1]);
       }
-      if (/heading/i.test(headingDescription)) {
-        return 1;
-      }
 
+      const style = styledElement.getAttribute('style') || '';
       const outlineLevel = this.wordOutlineLevel(style);
       if (outlineLevel) {
         return outlineLevel;
@@ -1677,6 +1708,32 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
     }
 
     return null;
+  }
+
+  private allTextUsesLargeWordFont(element: HTMLElement): boolean {
+    let foundText = false;
+    const visit = (node: Node, inheritedLargeFont: boolean): boolean => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        if (!(node.textContent || '').trim()) {
+          return true;
+        }
+        foundText = true;
+        return inheritedLargeFont;
+      }
+
+      if (!(node instanceof HTMLElement)) {
+        return Array.from(node.childNodes).every((child) => visit(child, inheritedLargeFont));
+      }
+
+      const explicitFontSize = (cssStyleLength(node.getAttribute('style') || '', 'font-size') || '').trim();
+      const inheritsFontSize = /^(?:inherit|unset)$/i.test(explicitFontSize);
+      const largeFont = explicitFontSize && !inheritsFontSize
+        ? cssLengthToPixels(explicitFontSize) >= 24
+        : inheritedLargeFont;
+      return Array.from(node.childNodes).every((child) => visit(child, largeFont));
+    };
+
+    return visit(element, false) && foundText;
   }
 
   private wordOutlineLevel(style: string): number {
@@ -1838,10 +1895,21 @@ export class WriteRichTextAreaFieldComponent extends AbstractFieldWriteComponent
 
     return value
       .replace(/!?\[([^\]]{0,500})\]\(((?:https?:\/\/|mailto:|\/|#)[^)\s]{1,500})\)/gi,
-        (_match: string, text: string, url: string) => text || url)
-      .replace(/!?\[((?:[^[\]\\]|\\.){0,500})\]\[([^\]]{0,100})\](?!\s*\/)/g,
-        (match: string, text: string, reference: string) =>
-          /^\d{4}$/.test(text) && /^[A-Z]{2,}$/.test(reference) ? match : text);
+        (_match: string, text: string, url: string) => text || url);
+  }
+
+  private normalisePlainTextPaste(value: string): string {
+    const normalisedValue = this.normalisePlainTextValue(value);
+    const definitions = Array.from(normalisedValue.matchAll(/^[ \t]{0,3}\[([^\]]{1,100})\]:[ \t]*<?[^\s>]{1,2048}>?(?:[ \t]+(?:"[^"\r\n]{0,300}"|'[^'\r\n]{0,300}'|\([^\)\r\n]{0,300}\)))?[ \t]*$/gm))
+      .map((match) => match[1].trim().replace(/\s+/g, ' ').toLowerCase());
+    if (!definitions.length) {
+      return normalisedValue;
+    }
+
+    const definedLabels = new Set(definitions);
+    return normalisedValue.replace(/!?\[((?:[^[\]\\]|\\.){0,500})\]\[([^\]]{0,100})\](?!\s*\/)/g,
+      (match: string, text: string, reference: string) =>
+        definedLabels.has(reference.trim().replace(/\s+/g, ' ').toLowerCase()) ? text : match);
   }
 
   private unwrapElement(element: Element): void {

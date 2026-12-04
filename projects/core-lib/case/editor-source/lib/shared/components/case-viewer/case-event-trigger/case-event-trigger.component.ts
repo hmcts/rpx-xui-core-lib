@@ -36,16 +36,14 @@ export class CaseEventTriggerComponent implements OnInit, OnDestroy {
     private readonly caseReferencePipe: CaseReferencePipe,
     private readonly activityPollingService: ActivityPollingService,
     private readonly sessionStorageService: SessionStorageService,
-    private readonly loadingService: LoadingService,
+    // Retain the existing injection position for constructor compatibility.
+    _loadingService: LoadingService,
     private eventTriggerResolver: EventTriggerResolver
   ) {
     this.routerCurrentNavigation = this.router.getCurrentNavigation();
   }
 
   public ngOnInit(): void {
-    if (this.loadingService.hasSharedSpinner()){
-      this.loadingService.unregisterSharedSpinner();
-    }
     if (this.route.snapshot.data.case) {
       this.caseDetails = this.route.snapshot.data.case;
     } else {
@@ -146,7 +144,9 @@ export class CaseEventTriggerComponent implements OnInit, OnDestroy {
     if (previousUrl) {
       const url = previousUrl.toString();
       const path = url.split(/[?#]/, 1)[0];
-      return this.router.navigateByUrl(this.getNavigationUrl(path) + url.slice(path.length));
+      if (!/(?:^|\/)event-start\/?$/.test(path)) {
+        return this.router.navigateByUrl(this.getNavigationUrl(path) + url.slice(path.length));
+      }
     }
     return this.router.navigate([this.getNavigationUrl(this.parentUrl)]);
   }

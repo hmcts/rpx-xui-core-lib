@@ -2,33 +2,47 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import assert from 'node:assert/strict';
-import { requiredTitles, repeatedTitles, visualTitles, verifyMatrixReport } from './contracts.mjs';
+import { requiredJourneys, requiredTitles, repeatedTitles, selectEngineOutput, visualTitles, verifyMatrixReport } from './contracts.mjs';
 const titles = ['real first', 'real second'];
+const journeys = titles.map(title => ({ title, file: 'tests/browser/fixture.spec.mjs' }));
 function report(engine = 'firefox', repeated = false) {
   return {
-    config: { projects: [{ name: engine, metadata: { browserName: engine }, repeatEach: repeated ? 5 : 1, retries: 0 }] },
-    errors: [], suites: [{ specs: titles.map(title => ({ title,
+    config: { configFile: '/ci/source/tests/scheduled-browser/playwright.config.mjs', rootDir: '/ci/source/tests/browser', projects: [{ name: engine, metadata: { browserName: engine }, repeatEach: repeated ? 5 : 1, retries: 0 }] },
+    errors: [], suites: [{ specs: titles.map(title => ({ title, file: 'fixture.spec.mjs',
       tests: Array.from({ length: repeated ? 5 : 1 }, () => ({ projectName: engine, expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed', retry: 0 }] })) })) }],
   };
 }
 test('matrix inventory excludes precisely reviewed Chromium visual contracts and preserves Welsh journeys', () => {
-  const contracts = { browser: { required: [...titles, ...visualTitles, ...repeatedTitles].map(title => ({ projectName: 'chromium', title })) } };
+  const contracts = { browser: { required: [...titles, ...visualTitles, ...repeatedTitles].map(title => ({ projectName: 'chromium', title, file: 'tests/browser/fixture.spec.mjs' })) } };
   assert.deepEqual(requiredTitles(contracts), [...titles, ...repeatedTitles]);
   assert.deepEqual(requiredTitles(contracts, true), repeatedTitles);
+  assert.deepEqual(requiredJourneys(contracts, true), repeatedTitles.map(title => ({ title, file: 'tests/browser/fixture.spec.mjs' })));
   contracts.browser.required.pop();
   assert.throws(() => requiredTitles(contracts), /Missing upstream browser contract/);
 });
 test('all three engines require complete first-attempt functional and repeated outcomes', () => {
   for (const engine of ['chromium', 'firefox', 'webkit']) {
-    assert.equal(verifyMatrixReport(report(engine), engine, titles).executions, 2);
-    assert.equal(verifyMatrixReport(report(engine, true), engine, titles, { repeated: true }).executions, 10);
+    assert.equal(verifyMatrixReport(report(engine), engine, journeys).executions, 2);
+    assert.equal(verifyMatrixReport(report(engine, true), engine, journeys, { repeated: true }).executions, 10);
+  }
+});
+test('scheduled engine selection returns only canonical output-directory names', () => {
+  const root = '/ci/source';
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    assert.deepEqual(selectEngineOutput(engine, root), {
+      engine,
+      directory: `/ci/source/test-results/scheduled-browser/${engine}`
+    });
+  }
+  for (const value of ['../outside', 'chromium/../../outside', '', 'constructor', '__proto__']) {
+    assert.throws(() => selectEngineOutput(value, root), /engine/i);
   }
 });
 test('discovery accepts unexecuted results but requires the complete inventory', () => {
   const data = report();
   for (const spec of data.suites[0].specs) spec.tests[0].results = [];
-  assert.equal(verifyMatrixReport(data, 'firefox', titles, { discovery: true }).uniqueContracts, 2);
-  assert.throws(() => verifyMatrixReport(data, 'firefox', titles), /Retried/);
+  assert.equal(verifyMatrixReport(data, 'firefox', journeys, { discovery: true }).uniqueContracts, 2);
+  assert.throws(() => verifyMatrixReport(data, 'firefox', journeys), /Retried/);
 });
 const invalid = [
   { name: 'empty discovery', change: data => { data.suites = []; }, error: /Missing or duplicate/ },
@@ -46,12 +60,12 @@ const invalid = [
 ];
 for (const entry of invalid) test(`rejects ${entry.name} rather than issuing passing matrix evidence`, () => {
   const data = report(); entry.change(data);
-  assert.throws(() => verifyMatrixReport(data, 'firefox', titles), entry.error);
+  assert.throws(() => verifyMatrixReport(data, 'firefox', journeys), entry.error);
 });
 test('repeated race pack rejects four of five executions and duplicate replacement', () => {
   const data = report('webkit', true);
   data.suites[0].specs[0].tests.pop();
-  assert.throws(() => verifyMatrixReport(data, 'webkit', titles, { repeated: true }), /Missing or duplicate/);
+  assert.throws(() => verifyMatrixReport(data, 'webkit', journeys, { repeated: true }), /Missing or duplicate/);
   assert.throws(() => verifyMatrixReport(report(), 'firefox', []), /Empty or duplicate/);
 });
 
@@ -67,4 +81,10 @@ test('manual selected-branch assurance cannot silently skip all jobs or widen pu
   }
   assert.equal(workflow.concurrency['cancel-in-progress'], false);
   assert.notEqual(workflow.concurrency.group, '${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}');
+});
+
+test('scheduled evidence cannot substitute a same-title test from another file', () => {
+  const data = report();
+  data.suites[0].specs[0].file = 'different.spec.mjs';
+  assert.throws(() => verifyMatrixReport(data, 'firefox', journeys), /source file/i);
 });

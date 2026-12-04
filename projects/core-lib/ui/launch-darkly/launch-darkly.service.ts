@@ -1,5 +1,7 @@
 import { Inject, Injectable, InjectionToken, OnDestroy } from '@angular/core';
 import { initialize, LDClient, LDContext } from 'launchdarkly-js-client-sdk';
+import cloneDeep from 'lodash/cloneDeep.js';
+import isEqual from 'lodash/isEqual.js';
 import { BehaviorSubject, distinctUntilChanged, filter, map, Observable, take } from 'rxjs';
 import { FeatureToggleService } from '@hmcts/rpx-xui-core-lib/ui/feature-toggle';
 import type { FeatureUser } from '@hmcts/rpx-xui-core-lib/ui/feature-toggle';
@@ -13,6 +15,7 @@ export const LAUNCH_DARKLY_INITIALIZE = new InjectionToken<typeof initialize>(
 export class LaunchDarklyService implements FeatureToggleService, OnDestroy {
   private client?: LDClient;
   private clientId?: string;
+  private context?: LDContext;
   private generation = 0;
   private identityActive = false;
   private identityInFlight = false;
@@ -21,7 +24,7 @@ export class LaunchDarklyService implements FeatureToggleService, OnDestroy {
   private readonly defaults = new Map<string, unknown>();
   private readonly featureListeners = new Map<string, (value?: unknown) => void>();
 
-  constructor(@Inject(LAUNCH_DARKLY_INITIALIZE) private readonly createClient: typeof initialize) {}
+  constructor(@Inject(LAUNCH_DARKLY_INITIALIZE) private readonly createClient: typeof initialize = initialize) {}
 
   public ngOnDestroy(): void {
     ++this.generation;
@@ -32,10 +35,14 @@ export class LaunchDarklyService implements FeatureToggleService, OnDestroy {
     if (this.client) this.closeClient(this.client);
     this.client = undefined;
     this.clientId = undefined;
+    this.context = undefined;
   }
 
   public initialize(user: FeatureUser | undefined, clientId: string): void {
     const context: LDContext = { kind: 'user', ...(user ?? { anonymous: true }) };
+    if (this.client && this.clientId === clientId && isEqual(this.context, context)
+      && (this.identityActive || !this.ready.value)) return;
+    this.context = cloneDeep(context);
     const generation = ++this.generation;
     this.ready.next(false);
 
@@ -74,12 +81,8 @@ export class LaunchDarklyService implements FeatureToggleService, OnDestroy {
     client.on('error', error => {
       if (this.client !== client) return;
       console.error('LaunchDarkly client network error:', error);
-      if (this.identityInFlight) {
-        ++this.generation;
-        this.identityInFlight = false;
-        this.identityActive = false;
-        this.resetFeatureValues();
-      }
+      // The general SDK error event does not identify which operation failed.
+      if (this.identityInFlight) return;
       this.ready.next(true);
     });
   }

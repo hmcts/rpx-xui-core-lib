@@ -20,7 +20,7 @@
         <span class="govuk-visually-hidden">{{'Error:' | rpxTranslate}}</span> {{flagTypeNotSelectedErrorMessage |
         rpxTranslate}}
       </div>
-      <div class="govuk-radios govuk-radios--conditional" data-module="govuk-radios" id="conditional-radios-list">
+      <div class="govuk-radios govuk-radios--conditional" data-module="govuk-radios" id="conditional-radios-list" tabindex="-1">
         <div class="govuk-radios__item" *ngFor="let flagType of flagTypes; index as i; trackBy: identifyFlagType">
           <input class="govuk-radios__input" id="flag-type-{{i}}" [name]="caseFlagFormField.FLAG_TYPE" type="radio"
             [value]="flagType" [formControlName]="caseFlagFormField.FLAG_TYPE" />

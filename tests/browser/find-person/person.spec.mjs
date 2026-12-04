@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('new input suppresses stale response and keyboard selection keeps latest person', async ({ page }) => {
   await page.goto('/find-person');
   const first = page.locator('#inputSelectPersonfirst');
+  await expect(first).toBeEnabled();
   await expect(first).toHaveAccessibleName('select a person');
   await first.fill('alice');
   await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
@@ -24,7 +25,7 @@ test('new input suppresses stale response and keyboard selection keeps latest pe
   await expect(page.getByRole('option', { name:'Late' })).toHaveCount(0);
 });
 
-test('multiple default lookup instances keep input and description ids unique', async ({ page }) => {
+test('a default lookup and explicitly identified instances keep input and description ids unique', async ({ page }) => {
   await page.goto('/find-person');
   await expect(page.locator('#inputSelectPersonfirst')).toHaveAccessibleName('select a person');
   await expect(page.locator('#inputSelectPersonsecond')).toHaveAccessibleName('select a person');
@@ -42,4 +43,17 @@ test('multiple default lookup instances keep input and description ids unique', 
     }
     await expect(lookup.locator('fieldset')).toHaveAttribute('aria-describedby', describedBy.join(' '));
   }
+});
+
+test('legacy error-summary focus id remains stable after a previous picker is removed', async ({ page }) => {
+  await page.goto('/find-person?legacy-remount');
+  await expect(page.locator('#inputSelectPerson')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Remove previous picker' }).click();
+  await expect(page.locator('#inputSelectPerson')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mount target picker' }).click();
+  const input = page.locator('#inputSelectPerson');
+  await expect(input).toHaveCount(1);
+  await page.getByRole('button', { name: 'Focus person field' }).click();
+  await expect(input).toBeFocused();
 });

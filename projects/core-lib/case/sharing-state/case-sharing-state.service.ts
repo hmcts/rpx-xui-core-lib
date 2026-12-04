@@ -21,12 +21,15 @@ export class CaseSharingStateService {
   constructor() { }
 
   public setCases(cases: SharedCase[]): void {
-    this.caseState = [];
-    cases.forEach(aCase => {
-      this.caseState.push({ caseId: aCase.caseId, caseTitle: aCase.caseTitle, caseTypeId: aCase.caseTypeId, roles: aCase.roles,
-        sharedWith: aCase.sharedWith, pendingShares: aCase.pendingShares, pendingUnshares: aCase.pendingUnshares });
-    });
-    this.subject.next(this.caseState);
+    this.publish(cases.map(aCase => ({
+      caseId: aCase.caseId,
+      caseTitle: aCase.caseTitle,
+      caseTypeId: aCase.caseTypeId,
+      roles: aCase.roles,
+      sharedWith: aCase.sharedWith,
+      pendingShares: aCase.pendingShares,
+      pendingUnshares: aCase.pendingUnshares
+    })));
   }
 
   public getCases(): SharedCase[] {
@@ -37,14 +40,8 @@ export class CaseSharingStateService {
     const oldSharedCases: SharedCase[] = this.caseState.slice();
     const newSharedCases: SharedCase[] = [];
     for (const sharedCase of oldSharedCases) {
-      if (!sharedCase.pendingShares) {
-        sharedCase.pendingShares = [];
-      }
-      const newPendingShares = sharedCase.pendingShares.slice();
-      if (!sharedCase.pendingUnshares) {
-        sharedCase.pendingUnshares = [];
-      }
-      const newPendingUnshares = sharedCase.pendingUnshares.slice();
+      const newPendingShares = sharedCase.pendingShares?.slice() ?? [];
+      const newPendingUnshares = sharedCase.pendingUnshares?.slice() ?? [];
       if (!this.userHasAccess(sharedCase, user)) {
         if (!newPendingShares.some(u => u.email === user.email)) {
           newPendingShares.push(user);
@@ -64,7 +61,7 @@ export class CaseSharingStateService {
       };
       newSharedCases.push(newSharedCase);
     }
-    this.subject.next(newSharedCases);
+    this.publish(newSharedCases);
     return newSharedCases;
   }
 
@@ -73,10 +70,7 @@ export class CaseSharingStateService {
     for (const sharedCase of this.caseState) {
       // If no caseId, then request unshare from all shared cases
       if (caseId === undefined || sharedCase.caseId === caseId) {
-        if (!sharedCase.pendingUnshares) {
-          sharedCase.pendingUnshares = [];
-        }
-        const newPendingUnshares = sharedCase.pendingUnshares.slice();
+        const newPendingUnshares = sharedCase.pendingUnshares?.slice() ?? [];
         // If the user is pending shared access, just remove them from pendingShares
         let newPendingShares;
         let indexOfPreviouslyAddedUser = -1;
@@ -107,7 +101,7 @@ export class CaseSharingStateService {
         newSharedCases.push(sharedCase);
       }
     }
-    this.subject.next(newSharedCases);
+    this.publish(newSharedCases);
     return newSharedCases;
   }
 
@@ -115,20 +109,14 @@ export class CaseSharingStateService {
     const newSharedCases: SharedCase[] = [];
     for (const sharedCase of this.caseState) {
       if (sharedCase.caseId === caseId) {
-        if (!sharedCase.pendingUnshares) {
-          sharedCase.pendingUnshares = [];
-        }
-        const newPendingUnshares = sharedCase.pendingUnshares.slice();
+        const newPendingUnshares = sharedCase.pendingUnshares?.slice() ?? [];
         for (let iPendingUnshares = 0; iPendingUnshares < newPendingUnshares.length; iPendingUnshares++) {
           if (newPendingUnshares[iPendingUnshares].email === user.email) {
             newPendingUnshares.splice(iPendingUnshares, 1);
             break;
           }
         }
-        if (!sharedCase.pendingShares) {
-          sharedCase.pendingShares = [];
-        }
-        const newPendingShares = sharedCase.pendingShares.slice();
+        const newPendingShares = sharedCase.pendingShares?.slice() ?? [];
         for (let iPendingShares = 0; iPendingShares < newPendingShares.length; iPendingShares++) {
           if (newPendingShares[iPendingShares].email === user.email) {
             newPendingShares.splice(iPendingShares, 1);
@@ -145,20 +133,23 @@ export class CaseSharingStateService {
         newSharedCases.push(sharedCase);
       }
     }
-    this.subject.next(newSharedCases);
+    this.publish(newSharedCases);
     return;
   }
 
   public removeCase(caseId: string): void {
-    if (this.caseState.length > 1) {
-      for (let i = 0, l = this.caseState.length; i < l; i++) {
-        if (this.caseState[i].caseId === caseId) {
-          this.caseState.splice(i, 1);
-          this.subject.next(this.caseState);
-          return;
-        }
-      }
+    if (this.caseState.length <= 1) {
+      return;
     }
+    const newState = this.caseState.filter(sharedCase => sharedCase.caseId !== caseId);
+    if (newState.length !== this.caseState.length) {
+      this.publish(newState);
+    }
+  }
+
+  private publish(cases: SharedCase[]): void {
+    this.caseState = cases;
+    this.subject.next(this.caseState);
   }
 
   public userHasAccess(c: SharedCase, user: UserDetails): boolean {

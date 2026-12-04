@@ -17,10 +17,10 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
-    'Filter state': { unit: 15, package: 2 },
-    'Filter renderers': { unit: 8, browser: 6, package: 3 },
+    'Filter state': { unit: 16, package: 2 },
+    'Filter renderers': { unit: 9, browser: 6, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 12, browser: 5, package: 3 },
+    'Generic Filter': { unit: 15, browser: 6, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -62,18 +62,18 @@ test('rendered lookup report exposes inherited accessibility and cache limitatio
 });
 
 test('all migrated Node server cases have named feature groups', () => {
-  assert.equal(inventory.nodeServerUnit.required.length, 186);
-  assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 9);
+  assert.equal(inventory.nodeServerUnit.required.length, 252);
+  assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 10);
   const html = renderMatrix('verified', mapping, {}, inventory);
   for (const feature of ['Node logger namespaces', 'Node HTTP session middleware', 'Node content security policy', 'Node authentication strategy', 'Node login handler failure completion', 'Node OIDC authentication', 'Node token refresh integration',
-    'Node OAuth2 authentication', 'Node service authentication', 'Node application middleware', 'Node file sessions', 'Node Redis sessions']) {
+    'Node OAuth2 authentication', 'Node service authentication', 'Node application middleware', 'Node file sessions', 'Node Redis sessions', 'Node outbound HTTP']) {
     assert.ok(html.includes(feature));
   }
   assert.match(html, /<th scope="col">nodeServerUnit<\/th>/);
-  assert.match(html, /58 required cases passed/);
+  assert.match(html, /61 required cases passed/);
   assert.match(html, /21 required cases passed/);
   const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
-  assert.match(auth.text, /18 required cases passed/);
+  assert.match(auth.text, /30 required cases passed/);
 });
 
 

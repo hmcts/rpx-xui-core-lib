@@ -30,7 +30,7 @@ function fixture(t) {
     writeFileSync(path, index === 0 ? 'export function hit() {\n return true;\n}\nexport function missed() {}\n' : 'export interface Shape {}\n');
   }
   const path = join(root, files[0]);
-  const options = { root, ownedFiles: files, rawCoverage: { [path]: record(path) }, expectedSources: [files[0]] };
+  const options = { root, layer: 'all', ownedFiles: files, rawCoverage: { [path]: record(path) }, expectedSources: [files[0]] };
   return { root, files, path, options, run: () => summarizeSourceCoverage(options) };
 }
 
@@ -163,20 +163,19 @@ test('rejects sparse branch counters and partially missing branch source positio
   assert.throws(() => summarizeSourceCoverage(options), /location/i);
 });
 
-test('excludes internal mock/test fixtures but retains public case/testing helpers', t => {
+test('excludes internal fixtures and public case/testing helpers from production metrics', t => {
   const { root, options } = fixture(t);
   const helper = join(root, 'projects/core-lib/case/testing/lib/data.mock.ts');
   mkdirSync(dirname(helper), { recursive: true });
   writeFileSync(helper, 'export const data = {};\n');
-  options.ownedFiles.push(helper);
   options.rawCoverage[helper] = { path: helper, statementMap: { 0: location(1) }, fnMap: {}, branchMap: {}, s: { 0: 1 }, f: {}, b: {} };
-  for (const file of ['node/internal.mock.ts', 'node/test/fixture.ts', 'node/__tests__/fixture.ts']) {
+  for (const file of ['node/internal.mock.ts', 'node/test/fixture.ts', 'node/__tests__/fixture.ts', 'case/editor-source/test-data/fixture.ts']) {
     const path = join(root, 'projects/core-lib', file);
     options.rawCoverage[path] = record(path);
   }
   const result = summarizeSourceCoverage(options);
-  assert.ok(result.mappedOwnedFiles.includes('projects/core-lib/case/testing/lib/data.mock.ts'));
-  assert.equal(result.excluded.length, 3);
+  assert.ok(!result.mappedOwnedFiles.includes('projects/core-lib/case/testing/lib/data.mock.ts'));
+  assert.equal(result.excluded.length, 5);
 });
 
 test('does not count a node_modules symlink as a second owned source', t => {
@@ -202,4 +201,43 @@ test('preserves the real WorkAllocation provider reversed range and reports a ma
   const result = summarizeSourceCoverage(options);
   assert.deepEqual(result.ownedCoverage[path].statementMap[85], originalRange);
   assert.deepEqual(result.mappingWarnings, [{ path: file, id: '85', kind: 'statement', originalRange }]);
+});
+
+test('missing executable owned source blocks acceptance instead of disappearing from its denominator', t => {
+  const { root, options } = fixture(t);
+  const file = 'projects/core-lib/uncovered.ts'; writeFileSync(join(root, file), 'export function uncovered(flag: boolean) { return flag ? 1 : 2; }');
+  options.ownedFiles.push(file); assert.throws(() => summarizeSourceCoverage(options), /unmapped executable/i);
+});
+test('Editor ownership excludes i18n, public testing helpers and unrelated UI capability', t => {
+  const { root } = fixture(t);
+  const files = ['case/editor-tabs/component.ts', 'i18n/translation.ts', 'case/testing/helper.ts', 'ui/component.ts'].map(path => `projects/core-lib/${path}`);
+  for (const file of files) { mkdirSync(dirname(join(root, file)), { recursive: true }); writeFileSync(join(root, file), 'export const value = 1;'); }
+  const rawCoverage = Object.fromEntries(files.map(file => [join(root, file), record(join(root, file))]));
+  const result = summarizeSourceCoverage({ root, layer: 'editor', ownedFiles: files.filter(file => !file.includes('/testing/')), rawCoverage });
+  assert.deepEqual(result.mappedOwnedFiles, [files[0]]);
+  assert.equal(result.aggregate.functions.total, 2);
+  assert.equal(result.excluded.length, 3);
+});
+test('narrow nonmetric classification excludes erased and pure re-export source but not runtime constructs', t => {
+  const { root, options } = fixture(t);
+  for (const [name, source] of [['types', 'export interface Model { value: string; }'], ['barrel', "export * from './feature';"], ['ambient', 'export declare const value: string;']]) {
+    const path = `projects/core-lib/${name}-nonmetric.ts`; writeFileSync(join(root, path), source); options.ownedFiles.push(path);
+  }
+  const result = summarizeSourceCoverage(options); assert.equal(result.nonmetricOwnedFiles.length, 5);
+  for (const source of ['export const value = 1;', 'export class Model {}', 'export enum Value { A, B }', "export * from './feature'; console.log('side effect');", "import './feature';"]) {
+    const path = 'projects/core-lib/runtime.ts'; writeFileSync(join(root, path), source);
+    assert.throws(() => summarizeSourceCoverage({ ...options, ownedFiles: [...options.ownedFiles, path] }), /unmapped executable/i);
+  }
+});
+
+test('an empty map cannot stand in for executable owned source coverage', t => {
+  const { root, options } = fixture(t), file = 'projects/core-lib/runtime.ts';
+  const path = join(root, file); writeFileSync(path, 'export class Model {}'); options.ownedFiles.push(file);
+  options.rawCoverage[path] = { path, statementMap: {}, fnMap: {}, branchMap: {}, s: {}, f: {}, b: {} };
+  assert.throws(() => summarizeSourceCoverage(options), /unmapped executable/i);
+});
+
+test('source summaries require explicit capability ownership rather than silently mixing layers', t => {
+  const { options } = fixture(t); delete options.layer;
+  assert.throws(() => summarizeSourceCoverage(options), /ownership layer/);
 });

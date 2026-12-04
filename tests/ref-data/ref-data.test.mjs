@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { Injector, InjectionToken } from '@angular/core';
 import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { firstValueFrom, EmptyError } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { RefDataDataAccessService, RefDataService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
 
 function setup(t) {
@@ -29,10 +29,11 @@ test('reference data shares duplicate codes, retains input order and reuses succ
  assert.deepEqual(await firstValueFrom(service.getLocationsByServiceCodes(['A'])),[{epimms_id:'1'}]);http.expectNone('/api/ref-data/locations-by-service-code?service_code=A');
 });
 
-test('reference data service-code errors cache the empty fallback without retry', async t=>{
+test('reference data service-code errors return an empty fallback and retry on next use', async t=>{
  const {http,service}=setup(t);const pending=firstValueFrom(service.getLocationsByServiceCodes(['A']));
  http.expectOne('/api/ref-data/locations-by-service-code?service_code=A').flush('offline',{status:503,statusText:'Unavailable'});assert.deepEqual(await pending,[]);
- assert.deepEqual(await firstValueFrom(service.getLocationsByServiceCodes(['A'])),[]);http.expectNone('/api/ref-data/locations-by-service-code?service_code=A');
+ const retry=firstValueFrom(service.getLocationsByServiceCodes(['A']));http.expectOne('/api/ref-data/locations-by-service-code?service_code=A').flush({court_venues:[{epimms_id:'recovered'}]});
+ assert.deepEqual(await retry,[{epimms_id:'recovered'}]);
 });
 
 test('reference data direct region stream propagates errors and retries on a later subscription', async t=>{
@@ -41,8 +42,8 @@ test('reference data direct region stream propagates errors and retries on a lat
  const retry=firstValueFrom(service.regions$);http.expectOne('/api/ref-data/regions').flush([{region_id:'1',description:'Synthetic'}]);assert.deepEqual(await retry,[{region_id:'1',description:'Synthetic'}]);
 });
 
-test('reference data empty service codes complete without emitting or making a request', async t=>{
- const {http,service}=setup(t);await assert.rejects(firstValueFrom(service.getLocationsByServiceCodes([])),EmptyError);http.expectNone(request=>request.url.includes('locations-by-service-code'));
+test('reference data empty service codes emit an empty list without a request', async t=>{
+ const {http,service}=setup(t);assert.deepEqual(await firstValueFrom(service.getLocationsByServiceCodes([])),[]);http.expectNone(request=>request.url.includes('locations-by-service-code'));
 });
 
 test('reference data shared request survives one consumer cancellation and populates the cache', async t=>{

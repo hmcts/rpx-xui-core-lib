@@ -1,3 +1,4 @@
+import { MatDialogModule } from '@angular/material/dialog';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -10,6 +11,7 @@ import { SaveOrDiscardDialogComponent } from './save-or-discard-dialog';
 @NgModule({
   imports: [
     CommonModule,
+    MatDialogModule,
     FormsModule,
     ReactiveFormsModule,
     RpxTranslationModule.forChild()

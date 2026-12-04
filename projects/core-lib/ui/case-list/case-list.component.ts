@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Optional, Output } from '@angular/core';
 import { BrowserService } from '@hmcts/rpx-xui-core-lib/browser/user-agent';
 
 export class DateTimeFormatUtils {
@@ -19,6 +19,12 @@ export class DateTimeFormatUtils {
   standalone: false
 })
 export class CaseListComponent {
+
+  // Retain the Toolkit constructor contract for callers that still instantiate
+  // this component directly; the value is no longer needed by the component.
+  public constructor(@Optional() _legacyBrowserService?: BrowserService) {
+    void _legacyBrowserService;
+  }
 
   @Input() public classes = '';
 
@@ -46,6 +52,9 @@ export class CaseListComponent {
 
   @Input() public selectionEnabled = false;
 
+  /** Optional stable namespace for checkbox IDs when a page renders several case lists. */
+  @Input() public idValue = '';
+
   // Preserve the Toolkit public type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   @Output() public selection = new EventEmitter<any[]>();
@@ -61,8 +70,6 @@ export class CaseListComponent {
   @Input() public pageSize?: number;
 
   @Output() public pageChange = new EventEmitter();
-
-  constructor(private readonly browserService: BrowserService) { }
 
   public formatDate(date: Date): string {
     return date ? formatDate(date, 'dd MMM yyyy', 'en-GB') : '-';
@@ -100,11 +107,8 @@ export class CaseListComponent {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public changeSelection(aCase: any): void {
     if (this.isSelected(aCase)) {
-      this.selectedCases.forEach((aSelectedCase, i) => {
-        if (aCase.case_id === aSelectedCase.case_id) {
-          this.selectedCases = this.selectedCases.slice(0, i).concat(this.selectedCases.slice(i + 1));
-        }
-      });
+      const index = this.selectedCases.findIndex(aSelectedCase => this.isSameCase(aCase, aSelectedCase));
+      if (index >= 0) this.selectedCases = this.selectedCases.slice(0, index).concat(this.selectedCases.slice(index + 1));
     } else {
       if (this.canBeShared(aCase)) {
         this.selectedCases = [...this.selectedCases, aCase];
@@ -116,28 +120,28 @@ export class CaseListComponent {
   // Preserve the Toolkit public type until consumers migrate.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public isSelected(aCase: any): boolean {
-    if (this.selectedCases) {
-      for (let index = 0, length = this.selectedCases.length; index < length; index++) {
-        if (aCase.case_id === this.selectedCases[index].case_id) {
-          return true;
-        }
-      }
-    }
-    return false;
+    return Boolean(this.selectedCases?.some(selectedCase => this.isSameCase(aCase, selectedCase)));
   }
 
   public allOnPageSelected(): boolean {
     return this.cases.length > 0 && !this.cases.some(aCase => !this.isSelected(aCase));
   }
 
-  // Preserve the Toolkit public type until consumers migrate.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public onKeyUp($event: KeyboardEvent, aCase: any): void {
-    if ($event.key === 'Space') {
-      if (this.browserService.isFirefox() || this.browserService.isSafari() || this.browserService.isIEOrEdge()) {
-        this.changeSelection(aCase);
-      }
-    }
+  public selectAllId(): string {
+    return this.idValue ? `select-all-${this.idValue}` : 'select-all';
+  }
+
+  public caseCheckboxId(aCase: object, index: number): string {
+    const caseRecord = aCase as Record<string, unknown>;
+    const caseId = caseRecord[this.tableConfig?.idField] || index;
+    return this.idValue ? `select-${this.idValue}-${caseId}` : `select-${caseId}`;
+  }
+
+  private isSameCase(first: Record<string, unknown>, second: Record<string, unknown>): boolean {
+    const idField = this.tableConfig?.idField;
+    const firstId = (idField && first?.[idField]) ?? first?.case_id;
+    const secondId = (idField && second?.[idField]) ?? second?.case_id;
+    return firstId !== undefined && firstId !== null ? firstId === secondId : first === second;
   }
 
   public goToPage(pageNumber: number) {

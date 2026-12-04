@@ -94,9 +94,12 @@
           },
           "configurations": {
             "coverage": {
+              "tsConfig": "tests/i18n/tsconfig.coverage.json",
+              "include": ["**/*.spec.ts", "../../projects/core-lib/i18n/**/*.ts"],
+              "exclude": ["**/*.d.ts", "**/*.mock.ts", "**/*.fixture.ts", "**/test/**", "**/testing/**", "**/test-data/**", "**/__tests__/**", "**/__mocks__/**", "**/fixtures/**"],
               "codeCoverage": true,
               "codeCoverageReporters": ["json"],
-              "codeCoverageExclude": ["**/*.map"]
+              "codeCoverageExclude": ["**/*.map", "**/fixtures/**"]
             }
           }
         }
@@ -156,9 +159,12 @@
           },
           "configurations": {
             "coverage": {
+              "tsConfig": "tests/editor/tsconfig.coverage.json",
+              "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../i18n/**/*.spec.ts", "../../projects/core-lib/case/**/*.ts"],
+              "exclude": ["**/*.d.ts", "**/*.mock.ts", "**/*.fixture.ts", "**/test/**", "**/testing/**", "**/test-data/**", "**/__tests__/**", "**/__mocks__/**", "**/fixtures/**"],
               "codeCoverage": true,
               "codeCoverageReporters": ["json"],
-              "codeCoverageExclude": ["**/*.map"]
+              "codeCoverageExclude": ["**/*.map", "**/fixtures/**"]
             }
           }
         }

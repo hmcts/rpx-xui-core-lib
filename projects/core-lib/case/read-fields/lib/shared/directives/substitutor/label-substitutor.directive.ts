@@ -19,6 +19,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
   @Input() public contextFields: CaseField[] = [];
   @Input() public formGroup: FormGroup | AbstractControl | undefined;
   @Input() public elementsToSubstitute: string[] = ['label', 'hint_text'];
+  @Input() public escapeMarkdownValues = false;
 
   private initialLabel: string;
   private initialHintText: string;
@@ -218,7 +219,7 @@ export class LabelSubstitutorDirective implements OnInit, OnDestroy {
     return this.formGroup.getRawValue();
   }
 
-  private resolvePlaceholders(fields: object, stringToResolve: string): string {
-    return this.placeholderService.resolvePlaceholders(fields, stringToResolve);
+  private resolvePlaceholders(fields: object, stringToResolve: string, escapeMarkdownValues = this.escapeMarkdownValues): string {
+    return this.placeholderService.resolvePlaceholders(fields, stringToResolve, escapeMarkdownValues);
   }
 }

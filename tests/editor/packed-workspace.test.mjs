@@ -17,7 +17,7 @@ test('isolates the packed package and removes its source aliases', async () => {
     const angular = { projects: { 'editor-tests': { architect: { build: { options: {} } } } } };
     await writeFile(join(root, 'angular.json'), JSON.stringify(angular));
     await mkdir(join(root, 'tests/reporters'), { recursive: true });
-    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs']) {
+    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs', 'tests/reporters/native-failure-screenshots.mjs']) {
       await writeFile(join(root, file), '// packed browser support\n');
     }
     const paths = {
@@ -56,7 +56,7 @@ test('isolates the packed package and removes its source aliases', async () => {
     assert.deepEqual(config.compilerOptions.paths, {});
     assert.equal(await readFile(join(workspace, 'tests/browser/worker-count.mjs'), 'utf8'), 'export const configuredWorkerCount = () => 3;\n');
     assert.equal(await readFile(join(workspace, 'tests/i18n/translation.spec.ts'), 'utf8'), 'export const packedI18nContract = true;\n');
-    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs']) {
+    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs', 'tests/reporters/native-failure-screenshots.mjs']) {
       assert.equal(await readFile(join(workspace, file), 'utf8'), '// packed browser support\n');
     }
     assert.deepEqual(JSON.parse(await readFile(join(root, 'tests/editor/tsconfig.json'), 'utf8')).compilerOptions.paths, paths);

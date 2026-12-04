@@ -7,7 +7,8 @@ export async function preparePackedWorkspace(root, consumer) {
   const workspace = await mkdtemp(join(tmpdir(), 'core-editor-packed-'));
   try {
     for (const entry of ['angular.json', 'package.json', 'tsconfig.json', 'projects', 'tests/editor', 'tests/i18n', 'tests/browser',
-      'tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs']) {
+      'tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs',
+      'tests/reporters/native-failure-screenshots.mjs']) {
       await cp(join(root, entry), join(workspace, entry), { recursive: true });
     }
     const sourcePackagePath = join(workspace, 'projects/core-lib/package.json');

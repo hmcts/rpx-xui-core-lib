@@ -5,6 +5,7 @@ import { CaseFileViewSortColumns } from '../case-file-view-sort-columns.enum';
 import { DocumentTreeNodeType } from './document-tree-node-type.model';
 
 export class DocumentTreeNode {
+  public id?: string;
   public name: string;
   public type: DocumentTreeNodeType;
   @Type(() => DocumentTreeNode)

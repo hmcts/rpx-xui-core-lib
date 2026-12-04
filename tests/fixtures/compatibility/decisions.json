@@ -23,7 +23,7 @@
   {
     "id": "zone",
     "selection": "0.15.1 supported initial core cohort",
-    "conflict": "Angular20.3.35 peer~0.15.0 excludes frozen host0.16.2/0.16.3",
+    "conflict": "The selected Core Angular 20 cohort requires Zone ~0.15.0, excluding the frozen hosts' 0.16.2/0.16.3",
     "required_proof": "Explicit host alignment or supported framework cohort; no ignored peers",
     "status": "blocked"
   },
@@ -36,7 +36,7 @@
   },
   {
     "id": "host-angular",
-    "selection": "20.3.35 library cohort",
+    "selection": "Current declared Core Angular 20 library cohort; see core-current-contract.json",
     "conflict": "Core peers allow ^20.3.27 and its synthetic packed 20.3.31 cohort passes. Frozen hosts lock framework/compiler/router 20.3.35 and CLI/builder 20.3.42. Zone and NgRx cohort differences and missing prospective providers still need application validation",
     "required_proof": "A coherent supported host framework/compiler/Zone/NgRx cohort with real app build, runtime and owner acceptance; the former exact Core20.3.35 pin conflict is resolved",
     "status": "blocked"
@@ -57,7 +57,7 @@
   },
   {
     "id": "viewer-metadata",
-    "selection": "Core optional 4.2.48 || 4.2.49; prospective and frozen Webapp/MO select 4.2.49",
+    "selection": "Core optional peer 4.2.49, matching Toolkit 7.4.28 at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a and the pinned Webapp/Manage Org masters. CommonLib 3.2.29 at 880125eec3a561ba5e4938a4fed8a6077688fb0e has no direct Media Viewer requirement. The 4.2.48 artifact evidence is historical and does not establish current peer support",
     "conflict": "Viewer 4.2.49 FESM imports undeclared lodash and its PDF asset retains a Node canvas path",
     "required_proof": "External source/metadata ownership and asset/runtime proof; root hoisting does not repair metadata",
     "status": "blocked"

@@ -24,7 +24,9 @@ test('the shared label supports the legacy raw and translated label modes', asyn
   await page.getByRole('button', { name: 'Cymraeg' }).click();
   await expect(page.locator('label[for="raw-label"]')).toHaveText('Synthetic name');
   await expect(page.locator('label[for="translated-label"]')).toHaveText('Enw synthetig');
-  await expect(page.getByRole('textbox', { name: 'Enw synthetig', exact: true })).toHaveCount(2);
+  await expect(page.locator('#raw-label')).toHaveAccessibleName('Synthetic name');
+  await expect(page.locator('#translated-label')).toHaveAccessibleName('Enw synthetig');
+  await expect(page.locator('#input-label')).toHaveAccessibleName('Enw synthetig');
 });
 
 test('remaining GOV.UK controls update their reactive form values through real browser input', async ({ page }) => {
@@ -43,6 +45,23 @@ test('remaining GOV.UK controls update their reactive form values through real b
   await expect(page.getByTestId('radio-value')).toHaveText('yes');
   await page.getByLabel('Document', { exact: true }).setInputFiles({ name: 'synthetic.txt', mimeType: 'text/plain', buffer: Buffer.from('Synthetic document') });
   await expect(page.getByTestId('file-value')).toContainText('synthetic.txt');
+});
+
+test('GOV.UK controls preserve CommonLib raw labels when the language changes', async ({ page }) => {
+  let phrases = [];
+  await page.route('**/translations/cy', async route => {
+    phrases = route.request().postDataJSON().phrases;
+    await route.fulfill({ json: { translations: Object.fromEntries(phrases.map(phrase => [phrase, `cy:${phrase}`])) } });
+  });
+  await page.goto('/gov-controls');
+  const request = page.waitForRequest('**/translations/cy');
+  await page.getByRole('button', { name: 'Cymraeg' }).click();
+  await request;
+
+  await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'First choice' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Yes', exact: true })).toBeVisible();
+  for (const phrase of ['Notes', 'First choice', 'Yes', 'Document']) expect(phrases).not.toContain(phrase);
 });
 
 test('textarea instances have unique existing hint and error targets', async ({ page }) => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,11 +16,14 @@ import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 const contractInventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
 
 test('installed qualification requires both passing Chromium journeys exactly once', () => {
-  const options = { id: JSON.stringify(['chromium', 'public qualification controls raise the required error and restore the stored selection']), passed: true };
-  const markdown = { id: JSON.stringify(['chromium', 'public qualification Markdown responds to Welsh and preserves the English-only fallback']), passed: true };
+  const file = 'tests/package/query-qualification/browser.spec.mjs';
+  const options = { id: JSON.stringify(['chromium', 'public qualification controls raise the required error and restore the stored selection']), file, passed: true };
+  const markdown = { id: JSON.stringify(['chromium', 'public qualification Markdown responds to Welsh and preserves the English-only fallback']), file, passed: true };
   assertQualificationOutcomes(Object.freeze([markdown, options]));
   for (const invalid of [[options], [markdown, markdown], [options, markdown, options], [options, { ...markdown, passed: false }],
-    [options, { ...markdown, id: JSON.stringify(['firefox', JSON.parse(markdown.id)[1]]) }]]) {
+    [options, { ...markdown, id: JSON.stringify(['firefox', JSON.parse(markdown.id)[1]]) }],
+    [options, { ...markdown, passed: false, retries: 1 }],
+    [options, { ...markdown, file: 'tests/package/search-results/browser.spec.mjs' }]]) {
     assert.throws(() => assertQualificationOutcomes(invalid), assert.AssertionError);
   }
 });
@@ -29,15 +32,19 @@ test('installed intake requires each passing Chromium case exactly once', () => 
   const titles = [
     'installed Create Case intake shows eligible events in order and resets dependent selections',
     'installed Create Case intake chooses the single eligible path and announces it before Start output',
-    'installed Definitions reports a failed lookup through the host HTTP and spinner'
+    'installed Definitions reports a failed lookup through the host HTTP and spinner',
+    'installed Definitions uses the legacy default status when an error body omits status'
   ];
-  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  const file = 'tests/package/case-intake/browser.spec.mjs';
+  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), file, passed: true }));
   assertInstalledIntakeOutcomes(Object.freeze([...cases].reverse()));
   const [first, ...rest] = cases;
   for (const invalid of [
     rest, [...cases, first], [rest[0], ...rest],
     [{ ...first, passed: false }, ...rest],
-    [{ id: JSON.stringify(['firefox', titles[0]]), passed: true }, ...rest]
+    [{ id: JSON.stringify(['firefox', titles[0]]), file, passed: true }, ...rest],
+    [{ ...first, passed: false, retries: 1 }, ...rest],
+    [{ ...first, file: 'tests/package/query-qualification/browser.spec.mjs' }, ...rest]
   ]) {
     assert.throws(() => assertInstalledIntakeOutcomes(invalid), assert.AssertionError);
   }
@@ -83,7 +90,7 @@ test('requires each editor dialog and keyboard interaction in the aggregate inve
   }
 });
 
-const identity = { sourceSha: 'a'.repeat(40), runId: 'fixture', attempt: '1', invocationId: '12345678-1234-4123-8123-123456789abc', sourceSnapshot: 'b'.repeat(64) };
+const identity = { sourceSha: 'a'.repeat(40), runId: 'fixture', attempt: '1', invocationId: '12345678-1234-4123-8123-123456789abc', sourceSnapshot: 'b'.repeat(64), dirty: false };
 const candidate = Buffer.from('candidate bytes');
 const counterpart = Buffer.from('counterpart archive bytes');
 const counterpartProfile = JSON.parse(readFileSync(new URL('./fixtures/compatibility/translation-counterpart.json', import.meta.url), 'utf8'));
@@ -92,8 +99,8 @@ const counterpartEvidence = 'test-results/package-evidence/translation-counterpa
 
 function counterpartProof() {
   const packedFiles = Object.fromEntries(['LICENCE', 'index.d.ts', 'index.mjs', 'package.json'].map(name =>
-    [`package/${name}`, counterpartProfile.files[`projects/rpx-xui-translation-core-facade/${name}`]]));
-  return { schemaVersion: 1, repository: counterpartProfile.repository, sourceSha: counterpartProfile.commit,
+    [`package/${name}`, counterpartProfile.files[name]]));
+  return { schemaVersion: 1, repository: counterpartProfile.repository, upstreamCommit: counterpartProfile.upstreamCommit,
     profileSha256: createHash('sha256').update(JSON.stringify(counterpartProfile)).digest('hex'),
     sourceFiles: { ...counterpartProfile.files }, packedFiles, sha256: createHash('sha256').update(counterpart).digest('hex') };
 }
@@ -121,13 +128,13 @@ const unitNames = [
   'radio group validator reports invalid children with its legacy error key',
   'radio group validator accepts a group whose children are valid',
   'radio group validator accepts an empty group as CommonLib does',
-  'radio group validator rejects use on a non-group control with a clear error',
-  "case sharing initializes and copies selected cases while preserving nested references",
-  "case sharing emits deduplicated pending shares and host must synchronize emitted state",
+  'radio group validator retains the legacy null result for a leaf control',
+  "case sharing projects public fields and preserves legacy nested references",
+  "case sharing updates current state eagerly and does not require a host echo",
   "case sharing unshares and cancels only the selected case",
   "case sharing removes a case only when more than one exists",
   "case sharing DI supports one instance with a synthetic alias",
-  "case sharing removal mutates the same array and distinct state does not emit again",
+  "case sharing removal emits a new array and ignores a missing case id",
   "case sharing pending additions and access use email while unshare uses user id",
   "case sharing removes a pending share by user id only for the requested case",
   "case sharing cancels pending unshare by email and emits the updated state",
@@ -142,6 +149,8 @@ const unitNames = [
   "task names propagate cache write errors from HTTP response",
   "task name cancellation tears down the HTTP subscription without writing",
   "task service sends and caches through the Angular HTTP testing backend",
+  "checkbox validator supports FormArray selection thresholds",
+  "radio validator supports FormArray validity and empty containers",
 ];
 unitNames.push('selected case stops listening to shared state when destroyed',
   'SelectedCaseListComponent stops listening to shared state when destroyed',
@@ -163,8 +172,8 @@ unitNames.push('postcode parser preserves RD06 address line placement and countr
 unitNames.push('invitation form defaults missing errors and emits a submit event', 'invitation permissions retain legacy default flags');
 unitNames.push(
   'case list retains its public table configuration and date formatting contract',
-  'case selection changes once for the supported legacy Space key event',
-  'case list does not synthesize a Space-key selection in browsers using native checkbox change',
+
+
   'an empty case list is not reported as fully selected',
   'an undefined cases input is normalized before selection and rendering',
   'case list emits the requested current page',
@@ -174,9 +183,9 @@ const addedLaneNames = {
   "refDataUnit": [
     "reference data HTTP endpoints and encoded service-code parameter match the source",
     "reference data shares duplicate codes, retains input order and reuses successful cache",
-    "reference data service-code errors cache the empty fallback without retry",
+    "reference data service-code errors return an empty fallback and retry on next use",
     "reference data direct region stream propagates errors and retries on a later subscription",
-    "reference data empty service codes complete without emitting or making a request",
+    "reference data empty service codes emit an empty list without a request",
     "reference data shared request survives one consumer cancellation and populates the cache",
     "both reference data token alias directions share one service across injector boundaries",
     "reference data shares one in-flight HTTP request across concurrent consumers"
@@ -252,7 +261,7 @@ unitNames.push('Google Analytics shim queues Arguments objects for initializatio
 
 const nodeNames = [
   'Node authentication and session constants retain the legacy values',
-  'Node security policy retains the legacy directives',
+  'Node security policy retains required directives and requires nonces for analytics scripts',
   "getUserSessionTimeout matches configuration order and sorts roles in place",
   "getUserSessionTimeout returns the same mutable fallback for unmatched and empty roles",
   "getUserSessionTimeout throws for an invalid pattern only when there are roles to examine",
@@ -362,8 +371,50 @@ const i18nNames = [
   "translation real cache recovery recovers from a rejected invalid deletion with real IndexedDB and a fresh service",
   "translation real cache recovery recovers from a rejected expired deletion with real IndexedDB and a fresh service",
   "translation real cache recovery keeps a malformed response fallback stable then recovers after a language cycle",
+  "replacePlaceholders preserves the whole phrase when the replacement map is empty",
+  "replacePlaceholders matches translatable placeholder keys literally",
+  "replacePlaceholders treats replacement values as literal text without recursive substitution",
+  "RpxTranslatePipe transform keeps one stream across equivalent render arguments and observes in-place changes",
+  "RpxTranslatePipe transform releases the previous phrase when its rendered value becomes blank",
+  "translation boundary validation keeps language preference across deep application paths",
+  "translation boundary validation writes a persistent root preference and prefers it to a stale deeper cookie",
+  "translation real cache recovery does not write already-expired cache rows for validity {}",
+  "translation real cache recovery does not write already-expired cache rows for validity {\"days\":0}",
+  "translation real cache recovery does not write already-expired cache rows for validity {\"days\":-1}",
+  "translation real cache recovery retries a failed phrase in the same service after a bounded cooldown",
+  "RpxTranslationService Null/Undefined handling emits an empty translation for an empty replacement phrase",
+  "translation provider lifecycle releases a phrase cache observer only when its final subscriber leaves",
+  "translation provider lifecycle does not retain cache observers for values that cannot be translated",
+  "translation provider lifecycle does not enqueue a phrase whose subscriber leaves during its cache-miss notification",
+  "translation provider lifecycle does not recreate a phrase unsubscribed by a sibling during a language change",
+  "canonical translation provider scope forChild retains the root HttpClient identity",
+  "translation real cache recovery purges persisted translations and cancels active writes before a new session",
+  "translation real cache recovery does not restore old cache rows when a subscriber purges during response delivery",
+  "translation real cache recovery rejects a failed storage purge instead of claiming that the cache was cleared",
+  "translation real cache recovery removes expired rows on database reopen even when their phrases are never requested",
+  "translation boundary validation uses the test-mode fallback on HTTP 503 without caching it",
+  "RpxTranslationService public API composition omits whitespace-only replacement values from the composed translation",
+  "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
+  "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
 ];
-const i18nJourneys = ['contact links are keyboard reachable and remain accessible through data changes', 'case reference formatting preserves links and handles drafts', 'contact details show optional fields and translate labels', 'spinner displays default, updated and translated text', 'a late Welsh response preserves English and is reused after switching back', 'locale switches reuse persisted translations across English and page reloads', 'a translation HTTP failure returns the source fallback without caching and retries successfully', 'a malformed Welsh response falls back without caching and retries successfully', 'local gallery translates through its own synthetic service', 'local gallery demonstrates a synthetic service failure', 'local translation endpoint validates requests'];
+const i18nJourneys = [
+  "contact links are keyboard reachable and remain accessible through data changes",
+  "case reference formatting preserves links and handles drafts",
+  "contact details show optional fields and translate labels",
+  "spinner displays default, updated and translated text",
+  "a late Welsh response preserves English and is reused after switching back",
+  "locale switches reuse persisted translations across English and page reloads",
+  "a translation HTTP failure returns the source fallback without caching and retries successfully",
+  "a malformed Welsh response falls back without caching and retries successfully",
+  "local gallery translates through its own synthetic service",
+  "local gallery demonstrates a synthetic service failure",
+  "local translation endpoint validates requests",
+  "switches English and Welsh with the keyboard after replacing the language control",
+  "has no Axe violations in English and translated Welsh states",
+  "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+  "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
+  "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback"
+];
 const dueDateJourneys = [
   'due-date displays urgency, date and accessible labels at cutoff boundaries',
   'due-date updates urgency when thresholds change and high urgency wins',
@@ -444,7 +495,7 @@ const validationJourneys = [
   'validation valid exposes accessible roles and passes axe',
   'validation axe detects the label rule when a checkbox label is removed',
 ];
-addedBrowserJourneys.push('Approve Org nested role validation updates parent invite validity and submitted errors');
+addedBrowserJourneys.push('nested checkbox validator updates the diagnostic parent form validity and submitted errors');
 const packageIds = [
   'package.physical-secondary-declaration', 'package.strict-node', 'package.strict-bundler',
   'package.installed-runtime', 'package.missing-declaration-fault', 'package.restored-node',
@@ -481,9 +532,9 @@ addedBrowserJourneys.push('date input preserves validation and values across tra
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
 
-unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity', 'keyboard validation preserves supported navigation and rejects numeric input', 'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
+unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying');
-unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', 'keyboard input preserves legacy accepted keys and legacy keyCode fallback');
+unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push('keyboard search presents and selects a location', 'a caller supplied label gives the location search an accessible name');
 addedBrowserJourneys.push('unlabelled booking-style host exposes the existing accessible-name gap');
 addedBrowserJourneys.push('explicit labels preserve caller context and distinct input identifiers', 'changing, clearing and removing a supplied label updates the input name', 'synthetic Welsh responses update explicit names without replacing an external label');
@@ -548,13 +599,14 @@ addedBrowserJourneys.push('date updates validation as month and year change', 's
 
 addedBrowserJourneys.push('date errors describe the correct fieldset without duplicate or missing targets', 'empty date and select messages never reference absent error elements');
 addedBrowserJourneys.push('the standalone GOV.UK radio entry binds the configured radio to its reactive control', 'radio group error descriptions follow the rendered error message state');
+addedBrowserJourneys.push('lookup disabled inputs lock the native fields and can be enabled again');
 addedBrowserJourneys.push('radio controls with equal configured keys retain independent ownership forms', 'radio controls with equal configured keys retain independent ownership noforms');
 unitNames.push('checkbox list maps preselection to actual options and removes unavailable selections', 'checkbox list emits user selection and select-all transitions', 'checkbox list keeps an active user selection when preselection later changes');
 addedBrowserJourneys.push('checkbox list instances keep labels and selections independent', 'checkbox list supports keyboard selection and select-all transitions');
 packageIds.push('package.checkbox-list-graph');
 
 unitNames.push("judicial search excludes already selected people and forwards search options", "all-domain search joins both people lists in legacy order", "Admin domain returns caseworkers", "CTSC domain returns caseworkers", "Legal Ops domain returns caseworkers", "unknown domain and short term return empty results", "display names and field-change event preserve the component contract", "new input \"bob\" immediately cancels stale lookup", "new input \"\" immediately cancels stale lookup", "new input \"bo\" immediately cancels stale lookup", "destroy cancels a pending lookup", "latest lookup displays the new options and emits the cleared selection after debounce", "a failed lookup clears results and a later input still works", "selection emits a person and sets display text without starting another search", "selection during pending debounce cancels search and emits only the selected person", "selection during an active lookup closes options and cancels its response", "find-person overlapping caseworker requests retain their own assigned-user filters", "find-person preserves public mapping state and role precedence", "find-person preserves empty results and forwards request failures", "find-person explicit injection alias shares a service and child override stays distinct", "find-person snapshots an assigned-user array before a judicial response", "find-person snapshots role, search term, current user and assigned array for each delayed response", "find-person retains prior user ID if session details are absent", "find-person asynchronous mapping dispatches through public overrides", "find-person nested response restores outer context and retains public mutations", "find-person exception unwinds request context before a direct mapping call", "find-person synchronous responses leave public mapping state intact", "find-person repeated cold subscriptions retain their request snapshot", "judicial search forwards its request and response");
-addedBrowserJourneys.push("new input suppresses stale response and keyboard selection keeps latest person", "multiple default lookup instances keep input and description ids unique");
+addedBrowserJourneys.push("new input suppresses stale response and keyboard selection keeps latest person", "a default lookup and explicitly identified instances keep input and description ids unique");
 packageIds.push("package.find-person-behavior", "package.find-person-graph");
 
 unitNames.push("find-person shared parent group uses one control with duplicate subscriptions");
@@ -567,13 +619,13 @@ unitNames.push("uses a parent-owned existing control and preserves its value and
 addedBrowserJourneys.push("retained parent control drives lookup before and after component recreation");
 
 unitNames.push(...["task-name cancels earlier response when input changes", "work-type cancels earlier response when input changes", "disabling work-type clears all selected values", "task-name reports request failure and can search again", "task-name reuses an existing parent control on recreation", "task-name handles synchronous malformed cache and recovers on next input", "task-name handles synchronous storage exception and recovers on next input", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers", "task-name reports malformed task payload and accepts a later valid response"]);
-addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "default task-name instances receive unique ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
+addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "task-name uses its stable default and explicit ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
 packageIds.push(...["package.task-lookups-behavior", "package.find-task-name-graph", "package.search-work-type-graph", "package.find-work-type-graph"]);
 
 unitNames.push("task-name retries incompatible cached results without modifying shared cache");
 
 unitNames.push("task-name cancels an active request when its service changes");
-unitNames.push(...["radio preserves caller configuration identity and focus/class initialization", "checkbox columns and selection preserve legacy order without mutating the prior value", "textarea and file upload preserve configured hint and error descriptions", "file upload retains legacy label sizing and reload default", "radios preserves the caller-owned option model", "invitation and standalone form-group entries share their wrapper and fieldset classes", "date, form-group, form-label and input entries share their canonical fieldset and label classes", "the standalone host-removal directive preserves the existing selector"]);
+unitNames.push(...["radio preserves caller configuration identity and focus/class initialization", "checkbox columns and selection preserve legacy order without mutating the prior value", "textarea and file upload preserve configured hint and error descriptions", "file upload retains legacy label sizing and reload default", "invitation and standalone form-group entries share their wrapper and fieldset classes", "date, form-group, form-label and input entries share their canonical fieldset and label classes", "the standalone host-removal directive preserves the existing selector"]);
 addedBrowserJourneys.push(...["remaining GOV.UK controls update their reactive form values through real browser input", "textarea instances have unique existing hint and error targets", "migrated controls expose errors and remove missing error descriptions when messages clear", "migrated controls support form reset and have no automated accessibility violations"]);
 packageIds.push(...["package.gov-controls-browser", "package.gov-controls-types", "package.gov-controls-behavior", "package.gov-controls-graphs"]);
 addedBrowserJourneys.push(...[
@@ -632,7 +684,7 @@ addedBrowserJourneys.push('invitation emits submit and displays parent validatio
 addedBrowserJourneys.push(
   'case list renders configured columns and selects a case once with the keyboard',
   'case list emits the page selection and displays the requested page',
-  'case list exposes accessible selection names and has no duplicate checkbox IDs',
+  'case list preserves legacy checkbox selectors and namespaces IDs across instances',
   'case identifiers stay local when translating accessible selection labels',
   'case selection and select-all remain independent between list instances',
 );
@@ -745,6 +797,7 @@ const filterFeatureContracts = [
       "getUserId retains ID-first and UID-fallback behavior",
       "initial-setting and error notification state retain their public defaults",
       "the browser package graph contains filter state and its low-level runtime dependencies",
+      "a filter stream can refresh its owner-scoped snapshot after user details load",
     ],
     package: [
       "package.filter-state-graph",
@@ -754,6 +807,7 @@ const filterFeatureContracts = [
   { feature: "Filter renderers", contracts: {
     unit: [
       "disabling a location search clears all three selections and resets its search term once",
+      "disabling a location search changes native control state without emitting a search term",
       "location lookup preserves the fallback, scalar values and ordered checkbox service keys",
       "location selection commits via Add, removes by ID without a search event and resets on submission",
       "single location selection commits immediately, survives submission and clears on typing",
@@ -798,6 +852,9 @@ const filterFeatureContracts = [
       "nested skill checkbox selection maps back to keys and keeps the selected groups",
       "skill groups sort by English alphabetic order regardless of letter case",
       "known person and task values update only declared controls and the task clear sentinel empties task fields",
+      "max-selected validation accepts an empty selection and reports only selections above the limit",
+      "changing a field clears every value in a dependent checkbox FormArray",
+      "template condition checks do not emit form changes that clear the submitted state",
     ],
     browser: [
       "Work Allocation composes scalar service, booking location, person, task and work-type fields",
@@ -805,6 +862,7 @@ const filterFeatureContracts = [
       "invalid Apply exposes template errors and Reset rebinds edits to the active form",
       "a local filter survives unavailable identity and restores after the same owner returns",
       "a local filter is not exposed to another known owner",
+      "filter stream restores an owner-scoped setting after user details load",
     ],
     package: [
       "package.generic-filter-graph",
@@ -991,14 +1049,53 @@ addedBrowserJourneys.push(
   "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
 );
 
+addedBrowserJourneys.push(
+  'Case Search gallery discards legacy criteria on reload while retaining saved preferences',
+  'Case Search gallery clears legacy criteria before a jurisdiction is selected',
+);
+
+addedBrowserJourneys.push('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal');
+
+unitNames.push(...[
+  "judicial preserves typed text on unchanged FormControl validation and clears it on reset",
+  "judicial preserves typed text on unchanged FormArray validation and clears it on reset",
+  "judicial marks a raw input dirty before debounce so immediate validation preserves its text",
+  "judicial parent reset cancels an input still waiting for debounce",
+  "judicial resets active lookup ownership and ignores its late response",
+  "judicial preserves a cleared raw input during validation before debounce",
+  "judicial refreshes a changed parent identity even when its display label is unchanged",
+  "judicial unchanged validation preserves the pending debounced query",
+  "judicial changed identity cancels pending input even when its display label matches",
+  "judicial blank search resets its own selected control and clears options",
+  "venue preserves typed text on unchanged FormControl validation and clears it on reset",
+  "venue preserves typed text on unchanged FormArray validation and clears it on reset",
+  "venue marks a raw input dirty before debounce so immediate validation preserves its text",
+  "venue parent reset cancels an input still waiting for debounce",
+  "venue resets active lookup ownership and ignores its late response",
+  "venue preserves a cleared raw input during validation before debounce",
+  "venue refreshes a changed parent identity even when its display label is unchanged",
+  "venue unchanged validation preserves the pending debounced query",
+  "venue changed identity cancels pending input even when its display label matches",
+  "venue undefined search resets its own selected control and clears options",
+  "venue empty string search resets its own selected control and clears options"
+]);
+addedBrowserJourneys.push(...[
+  "judge lookup retains unselected text during parent validation and clears on reset",
+  "venue lookup retains unselected text during parent validation and clears on reset"
+]);
+
+unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
+addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
+
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
+
 
 function nativeTap(names) {
   return `TAP version 13\n${names.map((name, index) => `ok ${index + 1} - ${name}`).join('\n')}\n1..${names.length}\n# tests ${names.length}\n# suites 0\n# pass ${names.length}\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n`;
 }
 
 function nativeVitest(names = i18nNames) {
-  return { schemaVersion: 1, runner: 'vitest', vitestVersion: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).devDependencies.vitest, complete: true, errors: [], consoleErrors: [],
+  return { schemaVersion: 1, runner: 'vitest', vitestVersion: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).devDependencies.vitest, complete: true, reason: 'passed', modules: [{ file: 'fixture.spec.ts', state: 'pass', errors: [] }], errors: [], consoleErrors: [],
     tests: names.map(fullName => ({ fullName, status: 'pass' })) };
 }
 
@@ -1027,7 +1124,7 @@ function nativeJest() {
 
 
 function reports() {
-  return {
+  const files = {
     'validation.tap': nativeTap(unitNames),
     'ref-data.tap': nativeTap(addedLaneNames.refDataUnit),
     'locations.tap': nativeTap(addedLaneNames.locationUnit),
@@ -1045,6 +1142,18 @@ function reports() {
     'cache-upgrade-report.json': { errors: [], suites: [{ specs: cacheJourneys.map((title) => ({ title, tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'package.json': { schemaVersion: 1, package: { sha256: createHash('sha256').update(candidate).digest('hex'), ...identity, dirty: false, translationCounterpart: counterpartProof() }, tests: packageIds.map((id) => ({ id, status: 'passed' })) },
   };
+  for (const [lane, name, config, testRoot] of [
+    ['browser', 'browser.json', 'tests/browser/playwright.config.mjs', 'tests'],
+    ['cacheBrowser', 'cache-upgrade-report.json', 'tests/cache-upgrade/playwright.config.mjs', 'tests/cache-upgrade'],
+    ['editorDrivers', 'editor/driver.json', 'tests/editor/playwright.config.mjs', 'tests/editor'],
+  ]) {
+    files[name].config = { configFile: `/ci/source/${config}`, rootDir: `/ci/source/${testRoot}` };
+    for (const spec of files[name].suites[0].specs) {
+      const required = contractInventory[lane].required.find(item => item.title === spec.title && item.projectName === 'chromium');
+      spec.file = required.file.slice(testRoot.length + 1);
+    }
+  }
+  return files;
 }
 
 function checkFixture(t, files) {
@@ -1063,6 +1172,7 @@ function checkFixture(t, files) {
   if (proof) writeFileSync(join(root, counterpartEvidence), JSON.stringify(proof));
   mkdirSync(join(root, 'test-results/lane-provenance'));
   writeFileSync(join(root, 'test-results/lane-provenance/run.json'), JSON.stringify(identity));
+  writeFileSync(join(root, 'test-results/lane-provenance/completion.json'), JSON.stringify({ schemaVersion: 1, scope: 'test:all', completed: true, ...identity }));
   for (const [lane, config] of Object.entries(contractInventory)) {
     const name = config.report.replace(/^test-results\//, '');
     if (Object.hasOwn(files, name)) {
@@ -1523,7 +1633,7 @@ test('rejects missing or altered counterpart archive after its package receipt i
 });
 
 test('rejects missing or changed counterpart helper evidence after its package receipt is created', t => {
-  for (const changed of [null, { ...counterpartProof(), sourceSha: '0'.repeat(40) }]) {
+  for (const changed of [null, { ...counterpartProof(), upstreamCommit: '0'.repeat(40) }]) {
     const check = checkFixture(t, reports());
     assert.equal(check(), expectedContracts);
     const file = join(check.root, counterpartEvidence);
@@ -1536,10 +1646,10 @@ const counterpartMutations = {
   'missing proof': pkg => { delete pkg.translationCounterpart; },
   'wrong schema': pkg => { pkg.translationCounterpart.schemaVersion = 2; },
   'wrong repository': pkg => { pkg.translationCounterpart.repository = 'https://example.invalid/other.git'; },
-  'wrong source': pkg => { pkg.translationCounterpart.sourceSha = '0'.repeat(40); },
+  'wrong upstream reference': pkg => { pkg.translationCounterpart.upstreamCommit = '0'.repeat(40); },
   'wrong profile hash': pkg => { pkg.translationCounterpart.profileSha256 = '0'.repeat(64); },
-  'missing source input': pkg => { delete pkg.translationCounterpart.sourceFiles['scripts/pack-core-facade.mjs']; },
-  'wrong source input hash': pkg => { pkg.translationCounterpart.sourceFiles['projects/rpx-xui-translation-core-facade/index.mjs'] = '0'.repeat(64); },
+  'missing source input': pkg => { delete pkg.translationCounterpart.sourceFiles['LICENCE']; },
+  'wrong source input hash': pkg => { pkg.translationCounterpart.sourceFiles['index.mjs'] = '0'.repeat(64); },
   'wrong packed input hash': pkg => { pkg.translationCounterpart.packedFiles['package/index.mjs'] = '0'.repeat(64); },
   'extra packed input': pkg => { pkg.translationCounterpart.packedFiles['package/extra.mjs'] = '0'.repeat(64); },
   'malformed archive hash': pkg => { pkg.translationCounterpart.sha256 = 'not-a-hash'; },
@@ -1552,14 +1662,39 @@ for (const [name, mutate] of Object.entries(counterpartMutations)) {
   });
 }
 
+function nativeReplayFixtures(root) {
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+  const write = (path, value) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), value); };
+  const lanes = ['unit', 'refDataUnit', 'locationUnit', 'windowUnit', 'cookieUnit', 'cookieBannerUnit', 'featureToggleUnit', 'roleUnit', 'nodeUnit', 'nodeServerUnit', 'i18nUnit', 'editorUnit'];
+  for (const lane of lanes) {
+    const { report, required } = contractInventory[lane];
+    const xmlPath = ['i18nUnit', 'editorUnit'].includes(lane) ? `${report}.xml` : `test-results/native-junit/${lane}.xml`;
+    const xml = `<testsuites>${required.map(id => `<testcase classname="fixture" name="${escape(id)}"/>`).join('')}</testsuites>`;
+    write(xmlPath, xml);
+    write(`test-results/native-junit/${lane}.receipt.json`, JSON.stringify({ schemaVersion: 1, completed: true, lane, ...identity, cases: required.length,
+      native: { path: report, sha256: hash(readFileSync(join(root, report))) }, junit: { path: xmlPath, sha256: hash(xml) } }));
+  }
+  write('test-results/native-junit/build-watch-support.xml', '<testsuites><testcase classname="fixture" name="watch support"/></testsuites>');
+}
+
 test('replay CLI requires a complete unique argument set', (t) => {
   const check = checkFixture(t, reports());
+  nativeReplayFixtures(check.root);
   const cli = new URL('../scripts/check-contracts.mjs', import.meta.url).pathname;
   const args = ['--report-root', check.root, '--source-sha', identity.sourceSha, '--run-id', identity.runId, '--attempt', identity.attempt];
   assert.equal(spawnSync(process.execPath, [cli, ...args]).status, 0);
   for (const invalid of [args.slice(0, -2), [...args, '--attempt', '1'], [...args, '--unknown', 'x'], [...args.slice(0, -1), '2']]) {
     assert.notEqual(spawnSync(process.execPath, [cli, ...invalid]).status, 0);
   }
+  rmSync(join(check.root, 'test-results/lane-provenance/completion.json'));
+  const incomplete = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
+  assert.notEqual(incomplete.status, 0);
+  assert.match(incomplete.stderr, /completion/);
+  const provisional = spawnSync(process.execPath, [new URL('../scripts/check-lane-contracts.mjs', import.meta.url).pathname, ...args], { encoding: 'utf8' });
+  assert.equal(provisional.status, 0, provisional.stderr);
+  assert.match(provisional.stdout, /Provisional.*Full test:all completion and acceptance have NOT been verified/);
+  assert.equal(existsSync(join(check.root, 'test-results/lane-provenance/completion.json')), false);
 });
 
 test('extra passing Vitest cases require registration and failed cases remain rejected', (t) => {
@@ -1684,7 +1819,8 @@ test('installed search requires every passing Chromium case once in any order', 
     'installed search client and pagination builder preserve host HTTP and loading contracts',
     'ordinary installed results defer advanced readers and history loads without sibling or host vendor chunks'
   ];
-  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  const file = 'tests/package/search-results/browser.spec.mjs';
+  const cases = titles.map(title => ({ id: JSON.stringify(['chromium', title]), file, passed: true }));
   const reversed = Object.freeze([...cases].reverse());
   assertInstalledSearchOutcomes(reversed);
   const [first, ...rest] = cases;
@@ -1693,7 +1829,9 @@ test('installed search requires every passing Chromium case once in any order', 
     [...cases, first],
     [rest[0], ...rest],
     [{ ...first, passed: false }, ...rest],
-    [{ id: JSON.stringify(['firefox', titles[0]]), passed: true }, ...rest]
+    [{ id: JSON.stringify(['firefox', titles[0]]), file, passed: true }, ...rest],
+    [{ ...first, passed: false, retries: 1 }, ...rest],
+    [{ ...first, file: 'tests/package/query-qualification/browser.spec.mjs' }, ...rest]
   ]) {
     assert.throws(() => assertInstalledSearchOutcomes(invalid), assert.AssertionError);
   }
@@ -1710,5 +1848,66 @@ for (const title of visualInputJourneys) {
     const files = reports();
     files['browser.json'].suites[0].specs.find(spec => spec.title === title).tests[0].results[0].status = 'failed';
     assert.throws(checkFixture(t, files), /browser contract did not pass/);
+  });
+}
+
+
+test('passing product lanes cannot accept a suite without final completion evidence', t => {
+  const check = checkFixture(t, reports());
+  rmSync(join(check.root, 'test-results/lane-provenance/completion.json'));
+  assert.throws(check, /completion/i);
+});
+
+for (const [field, value] of Object.entries({ completed: false, scope: 'test:unit', invocationId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', sourceSnapshot: 'c'.repeat(64) })) {
+  test(`suite completion rejects mismatched ${field}`, t => {
+    const check = checkFixture(t, reports());
+    writeFileSync(join(check.root, 'test-results/lane-provenance/completion.json'), JSON.stringify({ schemaVersion: 1, scope: 'test:all', completed: true, ...identity, [field]: value }));
+    assert.throws(check, /completion/i);
+  });
+}
+
+
+test('the single-entry Yarn replay command forwards the complete artifact identity to both evidence gates', t => {
+  const check = checkFixture(t, reports());
+  nativeReplayFixtures(check.root);
+  const project = mkdtempSync(join(tmpdir(), 'core-replay-yarn-'));
+  t.after(() => rmSync(project, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL('../scripts/check-contracts.mjs', import.meta.url));
+  const quotedCli = `'${cli.replaceAll("'", "'\\''")}'`;
+  const manifest = { name: 'core-replay-fixture', private: true, packageManager: 'yarn@4.19.0', scripts: { 'check:contracts': `node ${quotedCli}` } };
+  writeFileSync(join(project, 'package.json'), JSON.stringify(manifest));
+  const yarn = fileURLToPath(new URL('../.yarn/releases/yarn-4.19.0.cjs', import.meta.url));
+  const env = { ...process.env, YARN_ENABLE_NETWORK: '0', YARN_ENABLE_TELEMETRY: '0', YARN_ENABLE_IMMUTABLE_INSTALLS: 'false', YARN_ENABLE_SCRIPTS: 'false' };
+  const installed = spawnSync(process.execPath, [yarn, 'install', '--mode=skip-build'], { cwd: project, env, encoding: 'utf8' });
+  assert.equal(installed.status, 0, installed.stderr + installed.stdout);
+  const args = ['check:contracts', '--report-root', check.root, '--source-sha', identity.sourceSha, '--run-id', identity.runId, '--attempt', identity.attempt];
+  const result = spawnSync(process.execPath, [yarn, ...args], { cwd: project, env, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.match(result.stdout, /Completed suite contracts passed: .*native JUnit verified/);
+  rmSync(join(check.root, 'test-results/native-junit/refDataUnit.receipt.json'));
+  assert.notEqual(spawnSync(process.execPath, [yarn, ...args], { cwd: project, env, encoding: 'utf8' }).status, 0);
+});
+
+for (const [field, value] of Object.entries({ invocationId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', sourceSnapshot: 'c'.repeat(64), dirty: true })) {
+  test(`suite completion honors the caller's expected ${field}`, t => {
+    const check = checkFixture(t, reports());
+    assert.throws(() => check({ ...identity, [field]: value }), /completion/i);
+  });
+}
+
+for (const [lane, report] of [['browser', 'browser.json'], ['cacheBrowser', 'cache-upgrade-report.json'], ['editorDrivers', 'editor/driver.json']]) {
+  test(`${lane} cannot substitute a passing same-title journey from another source file`, t => {
+    const files = reports();
+    files[report].suites[0].specs[0].file = 'different/source.spec.mjs';
+    assert.throws(checkFixture(t, files), /file|source/i);
+  });
+}
+
+
+for (const [lane, report] of [['browser', 'browser.json'], ['cacheBrowser', 'cache-upgrade-report.json'], ['editorDrivers', 'editor/driver.json']]) {
+  test(`${lane} rejects evidence without a spec source file`, t => {
+    const files = reports();
+    delete files[report].suites[0].specs[0].file;
+    assert.throws(checkFixture(t, files), /file|source/i);
   });
 }

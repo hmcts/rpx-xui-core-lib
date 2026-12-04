@@ -21,6 +21,12 @@
   margin-top: 8px;
   font-size: 1rem;
 
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
   &__title, &__item {
     padding: $padding-x $padding-y;
 
@@ -37,6 +43,10 @@
 
   &__item {
     display: flex;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    text-align: left;
     align-items: center;
     cursor: pointer;
     font-size: 0.875em;

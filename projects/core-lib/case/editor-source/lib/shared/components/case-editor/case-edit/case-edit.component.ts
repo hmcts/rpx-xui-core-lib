@@ -165,7 +165,7 @@ export class CaseEditComponent implements OnInit, OnDestroy {
     if (this.isPageRefreshed && this.initialUrl) {
       this.sessionStorageService.removeItem('eventUrl');
       this.isRefreshModalVisible = true;
-      this.router.navigate([this.initialUrl], { relativeTo: this.route });
+      this.router.navigateByUrl(this.initialUrl);
       return true;
     }
     // if the url contains /submit there is the potential that the user has gone straight to the submit page

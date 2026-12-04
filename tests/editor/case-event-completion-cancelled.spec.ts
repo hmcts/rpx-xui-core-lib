@@ -16,7 +16,7 @@ class TranslateStub implements PipeTransform {
 describe('Case event task cancellation', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  async function render() {
+async function render(taskStatusUnavailable = false) {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [CaseEventCompletionTaskCancelledComponent, TranslateStub]
@@ -28,7 +28,8 @@ describe('Case event task cancellation', () => {
     fixture.componentInstance.context = {
       caseId: 'case-1',
       task: { jurisdiction: 'DIVORCE', case_type_id: 'FinancialRemedy' },
-      sessionStorageService
+      sessionStorageService,
+      taskStatusUnavailable
     } as unknown as EventCompletionStateMachineContext;
     fixture.detectChanges();
     return { fixture, sessionStorageService };
@@ -50,6 +51,18 @@ describe('Case event task cancellation', () => {
     expect(root.querySelector('.govuk-heading-m')?.textContent?.trim()).toBe('Task cancelled/marked as done');
     expect(root.querySelector('.govuk-error-summary__title')?.textContent?.trim()).toBe('There is a problem');
     expect(root.textContent).toContain('This task has been cancelled or marked as done.');
+    expect(root.querySelector<HTMLAnchorElement>('.govuk-button--secondary')?.getAttribute('href'))
+      .toBe('/cases/case-details/DIVORCE/FinancialRemedy/case-1/tasks');
+  });
+
+  it('explains when task status is unknown and offers an explicit event-only continuation', async () => {
+    const { fixture } = await render(true);
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('.govuk-heading-m')?.textContent?.trim()).toBe('Task information unavailable');
+    expect(root.textContent).toContain('We could not confirm the task status.');
+    expect(root.textContent).toContain('You can return to your tasks or continue this event without completing the task.');
+    expect(root.querySelector<HTMLButtonElement>('.govuk-button')?.textContent?.trim()).toBe('Continue');
     expect(root.querySelector<HTMLAnchorElement>('.govuk-button--secondary')?.getAttribute('href'))
       .toBe('/cases/case-details/DIVORCE/FinancialRemedy/case-1/tasks');
   });

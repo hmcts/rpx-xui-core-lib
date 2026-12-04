@@ -1,8 +1,8 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import moment from 'moment';
-import { throwError } from 'rxjs';
-import { CaseView, ErrorMessage, HttpError, Journey } from '../../../../../domain';
+import { Subscription } from 'rxjs';
+import { CaseView, ErrorMessage, Journey } from '../../../../../domain';
 import { LovRefDataModel } from '../../../../../services/common-data-service/common-data-service';
 import { CasesService } from '../../../../case-editor/services/cases.service';
 import { LinkedCasesState } from '../../domain';
@@ -24,7 +24,7 @@ import { MultipageComponentStateService } from '../../../../../services';
   templateUrl: './link-cases.component.html',
   standalone: false
 })
-export class LinkCasesComponent extends AbstractJourneyComponent implements OnInit, Journey {
+export class LinkCasesComponent extends AbstractJourneyComponent implements OnInit, OnDestroy, Journey {
   @Output()
   public linkedCasesStateEmitter: EventEmitter<LinkedCasesState> = new EventEmitter<LinkedCasesState>();
 
@@ -40,7 +40,9 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
   public caseName: string;
   public linkCaseReasons: LovRefDataModel[];
   public showComments = false;
+  public isLookingUpCase = false;
   private readonly ISO_FORMAT = 'YYYY-MM-DDTHH:mm:ss.SSS';
+  private readonly requests = new Subscription();
   constructor(
     private readonly casesService: CasesService,
     private readonly fb: FormBuilder,
@@ -170,7 +172,7 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
       });
     }
     if (this.linkCaseForm.controls.reasonType.valid
-      && this.linkCaseReasons.find((reason) => reason.value_en === 'Other').selected) {
+      && this.linkCaseReasons.find((reason) => reason.value_en === 'Other')?.selected) {
       if (this.linkCaseForm.controls.otherDescription.value.trim().length === 0) {
         this.caseReasonCommentsError = LinkedCasesErrorMessages.otherDescriptionError;
         this.errorMessages.push({
@@ -224,11 +226,14 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
   }
 
   public getCaseInfo(): void {
+    if (this.isLookingUpCase) return;
+    this.isLookingUpCase = true;
     const caseNumberData = this.linkCaseForm.value.caseNumber.replace(/[- ]/g, '').trim();
-    this.casesService
+    this.requests.add(this.casesService
       .getCaseViewV2(caseNumberData)
       .subscribe(
         (caseView: CaseView) => {
+          this.isLookingUpCase = false;
           this.linkedCasesService.caseDetails = caseView;
           const caseLink: CaseLink = {
             caseReference: caseView.case_id,
@@ -253,7 +258,8 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
           this.initForm();
           this.emitLinkedCasesState(false);
         },
-        (error: HttpError) => {
+        () => {
+          this.isLookingUpCase = false;
           this.caseNumberError = LinkedCasesErrorMessages.CaseCheckAgainError;
           this.errorMessages.push({
             title: 'dummy-case-number',
@@ -262,9 +268,8 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
           });
           this.emitLinkedCasesState(false);
           window.scrollTo(0, 0);
-          return throwError(error);
         }
-      );
+      ));
   }
 
   // Return linked cases state and error messages to the parent
@@ -346,9 +351,11 @@ export class LinkCasesComponent extends AbstractJourneyComponent implements OnIn
   }
 
   public ngOnDestroy(): void {
+    this.requests.unsubscribe();
     if (this.selectedCases.length > 0) {
       this.linkedCasesService.linkedCases = this.selectedCases;
     }
+    super.ngOnDestroy();
   }
 
   public next() {

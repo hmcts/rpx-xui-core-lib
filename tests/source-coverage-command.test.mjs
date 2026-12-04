@@ -12,16 +12,16 @@ test('standalone source coverage writes its report before enforcing the Editor t
 });
 
 for (const result of [{ status: 1 }, { status: null, signal: 'SIGTERM' }, { error: new Error('Cannot start runner') }]) {
-  test(`source coverage stops after ${result.error?.message ?? result.signal ?? 'a failed native suite'}`, () => {
+  test(`source coverage stops after ${result.error?.message ?? result.signal ?? 'a failed native suite'}`, async () => {
     const calls = [];
-    assert.throws(() => runCoverageLayers('/fixture', (...args) => { calls.push(args); return result; }));
+    await assert.rejects(() => runCoverageLayers('/fixture', (...args) => { calls.push(args); return result; }));
     assert.equal(calls.length, 1, 'later native suites must not run after a failure');
   });
 }
 
-test('source coverage runs both shared-output Angular suites sequentially after Node', () => {
+test('source coverage runs both shared-output Angular suites sequentially after Node', async () => {
   const calls = [];
-  runCoverageLayers('/fixture', (command, args, options) => {
+  await runCoverageLayers('/fixture', (command, args, options) => {
     assert.equal(command, process.execPath);
     assert.equal(options.cwd, '/fixture');
     assert.equal(options.env, process.env);

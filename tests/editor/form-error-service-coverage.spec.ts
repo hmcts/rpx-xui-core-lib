@@ -74,6 +74,17 @@ describe('FormErrorService migrated contracts', () => {
     expect(field.errors).toBeNull();
   });
 
+  it('skips a missing collection row and still maps later server errors', () => {
+    const name = new FormControl('saved');
+    const form = new FormGroup({ people: new FormArray([new FormGroup({ value: new FormGroup({ name }) })]) });
+    expect(() => service.mapFieldErrors([
+      { id: 'people.3.name', message: 'Removed row' },
+      { id: 'people.0.name.extra', message: 'Invalid leaf path' },
+      { id: 'people.0.name', message: 'Current row' }
+    ], form, errorKey)).not.toThrow();
+    expect(name.errors).toEqual({ [errorKey]: 'Current row' });
+  });
+
   it('maps a server error into a value-wrapped field in a collection row', () => {
     const field = new FormControl();
     const row = new FormGroup({ value: new FormGroup({ name: field }) });

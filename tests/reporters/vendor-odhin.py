@@ -1,5 +1,6 @@
 """Build/check the narrowly pruned Odhín archive with the exact common-lib UI patch."""
 import argparse
+import base64
 import gzip
 import hashlib
 import io
@@ -14,6 +15,39 @@ ROOT = Path(__file__).resolve().parents[2]
 SECURITY_PATCH = ROOT / '.yarn/patches/odhin-reports-playwright-1.1.8-core-security.patch'
 UI_PATCH = ROOT / '.yarn/patches/odhin-reports-playwright-npm-1.1.8-a445ed88b7.patch'
 EXPECTED = json.loads((Path(__file__).with_name('upstream-1.1.8.files.json')).read_text())
+
+
+
+def validate_registry_source():
+    provenance = json.loads(Path(__file__).with_name('upstream-1.1.8.provenance.json').read_text())
+    expected = {
+        'name': 'odhin-reports-playwright', 'version': '1.1.8',
+        'tarball': 'https://registry.npmjs.org/odhin-reports-playwright/-/odhin-reports-playwright-1.1.8.tgz',
+        'archive': '.yarn/patches/odhin-reports-playwright-1.1.8-upstream.tgz'
+    }
+    if any(provenance.get(key) != value for key, value in expected.items()):
+        raise ValueError('Invalid official Odhín source provenance')
+    source = ROOT / expected['archive']
+    if source.is_symlink() or not source.is_file():
+        raise ValueError('Official Odhín archive must be a regular file')
+    data = source.read_bytes()
+    integrity = 'sha512-' + base64.b64encode(hashlib.sha512(data).digest()).decode()
+    if integrity != provenance.get('integrity'):
+        raise ValueError('Odhín registry archive integrity mismatch')
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as tar:
+        for member in tar:
+            parts = Path(member.name).parts
+            if member.isdir():
+                continue
+            if not member.isfile() or not parts or parts[0] != 'package' or '..' in parts:
+                raise ValueError('Official archive contains an unsupported path or file type')
+            name = Path(*parts[1:]).as_posix()
+            if name in files:
+                raise ValueError('Official archive contains duplicate files')
+            files[name] = hashlib.sha256(tar.extractfile(member).read()).hexdigest()
+    if files != EXPECTED:
+        raise ValueError('Pinned upstream file hashes differ from the verified registry archive')
 
 
 def validate_upstream(source):
@@ -64,6 +98,7 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--verify', type=Path, help='Verify archive and reconstruct pinned upstream bytes')
     args = parser.parse_args()
+    validate_registry_source()
     with tempfile.TemporaryDirectory(prefix='core-odhin-vendor-check-') as temporary:
         source = Path(temporary) / 'package'
         if args.verify:

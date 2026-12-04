@@ -85,6 +85,36 @@ describe('RpxTranslationService public API composition', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  it('omits whitespace-only replacement values from the composed translation', async () => {
+    const pending = firstValueFrom(requests);
+    const values: string[] = [];
+    subscriptions.push(service.getTranslationWithReplacements$('A%BLANK%B', { BLANK: '   ' })
+      .subscribe((value) => values.push(value)));
+
+    const request = await pending;
+    expect(request.url).toBe('/translations/cy');
+    expect(request.body).toEqual({ phrases: ['A', 'B'] });
+    request.reply.next({ translations: { A: 'Achos', B: 'B' } });
+
+    expect(values.at(-1)).toBe('AchosB');
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves adjacent repeated replacements in their original order', async () => {
+    const pending = firstValueFrom(requests);
+    const values: string[] = [];
+    subscriptions.push(service.getTranslationWithReplacements$('%FIRST%%LAST%%FIRST%', { FIRST: 'Alex', LAST: 'Jones' })
+      .subscribe((value) => values.push(value)));
+
+    const request = await pending;
+    expect(request.url).toBe('/translations/cy');
+    expect(request.body).toEqual({ phrases: ['Alex', 'Jones'] });
+    request.reply.next({ translations: { Alex: 'Alun', Jones: 'Jones' } });
+
+    expect(values.at(-1)).toBe('AlunJonesAlun');
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps explicit literal replacements out of translation requests', async () => {
     const pending = firstValueFrom(requests);
     const values: string[] = [];

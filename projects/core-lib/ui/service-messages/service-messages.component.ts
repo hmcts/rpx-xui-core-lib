@@ -31,10 +31,11 @@ export class ServiceMessagesComponent implements OnInit, OnDestroy {
     this.subscription = this.featureToggleService
       .getValue<ServiceMessages[]>(this.featureToggleKey, null)
       .subscribe((messages) => {
-        this.originalMessages = messages;
-        if (!!messages) {
-          this.createFilteredMessages(messages);
-        }
+        this.originalMessages = messages ?? [];
+        this.isBannerError = false;
+        this.bannerErrorMsgs = [];
+        if (messages) this.createFilteredMessages(messages);
+        else this.filteredMessages = [];
       });
   }
 
@@ -43,11 +44,19 @@ export class ServiceMessagesComponent implements OnInit, OnDestroy {
   }
 
   private createFilteredMessages(messages: ServiceMessages[]): void {
+    this.isBannerError = false;
+    this.bannerErrorMsgs = [];
     this.hiddenBanners = this.getSessionCookie(this.serviceMessageCookie) || [];
     const messageCount = messages.length;
     this.filteredMessages = messages.filter((message) => {
       const { roles, message_en } = message;
-      const regEx = new RegExp(roles);
+      let regEx: RegExp;
+      try {
+        regEx = new RegExp(roles);
+      } catch (error) {
+        console.warn(`Ignoring service message ${message.index} with an invalid role pattern.`, error);
+        return false;
+      }
       // If userRoles is empty or undefined, allow the message through
       const isRoleMatch =
         ((!this.userRoles || this.userRoles.length === 0) &&

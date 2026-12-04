@@ -1,14 +1,14 @@
 import { Component, importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormControl, FormGroup } from '@angular/forms';
-import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { GovTextareaModule } from '@hmcts/rpx-xui-core-lib/ui/gov-textarea';
 import { GovCheckboxesModule } from '@hmcts/rpx-xui-core-lib/ui/gov-checkboxes';
 import { GovRadioModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
 import { GovRadiosModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
 import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
 @Component({ selector: 'core-test-host', imports: [GovTextareaModule, GovCheckboxesModule, GovRadioModule, GovRadiosModule, GovFileUploadModule], template: `
-@if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button>
+@if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button><button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
 <xuilib-gov-uk-textarea [group]="form" [config]="notes" [errorMessage]="error" />
 <xuilib-gov-uk-textarea [group]="form" [config]="otherNotes" [errorMessage]="error" />
 <xuilib-gov-uk-checkboxes [group]="form" [config]="choices" [items]="items" [errorMessage]="error" />
@@ -32,6 +32,7 @@ import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload'
 <output data-testid="owner-a-value">{{ownerFormA.controls.answer.value}}</output>
 <output data-testid="owner-b-value">{{ownerFormB.controls.answer.value}}</output></main>}` })
 class GovControlsGallery {
+  constructor(public translations: RpxTranslationService) {}
   showOwner = true;
   replaceOwnerControl() { this.ownerFormA.setControl('answer', new FormControl('yes')); }
   radioOwner = new URL(window.location.href).searchParams.get('radio-owner') ?? '';

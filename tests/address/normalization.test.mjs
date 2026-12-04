@@ -67,6 +67,23 @@ test('postcode formatter preserves the existing first-line priority and capitali
   });
 });
 
+test('postcode formatter capitalizes each word token without changing later substrings', () => {
+  const address = {
+    addressLine1: 'BARTON ON SEA',
+    addressLine2: 'RAILWAY COTTAGES A',
+    addressLine3: '',
+    postTown: 'ST. ALBANS',
+    postCode: 'BH25 5AA',
+  };
+
+  assert.deepEqual(formatPostcodeAddress(address), {
+    ...address,
+    addressLine1: 'Barton On Sea',
+    addressLine2: 'Railway Cottages A',
+    postTown: 'St. Albans',
+  });
+});
+
 test('postcode parser ignores null and missing source fields without leaking sentinel text', () => {
   const result = parsePostcodeAddress({
     CLASSIFICATION_CODE: 'RD06',

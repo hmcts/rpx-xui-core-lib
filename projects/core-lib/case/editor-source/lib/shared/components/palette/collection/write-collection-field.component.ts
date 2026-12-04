@@ -1,6 +1,7 @@
+import { initDialog } from '../../helpers/init-dialog-helper';
 import { ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
-import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { plainToClassFromExist } from 'class-transformer';
 import { Subscription } from 'rxjs';
 import { FieldType } from '../../../domain/definition/field-type.model';
@@ -21,6 +22,11 @@ type CollectionItem = {
   index: number;
   container: FormGroup & { component?: { idPrefix: string } };
 };
+
+const NON_LABELABLE_COLLECTION_ITEM_TYPES = new Set([
+  'Complex', 'Collection', 'YesOrNo', 'FixedRadioList', 'DynamicRadioList',
+  'MultiSelectList', 'DynamicMultiSelectList', 'RichTextArea'
+]);
 
 @Component({
   selector: 'ccd-write-collection-field',
@@ -179,6 +185,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
     this.caseField.value.push(item);
     const index = this.caseField.value.length - 1;
     const caseField: CaseField = this.buildCaseField(item, index, true);
+    caseField.parent = this.caseField;
     const prefix = this.buildIdPrefix(index);
     const container = this.getContainer(index);
     this.collItems.push({ uid: this.createCollectionItemUid(), caseField, item, index, prefix, container });
@@ -326,10 +333,26 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
   }
 
   public getCollectionPermission(field: CaseField, type: string) {
-    return field.display_context_parameter &&
-      field.display_context_parameter.split('#')
-        .filter(item => item.startsWith('COLLECTION('))[0]
-        .includes(type);
+    const collectionParameter = field.display_context_parameter
+      ?.split('#')
+      .find(item => item.startsWith('COLLECTION('));
+    return collectionParameter?.includes(type) ?? false;
+  }
+
+  public collectionItemLabelTargetId(caseField: CaseField, prefix: string): string | null {
+    const type = caseField.field_type?.type;
+    if (!type || NON_LABELABLE_COLLECTION_ITEM_TYPES.has(type)) {
+      return null;
+    }
+
+    const id = `${prefix}${caseField.id}`;
+    if ((type === 'Date' || type === 'DateTime') && !caseField.dateTimeEntryFormat) {
+      return `${id}-day`;
+    }
+    if (type === 'Date' || type === 'DateTime') {
+      return `${id}-input`;
+    }
+    return id;
   }
 
   public isNotAuthorisedToUpdate(index: number) {
@@ -363,18 +386,7 @@ export class WriteCollectionFieldComponent extends AbstractFieldWriteComponent i
   }
 
   public openModal(i: number) {
-    const dialogConfig = new MatDialogConfig();
-    dialogConfig.disableClose = true;
-    dialogConfig.autoFocus = true;
-    dialogConfig.ariaLabel = 'Label';
-    dialogConfig.height = '220px';
-    dialogConfig.width = '550px';
-    dialogConfig.panelClass = 'dialog';
-
-    dialogConfig.closeOnNavigation = false;
-    dialogConfig.position = {
-      top: `${window.innerHeight / 2 - 110}px`, left: `${window.innerWidth / 2 - 275}px`
-    };
+    const dialogConfig = initDialog();
 
     const dialogRef = this.dialog.open(RemoveDialogComponent, dialogConfig);
 

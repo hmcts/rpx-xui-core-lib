@@ -1,13 +1,17 @@
 import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Draft, DRAFT_PREFIX } from '@hmcts/rpx-xui-core-lib/case/models';
 import { CaseReferencePipe, CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
 import { BadgeColour, ContactDetailsComponent, ContactDetailsModule } from '@hmcts/rpx-xui-core-lib/ui/contact-details';
 import { LoadingSpinnerComponent, LoadingSpinnerModule } from '@hmcts/rpx-xui-core-lib/ui/loading-spinner';
 import { DueDateComponent, DueDateModule, DateBadgeColour, SECONDS_IN_A_DAY } from '@hmcts/rpx-xui-core-lib/ui/due-date';
-import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
+import {
+  checkboxesBeCheckedValidator,
+  dateValidator,
+  radioGroupValidator,
+} from '@hmcts/rpx-xui-core-lib/forms/validation';
 
 assert.equal(DueDateComponent.name, 'DueDateComponent');
 assert.ok(DueDateModule.ɵmod);
@@ -61,6 +65,24 @@ for (const { values, minimum, errors } of [
   assert.deepEqual(form.errors, errors);
 }
 console.log('Installed validator: all seven contracts passed');
+
+const dateForm = (day, month, year) => new FormGroup({
+  day: new FormControl(day),
+  month: new FormControl(month),
+  year: new FormControl(year),
+}, dateValidator());
+
+assert.equal(dateForm('1', '1', '2026').errors, null, 'the installed date validator accepts an ordinary calendar date');
+assert.equal(dateForm('29', '2', '2024').errors, null, 'the installed date validator accepts leap day in a leap year');
+assert.deepEqual(dateForm('31', '2', '2026').errors, { dateIsInvalid: true }, 'Core intentionally rejects impossible calendar dates that the legacy validator normalized');
+assert.deepEqual(dateForm('', '1', '2026').errors, { dateIsInvalid: true }, 'the installed date validator rejects a blank date part');
+
+const radioForm = new FormGroup({ selected: new FormControl('', Validators.required) }, radioGroupValidator());
+assert.deepEqual(radioForm.errors, { isRadioGroupInvalid: true }, 'the installed radio validator retains the legacy error key for invalid children');
+radioForm.controls.selected.setValue('yes');
+assert.equal(radioForm.errors, null, 'the installed radio validator accepts a selected valid child');
+assert.equal(radioGroupValidator()(new FormGroup({})), null, 'the installed radio validator accepts an empty group as CommonLib does');
+console.log('Installed validator: date and radio group runtime contracts passed');
 
 
 const { SharedCaseErrorMessages } = await import('@hmcts/rpx-xui-core-lib/case/sharing');

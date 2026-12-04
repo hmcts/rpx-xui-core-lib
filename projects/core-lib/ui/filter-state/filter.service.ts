@@ -32,7 +32,8 @@ export class FilterService {
   public get(id: string): FilterSetting | null {
     if (this.filterSettings[id]) {
       const setting = this.filterSettings[id];
-      return !setting.ownerHash || this.isSameUser(setting) ? setting : null;
+      if (!setting.ownerHash || this.isSameUser(setting)) return setting;
+      delete this.filterSettings[id];
     }
     const localSetting = localStorage.getItem(id);
     if (localSetting) {
@@ -71,6 +72,19 @@ export class FilterService {
       this.streams[id] = new BehaviorSubject<FilterSetting>(this.get(id));
     }
     return this.streams[id].asObservable();
+  }
+
+  /** Re-read persisted settings after the host updates session user details. */
+  public refreshStreams(): void {
+    for (const [id, stream] of Object.entries(this.streams)) {
+      const setting = this.get(id);
+      if (setting) {
+        this.filterSettings[id] = setting;
+      } else {
+        delete this.filterSettings[id];
+      }
+      stream.next(setting);
+    }
   }
 
   public clearSessionAndLocalPersistance(id: string): void {

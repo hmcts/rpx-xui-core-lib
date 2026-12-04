@@ -14,12 +14,6 @@ const create = (locations, ref = { getLocationsByServiceCodes: () => of([]) }, s
   const injector = Injector.create({providers:[{provide:LocationService,useValue:locations}, {provide:SessionStorageService,useValue:storage}, {provide:RefDataService,useValue:ref}]});
   return new SearchLocationComponent(injector.get(LocationService), injector.get(SessionStorageService), injector.get(RefDataService));
 };
-const key = value => {
-  const event = new Event('keydown', {cancelable:true});
-  Object.defineProperty(event, 'key', {value});
-  return /** @type {KeyboardEvent} */ (/** @type {unknown} */ (event));
-};
-
 test('search requires three characters and cancels previous in-flight request', async () => {
   const requests = []; const cancelled = []; const subscribers = []; const observed = [];
   const component = create({getAllLocations: (_url, _services, _type, term) => new Observable(subscriber => {requests.push(term); subscribers.push(subscriber); return () => cancelled.push(term);})});
@@ -32,7 +26,6 @@ test('search requires three characters and cancels previous in-flight request', 
   assert.deepEqual(observed, [null, [{site_name:'Fresh',epimms_id:'fresh'}]]);
   subscription.unsubscribe(); assert.deepEqual(cancelled, ['abc', 'abcd']);
 });
-
 test('lookup failure emits null and selection retains object identity', async () => {
   const component = create({getAllLocations: () => throwError(() => new Error('synthetic'))});
   component.ngOnInit(); const values = []; const sub = component.filteredList$.subscribe(v => values.push(v));
@@ -40,13 +33,6 @@ test('lookup failure emits null and selection retains object identity', async ()
   const location = {site_name:'Synthetic', epimms_id:'1'}; let selected; component.locationSelected.subscribe(value => {selected = value;});
   component.onSelectedLocation(location); assert.equal(selected, location); assert.equal(component.searchTermFormControl.value, 'Synthetic');
 });
-
-test('keyboard validation preserves supported navigation and rejects numeric input', () => {
-  const component = create({});
-  assert.equal(component.isCharacterValid(key('a')), true); assert.equal(component.isCharacterValid(key('ArrowLeft')), true);
-  const invalid = key('3'); component.removeInvalidString(invalid); assert.equal(invalid.defaultPrevented, true);
-});
-
 test('service-code filtering excludes selected and duplicate locations', () => {
   const results = [
     {site_name:'Synthetic Court', epimms_id:'1'}, {site_name:'Synthetic Court', epimms_id:'2'},
@@ -105,12 +91,4 @@ test('service lookup handles empty search and filters by configured property', (
   const values=[]; const sub=component.filteredList$.subscribe(value => values.push(value));
   component.searchTermFormControl.setValue(''); assert.equal(subscriptions,0); assert.deepEqual(values,[null]);
   component.searchTermFormControl.setValue('trib'); assert.equal(subscriptions,1); assert.deepEqual(values,[null,[location]]); sub.unsubscribe();
-});
-
-test('keyboard input preserves legacy accepted keys and legacy keyCode fallback', () => {
-  const component=create({});
-  for (const value of ['A','z',' ',"'",'-','Tab','ArrowLeft','ArrowRight','Backspace','Enter']) assert.equal(component.isCharacterValid(key(value)),true);
-  for (const value of ['1','@','Escape','Delete']) assert.equal(component.isCharacterValid(key(value)),false);
-  const legacy = key(undefined); Object.defineProperty(legacy,'keyCode',{value:65}); assert.equal(component.isCharacterValid(legacy),true);
-  const valid=key('A'); component.removeInvalidString(valid); assert.equal(valid.defaultPrevented,false);
 });

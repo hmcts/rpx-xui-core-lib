@@ -1,5 +1,5 @@
 
-import { AfterViewInit, Component, Inject, Input, OnChanges, SimpleChanges, DOCUMENT } from '@angular/core';
+import { AfterViewChecked, Component, Inject, Input, OnChanges, SimpleChanges, DOCUMENT } from '@angular/core';
 /*
   Error Summary component
   State Less component
@@ -16,7 +16,7 @@ export interface HmctsErrorMessage {
   templateUrl: './hmcts-error-summary.component.html',
   standalone: false
 })
-export class HmctsErrorSummaryComponent implements AfterViewInit, OnChanges {
+export class HmctsErrorSummaryComponent implements AfterViewChecked, OnChanges {
   @Input() public set errorMessages(value: HmctsErrorMessage[]) {
     this.messages = value || [];
   }
@@ -24,17 +24,25 @@ export class HmctsErrorSummaryComponent implements AfterViewInit, OnChanges {
   @Input() public header: string;
   @Input() public showWarningMessage: boolean;
   public messages: HmctsErrorMessage[] = [];
+  private focusPending = false;
 
   constructor(@Inject(DOCUMENT) private readonly document: Document) { }
 
-  public ngAfterViewInit(): void {
-    this.scrollTo(this.idPrefix + 'errorSummary');
-  }
-
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes.errorMessages) {
-      this.scrollTo(this.idPrefix + 'errorSummary');
+      this.focusPending = !this.showWarningMessage && this.messages.length > 0;
       this.updatePageTitle();
+    }
+  }
+
+  public ngAfterViewChecked(): void {
+    if (!this.focusPending) {
+      return;
+    }
+    const summary = this.document.getElementById(this.idPrefix + 'errorSummary');
+    if (summary) {
+      summary.focus();
+      this.focusPending = false;
     }
   }
 

@@ -32,3 +32,11 @@ test('does not reject similarly prefixed but distinct packages', () => {
     [],
   );
 });
+
+test('published browser helpers declare their tslib runtime dependency', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { default: semver } = await import('semver');
+  const manifest = JSON.parse(await readFile(new URL('../../projects/core-lib/package.json', import.meta.url), 'utf8'));
+  assert.ok(manifest.dependencies.tslib, 'Core must declare tslib for strict package linkers');
+  assert.ok(semver.satisfies('2.9.1', manifest.dependencies.tslib));
+});

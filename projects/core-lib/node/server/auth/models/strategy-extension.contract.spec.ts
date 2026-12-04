@@ -27,14 +27,18 @@ describe('Node Strategy protected extension compatibility', () => {
         const strategy = new ConsumerStrategy(mockLogger())
         const input = {
             clientSecret: 'synthetic-secret',
-            nested: { client_secret: 'synthetic-other-secret', PASSWORD: 'synthetic-password', access_token: 'synthetic-token', Authorization: 'synthetic-auth' },
+            tokenURL: 'https://synthetic.test/token',
+            nested: { client_secret: 'synthetic-other-secret', PASSWORD: 'synthetic-password', access_token: 'synthetic-token', Authorization: 'synthetic-auth',
+                refreshToken: 'synthetic-refresh-token', list: [{ serviceAuthorization: 'synthetic-service-token' }] },
             harmless: { message: 'kept', count: 2, enabled: false, empty: null },
         }
 
         expect(ConsumerStrategy.marker()).toBe('[REDACTED]')
         expect(JSON.parse(strategy.serialize(input)!)).toEqual({
             clientSecret: '[REDACTED]',
-            nested: { client_secret: '[REDACTED]', PASSWORD: '[REDACTED]', access_token: '[REDACTED]', Authorization: '[REDACTED]' },
+            tokenURL: '[REDACTED]',
+            nested: { client_secret: '[REDACTED]', PASSWORD: '[REDACTED]', access_token: '[REDACTED]', Authorization: '[REDACTED]',
+                refreshToken: '[REDACTED]', list: [{ serviceAuthorization: '[REDACTED]' }] },
             harmless: input.harmless,
         })
         expect(input.clientSecret).toBe('synthetic-secret')

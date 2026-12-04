@@ -67,19 +67,19 @@ describe('Query-management case-isolation contract', () => {
     expect(service.caseQueriesCollections).toEqual([]);
   });
 
-  it('does not emit a case-A payload when a new case cannot resolve its query field', () => {
-    const { service } = createService();
+  it('uses the service-down fallback when a new query cannot resolve its collection field', () => {
+    const { service, router } = createService();
     const caseA = createEvent([queryField('case-a-field', 'Case A private message')]);
     service.setCaseQueriesCollectionData(caseA, QueryCreateContext.NEW_QUERY, caseDetails('CIVIL'));
 
-    const router = { snapshot: { params: {} } } as unknown as ActivatedRoute;
-    const component = new QueryWriteRaiseQueryComponent(service, router);
+    const route = { snapshot: { params: {} } } as unknown as ActivatedRoute;
+    const component = new QueryWriteRaiseQueryComponent(service, route);
     const emitted = vi.fn();
     component.queryDataCreated.subscribe(emitted);
     component.eventData = createEvent([queryField('case-b-first', 'Case B first'), queryField('case-b-second', 'Case B second')]);
     component.caseDetails = caseDetails('FAMILY');
     component.queryCreateContext = QueryCreateContext.NEW_QUERY;
-    component.triggerSubmission = true;
+    component.triggerSubmission = false;
     component.formGroup = new FormGroup({
       attachments: new FormControl([]),
       subject: new FormControl('Case B question'),
@@ -87,11 +87,41 @@ describe('Query-management case-isolation contract', () => {
       isHearingRelated: new FormControl(false)
     });
 
+    // Initial form setup must not route away; the fallback is for a valid Continue submission.
     component.ngOnChanges();
+    expect(router.navigate).not.toHaveBeenCalled();
+    component.triggerSubmission = true;
 
+    expect(() => component.ngOnChanges()).toThrow(
+      'Field ID for CaseQueriesCollection not found. Aborting query data generation.'
+    );
+
+    expect(router.navigate).toHaveBeenCalledWith(['/', 'service-down']);
     expect(emitted).not.toHaveBeenCalled();
     expect(service.fieldId).toBe('');
     expect(service.caseQueriesCollections).toEqual([]);
+  });
+
+  it('skips field resolution and keeps the legacy fallback when event data is absent', () => {
+    const { service, router } = createService();
+    const component = new QueryWriteRaiseQueryComponent(service, { snapshot: { params: {} } } as unknown as ActivatedRoute);
+    const warning = vi.spyOn(component['logger'], 'warn').mockImplementation(() => undefined);
+    const emitted = vi.fn();
+    component.queryDataCreated.subscribe(emitted);
+    component.eventData = null;
+    component.triggerSubmission = true;
+    component.formGroup = new FormGroup({
+      attachments: new FormControl([]),
+      subject: new FormControl('Question'),
+      body: new FormControl('Details'),
+      isHearingRelated: new FormControl(false)
+    });
+
+    component.ngOnChanges();
+
+    expect(warning).toHaveBeenCalledExactlyOnceWith('Event data not available; skipping collection setup.');
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(emitted).not.toHaveBeenCalled();
   });
 
   it('does not emit a case-A payload when a response message cannot be resolved for the new case', () => {

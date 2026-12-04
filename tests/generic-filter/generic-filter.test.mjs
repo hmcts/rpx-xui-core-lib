@@ -116,13 +116,22 @@ test('Apply emits the upstream public errors and callback order, then persists a
   assert.equal(component.submitted, true);
   assert.equal(component.form.touched, true);
   assert.deepEqual(component.form.get('roles').errors, { maxLength: true });
+  assert.deepEqual(givenErrors.value, [
+    { name: 'name', error: 'Three characters required' },
+    { name: 'roles', error: 'At most one role' },
+  ]);
   assert.deepEqual(component.form.get('email').errors, { email: true });
-  assert.deepEqual(order, [['errors', null], ['errors', [{ name: 'name', error: 'Three characters required' }]], ['callback', 0]]);
+  assert.deepEqual(order, [['errors', null], ['errors', [
+    { name: 'name', error: 'Three characters required' },
+    { name: 'roles', error: 'At most one role' },
+  ]], ['callback', 0]]);
   assert.deepEqual(calls, []);
   component.form.get('email').setValue('');
   component.applyFilter(component.form);
   assert.deepEqual(givenErrors.value, [
-    { name: 'name', error: 'Three characters required' }, { name: 'email', error: 'Email required' },
+    { name: 'name', error: 'Three characters required' },
+    { name: 'roles', error: 'At most one role' },
+    { name: 'email', error: 'Email required' },
   ]);
   assert.deepEqual(calls, []);
   component.form.patchValue({ name: 'abc', roles: [true, false], email: 'valid@example.com' });
@@ -130,6 +139,31 @@ test('Apply emits the upstream public errors and callback order, then persists a
   component.applyFilter(component.form);
   assert.deepEqual(order.slice(-2), [['errors', null], ['callback', 1]]);
   assert.deepEqual(calls, [['persist', { ...setting({ name: ['abc'], roles: ['A'], email: ['valid@example.com'] }), reset: false }, 'memory']]);
+});
+
+test('max-selected validation accepts an empty selection and reports only selections above the limit', () => {
+  const { component, givenErrors } = fixture([
+    makeField('checkbox', 'roles', { options: [option('A'), option('B')], maxSelected: 1, maxSelectedError: 'At most one role' }),
+  ]);
+
+  component.form.get('roles').setValue([false, false]);
+  assert.equal(component.form.get('roles').errors, null);
+
+  component.form.get('roles').setValue([true, true]);
+  component.applyFilter(component.form);
+  assert.deepEqual(givenErrors.value, [{ name: 'roles', error: 'At most one role' }]);
+});
+
+test('changing a field clears every value in a dependent checkbox FormArray', () => {
+  const trigger = makeField('radio', 'scope', { changeResetFields: ['roles'] });
+  const { component } = fixture([
+    trigger,
+    makeField('checkbox', 'roles', { options: [option('A'), option('B'), option('C'), option('D')] }),
+  ], {}, setting({ scope: ['all'], roles: ['A', 'B', 'C', 'D'] }));
+
+  assert.equal((/** @type {FormArray} */ (component.form.get('roles'))).controls.length, 4);
+  component.fieldChanged(trigger, component.form);
+  assert.equal((/** @type {FormArray} */ (component.form.get('roles'))).controls.length, 0);
 });
 
 test('Reset, Apply and edit observe the active form, detach the old form, then unsubscribe on destroy', () => {
@@ -224,6 +258,21 @@ test('conditional fields toggle required validators, location reset and radio ac
   assert.equal(component.disabled(location, component.form), null);
   assert.equal(component.hidden(person, component.form), false);
   assert.deepEqual(component.form.get('person.email').errors, { required: true });
+});
+
+test('template condition checks do not emit form changes that clear the submitted state', () => {
+  const location = makeField('find-location', 'venue', { enableCondition: 'scope=search' });
+  const person = makeField('find-person', 'person', { showCondition: 'scope=search' });
+  const { component } = fixture([makeField('radio', 'scope'), location, person], {}, setting({ scope: ['All'] }));
+
+  component.submitted = true;
+  for (let i = 0; i < 3; i += 1) {
+    component.disabled(location, component.form);
+    component.hidden(person, component.form);
+  }
+
+  assert.equal(component.submitted, true);
+  assert.deepEqual(component.form.get('person.email').errors, null);
 });
 
 test('nested skill checkbox selection maps back to keys and keeps the selected groups', () => {

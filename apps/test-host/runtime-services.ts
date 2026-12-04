@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, CSP_NONCE } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { Idle } from '@ng-idle/core';
@@ -94,6 +94,7 @@ export function startRuntimeServicesGallery() {
       ]),
       { provide: Idle, useClass: BrowserIdleProbe },
       { provide: Keepalive, useClass: BrowserKeepaliveProbe },
+      { provide: CSP_NONCE, useValue: 'test-host-csp-nonce' },
     ],
   });
 }

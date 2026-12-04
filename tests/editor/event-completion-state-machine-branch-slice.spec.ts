@@ -1,4 +1,5 @@
 import { EventEmitter } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { EventCompletionStateMachineService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/event-completion-state-machine.service';
@@ -12,6 +13,7 @@ const currentTask = { id: 'task-1', assignee: 'user-1', task_state: 'assigned' }
 function runCheck(options: {
   response?: unknown;
   fails?: boolean;
+  failure?: unknown;
   assignNeeded?: string;
   sessionTask?: unknown;
 } = {}) {
@@ -34,7 +36,7 @@ function runCheck(options: {
   component.eventCanBeCompleted.subscribe(value => canComplete.push(value));
   component.taskCheckFailed.subscribe(failed);
   const alerts = { setPreserveAlerts: vi.fn(), warning: vi.fn(), error: vi.fn() };
-  const response = options.fails ? throwError(() => new Error('task lookup failed')) : of(options.response);
+  const response = options.fails ? throwError(() => options.failure ?? new Error('task lookup failed')) : of(options.response);
   const service = new EventCompletionStateMachineService({ logMessage: vi.fn() } as never);
   const context = {
     task: currentTask,
@@ -94,24 +96,43 @@ describe('Event completion state-machine branch contracts', () => {
     expect(override.values.get('assignNeeded')).toBe('true');
   });
 
-  it('warns and reports failed checks for a missing task, a missing task state or a request error', () => {
-    const cases: { options: { response?: unknown; fails?: boolean }; message?: string }[] = [
-      { options: { response: { task: null } }, message: 'Task statecheck : no task available for completion' },
-      { options: { response: { task: { id: currentTask.id } } }, message: 'Task statecheck : no task state available for completion' },
-      { options: { fails: true }, message: undefined },
-    ];
+  it.each([
+    ['a missing task response', { response: { task: null } }],
+    ['a response without task state', { response: { task: { id: currentTask.id } } }],
+    ['a definitive not-found response', { fails: true, failure: new HttpErrorResponse({ status: 404 }) }],
+  ] as const)('offers explicit continue when task completion is unavailable from %s', (_reason, options) => {
+    const { machine, component, canComplete, failed, alerts, context } = runCheck(options);
 
-    for (const item of cases) {
-      const { machine, failed, alerts } = runCheck(item.options);
-      expect(machine.isComplete).toBe(true);
-      expect(failed).toHaveBeenCalledOnce();
-      if (item.message) {
-        expect(alerts.warning).toHaveBeenCalledExactlyOnceWith({ phrase: item.message, replacements: {} });
-        expect(alerts.setPreserveAlerts).toHaveBeenCalledOnce();
-      } else {
-        expect(alerts.error).toHaveBeenCalledExactlyOnceWith({ phrase: 'task lookup failed' });
-      }
-    }
+    expect(machine.isComplete).toBe(true);
+    expect(component.setTaskState).toHaveBeenCalledExactlyOnceWith(EventCompletionTaskStates.TaskCancelled);
+    expect(canComplete).toEqual([]);
+    expect(failed).not.toHaveBeenCalled();
+    expect(context.taskStatusUnavailable).toBe(true);
+    expect(alerts.error).not.toHaveBeenCalled();
+    expect(alerts.warning).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [401, 'Unauthorized'],
+    [403, 'Forbidden'],
+    [503, 'Service Unavailable'],
+  ])('keeps HTTP %s lookup failures retryable instead of silently bypassing task checks', (status, statusText) => {
+    const error = new HttpErrorResponse({ status, statusText });
+    const { machine, failed, alerts, canComplete } = runCheck({ fails: true, failure: error });
+
+    expect(machine.isComplete).toBe(true);
+    expect(failed).toHaveBeenCalledOnce();
+    expect(canComplete).toEqual([]);
+    expect(alerts.error).toHaveBeenCalledExactlyOnceWith({ phrase: `Http failure response for (unknown url): ${status} ${statusText}` });
+  });
+
+  it('keeps a non-HTTP lookup failure retryable', () => {
+    const { machine, failed, alerts, canComplete } = runCheck({ fails: true });
+
+    expect(machine.isComplete).toBe(true);
+    expect(failed).toHaveBeenCalledOnce();
+    expect(canComplete).toEqual([]);
+    expect(alerts.error).toHaveBeenCalledExactlyOnceWith({ phrase: 'task lookup failed' });
   });
 
   it('does not allow assigned or unassigned transitions when the client context has no task', () => {

@@ -562,6 +562,36 @@ describe('Case edit page migrated flow', () => {
     expect(component.caseEdit.validPageList).toEqual([component.currentPage]);
   });
 
+  it('keeps the submit state set when the validated final-page transition starts event submission', () => {
+    const form = new FormGroup({ data: new FormGroup({}) });
+    const validate = vi.fn(() => of(undefined));
+    const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
+      multipageComponentStateService: { getJourneyCollection: (): unknown[] => [] },
+      caseFlagStateService: { fieldStateToNavigate: undefined },
+      eventTrigger: { id: 'event', case_fields: [], show_summary: false, show_event_notes: false, can_save_draft: false },
+      linkedCasesService: { isLinkedCasesEventTrigger: false, casesToUnlink: [], caseFieldValue: [], linkedCases: [] },
+      editForm: form,
+      currentPage: { id: 'page-1', case_fields: [] },
+      caseEdit: { isSubmitting: false, validPageList: [], validate },
+      addressService: { setMandatoryError: vi.fn() },
+      loadingService: { register: vi.fn(() => 'spinner'), unregister: vi.fn() },
+      focusService: { focus: vi.fn() },
+      validationErrors: []
+    }) as CaseEditPageComponent;
+    vi.spyOn(component, 'checkForStagesCompleted').mockImplementation(() => undefined);
+    vi.spyOn(component, 'currentPageIsNotValid').mockReturnValue(false);
+    vi.spyOn(component, 'buildCaseEventData').mockReturnValue({} as never);
+    vi.spyOn(component, 'next').mockImplementation(() => {
+      component.caseEdit.isSubmitting = true;
+      return undefined as never;
+    });
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    expect(() => component.submit()).not.toThrow();
+
+    expect(component.caseEdit.isSubmitting).toBe(true);
+  });
+
   it('routes callback details to field mapping and publishes the complete error to both listeners', () => {
     const error = { details: { field_errors: [{ id: 'name', message: 'invalid' }] } };
     const callbackErrorsSubject = { next: vi.fn() };
@@ -852,6 +882,42 @@ describe('Case edit page additional coverage contracts', () => {
 
     expect(eventTrigger.case_id).toBe('DRAFT13');
     expect(component.caseEdit.error).toBeNull();
+  });
+
+  it('serializes draft saves and updates the latest data after the first draft id is returned', async () => {
+    const firstSave = new Subject<{ id: string }>();
+    const secondSave = new Subject<{ id: string }>();
+    const saveDraft = vi.fn().mockReturnValueOnce(firstSave).mockReturnValueOnce(secondSave);
+    const answer = new FormControl('First page');
+    const form = new FormGroup({ data: new FormGroup({ answer }) });
+    const eventTrigger = {
+      case_id: undefined as string | undefined, event_token: 'draft-token', can_save_draft: true,
+      case_fields: [] as unknown[], show_summary: true, show_event_notes: false
+    };
+    const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
+      caseEdit: { saveDraft, previous: vi.fn().mockResolvedValue(true), ignoreWarning: false, error: null,
+        getNextPage: vi.fn(() => undefined) },
+      eventTrigger, currentPage: { id: 'details' }, pageChangeSubject: new Subject<boolean>(),
+      editForm: form, formValueService: new FormValueService(new FieldTypeSanitiser()),
+      logger: { error: vi.fn() }
+    }) as CaseEditPageComponent;
+
+    await component.previous();
+    answer.setValue('Updated before first save returns');
+    await component.previous();
+
+    expect(saveDraft).toHaveBeenCalledOnce();
+    firstSave.next({ id: '13' });
+    firstSave.complete();
+
+    expect(saveDraft).toHaveBeenCalledTimes(2);
+    expect(saveDraft.mock.calls[1][0]).toEqual({
+      data: { answer: 'Updated before first save returns' }, event_token: 'draft-token', ignore_warning: false
+    });
+    expect(eventTrigger.case_id).toBe('DRAFT13');
+    secondSave.next({ id: '13' });
+    secondSave.complete();
+    expect(eventTrigger.case_id).toBe('DRAFT13');
   });
 
   it('initializes the public wizard state and registers itself with the multipage owner', () => {

@@ -1,6 +1,6 @@
 <main>
   <h1>Validation diagnostic pilot</h1>
-  <p>Local Core validation of the nested Approve Org reinvite permission-group contract.</p>
+  <p>Synthetic host for Core’s nested checkbox validator. This page does not render Approve Org or the Core invitation component.</p>
   <form [formGroup]="form" (ngSubmit)="submitted = true">
     <fieldset formGroupName="roles" [attr.aria-describedby]="submitted && form.controls.roles.invalid ? 'roles-error' : null">
       <legend>User permissions</legend>

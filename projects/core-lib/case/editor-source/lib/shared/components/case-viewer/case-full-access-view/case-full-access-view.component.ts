@@ -1,12 +1,13 @@
 import { Location } from '@angular/common';
 import {
-  ChangeDetectorRef, Component, Input, NgZone, OnChanges, OnDestroy, OnInit,
+  AfterRenderRef, ChangeDetectorRef, Component, Injector, Input, NgZone, OnChanges, OnDestroy, OnInit,
+  Optional, afterNextRender,
   SimpleChanges, ViewChild
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { MatTabGroup } from '@angular/material/tabs';
-import { ActivatedRoute, NavigationEnd, Params, Router } from '@angular/router';
+import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, Params, Router } from '@angular/router';
 import { plainToClass } from 'class-transformer';
 import { RpxTranslatePipe } from '@hmcts/rpx-xui-core-lib/i18n';
 import { EMPTY, Observable, Subscription } from 'rxjs';
@@ -85,6 +86,9 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   private subs: Subscription[] = [];
   public eventId: string;
   public isEventButtonClicked: boolean = false;
+  private eventTriggerSpinnerId: string | null = null;
+  private pendingTabAlignment = false;
+  private tabAlignmentRender?: AfterRenderRef;
 
   // Preserve the Toolkit public contract until consumer migration.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -111,8 +115,11 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     private readonly loadingService: LoadingService,
     private readonly linkedCasesService: LinkedCasesService,
     private readonly caseFlagStateService: CaseFlagStateService,
-    private zone: NgZone
+    zone: NgZone,
+    @Optional() private readonly injector?: Injector
   ) {
+    // Preserve the constructor's final injection position for existing consumers.
+    void zone;
   }
 
   public ngOnInit(): void {
@@ -125,7 +132,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       return false;
     }));
 
-    initDialog();
+    this.dialogConfig = initDialog();
     this.init();
 
     this.sessionStorageService?.removeItem('eventUrl');
@@ -164,6 +171,8 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
   }
 
   public ngOnDestroy(): void {
+    this.tabAlignmentRender?.destroy();
+    this.releaseEventTriggerSpinner();
     if (this.activityPollingService.isEnabled) {
       this.unsubscribe(this.activitySubscription);
     }
@@ -200,14 +209,40 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       this.selectedTabIndex = index;
       if (this.tabGroup) {
         this.tabGroup.selectedIndex = index;
+        this.requestTabAlignment();
       }
     }
   }
 
+  private requestTabAlignment(): void {
+    this.pendingTabAlignment = true;
+    this.crf?.markForCheck?.();
+    if (!this.injector || this.tabAlignmentRender) return;
+
+    this.tabAlignmentRender = afterNextRender({
+      mixedReadWrite: () => {
+        this.tabAlignmentRender = undefined;
+        if (!this.pendingTabAlignment || !this.tabGroup) return;
+
+        this.pendingTabAlignment = false;
+        this.alignSelectedTab();
+      }
+    }, { injector: this.injector });
+  }
+
+  private alignSelectedTab(): void {
+    if (!this.tabGroup) return;
+    const header = (this.tabGroup as unknown as { _tabHeader?: { _scrollToLabel?: (index: number) => void } })._tabHeader;
+    header?._scrollToLabel?.(this.selectedTabIndex < 5 ? 0 : this.selectedTabIndex);
+    this.tabGroup.realignInkBar();
+  }
+
   private checkRouteAndSetCaseViewTab(): void {
-    this.subs.push(this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
+    this.subs.push(this.router.events.subscribe((event) => {
+      if (event instanceof NavigationCancel || event instanceof NavigationError || event instanceof NavigationEnd) {
+        this.releaseEventTriggerSpinner();
+      }
+      if (event instanceof NavigationEnd) {
         const url = event && event.url;
         if (url) {
           const tabUrl = url ? url.split('#') : null;
@@ -215,7 +250,16 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
           // Use absolute index rather than relative position
           this.selectTabByLabel(tab);
         }
-      }));
+      }
+    }));
+  }
+
+  private releaseEventTriggerSpinner(): void {
+    if (this.eventTriggerSpinnerId) {
+      this.loadingService.unregisterSharedSpinner(this.eventTriggerSpinnerId);
+      this.eventTriggerSpinnerId = null;
+      this.isEventButtonClicked = false;
+    }
   }
 
   public postViewActivity(): Observable<Activity[]> {
@@ -268,7 +312,8 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
       });
       return;
     }
-    this.loadingService.addSharedSpinner(this.loadingService.register());
+    this.eventTriggerSpinnerId = this.loadingService.register();
+    this.loadingService.addSharedSpinner(this.eventTriggerSpinnerId);
     if (this.isDraft()) {
       theQueryParams[DRAFT_QUERY_PARAM] = this.caseDetails.case_id;
       theQueryParams[CaseFullAccessViewComponent.ORIGIN_QUERY_PARAM] = 'viewDraft';
@@ -361,6 +406,9 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
         if (!preferredRendered) {
           preSelectTab = this.findPreSelectedActiveTab();
         }
+        if (!preSelectTab) {
+          return;
+        }
         this.router.navigate([
           'cases',
           'case-details',
@@ -394,19 +442,9 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
         }
       }
     }
-    // once the page has beeen stabilised, ensure the selected tab is scrolled into view
-    this.zone.onStable.pipe(take(1)).subscribe(() => {
-      const header = (this.tabGroup as unknown as { _tabHeader?: { _scrollToLabel?: (index: number) => void } })._tabHeader;
-      if (this.selectedTabIndex < 5){
-        header?._scrollToLabel?.(0);
-      } else {
-        header?._scrollToLabel?.(this.selectedTabIndex);
-      }
-      this.tabGroup.realignInkBar();
-    });
   }
 
-  public findPreSelectedActiveTab(): CaseTab {
+  public findPreSelectedActiveTab(): CaseTab | undefined {
     const unOrderedTabsInSortedTabs = this.caseDetails.tabs
       .filter((tab) => !tab.order && this.sortedTabs.some((sortedTab) => sortedTab.id === tab.id));
     return unOrderedTabsInSortedTabs.length ? unOrderedTabsInSortedTabs[0] : this.sortedTabs[0];
@@ -427,6 +465,7 @@ export class CaseFullAccessViewComponent implements OnInit, OnDestroy, OnChanges
     if (targetTabIndex > -1) {
       this.selectedTabIndex = targetTabIndex;
       this.tabGroup.selectedIndex = targetTabIndex;
+      this.requestTabAlignment();
     }
   }
 

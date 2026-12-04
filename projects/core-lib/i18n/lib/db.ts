@@ -33,6 +33,14 @@ export class TranslationDB extends Dexie {
       translations: '++id, [phrase+lang]'
     });
     this.translations.mapToClass(Translation);
+    this.on('ready', async () => {
+      const now = DateTime.now();
+      await this.translations.filter((row) => {
+        if (typeof row.validity !== 'string') return true;
+        const expiry = DateTime.fromISO(row.validity);
+        return !expiry.isValid || expiry <= now;
+      }).delete();
+    }, true);
   }
 }
 

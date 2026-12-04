@@ -214,7 +214,7 @@ describe('Search result component contracts', () => {
     const { component, browserService } = setup();
     const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
 
-    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+    component.onKeyUp({ key: ' ' } as KeyboardEvent, row);
 
     expect(browserService.isFirefox).toHaveBeenCalledOnce();
     expect(browserService.isSafari).toHaveBeenCalledOnce();
@@ -227,7 +227,7 @@ describe('Search result component contracts', () => {
     const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
     vi.mocked(browserService.isFirefox).mockReturnValue(true);
 
-    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+    component.onKeyUp({ key: ' ' } as KeyboardEvent, row);
 
     expect(component.selectedCases).toEqual([row]);
     expect(browserService.isSafari).not.toHaveBeenCalled();
@@ -239,7 +239,7 @@ describe('Search result component contracts', () => {
     const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
     vi.mocked(browserService.isSafari).mockReturnValue(true);
 
-    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+    component.onKeyUp({ key: ' ' } as KeyboardEvent, row);
 
     expect(component.selectedCases).toEqual([row]);
     expect(browserService.isFirefox).toHaveBeenCalledOnce();
@@ -251,7 +251,7 @@ describe('Search result component contracts', () => {
     const row = { case_id: '1111222233334444', case_fields: {}, supplementary_data: { orgs_assigned_users: [] as string[] } };
     vi.mocked(browserService.isIEOrEdge).mockReturnValue(true);
 
-    component.onKeyUp({ key: 'Space' } as KeyboardEvent, row);
+    component.onKeyUp({ key: ' ' } as KeyboardEvent, row);
 
     expect(component.selectedCases).toEqual([row]);
     expect(browserService.isFirefox).toHaveBeenCalledOnce();

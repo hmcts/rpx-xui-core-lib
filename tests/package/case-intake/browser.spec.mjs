@@ -23,7 +23,10 @@ function jurisdiction(id, caseTypes) {
 const options = control => control.locator('option');
 const output = control => expect.poll(async () => JSON.parse((await control.textContent()) ?? 'null'));
 
-async function openIntake(page, baseURL, jurisdictions) {
+/** @param {{status?: number, message: string, path: string}} [errorBody] */
+async function openIntake(page, baseURL, jurisdictions, errorBody = {
+  status: 503, message: 'Definition provider unavailable', path: '/definitions'
+}) {
   const requests = [];
   await page.context().route('**/*', route => new URL(route.request().url()).origin === baseURL
     ? route.fallback()
@@ -39,7 +42,7 @@ async function openIntake(page, baseURL, jurisdictions) {
       if (url.pathname === jurisdictionPath) return route.fulfill({ json: jurisdictions });
       if (url.pathname === caseTypesPath) return route.fulfill({
         status: 503,
-        json: { message: 'Definition provider unavailable', path: '/definitions' }
+        json: errorBody
       });
     }
     return route.abort();
@@ -120,10 +123,24 @@ test('installed Create Case intake chooses the single eligible path and announce
 });
 
 test('installed Definitions reports a failed lookup through the host HTTP and spinner', async ({ page, baseURL }) => {
-  const requests = await openIntake(page, baseURL, []);
+  const requests = await openIntake(page, baseURL, [], {
+    status: 503, message: 'Definition provider unavailable', path: '/definitions'
+  });
   await page.getByRole('button', { name: 'Look up case types', exact: true }).click();
   await output(page.getByTestId('definition-response')).toEqual({
     status: 503, message: 'Definition provider unavailable', path: '/definitions'
+  });
+  await output(page.getByTestId('loading-states')).toEqual([false, true, false]);
+  expect(requests).toEqual([requestFor(jurisdictionPath), requestFor(caseTypesPath)]);
+});
+
+test('installed Definitions uses the legacy default status when an error body omits status', async ({ page, baseURL }) => {
+  const requests = await openIntake(page, baseURL, [], {
+    message: 'Definition provider unavailable', path: '/definitions'
+  });
+  await page.getByRole('button', { name: 'Look up case types', exact: true }).click();
+  await output(page.getByTestId('definition-response')).toEqual({
+    status: 500, message: 'Definition provider unavailable', path: '/definitions'
   });
   await output(page.getByTestId('loading-states')).toEqual([false, true, false]);
   expect(requests).toEqual([requestFor(jurisdictionPath), requestFor(caseTypesPath)]);

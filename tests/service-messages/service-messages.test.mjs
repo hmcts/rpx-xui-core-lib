@@ -101,3 +101,41 @@ test('future and invalid dates are not displayed and invalid dates produce a war
     component.ngOnDestroy();
   } finally { globalThis.document = previousDocument; }
 });
+
+test('an invalid role pattern skips only its own message', () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = /** @type {Document} */ (/** @type {unknown} */ ({ cookie: '' }));
+  try {
+    const updates = new Subject();
+    const component = new ServiceMessagesComponent(/** @type {import('@hmcts/rpx-xui-core-lib/ui/feature-toggle').FeatureToggleService} */ (/** @type {unknown} */ ({ getValue: () => updates })));
+    component.userRoles = ['caseworker']; component.serviceMessageCookie = 'hidden'; component.ngOnInit();
+    const valid = { index: 1, roles: 'caseworker', message_en: 'Valid', message_cy: '' };
+    const invalid = { index: 2, roles: 'caseworker-(', message_en: 'Invalid pattern', message_cy: '' };
+
+    assert.doesNotThrow(() => updates.next([valid, invalid]));
+    assert.deepEqual(component.filteredMessages, [valid]);
+    component.ngOnDestroy();
+  } finally { globalThis.document = previousDocument; }
+});
+
+test('null and later valid emissions clear stale banners and validation errors', () => {
+  const previousDocument = globalThis.document;
+  globalThis.document = /** @type {Document} */ (/** @type {unknown} */ ({ cookie: '' }));
+  try {
+    const updates = new Subject();
+    const component = new ServiceMessagesComponent(/** @type {import('@hmcts/rpx-xui-core-lib/ui/feature-toggle').FeatureToggleService} */ (/** @type {unknown} */ ({ getValue: () => updates })));
+    component.userRoles = ['caseworker']; component.serviceMessageCookie = 'hidden'; component.ngOnInit();
+    const valid = { index: 1, roles: 'caseworker', message_en: 'Current', message_cy: '' };
+    updates.next([{ ...valid, begin: 'not-a-date' }]);
+    assert.equal(component.isBannerError, true);
+    updates.next([valid]);
+    assert.equal(component.isBannerError, false);
+    assert.deepEqual(component.bannerErrorMsgs, []);
+    updates.next(null);
+    assert.deepEqual(component.filteredMessages, []);
+    assert.deepEqual(component.originalMessages, []);
+    assert.equal(component.isBannerError, false);
+    assert.deepEqual(component.bannerErrorMsgs, []);
+    component.ngOnDestroy();
+  } finally { globalThis.document = previousDocument; }
+});

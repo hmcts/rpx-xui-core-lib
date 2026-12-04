@@ -25,16 +25,19 @@ Use Node **24.22.2** from `.nvmrc` and the checked-in Yarn release. With asdf:
 core_node_path=$(asdf where nodejs "$(cat .nvmrc)")
 export PATH="$core_node_path/bin:$PATH"
 node --version
-node scripts/core-yarn.mjs install --immutable
+node scripts/verify-yarn-release.mjs &&
+node scripts/core-yarn.mjs install --immutable --mode=skip-build &&
+node scripts/native-dependency-integrity.mjs &&
+node scripts/core-yarn.mjs rebuild &&
 node scripts/core-yarn.mjs playwright install chromium
 ```
 
-With nvm, run `nvm use` instead. Start the package watcher and synthetic gallery with `node scripts/core-yarn.mjs start`; wait for `Validation diagnostic build ready` and `http://127.0.0.1:4307`. Stop the watcher before building or running the full gate: they share build output and browser suites use the same port.
+With nvm, run `nvm use` instead. Start the package watcher and synthetic gallery with `NODE_OPTIONS=--max-old-space-size=6144 node scripts/core-yarn.mjs start`; wait for `Validation diagnostic build ready` and `http://127.0.0.1:4307`. Stop the watcher before building or running the full gate: they share build output and browser suites use the same port.
 
 ## Verify changes
 
 ```sh
-node scripts/core-yarn.mjs test:all
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:all
 ```
 
 The full gate builds and lints the library, checks the packed package, runs native and browser tests, and checks the required evidence inventory. It deletes previous `test-results/` and uses shared ports; preserve any reports you need and avoid concurrent browser runs in the same checkout. Local results do not establish CI, release or consumer acceptance. The search-results browser contract clears the translation cache, checks Welsh headings for all seven Toolkit field types, and verifies case content remains unchanged.
@@ -55,17 +58,33 @@ Import browser capabilities from their selective `@hmcts/rpx-xui-core-lib/` entr
 
 - [Architecture, package layout, Node and translation contracts, compatibility and release assurance](docs/architecture-and-release.md)
 - [Component and consumer migration reference](docs/migration-reference.md)
-- Analytics setup: `browser/window` now provides a lazy browser default; explicit `windowToken` overrides remain supported. Server rendering must supply an override before resolving the token.
+- [Original-library parity baseline and certification criteria](docs/validation/library-parity.md)
+- Analytics setup: `browser/window` supplies a lazy browser default. Hosts must bridge the response nonce to Angular’s `CSP_NONCE` to load analytics scripts; see [authorization notes](docs/migration-reference.md#analytics-script-authorization).
 - Event recovery: failed event submissions retain task context for correction and retry; context is cleared after an accepted event. See the migration reference for the compatibility change.
 - Task outcomes: lookup failures retain usable reassignment guidance, and task-summary links keep focus within the event. Details and evidence limits are in the migration reference.
+- Case sharing updates current state before emitting, so successive actions need no synchronous host echo. Hosts still persist `synchronizeStore` outputs. The public field projection, nested array references and final-case removal guard retain the legacy contract; permitted removals publish a new array.
+- Document opening reserves the viewer during the user click, then sends case data after lookup; failed lookups close the reserved tab. URLs must resolve to the application or a configured document-service origin. See [document-opening notes](docs/migration-reference.md#document-opening-and-url-validation).
+- The optional Media Viewer peer is now `4.2.49`, matching current source and consumer masters; the earlier `4.2.48` preview experiment is outside the ongoing supported cohort. See [compatibility notes](docs/migration-reference.md#current-and-prospective-consumer-compatibility).
+- Selected flag reference data retains both known language labels. Review the [flag language and nested-form contracts](docs/migration-reference.md#flag-language-and-nested-form-contracts), including intentional payload changes.
+- Text blur values, upload filename checks and linked-case headings have explicit Core corrections; review the [embedding and value notes](docs/migration-reference.md#editor-value-and-embedding-corrections) before cutover.
+- Event dialogs have named, translated, viewport-bounded presentation and keyboard focus management. Search Apply emits once per native activation; stale callback field paths no longer hide later errors. See [validation notes](docs/migration-reference.md#event-dialogs-and-callback-validation).
 - Plain-text Markdown validation uses literal dots in `www` autolinks; malformed lookalikes stay plain text and unfinished values avoid excessive regex backtracking. See [migration notes](docs/migration-reference.md#plain-text-www-autolink-validation).
+- Case Search retains active form values but stops persisting/restoring unowned criteria after reload. Saved jurisdiction/type preferences remain; legacy-key deletion is best effort with a safe warning if denied. Case-flag snapshots and English descriptions are preserved across abandoned edits and translation re-entry. See [data-preservation notes](docs/migration-reference.md#case-search-criteria-and-saved-preferences).
+- Saved judicial identities survive focus/blur and autocomplete dismissal; unselected replacement text still clears stale identity data. HMCTS error-summary links focus fields without changing route, query, fragment or history. See [identity and focus compatibility notes](docs/migration-reference.md#saved-judicial-identities-and-summary-focus).
+- OIDC refresh rechecks the stored session and shares pending provider work. Recovering newer credentials requires matching stable ownership and fresh provider validation; roles-only legacy profiles retain unchanged-generation refresh. Cross-process fencing remains a release gate. See [session contracts](docs/migration-reference.md#node-startup-ingress-and-outbound-requests).
+- HTTP errors retain Toolkit status precedence: opaque or headerless responses use the legacy 500 fallback; structured JSON status and the existing 403/429 rules retain their meaning. See [error handling](docs/migration-reference.md#http-error-status-compatibility).
+- Lookup validation preserves typed text while real parent changes and resets cancel stale searches; equivalent LaunchDarkly contexts retain ready flags without redundant identification. See [lookup notes](docs/migration-reference.md#hearing-lookups) and [feature-state notes](docs/migration-reference.md#launchdarkly-feature-toggles).
+- Node hosts must configure ingress proxy trust and mount body parsers before auth if using body CSRF tokens. Outbound Core HTTP defaults to a 15-second deadline. See [Node host requirements](docs/migration-reference.md#node-startup-ingress-and-outbound-requests).
+- Translation keeps HTTP-error and malformed-response fallbacks out of its cache and retries on later requests. This changes legacy HTTP-error fallback persistence. It releases unused observers and offers `clearCache()` for logout. Private replacement values must use `literals`; see [translation and cache requirements](docs/migration-reference.md#translation-state-cache-and-language-preference).
 - [Visual testing](tests/visual/README.md) and [three-browser checks](tests/scheduled-browser/README.md)
 
 Publication and full consumer compatibility remain blocked; review the linked guides and real consumer evidence before adoption.
+
+Lookup defaults, multiple-instance IDs, filter-owner transitions and location-key handling have explicit [consumer migration requirements](docs/migration-reference.md#stable-lookup-and-case-list-identities). Review these before replacing application imports.
 
 ## Design and contribution
 
 - [EXUI-5327](https://hmcts.atlassian.net/browse/EXUI-5327) and [architecture proposal](https://hmcts.atlassian.net/wiki/spaces/EXUI/pages/377880620/RPX+XUI+Core+Library+One+shared+core+selective+loading+EXUI-5327)
 - [Contributing](.github/CONTRIBUTING.md) and [security policy](SECURITY.md)
 
-EXUI owns this repository. Changes go through a pull request to `master`, the required `build` check and human review. Licensed under the [MIT licence](LICENCE).
+EXUI owns this repository. Changes go through a pull request to `master`, the required `build`, `dependency-audit` and `SonarCloud Code Analysis` checks and human review. Licensed under the [MIT licence](LICENCE).

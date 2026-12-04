@@ -79,12 +79,16 @@ export class QueryWriteRaiseQueryComponent implements OnChanges {
       return false;
     }
 
-    return this.queryManagementService.setCaseQueriesCollectionData(
+    this.queryManagementService.setCaseQueriesCollectionData(
       this.eventData,
       this.queryCreateContext,
       this.caseDetails,
       this.messageId
     );
+
+    // A present event is enough to continue a requested submission. The service owns
+    // the failed-resolution fallback (service-down navigation and a clear error).
+    return true;
   }
 
   private generateCaseQueriesCollectionData(): QmCaseQueriesCollection {

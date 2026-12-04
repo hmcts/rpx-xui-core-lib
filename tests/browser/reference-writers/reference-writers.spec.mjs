@@ -60,6 +60,23 @@ test('reference writers submit the replacement staff identity after real Materia
   expect(await submission(page)).not.toHaveProperty('staff_staffUserControl');
 });
 
+test('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal', async ({ page }) => {
+  collectPageDiagnostics(page);
+  await page.goto('/reference-writers?saved-judicial');
+  const input = page.getByRole('region', { name: 'Judicial writer', exact: true }).getByRole('combobox', { name: /^Assigned judicial user/ });
+  await expect(input).toHaveValue('Judge Taylor (judge@example.invalid)');
+  await page.getByRole('textbox', { name: 'Unrelated note', exact: true }).fill('Keep the edited note');
+  await input.focus();
+  await input.press('Escape');
+  await page.getByRole('textbox', { name: 'Unrelated note', exact: true }).focus();
+  await expect(input).toHaveValue('Judge Taylor (judge@example.invalid)');
+  await submit(page);
+  await expect.poll(() => submission(page)).toMatchObject({
+    judicial: { idamId: 'judge-one', personalCode: 'JUDGE-ONE' }, safe: 'Keep the edited note'
+  });
+  expect(await submission(page)).not.toHaveProperty('judicial_judicialUserControl');
+});
+
 test('reference writers recover a judicial lookup error and submit both selected identity fields', async ({ page }) => {
   await openWriters(page);
   const input = page.getByRole('region', { name: 'Judicial writer', exact: true }).getByRole('combobox', { name: /^Assigned judicial user/ });

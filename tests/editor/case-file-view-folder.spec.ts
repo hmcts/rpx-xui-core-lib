@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Subject, of, throwError } from 'rxjs';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { ElementRef } from '@angular/core';
 import {
   CaseFileViewFieldComponent,
   CaseFileViewFolderComponent,
-  CaseFileViewFolderSelectorComponent
+  CaseFileViewFolderSelectorComponent,
+  CaseFileViewOverlayMenuComponent
 } from '@hmcts/rpx-xui-core-lib/case/file-view-read';
 import {
   CategoriesAndDocuments,
@@ -47,7 +49,8 @@ const category = (
 function createComponent() {
   const windowService = {
     openOnNewTab: vi.fn(),
-    openOnNewTabWithMessage: vi.fn()
+    openOnNewTabWithMessage: vi.fn(),
+    alert: vi.fn()
   };
   const router = {
     createUrlTree: vi.fn((_commands: string[], options: { queryParams: { mvToken: string } }) => ({
@@ -166,6 +169,58 @@ describe('Migrated case-file folder', () => {
       .toEqual(['later.pdf', 'earlier.html']);
   });
 
+  it('keeps selection and expansion attached to stable identities when names repeat', () => {
+    const firstDocument = document('Statement.pdf', '2025-01-01T00:00:00.000Z');
+    const secondDocument = document('Statement.pdf', '2025-01-02T00:00:00.000Z');
+    secondDocument.document_binary_url = 'https://documents.example/second-statement.pdf';
+    const firstFolder = category('Evidence', 1, [firstDocument], [category('Hearing bundle', 1)]);
+    firstFolder.category_id = 'first-evidence';
+    const secondFolder = category('Evidence', 2, [secondDocument], [category('Hearing bundle', 1)]);
+    secondFolder.category_id = 'second-evidence';
+    const categories = new CategoriesAndDocuments();
+    categories.categories = [firstFolder, secondFolder];
+    categories.uncategorised_documents = [];
+    const { component } = createComponent();
+    component.categoriesAndDocuments = of(categories);
+    component.ngOnInit();
+
+    const first = component.nestedDataSource[0];
+    const second = component.nestedDataSource[1];
+    const selectedDocument = first.children!.find(node => node.type === DocumentTreeNodeType.DOCUMENT)!;
+    component.selectedNodeItem = selectedDocument;
+    component.nestedTreeControl.expandDescendants(first);
+    component.sortDataSourceAscending(CaseFileViewSortColumns.DOCUMENT_NAME);
+
+    const sortedFirst = component.nestedDataSource.find(node => node.id === first.id)!;
+    const sortedSecond = component.nestedDataSource.find(node => node.id === second.id)!;
+    const firstCopy = sortedFirst.children!.find(node => node.type === DocumentTreeNodeType.DOCUMENT)!;
+    const secondCopy = sortedSecond.children!.find(node => node.type === DocumentTreeNodeType.DOCUMENT)!;
+    expect(firstCopy.name).toBe(secondCopy.name);
+    expect(firstCopy.id).not.toBe(secondCopy.id);
+    expect(component.isSelectedNode(firstCopy)).toBe(true);
+    expect(component.isSelectedNode(secondCopy)).toBe(false);
+    expect(component.nestedTreeControl.isExpanded(sortedFirst)).toBe(true);
+    expect(component.nestedTreeControl.isExpanded(sortedSecond)).toBe(false);
+    expect(sortedFirst.children!.find(node => node.name === 'Hearing bundle')!.id)
+      .not.toBe(sortedSecond.children!.find(node => node.name === 'Hearing bundle')!.id);
+  });
+
+  it('keeps stable document identity when identity fields contain the old delimiter', () => {
+    const first = document('same.pdf', '2025-01-01T00:00:00.000Z');
+    first.document_binary_url = 'url|part';
+    first.attribute_path = 'path';
+    const second = document('same.pdf', '2025-01-01T00:00:00.000Z');
+    second.document_binary_url = 'url';
+    second.attribute_path = 'part|path';
+    const { component } = createComponent();
+
+    const firstOrder = component.getDocuments([first, second]);
+    const reversedOrder = component.getDocuments([second, first]);
+
+    expect(new Map(firstOrder.map(node => [node.document_binary_url, node.id])))
+      .toEqual(new Map(reversedOrder.map(node => [node.document_binary_url, node.id])));
+  });
+
   it('opens allow-listed HTML directly and sends other documents through the media-viewer handoff', () => {
     const { component, windowService, router, documentManagementService } = createComponent();
     const html = new DocumentTreeNode();
@@ -194,6 +249,80 @@ describe('Migrated case-file folder', () => {
       'media-viewer-payload',
       token
     );
+  });
+
+  it('uses the transformed binary URL for download and print, and handles blocked print popups', () => {
+    const { component, documentManagementService, windowService } = createComponent();
+    documentManagementService.getDocumentBinaryUrl.mockReturnValue('/documentsv2/case-file/binary?token=one');
+    const doc = new DocumentTreeNode();
+    doc.document_filename = 'evidence.pdf';
+    doc.document_binary_url = 'https://documents.example/documents/case-file/binary';
+    doc.content_type = 'application/pdf';
+    const download = vi.spyOn(component, 'downloadFile').mockImplementation(() => undefined);
+    const print = vi.spyOn(component, 'printDocument').mockImplementation(() => undefined);
+
+    component.triggerDocumentAction('download', doc);
+    component.triggerDocumentAction('print', doc);
+
+    expect(documentManagementService.getDocumentBinaryUrl).toHaveBeenCalledTimes(2);
+    expect(documentManagementService.getDocumentBinaryUrl).toHaveBeenCalledWith({
+      document_binary_url: doc.document_binary_url, document_filename: 'evidence.pdf', content_type: 'application/pdf'
+    });
+    expect(download).toHaveBeenCalledWith('/documentsv2/case-file/binary?token=one', 'evidence.pdf');
+    expect(print).toHaveBeenCalledWith('/documentsv2/case-file/binary?token=one');
+
+    print.mockRestore();
+    vi.spyOn(window, 'open').mockReturnValueOnce(null);
+    component.printDocument('/documentsv2/case-file/binary');
+    expect(windowService.alert).toHaveBeenCalledWith('The print window was blocked. Allow pop-ups for this site and try again.');
+  });
+
+  it('applies the real document URL transform before downloading', () => {
+    const realDocumentManagementService = new DocumentManagementService(
+      {} as never,
+      {
+        getRemoteHrsUrl: () => 'https://hrs.remote.test',
+        getHrsUrl: () => '/hrs',
+        getRemoteDocumentManagementUrl: () => 'https://dm.remote.test',
+        getDocumentManagementUrl: () => '/documents',
+        getDocumentManagementUrlV2: () => '/documentsv2',
+        getCdamExclusionList: () => ''
+      } as never,
+      { getItem: () => JSON.stringify({ caseType: 'CIVIL', caseId: 'case-1' }) } as never
+    );
+    const component = new CaseFileViewFolderComponent(
+      { openOnNewTab: vi.fn(), openOnNewTabWithMessage: vi.fn(), alert: vi.fn() } as never,
+      {} as never,
+      realDocumentManagementService,
+      {} as never
+    );
+    const download = vi.spyOn(component, 'downloadFile').mockImplementation(() => undefined);
+    const doc = new DocumentTreeNode();
+    doc.document_filename = 'evidence.pdf';
+    doc.document_binary_url = 'https://dm.remote.test/documents/id/binary?signature=abc';
+
+    component.triggerDocumentAction('download', doc);
+
+    expect(download).toHaveBeenCalledWith('/documentsv2/documents/id/binary?signature=abc', 'evidence.pdf');
+  });
+
+  it('isolates a successful print window and prints only after its document loads', () => {
+    const { component } = createComponent();
+    const listeners = new Map<string, EventListener>();
+    const openedWindow = {
+      opener: window,
+      addEventListener: vi.fn((event: string, listener: EventListener) => listeners.set(event, listener)),
+      print: vi.fn()
+    } as unknown as Window;
+    vi.spyOn(window, 'open').mockReturnValueOnce(openedWindow);
+
+    component.printDocument('/documentsv2/case-file/binary');
+
+    expect(openedWindow.opener).toBeNull();
+    expect(openedWindow.addEventListener).toHaveBeenCalledWith('load', expect.any(Function), { once: true });
+    expect(openedWindow.print).not.toHaveBeenCalled();
+    listeners.get('load')?.(new Event('load'));
+    expect(openedWindow.print).toHaveBeenCalledOnce();
   });
 
   it('emits a folder move only when the selector returns a category', () => {
@@ -231,6 +360,38 @@ describe('Migrated case-file folder', () => {
     expect(component.categoriesAndDocumentsSubscription.closed).toBe(true);
     expect(component.documentFilterSubscription.closed).toBe(true);
     expect(component.nestedDataSource).toBe(currentTree);
+  });
+});
+
+describe('Case-file document action menu keyboard contract', () => {
+  it('moves through menu items, closes on Escape and restores focus to its own trigger', async () => {
+    const trigger = globalThis.document.createElement('button');
+    const menu = globalThis.document.createElement('div');
+    const firstItem = globalThis.document.createElement('button');
+    const secondItem = globalThis.document.createElement('button');
+    firstItem.setAttribute('role', 'menuitem');
+    secondItem.setAttribute('role', 'menuitem');
+    menu.append(firstItem, secondItem);
+    globalThis.document.body.append(trigger, menu);
+    const component = new CaseFileViewOverlayMenuComponent();
+    Object.assign(component, {
+      triggerButton: new ElementRef(trigger),
+      menuElement: new ElementRef(menu),
+      isOpen: true
+    });
+    try {
+      firstItem.focus();
+      component.handleMenuKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      expect(globalThis.document.activeElement).toBe(secondItem);
+
+      component.handleMenuKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(component.isOpen).toBe(false);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(globalThis.document.activeElement).toBe(trigger);
+    } finally {
+      trigger.remove();
+      menu.remove();
+    }
   });
 });
 

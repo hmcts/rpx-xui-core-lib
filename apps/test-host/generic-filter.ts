@@ -112,6 +112,12 @@ function setting(id: string, values: Record<string, unknown[]>): FilterSetting {
       } @else {
         <xuilib-generic-filter [config]="config" [settings]="seed"></xuilib-generic-filter>
       }
+      @if (mode === 'identity') {
+        <button type="button" (click)="loadUserDetails()">Load user details</button>
+        <button type="button" (click)="switchUser()">Switch user</button>
+        <button type="button" (click)="clearUserDetails()">Clear user details</button>
+        <output data-testid="identity-loaded">{{ userDetailsLoaded() }}</output>
+      }
       <pre data-testid="persisted">{{ persisted() | json }}</pre>
       <pre data-testid="errors">{{ errors() | json }}</pre>
       <output data-testid="apply-count">{{ applyCount() }}</output>
@@ -129,6 +135,7 @@ class GenericFilterGallery {
   readonly config: FilterConfig;
   readonly seed: FilterSetting;
   readonly persisted = signal<FilterSetting | null>(null);
+  readonly userDetailsLoaded = signal(false);
   readonly errors = signal<FilterError[] | null>(null);
   readonly applyCount = signal(0);
   readonly cancelCount = signal(0);
@@ -137,7 +144,7 @@ class GenericFilterGallery {
   readonly personLookup = personLookup;
   readonly taskService = taskService;
 
-  constructor(filters: FilterService) {
+  constructor(private readonly filters: FilterService) {
     const staff = this.mode === 'staff';
     const validation = this.mode === 'validation';
     const checkbox = this.mode === 'checkbox';
@@ -163,7 +170,14 @@ class GenericFilterGallery {
     this.seed = setting(id, validation ? { name: ['Seed name'], email: ['seed@example.com'] } : defaults);
     if (this.config.persistence === 'local') {
       const query = new URLSearchParams(window.location.search);
-      if (query.get('identity') === 'missing') {
+      if (this.mode === 'identity') {
+        window.sessionStorage.removeItem('userDetails');
+        window.localStorage.setItem(id, JSON.stringify({
+          id,
+          fields: [{ name: 'service', value: ['B'] }],
+          ownerHash: 'a'.repeat(64),
+        }));
+      } else if (query.get('identity') === 'missing') {
         window.sessionStorage.removeItem('userDetails');
       } else {
         const ownerHash = query.get('owner') === 'second' ? 'b'.repeat(64) : 'a'.repeat(64);
@@ -171,8 +185,28 @@ class GenericFilterGallery {
       }
     }
     window.genericFilterFixture = () => ({ form: this.widget.form.value, submitted: this.widget.submitted });
-    filters.getStream(id).pipe(takeUntilDestroyed()).subscribe(value => this.persisted.set(value));
-    filters.givenErrors.pipe(takeUntilDestroyed()).subscribe(value => this.errors.set(value));
+    this.filters.getStream(id).pipe(takeUntilDestroyed()).subscribe(value => this.persisted.set(value));
+    this.filters.givenErrors.pipe(takeUntilDestroyed()).subscribe(value => this.errors.set(value));
+  }
+
+  loadUserDetails(): void {
+    this.setUserDetails('a'.repeat(64));
+  }
+
+  switchUser(): void {
+    this.setUserDetails('b'.repeat(64));
+  }
+
+  clearUserDetails(): void {
+    window.sessionStorage.removeItem('userDetails');
+    this.userDetailsLoaded.set(false);
+    this.filters.refreshStreams();
+  }
+
+  private setUserDetails(filterOwnerHash: string): void {
+    window.sessionStorage.setItem('userDetails', JSON.stringify({ filterOwnerHash }));
+    this.userDetailsLoaded.set(true);
+    this.filters.refreshStreams();
   }
 }
 

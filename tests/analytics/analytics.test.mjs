@@ -30,12 +30,13 @@ function analyticsContext() {
   };
   const router = /** @type {import('@angular/router').Router} */ (/** @type {unknown} */ ({ events: routeEvents }));
   const title = { getTitle: () => 'Current case' };
-  return { scripts, appendFailures, dataLayer, routeEvents, window, document, router, title };
+  const cspNonce = 'synthetic-csp-nonce';
+  return { scripts, appendFailures, dataLayer, routeEvents, window, document, router, title, cspNonce };
 }
 
 test('Google Analytics initializes one external script and queues the original configuration without inline markup', () => {
   const context = analyticsContext();
-  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)));
+  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
   const key = 'G-12345</script><script>window.pwned=true</script>';
 
   service.init(key);
@@ -43,6 +44,7 @@ test('Google Analytics initializes one external script and queues the original c
   assert.equal(service.googleAnalyticsKey, key);
   assert.equal(context.scripts.length, 1);
   assert.equal(context.scripts[0].async, true);
+  assert.equal(context.scripts[0].nonce, context.cspNonce);
   assert.equal(context.scripts[0].src, `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(key)}`);
   assert.deepEqual(context.dataLayer.map(entry => Array.from(entry).slice(0, 2)), [
     ['js', context.dataLayer[0][1]],
@@ -54,7 +56,7 @@ test('Google Analytics initializes one external script and queues the original c
 
 test('Google Analytics shim queues Arguments objects for initialization, events and navigation', () => {
   const context = analyticsContext();
-  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)));
+  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
 
   service.init('G-12345');
   service.event('case_opened', { caseId: 'case-1' });
@@ -79,7 +81,7 @@ test('Google Analytics events and navigation use the injected window and do not 
   const calls = [];
   const originalGtag = (...args) => calls.push(args);
   context.window.gtag = originalGtag;
-  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)));
+  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
 
   service.init('G-12345');
   service.init('G-12345');
@@ -99,7 +101,7 @@ test('Google Analytics events and navigation use the injected window and do not 
 
 test('Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script', () => {
   const context = analyticsContext();
-  const service = new GoogleTagManagerService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)));
+  const service = new GoogleTagManagerService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
 
   service.init('GTM-12345');
   service.init('GTM-12345');
@@ -110,6 +112,7 @@ test('Google Tag Manager preserves initial, navigation, event and virtual page-v
   assert.equal(context.scripts.length, 1);
   assert.equal(service.googleTagManagerKey, 'GTM-12345');
   assert.equal(context.scripts[0].src, 'https://www.googletagmanager.com/gtm.js?id=GTM-12345');
+  assert.equal(context.scripts[0].nonce, context.cspNonce);
   assert.deepEqual(context.dataLayer[0], { 'gtm.start': context.dataLayer[0]['gtm.start'], event: 'gtm.js' });
   assert.equal(typeof context.dataLayer[0]['gtm.start'], 'number');
   assert.deepEqual(context.dataLayer.slice(1), [
@@ -119,6 +122,27 @@ test('Google Tag Manager preserves initial, navigation, event and virtual page-v
   ]);
 });
 
+test('analytics loaders do not append external scripts when the host has no CSP nonce', () => {
+  const analytics = analyticsContext();
+  const tagManager = analyticsContext();
+  const googleAnalytics = new GoogleAnalyticsService(analytics.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (analytics.title)), /** @type {Window} */ (/** @type {unknown} */ (analytics.window)), /** @type {Document} */ (/** @type {unknown} */ (analytics.document)));
+  const googleTagManager = new GoogleTagManagerService(tagManager.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (tagManager.title)), /** @type {Window} */ (/** @type {unknown} */ (tagManager.window)), /** @type {Document} */ (/** @type {unknown} */ (tagManager.document)));
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args);
+  try {
+    googleAnalytics.init('G-12345');
+    googleTagManager.init('GTM-12345');
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.equal(analytics.scripts.length, 0);
+  assert.equal(tagManager.scripts.length, 0);
+  assert.match(warnings[0][0], /CSP nonce/i);
+  assert.match(warnings[1][0], /CSP nonce/i);
+});
+
 test('analytics script insertion failures are reported, leave services retryable, and do not duplicate initialization', () => {
   const errors = [];
   const originalError = console.error;
@@ -126,7 +150,7 @@ test('analytics script insertion failures are reported, leave services retryable
   try {
     const analytics = analyticsContext();
     analytics.appendFailures.push(new Error('analytics append blocked'));
-    const googleAnalytics = new GoogleAnalyticsService(analytics.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (analytics.title)), /** @type {Window} */ (/** @type {unknown} */ (analytics.window)), /** @type {Document} */ (/** @type {unknown} */ (analytics.document)));
+    const googleAnalytics = new GoogleAnalyticsService(analytics.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (analytics.title)), /** @type {Window} */ (/** @type {unknown} */ (analytics.window)), /** @type {Document} */ (/** @type {unknown} */ (analytics.document)), analytics.cspNonce);
     googleAnalytics.init('G-12345');
     googleAnalytics.init('G-12345');
     assert.equal(analytics.scripts.length, 1);
@@ -137,7 +161,7 @@ test('analytics script insertion failures are reported, leave services retryable
     errors.length = 0;
     const tagManager = analyticsContext();
     tagManager.appendFailures.push(new Error('tag manager append blocked'));
-    const googleTagManager = new GoogleTagManagerService(tagManager.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (tagManager.title)), /** @type {Window} */ (/** @type {unknown} */ (tagManager.window)), /** @type {Document} */ (/** @type {unknown} */ (tagManager.document)));
+    const googleTagManager = new GoogleTagManagerService(tagManager.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (tagManager.title)), /** @type {Window} */ (/** @type {unknown} */ (tagManager.window)), /** @type {Document} */ (/** @type {unknown} */ (tagManager.document)), tagManager.cspNonce);
     googleTagManager.init('GTM-12345');
     googleTagManager.init('GTM-12345');
     assert.equal(tagManager.scripts.length, 1);

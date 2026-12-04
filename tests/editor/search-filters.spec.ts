@@ -59,7 +59,6 @@ type ApplyEvent = {
 @Component({
   standalone: false,
   template: `
-    <h2 id="search-result-heading__text" tabindex="-1">Search result</h2>
     <ccd-search-filters-wrapper
       [resultsHeadingId]="resultsHeadingId"
       (onApply)="applied.push($event)"
@@ -193,6 +192,7 @@ describe('Case Search filters', () => {
     expect(dynamic()).toBeNull();
     expect(apply().disabled).toBe(true);
     request.flush({ searchInputs: searchInputs() });
+    fixture.componentInstance.resultTables = [1];
     await refresh(fixture);
     expect(wrapper.injector.get(SearchService).isDataValid('Family', 'Civil')).toBe(true);
     expect(wrapper.injector.get(JurisdictionService).getSelectedJurisdiction().getValue().currentCaseType.id).toBe('Civil');
@@ -225,8 +225,8 @@ describe('Case Search filters', () => {
     expect(payload.selected.formGroup).toBe(formGroup);
     expect(payload.selected).toMatchObject({ jurisdiction: { id: 'Family' }, caseType: { id: 'Civil' }, page: 1, metadataFields: ['[CASE_REFERENCE]'] });
     expect(payload.queryParams).toEqual({ jurisdiction: 'Family', 'case-type': 'Civil' });
-    expect(document.activeElement).toBe(root().querySelector('#search-result-heading__text'));
-    expect(JSON.parse(localStorage.getItem(keys.form)!)).toEqual(filters);
+    expect(document.activeElement).toBe(root().querySelector('caption h2'));
+    expect(localStorage.getItem(keys.form)).toBeNull();
     expect(JSON.parse(localStorage.getItem(keys.caseType)!)).toMatchObject({ id: 'Civil' });
     expect(JSON.parse(decompressFromUTF16(localStorage.getItem(keys.jurisdiction)!))).toMatchObject({ id: 'Family', currentCaseType: { id: 'Civil' } });
     expect(JSON.parse(localStorage.getItem(keys.metadata)!)).toEqual(['[CASE_REFERENCE]']);
@@ -240,7 +240,7 @@ describe('Case Search filters', () => {
     expect(apply().disabled).toBe(true);
   });
 
-  it('restores a compressed jurisdiction, saved case type and dotted text value', async () => {
+  it('restores saved preferences without reusing legacy search criteria', async () => {
     const family = jurisdiction('Family', [caseType('Civil'), caseType('Private')]);
     localStorage.setItem(keys.jurisdiction, compressToUTF16(JSON.stringify({ ...family, currentCaseType: family.caseTypes[1] })));
     localStorage.setItem(keys.caseType, JSON.stringify(family.caseTypes[1]));
@@ -249,7 +249,8 @@ describe('Case Search filters', () => {
     await render([family, jurisdiction('Tribunal', [caseType('Appeal')])]);
     lookup('Private').flush({ searchInputs: [searchInputs()[1]] });
     await refresh(fixture);
-    expect(input('Subject.Name').value).toBe('Persisted subject');
+    expect(input('Subject.Name').value).toBe('');
+    expect(localStorage.getItem(keys.form)).toBeNull();
     expect(apply().disabled).toBe(false);
     expect(fixture.componentInstance.applied[0].queryParams).toEqual({ jurisdiction: 'Family', 'case-type': 'Private' });
     expect(localStorage.getItem(keys.metadata)).toBe('["[CASE_REFERENCE]"]');
@@ -325,19 +326,19 @@ describe('Case Search filters', () => {
     expect(apply().disabled).toBe(false);
   });
 
-  it('ignores malformed saved form values and removes them before rendering search inputs', async () => {
+  it('discards malformed legacy criteria before loading definition defaults', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     localStorage.setItem(keys.form, '{');
     await render([jurisdiction('Family', [caseType('Civil')])]);
-    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    const removedBeforeMetadata = localStorage.getItem(keys.form) === null;
+    const definition = searchInputs()[1];
+    lookup('Civil').flush({ searchInputs: [{ ...definition, field: { ...definition.field, value: 'Definition subject' } }] });
     await refresh(fixture);
 
+    expect(removedBeforeMetadata).toBe(true);
     expect(localStorage.getItem(keys.form)).toBeNull();
-    expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-      message: 'Failed to retrieve search filter from local storage.'
-    }));
-    expect(input('Subject.Name')).toBeInstanceOf(HTMLInputElement);
-    expect(input('Subject.Name').value).toBe('');
+    expect(error).not.toHaveBeenCalled();
+    expect(input('Subject.Name').value).toBe('Definition subject');
   });
 
   it('ignores malformed saved case type and uses the first available type', async () => {
@@ -355,24 +356,67 @@ describe('Case Search filters', () => {
     expect(input('Subject.Name')).toBeInstanceOf(HTMLInputElement);
   });
 
-  it('removes saved form JSON that is not an object', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    localStorage.setItem(keys.form, '[]');
+  it('does not reuse legacy criteria written after initialization', async () => {
+    await render([jurisdiction('Family', [caseType('Civil')])]);
+    localStorage.setItem(keys.form, JSON.stringify({ 'Subject.Name': 'Later legacy subject' }));
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+
+    expect(input('Subject.Name').value).toBe('');
+    fixture.componentInstance.applied.length = 0;
+    enter(input('Subject.Name'), 'Current subject');
+    apply().click();
+    expect(fixture.componentInstance.applied[0].selected.formGroup.value).toEqual({ 'Subject.Name': 'Current subject' });
+  });
+
+  it.each([
+    { kind: 'object', stored: '{"Subject.Name":"Legacy subject"}' },
+    { kind: 'array', stored: '[]' },
+    { kind: 'malformed', stored: '{' }
+  ])('removes $kind legacy criteria when no jurisdictions are available', async ({ stored }) => {
+    localStorage.setItem(keys.form, stored);
+    const casePreference = JSON.stringify(caseType('Private'));
+    localStorage.setItem(keys.caseType, casePreference);
+    localStorage.setItem(keys.metadata, '["[CASE_REFERENCE]"]');
+    await render([]);
+
+    expect(localStorage.getItem(keys.form)).toBeNull();
+    expect(localStorage.getItem(keys.caseType)).toBe(casePreference);
+    expect(localStorage.getItem(keys.metadata)).toBe('["[CASE_REFERENCE]"]');
+    expect(apply().disabled).toBe(true);
+    expect(fixture.componentInstance.applied[0].queryParams).toEqual({});
+    http.expectNone(request => request.url.includes('search-inputs'));
+  });
+
+  it('keeps filtering usable when removing legacy criteria is denied', async () => {
+    const stored = JSON.stringify({ 'Subject.Name': 'Legacy subject' });
+    localStorage.setItem(keys.form, stored);
+    const remove = Storage.prototype.removeItem;
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function(this: Storage, key: string) {
+      if (key === keys.form) throw new DOMException('Blocked', 'SecurityError');
+      remove.call(this, key);
+    });
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     await render([jurisdiction('Family', [caseType('Civil')])]);
     lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
     await refresh(fixture);
 
-    expect(localStorage.getItem(keys.form)).toBeNull();
-    expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
-      message: 'Saved search filter has an invalid stored shape.'
-    }));
     expect(input('Subject.Name').value).toBe('');
+    expect(warning).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      level: 'warn', message: 'Legacy search criteria could not be removed from local storage.'
+    }));
+    expect(localStorage.getItem(keys.form)).toBe(stored);
+    fixture.componentInstance.applied.length = 0;
+    enter(input('Subject.Name'), 'Current subject');
+    apply().click();
+    expect(fixture.componentInstance.applied[0].selected.formGroup.value).toEqual({ 'Subject.Name': 'Current subject' });
+    expect(localStorage.getItem(keys.form)).toBe(stored);
   });
 
   it('keeps Apply disabled when search input metadata fails and accepts a later selection', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     await render([jurisdiction('Family', [caseType('Civil'), caseType('Private')])]);
-    lookup('Civil').flush({ message: 'Search metadata unavailable' }, { status: 503, statusText: 'Service Unavailable' });
+    lookup('Civil').flush({ status: 503, message: 'Search metadata unavailable' }, { status: 503, statusText: 'Service Unavailable', headers: { 'Content-Type': 'application/json' } });
     await refresh(fixture);
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       message: 'Search input fields request will be discarded.',
@@ -425,7 +469,7 @@ describe('Case Search filters', () => {
     const values = { DfjArea: 'North', LocalAuthority: ['Authority 2'] };
     expect(payload.selected.formGroup.value).toEqual(values);
     expect(payload.selected.metadataFields).toEqual([]);
-    expect(JSON.parse(localStorage.getItem(keys.form)!)).toEqual(values);
+    expect(localStorage.getItem(keys.form)).toBeNull();
   });
 
   it('applies an edited text collection through the expanded search writer', async () => {
@@ -445,7 +489,20 @@ describe('Case Search filters', () => {
     expect(fixture.componentInstance.applied).toHaveLength(1);
     const values = { Aliases: [{ id: 'alias-1', value: 'Updated alias' }] };
     expect(fixture.componentInstance.applied[0].selected.formGroup.value).toEqual(values);
-    expect(JSON.parse(localStorage.getItem(keys.form)!)).toEqual(values);
+    expect(localStorage.getItem(keys.form)).toBeNull();
+  });
+
+  it('emits one search for native Apply button Enter and Space when the results heading is missing', async () => {
+    await render([jurisdiction('Family', [caseType('Civil')])]);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    fixture.componentInstance.resultsHeadingId = 'missing-results-heading';
+    await refresh(fixture);
+    for (const key of ['{Enter}', ' ']) {
+      fixture.componentInstance.applied.length = 0;
+      apply().focus();
+      await userEvent.keyboard(key);
+      expect(fixture.componentInstance.applied, key).toHaveLength(1);
+    }
   });
 
   it('focuses only the explicitly chosen Core results heading on keyboard Apply', async () => {
@@ -461,8 +518,7 @@ describe('Case Search filters', () => {
     const intendedId = (tables[1].componentInstance as SearchResultComponent).headingId;
     expect(chosen.id).toBe(intendedId);
     const siblingFocus = vi.spyOn(sibling, 'focus');
-    const legacyHeading = root().querySelector<HTMLHeadingElement>('#search-result-heading__text')!;
-    const legacyFocus = vi.spyOn(legacyHeading, 'focus');
+    expect(root().querySelector('#search-result-heading__text')).toBeNull();
 
     fixture.componentInstance.resultsHeadingId = intendedId;
     await refresh(fixture);
@@ -478,13 +534,12 @@ describe('Case Search filters', () => {
       await userEvent.keyboard('{Enter}');
       expect(document.activeElement).toBe(text);
     }
-    expect(legacyFocus).not.toHaveBeenCalled();
-
     fixture.componentInstance.resultsHeadingId = null;
     await refresh(fixture);
     input('Subject.Name').focus();
     await userEvent.keyboard('{Enter}');
-    expect(document.activeElement).toBe(legacyHeading);
-    expect(siblingFocus).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(sibling);
+    expect(document.activeElement).not.toBe(chosen);
+    expect(siblingFocus).toHaveBeenCalledOnce();
   });
 });

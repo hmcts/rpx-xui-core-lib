@@ -1,0 +1,41 @@
+name: Frozen consumer compatibility matrix (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-compatibility-matrix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install the frozen Core development graph
+        run: |
+          node scripts/verify-yarn-release.mjs
+          node scripts/core-yarn.mjs install --immutable --mode=skip-build
+          node scripts/native-dependency-integrity.mjs
+          node scripts/core-yarn.mjs rebuild
+      - name: Build the candidate package
+        run: node .yarn/releases/yarn-4.19.0.cjs build
+      - name: Run strict frozen-consumer compatibility matrix
+        run: node .yarn/releases/yarn-4.19.0.cjs test:compatibility
+      - name: Retain matrix evidence, including failed acceptance
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compatibility-matrix-${{ github.sha }}-${{ github.run_attempt }}
+          path: test-results/compatibility/
+          if-no-files-found: error

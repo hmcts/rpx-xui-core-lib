@@ -32,6 +32,10 @@ export class RpxTranslationService implements OnDestroy {
 
   private phrases: { [phrase: string]: BehaviorSubject<TranslatedData> } = Object.create(null);
   private observables: { [phrase: string]: Observable<TranslatedData> } = Object.create(null);
+  private cacheGeneration = 0;
+  private requestSubscriptions = new Subscription();
+  private retryAfter: Record<string, number> = Object.create(null);
+  private subscribers: Record<string, number> = Object.create(null);
   private cacheSubscriptions: { [phrase: string]: Subscription } = Object.create(null);
   private requesting: { [lang: string]: string[] } = {};
   private inFlight: { [lang: string]: Set<string> } = {};
@@ -49,7 +53,7 @@ export class RpxTranslationService implements OnDestroy {
       this.persistLanguage();
       this.languageSource.next(lang);
       Object.keys(this.phrases).forEach((phrase) => {
-        if (!this.lifetime.closed) this.translate(phrase);
+        if (!this.lifetime.closed && Object.hasOwn(this.phrases, phrase)) this.translate(phrase);
       });
     }
   }
@@ -58,6 +62,7 @@ export class RpxTranslationService implements OnDestroy {
     private config: RpxTranslationConfig,
     private http: HttpClient
   ) {
+    this.lifetime.add(this.requestSubscriptions);
     const persistedLanguage = this.getPersistedLanguage();
     if (persistedLanguage) {
       this.language = persistedLanguage;
@@ -70,6 +75,27 @@ export class RpxTranslationService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.lifetime.unsubscribe();
+  }
+
+  public clearCache(): Promise<void> {
+    ++this.cacheGeneration;
+    this.requestTimerSubscription?.unsubscribe();
+    this.requestTimerSubscription = null;
+    this.requestSubscriptions.unsubscribe();
+    this.requestSubscriptions = new Subscription();
+    this.lifetime.add(this.requestSubscriptions);
+    const observers = Object.values(this.cacheSubscriptions);
+    const phrases = Object.values(this.phrases);
+    this.cacheSubscriptions = Object.create(null);
+    this.phrases = Object.create(null);
+    this.observables = Object.create(null);
+    this.subscribers = Object.create(null);
+    this.retryAfter = Object.create(null);
+    this.requesting = {};
+    this.inFlight = {};
+    observers.forEach(observer => observer.unsubscribe());
+    phrases.forEach(phrase => phrase.complete());
+    return db.translations.clear();
   }
 
   public getTranslation$(phrase: string): Observable<string> {
@@ -91,6 +117,7 @@ export class RpxTranslationService implements OnDestroy {
     }
     // Split the phrase into components first based on replacements
     const components = splitPhraseIntoComponents(phrase, replacements);
+    if (!components.length) return of('');
 
     // Translate each component individually using getTranslatedData and then combine them
     const translatedComponents$ = components.map((component) => this.getTranslatedData(component).pipe(
@@ -115,11 +142,44 @@ export class RpxTranslationService implements OnDestroy {
   }
 
   private getTranslatedData(phrase: string): Observable<TranslatedData> {
-    if (Object.hasOwn(this.observables, phrase)) {
-      return this.observables[phrase];
+    if (!Object.hasOwn(this.observables, phrase)) {
+      const observable = new Observable<TranslatedData>((subscriber) => {
+        if (this.lifetime.closed) {
+          subscriber.next({ translation: phrase });
+          subscriber.complete();
+          return;
+        }
+        const generation = this.cacheGeneration;
+        this.observables[phrase] ??= observable;
+        this.subscribers[phrase] = (this.subscribers[phrase] ?? 0) + 1;
+        if (!Object.hasOwn(this.phrases, phrase)) this.translate(phrase);
+        const subscription = this.phrases[phrase].subscribe(subscriber);
+        return () => {
+          subscription.unsubscribe();
+          if (generation !== this.cacheGeneration) return;
+          if (--this.subscribers[phrase] !== 0) return;
+          this.cacheSubscriptions[phrase]?.unsubscribe();
+          delete this.cacheSubscriptions[phrase];
+          delete this.subscribers[phrase];
+          delete this.phrases[phrase];
+          delete this.observables[phrase];
+          const lookup = this.normalisePhraseSpacing(phrase);
+          if (!Object.keys(this.phrases).some(key => this.normalisePhraseSpacing(key) === lookup)) {
+            delete this.retryAfter[lookup];
+            for (const lang of Object.keys(this.requesting)) {
+              this.requesting[lang] = this.requesting[lang].filter(value => value !== lookup);
+            }
+          }
+        };
+      });
+      this.observables[phrase] = observable;
     }
-
-    return this.translate(phrase);
+    const lookup = this.normalisePhraseSpacing(phrase);
+    if (this.language === 'cy' && this.retryAfter[lookup] !== undefined && Date.now() >= this.retryAfter[lookup]) {
+      delete this.retryAfter[lookup];
+      this.load(phrase, this.language);
+    }
+    return this.observables[phrase];
   }
 
   private normalisePhraseSpacing(phrase: string): string {
@@ -139,10 +199,9 @@ export class RpxTranslationService implements OnDestroy {
     delete this.cacheSubscriptions[phrase];
     if (!Object.hasOwn(this.phrases, phrase)) {
       this.phrases[phrase] = new BehaviorSubject<TranslatedData>({ translation: phrase });
-      this.observables[phrase] = this.phrases[phrase].asObservable();
     }
 
-    if (lang === 'en') {
+    if (lang === 'en' || !this.shouldTranslate(lookupPhrase)) {
       this.phrases[phrase].next({ translation: phrase });
     } else {
       // A newer replacement must not be shadowed by a row whose deletion failed.
@@ -168,14 +227,14 @@ export class RpxTranslationService implements OnDestroy {
               yes: 'Yes [Translation in progress]',
               no: 'No [Translation in progress]'
             });
-            if (!this.lifetime.closed && this.language === lang) this.load(phrase, lang);
+            if (!this.lifetime.closed && this.language === lang && Object.hasOwn(this.phrases, phrase)) this.load(phrase, lang);
           }
         })
       ).subscribe(() => ({}));
       this.lifetime.add(this.cacheSubscriptions[phrase]);
     }
 
-    return this.observables[phrase];
+    return this.phrases[phrase].asObservable();
   }
 
   private shouldTranslate(phrase: string): boolean {
@@ -230,11 +289,13 @@ export class RpxTranslationService implements OnDestroy {
       const phrases = this.requesting[lang];
       this.requesting[lang] = [];
       this.requestTimerSubscription = null;
+      if (!phrases.length) return;
       const inFlight = this.inFlight[lang] ??= new Set<string>();
       phrases.forEach((p) => inFlight.add(p));
       const url = this.config.baseUrl + `/${lang}`;
       const fallback = (p: string): TranslatedData => this.config.testMode
         ? { translation: `[Test translation for ${p}]` } : { translation: p };
+      const generation = this.cacheGeneration;
       const request = this.http.post<unknown>(url, { phrases }).pipe(
         map((response) => {
           const body = response && typeof response === 'object' && !Array.isArray(response) && Object.hasOwn(response, 'translations')
@@ -252,30 +313,35 @@ export class RpxTranslationService implements OnDestroy {
       ).subscribe((translations) => {
         const toAdd: Translation[] = [];
         translations.forEach(({ phrase: p, data, cache }) => {
-          if (cache) toAdd.push(Translation.create(p, lang, data, DateTime.now().plus(this.config.validity).toISO()));
+          if (generation !== this.cacheGeneration) return;
+          if (cache) delete this.retryAfter[p];
+          else this.retryAfter[p] = Date.now() + 30000;
+          const now = DateTime.now();
+          const expiry = now.plus(this.config.validity);
+          if (cache && expiry.isValid && expiry > now) toAdd.push(Translation.create(p, lang, data, expiry.toISO()!));
           Object.keys(this.phrases)
             .filter((phraseKey) => this.language === lang && this.normalisePhraseSpacing(phraseKey) === p)
             .forEach((phraseKey) => {
-              if (!this.lifetime.closed && this.language === lang) this.phrases[phraseKey].next(data);
+              if (!this.lifetime.closed && this.language === lang) this.phrases[phraseKey]?.next(data);
             });
         });
-        if (!this.lifetime.closed && toAdd.length) {
+        if (!this.lifetime.closed && generation === this.cacheGeneration && toAdd.length) {
           void Promise.resolve(db.translations.bulkAdd(toAdd)).catch((): void => {
             if (!this.lifetime.closed) console.warn('Translation cache write failed');
           });
         }
       });
-      this.lifetime.add(request);
+      this.requestSubscriptions.add(request);
     });
     this.lifetime.add(this.requestTimerSubscription);
   }
 
   private persistLanguage(): void {
-    document.cookie = `${this.languageKey}=${this.currentLanguage}; SameSite=Strict;`;
+    document.cookie = `${this.languageKey}=${this.currentLanguage}; Path=/; Max-Age=31536000; SameSite=Strict;${location.protocol === 'https:' ? ' Secure;' : ''}`;
   }
 
   private getPersistedLanguage(): RpxLanguage | undefined {
-    const value = document.cookie.split(';').find((cookie) => cookie.trim().startsWith(this.languageKey + '='))?.split('=')[1].trim();
+    const value = document.cookie.split(';').filter((cookie) => cookie.trim().startsWith(this.languageKey + '=')).at(-1)?.split('=')[1].trim();
     return value === 'en' || value === 'cy' ? value : undefined;
   }
 }

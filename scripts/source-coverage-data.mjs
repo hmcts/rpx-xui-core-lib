@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import istanbul from 'istanbul-lib-coverage';
+import ts from 'typescript';
 
 const { createCoverageMap } = istanbul;
 
@@ -22,9 +23,25 @@ export function isOwnedSourceCandidate(root, file) {
   const core = resolve(root, 'projects/core-lib'), path = resolve(root, file);
   if (!within(core, path) || !eligible(path) || vendor(path)) return false;
   const local = relative(core, path).split(sep);
-  return (local[0] === 'case' && local[1] === 'testing') ||
-    (!path.endsWith('.mock.ts') && !local.some(part => part === 'test' || part === '__tests__'));
+  return !path.endsWith('.mock.ts') && !path.endsWith('.fixture.ts') &&
+    !local.some(part => ['test', 'testing', 'test-data', '__tests__', '__mocks__', 'fixtures'].includes(part));
 }
+export function isSourceInCoverageLayer(root, file, layer = 'all') {
+  assert.ok(['all', 'combined', 'editor', 'i18n', 'node'].includes(layer), 'Unknown coverage source ownership layer');
+  if (!isOwnedSourceCandidate(root, file)) return false;
+  const first = relative(resolve(root, 'projects/core-lib'), resolve(root, file)).split(sep)[0];
+  const owner = first === 'case' ? 'editor' : first === 'i18n' ? 'i18n' : first === 'node' ? 'node' : null;
+  return layer === 'all' || (layer === 'combined' ? owner !== null : owner === layer);
+}
+function nonmetricReason(source, file) {
+  const output = ts.transpileModule(source, { fileName: file, reportDiagnostics: true,
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, experimentalDecorators: true } });
+  assert.ok(!output.diagnostics?.some(item => item.category === ts.DiagnosticCategory.Error), 'Cannot classify invalid TypeScript coverage source');
+  const emitted = ts.createSourceFile(`${file}.js`, output.outputText, ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
+  const passive = emitted.statements.every(statement => ts.isEmptyStatement(statement) || ts.isExportDeclaration(statement));
+  return passive ? 'Erased declarations or pure re-export source; no own native executable counters' : null;
+}
+
 function canonical(root, path) {
   assert.ok(typeof path === 'string' && path.trim() && !path.includes('\0'), 'Invalid coverage path');
   const absolute = resolve(root, path);
@@ -86,20 +103,22 @@ function validateCounters(map, counters, mapName, counterName, inspect) {
     validateEntry(map[id], hits, id, counterName, inspect);
   }
 }
-function exclusionReason(root, key, path) {
+function exclusionReason(root, key, path, layer) {
   if (vendor(resolve(root, key)) || vendor(path)) return 'dependency';
   if (!path.endsWith('.ts')) return 'not TypeScript source';
   if (!eligible(path)) return 'specification or declaration';
   assert.ok(within(root, path), 'Mapped TypeScript source outside root');
   if (!within(resolve(root, 'projects/core-lib'), path)) return 'outside Core';
   if (!isOwnedSourceCandidate(root, path)) return 'internal test fixture';
+  if (!isSourceInCoverageLayer(root, path, layer)) return `outside ${layer} capability ownership`;
 }
 const hasHits = file => [...Object.values(file.s), ...Object.values(file.f), ...Object.values(file.b).flat()].some(hit => hit > 0);
 const summary = value => Object.fromEntries(metrics.map(name => [name,
   { ...value[name], pct: value[name].total === 0 ? null : value[name].pct }]));
 
 // Validates format and ownership. Run/artifact authenticity belongs to the caller's provenance gate.
-export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expectedSources = [] }) {
+export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expectedSources = [], layer }) {
+  assert.ok(['all', 'combined', 'editor', 'i18n', 'node'].includes(layer), 'Explicit source coverage ownership layer is required');
   root = realpathSync(root);
   assert.ok(statSync(root).isDirectory(), 'Coverage root must be a directory');
   assert.ok(object(rawCoverage), 'Coverage must be an object');
@@ -113,6 +132,7 @@ export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expecte
     assert.ok(isOwnedSourceCandidate(root, file) && isOwnedSourceCandidate(root, path), 'Ineligible owned Core source');
     assert.ok(!sources.has(path), 'Duplicate owned source path');
     assert.ok(statSync(path).isFile(), 'Owned source must be a file');
+    if (!isSourceInCoverageLayer(root, path, layer)) continue;
     sources.set(path, createHash('sha256').update(readFileSync(path)).digest('hex'));
   }
   const ownedCoverage = {}, excluded = [], mappingWarnings = [];
@@ -120,7 +140,7 @@ export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expecte
     const warnings = validateFile(file);
     const path = canonical(root, key);
     assert.equal(canonical(root, file.path), path, 'Coverage key/path mismatch');
-    const reason = exclusionReason(root, key, path);
+    const reason = exclusionReason(root, key, path, layer);
     if (!reason) {
       assert.ok(sources.has(path), 'Unknown owned Core source mapping');
       assert.ok(!Object.hasOwn(ownedCoverage, path), 'Duplicate canonical coverage path');
@@ -134,11 +154,20 @@ export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expecte
     const path = canonical(root, source);
     assert.ok(sources.has(path) && ownedCoverage[path] && Object.values(ownedCoverage[path].s).some(hit => hit > 0), `Missing executed source witness: ${source}`);
   }
+  const nonmetricOwnedFiles = [];
+  for (const path of sources.keys()) {
+    const mapped = ownedCoverage[path];
+    if (mapped && [mapped.s, mapped.f, mapped.b].some(counters => Object.keys(counters).length > 0)) continue;
+    const reason = nonmetricReason(readFileSync(path, 'utf8'), path);
+    assert.ok(reason, `Unmapped executable owned source: ${relative(root, path)}`);
+    nonmetricOwnedFiles.push({ path: relative(root, path).split(sep).join('/'), reason });
+  }
+  nonmetricOwnedFiles.sort((a, b) => compare(a.path, b.path));
   const coverage = createCoverageMap(ownedCoverage);
   const mapped = Object.keys(ownedCoverage).sort(compare);
   const name = path => relative(root, path).split(sep).join('/');
   return {
-    ownedCoverage, excluded, mappingWarnings,
+    ownedCoverage, excluded, mappingWarnings, nonmetricOwnedFiles,
     mappedOwnedFiles: mapped.map(name),
     unmappedOwnedFiles: [...sources.keys()].filter(path => !Object.hasOwn(ownedCoverage, path)).sort(compare).map(name),
     files: Object.fromEntries(mapped.map(path => [name(path), summary(coverage.fileCoverageFor(path).toSummary().toJSON())])),

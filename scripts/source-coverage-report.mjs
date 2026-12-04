@@ -27,7 +27,7 @@ function compare(a, b) {
 }
 const identityKeys = ['sourceSha', 'runId', 'attempt', 'invocationId', 'dirty'];
 const editorMetrics = ['lines', 'statements', 'functions', 'branches'];
-const scope = 'Mapped owned TypeScript only; unmeasured candidates are excluded from these percentages. This is not whole-library or semantic coverage.';
+const scope = 'Capability-owned production TypeScript: Editor covers case entries, i18n covers translation, and Node covers server/runtime entries. Missing executable mappings block acceptance; erased declarations and pure barrels have no invented denominator. Other UI, forms and browser capabilities remain outside these metrics. This is not whole-library or semantic coverage.';
 function sameIdentity(actual, expected) {
   for (const key of identityKeys) assert.equal(actual[key], expected[key], `Source coverage identity differs: ${key}`);
 }
@@ -72,7 +72,7 @@ function verifyLayer({ root, layer, contract, nativePath, witness, json, bound, 
   assert.equal(receipt.ownedInventorySha256, inventoryHash, 'Owned inventory hash differs');
   const raw = gunzipSync(bound(receipt.raw, `${directory}/raw.json.gz`));
   assert.equal(hash(raw), receipt.raw.jsonSha256, 'Decompressed coverage hash differs');
-  const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root, rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles: inventory, expectedSources: [witness] });
+  const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root, rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles: inventory, expectedSources: [witness], layer });
   assert.deepEqual(JSON.parse(bound(receipt.owned, `${directory}/owned.json`).toString('utf8')), ownedCoverage, 'Owned coverage differs from raw');
   assert.deepEqual(JSON.parse(bound(receipt.summary, `${directory}/summary.json`).toString('utf8')), { schemaVersion: 1, layer, ...summary }, 'Coverage summary differs from raw');
   return { ownedCoverage, summary, provider };
@@ -119,21 +119,24 @@ export function writeSourceCoverageReport(root, expected) {
       assert.equal(sourceSnapshot(root), snapshot, 'Source coverage snapshot changed');
     }
     current();
-    const inventory = sourceCoverageInventory(root), inventoryHash = hash(bytes(inventory));
+    const allProduction = sourceCoverageInventory(root);
+    const inventory = sourceCoverageInventory(root, 'combined'), inventoryHash = hash(bytes(inventory));
+    const outsideMeasuredCapabilities = allProduction.filter(path => !inventory.includes(path));
     const contracts = json('tests/contracts.json');
     const merged = coverage.createCoverageMap({});
     const results = {}, warnings = [], invocations = new Set();
     for (const [layer, [contract, nativePath, witness]] of Object.entries(layers)) {
+      const layerInventory = sourceCoverageInventory(root, layer);
       const { ownedCoverage, summary, provider } = verifyLayer({ root, layer, contract, nativePath, witness,
-        json, bound, expected, snapshot, invocations, inventory, inventoryHash, contracts });
+        json, bound, expected, snapshot, invocations, inventory: layerInventory, inventoryHash: hash(bytes(layerInventory)), contracts });
       merged.merge(ownedCoverage);
-      results[layer] = { aggregate: summary.aggregate, mappedOwnedFiles: summary.mappedOwnedFiles, unmappedOwnedFiles: summary.unmappedOwnedFiles, provider };
+      results[layer] = { aggregate: summary.aggregate, mappedOwnedFiles: summary.mappedOwnedFiles, unmappedOwnedFiles: summary.unmappedOwnedFiles, nonmetricOwnedFiles: summary.nonmetricOwnedFiles, provider };
       warnings.push(...summary.mappingWarnings.map(warning => ({ layer, ...warning })));
     }
     // Istanbul maps contain FileCoverage instances: serialize through their public API.
     const mergedData = Object.fromEntries(merged.files().map(path => [path, merged.fileCoverageFor(path).toJSON()]));
-    const { ownedCoverage, ...combined } = summarizeSourceCoverage({ root, rawCoverage: mergedData, ownedFiles: inventory });
-    const summary = { schemaVersion: 1, ...expected, sourceSnapshot: snapshot, scope, ownedInventorySha256: inventoryHash, layers: results, ...combined, mappingWarnings: warnings };
+    const { ownedCoverage, ...combined } = summarizeSourceCoverage({ root, rawCoverage: mergedData, ownedFiles: inventory, layer: 'combined' });
+    const summary = { schemaVersion: 1, ...expected, sourceSnapshot: snapshot, scope, outsideMeasuredCapabilities, ownedInventorySha256: inventoryHash, layers: results, ...combined, mappingWarnings: warnings };
     const publicMap = coverage.createCoverageMap({});
     for (const [absolute, data] of Object.entries(ownedCoverage)) {
       const path = relative(root, absolute).split(sep).join('/');
@@ -170,7 +173,18 @@ export function attachSourceCoverageSection(root, expected) {
   const report = resolve(root, 'test-results/odhin/browser/index.html');
   const html = readFileSync(report, 'utf8');
   if (!html.includes('</body>') || html.includes('id="source-coverage-evidence"')) throw new Error('Cannot attach source coverage');
-  const summary = writeSourceCoverageReport(root, expected);
+  let summary;
+  try {
+    summary = writeSourceCoverageReport(root, expected);
+  } catch (error) {
+    const unavailable = '<section id="source-coverage-evidence" data-evidence-state="unavailable"><h2>Source coverage</h2><p>Source coverage is unavailable because this run’s evidence could not be verified. No coverage or acceptance claim is made. Inspect the retained run diagnostics.</p></section>';
+    try {
+      writeFileSync(report, html.replace('</body>', `${unavailable}</body>`));
+    } catch (writeError) {
+      console.error('Unable to add unavailable source coverage to the failed run report:', writeError.code ?? 'write failed');
+    }
+    throw error;
+  }
   writeFileSync(report, html.replace('</body>', `${renderCoverageSection(summary)}</body>`));
   return summary;
 }
@@ -188,5 +202,7 @@ export function renderCoverageSection(summary) {
   const rows = Object.entries(summary.layers || {}).map(([layer, result]) => `<tr><th scope="row">${escape(layer)}</th>${renderCells(result.aggregate)}</tr>`).join('');
   let warnings = '';
   if (summary.mappingWarnings.length) warnings = `<p>Provider remapping warnings; inspect details (${summary.mappingWarnings.length}). Counts are provider-mapped, not proof of precise source ranges.</p>`;
-  return `<section id="source-coverage-evidence"><h2>Source coverage</h2><p>${escape(summary.scope || scope)}</p><p>${summary.mappedOwnedFiles.length} mapped owned files; ${summary.unmappedOwnedFiles.length} unmeasured candidates. Unmeasured includes type-only and barrel files; no executable denominator is invented.</p><div class="feature-evidence-scroll" role="region" aria-label="Source coverage metrics" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Lines</th><th scope="col">Statements</th><th scope="col">Functions</th><th scope="col">Branches</th></tr></thead><tbody>${rows}<tr><th scope="row">Combined</th>${renderCells(summary.aggregate)}</tr></tbody></table></div>${warnings}<p><a href="source-coverage/index.html">Open source coverage</a></p></section>`;
+  const unmeasured = summary.outsideMeasuredCapabilities ?? [];
+  const outside = unmeasured.length ? `<details><summary>Other production capabilities remain unmeasured (${unmeasured.length} sources)</summary><ul>${unmeasured.map(path => `<li><code>${escape(path)}</code></li>`).join('')}</ul></details>` : '';
+  return `<section id="source-coverage-evidence"><h2>Source coverage</h2><p>${escape(summary.scope || scope)}</p><p>${summary.mappedOwnedFiles.length} mapped owned files; ${summary.unmappedOwnedFiles.length} sources without own native counters (erased declarations or pure barrels). Missing executable mappings block acceptance. ${summary.outsideMeasuredCapabilities?.length ?? 0} other production sources are unmeasured outside these capability metrics; no executable denominator is invented.</p><div class="feature-evidence-scroll" role="region" aria-label="Source coverage metrics" tabindex="0"><table><thead><tr><th scope="col">Layer</th><th scope="col">Lines</th><th scope="col">Statements</th><th scope="col">Functions</th><th scope="col">Branches</th></tr></thead><tbody>${rows}<tr><th scope="row">Combined</th>${renderCells(summary.aggregate)}</tr></tbody></table></div>${outside}${warnings}<p><a href="source-coverage/index.html">Open source coverage</a></p></section>`;
 }

@@ -42,6 +42,84 @@ describe('translation provider lifecycle', () => {
     ], TestBed.inject(EnvironmentInjector));
   }
 
+  it('releases a phrase cache observer only when its final subscriber leaves', async () => {
+    vi.useFakeTimers();
+    const injector = owner();
+    const service = injector.get(RpxTranslationService);
+    service.language = 'cy';
+    const translated = service.getTranslation$('Hello');
+    const first = translated.subscribe();
+    const second = translated.subscribe();
+    await vi.advanceTimersByTimeAsync(0);
+    const observer = (service as unknown as { cacheSubscriptions: Record<string, Subscription> }).cacheSubscriptions.Hello;
+    expect(observer.closed).toBe(false);
+    first.unsubscribe();
+    expect(observer.closed).toBe(false);
+    second.unsubscribe();
+    expect(observer.closed).toBe(true);
+    const lookups = vi.mocked(db.translations.where).mock.calls.length;
+    service.language = 'en';
+    service.language = 'cy';
+    await vi.advanceTimersByTimeAsync(debounceTimeMs);
+    expect(db.translations.where).toHaveBeenCalledTimes(lookups);
+    expect(post).not.toHaveBeenCalled();
+    const fresh = service.getTranslation$('Hello').subscribe();
+    await vi.advanceTimersByTimeAsync(debounceTimeMs);
+    expect(post).toHaveBeenCalledTimes(1);
+    fresh.unsubscribe();
+    injector.destroy();
+  });
+
+  it('does not retain cache observers for values that cannot be translated', async () => {
+    vi.useFakeTimers();
+    const injector = owner();
+    const service = injector.get(RpxTranslationService);
+    service.language = 'cy';
+    const values: string[] = [];
+    const subscription = service.getTranslation$('1234-5678').subscribe(value => values.push(value));
+    await vi.advanceTimersByTimeAsync(debounceTimeMs);
+    expect(values).toEqual(['1234-5678']);
+    expect(db.translations.where).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
+    subscription.unsubscribe();
+    injector.destroy();
+  });
+
+  it('does not enqueue a phrase whose subscriber leaves during its cache-miss notification', async () => {
+    vi.useFakeTimers();
+    const injector = owner();
+    const service = injector.get(RpxTranslationService);
+    service.language = 'cy';
+    const subscription = service.getTranslation$('Hello').subscribe(value => {
+      if (value.includes('[Translation in progress]')) subscription.unsubscribe();
+    });
+    await vi.advanceTimersByTimeAsync(debounceTimeMs);
+    expect(post).not.toHaveBeenCalled();
+    injector.destroy();
+  });
+
+  it('does not recreate a phrase unsubscribed by a sibling during a language change', async () => {
+    vi.useFakeTimers();
+    const injector = owner();
+    const service = injector.get(RpxTranslationService);
+    const sibling: { subscription?: Subscription } = {};
+    const first = service.getTranslation$('Hello').subscribe(value => {
+      if (service.language === 'en' && value === 'Hello') sibling.subscription?.unsubscribe();
+    });
+    sibling.subscription = service.getTranslation$('Goodbye').subscribe();
+    service.language = 'cy';
+    await vi.advanceTimersByTimeAsync(debounceTimeMs);
+    reply.next({ translations: { Hello: 'Helo', Goodbye: 'Hwyl' } });
+    service.language = 'en';
+    const lookups = vi.mocked(db.translations.where).mock.calls.length;
+    service.language = 'cy';
+    await vi.advanceTimersByTimeAsync(debounceTimeMs);
+    expect(db.translations.where).toHaveBeenCalledTimes(lookups + 1);
+    first.unsubscribe();
+    sibling.subscription.unsubscribe();
+    injector.destroy();
+  });
+
   it('does not dispatch a pending batch after its owner is destroyed', async () => {
     vi.useFakeTimers();
     const injector = owner();
@@ -118,12 +196,12 @@ describe('translation provider lifecycle', () => {
     const service = injector.get(RpxTranslationService);
     service.language = 'cy';
     const values: string[] = [];
-    const subscription = service.getTranslation$('123').subscribe((value) => {
+    const subscription = service.getTranslation$('Hello').subscribe((value) => {
       values.push(value);
       if (value.includes('[Translation in progress]')) injector.destroy();
     });
     await vi.advanceTimersByTimeAsync(debounceTimeMs);
-    expect(values.at(-1)).toBe('123 [Translation in progress]');
+    expect(values.at(-1)).toBe('Hello [Translation in progress]');
     expect(post).not.toHaveBeenCalled();
     subscription.unsubscribe();
   });
@@ -188,6 +266,7 @@ describe('translation provider lifecycle', () => {
     } finally {
       if (!injector.destroyed) injector.destroy();
       await db.translations.delete(id);
+      db.close();
     }
   });
 

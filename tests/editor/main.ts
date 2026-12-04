@@ -7,7 +7,7 @@ import { createRichTextHost, readRichTextSetValueId, readRichTextValue, setRichT
 import { createDatetimeToggleHost, refreshDatetimeToggleHost } from './datetime-toggle-host';
 import { createDialog } from './collection-dialog-host';
 import { createCaseFlagHost, readCaseFlagSelection, readCaseFlagState } from './case-flags-host';
-import { createCaseAccessOutcomeHost, createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, notifyCaseViewerCallbackErrors, readCaseViewerRequestUrl } from './case-viewer-host';
+import { alignCaseViewerTabFromFragment, caseViewerUsesNoopNgZone, createCaseAccessOutcomeHost, createCaseViewerFullAccessHost, createCaseViewerHost, createCaseViewerNotifierHost, emitCaseViewerDetails, notifyCaseViewerCallbackErrors, readCaseViewerRequestUrl, readCaseViewerTabScrollDistance } from './case-viewer-host';
 import { createDocumentUploadHost, readDocumentUploadState, resolveDocumentUpload } from './document-upload-host';
 import { createLinkedCasesBackHost, createLinkedCasesHost, createUnlinkJourneyHost, readLinkedCasesBackNavigation, readLinkedCasesState, readUnlinkJourneyState, reloadLinkedCases } from './linked-cases-host';
 import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summary-host';
@@ -16,6 +16,7 @@ import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
 import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
 import { createFileViewReadHost } from './file-view-read-host';
+import { createDocumentViewerHost, destroyDocumentViewerHost, failDocumentViewerCaseView, readDocumentViewerRequestCount, resolveDocumentViewerCaseView } from './document-viewer-host';
 
 @NgModule({ providers: [provideZonelessChangeDetection()] })
 class ZonelessHostTestingModule {}
@@ -40,6 +41,9 @@ Object.assign(globalThis, {
   readCaseFlagState,
   createCaseViewerHost,
   createCaseViewerFullAccessHost,
+  alignCaseViewerTabFromFragment,
+  caseViewerUsesNoopNgZone,
+  readCaseViewerTabScrollDistance,
   notifyCaseViewerCallbackErrors,
   createCaseViewerNotifierHost,
   createCaseAccessOutcomeHost,
@@ -63,7 +67,12 @@ Object.assign(globalThis, {
   createReadUserFieldsHost,
   createCancelledEventCompletionHost,
   readCancelledEventCompletionState,
-  createFileViewReadHost
+  createFileViewReadHost,
+  createDocumentViewerHost,
+  destroyDocumentViewerHost,
+  failDocumentViewerCaseView,
+  readDocumentViewerRequestCount,
+  resolveDocumentViewerCaseView
 });
 
 if (new URLSearchParams(location.search).has('file-view-read')) {

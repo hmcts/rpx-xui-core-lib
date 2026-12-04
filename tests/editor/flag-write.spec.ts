@@ -724,7 +724,7 @@ describe('Case flag writer migration contract', () => {
     }) as WriteCaseFlagFieldComponent;
 
     expect(component.populateNewFlagDetailInstance()).toMatchObject({
-      name: 'Language support', name_cy: 'Cymorth iaith', subTypeValue: 'Welsh', subTypeValue_cy: null,
+      name: 'Language support', name_cy: 'Cymorth iaith', subTypeValue: 'Welsh', subTypeValue_cy: 'Cymraeg',
       subTypeKey: 'welsh', flagComment: 'English comment', flagComment_cy: null,
       flagUpdateComment: 'Initial request', status: CaseFlagStatus.INACTIVE,
       hearingRelevant: 'Yes', availableExternally: 'Yes', path: [{ id: null, value: 'A' }, { id: null, value: 'B' }]

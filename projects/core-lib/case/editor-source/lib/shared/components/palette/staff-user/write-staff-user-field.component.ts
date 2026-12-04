@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, ValidationErrors, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { forkJoin, Observable, of, Subscription } from 'rxjs';
 import { catchError, debounceTime, filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { Constants } from '../../../commons/constants';
@@ -58,7 +58,8 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
     super.ngOnInit();
     this.staffUserControl = new FormControl(this.caseField.value);
 
-    this.formGroup.setControl(`${this.caseField.id}_staffUserControl`, this.staffUserControl);
+    const validationGroup = this.parent instanceof FormGroup ? this.parent : this.formGroup;
+    validationGroup.setControl(`${this.caseField.id}_staffUserControl`, this.staffUserControl);
     FieldsUtils.addCaseFieldAndComponentReferences(this.staffUserControl, this.caseField, this);
     this.setupValidation();
     if (this.caseField.value?.idamId) {

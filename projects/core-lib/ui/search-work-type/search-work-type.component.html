@@ -8,12 +8,11 @@
   <input
     id="inputWorkTypeSearch"
     #char
-    (keydown)="removeInvalidString($event)"
     (input)="onInput()"
     [formControl]="searchTermFormControl"
     [matAutocomplete]="autoSearchWorkType"
     class="govuk-input"
-    [attr.disabled]="disabled">
+    [disabled]="disabled">
   <mat-autocomplete class="mat-autocomplete-panel-extend" autoActiveFirstOption #autoSearchWorkType="matAutocomplete">
     @if (filteredList$ | async; as filteredList) {
       @if (filteredList !== null) {

@@ -39,6 +39,21 @@ describe('OAUTH2 Auth', () => {
         oauth2.initialiseStrategy(options)
         expect(oauth2.isInitialised()).toBeTruthy()
     })
+
+    test('verify adapts OAuth tokens and profile to the Passport user payload', () => {
+        const strategy = new OAuth2(Router())
+        const profile = { id: 'synthetic-user', displayName: 'Test User' }
+        const done = jest.fn()
+
+        strategy.verify('access-token', 'refresh-token', { ignored: 'provider-results' }, profile, done)
+
+        expect(done).toHaveBeenCalledTimes(1)
+        expect(done).toHaveBeenCalledWith(null, {
+            tokenset: { accessToken: 'access-token', refreshToken: 'refresh-token' },
+            userinfo: profile,
+        })
+    })
+
     test('it should be configurable', () => {
         const options = {
             authorizationURL: 'http://localhost/someauthurl',

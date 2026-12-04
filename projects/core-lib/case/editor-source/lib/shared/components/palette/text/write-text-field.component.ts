@@ -18,5 +18,8 @@ export class WriteTextFieldComponent extends AbstractFieldWriteComponent impleme
   public onBlur(event: Event) {
     const input = event.target as HTMLInputElement;
     input.value = input.value.trim();
+    if (typeof this.textControl?.value === 'string' && this.textControl.value !== input.value) {
+      this.textControl.setValue(input.value);
+    }
   }
 }

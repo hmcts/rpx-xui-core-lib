@@ -49,6 +49,31 @@ test('disabling a location search clears all three selections and resets its sea
   assert.equal(component.disabled, null);
 });
 
+test('disabling a location search changes native control state without emitting a search term', () => {
+  const component = new SearchLocationComponent(null, null, null);
+  const values = [];
+  const statuses = [];
+  component.searchTermFormControl.valueChanges.subscribe(value => values.push(value));
+  component.searchTermFormControl.statusChanges.subscribe(status => statuses.push(status));
+  component.searchTermFormControl.setValue('draft');
+
+  component.disabled = true;
+
+  assert.equal(component.disabled, true);
+  assert.equal(component.searchTermFormControl.disabled, true);
+  assert.equal(component.searchTermFormControl.value, 'draft');
+  assert.deepEqual(values, ['draft']);
+  assert.deepEqual(statuses, ['VALID']);
+
+  component.disabled = null;
+
+  assert.equal(component.disabled, null);
+  assert.equal(component.searchTermFormControl.enabled, true);
+  assert.equal(component.searchTermFormControl.value, 'draft');
+  assert.deepEqual(values, ['draft']);
+  assert.deepEqual(statuses, ['VALID']);
+});
+
 test('location lookup preserves the fallback, scalar values and ordered checkbox service keys', () => {
   const { component } = setupLocation();
   component.services = 'A';

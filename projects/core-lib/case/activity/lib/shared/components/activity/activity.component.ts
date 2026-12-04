@@ -23,10 +23,8 @@ export class ActivityComponent implements OnInit, OnDestroy {
 
   @Input()
   public displayMode: DisplayMode;
-  private readonly VIEWERS_PREFIX = '';
-  private readonly VIEWERS_SUFFIX = 'viewing this case';
-  private readonly EDITORS_PREFIX = 'This case is being updated by ';
-  private readonly EDITORS_SUFFIX = '';
+  public editorsLiterals: Record<string, string> = {};
+  public viewersLiterals: Record<string, string> = {};
 
   constructor(private readonly activityPollingService: ActivityPollingService) {}
 
@@ -44,14 +42,12 @@ export class ActivityComponent implements OnInit, OnDestroy {
 
   public onActivityChange(newActivity: Activity) {
     this.activity = newActivity;
-    this.viewersText = this.generateDescription(this.VIEWERS_PREFIX,
-      this.VIEWERS_SUFFIX,
-      this.activity.viewers,
-      this.activity.unknownViewers);
-    this.editorsText = this.generateDescription(this.EDITORS_PREFIX,
-      this.EDITORS_SUFFIX,
-      this.activity.editors,
-      this.activity.unknownEditors);
+    const viewers = this.buildActivityDescription(this.activity.viewers, this.activity.unknownViewers, false);
+    this.viewersText = viewers.text;
+    this.viewersLiterals = viewers.literals;
+    const editors = this.buildActivityDescription(this.activity.editors, this.activity.unknownEditors, true);
+    this.editorsText = editors.text;
+    this.editorsLiterals = editors.literals;
   }
 
   public isActivityEnabled() {
@@ -95,6 +91,56 @@ export class ActivityComponent implements OnInit, OnDestroy {
       }
     }
     return resultText;
+  }
+
+  private buildActivityDescription(
+    namesArray: ActivityInfo[], unknownCount: number, editors: boolean
+  ): { text: string; literals: Record<string, string> } {
+    const names = (namesArray ?? [])
+      .map(person => [person.forename, person.surname].filter(Boolean).join(' '))
+      .filter(Boolean);
+    const count = Number.isFinite(unknownCount) ? Math.max(0, unknownCount) : 0;
+    const literals: Record<string, string> = {};
+    const plural = count === 1 ? 'user' : 'users';
+    const namesPlaceholder = this.namesPlaceholder(names, literals);
+
+    if (editors) {
+      if (names.length > 0) {
+        if (count > 0) {
+          literals.unknownCount = String(count);
+          return { text: `This case is being updated by ${namesPlaceholder} and %unknownCount% other ${plural}`, literals };
+        }
+        return { text: `This case is being updated by ${namesPlaceholder}`, literals };
+      }
+      if (count > 0) {
+        literals.unknownCount = String(count);
+        return { text: `This case is being updated by %unknownCount% ${plural}`, literals };
+      }
+      return { text: '', literals };
+    }
+
+    if (names.length > 0) {
+      if (count > 0) {
+        literals.unknownCount = String(count);
+        return { text: `${namesPlaceholder} and %unknownCount% other ${plural} are viewing this case`, literals };
+      }
+      return { text: `${namesPlaceholder} ${names.length > 1 ? 'are' : 'is'} viewing this case`, literals };
+    }
+    if (count > 0) {
+      literals.unknownCount = String(count);
+      return { text: `%unknownCount% ${plural} ${count > 1 ? 'are' : 'is'} viewing this case`, literals };
+    }
+    return { text: '', literals };
+  }
+
+  private namesPlaceholder(names: string[], literals: Record<string, string>): string {
+    const placeholders = names.map((name, index) => {
+      const key = `name${index}`;
+      literals[key] = name;
+      return `%${key}%`;
+    });
+    if (placeholders.length <= 1) return placeholders[0] ?? '';
+    return `${placeholders.slice(0, -1).join(', ')} and ${placeholders[placeholders.length - 1]}`;
   }
 
   private replaceLastCommaWithAnd(str: string): string {

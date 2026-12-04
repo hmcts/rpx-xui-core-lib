@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { AbstractAppConfig } from '../../../app.config';
 import { FlagType, HmctsServiceDetail } from '../../domain/case-flag';
@@ -44,10 +44,8 @@ export class CaseFlagRefdataService {
           // with a "FlagDetails" array, which contains a hierarchy of flag types in an object - one each for "Party" flags
           // and "Case" flags
           map((body) => {
-            if (!body || !body.flags || !body.flags.length || !body.flags[0].FlagDetails || !body.flags[0].FlagDetails.length) {
-              // Note: Reference Data Common API appears to respond with a 404 error rather than send an empty response,
-              // so this may be redundant
-              return throwError(new Error('No flag types could be retrieved'));
+            if (!Array.isArray(body?.flags?.[0]?.FlagDetails) || !body.flags[0].FlagDetails.length) {
+              throw new Error('No flag types could be retrieved');
             }
             return body.flags[0].FlagDetails;
           })

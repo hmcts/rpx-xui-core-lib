@@ -140,6 +140,15 @@ describe('Case edit page submission and recovery contract', () => {
     expect(receivedErrors).toEqual([validationError, navError]);
     expect(component.submitting()).toBe(false);
     expect(loadingStates).toEqual([false, true, false, true, false]);
+
+    // Terminal-page submission has no navigation promise; the completion
+    // callback must leave that successful submit path alone.
+    caseEdit.validate.mockReturnValueOnce(of({ data: { answer: 'Direct submission' } }));
+    caseEdit.next.mockReturnValueOnce(undefined);
+    component.submit();
+    expect(caseEdit.next).toHaveBeenCalledTimes(2);
+    expect(receivedErrors).toEqual([validationError, navError]);
+
     loadingSub.unsubscribe();
     errorsSub.unsubscribe();
     component.ngOnDestroy();

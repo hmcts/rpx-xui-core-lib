@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { currentIdentity } from '../scripts/evidence-identity.mjs';
@@ -24,7 +26,7 @@ const read = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const receiptPath = layer => `test-results/source-coverage/${layer}/receipt.json`;
 const source = 'export function hit() {\n return 1;\n}\nexport function missed() { return 2; }\n';
 function native(layer) {
-  if (layer !== 'node') return { schemaVersion: 1, runner: 'vitest', vitestVersion: '4.1.12', complete: true, errors: [], consoleErrors: [], tests: [{ fullName: `${layer} passes`, status: 'pass' }] };
+  if (layer !== 'node') return { schemaVersion: 1, runner: 'vitest', vitestVersion: '4.1.12', complete: true, reason: 'passed', modules: [{ file: 'fixture.spec.ts', state: 'pass', errors: [] }], errors: [], consoleErrors: [], tests: [{ fullName: `${layer} passes`, status: 'pass' }] };
   return { success: true, wasInterrupted: false, numTotalTests: 1, numPassedTests: 1, numTotalTestSuites: 1, numPassedTestSuites: 1,
     numFailedTestSuites: 0, numFailedTests: 0, numPendingTestSuites: 0, numPendingTests: 0, numRuntimeErrorTestSuites: 0, numTodoTests: 0,
     openHandles: [], snapshot: { failure: false }, testResults: [{ name: 'projects/core-lib/node/server/fixture.spec.ts', status: 'passed', message: '', startTime: 1, endTime: 2,
@@ -77,13 +79,12 @@ test('writes standard owned HTML/lcov/JSON only after all three same-run receipt
   const summary = writeSourceCoverageReport(root);
   const output = join(root, 'test-results/odhin/browser/source-coverage');
   for (const name of ['index.html', 'lcov.info', 'coverage-final.json', 'summary.json']) assert.ok(existsSync(join(output, name)), name);
-  assert.equal(summary.mappedOwnedFiles.length, 4);
-  assert.deepEqual(summary.unmappedOwnedFiles, ['projects/core-lib/unmeasured.ts']);
+  assert.equal(summary.mappedOwnedFiles.length, 3);
+  assert.deepEqual(summary.unmappedOwnedFiles, []);
+  assert.deepEqual(summary.outsideMeasuredCapabilities, ['projects/core-lib/shared.ts', 'projects/core-lib/unmeasured.ts']);
   const published = read(root, 'test-results/odhin/browser/source-coverage/coverage-final.json');
-  assert.equal(published['projects/core-lib/shared.ts'].f[0], 3);
-  assert.equal(published['projects/core-lib/shared.ts'].f[1], 0);
-  assert.deepEqual(published['projects/core-lib/shared.ts'].b[0], [3, 0]);
-  assert.equal(published['projects/core-lib/shared.ts'].meta, undefined);
+  assert.equal(published['projects/core-lib/shared.ts'], undefined);
+  assert.equal(summary.layers.editor.aggregate.functions.total, 2);
   for (const path of files(output)) if (/\.(?:html|json|info)$/.test(path)) assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), /VENDOR_MUST_NOT_BE_PUBLISHED|node_modules\/vendor|raw\.json\.gz/);
   assert.match(readFileSync(join(output, 'lcov.info'), 'utf8'), /SF:projects\/core-lib/);
   assert.deepEqual(read(root, 'test-results/source-coverage/summary.json'), summary);
@@ -103,15 +104,83 @@ test('attaches verified coverage to the Odhín browser report independently of s
   assert.ok(existsSync(join(root, 'test-results/odhin/browser/source-coverage/index.html')));
 });
 
-test('does not attach coverage to a report when any same-run receipt is invalid', t => {
-  const root = fixture(t);
-  const reportPath = 'test-results/odhin/browser/index.html';
-  write(root, reportPath, '<html><body>Failed test results remain visible</body></html>');
-  alterReceipt(root, 'node', receipt => { receipt.runId = randomUUID(); });
+for (const failure of ['missing layer receipt', 'invalid same-run receipt']) {
+  test(`retains an unavailable coverage panel and original error for ${failure}`, t => {
+    const root = fixture(t);
+    const reportPath = 'test-results/odhin/browser/index.html';
+    write(root, reportPath, '<html><body><main>Failed test results remain visible</main></body></html>');
+    write(root, 'test-results/odhin/browser/source-coverage/index.html', 'STALE PUBLIC COVERAGE');
+    json(root, 'test-results/source-coverage/summary.json', { stale: true });
+    const privateValue = 'PRIVATE-RECEIPT-DETAIL-MUST-NOT-LEAK';
+    if (failure === 'missing layer receipt') rmSync(join(root, receiptPath('editor')));
+    else alterReceipt(root, 'node', receipt => { receipt.runId = privateValue; });
 
-  assert.throws(() => attachSourceCoverageSection(root), /identity|run/i);
-  assert.doesNotMatch(readFileSync(join(root, reportPath), 'utf8'), /source-coverage-evidence/);
+    assert.throws(() => attachSourceCoverageSection(root), error => {
+      assert.ok(error instanceof Error);
+      assert.ok('code' in error);
+      if (failure === 'missing layer receipt') {
+        assert.equal(error.code, 'ENOENT');
+        assert.ok('path' in error);
+        assert.equal(error.path, join(root, receiptPath('editor')));
+      } else {
+        assert.equal(error.code, 'ERR_ASSERTION');
+        assert.ok('actual' in error);
+        assert.equal(error.actual, privateValue);
+        assert.match(error.message, /identity|run/i);
+      }
+      return true;
+    });
+    const html = readFileSync(join(root, reportPath), 'utf8');
+    assert.match(html, /Failed test results remain visible/);
+    assert.equal((html.match(/id="source-coverage-evidence"/g) ?? []).length, 1);
+    assert.match(html, /data-evidence-state="unavailable"/);
+    assert.match(html, /Source coverage/);
+    assert.match(html, /unavailable|unverified/i);
+    assert.doesNotMatch(html, /<table|href=|\d+%|STALE PUBLIC COVERAGE|PRIVATE-RECEIPT-DETAIL|source-coverage-report-/);
+    assert.equal(existsSync(join(root, 'test-results/odhin/browser/source-coverage')), false);
+    assert.equal(existsSync(join(root, 'test-results/source-coverage/summary.json')), false);
+  });
+}
+
+test('unavailable panel write failures do not mask the original rejected receipt', t => {
+  const root = fixture(t);
+  const reportPath = join(root, 'test-results/odhin/browser/index.html');
+  const originalHtml = '<html><body>Failed test results remain visible</body></html>';
+  write(root, 'test-results/odhin/browser/index.html', originalHtml);
+  const privateValue = 'PRIVATE-RECEIPT-DETAIL-MUST-NOT-LEAK';
+  alterReceipt(root, 'node', receipt => { receipt.runId = privateValue; });
+  const diagnostics = [];
+  t.mock.method(console, 'error', (...args) => diagnostics.push(args));
+  const originalWrite = fs.writeFileSync;
+  const writeFailure = Object.assign(new Error('PRIVATE-WRITE-DETAIL-MUST-NOT-LEAK'), { code: 'EACCES' });
+  /** @type {typeof fs.writeFileSync} */
+  const failingWrite = (path, data, options) => {
+    if (path === reportPath) throw writeFailure;
+    return originalWrite(path, data, options);
+  };
+  const mockedWrite = t.mock.method(fs, 'writeFileSync', failingWrite);
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => attachSourceCoverageSection(root), error => {
+      assert.ok(error instanceof Error);
+      assert.ok('code' in error);
+      assert.ok('actual' in error);
+      assert.equal(error.code, 'ERR_ASSERTION');
+      assert.equal(error.actual, privateValue);
+      return true;
+    });
+  } finally {
+    mockedWrite.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(fs.writeFileSync, originalWrite);
+  assert.equal(writeFileSync, originalWrite);
+  assert.equal(diagnostics.length, 1);
+  assert.match(diagnostics[0].join(' '), /Unable to add unavailable source coverage.*EACCES/i);
+  assert.doesNotMatch(diagnostics[0].join(' '), /PRIVATE-RECEIPT-DETAIL|PRIVATE-WRITE-DETAIL/);
+  assert.equal(readFileSync(reportPath, 'utf8'), originalHtml);
   assert.equal(existsSync(join(root, 'test-results/odhin/browser/source-coverage')), false);
+  assert.equal(existsSync(join(root, 'test-results/source-coverage/summary.json')), false);
 });
 
 test('Editor coverage must be strictly above 85% for every metric', () => {

@@ -25,7 +25,7 @@
       [matAutocomplete]="auto"
       class="govuk-input govuk-!-width-one-third"
       [placeholder]="placeholderContent"
-      [attr.disabled]="disabled"
+      [disabled]="disabled"
       (input)="onInput()">
     <mat-autocomplete autoActiveFirstOption #auto="matAutocomplete" (optionSelected)="onSelectionChange($event.option.value)">
       @for (option of filteredOptions; track option) {

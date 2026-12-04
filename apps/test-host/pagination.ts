@@ -57,12 +57,18 @@ import { PaginationModule as CcdPaginationModule } from '@hmcts/rpx-xui-core-lib
       <xuilib-hmcts-pagination id="single-list" [navigationLabel]="'Single result pagination'" [pageSize]="10"
         [showPageNumbers]="false" [showResultCount]="false" />
     </section>
+    <section aria-label="HMCTS empty list paging">
+      <p *ngFor="let item of emptyItems | paginate: { itemsPerPage: 10, currentPage: 1, id: 'empty-list' }">{{ item }}</p>
+      <xuilib-hmcts-pagination id="empty-list" [navigationLabel]="'Empty list pagination'" [pageSize]="10" />
+      <button type="button" (click)="emptyItems = []">Show no results</button>
+    </section>
   </main>`,
 })
 class PaginationGallery {
   readonly items = Array.from({ length: 25 }, (_, index) => `Synthetic item ${index + 1}`);
   ccdItems = Array.from({ length: 25 }, (_, index) => `CCD item ${index + 1}`);
   readonly singleItem = ['Single synthetic item'];
+  emptyItems = ['Synthetic result'];
   ccdPage = 1;
   ccdBoundsPage = 0;
   ccdDefaultPage = 1;

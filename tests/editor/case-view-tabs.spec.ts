@@ -16,21 +16,36 @@ import { NavigationOrigin } from '../../projects/core-lib/case/feedback/state/li
 export const registered = true;
 
 describe('Case view tabs migration contract', () => {
-  it('selects a URL fragment by label and scrolls the selected tab into view', () => {
+  it('preserves direct construction outside Angular injection context', () => {
+    const originalConstructorArguments = Array.from({ length: 19 }, (): undefined => undefined);
+
+    expect(() => Reflect.construct(CaseFullAccessViewComponent, originalConstructorArguments)).not.toThrow();
+  });
+
+  it('scrolls a URL-selected tab into view after the initial visible tab set', () => {
     const component = Object.create(CaseFullAccessViewComponent.prototype);
     const scroll = vi.fn();
     const realign = vi.fn();
+    const zoneStability = new Subject<void>();
     component.location = { path: () => '/cases/1#Roles%20and%20Access' };
-    component.zone = { onStable: of(undefined) };
+    component.zone = { onStable: zoneStability };
     component.tabGroup = {
       _tabs: { toArray: () => ['One', 'Two', 'Three', 'Four', 'Five', 'Roles and Access'].map(textLabel => ({ textLabel })) },
       _tabHeader: { _scrollToLabel: scroll }, realignInkBar: realign, selectedIndex: 0
     };
+    component.requestTabAlignment = vi.fn();
     component.organiseTabPosition();
+
     expect(component.selectedTabIndex).toBe(5);
     expect(component.tabGroup.selectedIndex).toBe(5);
+    expect(scroll).not.toHaveBeenCalled();
+    expect(realign).not.toHaveBeenCalled();
+
+    (component as unknown as { alignSelectedTab: () => void }).alignSelectedTab.call(component);
+
     expect(scroll).toHaveBeenCalledExactlyOnceWith(5);
-    expect(realign).toHaveBeenCalled();
+    expect(realign).toHaveBeenCalledExactlyOnceWith();
+    expect(zoneStability.observed).toBe(false);
   });
 
   it('announces an ordinary event with the ignore-warning query and guards duplicate clicks', async () => {
@@ -209,10 +224,12 @@ describe('Case view tabs migration contract', () => {
       zone: { onStable: of(undefined) }, selectedTabIndex: 0,
       caseDetails: { case_id: '1', case_type: { jurisdiction: { id: 'J' }, id: 'T' } },
       router: { navigate },
-      tabGroup: { _tabs: { toArray: () => tabs.map(textLabel => ({ textLabel })) }, _tabHeader: { _scrollToLabel: scroll }, realignInkBar }
+      tabGroup: { _tabs: { toArray: () => tabs.map(textLabel => ({ textLabel })) }, _tabHeader: { _scrollToLabel: scroll }, realignInkBar },
+      requestTabAlignment: vi.fn()
     }) as CaseFullAccessViewComponent;
 
     component.organiseTabPosition();
+    (component as unknown as { alignSelectedTab: () => void }).alignSelectedTab.call(component);
 
     expect(component.selectedTabIndex).toBe(1);
     expect(component.tabGroup.selectedIndex).toBe(1);
@@ -317,7 +334,8 @@ describe('Case view tabs migration contract', () => {
       caseDetails: { case_id: 'CASE-4', case_type: { jurisdiction: { id: 'J' }, id: 'T' } },
       prependedTabs: [{ id: 'custom-tab', label: 'Custom tab', fields: [] }], appendedTabs: [],
       router: { navigate }, zone: { onStable: of(undefined) }, selectedTabIndex: 0,
-      tabGroup: { _tabs: { toArray: () => [{ textLabel: 'Overview' }, { textLabel: 'Custom tab' }] }, _tabHeader: { _scrollToLabel: vi.fn() }, realignInkBar: vi.fn() }
+      tabGroup: { _tabs: { toArray: () => [{ textLabel: 'Overview' }, { textLabel: 'Custom tab' }] }, _tabHeader: { _scrollToLabel: vi.fn() }, realignInkBar: vi.fn() },
+      requestTabAlignment: vi.fn()
     }) as CaseFullAccessViewComponent;
 
     component.organiseTabPosition();
@@ -336,7 +354,8 @@ describe('Case view tabs migration contract', () => {
       caseDetails: { case_id: 'CASE-5', case_type: { jurisdiction: { id: 'J' }, id: 'T' }, tabs: [defaultTab] },
       prependedTabs: [], appendedTabs: [], sortedTabs: [defaultTab], orderService: { sort },
       router: { navigate }, zone: { onStable: of(undefined) }, selectedTabIndex: 0,
-      tabGroup: { _tabs: { toArray: () => [{ textLabel: 'Summary' }] }, _tabHeader: { _scrollToLabel: vi.fn() }, realignInkBar: vi.fn() }
+      tabGroup: { _tabs: { toArray: () => [{ textLabel: 'Summary' }] }, _tabHeader: { _scrollToLabel: vi.fn() }, realignInkBar: vi.fn() },
+      requestTabAlignment: vi.fn()
     }) as CaseFullAccessViewComponent;
 
     component.organiseTabPosition();
@@ -353,7 +372,8 @@ describe('Case view tabs migration contract', () => {
       location: { path: () => '/cases/J/T/CASE-6/hearings' },
       caseDetails: { case_id: 'CASE-6', case_type: { jurisdiction: { id: 'J' }, id: 'T' } },
       router: { navigate }, zone: { onStable: of(undefined) }, selectedTabIndex: 0,
-      tabGroup: { _tabs: { toArray: () => [{ textLabel: 'Overview' }, { textLabel: 'Hearings' }] }, _tabHeader: { _scrollToLabel: vi.fn() }, realignInkBar: vi.fn() }
+      tabGroup: { _tabs: { toArray: () => [{ textLabel: 'Overview' }, { textLabel: 'Hearings' }] }, _tabHeader: { _scrollToLabel: vi.fn() }, realignInkBar: vi.fn() },
+      requestTabAlignment: vi.fn()
     }) as CaseFullAccessViewComponent;
 
     component.organiseTabPosition();
@@ -364,10 +384,11 @@ describe('Case view tabs migration contract', () => {
 
   it('tracks route fragment changes and refreshes prepended tabs on input changes', () => {
     const events = new Subject<unknown>();
+    const requestTabAlignment = vi.fn();
     const component = Object.assign(Object.create(CaseFullAccessViewComponent.prototype), {
       router: { events }, selectedTabIndex: 0,
       tabGroup: { _tabs: { toArray: () => [{ textLabel: 'Overview' }, { textLabel: 'Roles and access' }] }, selectedIndex: 0 },
-      init: vi.fn(), crf: { detectChanges: vi.fn() }, organiseTabPosition: vi.fn(), subs: []
+      init: vi.fn(), crf: { detectChanges: vi.fn() }, organiseTabPosition: vi.fn(), requestTabAlignment, subs: []
     }) as CaseFullAccessViewComponent;
 
     component['checkRouteAndSetCaseViewTab']();
@@ -376,6 +397,7 @@ describe('Case view tabs migration contract', () => {
 
     expect(component.selectedTabIndex).toBe(1);
     expect(component.tabGroup.selectedIndex).toBe(1);
+    expect(requestTabAlignment).toHaveBeenCalledOnce();
     expect(component['init']).toHaveBeenCalledOnce();
     expect(component['crf'].detectChanges).toHaveBeenCalledOnce();
     expect(component.organiseTabPosition).toHaveBeenCalledOnce();

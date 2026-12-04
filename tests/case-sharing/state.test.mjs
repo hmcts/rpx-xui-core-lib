@@ -7,13 +7,21 @@ const person = { email: 'synthetic@example.invalid', firstName: 'Synthetic', las
 /** @param {string} id @param {Partial<import('@hmcts/rpx-xui-core-lib/case/sharing').SharedCase> & {ignored?: string}} [extra] */
 const base = (id, extra = {}) => ({ caseId: id, caseTitle: 'Synthetic', ...extra });
 
-test('case sharing initializes and copies selected cases while preserving nested references', () => {
+test('case sharing projects public fields and preserves legacy nested references', () => {
   const service = new CaseSharingStateService(); const events = []; const subscription = service.state.subscribe(value => events.push(value));
-  const original = base('one', { sharedWith: [person], ignored: 'discarded' }); service.setCases([original]);
-  assert.equal(events.length, 2); assert.notEqual(service.getCases()[0], original); assert.equal(service.getCases()[0].sharedWith, original.sharedWith); assert.equal('ignored' in service.getCases()[0], false); subscription.unsubscribe();
+  const sharedWith = [person];
+  const original = base('one', { sharedWith, ignored: 'discarded' });
+  service.setCases([original]);
+  const stored = service.getCases()[0];
+  assert.equal(events.length, 2);
+  assert.notEqual(stored, original);
+  assert.equal(stored.sharedWith, sharedWith);
+  assert.deepEqual(stored.sharedWith, [person]);
+  assert.equal('ignored' in stored, false);
+  subscription.unsubscribe();
 });
 
-test('case sharing emits deduplicated pending shares and host must synchronize emitted state', () => {
+test('case sharing updates current state eagerly and does not require a host echo', () => {
   const service = new CaseSharingStateService();
   service.setCases([base('one'), base('two')]);
   const events = [];
@@ -22,12 +30,15 @@ test('case sharing emits deduplicated pending shares and host must synchronize e
   assert.equal(events.length, 2);
   assert.equal(events[1], first);
   assert.deepEqual(first.map(item => item.pendingShares), [[person], [person]]);
-  assert.equal(service.getCases()[0].pendingShares.length, 0);
-  service.setCases(first);
-  const second = service.requestShare(person);
-  assert.equal(events.length, 4);
-  assert.equal(events[3], second);
-  assert.deepEqual(second.map(item => item.pendingShares), [[person], [person]]);
+  assert.equal(service.getCases(), first);
+  assert.deepEqual(service.getCases()[0].pendingShares, [person]);
+
+  const anotherPerson = { ...person, email: 'another@example.invalid', idamId: 'another-id' };
+  const second = service.requestShare(anotherPerson);
+  assert.equal(events.length, 3);
+  assert.equal(events[2], second);
+  assert.deepEqual(second.map(item => item.pendingShares), [[person, anotherPerson], [person, anotherPerson]]);
+  assert.equal(service.getCases(), second);
   subscription.unsubscribe();
 });
 
@@ -38,17 +49,32 @@ test('case sharing unshares and cancels only the selected case', () => {
 });
 
 test('case sharing removes a case only when more than one exists', () => {
-  const service=new CaseSharingStateService();service.setCases([base('one'),base('two')]);service.removeCase('one');assert.deepEqual(service.getCases().map(item=>item.caseId),['two']);service.removeCase('two');assert.deepEqual(service.getCases().map(item=>item.caseId),['two']);
+  const service = new CaseSharingStateService();
+  service.setCases([base('one'), base('two')]);
+  service.removeCase('one');
+  assert.deepEqual(service.getCases().map(item => item.caseId), ['two']);
+  service.removeCase('two');
+  assert.deepEqual(service.getCases().map(item => item.caseId), ['two']);
 });
 
 test('case sharing DI supports one instance with a synthetic alias', t => {
   const token=new InjectionToken('synthetic-sharing-token');const root=Injector.create({providers:[CaseSharingStateService,{provide:token,useExisting:CaseSharingStateService}]});const child=Injector.create({parent:root,providers:[]});t.after(()=>{child.destroy();root.destroy()});assert.equal(root.get(token),child.get(CaseSharingStateService));
 });
 
-test('case sharing removal mutates the same array and distinct state does not emit again', () => {
+test('case sharing removal emits a new array and ignores a missing case id', () => {
   const service = new CaseSharingStateService(); const events = []; const sub = service.state.subscribe(value => events.push(value));
-  service.setCases([base('one'),base('two')]); const prior = service.getCases(); service.removeCase('one');
-  assert.equal(service.getCases(),prior); assert.equal(events.length,2); assert.deepEqual(prior.map(item=>item.caseId),['two']); sub.unsubscribe();
+  service.setCases([base('one'), base('two')]);
+  const prior = service.getCases();
+  service.removeCase('one');
+  const current = service.getCases();
+  assert.notEqual(current, prior);
+  assert.equal(events.length, 3);
+  assert.deepEqual(prior.map(item => item.caseId), ['one', 'two']);
+  assert.deepEqual(current.map(item => item.caseId), ['two']);
+  service.removeCase('missing');
+  assert.equal(service.getCases(), current);
+  assert.equal(events.length, 3);
+  sub.unsubscribe();
 });
 
 test('case sharing pending additions and access use email while unshare uses user id', () => {
