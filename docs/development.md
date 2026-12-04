@@ -57,9 +57,9 @@ For a focused editor investigation, run `node scripts/core-yarn.mjs test:editor`
 For focused package validation, stop the watcher and build after your last edit:
 
 ```sh
-node scripts/core-yarn.mjs build
-node scripts/core-yarn.mjs test:package
-node scripts/core-yarn.mjs test:editor:packed
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs build
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:package
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:editor:packed
 ```
 
 The package check rejects a missing, stale or watch build instead of labelling old output as current source. Rebuild normally when that check fails; do not update its recorded identity by hand.
@@ -76,7 +76,7 @@ The packed editor also writes a sibling JUnit file beside its own native JSON in
 
 ### Compare visual baselines
 
-After a normal build, run `node scripts/core-yarn.mjs test:visual`. Six Chromium comparisons cover English and Welsh input labels, hints, focus and validation errors. The full gate also runs these six cases. Review [the visual workflow](../tests/visual/README.md) for baseline approval, three-repeat stability checks and the optional tested Linux CI-image recipe. Native Mac-arm64 development does not require Docker. The visual gate supports Mac-arm64 and Linux-x64; other profiles fail explicitly until reviewed baselines are added. CI compares reviewed platform-specific baselines and refuses to create new ones; failures retain a trace and expected/actual/diff screenshots without videos. These are focused gallery checks, not visual coverage of every Core component or consumer theme.
+After a normal build, run `NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:visual`. Six Chromium comparisons cover English and Welsh input labels, hints, focus and validation errors. The full gate also runs these six cases. Review [the visual workflow](../tests/visual/README.md) for baseline approval, three-repeat stability checks and the optional tested Linux CI-image recipe. Native Mac-arm64 development does not require Docker. The visual gate supports Mac-arm64 and Linux-x64; other profiles fail explicitly until reviewed baselines are added. CI compares reviewed platform-specific baselines and refuses to create new ones; failures retain a trace and expected/actual/diff screenshots without videos. These are focused gallery checks, not visual coverage of every Core component or consumer theme.
 
 ### Cross-browser checks
 
@@ -113,8 +113,8 @@ Local checks verify native tooling on macOS arm64/x64 and glibc Linux arm64/x64,
 The full `test:all` gate also collects source coverage from the same native editor, Translation and Node server executions. For a shorter source-only run after a normal build:
 
 ```sh
-node scripts/core-yarn.mjs build
-node scripts/core-yarn.mjs test:coverage
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs build
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:coverage
 ```
 
 This clears previous `test-results/` and runs the three native suites sequentially under the existing run lock. Open `test-results/odhin/browser/source-coverage/index.html`; the full Odhín report also has a separate **Source coverage** tab. Standard HTML, LCOV, owned JSON, source inventories and same-run receipts are retained. Raw provider data is compressed outside the published report.

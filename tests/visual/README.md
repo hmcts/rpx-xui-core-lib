@@ -1,14 +1,18 @@
 # Focused visual contracts
 
+The private gallery uses GOV.UK Frontend 5.13.0, matching the current source libraries and consuming applications. Its reviewed colours and focus treatment belong to that version; a design-system upgrade must update the gallery and consumer contract together.
+
 These six Chromium snapshots cover the real public GOV.UK input in the private gallery: English and Welsh, each ordinary, focused and showing a validation error. The gallery's four-pixel capture gutter keeps the entire focus outline visible. Welsh cases switch Core to Cymraeg and wait for actual translated labels, hints and errors; browser locale alone does not satisfy that check. Translations are synthetic local fixtures, not a live service.
 
 Use Node24.22.2 and the checked-in Yarn4.19.0. Native Mac-arm64 validation does not require Docker:
 
 ```sh
 node scripts/core-yarn.mjs install --immutable
-node scripts/core-yarn.mjs build
-node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs build
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs
 ```
+
+These standalone Angular commands need the same explicit heap allowance as the complete developer gate; the default 4GB heap can be exhausted while building all entries. The optional 8GB Linux container below uses a 6GB heap ceiling to leave room for the browser and native memory.
 
 Stop other gallery/watch/browser runs using4307 first. The focused server uses the completed normal Core build. Rebuild Core after source edits. One visual worker, no retries, no videos; failures retain a trace and expected/actual/diff screenshots. Fonts must load successfully from the local gallery. No screenshot masks hide the component.
 
@@ -54,7 +58,7 @@ The following recipe supports a full Git clone or a linked worktree, including s
   docker run -d --name "$visual_container" --platform linux/amd64 --cpus=2 --memory=8g --shm-size=1g \
     --mount "type=volume,source=$visual_volume,target=/work" \
     rpx-xui-core-visual:pw1.65.1-node24.22.2-amd64-nonroot sleep infinity
-  tar -C "$visual_source" -cf - . | docker exec -i "$visual_container" tar --no-same-owner -C /work -xf -
+  tar --no-xattrs -C "$visual_source" -cf - . | docker exec -i "$visual_container" tar --no-same-owner -C /work -xf -
   docker exec "$visual_container" /bin/bash -lc '
     set -euo pipefail
     export PATH=/usr/local/bin:$PATH
@@ -66,8 +70,8 @@ The following recipe supports a full Git clone or a linked worktree, including s
     test "$(node --version)" = v24.22.2
     test "$(node -p process.arch)" = x64
     node scripts/core-yarn.mjs install --immutable
-    node scripts/core-yarn.mjs build
-    CI=true node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs --repeat-each=3
+    NODE_OPTIONS=--max-old-space-size=6144 node scripts/core-yarn.mjs build
+    CI=true NODE_OPTIONS=--max-old-space-size=6144 node scripts/core-yarn.mjs playwright test -c tests/visual/playwright.config.mjs --repeat-each=3
   '
 )
 ```

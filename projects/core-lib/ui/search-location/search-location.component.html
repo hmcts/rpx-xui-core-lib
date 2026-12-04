@@ -6,8 +6,7 @@
     (input)="onInput()"
     [formControl]="searchTermFormControl"
     [matAutocomplete]="autoSearchLocation"
-    class="govuk-input"
-    [disabled]="disabled">
+    class="govuk-input">
   <mat-autocomplete class="mat-autocomplete-panel-extend" autoActiveFirstOption #autoSearchLocation="matAutocomplete">
     @if (filteredList$ | async; as filteredList) {
       @if (filteredList !== null) {

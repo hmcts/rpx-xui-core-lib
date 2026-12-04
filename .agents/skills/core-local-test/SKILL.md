@@ -19,6 +19,8 @@ Before a browser run, coordinate with other checkouts using this machine and ins
 - **Run checks:** choose the smallest relevant documented commands for a focused request. For a full local gate on the tested macOS setup, use `NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:all`; it builds, lints, tests, checks the packed artifact and compares native reports with the required contract inventory. `test:cache-upgrade` needs the package artifact produced by `test:package`. Do not substitute test discovery, retries, filtered tests or `test:compatibility:contracts` for the full gate. The separate `test:compatibility` rehearsal currently reports a blocked full consumer graph; run it when compatibility is requested and report its nonzero result rather than treating it as the ordinary passing suite.
 - **Diagnose a failure:** retain the first failure and inspect native terminal logs and available Playwright HTML, JUnit, JSON and trace artifacts before proposing a cause. When broader local evidence is needed after a failed strict gate, `node scripts/core-yarn.mjs test:diagnostic` runs independent checks and records failed or blocked prerequisites in `test-results/diagnostic-status.json`; it preserves prior reports in a printed backup. It does not replace `test:all` or establish readiness. The diagnostic and strict full gate share an exclusive lock; focused and `test:all:sequence` commands do not. After an abrupt kill inspect the lock owner and processes before removing a stale lock. Identify the earliest causal error and classify product, test, setup or environment failure only when evidence supports it. Reproduce narrowly when useful; do not weaken assertions or hide failures. Explain the smallest supported next step. Make source fixes only when separately requested or already in scope.
 
+When adding or renaming required tests, reconcile `tests/contracts.json`, the feature map, native spec inventories, independent contract fixtures and rendered feature-count expectations together. Run `node scripts/core-yarn.mjs test:contracts` before the full gate; retain independent expected values rather than deriving them from the evidence under test.
+
 ## Filter migration checks
 
 With the `.nvmrc` Node runtime selected, confirm that `node --version` prints `v24.22.2` and that `node scripts/core-yarn.mjs --version` succeeds using the release selected in `.yarnrc.yml`. Run the checks serially from the Core checkout.
@@ -26,17 +28,17 @@ With the `.nvmrc` Node runtime selected, confirm that `node --version` prints `v
 ```sh
 node --version
 node scripts/core-yarn.mjs --version
-node scripts/core-yarn.mjs test:browser filter-renderers generic-filter
-node scripts/core-yarn.mjs build
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:browser filter-renderers generic-filter
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs build
 node --test tests/filter-state/filter-state.test.mjs tests/filter-renderers/renderers.test.mjs tests/generic-filter/generic-filter.test.mjs
 node scripts/core-yarn.mjs lint
-node scripts/core-yarn.mjs test:package
+NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:package
 NODE_OPTIONS=--max-old-space-size=8192 node scripts/core-yarn.mjs test:all
 ```
 
 The gallery uses fictional values at `http://127.0.0.1:4307/filter-renderers` and `http://127.0.0.1:4307/generic-filter`. The installed Angular consumer also needs port 14880. Review the packed graphs and shared/split FilterService browser results under `test-results/package-evidence/`. In the completed Odhín browser feature matrix check Filter state, Filter renderers, Capitalize pipe, Generic Filter and Generic Filter accessibility, then verify the native browser report and the supervised unit and package receipts.
 
-The [README](../../../README.md#generic-filter-and-saved-filter-state) records the pinned CommonLib and Web App revisions, verified compatibility changes, bundle sizes and the consumer adoption checks. Report local Core evidence and the separate gate for each consuming application.
+The [migration reference](../../../docs/migration-reference.md#generic-filter-and-saved-filter-state) records the pinned CommonLib and Web App revisions, verified compatibility changes, bundle sizes and the consumer adoption checks. Report local Core evidence and the separate gate for each consuming application.
 
 ## Protect local state
 

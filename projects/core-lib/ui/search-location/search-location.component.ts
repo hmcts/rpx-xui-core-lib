@@ -21,7 +21,21 @@ export class SearchLocationComponent implements OnInit {
   @Input() public accessibleLabel: string | null = null;
   @Input() public form: FormGroup;
   @Input() public field: FilterFieldConfig;
-  @Input() public disabled: boolean = null;
+  private disabledValue: boolean | null = null;
+
+  public get disabled(): boolean {
+    return this.disabledValue;
+  }
+
+  @Input()
+  public set disabled(value: boolean | null | undefined) {
+    this.disabledValue = value ?? null;
+    if (value === true) {
+      this.searchTermFormControl.disable({ emitEvent: false });
+    } else {
+      this.searchTermFormControl.enable({ emitEvent: false });
+    }
+  }
   @Input() public singleMode: boolean = false;
   @Input() public locationType: string = '';
   @Input() public serviceIds: string = '';

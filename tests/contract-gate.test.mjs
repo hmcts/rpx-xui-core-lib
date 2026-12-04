@@ -779,6 +779,7 @@ const filterFeatureContracts = [
   { feature: "Filter renderers", contracts: {
     unit: [
       "disabling a location search clears all three selections and resets its search term once",
+      "disabling a location search changes native control state without emitting a search term",
       "location lookup preserves the fallback, scalar values and ordered checkbox service keys",
       "location selection commits via Add, removes by ID without a search event and resets on submission",
       "single location selection commits immediately, survives submission and clears on typing",

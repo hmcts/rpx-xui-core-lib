@@ -18,7 +18,7 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
     'Filter state': { unit: 16, package: 2 },
-    'Filter renderers': { unit: 8, browser: 6, package: 3 },
+    'Filter renderers': { unit: 9, browser: 6, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
     'Generic Filter': { unit: 15, browser: 6, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
