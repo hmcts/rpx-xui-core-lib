@@ -450,7 +450,11 @@ const primitiveJourneys = [
   "non-heading label preserves supplied text when language changes",
 ];
 const addedBrowserJourneys = [
+  "query qualification requires a choice and renders the selected detail",
+  "query qualification renders Welsh content and falls back to English",
+  "query qualification back navigation preserves the selected option",
   "sharing can remove one assignee when another remains assigned",
+  "sharing cancellation preserves a pending addition on another case",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",

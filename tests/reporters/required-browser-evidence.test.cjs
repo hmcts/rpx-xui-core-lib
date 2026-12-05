@@ -325,6 +325,9 @@ collection-editor|collection editing cancels then confirms middle removal withou
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+query-qualification|query qualification requires a choice and renders the selected detail
+query-qualification|query qualification renders Welsh content and falls back to English
+query-qualification|query qualification back navigation preserves the selected option
 query-writer|raising a query trims its content and records the current user
 query-writer|a query subject at the 200-character limit is accepted and emitted unchanged
 query-writer|an oversized query subject is truncated before its collection payload is emitted
@@ -353,6 +356,7 @@ i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
 i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
 selected-cases|sharing can remove one assignee when another remains assigned
+selected-cases|sharing cancellation preserves a pending addition on another case
 pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks`.split('\n').map(row => {
