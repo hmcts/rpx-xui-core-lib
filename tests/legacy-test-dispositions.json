@@ -1273,13 +1273,11 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-write.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
@@ -1414,8 +1412,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
@@ -2187,8 +2184,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-value.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service.spec.ts",
@@ -10769,6 +10765,478 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-field-read",
+      "family": "toolkit",
+      "contract": "FieldReadComponent preserves Toolkit dynamic field resolution, child injection, context forwarding and label visibility.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "5 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should NOT display label by default"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should display label if required"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should get field read class from PaletteService"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should inject component instance as child"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should pass context to field instance"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-read.component.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-read.component.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-field-write",
+      "family": "toolkit",
+      "contract": "FieldWriteComponent preserves Toolkit dynamic field resolution, child injection, input refresh, address mandatory handling and pre-child change handling.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-write.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "5 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should get field write class from PaletteService"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should ignore ngOnChanges before the child component is created"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should inject component instance as child"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should refresh child inputs when host inputs change"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should set ignoreMandatory on AddressGlobal child components"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-write.component.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-write.component.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-write.component.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-collection-read",
+      "family": "toolkit",
+      "contract": "ReadCollectionFieldComponent preserves Toolkit empty-value handling, table rendering, child row identity and display-context rendering.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "6 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent render values as a table with one row and one cell per value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent renders values with indexed child identifiers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent should NOT render anything when value is empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent should NOT render anything when value is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent should NOT render anything when value is undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent with display_context_parameter render as a table with one row and one cell to be passed down the chain"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/components/palette/collection/read-collection-field.component.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-form-value",
+      "family": "toolkit",
+      "contract": "FormValueService preserves Toolkit form sanitisation, field lookup and projection, collection handling, linked-case values, document cleanup and DynamicList conversion.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-value.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "66 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService component launcher linked cases should populate linked cases details from case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService component launcher linked cases should remove component launcher field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection of complex types should return simple text collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection of complex types should return undefined if collection item absent for given index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection of complex types should return undefined if collection item is a complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return simple number collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return simple text collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return undefined if collection item is another collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return undefined if collection item is complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex of collection of complex types should return collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex of collection of complex types should return undefined if collection item absent for given index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex of collection of complex types should return undefined if collection item is complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return undefined if complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return undefined if reference key has trailing delimiter"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return undefined if reference key not matched"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should retrieve undefined if form is a collection with one empty item"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return empty object if form is a simple item with empty object value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return empty value if form is a simple item with empty value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return label value if form is an object with a collection that is multivalue list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return undefined if form is a simple item with no value "
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return undefined referenced key is not in the form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a collection with simple object referenced by exact key reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a complex item with nonempty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a complex item with nonempty object recursive"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a simple object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a simple object recursive"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeCaseFieldsOfType should remove case fields from the data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if empty, the FieldType is \"Collection\", with no min attribute value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if empty, the FieldType is not \"Collection\", min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if not an array, the FieldType is \"Collection\", min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if not empty, the FieldType is \"Collection\", min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should remove the collection field if empty, the FieldType is \"Collection\", with min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyDocuments should keep empty document fields when hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyDocuments should remove empty document fields when not hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeInvalidCollectionData should empty the collection field if it contains id as null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeInvalidCollectionData should empty the collection field if it contains only id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeInvalidCollectionData should not alter the collection field if it contains valid data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle null data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle removal within a collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle removal within a nested object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle undefined data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle when a label to remove has no corresponding MultiSelect"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle when there are labels to remove at the top level"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle when there are no labels to remove"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeNullLabels should remove unnecessary fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should empty the collection field if it contains only id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should keep the field if it contains only id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should remove empty complex field from previous page when not on current page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should remove optional complex field when empty and clearEmpty is true"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService repopulateFormDataFromCaseFieldValues should re-populate the data object containing the form data correctly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_binary_url = null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_filename = null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_url = null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should convert numbers to strings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should filter current page fields and process DynamicList values back to JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should filter current page fields without mutating the original form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should keep empty sanitised array field in case flag journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should populate flag details from case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should remove empty sanitised array field when not in case flag journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should return null when given null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should sanitise case reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should trim spaces from strings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should trim spaces from strings in collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should trim spaces from strings recursively"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/services/form/form-value.service.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-value.service.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/services/form/form-value.service.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
     }
   ]
 }
