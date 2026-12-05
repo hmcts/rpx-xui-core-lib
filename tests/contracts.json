@@ -3740,6 +3740,7 @@
       "Case notifier migration contract refreshes the cached case and emits its basic fields",
       "Case notifier migration contract propagates failed loads without replacing the last case",
       "Case notifier migration contract recovers from a failed refresh and publishes the next successful case",
+      "Case notifier migration contract publishes an empty initial state and replaces it on each successful refresh",
       "Case notifier migration contract uses the existing CasesService injection token and a single notifier instance",
       "Event completion migration contract removes only the user task from client context",
       "Case notifier migration contract exports the same injection tokens from both public entry points",

@@ -99,6 +99,24 @@ describe('Case notifier migration contract', () => {
     expect(seen.at(-1)).toBe(result);
     expect(loader.getCaseViewV2).toHaveBeenCalledTimes(2);
   });
+
+  it('publishes an empty initial state and replaces it on each successful refresh', async () => {
+    const first = { case_id: 'challenged', tabs: [{ fields: [] as never[] }] };
+    const second = { case_id: 'standard', tabs: [{ fields: [] as never[] }] };
+    const loader = {
+      getCaseViewV2: vi.fn().mockReturnValueOnce(of(first)).mockReturnValueOnce(of(second))
+    };
+    const notifier = new CaseNotifier(loader as unknown as ConstructorParameters<typeof CaseNotifier>[0]);
+    const seen: CaseView[] = [];
+    notifier.caseView.subscribe(value => seen.push(value));
+
+    expect(seen[0].case_id).toBeUndefined();
+    await firstValueFrom(notifier.fetchAndRefresh('challenged'));
+    await firstValueFrom(notifier.fetchAndRefresh('standard'));
+
+    expect(seen.map(value => value.case_id)).toEqual([undefined, 'challenged', 'standard']);
+    expect(notifier.cachedCaseView?.case_id).toBe('standard');
+  });
 });
 
 
