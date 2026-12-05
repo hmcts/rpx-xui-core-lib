@@ -709,8 +709,8 @@
         },
         {
           "path": "playwright_tests/tests/case-notifier.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The failed-refresh and subsequent recovery assertions are mapped to the Core notifier recovery contract; consumer-host browser acceptance remains pending."
         },
         {
           "path": "playwright_tests/tests/case-notifier.positive.spec.ts",
@@ -9671,6 +9671,42 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-case-notifier-refresh-recovery",
+      "family": "toolkit",
+      "contract": "Case notifier keeps the selected cached case after a failed refresh and publishes the next successful refresh.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/case-notifier.negative.spec.ts",
+          "runner": "Pinned Toolkit Playwright test at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "A failed refresh reports the service error without replacing the selected case.",
+            "A later successful refresh replaces the cached case and publishes its state."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case notifier migration contract recovers from a failed refresh and publishes the next successful case"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/notifier"],
+      "disposition": "redesign",
+      "rationale": "The source journey's transport sequence is preserved as a deterministic Core notifier contract; the browser fixture is not copied because Core's notifier is exercised through the editor unit lane until a real consumer host is available.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-notifier.negative.spec.ts",
+        "tests/editor/case-notifier.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit notifier maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["Consumer-host browser acceptance remains pending until a consuming application adopts Core."]
     },
     {
       "id": "toolkit-document-upload-status-fallbacks",
