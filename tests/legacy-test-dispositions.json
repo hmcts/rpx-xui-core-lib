@@ -179,8 +179,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/due-date/due-date.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/exui-main-wrapper/exui-page-wrapper.component.spec.ts",
@@ -9122,6 +9121,67 @@
       },
       "consumerAcceptance": "pending",
       "gaps": ["The synthetic Core host does not certify an adopting application's route configuration or end-to-end accessibility statement content."]
+    },
+    {
+      "id": "common-due-date-urgency-and-accessibility",
+      "family": "common",
+      "contract": "Due-date renders only when a date exists, calculates calendar-day labels and urgency cutoffs, updates threshold changes, and exposes translated accessible labels.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/due-date/due-date.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "only shows when dueDate is set",
+            "does no setup without dueDate",
+            "sets labels and urgency for today, overdue and future dates",
+            "updates high and medium urgency cutoffs"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date displays urgency, date and accessible labels at cutoff boundaries"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date counts calendar days instead of elapsed 24-hour periods"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date updates urgency when thresholds change and high urgency wins"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date translates visible and accessible labels"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/due-date"],
+      "disposition": "redesign",
+      "rationale": "Core transfers the source rendering and cutoff behavior into real-browser checks, adding calendar-day and accessibility/translation assertions. Consumer date formatting and application integration remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/due-date/due-date.component.spec.ts",
+        "tests/browser/due-date/due-date.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib due-date maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic browser host does not certify consumer timezone, locale or route configuration."]
     },
     {
       "id": "common-invitation-submit-without-payload",
