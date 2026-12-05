@@ -166,8 +166,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/checkbox-list/checkbox-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
@@ -9236,6 +9235,54 @@
       },
       "consumerAcceptance": "pending",
       "gaps": ["The synthetic host does not certify a consuming application's location service endpoint, route configuration or locale behavior."]
+    },
+    {
+      "id": "common-checkbox-list-selection-and-preselection",
+      "family": "common",
+      "contract": "Checkbox-list renders configured options, honours valid preselection and label functions, rejects unavailable preselection, tracks item and select-all state, and keeps instances independent.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/checkbox-list/checkbox-list.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "creates the component",
+            "tracks available options and all-selected state",
+            "accepts object preselection by label",
+            "rejects preselection that is not a valid option",
+            "reports and toggles selected items"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "checkbox list instances keep labels and selections independent"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "checkbox list supports keyboard selection and select-all transitions"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/checkbox-list"],
+      "disposition": "redesign",
+      "rationale": "Core transfers the original option, selection and preselection behavior into real-browser journeys, adding keyboard, select-all, accessibility and instance-isolation assertions. Consumer form composition remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/checkbox-list/checkbox-list.component.spec.ts",
+        "tests/browser/checkbox-list/checkbox-list.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib checkbox-list maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic browser host does not certify consumer-specific form wiring or application-level option data."]
     },
     {
       "id": "common-invitation-submit-without-payload",
