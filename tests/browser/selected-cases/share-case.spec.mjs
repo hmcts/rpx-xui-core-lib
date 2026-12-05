@@ -99,6 +99,30 @@ test('sharing can remove one assignee when another remains assigned', async ({ p
   await expect(confirmation.locator('.hmcts-badge--red')).toHaveText('To be removed');
 });
 
+test('sharing cancellation preserves a pending addition on another case', async ({ page }) => {
+  await page.goto('/share-case?twoCases=1');
+  const input = page.locator('xuilib-user-select input');
+  await input.fill('Sam');
+  await page.getByRole('option', { name: 'Sam Example - sam@example.invalid' }).click();
+  await page.getByRole('button', { name: /Add user/ }).click();
+
+  const firstCase = page.locator('#govuk-accordion__section-case-one');
+  const secondCase = page.locator('#govuk-accordion__section-case-two');
+  for (const section of [firstCase, secondCase]) {
+    const accordion = section.locator('button.govuk-accordion__section-button');
+    if (await accordion.getAttribute('aria-expanded') === 'false') await accordion.click();
+  }
+  await expect(firstCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
+  await expect(secondCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
+
+  await firstCase.getByRole('link', { name: 'Cancel adding Sam Example to case' }).click();
+  await expect(firstCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toHaveCount(0);
+  await expect(secondCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/confirmation$/);
+  await expect(page.locator('#casesToConfirm')).toContainText('sam@example.invalid');
+});
+
 
 test('simultaneous sharing forms retain separate cases', async ({ page }) => {
   await page.goto('/share-case?multiple=1');
