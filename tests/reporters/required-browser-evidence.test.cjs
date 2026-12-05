@@ -1,16 +1,17 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { snapshotInventory, summarize, render } = require('./required-browser-evidence.cjs');
+const config = { configFile: '/repo/tests/browser/playwright.config.mjs', rootDir: '/repo/tests' };
 const contracts = [
-  { projectName: 'chromium', title: 'first', feature: 'validation' },
-  { projectName: 'chromium', title: 'second', feature: 'validation' },
-  { projectName: 'chromium', title: 'third', feature: 'contact' },
+  { projectName: 'chromium', title: 'first', feature: 'validation', file: 'tests/browser/validation/fixture.spec.mjs' },
+  { projectName: 'chromium', title: 'second', feature: 'validation', file: 'tests/browser/validation/fixture.spec.mjs' },
+  { projectName: 'chromium', title: 'third', feature: 'contact', file: 'tests/browser/validation/fixture.spec.mjs' },
 ];
-const scenario = (title, status, outcome = status === 'passed' ? 'expected' : status === 'skipped' ? 'skipped' : 'unexpected') => ({ title, parent: { project: () => ({ name: 'chromium' }) }, expectedStatus: status === 'skipped' ? 'skipped' : 'passed', results: status ? [{ status }] : [], outcome: () => outcome });
+const scenario = (title, status, outcome = status === 'passed' ? 'expected' : status === 'skipped' ? 'skipped' : 'unexpected') => ({ title, location: { file: '/repo/tests/browser/validation/fixture.spec.mjs' }, parent: { project: () => ({ name: 'chromium' }) }, expectedStatus: status === 'skipped' ? 'skipped' : 'passed', results: status ? [{ status }] : [], outcome: () => outcome });
 const suite = (...tests) => ({ allTests: () => tests });
 
 test('filtered, skipped, failed and duplicate required tests remain distinct', () => {
-  const snapshot = snapshotInventory(contracts);
+  const snapshot = snapshotInventory(contracts, config);
   const counts = summarize(snapshot, suite(scenario('first', 'passed'), scenario('second', 'skipped')));
   assert.deepEqual(counts.get('validation'), { passed: 1, failed: 0, skipped: 1, missing: 0, duplicate: 0 });
   assert.equal(counts.get('contact').missing, 1);
@@ -20,7 +21,7 @@ test('filtered, skipped, failed and duplicate required tests remain distinct', (
 });
 
 test('retries and unrun tests cannot appear passed; inventory snapshot is immutable', () => {
-  const snapshot = snapshotInventory(contracts);
+  const snapshot = snapshotInventory(contracts, config);
   const retry = scenario('first', 'passed', 'flaky');
   retry.results = [{ status: 'failed' }, { status: 'passed' }];
   assert.equal(summarize(snapshot, suite(retry, scenario('second', null))).get('validation').failed, 1);
@@ -28,18 +29,20 @@ test('retries and unrun tests cannot appear passed; inventory snapshot is immuta
   contracts[0].feature = 'changed';
   assert.equal(snapshot.inventory[0].feature, 'validation');
   contracts[0].feature = 'validation';
-  assert.notEqual(snapshot.runId, snapshotInventory(contracts).runId);
+  assert.notEqual(snapshot.runId, snapshotInventory(contracts, config).runId);
 });
 
 test('malformed and duplicate inventory and absent suite do not yield success', () => {
-  assert.throws(() => snapshotInventory([contracts[0], contracts[0]]), /Duplicate/);
-  assert.throws(() => snapshotInventory([{ ...contracts[0], feature: '' }]), /Invalid/);
-  const snapshot = snapshotInventory(contracts);
+  assert.throws(() => snapshotInventory([contracts[0], contracts[0]], config), /Duplicate/);
+  assert.throws(() => snapshotInventory([{ ...contracts[0], feature: '' }], config), /Invalid/);
+  const snapshot = snapshotInventory(contracts, config);
   assert.throws(() => summarize(snapshot, null), /unavailable/);
   assert.match(render(snapshot, null, true), /Summary unavailable/);
 });
 
-const reviewedContracts = `hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
+const reviewedContracts = `query-details|query details presents the query, response and follow-up as readable tables
+query-details|query details shows the caseworker response name only to HMCTS and judiciary roles
+hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix
 hmcts-shell|warning state does not expose an error summary or change the page title
@@ -68,7 +71,7 @@ validation|validation initial exposes accessible roles and passes axe
 validation|validation invalid-submit exposes accessible roles and passes axe
 validation|validation valid exposes accessible roles and passes axe
 validation|validation axe detects the label rule when a checkbox label is removed
-validation|Approve Org nested role validation updates parent invite validity and submitted errors
+validation|nested checkbox validator updates the diagnostic parent form validity and submitted errors
 i18n|locale switches reuse persisted translations across English and page reloads
 i18n|a translation HTTP failure returns the source fallback without caching and retries successfully
 i18n|a malformed Welsh response falls back without caching and retries successfully
@@ -146,7 +149,7 @@ gov-date-select|empty date and select messages never reference absent error elem
 checkbox-list|checkbox list instances keep labels and selections independent
 checkbox-list|checkbox list supports keyboard selection and select-all transitions
 find-person|new input suppresses stale response and keyboard selection keeps latest person
-find-person|multiple default lookup instances keep input and description ids unique
+find-person|a default lookup and explicitly identified instances keep input and description ids unique
 find-person|one default and two explicitly identified instances expose only their own live descriptions
 find-person|visible group error marks the input invalid even when not submitted
 find-person|a submitted child-only invalid state marks input invalid without fabricating an error
@@ -169,7 +172,7 @@ task-lookups|task-name shows no-results only after an empty successful response
 task-lookups|task-name reports a service failure and recovers on later input
 task-lookups|work-type parent initializes disabled without an Angular error
 task-lookups|task-name retained parent control emits after recreation
-task-lookups|default task-name instances receive unique ids while work-type retains legacy IDs
+task-lookups|task-name uses its stable default and explicit ids while work-type retains legacy IDs
 task-lookups|task-name exposes its hint as an accessible description
 task-lookups|task-name descriptions follow rendered group errors and hints
 task-lookups|task-name exposes the existing submitted control invalid state
@@ -239,7 +242,7 @@ hearing-lookups|duplicate exact judicial names stay visible without auto-selecti
 hearing-lookups|duplicate exact venue names stay visible without auto-selecting either venue
 case-list|case list renders configured columns and selects a case once with the keyboard
 case-list|case list emits the page selection and displays the requested page
-case-list|case list exposes accessible selection names and has no duplicate checkbox IDs
+case-list|case list preserves legacy checkbox selectors and namespaces IDs across instances
 case-list|case identifiers stay local when translating accessible selection labels
 case-list|case selection and select-all remain independent between list instances
 filter-renderers|SearchService binds native disabled, two-way terms, visibility, selected keys and option objects
@@ -250,6 +253,7 @@ filter-renderers|Staff Admin lookup uses service option objects and displays ven
 filter-renderers|single location selection keeps its committed text on submission
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
 generic-filter|Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations
+generic-filter|Generic Filter select-all checks and clears every checkbox through the rendered control
 generic-filter|invalid Apply exposes template errors and Reset rebinds edits to the active form
 generic-filter|a local filter survives unavailable identity and restores after the same owner returns
 generic-filter|a local filter is not exposed to another known owner
@@ -293,9 +297,11 @@ hmcts-primary-navigation|primary navigation is hidden from signed-out users and 
 hmcts-primary-navigation|primary navigation translates links and renders the optional branded header accessibly
 workbasket-filters|Workbasket filters renders its selectors and host fields accessibly
 workbasket-filters|Workbasket filters applies the selected state with its query parameters and resets
+workbasket-filters|Workbasket filters disables dependent controls when no case types or states are available
 search-results|search results gallery renders synthetic cases and selects only shareable cases
 search-results|search results gallery sorts locally and changes pages
 search-results|search results gallery emits delegated sort and page changes
+search-results|search results gallery translates every column heading while keeping case values unchanged
 create-case-filters|Create Case gallery loads real definitions and resets ineligible selections
 create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
 search-filters|Case Search gallery applies list choices and clears stored filters on Reset
@@ -321,7 +327,38 @@ typed-fields|typed money editing preserves invalid input and exact pence through
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
 query-qualification|query qualification requires a choice and renders the selected detail
 query-qualification|query qualification renders Welsh content and falls back to English
-query-qualification|query qualification back navigation clears the selected option`.split('\n').map(row => {
+query-qualification|query qualification back navigation clears the selected option
+query-writer|raising a query trims its content and records the current user
+query-writer|a query subject at the 200-character limit is accepted and emitted unchanged
+query-writer|an oversized query subject is truncated before its collection payload is emitted
+query-writer|a pre-existing oversized subject shows the length error and can be corrected
+query-writer|responding preserves the original query and links a closed response to it
+query-writer|external follow-up links to the query and does not offer the close action
+query-writer|a new query shows required-field errors and only emits after correction
+query-writer|an empty response is rejected while the original query remains visible
+search-filters|Case Search gallery discards legacy criteria on reload while retaining saved preferences
+search-filters|Case Search gallery clears legacy criteria before a jurisdiction is selected
+reference-writers|reference writers retain a saved judicial identity after focus blur and autocomplete dismissal
+hearing-lookups|judge lookup retains unselected text during parent validation and clears on reset
+hearing-lookups|venue lookup retains unselected text during parent validation and clears on reset
+hearing-lookups|lookup disabled inputs lock the native fields and can be enabled again
+due-date|due-date counts calendar days instead of elapsed 24-hour periods
+find-person|legacy error-summary focus id remains stable after a previous picker is removed
+generic-filter|filter stream restores an owner-scoped setting after user details load
+gov-controls|GOV.UK controls preserve CommonLib raw labels when the language changes
+pagination|HMCTS paginator reports a zero range for an empty result set
+pagination|CCD pagination exposes the current page as non-interactive current-page text
+search-location|location search accepts punctuation, digits and Welsh characters and supports editing keys
+task-lookups|task-name legacy focus id remains stable after the component is recreated
+i18n|switches English and Welsh with the keyboard after replacing the language control
+i18n|has no Axe violations in English and translated Welsh states
+i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
+i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
+i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
+selected-cases|sharing can remove one assignee when another remains assigned
+pagination|HMCTS contract pagination exposes first, middle and final ranges
+pagination|HMCTS contract display flags preserve multi-page navigation independently
+pagination|HMCTS contract pagination reports the corrected page after its list shrinks`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
@@ -331,7 +368,7 @@ test('all required browser contracts are independently mapped', () => {
   const triples = inventory.map(({projectName, title, feature}) => [projectName, title, feature]);
   assert.deepEqual(triples, reviewedContracts);
   assert.notDeepEqual(triples.slice(1), reviewedContracts);
-  assert.equal([...summarize(snapshotInventory(inventory), suite()).values()].reduce((sum, counts) => sum + counts.missing, 0), reviewedContracts.length);
+  assert.equal([...summarize(snapshotInventory(inventory, config), suite()).values()].reduce((sum, counts) => sum + counts.missing, 0), reviewedContracts.length);
 });
 
 
@@ -350,11 +387,29 @@ test('default browser configuration starts the real reporter with its complete r
   const Reporter = require(modulePath);
   let innerBegins = 0;
   const reporter = new Reporter({ ...options, createInnerReporter: () => ({ onBegin() { innerBegins++; } }) });
-  await reporter.onBegin(config, suite());
+  await reporter.onBegin({ ...config, configFile: require('node:path').resolve(__dirname, '../browser/playwright.config.mjs'), rootDir: require('node:path').resolve(__dirname, '..') }, suite());
   assert.equal(innerBegins, 1);
   const inventory = reporter.requiredBrowserSnapshot.inventory;
   assert.deepEqual(inventory, require('../contracts.json').browser.required);
   const visuals = inventory.filter(item => item.title.startsWith('preserves en ') || item.title.startsWith('preserves cy '));
   assert.equal(visuals.length, 6);
   assert.ok(visuals.every(item => item.feature === 'input-visual'));
+});
+
+
+test('required browser summary does not credit an identically titled test from another source file', () => {
+  const snapshot = snapshotInventory([contracts[0]], config);
+  const substitute = scenario('first', 'passed');
+  substitute.location.file = '/repo/tests/browser/another.spec.mjs';
+  const result = summarize(snapshot, suite(substitute)).get('validation');
+  assert.equal(result.passed, 0);
+  assert.equal(result.missing, 1);
+});
+
+test('missing reporter or inventory source cannot create passing required evidence', () => {
+  const snapshot = snapshotInventory([contracts[0]], config);
+  const unlocated = scenario('first', 'passed'); delete unlocated.location;
+  assert.throws(() => summarize(snapshot, suite(unlocated)), /file|location/i);
+  const unbound = { ...contracts[0] }; delete unbound.file;
+  assert.throws(() => snapshotInventory([unbound], config), /file|source/i);
 });
