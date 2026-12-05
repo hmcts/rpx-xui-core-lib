@@ -923,7 +923,10 @@ test('Case query write journeys maps every required browser and editor-unit cont
   ];
   assert.deepEqual(map.features.find(row => row.feature === 'Case query write journeys')?.contracts, {
     browser: titles.map(title => ({ projectName: 'chromium', title })),
-    editorUnit: ['Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections'],
+    editorUnit: [
+      'Query-management service boundary coverage extracts the selected collection and its existing message data',
+      'Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections'
+    ],
   });
 });
 
