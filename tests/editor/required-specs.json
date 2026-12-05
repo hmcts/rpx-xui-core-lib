@@ -310,6 +310,7 @@
   "Address lookup migration contract uses the postcode lookup and formats returned address lines",
   "Address lookup migration contract preserves RD06 address lines and the Welsh country name",
   "Editor alert migration contract maps success and warning alert types to their legacy icon classes",
+  "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class",
   "Editor alert migration contract preserves a success through one navigation then clears it on the next",
   "Editor alert migration contract updates an active error when the translation arrives and stops after navigation clears it",
   "Editor alert migration contract does not replace a newer success with a delayed error translation",
