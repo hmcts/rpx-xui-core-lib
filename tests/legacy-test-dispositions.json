@@ -176,8 +176,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/cookie-banner/cookie-banner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/due-date/due-date.component.spec.ts",
@@ -9000,6 +8999,87 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration."
+      ]
+    },
+    {
+      "id": "common-cookie-banner-consent-and-analytics",
+      "family": "common",
+      "contract": "Cookie banner accepts or rejects consent, persists the decision for one year, controls optional Dynatrace activation, and remains safe when no browser window is available.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/cookie-banner/cookie-banner.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "acceptCookie() makes a setCookie call",
+            "rejectCookie() makes a setCookie call",
+            "enables RUM only when enableDynatrace is true",
+            "does not enable RUM when enableDynatrace is not set",
+            "does not enable RUM when the Dynatrace object is absent",
+            "setState() checks the cookie and shows or hides the banner",
+            "setState() notifies rejection for a stored false value",
+            "setState() notifies acceptance for a stored true value"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "cookieBannerUnit",
+          "id": "cookie banner shows the consent prompt and reports rejection when no consent exists"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "cookie banner hides the prompt and reports accepted consent from the stored value"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "accepting consent stores true for one year, reports acceptance and reloads the page"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "rejecting consent stores false, reports rejection and reloads the page"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "stored acceptance does not enable Dynatrace unless the host opts in"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "cookie banner remains safe without a browser window during server rendering"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "rejecting analytics consent persists false and does not enable Dynatrace"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/cookie-banner",
+        "@hmcts/rpx-xui-core-lib/ui/cookie"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core preserves the consent, expiry and optional analytics contracts while adding explicit server-rendering safety and real-browser accessibility and translation coverage. The unit and browser checks cover the source assertions without changing production behavior; consumer adoption remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/cookie-banner/cookie-banner.component.spec.ts",
+        "tests/cookie-banner/cookie-banner.test.mjs",
+        "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib cookie-banner maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host uses the Core entry point and does not certify an adopting application's actual Dynatrace or translation configuration."
       ]
     },
     {
