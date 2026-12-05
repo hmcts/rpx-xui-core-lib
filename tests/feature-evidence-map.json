@@ -5232,6 +5232,20 @@
     {
       "feature": "Query qualification",
       "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "query qualification requires a choice and renders the selected detail"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query qualification renders Welsh content and falls back to English"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query qualification back navigation clears the selected option"
+          }
+        ],
         "editorUnit": [
           "Query qualification renders the required option error and emits the selected radio option",
           "Query qualification renders Welsh detail and English fallback with the host Markdown renderer",
