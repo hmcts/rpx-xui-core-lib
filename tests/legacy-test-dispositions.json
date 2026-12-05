@@ -10224,6 +10224,78 @@
       "gaps": ["Consumer-host browser acceptance remains pending until a consuming application adopts Core."]
     },
     {
+      "id": "common-accessibility-invitation-feature-states",
+      "family": "common",
+      "contract": "Invitation accessibility feature-state journeys remain represented by Core's invitation browser contracts.",
+      "legacy": [
+        {
+          "path": "e2e/accessibility/feature-states.spec.ts",
+          "runner": "Pinned CommonLib Playwright baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "invitation initial state and validation errors",
+            "invitation submitted permissions and role mapping"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "invitation emits submit and displays parent validation", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "invitation emits entered details and selected permissions", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "invitation form supports keyboard selection and passes axe", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "invalid invitation inputs expose their errors accessibly", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "invitation retains and updates a preselected permission", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "invitation maps case manager to the pui-case-manager role alone", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "invitation maps organisation manager to the pui-organisation-manager role alone", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "permission error is announced by the permissions fieldset", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "permissions with an empty error never reference a missing message", "feature": "invitation", "file": "tests/browser/invitation/invitation.spec.mjs" }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/invitation"],
+      "disposition": "reuse",
+      "rationale": "Core already has nine invitation browser journeys covering the inspected invitation states, including Axe, validation, permissions, preselection and role mapping. Form-control feature states remain unassessed because Core has no equivalent browser host.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/accessibility/feature-states.spec.ts",
+        "tests/browser/invitation/invitation.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib accessibility and invitation maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This mapping covers the invitation states inspected from the source file; form-controls journeys require a real Core host before they can be mapped.",
+        "Consumer application accessibility acceptance remains pending."
+      ]
+    },
+    {
       "id": "toolkit-document-upload-status-fallbacks",
       "family": "toolkit",
       "contract": "Document upload status 502 reports the unavailable-service message, leaves the field invalid and clears the active-upload state.",
