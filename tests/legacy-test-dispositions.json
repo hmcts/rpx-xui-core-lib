@@ -195,8 +195,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-task-name/find-task-name.component.spec.ts",
@@ -9283,6 +9282,54 @@
       },
       "consumerAcceptance": "pending",
       "gaps": ["The synthetic browser host does not certify consumer-specific form wiring or application-level option data."]
+    },
+    {
+      "id": "common-find-service-selection-and-form-state",
+      "family": "common",
+      "contract": "Find-service sorts and selects service options, applies default and single/multi-selection rules, updates its FormArray and preserves submission text and reset behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "creates and alphabetically sorts options",
+            "applies a default option",
+            "adds a selected service to the form",
+            "honours single versus add-button selection rules",
+            "clears and repopulates the FormArray"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindService exposes the service label, native disabling, Add and the Select All display tag"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single service selection commits immediately and keeps its text on submission"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-service"],
+      "disposition": "redesign",
+      "rationale": "Core covers the source selection and form-state behavior through real browser interactions, including add-button and single-selection modes, disabled state and submitted values. Consumer-specific service data and route integration remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib find-service maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic browser host does not certify consumer-specific service options, endpoint data or route configuration."]
     },
     {
       "id": "common-invitation-submit-without-payload",
