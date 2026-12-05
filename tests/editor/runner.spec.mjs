@@ -665,15 +665,15 @@ test('keeps a fragment-selected case tab visible and its inkbar aligned in zonel
   await expect(selectedTab).toBeInViewport();
   await expect.poll(() => page.evaluate(() => globalThis.readCaseViewerTabScrollDistance())).toBeGreaterThan(0);
 
-  const [tabBox, inkbarBox] = await Promise.all([
-    selectedTab.boundingBox(),
-    selectedTab.locator('.mdc-tab-indicator__content--underline').boundingBox()
-  ]);
-  expect(tabBox).not.toBeNull();
-  expect(inkbarBox).not.toBeNull();
-  expect(inkbarBox.width).toBeGreaterThan(0);
-  expect(inkbarBox.x).toBeGreaterThanOrEqual(tabBox.x - 0.5);
-  expect(inkbarBox.x + inkbarBox.width).toBeLessThanOrEqual(tabBox.x + tabBox.width + 0.5);
+  await expect.poll(async () => {
+    const [tabBox, inkbarBox] = await Promise.all([
+      selectedTab.boundingBox(),
+      selectedTab.locator('.mdc-tab-indicator__content--underline').boundingBox()
+    ]);
+    return Boolean(tabBox && inkbarBox && inkbarBox.width > 0 &&
+      inkbarBox.x >= tabBox.x - 0.5 &&
+      inkbarBox.x + inkbarBox.width <= tabBox.x + tabBox.width + 0.5);
+  }).toBe(true);
   expect(errors).toEqual([]);
 });
 

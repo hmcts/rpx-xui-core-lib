@@ -1397,6 +1397,24 @@
       },
       {
         "projectName": "chromium",
+        "title": "blank postcode shows an error without issuing a lookup",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "an empty lookup is not selectable and emits no address selection",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "manual international entry updates the form and switches country and postcode fields",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "address entry has no automated accessibility violations",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"

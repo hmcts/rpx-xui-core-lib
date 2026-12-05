@@ -47,8 +47,7 @@
         },
         {
           "path": "e2e/src/address.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "e2e/src/advanced-filter.spec.ts",
@@ -9963,6 +9962,83 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application roles, backend data and consumer accessibility acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "common-address-browser-journeys",
+      "family": "common",
+      "contract": "The CommonLib address field validates postcode input, normalizes successful lookups, emits selected values, handles empty and failed results, and supports manual international entry.",
+      "legacy": [
+        {
+          "path": "e2e/src/address.spec.ts",
+          "runner": "Playwright against CommonLib address demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "blank postcode shows an error without issuing a lookup",
+            "lookup normalizes postcode and emits the parsed selected address once",
+            "successful lookup marks the address list selectable and maps the first result",
+            "empty lookup has no selectable address and emits no selection",
+            "HTTP 500 lookup clears address options and preserves the empty contract",
+            "manual international entry updates real nested controls and toggles country and postcode labels"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "address lookup uses the external endpoint and writes the selected public model"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "blank postcode shows an error without issuing a lookup"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "address lookup presents the empty state after an unsuccessful request"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an empty lookup is not selectable and emits no address selection"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "manual international entry updates the form and switches country and postcode fields"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/address"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core verifies the public address component in its installed test host with controlled HTTP responses, exact normalized request values, emitted selection state, empty and failed results, and international form inputs. It uses a redesigned standalone component and synthetic address data; live address-provider responses and consuming-application integration are not asserted.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/address.spec.ts",
+        "tests/browser/address/address.spec.mjs",
+        "apps/test-host/address.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib address capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local test host uses synthetic address-provider responses; consuming-application wiring, live provider behavior, and production Welsh content remain separate acceptance checks."
       ]
     }
   ]

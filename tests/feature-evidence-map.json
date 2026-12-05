@@ -3869,6 +3869,21 @@
           },
           {
             "projectName": "chromium",
+            "title": "blank postcode shows an error without issuing a lookup",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
+            "title": "an empty lookup is not selectable and emits no address selection",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
+            "title": "manual international entry updates the form and switches country and postcode fields",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
             "title": "address entry has no automated accessibility violations",
             "feature": "address"
           }

@@ -9,10 +9,13 @@ import { AddressService, WriteAddressModule } from '@hmcts/rpx-xui-core-lib/ui/a
   selector: 'core-test-host',
   imports: [CommonModule, ReactiveFormsModule, WriteAddressModule],
   template: `<main><h1>Address lookup</h1>
-    <xuilib-write-address-field [formGroup]="form" (resetSubmission)="resetCount = resetCount + 1" (postcodeOptionSelected)="selectedCount = selectedCount + 1" />
+    <xuilib-write-address-field [formGroup]="form" [internationalMode]="true" [startedInternational]="startedInternational" [isInternational]="isInternational"
+      (internationalModeStart)="startedInternational = true" (ukAddressOptionSelected)="isInternational = $event"
+      (canSelectAddress)="selectable = $event" (resetSubmission)="resetCount = resetCount + 1" (postcodeOptionSelected)="selectedCount = selectedCount + 1" />
     <output data-testid="address-value">{{ form.get('address')?.value | json }}</output>
     <output data-testid="selected-count">{{ selectedCount }}</output>
     <output data-testid="reset-count">{{ resetCount }}</output>
+    <output data-testid="address-selectable">{{ selectable }}</output>
   </main>`,
 })
 class AddressGallery {
@@ -22,6 +25,9 @@ class AddressGallery {
   }) });
   selectedCount = 0;
   resetCount = 0;
+  selectable = false;
+  startedInternational = false;
+  isInternational?: boolean;
 }
 
 export function startAddressGallery() {

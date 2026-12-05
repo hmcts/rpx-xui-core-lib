@@ -685,7 +685,14 @@ addedBrowserJourneys.push('users without a route can be selected with the keyboa
 addedBrowserJourneys.push('user list pages through users and emits the chosen user', 'pagination can be operated with the keyboard', 'user list and pagination have no automated accessibility violations');
 addedBrowserJourneys.push('CCD pagination shows the Toolkit labels and moves pages with the keyboard', 'CCD pagination corrects the current page when the result set shrinks', 'CCD pagination only hides one-page controls when autoHide is enabled', 'CCD pagination has no automated accessibility violations');
 addedBrowserJourneys.push('generic pagination preserves null events and exposes keyboard-operable page actions', 'HMCTS paginator is independently usable and keeps separate list state', 'pagination entries have no automated accessibility violations');
-addedBrowserJourneys.push('address lookup uses the external endpoint and writes the selected public model', 'address lookup presents the empty state after an unsuccessful request', 'address entry has no automated accessibility violations');
+addedBrowserJourneys.push(
+  'address lookup uses the external endpoint and writes the selected public model',
+  'address lookup presents the empty state after an unsuccessful request',
+  'blank postcode shows an error without issuing a lookup',
+  'an empty lookup is not selectable and emits no address selection',
+  'manual international entry updates the form and switches country and postcode fields',
+  'address entry has no automated accessibility violations'
+);
 addedBrowserJourneys.push('invitation emits submit and displays parent validation', 'invitation emits entered details and selected permissions', 'invitation form supports keyboard selection and passes axe', 'invalid invitation inputs expose their errors accessibly', 'invitation retains and updates a preselected permission', 'invitation maps case manager to the pui-case-manager role alone', 'invitation maps organisation manager to the pui-organisation-manager role alone', 'permission error is announced by the permissions fieldset', 'permissions with an empty error never reference a missing message');
 addedBrowserJourneys.push(
   'case list renders configured columns and selects a case once with the keyboard',
