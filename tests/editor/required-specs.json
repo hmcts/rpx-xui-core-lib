@@ -1144,6 +1144,8 @@
   "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503",
   "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504",
   "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500",
+  "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
+  "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
   "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
   "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header",
   "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions",

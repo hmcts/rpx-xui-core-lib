@@ -5741,6 +5741,8 @@
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503",
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504",
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500",
+          "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
+          "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
           "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
           "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected",
           "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
