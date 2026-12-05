@@ -18,6 +18,7 @@ import { NavigationNotifierService as SourceNavigationNotifierService } from '..
 import { FocusService as SourceFocusService } from '../../projects/core-lib/case/editor-source/lib/shared/services/window/focus.service';
 
 import { EventTriggerResolver } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/services/event-trigger.resolver';
+import { AlertIconClassPipe } from '../../projects/core-lib/case/editor-alert/lib/alert/alert-icon-class.pipe';
 
 export const registered = true;
 
@@ -52,6 +53,13 @@ describe('Public feedback entry identity', () => {
 });
 
 describe('Editor alert migration contract', () => {
+  it('maps success and warning alert types to their legacy icon classes', () => {
+    const pipe = new AlertIconClassPipe();
+
+    expect(pipe.transform('success')).toBe('icon-tick');
+    expect(pipe.transform('warning')).toBe('icon-alert');
+  });
+
   for (const level of ['warning', 'success'] as const) {
     it(`updates ${level} translations asynchronously and releases them on clear`, () => {
       const translation = new Subject<string>();

@@ -5198,6 +5198,7 @@
       "feature": "Case editor: event trigger resolution",
       "contracts": {
         "editorUnit": [
+          "Editor alert migration contract maps success and warning alert types to their legacy icon classes",
           "Editor alert migration contract shows the event-trigger failure message and preserves its rejection",
           "Event trigger resolver migration behavior uses the case event route for existing cases and preserves case type for create-case events",
           "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them",
