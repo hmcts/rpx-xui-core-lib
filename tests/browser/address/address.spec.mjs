@@ -49,7 +49,7 @@ test('address lookup presents an explicit no-result state without emitting a sel
   await page.getByRole('button', { name: 'Find address' }).click();
   await expect(page.getByLabel('Select an address')).toHaveValue('');
   await expect(page.getByLabel('Select an address')).toContainText('No address found');
-  await expect(page.getByTestId('address-value')).toContainText('"addressLine1":null');
+  expect(JSON.parse(await page.getByTestId('address-value').innerText())).toMatchObject({ addressLine1: null, postCode: null });
   await expect(page.getByTestId('selected-count')).toHaveText('0');
 });
 
@@ -71,6 +71,7 @@ test('manual international address entry updates the nested model and switches l
 test('address entry has no automated accessibility violations', async ({ page }) => {
   await page.goto('/address');
   await page.getByRole('link', { name: "I can't enter a UK postcode" }).click();
+  await page.getByRole('radio', { name: 'No', exact: true }).check();
   await expect(page.getByRole('group', { name: 'Enter address details' })).toBeVisible();
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   const result = await new AxeBuilder({ page }).include('main').analyze();
