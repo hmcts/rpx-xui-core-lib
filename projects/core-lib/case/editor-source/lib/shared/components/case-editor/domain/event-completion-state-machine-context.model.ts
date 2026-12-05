@@ -18,6 +18,7 @@ export interface EventCompletionStateMachineContext {
   caseId: string;
   eventId: string;
   reassignedTask: Task;
+  taskStatusUnavailable?: boolean;
   router: Router;
   route: ActivatedRoute;
   sessionStorageService: SessionStorageService;

@@ -1,9 +1,10 @@
 import { NgxMatDatetimepicker } from '@ngxmc/datetime-picker';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatDateFormats, ThemePalette } from '@angular/material/core';
 import { MAT_MOMENT_DATE_ADAPTER_OPTIONS, MomentDateAdapter } from '@angular/material-moment-adapter';
-import { Component, ElementRef, Inject, Input, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { Moment } from 'moment/moment';
+import { Subscription } from 'rxjs';
 
 import moment from 'moment';
 import { CaseField } from '../../../domain/definition/case-field.model';
@@ -17,7 +18,13 @@ import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
   styleUrls: ['./datetime-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
   providers: [
-    { provide: MAT_DATE_FORMATS, useValue: CUSTOM_MOMENT_FORMATS },
+    {
+      provide: MAT_DATE_FORMATS,
+      useFactory: (): MatDateFormats => ({
+        parse: { ...CUSTOM_MOMENT_FORMATS.parse },
+        display: { ...CUSTOM_MOMENT_FORMATS.display }
+      })
+    },
     {
       provide: DateAdapter,
       useClass: MomentDateAdapter,
@@ -28,7 +35,7 @@ import { CUSTOM_MOMENT_FORMATS } from './datetime-picker-utils';
   standalone: false
 })
 
-export class DatetimePickerComponent extends AbstractFormFieldComponent implements OnInit {
+export class DatetimePickerComponent extends AbstractFormFieldComponent implements OnInit, OnDestroy {
 
   public showSpinners = true;
   public showSeconds = false;
@@ -59,6 +66,8 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
   private minimumDate = new Date('01/01/1800');
   private maximumDate: Date = null;
   private momentFormat = 'YYYY-MM-DDTHH:mm:ss.SSS';
+  private formattingTimeout: ReturnType<typeof setTimeout>;
+  private statusChangesSubscription: Subscription;
 
   constructor(private readonly formatTranslationService: FormatTranslatorService,
     @Inject(MAT_DATE_FORMATS) private readonly ngxMatDateFormats: MatDateFormats) {
@@ -74,15 +83,20 @@ export class DatetimePickerComponent extends AbstractFormFieldComponent implemen
       : this.registerControl(new FormControl(this.caseField.value))) as FormControl;
     // in resetting the format just after the page initialises, the input can be reformatted
     // otherwise the last format given will be how the text shown will be displayed
-    setTimeout(() => {
+    this.formattingTimeout = setTimeout(() => {
       this.setDateTimeFormat();
       this.formatValueAndSetErrors();
     }, 1000);
     // when the status changes check that the maximum/minimum date has not been exceeded
-    this.dateControl.statusChanges.subscribe(() => {
+    this.statusChangesSubscription = this.dateControl.statusChanges.subscribe(() => {
       this.minError = this.dateControl.hasError('matDatetimePickerMin');
       this.maxError = this.dateControl.hasError('matDatetimePickerMax');
     });
+  }
+
+  public ngOnDestroy(): void {
+    clearTimeout(this.formattingTimeout);
+    this.statusChangesSubscription?.unsubscribe();
   }
 
   public setDateTimeFormat(): void {

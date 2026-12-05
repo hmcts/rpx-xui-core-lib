@@ -205,10 +205,37 @@ export class FormValueService {
   }
 
   public clearNonCaseFields(data: object, caseFields: CaseField[]) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(caseFields)) {
+      return;
+    }
     const fields = data as Record<string, unknown>;
-    for (const dataKey in data) {
-      if (!caseFields.find((cf) => cf.id === dataKey)) {
+    for (const dataKey of Object.keys(fields)) {
+      if (!caseFields.some((cf) => cf?.id === dataKey)) {
         delete fields[dataKey];
+      }
+    }
+
+    for (const caseField of caseFields) {
+      const fieldType = caseField?.field_type;
+      if (!fieldType) {
+        continue;
+      }
+
+      const fieldValue = fields[caseField.id];
+      if (fieldType.type === 'Complex' && Array.isArray(fieldType.complex_fields) && fieldType.complex_fields.length > 0 &&
+        fieldValue && typeof fieldValue === 'object' && !Array.isArray(fieldValue)) {
+        this.clearNonCaseFields(fieldValue as object, fieldType.complex_fields);
+      } else if (fieldType.type === 'Collection' && fieldType.collection_field_type?.type === 'Complex' &&
+        Array.isArray(fieldType.collection_field_type.complex_fields) && fieldType.collection_field_type.complex_fields.length > 0 &&
+        Array.isArray(fieldValue)) {
+        for (const item of fieldValue) {
+          if (item && typeof item === 'object' && !Array.isArray(item)) {
+            const itemValue = (item as { value?: unknown }).value;
+            if (itemValue && typeof itemValue === 'object' && !Array.isArray(itemValue)) {
+              this.clearNonCaseFields(itemValue as object, fieldType.collection_field_type.complex_fields);
+            }
+          }
+        }
       }
     }
   }

@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormControl, ValidationErrors, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { Observable, Subscription, of } from 'rxjs';
 import { catchError, debounceTime, filter, map, switchMap, take, tap } from 'rxjs/operators';
@@ -67,13 +67,19 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
     // checking if the page is valid. FormGroup.setControl() is used here to ensure any existing JudicialUser
     // FormControl is replaced when the component is re-initialised, for example, if the user navigates away then
     // back to the page containing the JudicialUser field
-    this.formGroup.setControl(`${this.caseField.id}_judicialUserControl`, this.judicialUserControl);
+    const validationGroup = this.parent instanceof FormGroup ? this.parent : this.formGroup;
+    validationGroup.setControl(`${this.caseField.id}_judicialUserControl`, this.judicialUserControl);
     // Ensure that this FormControl has links to the JudicialUser case field and this component
     FieldsUtils.addCaseFieldAndComponentReferences(this.judicialUserControl, this.caseField, this);
     this.setupValidation();
 
     this.filteredJudicialUsers$ = this.judicialUserControl.valueChanges.pipe(
-      tap(() => this.showAutocomplete = false),
+      tap(input => {
+        this.showAutocomplete = false;
+        if (typeof input === 'string') {
+          this.judicialUserSelected = false;
+        }
+      }),
       debounceTime(300),
       // Need to check type of input because it changes to object (i.e. JudicialUser) when a value is selected from the
       // autocomplete panel, instead of string when a value is being typed in
@@ -108,19 +114,35 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
     if (this.caseType && this.caseType.includes('-')) {
       this.caseType = this.caseType.split('-')[0];
     }
-    return this.caseFlagRefDataService.getHmctsServiceDetailsByCaseType(this.caseType).pipe(
-      // If an error occurs retrieving HMCTS service details by case type ID, try by service name instead
-      catchError(() => this.caseFlagRefDataService.getHmctsServiceDetailsByServiceName(this.jurisdiction)),
-      // Use switchMap to return an inner Observable of the judicial users data, having received the service details
-      // including service_code. This avoids having nested `subscribe`s, which is an anti-pattern!
-      switchMap(serviceDetails => {
-        return this.jurisdictionService.searchJudicialUsers(searchTerm, serviceDetails[0].service_code).pipe(
-          // Handle any errors here rather than outside of the function, so that the outer Observable is kept live
+    const serviceDetailsByName = () => this.caseFlagRefDataService.getHmctsServiceDetailsByServiceName(this.jurisdiction);
+    const serviceDetails = this.caseFlagRefDataService.getHmctsServiceDetailsByCaseType(this.caseType).pipe(
+      // If case-type lookup fails or has no service code, try the jurisdiction fallback once.
+      catchError(() => of(null)),
+      switchMap(details => {
+        // A case type can have no service-code mapping. Keep the jurisdiction fallback for this case as well.
+        return details?.[0]?.service_code ? of(details) : serviceDetailsByName();
+      })
+    );
+
+    return serviceDetails.pipe(
+      switchMap(details => {
+        const serviceCode = details?.[0]?.service_code;
+        if (!serviceCode) {
+          this.invalidSearchTerm = true;
+          return of([]);
+        }
+
+        return this.jurisdictionService.searchJudicialUsers(searchTerm, serviceCode).pipe(
           catchError(() => {
             this.invalidSearchTerm = true;
-            return of(undefined);
+            return of([]);
           })
         );
+      }),
+      // Keep the valueChanges search stream alive when both reference lookups fail.
+      catchError(() => {
+        this.invalidSearchTerm = true;
+        return of([]);
       })
     );
   }
@@ -169,7 +191,8 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
   private updateValueAfterBlur(event: { relatedTarget?: { role?: string } }): void {
     // If the user types into the JudicialUser field but doesn't select a value from the autocomplete list, reset the
     // FormControl value to null to ensure it fails validation (can check the event.relatedTarget property)
-    if (event.relatedTarget?.role !== 'option' && !this.judicialUserSelected) {
+    if (event.relatedTarget?.role !== 'option' && !this.judicialUserSelected
+      && typeof this.judicialUserControl.value === 'string') {
       // If relatedTarget.role is not "option", it means the user didn't select a value
       this.judicialUserControl.setValue(null);
     }
@@ -190,8 +213,10 @@ export class WriteJudicialUserFieldComponent extends WriteComplexFieldComponent 
     this.complexGroup.get('idamId').clearValidators();
     this.complexGroup.get('personalCode').clearValidators();
     if (this.caseField.display_context === Constants.MANDATORY) {
-      this.judicialUserControl.setValidators(Validators.required);
+      this.judicialUserControl.addValidators(Validators.required);
     }
+    this.judicialUserControl.addValidators(control => typeof control.value === 'string' ? { required: true } : null);
+    this.judicialUserControl.updateValueAndValidity();
   }
 
   public ngOnDestroy(): void {

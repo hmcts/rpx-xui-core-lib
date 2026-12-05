@@ -46,14 +46,18 @@ if (process.argv.includes('--watch')) {
       await stage();
       if (!stopping) process.exitCode = 0;
     } catch (error) {
-      console.error(error);
-      process.exitCode = 1;
+      if (!existsSync('projects/core-lib/node')) fail(error);
+      else {
+        console.error(error);
+        process.exitCode = 1;
+      }
     } finally {
       running = false;
       if (pending && !stopping) void requestStage();
     }
   }
   const nodeWatchers = new Map();
+  let rootWatchdog;
   let subscription;
   let parentWatcher;
   function fail(error) {
@@ -61,7 +65,7 @@ if (process.argv.includes('--watch')) {
     stopping = true;
     closeWatchers();
     subscription?.unsubscribe();
-    process.exitCode = 1;
+    process.exit(1);
   }
   function watchDirectory(directory) {
     if (nodeWatchers.has(directory)) return;
@@ -76,6 +80,7 @@ if (process.argv.includes('--watch')) {
   }
   function closeWatchers() {
     parentWatcher?.close();
+    clearInterval(rootWatchdog);
     for (const watcher of nodeWatchers.values()) watcher.close();
     nodeWatchers.clear();
   }
@@ -98,13 +103,15 @@ if (process.argv.includes('--watch')) {
       if (!seen.has(directory)) { watcher.close(); nodeWatchers.delete(directory); }
     }
   }
-  parentWatcher = watch('projects/core-lib', (_event, filename) => {
-    if (!filename || filename === 'node') {
-      try { refreshWatchers(); } catch (error) { fail(error); }
-    }
+  parentWatcher = watch('projects/core-lib', () => {
+    try { refreshWatchers(); } catch (error) { fail(error); }
   });
   parentWatcher.on('error', fail);
   refreshWatchers();
+  rootWatchdog = setInterval(() => {
+    if (!existsSync('projects/core-lib/node')) fail(new Error('Node library source root was removed'));
+  }, 1000);
+  rootWatchdog.unref();
   subscription = packager.watch().subscribe({
     next: () => { ready = true; void requestStage(); },
     error: fail,

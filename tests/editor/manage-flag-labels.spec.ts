@@ -1,16 +1,37 @@
 /// <reference types="node" />
 import { CommonModule } from '@angular/common';
-import { Component, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, Component, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { ManageCaseFlagsComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/manage-case-flags/manage-case-flags.component';
-import { CaseFlagState, FlagsWithFormGroupPath } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
+import { CaseFlagState, FlagDetail, FlagDetailDisplayWithFormGroupPath, FlagsWithFormGroupPath } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/domain';
 import { CaseFlagDisplayContextParameter } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
 import { ManageCaseFlagsLabelDisplayPipe } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/pipes/manage-case-flags-label-display.pipe';
+
+function labelPipe(language: 'en' | 'cy') {
+  const getTranslation$ = vi.fn(() => of('Lefel achos'));
+  const translation = { language, language$: of(language), getTranslation$ } as unknown as RpxTranslationService;
+  const changeDetector = { markForCheck: vi.fn() } as unknown as ChangeDetectorRef;
+  return TestBed.runInInjectionContext(() => new ManageCaseFlagsLabelDisplayPipe(translation, changeDetector));
+}
+
+function flagDetail(overrides: Partial<FlagDetail> = {}): FlagDetail {
+  return {
+    name: 'Flag', dateTimeCreated: '2026-01-01', path: [], hearingRelevant: false,
+    flagCode: 'FLAG', status: 'Requested', ...overrides,
+  };
+}
+
+function flagDisplay(overrides: Partial<FlagDetailDisplayWithFormGroupPath> = {}): FlagDetailDisplayWithFormGroupPath {
+  return {
+    flagDetailDisplay: { partyName: '', flagDetail: flagDetail(), flagsCaseFieldId: '', visibility: '' },
+    pathToFlagsFormGroup: '', ...overrides,
+  } as FlagDetailDisplayWithFormGroupPath;
+}
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslateStub implements PipeTransform {
@@ -68,6 +89,39 @@ async function createHost(language: 'en' | 'cy') {
 }
 
 describe('Manage case flags labels and keyboard selection', () => {
+  it('returns null for a null label input', () => {
+    expect(labelPipe('en').transform(null)).toBeNull();
+    expect(labelPipe('en').transform(undefined)).toBeNull();
+  });
+
+  it('selects party names and case roles from the language-specific context', async () => {
+    const english = labelPipe('en');
+    const welsh = labelPipe('cy');
+    expect(await firstValueFrom(english.getPartyName(flagDisplay({ pathToFlagsFormGroup: 'caseFlags' })))).toBe('Case level');
+    expect(await firstValueFrom(english.getPartyName(flagDisplay({ flagDetailDisplay: { partyName: 'Applicant', flagDetail: flagDetail(), flagsCaseFieldId: '', visibility: '' } })))).toBe('Applicant');
+    expect(await firstValueFrom(english.getPartyName(flagDisplay()))).toBe('');
+    expect(await firstValueFrom(welsh.getPartyName(flagDisplay({ pathToFlagsFormGroup: 'caseFlags' })))).toBe('Lefel achos');
+    expect(english.getRoleOnCase(flagDisplay({ roleOnCase: 'Applicant' }))).toBe(' (Applicant)');
+    expect(english.getRoleOnCase(flagDisplay())).toBe('');
+  });
+
+  it('preserves English and Welsh flag name, description and comment fallbacks', () => {
+    const english = labelPipe('en');
+    const welsh = labelPipe('cy');
+    expect(english.getFlagName(flagDetail({ path: [{ value: 'level' }, { value: 'Category' }] }))).toBe('Category');
+    expect(english.getFlagName(flagDetail({ name: '', name_cy: 'Welsh name' }))).toBe('Welsh name');
+    expect(welsh.getFlagName(flagDetail({ name: 'English name', name_cy: 'Welsh name', subTypeValue: 'English type' }))).toBe('Welsh name, English type');
+    expect(english.getFlagDescription(flagDetail({ name: '' }))).toBe('');
+    expect(english.getFlagDescription(flagDetail({ name: 'Other', name_cy: 'Arall', otherDescription_cy: 'Fallback description' }))).toBe('Fallback description');
+    expect(welsh.getFlagDescription(flagDetail({ name: 'Other', otherDescription: 'Fallback description' }))).toBe('Fallback description');
+    expect(welsh.getFlagDescription(flagDetail({ name: 'Other', name_cy: 'Arall', otherDescription: 'Description', otherDescription_cy: 'Disgrifiad' }))).toBe('Disgrifiad');
+    expect(english.getFlagDescription(flagDetail({ name: 'Ordinary', subTypeValue: 'Type' }))).toBe('Ordinary, Type');
+    expect(welsh.getFlagDescription(flagDetail({ name: 'Ordinary', name_cy: 'Arferol', subTypeValue: 'Type', subTypeValue_cy: 'Math' }))).toBe('Arferol, Math');
+    expect(english.getFlagComments(flagDetail({ flagComment_cy: 'Welsh comment' }))).toBe(' (Welsh comment)');
+    expect(welsh.getFlagComments(flagDetail({ flagComment: 'English comment', flagComment_cy: 'Sylw Cymraeg' }))).toBe(' (Sylw Cymraeg)');
+    expect(english.getFlagComments(flagDetail())).toBe('');
+  });
+
   it('renders English flag text literally while preserving the styled label span', async () => {
     const { root } = await createHost('en');
     const label = root.querySelector('[data-testid="primary"] label');
@@ -123,5 +177,19 @@ describe('Manage case flags labels and keyboard selection', () => {
     await userEvent.keyboard('[Enter]');
     expect(fixture.componentInstance.state?.errorMessages).toEqual([]);
     expect(fixture.componentInstance.state?.selectedFlag?.flagDetailDisplay.flagDetail.id).toBe('primary-second');
+  });
+
+  it('keeps the manage-selection validation target programmatically focusable', async () => {
+    const { fixture, root } = await createHost('en');
+    const component = fixture.debugElement.children[0].children[0].componentInstance as ManageCaseFlagsComponent;
+    component.onNext();
+    fixture.detectChanges();
+
+    const target = root.querySelector('[data-testid="primary"] #conditional-radios-list') as HTMLDivElement;
+    expect(component.errorMessages[0].fieldId).toBe('conditional-radios-list');
+    expect(target.getAttribute('tabindex')).toBe('-1');
+    target.focus();
+    expect(document.activeElement).toBe(target);
+    fixture.destroy();
   });
 });

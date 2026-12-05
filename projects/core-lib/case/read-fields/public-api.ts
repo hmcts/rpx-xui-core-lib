@@ -66,9 +66,9 @@ export { SimpleOrganisationModel } from './lib/shared/domain/organisation/simple
 export { SortOrder } from '@hmcts/rpx-xui-core-lib/case/models';
 export { StaffUserRoleCategory, StaffCacheRoleCategory, StaffUserSearchConfiguration, StaffUser } from './lib/shared/domain/work-allocation/staff-user.model';
 export { UnsupportedFieldComponent } from './lib/shared/components/palette/unsupported-field.component';
-export { WindowService } from './lib/shared/services/window/window.service';
+export { DeferredWindowMessageHandoff, WindowService } from './lib/shared/services/window/window.service';
 export { YesNoService } from './lib/shared/components/palette/yes-no/yes-no.service';
-export { containsUnsafeRichTextMarkup, removeUnsafeRichTextElements, sanitiseRichTextDocument, sanitiseRichTextValue, sanitiseRichTextHtml } from './lib/shared/components/palette/rich-text-area/rich-text-sanitizer';
+export { containsUnsafeRichTextMarkup, containsUnsafeRichTextText, removeUnsafeRichTextElements, sanitiseRichTextDocument, sanitiseRichTextValue, sanitiseRichTextHtml } from './lib/shared/components/palette/rich-text-area/rich-text-sanitizer';
 export { normaliseAlign, orderedListTypeFromStyle, hasBoldStyle, wrapBoldInlineContents, normaliseOrderedListStyles, normaliseSupportedInlineFormatting, normaliseBlockFormatting, cssStyleLength, cssMarginLeftLength, cssLengthToPixels, normaliseDataIndent, removeLeadingIndentWhitespace, firstTextNode, transformTextNodes } from './lib/shared/components/palette/rich-text-area/rich-text-formatting';
 export { FieldReadModule } from './field-read.module';
 export { ReadOrderSummaryRowComponent } from './lib/shared/components/palette/order-summary/read-order-summary-row.component';

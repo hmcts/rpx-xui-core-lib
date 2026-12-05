@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -18,7 +18,7 @@ import { MultipageComponentStateService } from '../../../services';
   templateUrl: './write-linked-cases-field.component.html',
   standalone: false
 })
-export class WriteLinkedCasesFieldComponent extends AbstractFieldWriteJourneyComponent implements OnInit, AfterViewInit, OnDestroy {
+export class WriteLinkedCasesFieldComponent extends AbstractFieldWriteJourneyComponent implements OnInit, OnDestroy {
   public caseEditForm: FormGroup;
   public caseDetails: CaseView;
   public linkedCasesPage: number;
@@ -106,17 +106,6 @@ export class WriteLinkedCasesFieldComponent extends AbstractFieldWriteJourneyCom
       this.linkedCasesService.caseId = caseDetails.case_id;
       this.linkedCasesService.caseName = this.linkedCasesService.getCaseName(caseDetails);
       this.getLinkedCases();
-    }
-  }
-
-  public ngAfterViewInit(): void {
-    let labelField = document.getElementsByClassName('govuk-heading-l');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
-    }
-    labelField = document.getElementsByClassName('heading-h2');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
     }
   }
 

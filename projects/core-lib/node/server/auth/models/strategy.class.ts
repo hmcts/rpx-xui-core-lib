@@ -48,6 +48,10 @@ export abstract class Strategy extends events.EventEmitter {
 
     private strategyInitialization: Promise<{ failed: false } | { failed: true; error: unknown }> = Promise.resolve({ failed: false })
 
+    private static readonly INITIALIZATION_RETRY_COOLDOWN_MS = 1000
+
+    private initializationRetryAfter = 0
+
     protected constructor(strategyName: string, router: Router, logger: XuiLogger = getLogger('auth:strategy')) {
         super()
         this.strategyName = strategyName
@@ -107,8 +111,30 @@ export abstract class Strategy extends events.EventEmitter {
         this.logger.log('authentication strategy initializing')
     }
 
+    protected canRetryInitialization: (error: unknown) => boolean = () => false
+
+    private startStrategyInitialization = (): void => {
+        const configuredOptions = this.options
+        this.strategyInitialization = this.initialiseStrategy(configuredOptions).then(
+            () => ({ failed: false as const }),
+            (error: unknown) => {
+                if (this.options === configuredOptions) this.initializationRetryAfter = Date.now() + Strategy.INITIALIZATION_RETRY_COOLDOWN_MS
+                return { failed: true as const, error }
+            },
+        )
+    }
+
     public waitUntilReady = async (): Promise<void> => {
-        const result = await this.strategyInitialization
+        const observed = this.strategyInitialization
+        let result = await observed
+        if (result.failed) {
+            if (this.strategyInitialization !== observed) {
+                result = await this.strategyInitialization
+            } else if (this.canRetryInitialization(result.error) && Date.now() >= this.initializationRetryAfter) {
+                this.startStrategyInitialization()
+                result = await this.strategyInitialization
+            }
+        }
         if (result.failed) throw result.error
     }
 
@@ -198,8 +224,6 @@ export abstract class Strategy extends events.EventEmitter {
             this.options.callbackURL.trim().length > 0
 
         if (!hasValidSessionCallback) {
-            req.app.set('trust proxy', true)
-
             const pathname = hasValidOptionCallback ? this.options.callbackURL.trim() : req.originalUrl
 
             reqSession.callbackURL = URL.format({
@@ -343,11 +367,8 @@ export abstract class Strategy extends events.EventEmitter {
 
         this.serializeUser()
         this.deserializeUser()
-        this.strategyInitialization = this.initialiseStrategy(this.options).then(
-            () => ({ failed: false as const }),
-            (error: unknown) => ({ failed: true as const, error }),
-        )
-        // ensure trust proxy is always enabled before any other middleware executes
+        this.startStrategyInitialization()
+        // Proxy trust is configured by the consuming application.
         this.initializeTrustProxy()
         this.initializePassport()
         this.initializeSession()
@@ -423,7 +444,10 @@ export abstract class Strategy extends events.EventEmitter {
                     this.logger.log(`in passport authenticate error: ${this.getSafeErrorName(error)}`)
                     switch (error.name) {
                         case 'TimeoutError':
-                            const timeoutErrorMessage = `Timeout awaiting authentication service for ${error.gotOptions.gotTimeout.request}ms`
+                            const timeout = error.gotOptions?.gotTimeout?.request
+                            const timeoutErrorMessage = typeof timeout === 'number'
+                                ? `Timeout awaiting authentication service for ${timeout}ms`
+                                : 'Authentication service timed out'
                             errorMessages.push(timeoutErrorMessage)
                             this.logger.error(this.getSafeErrorName(error))
                             break
@@ -436,6 +460,8 @@ export abstract class Strategy extends events.EventEmitter {
                 if (!user) {
                     const MISMATCH_NONCE = 'nonce mismatch'
                     const MISMATCH_STATE = 'state mismatch'
+                    const infoMessage = typeof info?.message === 'string' ? info.message : ''
+                    const errorMessage = typeof error?.message === 'string' ? error.message : ''
                     if (info?.message === INVALID_STATE_ERROR) {
                         if (!qstate) { // if state is not in query, then we can ignore
                             this.logger.log('Invalid state error, redirecting to default')
@@ -444,11 +470,11 @@ export abstract class Strategy extends events.EventEmitter {
                             errorMessages.push(LOGIN_BOOKMARK_ERROR)
                             return redirectWithFailure(errorMessages, INVALID_STATE_ERROR, AUTH.ROUTE.EXPIRED_LOGIN_LINK)
                         }
-                    } else if (info?.message.includes(MISMATCH_NONCE) || info?.message.includes(MISMATCH_STATE)) {
+                    } else if (infoMessage.includes(MISMATCH_NONCE) || infoMessage.includes(MISMATCH_STATE)) {
                         errorMessages.push(LOGIN_BOOKMARK_ERROR)
                         return redirectWithFailure(errorMessages, info.message, AUTH.ROUTE.EXPIRED_LOGIN_LINK)
                     } else if (
-                        error?.message.includes('did not find expected authorization request details in session')
+                        errorMessage.includes('did not find expected authorization request details in session')
                     ) {
                         errorMessages = [LOGIN_BOOKMARK_ERROR]
                         return redirectWithFailure(errorMessages, error.message, AUTH.ROUTE.EXPIRED_LOGIN_LINK)
@@ -583,13 +609,7 @@ export abstract class Strategy extends events.EventEmitter {
     }
 
     public initializeTrustProxy = (): void => {
-        this.router.use((req, _res, next) => {
-            if (req.app.get('trust proxy') !== true) {
-                req.app.set('trust proxy', true)
-                this.logger.log('trust proxy enabled')
-            }
-            next()
-        })
+        // Retain the public hook without overriding the consuming application's security policy.
     }
 
     /**

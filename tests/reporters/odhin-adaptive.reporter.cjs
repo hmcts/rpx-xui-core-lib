@@ -11,7 +11,7 @@ const OdhinReporter = odhinModule.default;
 const terminalStatusesNoRetry = ['passed', 'flaky', 'skipped', 'interrupted'];
 
 class OdhinAdaptiveReporter {
-  /** @param {Partial<import('odhin-reports-playwright/lib/types/execOptions.types').ExecOptions> & { lightweight?: boolean, profile?: boolean, runtimeHookTimeoutMs?: number, finalizationTimeoutMs?: number, trimFailedArtifacts?: boolean, requiredBrowserContracts?: Array<{projectName: string, title: string, feature: string}>, createInnerReporter?: (options: object) => import('@playwright/test/reporter').Reporter }} [options] */
+  /** @param {Partial<import('odhin-reports-playwright/lib/types/execOptions.types').ExecOptions> & { lightweight?: boolean, profile?: boolean, runtimeHookTimeoutMs?: number, finalizationTimeoutMs?: number, trimFailedArtifacts?: boolean, requiredBrowserContracts?: Array<{projectName: string, title: string, feature: string, file: string}>, createInnerReporter?: (options: object) => import('@playwright/test/reporter').Reporter }} [options] */
   constructor(options = {}) {
     for (const option of ['startServer', 'embedAssets', 'embedAttachments']) {
       if (options[option] !== undefined && options[option] !== false) {
@@ -106,7 +106,7 @@ class OdhinAdaptiveReporter {
 
   async onBegin(config, suite) {
     if (this.requiredBrowserContracts) {
-      this.requiredBrowserSnapshot = snapshotInventory(this.requiredBrowserContracts);
+      this.requiredBrowserSnapshot = snapshotInventory(this.requiredBrowserContracts, config);
       this.requiredBrowserSuite = suite;
     }
     if (typeof this.inner.onBegin === 'function') {

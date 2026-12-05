@@ -1,7 +1,7 @@
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ChangeDetectorRef, Component, DebugElement, ViewChild, ViewContainerRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { FormGroup } from '@angular/forms';
@@ -20,7 +20,11 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { SearchResultComponent, SearchResultModule, SearchResultView } from '@hmcts/rpx-xui-core-lib/case/search-results';
 
 import { PaletteModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/palette.module';
+import { WorkbasketFiltersModule as LegacyWorkbasketFiltersModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/workbasket-filters/workbasket-filters.module';
 import { connectFixtureViewer } from './search-viewer-session';
+import { WorkbasketFiltersComponent, WorkbasketFiltersModule, WORKBASKET_ALERTS, WORKBASKET_FILTER_STORAGE, WORKBASKET_INPUT_SOURCE, WORKBASKET_JURISDICTION } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import type { WorkbasketApplyEvent, WorkbasketInput, WorkbasketJurisdiction } from '@hmcts/rpx-xui-core-lib/case/workbasket-filters';
+import { ConditionalShowFormDirective } from '../../projects/core-lib/case/editor-source/lib/shared/directives/conditional-show/conditional-show-form.directive';
 import { FieldWriteComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-write.component';
 import { PaletteService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/palette.service';
 
@@ -31,20 +35,39 @@ const locked = '5555666677778888';
   standalone: false,
   template: `
     <ng-container #writer></ng-container>
+    @if (showWorkbasket) {
+      @if (legacyWorkbasket) {
+        <ccd-workbasket-filters [jurisdictions]="workbasketJurisdictions" [defaults]="workbasketDefaults" [resultsHeadingId]="workbasketHeadingId" (onApply)="appliedWorkbasketEvents.push($event)"></ccd-workbasket-filters>
+      } @else {
+        <rpx-workbasket-filters [jurisdictions]="workbasketJurisdictions" [defaults]="workbasketDefaults" [resultsHeadingId]="workbasketHeadingId"></rpx-workbasket-filters>
+      }
+    }
     @for (id of tables; track id) {
       <ccd-search-result [selectionEnabled]="true" [consumerSortingEnabled]="pages[id]?.delegated ?? true" [page]="pages[id]?.page ?? 1"
-        [jurisdiction]="jurisdiction" [caseType]="caseType" caseLinkUrlTemplate="/cases/case_id"
-        [paginationMetadata]="pages[id]?.metadata ?? pagination" [resultView]="pages[id]?.view ?? view"></ccd-search-result>
+        [jurisdiction]="jurisdiction" [caseType]="caseType" [preSelectedCases]="preSelectedCases" caseLinkUrlTemplate="/cases/case_id"
+        [paginationMetadata]="pages[id]?.metadata ?? pagination" [resultView]="pages[id]?.view ?? view"
+        (selection)="recordSelection($event)"></ccd-search-result>
     }
   `
 })
 class ResultsHost {
+  showWorkbasket = false;
+  legacyWorkbasket = false;
+  workbasketHeadingId?: string;
+  workbasketJurisdictions: WorkbasketJurisdiction[] = [];
+  workbasketDefaults?: { jurisdiction_id?: string; case_type_id?: string };
+  appliedWorkbasketEvents: WorkbasketApplyEvent[] = [];
   @ViewChild('writer', { read: ViewContainerRef, static: true }) writer: ViewContainerRef;
   tables = [0];
   pages: { page: number; delegated: boolean; metadata: { totalPagesCount: number; totalResultsCount: number }; view?: SearchResultView }[] = [];
+  preSelectedCases: SearchResultComponent['preSelectedCases'] = [];
+  selectionEvents: string[][] = [];
   jurisdiction = { id: 'TEST' } as SearchResultComponent['jurisdiction'];
   caseType = { id: 'Sample' } as SearchResultComponent['caseType'];
   pagination = { totalPagesCount: 1, totalResultsCount: 2 };
+  recordSelection(cases: SearchResultComponent['selectedCases']): void {
+    this.selectionEvents.push(cases.map(aCase => aCase.case_id));
+  }
   view: SearchResultView = Object.assign(new SearchResultView(), {
     columns: [{ case_field_id: 'reference', case_field_type: { id: 'Text', type: 'Text' }, label: 'Reference', order: 1 }],
     results: [
@@ -61,18 +84,36 @@ class ResultsHost {
 })
 class StandaloneResultsHost extends ResultsHost {}
 
-async function createTables({ count = 1, view, total = 2, activityUrl = '', withEditor = false, pages = [] }: {
-  count?: number; view?: SearchResultView; total?: number; activityUrl?: string; withEditor?: boolean; pages?: ResultsHost['pages'];
+async function createTables({ count = 1, view, total = 2, activityUrl = '', withEditor = false, pages = [], preSelectedCases = [], workbasketInputs = [], captureFixture }: {
+  captureFixture?: (fixture: ComponentFixture<ResultsHost>) => void;
+  count?: number; view?: SearchResultView; total?: number; activityUrl?: string; withEditor?: boolean; pages?: ResultsHost['pages']; workbasketInputs?: WorkbasketInput[];
+  preSelectedCases?: SearchResultComponent['preSelectedCases'];
 } = {}) {
   await TestBed.configureTestingModule({
-    imports: [SearchResultModule, ...(withEditor ? [StoreModule.forRoot({}), EffectsModule.forRoot([]), PaletteModule] : [])],
+    imports: [SearchResultModule, WorkbasketFiltersModule, LegacyWorkbasketFiltersModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), ...(withEditor ? [PaletteModule] : [])],
     declarations: [ResultsHost],
     providers: [
+      { provide: WORKBASKET_INPUT_SOURCE, useValue: { getWorkbasketInputs: () => of(workbasketInputs.map(input => ({ ...input, field: { ...input.field } }))) } },
+      { provide: WORKBASKET_JURISDICTION, useValue: { announceSelectedJurisdiction: (): void => undefined } },
+      { provide: WORKBASKET_ALERTS, useValue: { isPreserveAlerts: () => false, setPreserveAlerts: (): void => undefined } },
+      { provide: WORKBASKET_FILTER_STORAGE, useValue: {
+        getLocalStorage: (): string | null => null, setLocalStorage: (): void => undefined,
+        removeLocalStorage: (): void => undefined
+      } },
       provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
       CaseReferencePipe, AuthService, HttpService, HttpErrorService, LoadingService, DocumentManagementService,
       { provide: CasesService, useValue: {} },
-      { provide: WindowService, useValue: { openOnNewTabWithMessage: vi.fn() } },
-      { provide: RpxTranslationService, useValue: { language$: new BehaviorSubject('en'), getTranslation$: (value: string) => of(value) } },
+      { provide: WindowService, useValue: {
+        openOnNewTabWithMessage: vi.fn(), getLocalStorage: (): string | null => null,
+        setLocalStorage: vi.fn(), removeLocalStorage: vi.fn()
+      } },
+      { provide: RpxTranslationService, useValue: {
+        language$: new BehaviorSubject('en'),
+        getTranslation$: (value: string) => of(value),
+        getTranslationWithReplacements$: (value: string, replacements: Record<string, string> = {},
+          literals: Record<string, string> = {}) => of(value.replace(/%([\w]+)%/g, (_token: string, key: string) =>
+          literals[key] ?? replacements[key] ?? `%${key}%`))
+      } },
       { provide: AbstractAppConfig, useValue: {
         getActivityUrl: () => activityUrl, getActivityBatchCollectionDelayMs: () => 60_000,
         getActivityNexPollRequestMs: () => 60_000, getActivityMaxRequestPerBatch: () => 30, getActivityRetry: () => 0,
@@ -82,17 +123,142 @@ async function createTables({ count = 1, view, total = 2, activityUrl = '', with
       } }
     ]
   }).compileComponents();
+  connectFixtureViewer(TestBed.inject(Store));
   const fixture = TestBed.createComponent(ResultsHost);
   fixture.componentInstance.tables = Array.from({ length: count }, (_, i) => i);
   if (view) fixture.componentInstance.view = view;
   fixture.componentInstance.pages = pages;
+  fixture.componentInstance.preSelectedCases = preSelectedCases;
   fixture.componentInstance.pagination = { totalPagesCount: Math.ceil(total / 25), totalResultsCount: total };
   fixture.detectChanges();
   await fixture.whenStable();
+  captureFixture?.(fixture);
   return fixture.debugElement.queryAll(By.directive(SearchResultComponent));
 }
 
 describe('Search result table accessibility', () => {
+  it('renders projected workbasket fields, binds the core form and applies on Enter through the legacy adapter', async () => {
+    let fixture!: ComponentFixture<ResultsHost>;
+    const inputs: WorkbasketInput[] = [
+      {
+        label: 'Mode', order: 1,
+        field: { id: 'Mode', label: 'Mode', field_type: { id: 'Text', type: 'Text' }, value: '' }
+      },
+      {
+        label: 'District', order: 2,
+        field: { id: 'District', label: 'District', show_condition: 'Mode="expanded"',
+          field_type: { id: 'Text', type: 'Text' }, value: '' }
+      }
+    ];
+    await createTables({ withEditor: true, workbasketInputs: inputs, captureFixture: created => { fixture = created; } });
+    fixture.componentInstance.legacyWorkbasket = true;
+    fixture.componentInstance.showWorkbasket = true;
+    fixture.componentInstance.workbasketJurisdictions = [{
+      id: 'PROBATE', name: 'Probate', caseTypes: [{ id: 'Grant', name: 'Grant' }]
+    }];
+    fixture.componentInstance.workbasketDefaults = { jurisdiction_id: 'PROBATE', case_type_id: 'Grant' };
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const coreFilters = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    const conditionalNode = fixture.debugElement.queryAllNodes(By.directive(ConditionalShowFormDirective))[0];
+    expect(conditionalNode).toBeDefined();
+    const conditional = conditionalNode.injector.get(ConditionalShowFormDirective);
+    expect(conditional.formGroup).toBe(coreFilters.formGroup);
+    expect(conditional.contextFields.map(field => [field.id, field.show_condition])).toEqual([
+      ['Mode', undefined], ['District', 'Mode="expanded"']
+    ]);
+    const evaluatedFormValues: unknown[] = [];
+    const originalEvaluation = conditional.evalAllShowHideConditions.bind(conditional);
+    const evaluateConditions = vi.spyOn(conditional, 'evalAllShowHideConditions').mockImplementation(() => {
+      evaluatedFormValues.push(conditional.formGroup.getRawValue());
+      originalEvaluation();
+    });
+    let fields = Array.from(fixture.nativeElement.querySelectorAll('ccd-write-text-field input')) as HTMLInputElement[];
+    expect(fields).toHaveLength(2);
+    const conditionalControl = coreFilters.formGroup.get('District') as unknown as { caseField?: { hidden?: boolean } };
+    const conditionalField = fields[1].closest('ccd-field-write')?.firstElementChild as HTMLElement;
+    const districtWriter = fixture.debugElement.queryAll(By.directive(FieldWriteComponent))
+      .map(node => node.componentInstance as FieldWriteComponent).find(writer => writer.caseField.id === 'District');
+    expect(districtWriter?.caseField).toBe(conditionalControl.caseField);
+    expect(conditionalControl.caseField?.hidden).toBe(true);
+    expect(conditionalField.hidden).toBe(true);
+    const evaluationsBeforeInput = evaluateConditions.mock.calls.length;
+    await userEvent.fill(fields[0], 'expanded');
+    expect(coreFilters.formGroup.getRawValue()).toMatchObject({ Mode: 'expanded' });
+    await vi.waitFor(() => expect(evaluateConditions.mock.calls.length).toBeGreaterThan(evaluationsBeforeInput), { timeout: 1000 });
+    expect(evaluatedFormValues.at(-1)).toMatchObject({ Mode: 'expanded' });
+    await vi.waitFor(() => expect(conditionalControl.caseField?.hidden).toBe(false), { timeout: 1000 });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(conditionalField.hidden).toBe(false);
+    fields = Array.from(fixture.nativeElement.querySelectorAll('ccd-write-text-field input')) as HTMLInputElement[];
+    expect(fields).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).toContain('District');
+    expect(coreFilters.formGroup.get('District')).not.toBeNull();
+
+    fixture.componentInstance.appliedWorkbasketEvents.length = 0;
+    await userEvent.fill(fields[1], 'Local district');
+    await userEvent.keyboard('[Enter]');
+
+    expect(fixture.componentInstance.appliedWorkbasketEvents).toHaveLength(1);
+    const applied = fixture.componentInstance.appliedWorkbasketEvents[0];
+    expect(applied.selected.formGroup?.getRawValue()).toEqual({ Mode: 'expanded', District: 'Local district' });
+    expect(coreFilters.formGroup.getRawValue()).toEqual({ Mode: 'expanded', District: 'Local district' });
+  });
+
+  it('defaults Workbasket Apply focus to a rendered Core results heading', async () => {
+    let fixture!: ComponentFixture<ResultsHost>;
+    await createTables({ count: 1, captureFixture: created => { fixture = created; } });
+    fixture.componentInstance.showWorkbasket = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const heading = fixture.nativeElement.querySelector('caption h2') as HTMLElement;
+    expect(heading).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#search-result-heading__text')).toBeNull();
+    const filters = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    filters.selected.jurisdiction = { id: 'TEST', name: 'Test', caseTypes: [] };
+    filters.selected.caseType = { id: 'Sample', name: 'Sample', states: [] };
+    filters.selected.formGroup = new FormGroup({});
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.workbasket-filters-apply') as HTMLButtonElement;
+    button.focus();
+    await userEvent.keyboard('[Enter]');
+
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it.each([false, true])('moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter %s', async legacy => {
+    let fixture!: ComponentFixture<ResultsHost>;
+    await createTables({ count: 2, withEditor: legacy, captureFixture: created => { fixture = created; } });
+    fixture.componentInstance.legacyWorkbasket = legacy;
+    fixture.componentInstance.showWorkbasket = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const headings = Array.from(fixture.nativeElement.querySelectorAll('caption h2')) as HTMLElement[];
+    expect(headings).toHaveLength(2);
+    const filters = fixture.debugElement.query(By.directive(WorkbasketFiltersComponent)).componentInstance as WorkbasketFiltersComponent;
+    fixture.componentInstance.workbasketHeadingId = headings[1].id;
+    filters.selected.jurisdiction = { id: 'TEST', name: 'Test', caseTypes: [] };
+    filters.selected.caseType = { id: 'Sample', name: 'Sample', states: [] };
+    filters.selected.formGroup = new FormGroup({});
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const button = fixture.nativeElement.querySelector('.workbasket-filters-apply') as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    button.focus();
+    await userEvent.keyboard('[Enter]');
+    expect(document.activeElement).toBe(headings[1]);
+    expect(document.activeElement).not.toBe(headings[0]);
+  });
+
   it('names case selection and disables ineligible rows', async () => {
     const [fixture] = await createTables();
     const table = page.elementLocator(fixture.nativeElement);
@@ -110,11 +276,90 @@ describe('Search result table accessibility', () => {
     expect(sort).toHaveBeenCalledTimes(1);
   });
 
+  it('toggles local Toolkit sort direction and exposes it through aria-sort', async () => {
+    const view = Object.assign(new SearchResultView(), {
+      columns: [{ case_field_id: 'reference', case_field_type: { id: 'Text', type: 'Text' }, label: 'Reference', order: 1 }],
+      results: [
+        { case_id: 'CASE-A', case_fields: { reference: 'A' }, supplementary_data: {} },
+        { case_id: 'CASE-B', case_fields: { reference: 'B' }, supplementary_data: {} }
+      ]
+    });
+    const [fixture] = await createTables({ pages: [
+      { page: 1, delegated: false, metadata: { totalPagesCount: 1, totalResultsCount: 2 }, view }
+    ] });
+    const sort = page.elementLocator(fixture.nativeElement).getByRole('link', { name: 'Sort Reference' });
+    const header = fixture.nativeElement.querySelector('th[scope="col"]') as HTMLElement;
+
+    await userEvent.click(sort.element());
+    expect(header.getAttribute('aria-sort')).toBe('descending');
+    await userEvent.click(sort.element());
+    expect(header.getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  it('recognises the standardized space key in the legacy browser selection fallback', async () => {
+    const [fixture] = await createTables();
+    const component = fixture.componentInstance as SearchResultComponent;
+    Object.defineProperty(component, 'browserService', {
+      value: { isFirefox: () => true, isSafari: () => false, isIEOrEdge: () => false }
+    });
+    const select = vi.spyOn(component, 'changeSelection');
+
+    component.onKeyUp(new KeyboardEvent('keyup', { key: ' ' }), component.resultView.results[0]);
+
+    expect(select).toHaveBeenCalledExactlyOnceWith(component.resultView.results[0]);
+  });
+
   it('keeps selection labels local to each result table', async () => {
     const fixtures = await createTables({ count: 2 });
     const inputs = fixtures.flatMap(fixture => [...fixture.nativeElement.querySelectorAll('input[type=checkbox]')] as HTMLInputElement[]);
     expect(new Set(inputs.map(input => input.id)).size).toBe(inputs.length);
     for (const input of inputs) expect(input.labels?.[0]?.control).toBe(input);
+  });
+
+  it('selects only shareable results when toggling the page selection', async () => {
+    const [fixture] = await createTables();
+    const component = fixture.componentInstance as SearchResultComponent;
+    const emittedSelections: string[][] = [];
+    component.selection.subscribe(cases => emittedSelections.push(cases.map(aCase => aCase.case_id)));
+    const selectAll = fixture.nativeElement.querySelector('input[name="select-all"]') as HTMLInputElement;
+
+    await userEvent.click(selectAll);
+
+    expect(selectAll.checked).toBe(true);
+    expect(component.selectedCases.map(aCase => aCase.case_id)).toEqual([shareable]);
+    expect(emittedSelections.at(-1)).toEqual([shareable]);
+
+    await userEvent.click(selectAll);
+
+    expect(selectAll.checked).toBe(false);
+    expect(component.selectedCases).toEqual([]);
+    expect(emittedSelections.at(-1)).toEqual([]);
+  });
+
+  it('initializes duplicate preselected case IDs once', async () => {
+    const [fixture] = await createTables({ preSelectedCases: [
+      { case_id: shareable, case_fields: {}, supplementary_data: { orgs_assigned_users: [] } },
+      { case_id: shareable, case_fields: {}, supplementary_data: { orgs_assigned_users: [] } }
+    ] });
+    const component = fixture.componentInstance as SearchResultComponent;
+    const host = fixture.parent.componentInstance as ResultsHost;
+    expect(component.selectedCases.map(aCase => aCase.case_id)).toEqual([shareable]);
+    expect(host.selectionEvents).toEqual([[shareable]]);
+  });
+
+  it('preserves off-page selections while toggling the current page', async () => {
+    const offPage = '9999000011112222';
+    const [fixture] = await createTables({ preSelectedCases: [
+      { case_id: offPage, case_fields: {}, supplementary_data: { orgs_assigned_users: [] } }
+    ] });
+    const host = fixture.parent.componentInstance as ResultsHost;
+    const selectAll = fixture.nativeElement.querySelector('input[name="select-all"]') as HTMLInputElement;
+
+    await userEvent.click(selectAll);
+    expect(host.selectionEvents.at(-1)).toEqual([offPage, shareable]);
+
+    await userEvent.click(selectAll);
+    expect(host.selectionEvents.at(-1)).toEqual([offPage]);
   });
 });
 
@@ -163,6 +408,24 @@ describe('Search result pagination summary', () => {
     table.injector.get(ChangeDetectorRef).detectChanges();
     expect((table.nativeElement as HTMLElement).querySelectorAll('tbody > tr')).toHaveLength(24);
     expect(summary(table)).toBe('Showing 27 to 50 of 50 results');
+  });
+
+  it('recounts drafts for a new first-page result set but keeps the offset while paging', async () => {
+    const tables = await createTables({ pages: [
+      { page: 1, delegated: true, metadata: { totalResultsCount: 49, totalPagesCount: 2 }, view: viewWith(rows(10, 2)) }
+    ] });
+    const [table] = tables;
+    const component = table.componentInstance as SearchResultComponent;
+    const host = table.parent.componentInstance as ResultsHost;
+    expect(component.draftsCount).toBe(2);
+
+    host.pages[0] = { page: 2, delegated: true, metadata: { totalResultsCount: 49, totalPagesCount: 2 }, view: viewWith(rows(24)) };
+    table.parent.injector.get(ChangeDetectorRef).detectChanges();
+    expect(component.draftsCount).toBe(2);
+
+    host.pages[0] = { page: 1, delegated: true, metadata: { totalResultsCount: 20, totalPagesCount: 1 }, view: viewWith(rows(10)) };
+    table.parent.injector.get(ChangeDetectorRef).detectChanges();
+    expect(component.draftsCount).toBe(0);
   });
 
   it('does not display a range for an empty delegated result', async () => {
@@ -277,7 +540,10 @@ describe('Search result field rendering', () => {
         provideCoreMarkdown({ markedOptions: { provide: MARKED_OPTIONS, useValue: options } }),
         AuthService, HttpService, HttpErrorService, LoadingService,
         { provide: AbstractAppConfig, useValue: { getPaginationPageSize: () => 25, getActivityUrl: () => '' } },
-        { provide: RpxTranslationService, useValue: { language$: new BehaviorSubject('en'), getTranslation$: (text: string) => of(text) } }
+        { provide: RpxTranslationService, useValue: {
+          language$: new BehaviorSubject('en'), getTranslation$: (text: string) => of(text),
+          getTranslationWithReplacements$: (text: string) => of(text)
+        } }
       ]
     });
     const fixture = TestBed.createComponent(StandaloneResultsHost);

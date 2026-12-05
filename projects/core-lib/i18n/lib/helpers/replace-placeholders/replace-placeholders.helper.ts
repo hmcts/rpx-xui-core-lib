@@ -2,11 +2,8 @@ import { Replacements } from '../../rpx-translation.service';
 
 export const replacePlaceholders = (input: string, replacements: Replacements) => {
   Object.keys(replacements).forEach((key) => {
-    // Ideally use replaceAll here, but that isn't fully compatible with targeted browsers and packaging yet
     const search = `%${key}%`;
-    while (input.indexOf(search) !== -1) {
-      input = input.replace(search, replacements[key]);
-    }
+    input = input.split(search).join(replacements[key]);
   });
 
   return input;
@@ -15,8 +12,9 @@ export const replacePlaceholders = (input: string, replacements: Replacements) =
 // Helper method to split the phrase into components, preserving placeholders and text separately
 export const splitPhraseIntoComponents = (phrase: string, replacements: Record<string, string>): string[] => {
   const result: string[] = [];
-  const placeholders = Object.keys(replacements).map((key) => `%${key}%`);
+  const placeholders = Object.keys(replacements).map((key) => `%${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}%`);
   phrase = phrase.trim();
+  if (!placeholders.length) return phrase ? [phrase] : [];
 
   // Regular expression to match all placeholders in the phrase
   const placeholderRegex = new RegExp(placeholders.join('|'), 'g');

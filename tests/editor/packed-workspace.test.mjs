@@ -10,14 +10,14 @@ test('isolates the packed package and removes its source aliases', async () => {
   const root = await mkdtemp(join(tmpdir(), 'packed-workspace-test-'));
   let workspace;
   try {
-    for (const dir of ['projects', 'tests/editor', 'tests/browser', 'node_modules/@hmcts/rpx-xui-core-lib', 'node_modules/@hmcts/media-viewer', 'node_modules/example']) await mkdir(join(root, dir), { recursive: true });
+    for (const dir of ['projects', 'tests/editor', 'tests/i18n', 'tests/browser', 'node_modules/@hmcts/rpx-xui-core-lib', 'node_modules/@hmcts/media-viewer', 'node_modules/example']) await mkdir(join(root, dir), { recursive: true });
     await mkdir(join(root, 'projects/core-lib'), { recursive: true });
     await writeFile(join(root, 'projects/core-lib/package.json'), JSON.stringify({ name: '@hmcts/rpx-xui-core-lib', exports: { './node': './node.js' } }));
     for (const file of ['package.json', 'tsconfig.json']) await writeFile(join(root, file), '{}');
     const angular = { projects: { 'editor-tests': { architect: { build: { options: {} } } } } };
     await writeFile(join(root, 'angular.json'), JSON.stringify(angular));
     await mkdir(join(root, 'tests/reporters'), { recursive: true });
-    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs']) {
+    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs', 'tests/reporters/native-failure-screenshots.mjs']) {
       await writeFile(join(root, file), '// packed browser support\n');
     }
     const paths = {
@@ -36,6 +36,7 @@ test('isolates the packed package and removes its source aliases', async () => {
     };
     await writeFile(join(root, 'tests/editor/tsconfig.json'), JSON.stringify({ compilerOptions: { paths } }));
     await writeFile(join(root, 'tests/browser/worker-count.mjs'), 'export const configuredWorkerCount = () => 3;\n');
+    await writeFile(join(root, 'tests/i18n/translation.spec.ts'), 'export const packedI18nContract = true;\n');
     const consumer = join(root, 'consumer');
     const corePackage = 'node_modules/@hmcts/rpx-xui-core-lib';
     const editor = 'node_modules/ngx-editor';
@@ -54,7 +55,8 @@ test('isolates the packed package and removes its source aliases', async () => {
     const config = JSON.parse(await readFile(join(workspace, 'tests/editor/tsconfig.json'), 'utf8'));
     assert.deepEqual(config.compilerOptions.paths, {});
     assert.equal(await readFile(join(workspace, 'tests/browser/worker-count.mjs'), 'utf8'), 'export const configuredWorkerCount = () => 3;\n');
-    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs']) {
+    assert.equal(await readFile(join(workspace, 'tests/i18n/translation.spec.ts'), 'utf8'), 'export const packedI18nContract = true;\n');
+    for (const file of ['tests/vitest-setup.ts', 'tests/vitest-zoneless.providers.ts', 'tests/reporters/vitest-evidence-reporter.mjs', 'tests/reporters/native-failure-screenshots.mjs']) {
       assert.equal(await readFile(join(workspace, file), 'utf8'), '// packed browser support\n');
     }
     assert.deepEqual(JSON.parse(await readFile(join(root, 'tests/editor/tsconfig.json'), 'utf8')).compilerOptions.paths, paths);

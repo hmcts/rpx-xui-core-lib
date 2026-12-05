@@ -30,6 +30,7 @@
     <div class="govuk-checkboxes govuk-checkboxes--small govuk-checkboxes--conditional" data-module="govuk-checkboxes">
       <div class="govuk-radios__item">
         <input class="govuk-checkboxes__input" id="enter-language-manually" name="enter-language-manually" type="checkbox"
+          [checked]="isCheckboxEnabled"
           (change)="onEnterLanguageManually($event)">
         <label class="govuk-label govuk-checkboxes__label" for="enter-language-manually">
           {{searchLanguageInterpreterStep.CHECKBOX_LABEL | rpxTranslate}}

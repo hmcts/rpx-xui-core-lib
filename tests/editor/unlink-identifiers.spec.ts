@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { of, throwError } from 'rxjs';
-import { EventEmitter } from '@angular/core';
+import { describe, expect, it, vi } from 'vitest';
+import { of, Subject, Subscription, throwError } from 'rxjs';
+import { Component, EventEmitter, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -12,6 +12,14 @@ import { MultipageComponentStateService } from '../../projects/core-lib/case/edi
 import { UnLinkCasesComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component';
 
 export const registered = true;
+
+@Component({
+  template: '<ccd-unlink-cases #journey></ccd-unlink-cases><button type="button" (click)="journey.next()">Continue unlinking</button>',
+  standalone: false
+})
+class UnlinkJourneyTestHost {
+  @ViewChild(UnLinkCasesComponent) journey!: UnLinkCasesComponent;
+}
 
 describe('Unlink case migration contract', () => {
   it('accepts both standard and challenged-access case identifiers', () => {
@@ -37,6 +45,7 @@ describe('Unlink case migration contract', () => {
   it('reports a lookup failure without changing the linked cases', () => {
     const component = Object.create(UnLinkCasesComponent.prototype);
     component.linkedCases = [{ caseReference: '123' }];
+    component.requests = new Subscription();
     component.casesService = { getCaseViewV2: () => throwError(() => new Error('lookup failed')) };
     component.linkedCasesService = { casesToUnlink: [], linkedCases: component.linkedCases };
     component.notifyAPIFailure = new EventEmitter<boolean>();
@@ -46,6 +55,66 @@ describe('Unlink case migration contract', () => {
     expect(component.isServerError).toBe(true);
     expect(emitted).toEqual([true]);
     expect(component.linkedCases).toEqual([{ caseReference: '123' }]);
+  });
+
+  it('treats a response without the CaseLink field as unavailable instead of reading fields[0]', () => {
+    const component = Object.create(UnLinkCasesComponent.prototype);
+    component.requests = new Subscription();
+    const getAllLinkedCaseInformation = vi.fn();
+    component.notifyAPIFailure = new EventEmitter<boolean>();
+    component.linkedCasesService = { caseId: 'current', linkedCases: [], cachedFieldValues: null, caseFieldValue: [] };
+    component.casesService = { getCaseViewV2: () => of({ tabs: [{ id: 'caseLinksTab', fields: [{ id: 'notCaseLinks', value: 'wrong' }] }] }) };
+    component.getAllLinkedCaseInformation = getAllLinkedCaseInformation;
+
+    expect(() => component.getLinkedCases()).not.toThrow();
+    expect(component.linkedCases).toEqual([]);
+    expect(getAllLinkedCaseInformation).not.toHaveBeenCalled();
+  });
+
+  it('renders an error when any linked-case lookup fails', async () => {
+    const service = {
+      linkedCases: [{ caseReference: 'CASE-1' }, { caseReference: 'CASE-2' }],
+      casesToUnlink: [] as string[], getCaseName: () => 'Linked case'
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: (id: string) => id === 'CASE-1'
+          ? of({ case_id: id }) : throwError(() => new Error('linked case unavailable')) } },
+        { provide: LinkedCasesService, useValue: service }, MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Something went wrong');
+    fixture.destroy();
+  });
+
+  it('cancels a linked-case lookup when the unlink journey is destroyed', async () => {
+    const pendingLookup = new Subject<{ case_id: string }>();
+    const service = {
+      linkedCases: [{ caseReference: 'CASE-1' }],
+      casesToUnlink: [] as string[], getCaseName: () => 'Linked case'
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: () => pendingLookup } },
+        { provide: LinkedCasesService, useValue: service }, MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+    expect(pendingLookup.observed).toBe(true);
+    fixture.destroy();
+    expect(pendingLookup.observed).toBe(false);
+
+    pendingLookup.next({ case_id: 'CASE-1' });
+    pendingLookup.complete();
+    expect((service.linkedCases[0] as { caseName?: string }).caseName).toBeUndefined();
   });
 
   it('selects and clears the intended unlink case by its label or keyboard', async () => {
@@ -79,6 +148,49 @@ describe('Unlink case migration contract', () => {
     await userEvent.click(page.elementLocator(checkboxes[1].labels[0]));
     expect(service.casesToUnlink).toEqual(['1111222233334444']);
     expect(checkboxes.map(box => box.checked)).toEqual([true, false]);
+    fixture.destroy();
+  });
+
+  it('requires an unlink selection before continuing and clears the error after selecting a case', async () => {
+    const service = {
+      linkedCases: [{ caseReference: '1111222233334444' }, { caseReference: '5555666677778888' }],
+      casesToUnlink: [] as string[],
+      getCaseName: (response: { case_id: string }) => response.case_id.startsWith('1') ? 'First case' : 'Second case'
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent, UnlinkJourneyTestHost],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: (ref: string) => of({ case_id: ref }) } },
+        { provide: LinkedCasesService, useValue: service },
+        MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnlinkJourneyTestHost);
+    fixture.detectChanges();
+    const component = fixture.componentInstance.journey;
+    const outcomes: boolean[] = [];
+    component.linkedCasesStateEmitter.subscribe(state => outcomes.push(state.navigateToNextPage));
+
+    const root = fixture.nativeElement as HTMLElement;
+    await userEvent.click(page.elementLocator(root.querySelector('button')!));
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('#unlink-cases-error')?.textContent).toContain(
+      'Select a case to unlink before continuing'
+    );
+
+    const secondCase = (fixture.nativeElement as HTMLElement).querySelector<HTMLLabelElement>(
+      'label[for="case-reference-5555666677778888"]'
+    );
+    expect(secondCase).not.toBeNull();
+    await userEvent.click(page.elementLocator(secondCase!));
+    await userEvent.click(page.elementLocator(root.querySelector('button')!));
+    await fixture.whenStable();
+
+    expect(root.querySelector('#unlink-cases-error')).toBeNull();
+    expect(service.casesToUnlink).toEqual(['5555666677778888']);
+    expect(component.linkedCases.find(link => link.caseReference === '5555666677778888')?.unlink).toBe(true);
+    expect(outcomes).toEqual([false, true]);
     fixture.destroy();
   });
 

@@ -33,6 +33,16 @@ test('due-date displays urgency, date and accessible labels at cutoff boundaries
   await expect(badge).toHaveText('TODAY');
 });
 
+test('due-date counts calendar days instead of elapsed 24-hour periods', async ({ page }) => {
+  const dueInstant = page.getByLabel('Due instant', { exact: true });
+  const badge = page.locator('xuilib-due-date .due-date');
+
+  await dueInstant.fill('2026-02-09T17:00');
+  await expect(badge).toHaveText('+1 day');
+  await dueInstant.fill('2026-02-10T17:00');
+  await expect(badge).toHaveText('TODAY');
+});
+
 test('due-date updates urgency when thresholds change and high urgency wins', async ({ page }) => {
   const date = page.getByLabel('Due date', { exact: true });
   const high = page.getByLabel('High urgency cutoff');

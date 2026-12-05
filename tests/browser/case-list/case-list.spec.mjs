@@ -23,16 +23,22 @@ test('case list emits the page selection and displays the requested page', async
   await expect(table.getByText('Synthetic Case One', { exact: true })).toHaveCount(0);
 });
 
-test('case list exposes accessible selection names and has no duplicate checkbox IDs', async ({ page }) => {
+test('case list preserves legacy checkbox selectors and namespaces IDs across instances', async ({ page }) => {
   await page.goto('/case-list');
   await expect(page.getByRole('checkbox', { name: 'Select all cases in this list' })).toHaveCount(4);
   await expect(page.getByRole('checkbox', { name: 'Select case case-2001' })).toBeVisible();
+  await expect(page.locator('#select-case-1001')).toHaveCount(1);
+  await expect(page.locator('#select-all')).toHaveCount(1);
+  await expect(page.locator('#select-secondary-case-2001')).toHaveCount(1);
+  await expect(page.locator('#select-secondary-1')).toHaveCount(1);
+  await expect(page.locator('#select-secondary-2')).toHaveCount(1);
+  await expect(page.locator('#select-all-secondary')).toHaveCount(1);
 
-  const duplicateIds = await page.locator('input[type="checkbox"][id]').evaluateAll(inputs => {
+  const checkboxIds = await page.locator('input[type="checkbox"]').evaluateAll(inputs => {
     const ids = inputs.map(input => input.id);
-    return ids.filter((id, index) => ids.indexOf(id) !== index);
+    return { missing: ids.filter(id => !id), duplicates: ids.filter((id, index) => ids.indexOf(id) !== index) };
   });
-  expect(duplicateIds).toEqual([]);
+  expect(checkboxIds).toEqual({ missing: [], duplicates: [] });
 
   const emptyTable = page.getByRole('table', { name: 'Empty cases' });
   const unspecifiedTable = page.getByRole('table', { name: 'Unspecified cases' });

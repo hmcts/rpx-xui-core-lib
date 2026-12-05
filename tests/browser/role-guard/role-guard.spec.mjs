@@ -8,7 +8,6 @@ test('role guard waits for initialized roles and redirects routes without a matc
   await expect(page.getByRole('heading', { name: 'Staff route' })).not.toBeVisible();
 
   await page.getByRole('button', { name: 'Load staff-admin role' }).click();
-  await page.getByRole('button', { name: 'Open staff route' }).click();
   await expect(page).toHaveURL(/\/role-guard\/staff$/);
   await expect(page.getByRole('heading', { name: 'Staff route' })).toBeVisible();
 

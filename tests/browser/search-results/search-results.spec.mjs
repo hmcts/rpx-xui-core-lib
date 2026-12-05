@@ -62,3 +62,41 @@ test('search results gallery emits delegated sort and page changes', async ({ pa
   await expect(rows).toHaveCount(24);
   await expect(result.locator('[data-test="search-result-summary__text"]')).toHaveText('Showing 26 to 49 of 49 results');
 });
+
+test('search results gallery translates every column heading while keeping case values unchanged', async ({ page }) => {
+  const fieldTypes = ['Text', 'Number', 'Date', 'DateTime', 'Complex', 'Label', 'FixedList'];
+  const requestedPhrases = [];
+  await page.route('**/translations/cy', route => {
+    const translations = {
+      Reference: 'Cyfeirnod',
+      Party: 'Plaid',
+      Date: 'Dyddiad',
+      Summary: 'Crynodeb',
+      'Safe emphasis': 'TRANSLATED USER CONTENT'
+    };
+    for (const fieldType of fieldTypes) translations[`Party ${fieldType}`] = `Plaid ${fieldType}`;
+    const phrases = route.request().postDataJSON().phrases;
+    requestedPhrases.push(...phrases);
+    return route.fulfill({ json: { translations: Object.fromEntries(phrases.map(phrase => [phrase, translations[phrase] ?? phrase])) } });
+  });
+
+  await page.goto('/search-results?mode=local');
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase('RpxTranslations');
+    request.onsuccess = () => resolve();
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('Translation database deletion was blocked'));
+  }));
+
+  for (const fieldType of fieldTypes) {
+    await page.goto(`/search-results?mode=local&headingType=${fieldType}`);
+    await page.getByRole('button', { name: 'Cymraeg' }).click();
+
+    const result = page.locator('ccd-search-result');
+    await expect.poll(() => requestedPhrases).toEqual(expect.arrayContaining([`Party ${fieldType}`]));
+    expect(requestedPhrases).not.toContain('Safe emphasis');
+    await expect(result.locator('.search-result-column-label')).toHaveText(['Cyfeirnod', 'Plaid', 'Dyddiad', 'Crynodeb', `Plaid ${fieldType}`]);
+    await expect(result.locator('table > tbody').first()).toContainText('Safe emphasis');
+    await expect(result.locator('table > tbody').first()).not.toContainText('TRANSLATED USER CONTENT');
+  }
+});

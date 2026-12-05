@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import { xuiNode, XuiNode } from './xuiNode.class'
 import { Router, Response } from 'express'
 import { XuiNodeOptions } from './xuiNodeOptions.interface'
@@ -5,6 +6,8 @@ import { XuiNodeMiddlewareInterface } from './xuiNodeMiddleware.interface'
 import { createMock } from '@golevelup/ts-jest';
 import { createMockPassportRequest } from './test/passportRequest.mock'
 import { Strategy } from '../../auth/models/strategy.class'
+import { OpenID } from '../../auth/oidc/models/openid.class'
+import { Issuer } from 'openid-client'
 import { XuiLogger } from '../util/debug.logger'
 
 class DelayedStrategy extends Strategy {
@@ -188,10 +191,41 @@ test('applyMiddlewareLayer() should call importMiddleware with the baseDir and m
     expect(spyOnImportMiddleware).toHaveBeenCalledWith(middleware)
 })
 
-test('importMiddleware should throw error', async () => {
-    await xuiNode.importMiddleware('invalidMiddleware').catch((error) => {
-        expect(error.message).toEqual('unknown middleware')
+test('applyMiddleware waits for the middleware readiness check by default', async () => {
+    let release: () => void = () => {}
+    const readiness = new Promise<void>((resolve) => { release = resolve })
+    const middleware = Object.assign(new EventEmitter(), {
+        getEvents: () => [],
+        configure: () => jest.fn(),
+        waitUntilReady: () => readiness,
     })
+    const node = new XuiNode(createRouter(), [], createMock<typeof console>())
+    jest.spyOn(node, 'importMiddleware').mockResolvedValue({ redisStore: middleware } as never)
+    const pending = node.applyMiddleware('session', { session: { redisStore: {} } } as XuiNodeOptions)
+    let settled = false
+    void pending.then(() => { settled = true }, () => { settled = true })
+    await new Promise<void>((resolve) => setImmediate(resolve))
+
+    expect(settled).toBe(false)
+    release()
+    await expect(pending).resolves.toBeUndefined()
+})
+
+test('applyMiddleware rejects when a middleware readiness check rejects', async () => {
+    const error = new Error('middleware readiness failed')
+    const middleware = Object.assign(new EventEmitter(), {
+        getEvents: () => [],
+        configure: () => jest.fn(),
+        waitUntilReady: () => Promise.reject(error),
+    })
+    const node = new XuiNode(createRouter(), [], createMock<typeof console>())
+    jest.spyOn(node, 'importMiddleware').mockResolvedValue({ redisStore: middleware } as never)
+
+    await expect(node.applyMiddleware('session', { session: { redisStore: {} } } as XuiNodeOptions)).rejects.toBe(error)
+})
+
+test('importMiddleware should throw error', async () => {
+    await expect(xuiNode.importMiddleware('invalidMiddleware')).rejects.toThrow('unknown middleware')
 })
 
 test('importMiddleware should return auth', async () => {
@@ -222,6 +256,28 @@ test('proxyEvents ', () => {
     expect(spyOnMiddleware).toHaveBeenCalledWith()
     expect(spyOnXuinode).toHaveBeenCalledWith('event1')
     expect(spyOnXuinode).toHaveBeenCalledWith('event2')
+})
+
+test('proxyEvents forwards a listened middleware event with the original arguments', () => {
+    const instance = new XuiNode(Router(), [], createMock<XuiLogger>())
+    const middleware = Object.assign(new EventEmitter(), { getEvents: () => ['listened', 'unlistened'] })
+    const listener = jest.fn()
+    const payload = { value: 'original' }
+    const callback = jest.fn()
+    instance.on('listened', listener)
+
+    instance.proxyEvents(middleware)
+
+    expect(middleware.listenerCount('listened')).toBe(1)
+    expect(middleware.listenerCount('unlistened')).toBe(0)
+    middleware.emit('unlistened', payload, callback)
+    expect(listener).not.toHaveBeenCalled()
+    middleware.emit('listened', payload, callback)
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(listener).toHaveBeenCalledWith(payload, callback)
+    expect(listener.mock.calls[0][0]).toBe(payload)
+    expect(listener.mock.calls[0][1]).toBe(callback)
+    expect(callback).not.toHaveBeenCalled()
 })
 
 test('defaultAuthenticate, fake authenticated', () => {
@@ -258,4 +314,43 @@ test('defaultAuthenticate, unauthenticated', () => {
     expect(resp.status).toHaveBeenCalledWith(401)
     expect(resp.send).toHaveBeenCalledWith({ message: 'Unauthorized' })
     expect(next).not.toHaveBeenCalled()
+})
+
+
+test('a recovered discovery dependency admits concurrent requests without registering middleware again', async () => {
+    const logger = createMock<typeof console>()
+    const authRouter = createRouter()
+    const nodeRouter = createRouter()
+    const strategy = new OpenID(authRouter, logger)
+    const unavailable = Object.assign(new Error('synthetic discovery unavailable'), { code: 'ECONNREFUSED' })
+    const issuer = new Issuer({ issuer: 'https://idam.test', authorization_endpoint: 'https://idam.test/auth', token_endpoint: 'https://idam.test/token' })
+    const discover = jest.spyOn(strategy, 'discoverIssuer').mockRejectedValueOnce(unavailable).mockRejectedValueOnce(unavailable).mockResolvedValue(issuer)
+    const useStrategy = jest.spyOn(strategy, 'useStrategy').mockImplementation(() => {})
+    for (const method of ['serializeUser', 'deserializeUser', 'initializeTrustProxy', 'initializePassport', 'initializeSession', 'initializeKeepAlive', 'initialiseCSRF', 'addHeaders'] as const) {
+        jest.spyOn(strategy, method).mockImplementation(() => {})
+    }
+    const xuiNode = new XuiNode(nodeRouter, ['auth'], logger)
+    jest.spyOn(xuiNode, 'importMiddleware').mockResolvedValue({ oidc: strategy } as unknown as Awaited<ReturnType<typeof xuiNode.importMiddleware>>)
+    const configure = jest.spyOn(strategy, 'configure')
+    const handler = xuiNode.configure({ auth: { oidc: authOptions } } as XuiNodeOptions)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    await expect(strategy.waitUntilReady()).rejects.toBe(unavailable)
+    const failed = jest.fn()
+    handler(createMockPassportRequest(null), createMock<Response>(), failed)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(failed).toHaveBeenCalledWith(unavailable)
+    expect(nodeRouter).not.toHaveBeenCalled()
+    handler(createMockPassportRequest(null), createMock<Response>(), failed)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(discover).toHaveBeenCalledTimes(2)
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 60000)
+    const next = jest.fn()
+    for (let index = 0; index < 10; index += 1) handler(createMockPassportRequest(null), createMock<Response>(), next)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(nodeRouter).toHaveBeenCalledTimes(10)
+    expect(next).not.toHaveBeenCalled()
+    expect(discover).toHaveBeenCalledTimes(3)
+    expect(useStrategy).toHaveBeenCalledTimes(1)
+    expect(configure).toHaveBeenCalledTimes(1)
+    expect(nodeRouter.use).toHaveBeenCalledTimes(1)
 })

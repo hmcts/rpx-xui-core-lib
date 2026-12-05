@@ -49,6 +49,9 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
   private getChildren = (node: DocumentTreeNode) => of(node.children);
   public nestedChildren = (_: number, nodeData: DocumentTreeNode) => nodeData.children;
   public hasNestedChildren = (index: number, nodeData: DocumentTreeNode): boolean => !!this.nestedChildren(index, nodeData);
+  public isSelectedNode(node: DocumentTreeNode): boolean {
+    return this.selectedNodeItem === node || (!!this.selectedNodeItem?.id && this.selectedNodeItem.id === node.id);
+  }
   public get documentCount() {
     if (this.nestedDataSource?.length) {
       return this.nestedDataSource.reduce((acc, item) => {
@@ -120,12 +123,17 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
     });
   }
 
-  public generateTreeData(categories: CaseFileViewCategory[]): DocumentTreeNode[] {
-    return categories.reduce((tree, node) => {
+  public generateTreeData(categories: CaseFileViewCategory[], parentIdentity: string[] = []): DocumentTreeNode[] {
+    return categories.reduce((tree, node, index) => {
+      const identity = [...parentIdentity, node.category_id || `${node.category_name}:${index}`];
       const newDocumentTreeNode = new DocumentTreeNode();
+      newDocumentTreeNode.id = `folder:${identity.map(encodeURIComponent).join('/')}`;
       newDocumentTreeNode.name = node.category_name;
       newDocumentTreeNode.type = DocumentTreeNodeType.FOLDER;
-      newDocumentTreeNode.children = [...this.generateTreeData(node.sub_categories), ...this.getDocuments(node.documents)];
+      newDocumentTreeNode.children = [
+        ...this.generateTreeData(node.sub_categories, identity),
+        ...this.getDocuments(node.documents, identity)
+      ];
       newDocumentTreeNode.category_order = node.category_order;
 
       return [
@@ -135,10 +143,16 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
     }, []);
   }
 
-  public getDocuments(documents: CaseFileViewDocument[]): DocumentTreeNode[] {
+  public getDocuments(documents: CaseFileViewDocument[], parentIdentity: string[] = []): DocumentTreeNode[] {
     const documentsToReturn: DocumentTreeNode[] = [];
+    const duplicateCounts = new Map<string, number>();
     documents.forEach(document => {
       const documentTreeNode = new DocumentTreeNode();
+      const identity = JSON.stringify([document.document_binary_url ?? '', document.attribute_path ?? '',
+        document.document_filename ?? '', document.upload_timestamp?.toString() ?? '']);
+      const duplicateIndex = duplicateCounts.get(identity) ?? 0;
+      duplicateCounts.set(identity, duplicateIndex + 1);
+      documentTreeNode.id = `document:${[...parentIdentity, identity, String(duplicateIndex)].map(encodeURIComponent).join('/')}`;
       documentTreeNode.name = document.document_filename;
       documentTreeNode.type = DocumentTreeNodeType.DOCUMENT;
       documentTreeNode.document_filename = document.document_filename;
@@ -157,8 +171,14 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
 
   public getUncategorisedDocuments(uncategorisedDocuments: CaseFileViewDocument[]): DocumentTreeNode {
     const documents: DocumentTreeNode[] = [];
+    const duplicateCounts = new Map<string, number>();
     uncategorisedDocuments.forEach(document => {
       const documentTreeNode = new DocumentTreeNode();
+      const identity = JSON.stringify([document.document_binary_url ?? '', document.attribute_path ?? '',
+        document.document_filename ?? '', document.upload_timestamp?.toString() ?? '']);
+      const duplicateIndex = duplicateCounts.get(identity) ?? 0;
+      duplicateCounts.set(identity, duplicateIndex + 1);
+      documentTreeNode.id = `document:uncategorised/${[identity, String(duplicateIndex)].map(encodeURIComponent).join('/')}`;
       documentTreeNode.name = document.document_filename;
       documentTreeNode.type = DocumentTreeNodeType.DOCUMENT;
       documentTreeNode.document_filename = document.document_filename;
@@ -173,6 +193,7 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
     });
 
     const uncategorisedNode = new DocumentTreeNode();
+    uncategorisedNode.id = 'folder:uncategorised';
     uncategorisedNode.name = CaseFileViewFolderComponent.UNCATEGORISED_DOCUMENTS_TITLE;
     uncategorisedNode.type = DocumentTreeNodeType.FOLDER;
     uncategorisedNode.children = documents;
@@ -241,13 +262,16 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
         }
         break;
       case ('download'):
-        // Create a URL from the document_binary_url property (absolute URL) and use the path portion (relative URL).
-        // This is necessary because the Manage Cases application will automatically apply a proxy to the request, with
-        // the correct remote endpoint
-        this.downloadFile(new URL(documentTreeNode.document_binary_url).pathname, documentTreeNode.document_filename);
+        const downloadUrl = this.getDocumentActionUrl(documentTreeNode);
+        if (downloadUrl) {
+          this.downloadFile(downloadUrl, documentTreeNode.document_filename);
+        }
         break;
       case ('print'):
-        this.printDocument(new URL(documentTreeNode.document_binary_url).pathname);
+        const printUrl = this.getDocumentActionUrl(documentTreeNode);
+        if (printUrl) {
+          this.printDocument(printUrl);
+        }
         break;
       default:
         return;
@@ -275,12 +299,13 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
   public updateNodeData(data: DocumentTreeNode[]): void {
     const prevSelected = this.nestedTreeControl.expansionModel.selected.map(
       (item) => {
-        return item.name;
+        return item.id;
       });
 
     this.nestedTreeControl.collapseAll();
     this.nestedDataSource = data.map((item) => {
       const newDocumentTreeNode = new DocumentTreeNode();
+      newDocumentTreeNode.id = item.id;
       newDocumentTreeNode.name = item.name;
       newDocumentTreeNode.type = item.type;
       newDocumentTreeNode.children = item.children;
@@ -292,7 +317,7 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
       return item.flattenedAll;
     }).flat();
     const newObjects = flattenedArray.filter((item) => {
-      return prevSelected.includes(item.name);
+      return item.id && prevSelected.includes(item.id);
     });
     newObjects.forEach(object => this.nestedTreeControl.expand(object));
   }
@@ -306,6 +331,7 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
     const dialogRef = this.dialog.open(CaseFileViewFolderSelectorComponent, {
       data: { categories: this.categories, document: node }
     });
+    dialogRef.componentRef?.changeDetectorRef.detectChanges();
 
     dialogRef.afterClosed().subscribe(newCatId => {
       if (newCatId) {
@@ -316,7 +342,12 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
 
   public printDocument(url: string): void {
     const printWindow = window.open(url);
-    printWindow.print();
+    if (!printWindow) {
+      this.windowService.alert('The print window was blocked. Allow pop-ups for this site and try again.');
+      return;
+    }
+    printWindow.opener = null;
+    printWindow.addEventListener('load', () => printWindow.print(), { once: true });
   }
 
   public downloadFile(url: string, downloadFileName: string): void {
@@ -327,5 +358,22 @@ export class CaseFileViewFolderComponent implements OnInit, OnDestroy {
     a.download = downloadFileName;
     a.click();
     a.remove();
+  }
+
+  private getDocumentActionUrl(documentTreeNode: DocumentTreeNode): string | undefined {
+    const transformedUrl = this.documentManagementService.getDocumentBinaryUrl({
+      document_binary_url: documentTreeNode.document_binary_url,
+      document_filename: documentTreeNode.document_filename,
+      content_type: documentTreeNode.content_type
+    });
+    if (!transformedUrl) {
+      return undefined;
+    }
+    try {
+      const resolvedUrl = new URL(transformedUrl, window.location.origin);
+      return `${resolvedUrl.pathname}${resolvedUrl.search}`;
+    } catch {
+      return undefined;
+    }
   }
 }

@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { CaseView, CaseField, CasesService, CaseLinkResponse, LinkedCasesResponse } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { LovRefDataModel } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { LinkedCasesService } from '../../services/linked-cases.service';
@@ -12,7 +12,7 @@ import { LinkedCasesService } from '../../services/linked-cases.service';
   standalone: false
 })
 
-export class LinkedCasesFromTableComponent implements OnInit, AfterViewInit {
+export class LinkedCasesFromTableComponent implements OnInit, OnDestroy {
   private static readonly CASE_NAME_MISSING_TEXT = 'Case name missing';
   private static readonly CASE_CONSOLIDATED_REASON_CODE = 'CLRC015';
   private static readonly CASE_PROGRESS_REASON_CODE = 'CLRC016';
@@ -33,6 +33,7 @@ export class LinkedCasesFromTableComponent implements OnInit, AfterViewInit {
   public noLinkedCases = true;
   public isServerError = false;
   public isServerReasonCodeError = false;
+  private refreshSubscription: Subscription;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -41,12 +42,6 @@ export class LinkedCasesFromTableComponent implements OnInit, AfterViewInit {
     ) {
   }
 
-  public ngAfterViewInit(): void {
-    const labelField = document.getElementsByClassName('case-viewer-label');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
-    }
-  }
 
   public ngOnInit(): void {
     this.fetchPageData();
@@ -54,10 +49,19 @@ export class LinkedCasesFromTableComponent implements OnInit, AfterViewInit {
       this.linkedCasesService.caseDetails = this.route.snapshot.data.case;
     }
     this.isServerReasonCodeError = this.linkedCasesService.isServerReasonCodeError;
+    this.refreshSubscription = this.linkedCasesService.refreshRequests.subscribe(() => {
+      this.isServerReasonCodeError = this.linkedCasesService.isServerReasonCodeError;
+      this.fetchPageData();
+    });
+  }
+
+  public ngOnDestroy(): void {
+    this.refreshSubscription?.unsubscribe();
   }
 
   public fetchPageData() {
     this.caseId = this.route.snapshot.data.case.case_id;
+    this.isServerError = false;
     this.getLinkedCases().subscribe({
       next: response => {
         this.isServerError = false;

@@ -41,6 +41,31 @@ describe('RpxTranslatePipe', () => {
   });
 
   describe('transform', () => {
+    it('keeps one stream across equivalent render arguments and observes in-place changes', () => {
+      const first = new Subject<string>();
+      const second = new Subject<string>();
+      translationServiceMock.getTranslationWithReplacements$
+        .mockImplementation((_phrase, values) => values.COUNT === '1' ? first : second);
+      const values = { COUNT: '1' };
+      expect(pipe.transform('%COUNT% items', values)).toBeNull();
+      first.next('one');
+      expect(pipe.transform('%COUNT% items', { COUNT: '1' })).toBe('one');
+      expect(translationServiceMock.getTranslationWithReplacements$).toHaveBeenCalledTimes(1);
+      values.COUNT = '2';
+      expect(pipe.transform('%COUNT% items', values)).toBeNull();
+      expect(first.observed).toBe(false);
+      expect(second.observed).toBe(true);
+    });
+
+    it('releases the previous phrase when its rendered value becomes blank', () => {
+      const phrase = new Subject<string>();
+      translationServiceMock.getTranslation$.mockReturnValue(phrase);
+      pipe.transform('Notice');
+      expect(phrase.observed).toBe(true);
+      expect(pipe.transform('')).toBeNull();
+      expect(phrase.observed).toBe(false);
+    });
+
     it('shows asynchronous updates and releases the previous input stream', () => {
       const notice = new Subject<string>();
       const hearing = new Subject<string>();

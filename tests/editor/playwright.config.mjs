@@ -7,7 +7,7 @@ const port = Number(process.env.CORE_EDITOR_PORT || 4315);
 
 export default defineConfig({
   testDir: '.',
-  testMatch: 'runner.spec.mjs',
+  testMatch: ['runner.spec.mjs', 'file-view-read.spec.mjs', 'case-printer.spec.mjs'],
   outputDir: `${root}/test-results/editor/browser`,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
@@ -15,7 +15,7 @@ export default defineConfig({
   workers: configuredWorkerCount(),
   reporter: [['list'], ['junit', { outputFile: `${root}/test-results/editor/driver-junit.xml` }], ['json', { outputFile: `${root}/test-results/editor/driver.json` }]],
   projects: [{ name: 'chromium' }],
-  use: { browserName: 'chromium', baseURL: `http://127.0.0.1:${port}`, trace: 'retain-on-failure' },
+  use: { browserName: 'chromium', baseURL: `http://127.0.0.1:${port}`, acceptDownloads: true, trace: 'retain-on-failure' },
   webServer: {
     command: `node tests/editor/start.mjs ${port}`,
     cwd: root,

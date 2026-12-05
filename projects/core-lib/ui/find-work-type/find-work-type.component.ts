@@ -30,7 +30,7 @@ export class FindWorkTypeComponent implements OnInit, OnDestroy {
   private formSubmissionEventSubscription: Subscription;
 
   public get disabled(): boolean {
-    return this.pDisabled;
+    return this.pDisabled && this.disableInputField;
   }
 
   @Input()
@@ -39,7 +39,7 @@ export class FindWorkTypeComponent implements OnInit, OnDestroy {
       this.searchWorkTypeComponent.resetSearchTerm();
       this.removeSelectedValues();
     }
-    this.pDisabled = this.disableInputField === true ? true : null;
+    this.pDisabled = Boolean(value);
   }
 
   public get services(): string[] {

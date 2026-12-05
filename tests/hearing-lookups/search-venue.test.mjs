@@ -168,3 +168,170 @@ test('new raw venue input cancels before debounce and destruction prevents its p
   await new Promise(resolve => setTimeout(resolve, 550));
   assert.equal(requests.length, 1);
 });
+
+for (const array of [false, true]) test(`venue preserves typed text on unchanged ${array ? 'FormArray' : 'FormControl'} validation and clears it on reset`, () => {
+  const component = make();
+  const control = array ? new FormArray([]) : new FormControl(null);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('Unselected partial', { emitEvent: false });
+    component.search('Unselected partial');
+    control.setValidators(() => ({ selectionRequired: true }));
+    control.updateValueAndValidity();
+    assert.equal(component.searchControl.value, 'Unselected partial');
+    assert.equal(control.hasError('selectionRequired'), true);
+    assert.equal(control.dirty, true);
+    control.reset();
+    assert.equal(component.searchControl.value, '');
+    assert.equal(control.pristine, true);
+  } finally { component.ngOnDestroy(); }
+});
+
+test('venue marks a raw input dirty before debounce so immediate validation preserves its text', () => {
+  const component = make();
+  const control = new FormControl(null);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('Al', { emitEvent: false });
+    component.onKeyUp(inputEvent('Al'));
+    assert.equal(control.dirty, true);
+    control.updateValueAndValidity();
+    assert.equal(component.searchControl.value, 'Al');
+  } finally { component.ngOnDestroy(); }
+});
+
+test('venue parent reset cancels an input still waiting for debounce', async () => {
+  const terms = [];
+  const component = make({ searchLocations(...args) { terms.push(args); return new Observable(); } });
+  const control = new FormControl(null);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('Pending term', { emitEvent: false });
+    component.onKeyUp(inputEvent('Pending term'));
+    control.reset();
+    assert.equal(component.searchControl.value, '');
+    await new Promise(resolve => setTimeout(resolve, 550));
+    assert.deepEqual(terms, []);
+    assert.equal(control.pristine, true);
+    assert.equal(component.searchInProgress, false);
+  } finally { component.ngOnDestroy(); }
+});
+
+test('venue resets active lookup ownership and ignores its late response', () => {
+  const response = new Subject();
+  let released = false;
+  const component = make({ searchLocations: () => new Observable(subscriber => {
+    const subscription = response.subscribe(subscriber);
+    return () => { released = true; subscription.unsubscribe(); };
+  }) });
+  const control = new FormControl(null);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('Pending term', { emitEvent: false });
+    component.search('Pending term');
+    control.reset();
+    assert.equal(released, true);
+    response.next([location('first', 'Same Court')]);
+    assert.deepEqual(component.displayedLocations, []);
+    assert.equal(component.searchControl.value, '');
+    assert.equal(component.showAutocomplete, false);
+    assert.equal(component.searchInProgress, false);
+  } finally { component.ngOnDestroy(); }
+});
+
+test('venue preserves a cleared raw input during validation before debounce', () => {
+  const component = make();
+  const initial = location('first', 'Same Court');
+  const control = new FormControl(initial);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('', { emitEvent: false });
+    component.onKeyUp(inputEvent(''));
+    control.updateValueAndValidity();
+    assert.equal(control.dirty, true);
+    assert.equal(component.searchControl.value, '');
+  } finally { component.ngOnDestroy(); }
+});
+
+test('venue refreshes a changed parent identity even when its display label is unchanged', () => {
+  const initial = location('first', 'Same Court');
+  const component = make();
+  const control = new FormControl(initial);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('Replacement query', { emitEvent: false });
+    component.search('Replacement query');
+    const replacement = { ...initial, epimms_id: 'second' };
+    control.setValue(replacement);
+    assert.equal(control.value, replacement);
+    assert.equal(component.searchControl.value, 'Same Court');
+  } finally { component.ngOnDestroy(); }
+});
+
+test('venue unchanged validation preserves the pending debounced query', async () => {
+  const terms = [];
+  const component = make({ searchLocations(...args) { terms.push(args); return new Observable(); } });
+  const control = new FormControl(null);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('Partial query', { emitEvent: false });
+    component.onKeyUp(inputEvent('Partial query'));
+    control.updateValueAndValidity();
+    assert.equal(component.searchControl.value, 'Partial query');
+    await new Promise(resolve => setTimeout(resolve, 550));
+    assert.equal(terms.length, 1);
+    assert.equal(terms[0][2], 'Partial query');
+    assert.equal(control.dirty, true);
+  } finally { component.ngOnDestroy(); }
+});
+
+test('venue changed identity cancels pending input even when its display label matches', async () => {
+  const terms = [];
+  const component = make({ searchLocations(...args) { terms.push(args); return new Observable(); } });
+  const initial = location('first', 'Same Court');
+  const control = new FormControl(initial);
+  component.control = control;
+  component.ngOnInit();
+  try {
+    component.searchControl.setValue('Same Court', { emitEvent: false });
+    component.onKeyUp(inputEvent('Same Court'));
+    const replacement = { ...initial, epimms_id: 'second' };
+    control.setValue(replacement);
+    await new Promise(resolve => setTimeout(resolve, 550));
+    assert.deepEqual(terms, []);
+    assert.equal(control.value, replacement);
+    assert.equal(component.showAutocomplete, false);
+  } finally { component.ngOnDestroy(); }
+});
+
+// CommonLib880125ee empty-search contract; Angular reset yields null, not a fabricated empty string.
+for (const [label, term] of [['undefined', undefined], ['empty string', '']]) test(`venue ${label} search resets its own selected control and clears options`, () => {
+  let requests = 0;
+  const component = make({ searchLocations: () => { ++requests; return new Observable(); } });
+  component.ngOnInit();
+  const control = component.findLocationFormGroup.controls.locationSelectedFormControl;
+  try {
+    const selected = location('selected', 'Selected Court');
+    control.setValue(selected);
+    control.markAsDirty();
+    component.searchControl.setValue('', { emitEvent: false });
+    component.displayedLocations = [selected];
+    component.showAutocomplete = true;
+    component.searchInProgress = true;
+    component.search(term);
+    assert.equal(control.value, null);
+    assert.equal(control.pristine, true);
+    assert.equal(component.searchControl.value, '');
+    assert.deepEqual(component.displayedLocations, []);
+    assert.equal(component.showAutocomplete, false);
+    assert.equal(component.searchInProgress, false);
+    assert.equal(requests, 0);
+  } finally { component.ngOnDestroy(); }
+});

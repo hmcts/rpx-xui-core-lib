@@ -2,6 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { replacePlaceholders, splitPhraseIntoComponents, splitWithLiterals } from '../../../../../projects/core-lib/i18n/lib/helpers/replace-placeholders/replace-placeholders.helper';
 
 describe('replacePlaceholders', () => {
+  it('replaces repeated known placeholders and preserves unknown placeholders', () => {
+    expect(replacePlaceholders('%COUNT%/%COUNT%/%UNKNOWN%', { COUNT: '1234' })).toBe('1234/1234/%UNKNOWN%');
+  });
+
+  it('preserves an exactly spaced source phrase when the replacement map is empty', () => {
+    expect(replacePlaceholders('Test  phrase', {})).toBe('Test  phrase');
+  });
+
+  it('preserves the whole phrase when the replacement map is empty', () => {
+    expect(splitPhraseIntoComponents('  Hello world  ', {})).toEqual(['Hello world']);
+    expect(splitPhraseIntoComponents('   ', {})).toEqual([]);
+  });
+
+  it('matches translatable placeholder keys literally', () => {
+    expect(splitPhraseIntoComponents('Hello %A+B%', { 'A+B': 'person' })).toEqual(['Hello', ' ', 'person']);
+    expect(splitPhraseIntoComponents('%A+B%/%AAAB%', { 'A+B': 'person' })).toEqual(['person', '/%AAAB%']);
+  });
+
+  it('treats replacement values as literal text without recursive substitution', () => {
+    expect(replacePlaceholders('%A%/%A%', { A: '%A%' })).toBe('%A%/%A%');
+    expect(replacePlaceholders('%A%', { A: '$&' })).toBe('$&');
+    expect(replacePlaceholders('%A%/%A%', { A: '' })).toBe('/');
+  });
+
   it('handles literal metacharacter keys, repeated values and empty literals', () => {
     expect(splitWithLiterals('%A+B%/%A+B%/%EMPTY%', {}, { 'A+B': ' x ', EMPTY: '' })).toEqual([
       { value: ' x ', literal: true }, { value: '/', literal: false },

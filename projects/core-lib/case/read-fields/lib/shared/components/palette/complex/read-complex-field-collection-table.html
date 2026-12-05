@@ -11,7 +11,6 @@
         <span class="text-16">{{columnsAllLabels[heading].label | rpxTranslate}}</span>
         <a href="#"
            (click)="sortRowsByColumns(heading); $event.preventDefault()"
-           (keyup.enter)="sortRowsByColumns(heading)"
            class="sort-widget"
            [attr.aria-label]="'Sort ' + columnsAllLabels[heading].label | rpxTranslate"
            [innerHTML]="sortWidget(columnsAllLabels[heading])"></a>
@@ -27,7 +26,7 @@
           <td class="text-16">
             <div *ngIf="item[heading]; else showEmptyTd">
               <ccd-field-read
-                [caseField]="toCaseField(heading, item[heading].label, columnsHorizontalLabel[heading].type, item[heading])"
+                [caseField]="heading | collectionCaseField: item[heading].label: columnsHorizontalLabel[heading].type: item[heading]"
                 [context]="context"></ccd-field-read>
             </div>
             <ng-template #showEmptyTd>
@@ -53,7 +52,7 @@
               <tr class="complex-panel-simple-field accordion-body" *ngIf="item[vLabel.id]" [hidden]="vLabel.hidden">
                 <th scope="col"><span class="text-16">{{ vLabel.label | rpxTranslate }}</span></th>
                 <td *ngIf="vLabel['type'] !== 'Complex'" class="text-16">
-                  <ccd-field-read [caseField]="toCaseField('', vLabel.label, vLabel.field_type, item[vLabel.id])"
+                  <ccd-field-read [caseField]="'' | collectionCaseField: vLabel.label: vLabel.field_type: item[vLabel.id]"
                                   [context]="context"></ccd-field-read>
                 </td>
               </tr>

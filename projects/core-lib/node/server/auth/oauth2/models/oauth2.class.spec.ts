@@ -39,6 +39,21 @@ describe('OAUTH2 Auth', () => {
         oauth2.initialiseStrategy(options)
         expect(oauth2.isInitialised()).toBeTruthy()
     })
+
+    test('verify adapts OAuth tokens and profile to the Passport user payload', () => {
+        const strategy = new OAuth2(Router())
+        const profile = { id: 'synthetic-user', displayName: 'Test User' }
+        const done = jest.fn()
+
+        strategy.verify('access-token', 'refresh-token', { ignored: 'provider-results' }, profile, done)
+
+        expect(done).toHaveBeenCalledTimes(1)
+        expect(done).toHaveBeenCalledWith(null, {
+            tokenset: { accessToken: 'access-token', refreshToken: 'refresh-token' },
+            userinfo: profile,
+        })
+    })
+
     test('it should be configurable', () => {
         const options = {
             authorizationURL: 'http://localhost/someauthurl',
@@ -199,47 +214,81 @@ describe('OAUTH2 Auth', () => {
     })
 
     test('loginHandler with session and no sessionKey', async () => {
-        const mockRouter = createMock<Router>()
-        const options = createMock<AuthOptions>()
-        options.sessionKey = 'test'
-        options.discoveryEndpoint = 'http://localhost/someEndpoint'
-        options.authorizationURL = 'http://localhost/someAuthorizationURL'
-        options.tokenURL = 'http://localhost/someTokenURL'
-        options.clientID = 'clientID1234'
-        options.callbackURL = 'http://localhost/callback'
-        options.clientSecret = 'secret123'
-        options.issuerURL = 'http://localhost/someEndpoint'
-        options.logoutURL = 'http://localhost/testUrl'
-        options.tokenEndpointAuthMethod = 'string'
-        options.scope = 'periscope'
-        const logger = {
-            log: jest.fn(),
-            error: jest.fn(),
-            info: jest.fn(),
-        } as unknown as XuiLogger
-        const spy = jest.spyOn(passport, 'authenticate').mockImplementation(() => () => true)
-        const oAuth2 = new OAuth2(mockRouter, logger)
-        jest.spyOn(oAuth2, 'validateOptions')
-        jest.spyOn(oAuth2, 'serializeUser')
-        jest.spyOn(oAuth2, 'deserializeUser')
-        jest.spyOn(oAuth2, 'initializePassport')
-        jest.spyOn(oAuth2, 'initializeSession')
-        jest.spyOn(oAuth2, 'initialiseStrategy')
-        oAuth2.configure(options)
-
-        const mockRequest = {
-            ...mockRequestRequired,
-            body: {},
-            session: {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- keep this inherited provider fixture shape; contract-specific tests constrain the runtime behavior.
-                save: (callback: any): void => callback(),
-            },
-        } as unknown as Request
+        const options: Pick<AuthOptions, 'sessionKey'> = { sessionKey: undefined }
+        const oAuth2 = new OAuth2(Router(), createMock<XuiLogger>())
+        Object.assign(oAuth2, { options })
+        const save = jest.fn()
+        const sibling = { value: 'keep' }
+        const session = { save, sibling, callbackURL: 'https://service.test/callback' }
+        const mockRequest = { session } as unknown as Request
         const mockResponse = {} as Response
         const next = jest.fn()
+        const handler = jest.fn((_req: Request, _res: Response, done: () => void) => done())
+        const authenticate = jest.spyOn(passport, 'authenticate').mockReturnValue(handler)
 
-        await oAuth2.loginHandler(mockRequest, mockResponse, next)
-        expect(spy).toHaveBeenCalled()
+        try {
+            await oAuth2.loginHandler(mockRequest, mockResponse, next)
+
+            expect(options.sessionKey).toBeUndefined()
+            expect(save).not.toHaveBeenCalled()
+            expect(session).toEqual({ save, sibling, callbackURL: 'https://service.test/callback' })
+            expect(session.sibling).toBe(sibling)
+            expect(authenticate).toHaveBeenCalledTimes(1)
+            expect(authenticate).toHaveBeenCalledWith(oAuth2.strategyName, expect.objectContaining({
+                state: expect.any(String), redirect_uri: session.callbackURL
+            }), expect.any(Function))
+            expect(handler).toHaveBeenCalledTimes(1)
+            expect(handler).toHaveBeenCalledWith(mockRequest, mockResponse, next)
+            expect(next.mock.calls).toEqual([[]])
+        } finally {
+            authenticate.mockRestore()
+        }
+    })
+
+    test('loginHandler waits for session persistence and sends the exact saved state', async () => {
+        const oAuth2 = new OAuth2(Router(), createMock<XuiLogger>())
+        Object.assign(oAuth2, { options: { sessionKey: 'auth' } })
+        let completeSave: (() => void) | undefined
+        const save = jest.fn((done: () => void) => { completeSave = done })
+        const sibling = { value: 'keep' }
+        const session = { save, sibling, callbackURL: 'https://service.test/callback', auth: { state: 'prior-state' } }
+        const request = { session } as unknown as Request
+        const response = {} as Response
+        const next = jest.fn()
+        const handler = jest.fn((_req: Request, _res: Response, done: () => void) => done())
+        const authenticate = jest.spyOn(passport, 'authenticate').mockReturnValue(handler)
+
+        const pending = oAuth2.loginHandler(request, response, next)
+        try {
+            expect(save).toHaveBeenCalledTimes(1)
+            expect(session.auth.state).toEqual(expect.any(String))
+            expect(session.auth.state).not.toBe('prior-state')
+            const savedState = session.auth.state
+            expect(authenticate).not.toHaveBeenCalled()
+            expect(handler).not.toHaveBeenCalled()
+            expect(next).not.toHaveBeenCalled()
+            expect(session.sibling).toBe(sibling)
+            if (!completeSave) throw new Error('Login did not request session persistence')
+            completeSave()
+            await pending
+
+            expect(authenticate).toHaveBeenCalledTimes(1)
+            expect(authenticate).toHaveBeenCalledWith(oAuth2.strategyName, expect.objectContaining({
+                state: savedState, redirect_uri: session.callbackURL
+            }), expect.any(Function))
+            expect(handler).toHaveBeenCalledTimes(1)
+            expect(handler).toHaveBeenCalledWith(request, response, next)
+            expect(next.mock.calls).toEqual([[]])
+            expect(session.auth.state).toBe(savedState)
+            expect(session.sibling).toBe(sibling)
+        } finally {
+            completeSave?.()
+            try {
+                await pending
+            } finally {
+                authenticate.mockRestore()
+            }
+        }
     })
 
     test('setCallbackURL', () => {

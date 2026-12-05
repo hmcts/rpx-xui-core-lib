@@ -4,12 +4,27 @@ import AxeBuilder from '@axe-core/playwright';
 test('keyboard search presents and selects a location', async ({page}) => {
   await page.goto('/search-location?label=1');
   const search = page.getByLabel('Find a location');
+  await expect(search).toBeEnabled();
   await search.focus();
   await page.keyboard.type('syn');
   await expect(page.getByRole('option', {name:'Synthetic Court'})).toBeVisible();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('selected')).toHaveText('Synthetic Court');
+});
+
+test('location search accepts punctuation, digits and Welsh characters and supports editing keys', async ({page}) => {
+  await page.goto('/search-location?label=1');
+  const search = page.getByRole('combobox', { name: 'Find a location' });
+  await search.focus();
+  await page.keyboard.type('St. Albans (Ynys Môn) 2');
+  await expect(search).toHaveValue('St. Albans (Ynys Môn) 2');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Delete');
+  await expect(search).toHaveValue('t. Albans (Ynys Môn) 2');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await expect(search).toHaveValue('t. Albans (Ynys Môn) ');
 });
 
 // Reproduces the current booking parent's lack of a label; this is a known gap, not an accessibility pass.

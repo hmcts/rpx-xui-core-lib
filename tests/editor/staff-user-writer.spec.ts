@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject, firstValueFrom, Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CaseField, CaseNotifier, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseField, CaseNotifier, FieldType, WizardPage } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseFlagRefdataService, FormValidatorsService, WriteStaffUserFieldComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { CaseworkerService, FieldTypeSanitiser, FormValueService, IsCompoundPipe, JurisdictionService, StaffUser } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { PageValidationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/page-validation.service';
 
 export const registered = true;
 
@@ -39,7 +40,7 @@ function references() {
   return { context, caseView, staff, judicial, refdata };
 }
 
-async function mount(field = definition(), refs = references()) {
+async function mount(field = definition(), refs = references(), parent?: FormGroup) {
   await TestBed.configureTestingModule({
     declarations: [WriteStaffUserFieldComponent],
     imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, MatInputModule, NoopAnimationsModule],
@@ -50,9 +51,10 @@ async function mount(field = definition(), refs = references()) {
       { provide: CaseNotifier, useValue: { caseView: refs.caseView.asObservable() } }]
   }).compileComponents();
   const fixture = TestBed.createComponent(WriteStaffUserFieldComponent);
-  const form = new FormGroup({ Sibling: new FormControl('preserve sibling') });
+  const form = new FormGroup<Record<string, AbstractControl>>({ Sibling: new FormControl('preserve sibling') });
   fixture.componentRef.setInput('caseField', field);
   fixture.componentRef.setInput('formGroup', form);
+  if (parent) fixture.componentRef.setInput('parent', parent);
   fixture.detectChanges();
   return { fixture, component: fixture.componentInstance, form, field, refs };
 }
@@ -84,6 +86,30 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect(form.get('AssignedStaff_staffUserControl')).toBe(component.staffUserControl);
     expect(form.get('AssignedStaff.idamId')?.value).toBe('saved-id');
     expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'saved-id' }, Sibling: 'preserve sibling' });
+  });
+
+  it('reports unselected nested StaffUser text through its containing Complex form group', async () => {
+    const parent = new FormGroup({});
+    const field = definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)');
+    const { component, form } = await mount(field, references(), parent);
+    form.setControl('Parent', parent);
+    const parentField = Object.assign(new CaseField(), {
+      id: 'Parent', label: 'Parent', display_context: 'OPTIONAL',
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [field] }
+    });
+    const page = Object.assign(new WizardPage(), { case_fields: [parentField] });
+    const validation = new PageValidationService({
+      isReadOnly: () => false, isOptional: () => true, isMandatory: () => false
+    } as unknown as ConstructorParameters<typeof PageValidationService>[0]);
+    vi.spyOn(validation, 'isHidden').mockReturnValue(false);
+
+    component.staffUserControl.setValue('Unmatched search text');
+
+    expect(validation.getInvalidFields(page, new FormGroup({ data: form })).map(invalidField => invalidField.id))
+      .toEqual(['Parent']);
+    expect(parent.get('AssignedStaff_staffUserControl')?.invalid).toBe(true);
+    expect(form.get('AssignedStaff_staffUserControl')).toBeNull();
+    expect(payload(form, [parentField])).toEqual({ Parent: { AssignedStaff: { idamId: null } }, Sibling: 'preserve sibling' });
   });
 
   it('combines configured staff and judicial results using the first occurrence of each identity', async () => {
@@ -133,6 +159,29 @@ describe('Staff-user writer ownership and reference journeys', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('input')?.value).toBe('Second person');
     expect(events).toContainEqual({ idamId: 'first-id', selected: false });
     expect(payload(form, [field]), JSON.stringify({ actualOptionEvents: events })).toEqual({ AssignedStaff: { idamId: 'second-id' }, Sibling: 'preserve sibling' });
+  });
+
+  it('clears a selected identity when later text is not selected from the autocomplete', async () => {
+    const refs = references();
+    refs.staff.searchStaffUsers.mockReturnValue(of([{ idamId: 'selected-id', displayName: 'Selected person' }]));
+    const { fixture, component, form, field } = await mount(definition('AssignedStaff', '#ARGUMENT(CATEGORY-ADMIN)'), refs);
+    await type(fixture, 'selected');
+    const option = Array.from(document.querySelectorAll<HTMLElement>('mat-option'))
+      .find(item => item.textContent.includes('Selected person'))!;
+    option.click();
+    fixture.detectChanges();
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: 'selected-id' }, Sibling: 'preserve sibling' });
+
+    await type(fixture, 'unmatched replacement');
+    expect(component.staffUserSelected).toBe(false);
+    expect(component.staffUserControl.hasError('required')).toBe(true);
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(component.staffUserSelected).toBe(false);
+    expect(component.staffUserControl.valid).toBe(true);
+    expect(payload(form, [field])).toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
   });
 
   it('retains the legacy direct selection event and ignores a later deselection notification', async () => {

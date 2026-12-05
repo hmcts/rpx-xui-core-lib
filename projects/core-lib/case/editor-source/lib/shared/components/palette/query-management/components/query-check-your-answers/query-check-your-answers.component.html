@@ -1,7 +1,7 @@
 <div class="govuk-grid-row" *ngIf="readyToSubmit">
   <div class="govuk-grid-column-two-thirds-from-desktop">
     <!-- Error message summary -->
-    <div *ngIf="errorMessages.length > 0" class="govuk-error-summary"
+    <div *ngIf="errorMessages.length > 0" class="govuk-error-summary" focusElement
       aria-labelledby="error-summary-title" role="alert" tabindex="-1"
       data-module="govuk-error-summary">
      <h2 class="govuk-error-summary__title" id="error-summary-title">
@@ -10,14 +10,14 @@
      <div class="govuk-error-summary__body">
        <ul class="govuk-list govuk-error-summary__list">
          <li *ngFor="let errorMessage of errorMessages">
-           <a [id]="'error-' + errorMessage.fieldId" href="#" (click)="$event.preventDefault()"
-             class="validation-error">{{ errorMessage.description | rpxTranslate }}</a>
+           <span [id]="'error-' + errorMessage.fieldId"
+             class="validation-error">{{ errorMessage.description | rpxTranslate }}</span>
          </li>
        </ul>
      </div>
    </div>
 
-   <div *ngIf="error && (error.details || error.message)" class="error-summary" role="group" aria-labelledby="edit-case-event_error-summary-heading" tabindex="-1">
+   <div *ngIf="error && (error.details || error.message)" class="error-summary" role="group" aria-labelledby="event_error-summary-heading" tabindex="-1" focusElement>
     <h3 class="heading-h3 error-summary-heading" id="event_error-summary-heading">
       The event could not be created
     </h3>
@@ -25,6 +25,13 @@
     <ul *ngIf="error.details?.field_errors" class="error-summary-list">
       <li *ngFor="let fieldError of error.details.field_errors" class="ccd-error-summary-li">{{fieldError.message}}</li>
     </ul>
+  </div>
+
+  <div *ngIf="taskCompletionError" class="error-summary" role="alert" aria-labelledby="task-completion-error-heading" tabindex="-1" focusElement>
+    <h3 class="heading-h3 error-summary-heading" id="task-completion-error-heading">
+      {{ 'The response was saved, but the task could not be completed.' | rpxTranslate }}
+    </h3>
+    <p>{{ taskCompletionError.message }}</p>
   </div>
 
   <ccd-callback-errors [callbackErrorsSubject]="callbackErrorsSubject"></ccd-callback-errors>
@@ -159,7 +166,7 @@
         {{ 'Previous' | rpxTranslate }}
       </button>
       <button class="govuk-button" data-module="govuk-button" type="submit" (click)="submit()">
-        {{ 'Submit' | rpxTranslate }}
+        {{ (pendingTaskCompletion ? 'Retry task completion' : 'Submit') | rpxTranslate }}
       </button>
     </div>
   </div>

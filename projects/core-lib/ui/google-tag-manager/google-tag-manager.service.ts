@@ -1,4 +1,4 @@
-import { DOCUMENT, Inject, Injectable } from '@angular/core';
+import { CSP_NONCE, DOCUMENT, Inject, Injectable } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -21,13 +21,18 @@ export class GoogleTagManagerService {
     private readonly router: Router,
     private readonly title: Title,
     @Inject(windowToken) window: Window,
-    @Inject(DOCUMENT) document: Document
+    @Inject(DOCUMENT) document: Document,
+    @Inject(CSP_NONCE) private readonly cspNonce: string | null = null
   ) {
     this.tagManagerWindow = window as TagManagerWindow;
     this.document = document;
   }
 
   public init(googleTagManagerKey: string): void {
+    if (!this.cspNonce) {
+      console.warn('Google Tag Manager was not loaded because the host did not provide a CSP nonce.');
+      return;
+    }
     if (this.script) return;
     if (this.initialized && this.googleTagManagerKey !== googleTagManagerKey) return;
 
@@ -41,6 +46,7 @@ export class GoogleTagManagerService {
     try {
       const script = this.document.createElement('script');
       script.async = true;
+      script.nonce = this.cspNonce;
       const scriptUrl = new URL('https://www.googletagmanager.com/gtm.js');
       scriptUrl.searchParams.set('id', googleTagManagerKey);
       script.src = scriptUrl.toString();

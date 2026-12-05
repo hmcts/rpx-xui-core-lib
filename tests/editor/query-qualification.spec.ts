@@ -20,7 +20,7 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
-import { BehaviorSubject, Subject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CaseEditorModule } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-editor.module';
 import { WorkAllocationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/work-allocation.service';
@@ -234,6 +234,32 @@ describe('Query qualification', () => {
     expect(LegacySelection).toBe(QualifyingQuestionService);
     expect(answers.injector.get(QualifyingQuestionService)).toBe(selection);
 
+    const answerComponent = answers.componentInstance as QueryCheckYourAnswersComponent;
+    answerComponent.errorMessages = [{ title: 'Error', description: 'No task to complete was found', fieldId: 'field-id' }];
+    await renderChanges(fixture);
+    const validationSummary = root(fixture).querySelector<HTMLElement>('.govuk-error-summary');
+    expect(validationSummary?.getAttribute('aria-labelledby')).toBe('error-summary-title');
+    expect(document.activeElement).toBe(validationSummary);
+    expect(validationSummary?.querySelector('a')).toBeNull();
+    answerComponent.errorMessages = [];
+    answerComponent.error = { message: 'The event could not be created' };
+    await renderChanges(fixture);
+    const submissionSummary = root(fixture).querySelector<HTMLElement>('.error-summary');
+    expect(submissionSummary?.getAttribute('aria-labelledby')).toBe('event_error-summary-heading');
+    expect(document.activeElement).toBe(submissionSummary);
+    answerComponent.error = null;
+    await renderChanges(fixture);
+    Reflect.set(answerComponent, 'pendingTaskCompletion', { taskId: 'task-1', triggerName: 'Respond to query' });
+    Reflect.set(answerComponent, 'taskCompletionError', { message: 'Work allocation unavailable' });
+    await renderChanges(fixture);
+    const taskCompletionSummary = root(fixture).querySelector<HTMLElement>('#task-completion-error-heading')?.parentElement;
+    expect(taskCompletionSummary?.textContent).toContain('The response was saved, but the task could not be completed.');
+    expect(document.activeElement).toBe(taskCompletionSummary);
+    expect(root(fixture).querySelector('button[type="submit"]')?.textContent).toContain('Retry task completion');
+    Reflect.set(answerComponent, 'pendingTaskCompletion', null);
+    Reflect.set(answerComponent, 'taskCompletionError', null);
+    await renderChanges(fixture);
+
     const submit = root(fixture).querySelector<HTMLButtonElement>('ccd-query-check-your-answers button[type="submit"]');
     selection.setQualifyingQuestionSelection(bilingual);
     submit.click();
@@ -262,5 +288,242 @@ describe('Query qualification', () => {
     expect(fixture.componentInstance.submitted).toEqual([true]);
     expect(selection.getQualifyingQuestionSelection()).toBeNull();
     TestBed.inject(HttpTestingController).verify();
+  });
+});
+
+describe('Query check-your-answers contracts', () => {
+  const component = (overrides: Record<string, unknown> = {}) => Object.assign(
+    Object.create(QueryCheckYourAnswersComponent.prototype),
+    {
+      logger: { error: vi.fn(), warn: vi.fn() },
+      RESPOND_TO_QUERY_EVENT_TRIGGER_ID: 'queryManagementRespondQuery',
+      formGroup: new FormGroup({ attachments: new FormControl([]) }),
+      queryCreateContext: QueryCreateContext.NEW_QUERY,
+      qmCaseQueriesCollectionData: { caseQueries: { partyName: 'Synthetic party' } },
+      caseDetails: { case_id: 'case-1' },
+      caseViewTrigger: { id: 'raise-query', name: 'Raise query', description: 'Synthetic trigger' },
+      isSubmitting: false,
+      eventData: { event_token: 'token' },
+      qualifyingQuestionService: { clearQualifyingQuestionSelection: vi.fn() },
+      casesService: { createEvent: vi.fn() },
+      workAllocationService: { completeTask: vi.fn() },
+      queryManagementService: { setCaseQueriesCollectionData: vi.fn() },
+      route: { snapshot: { queryParams: {}, params: {} } },
+      router: { navigate: vi.fn() },
+      errorNotifierService: { announceError: vi.fn() },
+      alertService: { error: vi.fn() },
+      callbackErrorsSubject: new Subject(),
+      backClicked: { emit: vi.fn() },
+      querySubmitted: { emit: vi.fn() },
+      callbackConfirmationMessage: { emit: vi.fn() },
+      createEventResponse: { emit: vi.fn() },
+      ...overrides
+    }
+  ) as QueryCheckYourAnswersComponent;
+
+  it('maps attachments only when present and identifies callback errors', () => {
+    const current = component();
+    (current as unknown as { getDocumentAttachments: () => void }).getDocumentAttachments();
+    expect(current.attachments).toBeUndefined();
+    expect(current.isServiceErrorFound({ callbackErrors: ['failure'] })).toBe(true);
+    expect(current.isServiceErrorFound({ callbackErrors: [] })).toBe(false);
+
+    current.formGroup.get('attachments')?.setValue([{ id: 'doc-1', document_url: '/document/1' }]);
+    (current as unknown as { getDocumentAttachments: () => void }).getDocumentAttachments();
+    expect(current.attachments).toHaveLength(1);
+  });
+
+  it('routes authorization failures away and returns callback errors to the caller', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const current = component();
+    const callbackError = { status: 500, callbackErrors: ['rejected'] };
+    const received: unknown[] = [];
+    current.callbackErrorsSubject.subscribe(value => received.push(value));
+    (current as unknown as { handleError: (error: unknown) => void }).handleError(callbackError);
+    expect(received).toEqual([callbackError]);
+    expect(current.error).toBeNull();
+    expect(current.isSubmitting).toBe(false);
+
+    (current as unknown as { handleError: (error: unknown) => void }).handleError({ status: 401 });
+    expect((current as unknown as { router: { navigate: ReturnType<typeof vi.fn> } }).router.navigate)
+      .toHaveBeenCalledWith(['/', 'service-down']);
+    expect(scroll).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores duplicate submits and emits the successful create-event response', () => {
+    const current = component({ isSubmitting: true });
+    current.submit();
+    const casesService = (current as unknown as { casesService: { createEvent: ReturnType<typeof vi.fn> } }).casesService;
+    expect(casesService.createEvent).not.toHaveBeenCalled();
+
+    current.isSubmitting = false;
+    const response = {
+      after_submit_callback_response: { confirmation_body: 'Saved', confirmation_header: 'Complete' },
+      data: { caseQueries: { partyName: 'Returned party' } }
+    };
+    casesService.createEvent.mockReturnValue(of(response));
+    current.submit();
+
+    expect(current.querySubmitted.emit).toHaveBeenCalledWith(true);
+    expect((current as unknown as { qualifyingQuestionService: { clearQualifyingQuestionSelection: ReturnType<typeof vi.fn> } })
+      .qualifyingQuestionService.clearQualifyingQuestionSelection).toHaveBeenCalledOnce();
+    expect(current.callbackConfirmationMessage.emit).toHaveBeenCalledWith({ body: 'Saved', header: 'Complete' });
+    expect(current.createEventResponse.emit).toHaveBeenCalledWith(response.data.caseQueries);
+    expect(current.isSubmitting).toBe(false);
+  });
+
+  it('rejects a response without a matching task and completes the task when one exists', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const current = component({ queryCreateContext: QueryCreateContext.RESPOND, filteredTasks: [] });
+    current.submit();
+    expect(current.errorMessages[0].description).toBe('No task to complete was found');
+    expect(current.isSubmitting).toBe(false);
+    expect((current as unknown as { casesService: { createEvent: ReturnType<typeof vi.fn> } }).casesService.createEvent)
+      .not.toHaveBeenCalled();
+
+    const responding = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      filteredTasks: [{ id: 'task-1' }],
+      casesService: { createEvent: vi.fn(() => of({ data: { caseQueries: { partyName: 'Updated' } } })) },
+      workAllocationService: { completeTask: vi.fn(() => of(undefined)) }
+    });
+    responding.submit();
+    expect((responding as unknown as { workAllocationService: { completeTask: ReturnType<typeof vi.fn> } })
+      .workAllocationService.completeTask).toHaveBeenCalledWith('task-1', 'Raise query');
+    expect(responding.querySubmitted.emit).toHaveBeenCalledWith(true);
+    expect(responding.createEventResponse.emit).toHaveBeenCalledWith({ partyName: 'Updated' });
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('retries task completion after a saved response without creating the response again', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const response = { data: { caseQueries: { partyName: 'Responded party' } } };
+    const createEvent = vi.fn(() => of(response));
+    const failure = { status: 503, message: 'Work allocation unavailable' };
+    const completeTask = vi.fn()
+      .mockReturnValueOnce(throwError(() => failure))
+      .mockReturnValueOnce(of(undefined));
+    const current = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      filteredTasks: [{ id: 'task-1' }],
+      casesService: { createEvent },
+      workAllocationService: { completeTask }
+    });
+
+    current.submit();
+    expect(createEvent).toHaveBeenCalledOnce();
+    expect(completeTask).toHaveBeenCalledOnce();
+    expect(current.isSubmitting).toBe(false);
+    expect(current.error).toBeNull();
+    expect((current as unknown as { taskCompletionError?: { message?: string } }).taskCompletionError).toEqual(failure);
+
+    current.submit();
+    expect(createEvent).toHaveBeenCalledOnce();
+    expect(completeTask).toHaveBeenCalledTimes(2);
+    expect(current.querySubmitted.emit).toHaveBeenCalledWith(true);
+    expect(current.isSubmitting).toBe(false);
+    expect((current as unknown as { taskCompletionError?: unknown }).taskCompletionError).toBeNull();
+    expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('loads the response trigger, filters matching tasks and emits back navigation', () => {
+    const caseDetails = {
+      case_id: 'case-2', case_type: { id: 'T', jurisdiction: { id: 'J' } },
+      triggers: [{ id: 'queryManagementRespondQuery', name: 'Respond to query' }]
+    };
+    const tasks = [{ id: 'task-1' }, { id: 'task-2' }];
+    const getTasks = vi.fn(() => of({ tasks }));
+    const setCaseQueriesCollectionData = vi.fn();
+    const current = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      route: { snapshot: { queryParams: { tid: 'task-2' }, params: { dataid: 'message-2' } } },
+      caseNotifier: { caseView: of(caseDetails) },
+      workAllocationService: { getTasksByCaseIdAndEventId: getTasks, completeTask: vi.fn() },
+      queryManagementService: { setCaseQueriesCollectionData },
+      eventData: { event_token: 'event-token' }
+    });
+
+    current.ngOnInit();
+
+    expect(getTasks).toHaveBeenCalledExactlyOnceWith('queryManagementRespondQuery', 'case-2', 'T', 'J');
+    expect(current.filteredTasks).toEqual([{ id: 'task-2' }]);
+    expect(current.readyToSubmit).toBe(true);
+    expect(setCaseQueriesCollectionData).toHaveBeenCalledExactlyOnceWith(
+      current.eventData, QueryCreateContext.RESPOND, caseDetails, 'message-2'
+    );
+    current.goBack();
+    expect(current.backClicked.emit).toHaveBeenCalledExactlyOnceWith(true);
+    current.ngOnDestroy();
+
+    const singleTaskCurrent = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      route: { snapshot: { queryParams: { tid: 'task-only' }, params: {} } },
+      caseNotifier: { caseView: of(caseDetails) },
+      workAllocationService: { getTasksByCaseIdAndEventId: vi.fn(() => of({ tasks: [{ id: 'task-only' }] })) }
+    });
+    singleTaskCurrent.ngOnInit();
+    expect(singleTaskCurrent.filteredTasks).toEqual([{ id: 'task-only' }]);
+    expect(singleTaskCurrent.readyToSubmit).toBe(true);
+
+    const mismatchedSingleTask = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      route: { snapshot: { queryParams: { tid: 'requested-task' }, params: {} } },
+      caseNotifier: { caseView: of(caseDetails) },
+      workAllocationService: { getTasksByCaseIdAndEventId: vi.fn(() => of({ tasks: [{ id: 'other-task' }] })) }
+    });
+    mismatchedSingleTask.ngOnInit();
+    expect(mismatchedSingleTask.filteredTasks).toEqual([]);
+    expect(mismatchedSingleTask.readyToSubmit).toBe(true);
+
+    const noTaskIdCurrent = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      route: { snapshot: { queryParams: {}, params: {} } },
+      caseNotifier: { caseView: of(caseDetails) },
+      workAllocationService: { getTasksByCaseIdAndEventId: vi.fn(() => of({ tasks })) }
+    });
+    noTaskIdCurrent.ngOnInit();
+    expect(noTaskIdCurrent.filteredTasks).toBeUndefined();
+    expect(noTaskIdCurrent.readyToSubmit).toBeUndefined();
+  });
+
+  it('keeps response-task authorization failures local and reports other request errors', () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const caseDetails = {
+      case_id: 'case-2', case_type: { id: 'T', jurisdiction: { id: 'J' } },
+      triggers: [{ id: 'queryManagementRespondQuery', name: 'Respond to query' }]
+    };
+    const authorizationError = { status: 401, message: 'Unauthorized' };
+    const authorizationNotifier = { announceError: vi.fn() };
+    const authorization = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      caseNotifier: { caseView: of(caseDetails) },
+      workAllocationService: { getTasksByCaseIdAndEventId: vi.fn(() => throwError(() => authorizationError)) },
+      errorNotifierService: authorizationNotifier
+    });
+    authorization.ngOnInit();
+    expect(authorization.readyToSubmit).toBe(false);
+    expect(authorization.errorMessages[0].description).toContain('try again later');
+    expect(authorizationNotifier.announceError).not.toHaveBeenCalled();
+
+    const serviceError = { status: 503, message: 'Unavailable' };
+    const reported: unknown[] = [];
+    const serviceErrorNotifier = { announceError: vi.fn() };
+    const serviceErrorAlert = { error: vi.fn() };
+    const current = component({
+      queryCreateContext: QueryCreateContext.RESPOND,
+      caseNotifier: { caseView: of(caseDetails) },
+      workAllocationService: { getTasksByCaseIdAndEventId: vi.fn(() => throwError(() => serviceError)) },
+      errorNotifierService: serviceErrorNotifier,
+      alertService: serviceErrorAlert
+    });
+    current.callbackErrorsSubject.subscribe(error => reported.push(error));
+    current.ngOnInit();
+    expect(current.readyToSubmit).toBe(false);
+    expect(serviceErrorNotifier.announceError).toHaveBeenCalledExactlyOnceWith(serviceError);
+    expect(serviceErrorAlert.error).toHaveBeenCalledExactlyOnceWith({ phrase: 'Unavailable' });
+    expect(reported).toEqual([serviceError]);
+    expect(scroll).toHaveBeenCalledTimes(2);
+    authorization.ngOnDestroy();
+    current.ngOnDestroy();
   });
 });

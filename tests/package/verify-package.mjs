@@ -4,7 +4,7 @@ import { verifyInstalledSearchResults } from './search-results/verify.mjs';
 import { verifyInstalledQualification } from './query-qualification/verify.mjs';
 import { verifyInstalledCaseIntake } from './case-intake/verify.mjs';
 import assert from 'node:assert/strict';
-import { prepareTranslationCounterpart } from '../../scripts/translation-counterpart.mjs';
+import { prepareVendoredTranslationCounterpart } from '../../scripts/translation-counterpart.mjs';
 import { currentIdentity } from '../../scripts/evidence-identity.mjs';
 import { requireBuiltSourceSnapshot } from '../../scripts/evidence-source-snapshot.mjs';
 import { browserOutcomes } from '../../scripts/check-contracts.mjs';
@@ -18,7 +18,7 @@ import { checkNodeHttpDependencies, expressMinimum } from './node-http-dependenc
 import { createServer } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { spawnSync } from 'node:child_process';
-import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -99,6 +99,7 @@ try {
   const filterLicenceEntries = ['ui/filter-state', 'ui/find-location', 'ui/find-service', 'ui/search-service', 'ui/capitalize', 'ui/generic-filter'];
   const commonlibControlLicences = ['ui/form-group', 'ui/gov-checkboxes', 'ui/gov-file-upload', 'ui/gov-radio', 'ui/gov-radios', 'ui/gov-textarea'];
   const sourceLicenceEntries = [
+    'case/notifier', 'case/selected-case', 'case/share-case',
     ...filterLicenceEntries,
     'case/activity', 'case/read-fields', 'case/search-data', 'case/search-results',
     'case/definitions', 'case/create-case-filters', 'case/feedback', 'case/feedback/state', 'case/query-qualification',
@@ -124,6 +125,8 @@ try {
 
   // Fail before dependency setup when the legacy TypeScript entry point is absent.
   await check('package.physical-secondary-declaration', async () => {
+    const manifest = JSON.parse(await readFile(join(dist, 'package.json'), 'utf8'));
+    assert.equal(manifest.dependencies.tslib, '^2.8.1', 'The packed library must own its tslib dependency');
     assert.ok((await stat(join(dist, declaration))).isFile());
     assert.ok((await stat(join(dist, 'forms/validation/LICENCE'))).isFile());
     for (const entry of sourceLicenceEntries) {
@@ -301,6 +304,38 @@ try {
     await run('server-without-helmet', ['--input-type=commonjs', '-e', "const assert=require('node:assert/strict');const {xuiNode,getLogger}=require('@hmcts/rpx-xui-core-lib/node/server');assert.ok(xuiNode);assert.equal(typeof getLogger,'function');assert.ok(!Object.keys(require.cache).some(path=>path.includes('/node_modules/helmet/')));"], nodeOnlyConsumer);
   });
 
+  await check('package.node-public-type-closure', async () => {
+    await assert.rejects(stat(join(nodeOnlyConsumer, 'node_modules/helmet')), { code: 'ENOENT' });
+    const compiler = join(root, 'node_modules/typescript/bin/tsc');
+    const fixtures = [
+      'node-node-types.ts',
+      'node-server-types.ts',
+      'node-auth-types.ts',
+      'node-session-types.ts',
+      'node-logging-types.ts',
+      'node-strategy-extension-types.ts',
+    ];
+    for (const fixture of fixtures) {
+      await cp(join(root, 'tests/fixtures/package', fixture), join(nodeOnlyConsumer, fixture));
+      await run(`node-public-types-${fixture.replaceAll('.ts', '')}`, [
+        compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022',
+        '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', fixture,
+      ], nodeOnlyConsumer);
+    }
+    const serverManifest = JSON.parse(await readFile(join(nodeOnlyConsumer, 'package.json'), 'utf8'));
+    serverManifest.dependencies.helmet = '^8.1.0';
+    await writeFile(join(nodeOnlyConsumer, 'package.json'), JSON.stringify(serverManifest) + '\n');
+    await run('node-type-peer-lock', [yarn, 'install', '--mode=update-lockfile'], nodeOnlyConsumer);
+    const typeLock = await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8');
+    await run('node-type-peer-install', [yarn, 'install', '--immutable'], nodeOnlyConsumer);
+    assert.equal(await readFile(join(nodeOnlyConsumer, 'yarn.lock'), 'utf8'), typeLock);
+    await cp(join(root, 'tests/fixtures/package/node-security-type-closure.ts'), join(nodeOnlyConsumer, 'node-security-type-closure.ts'));
+    await run('node-public-types-node-security-type-closure', [
+      compiler, '--strict', '--skipLibCheck', 'false', '--esModuleInterop', '--target', 'ES2022',
+      '--module', 'ES2022', '--moduleResolution', 'node', '--noEmit', 'node-security-type-closure.ts',
+    ], nodeOnlyConsumer);
+  });
+
   await check('package.express-5_3_0-peer', () => checkPackedExpress('node-server', nodeOnlyConsumer, ''));
 
   await check('package.angular-20_3_31-cohort-build', async () => {
@@ -320,7 +355,7 @@ try {
       }
       bootstrapApplication(ConsumerCohort, { providers: [provideZonelessChangeDetection(), importProvidersFrom(ReactiveFormsModule)] });
     `);
-    await writeFile(join(uiConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\n');
+    await writeFile(join(uiConsumer, '.yarnrc.yml'), 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n');
     await writeFile(join(uiConsumer, 'package.json'), `${JSON.stringify({
       name: 'core-lib-angular-cohort-consumer',
       version: '0.0.0',
@@ -355,32 +390,8 @@ try {
 
   const translationCounterpart = await check('package.translation-counterpart-artifact', async () => {
     const profile = JSON.parse(await readFile(join(root, 'tests/fixtures/compatibility/translation-counterpart.json'), 'utf8'));
-    assert.equal(profile.repository, 'https://github.com/hmcts/rpx-xui-translation.git');
-    assert.match(profile.commit, /^[a-f0-9]{40}$/);
-    const cacheRoot = join(root, '.angular/translation-counterpart');
-    const source = process.env.CORE_TRANSLATION_COUNTERPART_SOURCE
-      ? resolve(process.env.CORE_TRANSLATION_COUNTERPART_SOURCE) : join(cacheRoot, profile.commit);
-    if (!process.env.CORE_TRANSLATION_COUNTERPART_SOURCE && !await stat(source).then(() => true, error => {
-      if (error.code === 'ENOENT') { return false; }
-      throw error;
-    })) {
-      await mkdir(cacheRoot, { recursive: true });
-      const stage = await mkdtemp(join(cacheRoot, 'prepare-'));
-      try {
-        /** @type {Array<[string[], string]>} */
-        const commands = [
-          [['clone', '--no-checkout', '--filter=blob:none', '--depth=1', profile.repository, 'source'], stage],
-          [['fetch', '--depth=1', 'origin', profile.commit], join(stage, 'source')],
-          [['checkout', '--detach', profile.commit], join(stage, 'source')],
-        ];
-        for (const [args, cwd] of commands) {
-          const result = spawnSync('/usr/bin/git', args, { cwd, env, encoding: 'utf8', timeout: 180000 });
-          assert.equal(result.status, 0, `Translation counterpart source setup failed: ${result.stderr ?? result.error?.message}`);
-        }
-        await rename(join(stage, 'source'), source);
-      } finally { await rm(stage, { recursive: true, force: true }); }
-    }
-    const counterpart = await prepareTranslationCounterpart({ profile, source, output: join(evidence, 'translation-counterpart') });
+    const source = join(root, 'tests/fixtures/compatibility/translation-counterpart');
+    const counterpart = await prepareVendoredTranslationCounterpart({ profile, source, output: join(evidence, 'translation-counterpart') });
     report.package = { ...report.package, translationCounterpart: counterpart.evidence };
     await writeFile(join(evidence, 'translation-counterpart.json'), JSON.stringify(counterpart.evidence, null, 2) + '\n');
     return counterpart;
@@ -611,16 +622,20 @@ try {
       const browserReport = join(evidence, `${label}-browser.json`);
       const config = { testDir: join(root, 'tests/browser/node-security'), testMatch: 'csp.spec.mjs', forbidOnly: true, workers: 1, retries: 0,
         timeout: 15000, outputDir: join(evidence, `${label}-browser-artifacts`), reporter: [['line'], ['json', { outputFile: browserReport }]],
-        projects: [{ name: 'chromium', use: { browserName: 'chromium', headless: true } }] };
+        projects: [{ name: 'chromium', use: { browserName: 'chromium', headless: true, trace: 'retain-on-failure', video: 'off' } }] };
       const configFile = join(cohort, 'playwright.config.cjs');
       await writeFile(configFile, `process.env.CORE_CSP_HOST_MODULE=${JSON.stringify(pathToFileURL(join(cohort, 'node-security-host.mjs')).href)};\nmodule.exports=${JSON.stringify(config)};\n`);
       await run(`${label}-browser`, [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', configFile], cohort);
-      const outcomes = browserOutcomes(JSON.parse(await readFile(browserReport, 'utf8')));
+      const outcomes = browserOutcomes(JSON.parse(await readFile(browserReport, 'utf8')), 'packageCsp', { repository: root, configFile });
       const expected = JSON.parse(await readFile(join(root, 'tests/contracts.json'), 'utf8')).browser.required.filter(test => test.feature === 'node-security');
       assert.ok(expected.length > 0, 'CSP cohort must have required browser cases');
       assert.equal(outcomes.length, expected.length, 'CSP cohort must execute every registered browser case');
       assert.ok(outcomes.every(test => test.passed), 'CSP cohort cannot pass with skipped, retried or failed browser cases');
-      for (const test of expected) assert.equal(outcomes.filter(result => result.id === JSON.stringify([test.projectName, test.title])).length, 1, 'CSP cohort required browser case missing or duplicated');
+      for (const test of expected) {
+        const matches = outcomes.filter(result => result.id === JSON.stringify([test.projectName, test.title]));
+        assert.equal(matches.length, 1, 'CSP cohort required browser case missing or duplicated');
+        assert.equal(matches[0].file, test.file, 'CSP cohort browser case source differs from its registered file');
+      }
     });
   }
 
@@ -653,16 +668,21 @@ try {
     env.CORE_SESSION_CHUNK = graph.session;
     try {
       await run('loading-browser', [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'loading.spec.mjs'], root);
-      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
+      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
       const expected = [
         'installed package keeps date and session pages lazy and usable',
         'installed lookup uses the consuming application HTTP provider and renders results',
         'installed session guard allows a protected route when user details are absent',
         'installed session guard allows a protected route when user details are valid JSON',
         'installed session guard redirects malformed user details to the lazy error page without exposing the stored value'
-      ];
+      ].map(title => ({ title, file: 'tests/packed-loading/loading.spec.mjs' }));
       assert.equal(outcomes.length, expected.length, 'Every installed loading and session-guard browser case must execute once');
-      for (const title of expected) assert.equal(outcomes.filter(test => test.id === JSON.stringify(['chromium', title]) && test.passed).length, 1, 'Installed browser cases cannot be missing, skipped, retried or duplicated');
+      for (const test of expected) {
+        const matches = outcomes.filter(result => result.id === JSON.stringify(['chromium', test.title]));
+        assert.equal(matches.length, 1, 'Installed browser cases cannot be missing, retried or duplicated');
+        assert.equal(matches[0].passed, true, 'Installed browser cases cannot be skipped or failed');
+        assert.equal(matches[0].file, test.file, 'Installed browser case source differs from the packed-loading spec');
+      }
     } finally {
       for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT', 'CORE_DATE_CHUNK', 'CORE_SESSION_CHUNK']) delete env[key];
     }
@@ -676,13 +696,18 @@ try {
     env.CORE_LOADING_OUTPUT = join(evidence, 'translation-counterpart-browser');
     try {
       await run('translation-counterpart-browser', [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'translation.spec.mjs'], root);
-      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
+      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
       const expected = [
         'installed Translation counterpart shares providers, requests and browser cache with Core',
         'installed Translation counterpart cancels its scoped owner without destroying the Core root',
-      ];
+      ].map(title => ({ title, file: 'tests/packed-loading/translation.spec.mjs' }));
       assert.equal(outcomes.length, expected.length, 'Every counterpart browser case must execute');
-      for (const title of expected) assert.equal(outcomes.filter(test => test.id === JSON.stringify(['chromium', title]) && test.passed).length, 1, 'Counterpart browser cases cannot be missing, skipped, retried or duplicated');
+      for (const test of expected) {
+        const matches = outcomes.filter(result => result.id === JSON.stringify(['chromium', test.title]));
+        assert.equal(matches.length, 1, 'Counterpart browser cases cannot be missing, retried or duplicated');
+        assert.equal(matches[0].passed, true, 'Counterpart browser cases cannot be skipped or failed');
+        assert.equal(matches[0].file, test.file, 'Counterpart browser case source differs from its packed-loading spec');
+      }
     } finally {
       for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT']) delete env[key];
     }
@@ -700,10 +725,11 @@ try {
       try {
         const diagnostic = await run(name, [join(root, 'node_modules/@playwright/test/cli.js'), 'test',
           '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'filter.spec.mjs'], root, split ? 1 : 0);
-        const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')));
+        const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
         assert.equal(outcomes.length, 1, 'The installed filter probe must execute exactly once');
         assert.equal(outcomes[0].id, JSON.stringify(['chromium', 'the installed Generic Filter Apply updates the directly injected FilterService stream']));
         assert.equal(outcomes[0].passed, !split);
+        assert.equal(outcomes[0].file, 'tests/packed-loading/filter.spec.mjs', 'Filter browser case source differs from the packed-loading spec');
         if (split) assert.match(diagnostic, /Generic Filter Apply must notify the directly injected FilterService stream[\s\S]*Received: null/);
       } finally {
         for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT', 'CORE_FILTER_SPLIT']) delete env[key];
@@ -1329,7 +1355,7 @@ try {
     } finally {
       await writeFile(join(consumer, 'package.json'), canonicalManifest);
       await writeFile(join(consumer, 'yarn.lock'), locked);
-      await run(`${name}-restore`, [yarn, 'install', '--immutable'], consumer);
+      await run(`${name}-restore`, [yarn, 'install', '--immutable'], consumer, 0, 10 * 60_000);
     }
   }
   await check('package.root-export-fault', () => faultCandidate('root-export-fault', 'fesm2022/hmcts-rpx-xui-core-lib.mjs', (text) => `${text}\nexport const unexpected = true;\n`, async () => {

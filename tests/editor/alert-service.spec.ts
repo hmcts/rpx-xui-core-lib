@@ -52,6 +52,37 @@ describe('Public feedback entry identity', () => {
 });
 
 describe('Editor alert migration contract', () => {
+  for (const level of ['warning', 'success'] as const) {
+    it(`updates ${level} translations asynchronously and releases them on clear`, () => {
+      const translation = new Subject<string>();
+      const service = new AlertService({ events: new Subject(), url: '/case' } as unknown as ConstructorParameters<typeof AlertService>[0], { getTranslation$: () => translation } as unknown as ConstructorParameters<typeof AlertService>[1]);
+      const messages: string[] = [];
+      const subscription = service.alerts.subscribe(alert => { if (alert) messages.push(alert.message); });
+      service[level]({ phrase: 'Synthetic message' });
+      expect(messages).toEqual([]);
+      translation.next('English source');
+      translation.next('Welsh test translation');
+      expect(messages).toEqual(['English source', 'Welsh test translation']);
+      service.clear();
+      expect(translation.observed).toBe(false);
+      translation.next('late');
+      expect(messages).toEqual(['English source', 'Welsh test translation']);
+      subscription.unsubscribe();
+    });
+  }
+
+  it('releases router and translation subscriptions when the alert owner is destroyed', () => {
+    const events = new Subject<NavigationStart>();
+    const translation = new Subject<string>();
+    const service = new AlertService({ events, url: '/case' } as unknown as ConstructorParameters<typeof AlertService>[0], { getTranslation$: () => translation } as unknown as ConstructorParameters<typeof AlertService>[1]);
+    service.warning({ phrase: 'Synthetic message' });
+    expect(events.observed).toBe(true);
+    expect(translation.observed).toBe(true);
+    (service as AlertService & { ngOnDestroy(): void }).ngOnDestroy();
+    expect(events.observed).toBe(false);
+    expect(translation.observed).toBe(false);
+  });
+
   it('shows the event-trigger failure message and preserves its rejection', async () => {
     const router = { events: new Subject<NavigationStart>(), url: '/cases/case-details/TEST/Type/123', navigate: vi.fn() };
     const translations = { getTranslation$: (phrase: string) => of((phrase || '').trim()) };
@@ -193,6 +224,70 @@ describe('Editor alert migration contract', () => {
     events.next(new NavigationStart(2, '/other'));
     expect(service.preservedSuccess).toBe('');
   });
+});
+
+describe('Event trigger resolver migration behavior', () => {
+  function createResolver(parentParams: Record<string, string> | undefined, routeParams: Record<string, string>) {
+    const eventTrigger = { id: 'event-1', case_id: 'case-123' };
+    const getEventTrigger = vi.fn(() => of(eventTrigger));
+    const navigate = vi.fn();
+    const router = { url: '/tasks', navigate };
+    const route = {
+      parent: parentParams ? { paramMap: convertToParamMap(parentParams) } : undefined,
+      paramMap: convertToParamMap(routeParams),
+      params: routeParams,
+      queryParamMap: convertToParamMap({}), queryParams: {}, firstChild: null
+    } as unknown as ActivatedRouteSnapshot;
+    type Dependencies = ConstructorParameters<typeof EventTriggerResolver>;
+    const resolver = new EventTriggerResolver(
+      { getEventTrigger } as unknown as Dependencies[0],
+      { error: vi.fn(), setPreserveAlerts: vi.fn() } as unknown as Dependencies[1],
+      { get: () => of({}) } as unknown as Dependencies[2],
+      { announceProfile: vi.fn() } as unknown as Dependencies[3],
+      router as unknown as Dependencies[4],
+      {} as Dependencies[5],
+      { announceError: vi.fn() } as unknown as Dependencies[6],
+      {} as Dependencies[7],
+      { getItem: vi.fn(() => null) } as unknown as Dependencies[8]
+    );
+
+    return { eventTrigger, getEventTrigger, navigate, resolver, route };
+  }
+
+  it('uses the case event route for existing cases and preserves case type for create-case events', async () => {
+    const { eventTrigger, getEventTrigger, navigate, resolver, route } = createResolver(
+      { jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123' }, { eid: 'event-1' }
+    );
+
+    await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
+
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith(undefined, 'event-1', 'case-123', 'false');
+    expect(navigate).not.toHaveBeenCalled();
+    const createCase = createResolver({ jurisdiction: 'TEST', caseType: 'Type' }, { eid: 'event-1' });
+    await expect(createCase.resolver.resolve(createCase.route)).resolves.toBe(createCase.eventTrigger);
+    expect(createCase.getEventTrigger).toHaveBeenCalledExactlyOnceWith('Type', 'event-1', null, 'false');
+  });
+
+  it('uses current-route identifiers when the parent route does not contain them', async () => {
+    const { eventTrigger, getEventTrigger, resolver, route } = createResolver({}, {
+      jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123', eid: 'event-1'
+    });
+
+    await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
+
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith(undefined, 'event-1', 'case-123', 'false');
+  });
+
+  it('uses current-route identifiers when the route has no parent', async () => {
+    const { eventTrigger, getEventTrigger, resolver, route } = createResolver(undefined, {
+      jurisdiction: 'TEST', caseType: 'Type', cid: 'case-123', eid: 'event-1'
+    });
+
+    await expect(resolver.resolve(route)).resolves.toBe(eventTrigger);
+
+    expect(getEventTrigger).toHaveBeenCalledExactlyOnceWith(undefined, 'event-1', 'case-123', 'false');
+  });
+
 });
 
 describe('Editor notifier migration contract', () => {

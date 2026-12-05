@@ -63,6 +63,32 @@ describe('RpxTranslationService request lifecycle', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  it('shares an already-dispatched request with a late exact-phrase subscriber', async () => {
+    vi.useFakeTimers();
+    const issued: TranslationRequest[] = [];
+    const original: string[] = [];
+    const late: string[] = [];
+    subscriptions.push(requests.subscribe((request) => issued.push(request)));
+    subscriptions.push(service.getTranslation$('Notice of charge').subscribe((value) => original.push(value)));
+
+    await vi.advanceTimersByTimeAsync(20);
+    expect(issued).toHaveLength(1);
+    expect(issued[0].body).toEqual({ phrases: ['Notice of charge'] });
+    expect(original.at(-1)).toBe('Notice of charge [Translation in progress]');
+
+    subscriptions.push(service.getTranslation$('Notice of charge').subscribe((value) => late.push(value)));
+    expect(late.at(-1)).toBe('Notice of charge [Translation in progress]');
+    await vi.advanceTimersByTimeAsync(20);
+    expect(issued).toHaveLength(1);
+    expect(post).toHaveBeenCalledTimes(1);
+
+    issued[0].reply.next({ translations: { 'Notice of charge': 'Hysbysiad o arwystl' } });
+    issued[0].reply.complete();
+    expect(original.at(-1)).toBe('Hysbysiad o arwystl');
+    expect(late.at(-1)).toBe('Hysbysiad o arwystl');
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
   it('uses source fallback in production mode and allows a subsequent phrase to translate', async () => {
     const pendingFailure = firstValueFrom(requests);
     const failed: string[] = [];

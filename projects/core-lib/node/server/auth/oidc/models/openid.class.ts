@@ -10,6 +10,7 @@ import {
     generators,
     custom,
     HttpOptions,
+    errors,
 } from 'openid-client'
 import passport from 'passport'
 import { OIDC } from '../oidc.constants'
@@ -23,7 +24,16 @@ import { MySessionData } from '../../models/sessionData.interface'
 
 const OIDC_DISCOVERY_RETRY_DELAY_MS = 250
 
+class SessionRefreshRejected extends Error {}
+
 export class OpenID extends AuthStrategy {
+    private readonly retryableDiscoveryErrors = new WeakSet<object>()
+    private initializationEpoch = 0
+    private readonly pendingProviderCalls = new WeakMap<Client, WeakMap<object, Map<string, Promise<unknown>>>>()
+
+    protected canRetryInitialization = (error: unknown): boolean =>
+        typeof error === 'object' && error !== null && this.retryableDiscoveryErrors.has(error)
+
     protected issuer: Issuer<Client> | undefined
     protected client: Client | undefined
 
@@ -36,31 +46,9 @@ export class OpenID extends AuthStrategy {
         this.setHttpOptionsDefaults(options)
     }
 
-    /**
-     * Helper function to customise GOT defaults and hooks to provide debug information
-     * @param options
-     */
+    /** Apply the HTTP options supported by openid-client; provider diagnostics are emitted around operations. */
     public setHttpOptionsDefaults = (options: HttpOptions): void => {
-        const defaults = {
-            timeout: 15000,
-            hooks: {
-                beforeRequest: [
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
-                    (options: any) => {
-                        this.logger.log('--> %s', options.method.toUpperCase())
-                    },
-                ],
-                afterResponse: [
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
-                    (response: any) => {
-                        this.logger.log('<-- %i FROM %s', response.statusCode, response.request.gotOptions.method.toUpperCase())
-                        return response
-                    },
-                ],
-            },
-        }
-        const httpOptions = { ...defaults, ...options } as HttpOptions
-        custom.setHttpOptionsDefaults(httpOptions)
+        custom.setHttpOptionsDefaults({ timeout: 15000, ...options })
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
@@ -77,6 +65,62 @@ export class OpenID extends AuthStrategy {
             token_endpoint_auth_method: authOptions.tokenEndpointAuthMethod as ClientAuthMethod,
             useRoutes: authOptions.useRoutes,
         }
+    }
+
+    /** Share pending work only; settled results never replace the next request's provider check. */
+    private async pendingProviderCall<T>(client: Client, req: Request, operation: string, run: () => Promise<T>): Promise<T> {
+        const tokens = (req.session as MySessionData)?.passport?.user?.tokenset
+        if (!req.sessionStore || !req.sessionID || !tokens?.accessToken || !tokens.refreshToken) return run()
+        let stores = this.pendingProviderCalls.get(client)
+        if (!stores) { stores = new WeakMap(); this.pendingProviderCalls.set(client, stores) }
+        let pending = stores.get(req.sessionStore)
+        if (!pending) { pending = new Map(); stores.set(req.sessionStore, pending) }
+        const key = JSON.stringify([this.initializationEpoch, req.sessionID, tokens.accessToken, tokens.refreshToken, this.sessionOwner((req.session as MySessionData).passport.user.userinfo), operation])
+        const existing = pending.get(key)
+        if (existing) return existing as Promise<T>
+        const request = Promise.resolve().then(run)
+        pending.set(key, request)
+        try { return await request } finally { if (pending.get(key) === request) pending.delete(key) }
+    }
+
+    private isCurrentIntrospection(response: { active?: unknown; exp?: unknown } | undefined): boolean {
+        const expiration = response?.exp
+        return response?.active === true && typeof expiration === 'number' && Number.isFinite(expiration) && expiration > Math.floor(Date.now() / 1000)
+    }
+
+    private sessionOwner(userinfo: Record<string, unknown> | undefined): string | undefined {
+        for (const key of ['uid', 'id', 'sub']) {
+            const value = userinfo?.[key]
+            if (typeof value === 'string' && value.trim()) return JSON.stringify([key, value])
+        }
+        return undefined
+    }
+
+    /** Re-read before submitting a grant: an earlier request may already have saved rotated tokens. */
+    private async refreshStoredSession(client: Client, req: Request, epoch: number): Promise<TokenSet> {
+        const user = (req.session as MySessionData).passport.user
+        if (!req.sessionStore || !req.sessionID) return client.refresh(user.tokenset.refreshToken)
+        const stored = await new Promise<MySessionData | null | undefined>((resolve, reject) => {
+            req.sessionStore.get(req.sessionID, (error, session) => error ? reject(error) : resolve(session as MySessionData | null | undefined))
+        })
+        this.assertCurrentInitialization(epoch)
+        const current = stored?.passport?.user
+        const owner = this.sessionOwner(user.userinfo)
+        if (!current?.userinfo?.roles || this.sessionOwner(current.userinfo) !== owner || !current?.tokenset?.accessToken || !current.tokenset.refreshToken) {
+            throw new SessionRefreshRejected('Session is no longer available for this authenticated user')
+        }
+        const latest = current.tokenset
+        if (latest.accessToken === user.tokenset.accessToken && latest.refreshToken === user.tokenset.refreshToken) {
+            return client.refresh(user.tokenset.refreshToken)
+        }
+        // Stored credentials are not an authentication result; validate the newer generation with the provider.
+        if (!owner || !client.issuer?.metadata?.introspection_endpoint) throw new SessionRefreshRejected('Changed session credentials require provider validation')
+        const validation = await client.introspect(latest.accessToken)
+        this.assertCurrentInitialization(epoch)
+        if (!this.isCurrentIntrospection(validation) || validation.sub && user.userinfo?.sub && validation.sub !== user.userinfo.sub) {
+            throw new SessionRefreshRejected('Changed session credentials are not authenticated')
+        }
+        return new TokenSet({ access_token: latest.accessToken, refresh_token: latest.refreshToken, id_token: latest.idToken })
     }
 
     // TODO: this.client should be passed in
@@ -99,23 +143,40 @@ export class OpenID extends AuthStrategy {
             const userDetails = reqsession.passport.user
             const currentAccessToken = userDetails.tokenset.accessToken
             const client = this.getClient()
+            const epoch = this.initializationEpoch
             const canIntrospect = Boolean(client?.issuer?.metadata?.introspection_endpoint)
 
             if (currentAccessToken) {
                 try {
-                    let tokenExpiredOrInvalid = this.isTokenExpired(currentAccessToken)
+                    let tokenExpiredOrInvalid: boolean
 
                     if (canIntrospect) {
-                        const now = Math.floor(Date.now() / 1000)
-                        const introspection = await client?.introspect(currentAccessToken)
-                        tokenExpiredOrInvalid = !introspection?.active || !introspection?.exp || introspection.exp <= now
+                        const introspection = await this.pendingProviderCall(client!, req, 'introspection', () => client!.introspect(currentAccessToken))
+                        this.assertCurrentInitialization(epoch)
+                        tokenExpiredOrInvalid = !this.isCurrentIntrospection(introspection)
+                    } else {
+                        tokenExpiredOrInvalid = this.isTokenExpired(currentAccessToken)
                     }
 
                     if (tokenExpiredOrInvalid) {
                         this.logger.log('token expired or inactive')
 
                         const existingTokens = reqsession.passport.user.tokenset
-                        const tokenSet: TokenSet | undefined = await client?.refresh(existingTokens.refreshToken)
+                        let tokenSet: TokenSet | undefined
+                        try {
+                            tokenSet = await this.pendingProviderCall(client!, req, 'refresh', () => this.refreshStoredSession(client!, req, epoch))
+                            this.assertCurrentInitialization(epoch)
+                        } catch (error) {
+                            this.assertCurrentInitialization(epoch)
+                            if (!(error instanceof SessionRefreshRejected) && (!(error instanceof errors.OPError) || error.error !== 'invalid_grant')) throw error
+                            this.logger.info('refresh cannot authenticate the current request')
+                            if (req.method === 'GET' && [AUTH.ROUTE.DEFAULT_AUTH_ROUTE, AUTH.ROUTE.KEEPALIVE_ROUTE].includes(recoveryPath)) {
+                                res.send(false)
+                            } else {
+                                res.status(401).send({ status: 401, message: 'Unauthorized' })
+                            }
+                            return
+                        }
                         const refreshedTokens = this.convertTokenSet(tokenSet)
                         if (!refreshedTokens.accessToken) {
                             throw new Error('Token refresh returned no access token')
@@ -145,17 +206,23 @@ export class OpenID extends AuthStrategy {
         next()
     }
 
-    public discover = async (): Promise<Issuer<Client>> => {
+    public discover = async (discoveryEndpoint = this.options.discoveryEndpoint): Promise<Issuer<Client>> => {
         this.logger.info('discovering OIDC issuer')
         let issuer: Issuer<Client>
         try {
-            issuer = await this.discoverIssuer()
+            issuer = await this.discoverIssuer(discoveryEndpoint)
         } catch (error) {
             this.logger.warn('OIDC discovery failed; retrying once', this.getSafeErrorName(error))
             await new Promise<void>((resolve) => setTimeout(resolve, OIDC_DISCOVERY_RETRY_DELAY_MS))
             try {
-                issuer = await this.discoverIssuer()
+                issuer = await this.discoverIssuer(discoveryEndpoint)
             } catch (retryError) {
+                const failure = retryError as { code?: unknown; response?: { statusCode?: unknown } } | null
+                const status = failure?.response?.statusCode
+                const retryable = ['EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT'].includes(String(failure?.code)) ||
+                    (typeof status === 'number' && (status === 429 || status >= 500 && status <= 599)) ||
+                    (retryError instanceof errors.RPError && /^outgoing request timed out after \d+ms$/.test(retryError.message))
+                if (retryable && typeof retryError === 'object' && retryError !== null) this.retryableDiscoveryErrors.add(retryError)
                 this.logger.error('OIDC discovery failed after one retry', this.getSafeErrorName(retryError))
                 throw retryError
             }
@@ -169,7 +236,10 @@ export class OpenID extends AuthStrategy {
 
     public initialiseStrategy = async (authOptions: AuthOptions): Promise<void> => {
         this.logger.log('initialiseStrategy start')
-        const strategy = await this.createNewStrategy(authOptions)
+        const pending = this.createNewStrategy(authOptions)
+        const epoch = this.initializationEpoch
+        const strategy = await pending
+        this.assertCurrentInitialization(epoch)
         this.useStrategy(this.strategyName, strategy)
         this.logger.log('initialiseStrategy end')
     }
@@ -199,8 +269,8 @@ export class OpenID extends AuthStrategy {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
-    public discoverIssuer = async (): Promise<any> => {
-        return await Issuer.discover(`${this.options.discoveryEndpoint}`)
+    public discoverIssuer = async (discoveryEndpoint = this.options.discoveryEndpoint): Promise<any> => {
+        return await Issuer.discover(`${discoveryEndpoint}`)
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
@@ -219,18 +289,25 @@ export class OpenID extends AuthStrategy {
     // Why? - this makes the function more pure, and allows it to be easily testable.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public createNewStrategy = async (authOptions: AuthOptions): Promise<Strategy<any, any>> => {
-        this.issuer = await this.discover()
-        if (!this.issuer) {
-            throw new Error('auto discovery failed')
-        }
-        const options = this.getOpenIDOptions(authOptions, this.issuer)
+        const epoch = ++this.initializationEpoch
+        const issuer = await this.discover(authOptions.discoveryEndpoint)
+        this.assertCurrentInitialization(epoch)
+        if (!issuer) throw new Error('auto discovery failed')
+        const options = this.getOpenIDOptions(authOptions, issuer)
         this.logger.log('OIDC strategy configuration applied')
-        this.client = this.getClientFromIssuer(this.issuer, options)
-        if (!this.client) {
-            throw new Error('client not initialised')
-        }
-        return this.getNewStrategy(options, this.client)
+        const client = this.getClientFromIssuer(issuer, options)
+        if (!client) throw new Error('client not initialised')
+        const strategy = this.getNewStrategy(options, client)
+        this.assertCurrentInitialization(epoch)
+        this.issuer = issuer
+        this.client = client
+        return strategy
     }
+
+    private assertCurrentInitialization = (epoch: number): void => {
+        if (epoch !== this.initializationEpoch) throw new Error('Authentication initialization was superseded')
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public getNewStrategy = (options: OpenIDMetadata, client: Client): Strategy<any, Client> => {
         return new Strategy(

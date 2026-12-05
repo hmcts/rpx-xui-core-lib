@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { FormControl } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
 import { FindAPersonService, JudicialUserModel } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 import { LocationByEPIMMSModel, LocationService } from '@hmcts/rpx-xui-core-lib/reference/locations';
 import { SearchJudicialsModule } from '@hmcts/rpx-xui-core-lib/ui/search-judicials';
@@ -30,6 +30,7 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
   imports: [SearchJudicialsModule, SearchVenueModule],
   template: `<main>
     <h1>Hearing lookups</h1>
+    <button type="button" (click)="lookupsDisabled = !lookupsDisabled">Toggle lookup availability</button>
     <section aria-labelledby="judge-heading">
       <h2 id="judge-heading">Judge</h2>
       <xuilib-search-judicials
@@ -37,8 +38,13 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
         accessibleLabel="Find a judge"
         serviceId="SYNTHETIC"
         [selectedJudicials]="selectedJudicials"
+        [control]="judgeControl"
+        [disabled]="lookupsDisabled"
         (judicialChanged)="onJudgeChanged($event)"></xuilib-search-judicials>
       <xuilib-search-judicials inputId="secondary-hearing-judge" accessibleLabel="Secondary judge" serviceId="SYNTHETIC"></xuilib-search-judicials>
+      <button type="button" (click)="validateJudge()">Validate judge</button>
+      <button type="button" (click)="judgeControl.reset()">Reset judge</button>
+      <p data-testid="judge-validation">{{ judgeControl.hasError('required') ? 'Select a judge' : '' }}</p>
       <p data-testid="selected-judge">{{ selectedJudge }}</p>
     </section>
     <section aria-labelledby="venue-heading">
@@ -49,8 +55,11 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
         locationType="hearing"
         serviceIds="SYNTHETIC"
         [control]="venueControl"
+        [disabled]="lookupsDisabled"
         (locationChanged)="onVenueChanged($event)"></xuilib-search-venue>
       <button type="button" (click)="venueControl.reset()">Add venue</button>
+      <button type="button" (click)="validateVenue()">Validate venue</button>
+      <p data-testid="venue-validation">{{ venueControl.hasError('required') ? 'Select a venue' : '' }}</p>
       <label for="secondary-hearing-venue">Secondary venue</label>
       <xuilib-search-venue inputId="secondary-hearing-venue" locationType="hearing" serviceIds="SYNTHETIC"></xuilib-search-venue>
       <p data-testid="selected-venue">{{ selectedVenue }}</p>
@@ -59,9 +68,21 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
 })
 class HearingLookupsGallery {
   public selectedJudicials: JudicialUserModel[] = [];
+  public judgeControl = new FormControl<JudicialUserModel | null>(null);
   public venueControl = new FormControl<LocationByEPIMMSModel | null>(null);
+  public lookupsDisabled = false;
   public selectedJudge = '';
   public selectedVenue = '';
+
+  public validateJudge(): void {
+    this.judgeControl.setValidators(Validators.required);
+    this.judgeControl.updateValueAndValidity();
+  }
+
+  public validateVenue(): void {
+    this.venueControl.setValidators(Validators.required);
+    this.venueControl.updateValueAndValidity();
+  }
 
   public onJudgeChanged(judicial?: JudicialUserModel): void {
     if (judicial) this.selectedJudge = judicial.fullName;

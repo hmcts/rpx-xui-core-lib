@@ -54,3 +54,33 @@ test('Workbasket filters applies the selected state with its query parameters an
   await expect.poll(() => fixture(page)).toMatchObject({ resets: 1 });
   expect(errors).toEqual([]);
 });
+
+test('Workbasket filters disables dependent controls when no case types or states are available', async ({ page }) => {
+  const errors = pageErrors(page);
+  await page.goto('/workbasket-filters');
+
+  const jurisdiction = page.getByRole('combobox', { name: 'Jurisdiction' });
+  const caseType = page.getByRole('combobox', { name: 'Case type' });
+  const state = page.getByRole('combobox', { name: 'State' });
+  const apply = page.getByRole('button', { name: 'Apply filter' });
+
+  await jurisdiction.selectOption({ label: 'No case types' });
+  await expect(caseType).toBeDisabled();
+  await expect(state).toBeDisabled();
+  await expect(apply).toBeDisabled();
+
+  await jurisdiction.selectOption({ label: 'No states' });
+  await expect(caseType).toBeEnabled();
+  await expect(caseType.locator('option:checked')).toHaveText('No states available');
+  await expect(state).toBeDisabled();
+  await expect(state.locator('option:checked')).toHaveText('Any');
+  await expect(apply).toBeEnabled();
+  await apply.click();
+  await expect.poll(() => fixture(page)).toMatchObject({
+    applied: {
+      selected: { jurisdiction: { id: 'NO_STATES' }, caseType: { id: 'NO_STATES_TYPE' }, caseState: null },
+      queryParams: { jurisdiction: 'NO_STATES', 'case-type': 'NO_STATES_TYPE' }
+    }
+  });
+  expect(errors).toEqual([]);
+});

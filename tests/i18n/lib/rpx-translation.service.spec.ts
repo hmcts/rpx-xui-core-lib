@@ -14,7 +14,9 @@ describe('RpxTranslationService', () => {
   let service: RpxTranslationService;
   let httpMock: HttpTestingController;
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    await db.open();
+    await db.translations.clear();
     document.cookie = 'exui-preferred-language=; Max-Age=0; SameSite=Strict;';
     TestBed.configureTestingModule({
       imports: [],
@@ -44,9 +46,11 @@ describe('RpxTranslationService', () => {
       verificationError = error;
     }
     service.ngOnDestroy();
+    vi.useRealTimers();
     document.cookie = 'exui-preferred-language=; Max-Age=0; SameSite=Strict;';
     try {
-      await db.delete();
+      await db.translations.clear();
+      db.close();
     } catch (cleanupError) {
       if (verificationError) throw new AggregateError([verificationError, cleanupError], 'HTTP verification and database cleanup failed');
       throw cleanupError;
@@ -81,6 +85,7 @@ describe('RpxTranslationService', () => {
   });
 
   it('should request the normalised phrase when loading a phrase with multiple spaces', async () => {
+    await db.open();
     vi.useFakeTimers();
     const phrase = 'notice   of    charge';
 
@@ -96,6 +101,7 @@ describe('RpxTranslationService', () => {
         'notice of charge': 'translated notice of charge'
       }
     });
+    expect(await db.translations.count()).toBe(1);
   });
 
   it('returns English without loading a translation', () => {
@@ -244,6 +250,14 @@ describe('RpxTranslationService', () => {
       service.language = 'cy';
       expect(await firstValueFrom(service.getTranslationWithYesOrNo$('Test', undefined as any))).toBe('');
       httpMock.expectNone('translations/cy');
+    });
+
+    it('emits an empty translation for an empty replacement phrase', async () => {
+      expect(await firstValueFrom(service.getTranslationWithReplacements$('   ', {}))).toBe('');
+    });
+
+    it('returns the exact source for an empty replacement map without whitespace', async () => {
+      expect(await firstValueFrom(service.getTranslationWithReplacements$('Test', {}))).toBe('Test');
     });
 
     it('should handle getTranslationWithReplacements$ with empty replacements', async () => {

@@ -7,21 +7,23 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { constructProfiles } from '../../../scripts/check-compatibility.mjs';
 
-const sources = {
-  core: { sha: 'e2a51f94e30e19ef447533cc03f4adb89c6eb284', manager: '4.19.0' },
-  'rpx-xui-webapp': { sha: '3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5', manager: '4.17.1' },
-  'rpx-xui-manage-organisations': { sha: 'a2f8580f0815818e041650a4cce397c86789f9ca', manager: '4.9.2' },
-  'rpx-xui-approve-org': { sha: 'cc8a3ea8e06c49caee89e63214c1ea07cd6070e1', manager: '4.10.3' },
+const repositories = {
+  core: 'hmcts/rpx-xui-core-lib',
+  'rpx-xui-webapp': 'hmcts/rpx-xui-webapp',
+  'rpx-xui-manage-organisations': 'hmcts/rpx-xui-manage-organisations',
+  'rpx-xui-approve-org': 'hmcts/rpx-xui-approve-org',
 };
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 export function validateSourceInventory(contract) {
-  assert.deepEqual(Object.keys(contract.sources).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), Object.keys(sources).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), 'Invalid source repository inventory');
-  for (const [id, expected] of Object.entries(sources)) {
+  assert.deepEqual(Object.keys(contract.sources).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), Object.keys(repositories).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), 'Invalid source repository inventory');
+  for (const [id, repository] of Object.entries(repositories)) {
     const source = contract.sources[id];
-    assert.equal(source.gitHead, expected.sha, `Invalid source SHA: ${id}`);
-    assert.equal(source.repository, `hmcts/rpx-xui-${id === 'core' ? 'core-lib' : id.slice('rpx-xui-'.length)}`, `Invalid source repository: ${id}`);
-    const paths = ['package.json', 'yarn.lock', '.yarnrc.yml', `.yarn/releases/yarn-${expected.manager}.cjs`, id === 'core' ? 'projects/core-lib/ng-package.json' : 'angular.json'];
+    assert.match(source.gitHead, /^[a-f0-9]{40}$/, `Invalid source SHA: ${id}`);
+    assert.equal(source.repository, repository, `Invalid source repository: ${id}`);
+    const managerFiles = Object.keys(source.files).filter(path => /^\.yarn\/releases\/yarn-\d+\.\d+\.\d+\.cjs$/.test(path));
+    assert.equal(managerFiles.length, 1, `Invalid Yarn manager file inventory: ${id}`);
+    const paths = ['package.json', 'yarn.lock', '.yarnrc.yml', managerFiles[0], id === 'core' ? 'projects/core-lib/ng-package.json' : 'angular.json'];
     if (id === 'rpx-xui-webapp') paths.push('api/package.json', 'api/webpack-node.config.js');
     assert.deepEqual(Object.keys(source.files).sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), paths.sort((left, right) => { if (left < right) return -1; return left > right ? 1 : 0; }), `Invalid source file inventory: ${id}`);
   }
@@ -90,13 +92,15 @@ export function deriveConsumerProjection(id, sha, manifest, lock, config, angula
 }
 
 export function verifySourceProjections(contract, profiles, prospective, providers, readSource, managerBytes) {
-  const json = (id, path) => JSON.parse(readSource(id, sources[id].sha, path));
-  const yml = (id, path) => yaml.load(readSource(id, sources[id].sha, path).toString('utf8'));
+  const sourceSha = id => contract.sources[id].gitHead;
+  const json = (id, path) => JSON.parse(readSource(id, sourceSha(id), path));
+  const yml = (id, path) => yaml.load(readSource(id, sourceSha(id), path).toString('utf8'));
   const byId = Object.fromEntries(constructProfiles(profiles, contract).map((profile) => [profile.id, profile]));
   for (const id of ['rpx-xui-webapp', 'rpx-xui-manage-organisations', 'rpx-xui-approve-org']) {
     const config = yml(id, '.yarnrc.yml');
-    const projection = deriveConsumerProjection(id, sources[id].sha, json(id, 'package.json'), yml(id, 'yarn.lock'), config, json(id, 'angular.json'), prospective, providers, readSource(id, sources[id].sha, config.yarnPath));
-    if (id === 'rpx-xui-webapp') projection.lock_sha256 = hash(readSource(id, sources[id].sha, 'yarn.lock'));
+    const sha = sourceSha(id);
+    const projection = deriveConsumerProjection(id, sha, json(id, 'package.json'), yml(id, 'yarn.lock'), config, json(id, 'angular.json'), prospective, providers, readSource(id, sha, config.yarnPath));
+    if (id === 'rpx-xui-webapp') projection.lock_sha256 = hash(readSource(id, sha, 'yarn.lock'));
     compareSourceProjection(byId[id], contract.profiles[id], projection);
   }
   const ngPackage = json('core', 'projects/core-lib/ng-package.json');
@@ -107,8 +111,8 @@ export function verifySourceProjections(contract, profiles, prospective, provide
   const coreManager = /^\.yarn\/releases\/yarn-(.+)\.cjs$/.exec(coreConfig.yarnPath)?.[1];
   const coreSettings = { ...coreConfig }; delete coreSettings.yarnPath;
   compareSourceProjection(byId.core, contract.profiles.core, {
-    id: 'core', gitHead: sources.core.sha, manager: coreManager,
-    manager_sha256: hash(readSource('core', sources.core.sha, coreConfig.yarnPath)),
+    id: 'core', gitHead: sourceSha('core'), manager: coreManager,
+    manager_sha256: hash(readSource('core', sourceSha('core'), coreConfig.yarnPath)),
     manifest_packageManager: coreManifest.packageManager, engine: coreManifest.engines,
     builder_family: 'ng-packagr', actual_requirements: {}, locked_peer_versions: {},
     locked_toolchain: deriveCoreToolchain(coreManifest, coreLock), install_settings: coreSettings,
@@ -119,7 +123,7 @@ export function verifySourceProjections(contract, profiles, prospective, provide
   const lock = yml('rpx-xui-webapp', 'yarn.lock');
   for (const path of ['api/yarn.lock', 'api/.yarnrc.yml']) {
     let present = true;
-    try { readSource('rpx-xui-webapp', sources['rpx-xui-webapp'].sha, path); } catch { present = false; }
+    try { readSource('rpx-xui-webapp', sourceSha('rpx-xui-webapp'), path); } catch { present = false; }
     assert.equal(present, false, `Unexpected standalone API source: ${path}`);
   }
   const telemetry = {};
@@ -134,7 +138,7 @@ export function verifySourceProjections(contract, profiles, prospective, provide
   assert.match(api.scripts.build, /webpack --config/);
   const apiManager = /^yarn@(.+)$/.exec(api.packageManager)?.[1];
   assert.ok(apiManager, 'Missing API manager declaration');
-  const apiProjection = { id: 'mc-api-standalone', gitHead: sources['rpx-xui-webapp'].sha, manager: apiManager, manager_source_url: `https://repo.yarnpkg.com/${apiManager}/packages/yarnpkg-cli/bin/yarn.js`, manager_sha256: hash(managerBytes), manifest_packageManager: api.packageManager, engine: api.engines, builder_family: 'webpack', actual_requirements: api.dependencies, locked_peer_versions: Object.fromEntries(Object.entries(api.dependencies).map(([name, declaration]) => [name, lockedVersion(lock, name, declaration)])), locked_toolchain: {}, install_settings: {}, host_resolutions: {}, scope: 'Standalone api/package.json declared runtime dependencies and manager4.7.0, constrained to inherited root-lock selections for reproducibility; there is no standalone api lock/config. In-tree commands inherit root yarnPath4.17.1. This prospective-core installation rehearsal does not build/start the real API deployment artifact.', lock_source: 'yarn.lock (root); no api/yarn.lock exists', source_contract: 'source-contract.json' };
+  const apiProjection = { id: 'mc-api-standalone', gitHead: sourceSha('rpx-xui-webapp'), manager: apiManager, manager_source_url: `https://repo.yarnpkg.com/${apiManager}/packages/yarnpkg-cli/bin/yarn.js`, manager_sha256: hash(managerBytes), manifest_packageManager: api.packageManager, engine: api.engines, builder_family: 'webpack', actual_requirements: api.dependencies, locked_peer_versions: Object.fromEntries(Object.entries(api.dependencies).map(([name, declaration]) => [name, lockedVersion(lock, name, declaration)])), locked_toolchain: {}, install_settings: {}, host_resolutions: {}, scope: 'Standalone api/package.json declared runtime dependencies and manager4.7.0, constrained to inherited root-lock selections for reproducibility; there is no standalone api lock/config. In-tree commands inherit root yarnPath4.17.1. This prospective-core installation rehearsal does not build/start the real API deployment artifact.', lock_source: 'yarn.lock (root); no api/yarn.lock exists', source_contract: 'source-contract.json' };
   compareSourceProjection(byId['mc-api-standalone'], contract.profiles['mc-api-standalone'], apiProjection);
 }
 

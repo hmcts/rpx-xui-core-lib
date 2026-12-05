@@ -7,10 +7,17 @@ test('invitation form defaults missing errors and emits a submit event', () => {
   const component = new InviteUserFormComponent();
   component.errorMessages = null;
   assert.deepEqual(component.isInvalid, {});
-  let count = 0;
-  component.submitForm.subscribe(() => count++);
+  const submissions = [];
+  component.submitForm.subscribe(value => submissions.push(value));
+  const emittedArguments = [];
+  const emit = component.submitForm.emit.bind(component.submitForm);
+  component.submitForm.emit = (...args) => {
+    emittedArguments.push(args);
+    emit(...args);
+  };
   component.onSubmit();
-  assert.equal(count, 1);
+  assert.deepEqual(emittedArguments, [[]]);
+  assert.deepEqual(submissions, [undefined]);
 });
 
 test('invitation permissions retain legacy default flags', () => {

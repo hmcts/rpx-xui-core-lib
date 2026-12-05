@@ -12,14 +12,15 @@ class TestStrategy extends Strategy {
     }
 }
 
-test('CSRF middleware rejects cookie and query tokens and accepts the issued token in a header or body', async () => {
+test.each([true, false])('CSRF provenance respects host parser order (parser before auth: %s)', async (parserBeforeAuth) => {
     const strategy = new TestStrategy()
     strategy.initialiseCSRF()
     const router = (strategy as unknown as { router: Router }).router
     const app = express()
-    app.use(session({ secret: 'synthetic-test-session-secret', resave: false, saveUninitialized: true }))
-    app.use(express.json())
+    app.use(session({ secret: 'synthetic-test-session-secret', resave: false, saveUninitialized: false }))
+    if (parserBeforeAuth) app.use(express.json())
     app.use(router)
+    if (!parserBeforeAuth) app.use(express.json())
     app.get('/csrf-token', (req, res) => res.json({ token: req.csrfToken() }))
     app.post('/mutation', (_req, res) => res.status(204).end())
     const server = http.createServer(app)
@@ -50,7 +51,7 @@ test('CSRF middleware rejects cookie and query tokens and accepts the issued tok
             headers: { cookie: cookieHeader, 'content-type': 'application/json' },
             body: JSON.stringify({ _csrf: token }),
         })
-        expect(bodyToken.status).toBe(204)
+        expect(bodyToken.status).toBe(parserBeforeAuth ? 204 : 403)
     } finally {
         await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()))
     }

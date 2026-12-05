@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { SECURITY_POLICY } from '../../projects/core-lib/node';
 
-test('Node security policy retains the legacy directives', () => {
+test('Node security policy retains required directives and requires nonces for analytics scripts', () => {
   assert.deepEqual(SECURITY_POLICY, {
   "directives": {
     "connectSrc": [
@@ -57,8 +57,6 @@ test('Node security policy retains the legacy directives', () => {
     ],
     "scriptSrc": [
       "'self'",
-      "https://*.google-analytics.com",
-      "https://*.googletagmanager.com",
       "az416426.vo.msecnd.net"
     ],
     "styleSrc": [

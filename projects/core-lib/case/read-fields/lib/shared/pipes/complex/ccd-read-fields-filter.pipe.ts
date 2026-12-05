@@ -136,7 +136,7 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     const collectionItemValue = ReadFieldsFilterPipe.getCollectionItemValue(complexField);
     if (Object.keys(collectionItemValue).length > 0) {
       return {
-        checkConditionalShowAgainst: Object.assign(collectionItemValue, currentValues),
+        checkConditionalShowAgainst: Object.assign({}, collectionItemValue, currentValues),
         formGroupAvailable: false
       };
     }
@@ -260,10 +260,7 @@ export class ReadFieldsFilterPipe implements PipeTransform {
     } else if (field.show_condition) {
       let cond: ShowCondition;
       if (fieldId && field.show_condition.indexOf(`${fieldId}.`) > -1 && !formGroupAvailable && !!Object.keys(formValue).length) {
-        const search = `/.*${fieldId}./`;
-        const searchRegExp = new RegExp(search, 'g');
-        const replaceWith = '';
-        cond = ShowCondition.getInstance(field.show_condition.replace(searchRegExp, replaceWith));
+        cond = ShowCondition.getInstance(field.show_condition.split(`${fieldId}.`).join(''));
       } else {
         cond = ShowCondition.getInstance(field.show_condition);
       }

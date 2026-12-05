@@ -81,6 +81,12 @@ export class SearchFiltersComponent implements OnInit {
   }
 
   public ngOnInit(): void {
+    // Legacy search criteria have no verified user owner.
+    try {
+      this.windowService.removeLocalStorage(FORM_GROUP_VALUE_LOC_STORAGE);
+    } catch {
+      this.logger.warn('Legacy search criteria could not be removed from local storage.');
+    }
     const savedJurisdiction = this.getValuesFromLocalStorage();
     const jurisdiction = this.jurisdictions.some(item => item.id === savedJurisdiction?.id)
       ? savedJurisdiction : null;
@@ -136,8 +142,6 @@ export class SearchFiltersComponent implements OnInit {
   }
 
   public populateValuesInLocalStorage(): void {
-    this.windowService.setLocalStorage(FORM_GROUP_VALUE_LOC_STORAGE,
-      JSON.stringify(this.selected.formGroup.value));
     this.windowService.setLocalStorage(META_FIELDS_LOC_STORAGE, JSON.stringify(this.selected.metadataFields));
     try {
       const compJurisd = compressToUTF16(JSON.stringify(this.selected.jurisdiction));
@@ -160,7 +164,7 @@ export class SearchFiltersComponent implements OnInit {
         }
       } catch (error) {
         this.logger.error('Failed to retrieve jurisdiction from local storage.', { error });
-        this.windowService.setLocalStorage(JURISDICTION_LOC_STORAGE, null)
+        this.windowService.removeLocalStorage(JURISDICTION_LOC_STORAGE);
       }
     }
     return null;
@@ -209,19 +213,11 @@ export class SearchFiltersComponent implements OnInit {
     ).subscribe(searchInputs => {
       this.searchInputs = searchInputs.sort(this.orderService.sortAsc);
 
-      const formValue = this.windowService.getLocalStorage(FORM_GROUP_VALUE_LOC_STORAGE);
-      let formValueObject = null;
-      if (formValue) {
-        formValueObject = JSON.parse(formValue);
-      }
       searchInputs.forEach(item => {
         if (item.field.elementPath) {
           item.field.id = `${item.field.id}.${item.field.elementPath}`;
         }
         item.field.label = item.label;
-        if (formValueObject) {
-          item.field.value = formValueObject[item.field.id];
-        }
       });
       this.getCaseFields();
     }, error => this.logger.error('Search input fields request will be discarded.', { error }));
@@ -251,8 +247,8 @@ export class SearchFiltersComponent implements OnInit {
     if (caseTypes && caseTypes.length > 0) {
       this.selected.caseType = caseTypes[0];
       const caseType = this.windowService.getLocalStorage(CASE_TYPE_LOC_STORAGE);
-      if (caseType) {
-        const caseTypeObject = JSON.parse(caseType);
+      const caseTypeObject = this.parseStoredObject(CASE_TYPE_LOC_STORAGE, caseType);
+      if (caseTypeObject) {
         const result = caseTypes.filter(c => c.id === caseTypeObject.id);
         if (result !== undefined && result.length > 0) {
           this.selected.caseType = result[0];
@@ -270,7 +266,10 @@ export class SearchFiltersComponent implements OnInit {
   private setFocusToTop() {
     window.scrollTo(0, 0);
 
-    const topContainer = document.getElementById(this.resultsHeadingId ?? 'search-result-heading__text');
+    const topContainer = this.resultsHeadingId == null
+      ? document.getElementById('search-result-heading__text')
+        ?? document.querySelector<HTMLElement>('caption .search-result-heading__text')
+      : document.getElementById(this.resultsHeadingId);
     if (topContainer) {
       topContainer.focus();
     }
@@ -280,5 +279,22 @@ export class SearchFiltersComponent implements OnInit {
     if (this.searchInputs) {
       this.caseFields = this.searchInputs.map(item => FieldsUtils.convertToCaseField(item.field));
     }
+  }
+
+  private parseStoredObject(key: string, value: string | null): Record<string, unknown> | null {
+    if (!value) {
+      return null;
+    }
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+      this.logger.error('Saved search filter has an invalid stored shape.', { key });
+    } catch (error) {
+      this.logger.error('Failed to retrieve search filter from local storage.', { key, error });
+    }
+    this.windowService.removeLocalStorage(key);
+    return null;
   }
 }

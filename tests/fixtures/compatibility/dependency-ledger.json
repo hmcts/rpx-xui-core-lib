@@ -898,7 +898,7 @@
       "declared_by": [],
       "emitted_by": [],
       "classification": "dependency",
-      "selection": "1.17.10",
+      "selection": "1.19.0",
       "decision": "required owned implementation or public declaration type provider; preserve stated runtime behavior pending explicit adaptations"
     },
     {
@@ -906,7 +906,7 @@
       "declared_by": [],
       "emitted_by": [],
       "classification": "dependency",
-      "selection": "24.19.2",
+      "selection": "24.10.1",
       "decision": "required owned implementation or public declaration type provider; preserve stated runtime behavior pending explicit adaptations"
     },
     {
@@ -922,7 +922,7 @@
       "declared_by": [],
       "emitted_by": [],
       "classification": "dependency",
-      "selection": "1.4.15",
+      "selection": "1.8.0",
       "decision": "required owned implementation or public declaration type provider; preserve stated runtime behavior pending explicit adaptations"
     },
     {

@@ -1,12 +1,12 @@
 @use "govuk-frontend/dist/govuk/base" as *;
-@use "govuk-frontend/dist/govuk/objects/width-container" as *;
+@use "govuk-frontend/dist/govuk/objects/width-container" as width;
 
 .hmcts-primary-navigation {
   background-color: govuk-colour("black");
 }
 
 .hmcts-primary-navigation__container {
-  @include govuk-width-container;
+  @include width.govuk-width-container;
   font-size: 0;
   text-align: justify;
 

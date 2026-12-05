@@ -4,6 +4,7 @@ import type { WorkbasketApplyEvent } from '@hmcts/rpx-xui-core-lib/case/workbask
 
 declare global {
   interface Window {
+    whenTranslationStable?: () => Promise<void>;
     genericFilterFixture: () => { form: Record<string, unknown>; submitted: boolean };
     workbasketFiltersFixture: () => { applied: WorkbasketApplyEvent | null; resets: number };
     lookupHarness: { counts(): number[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string): void; failWork(index: number): void };

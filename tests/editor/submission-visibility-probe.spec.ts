@@ -34,6 +34,59 @@ function payload(form: FormGroup): object { return new FormValueService(new Fiel
 
 // Scope: actual native mapper/purger/form-value owners; no page navigation or backend submission is simulated.
 describe('Submission visibility contracts', () => {
+  it('re-enables the retained organisation case-role control without changing its value', () => {
+    const policy = field('Policy');
+    policy.field_type.id = 'OrganisationPolicy';
+    const role = new FormControl('caseworker');
+    role.disable();
+    const form = new FormGroup({ data: new FormGroup({ Policy: new FormGroup({ OrgPolicyCaseAssignedRole: role }) }) });
+
+    purger().clearHiddenFields(form, new Wizard([page('current', [policy])]), trigger([policy]), 'current');
+
+    expect(role.enabled).toBe(true);
+    expect(role.value).toBe('caseworker');
+  });
+
+  it('safely retains organisation policy when its optional nested controls are absent', () => {
+    const policy = field('Policy');
+    policy.field_type.id = 'OrganisationPolicy';
+    const form = new FormGroup({ data: new FormGroup({}) });
+
+    expect(() => purger().clearHiddenFields(form, new Wizard([page('current', [policy])]), trigger([policy]), 'current')).not.toThrow();
+    expect(form.getRawValue()).toEqual({ data: {} });
+  });
+
+  it('classifies hidden, readonly, writable, nested and unresolved condition dependencies', () => {
+    const hiddenField = field('Hidden'); hiddenField.display_context = 'HIDDEN';
+    const readonlyField = field('Readonly'); readonlyField.display_context = 'READONLY';
+    const writableField = field('Writable');
+    const nestedField = field('Street'); nestedField.display_context = 'HIDDEN';
+    const address = field('Address', 'Complex', [nestedField]);
+    const collectionRole = field('Role'); collectionRole.display_context = 'READONLY';
+    const rows = field('Rows', 'Collection');
+    rows.field_type.collection_field_type = Object.assign(new FieldType(), {
+      id: 'Row', type: 'Complex', complex_fields: [collectionRole]
+    });
+
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Hidden="Yes"'), [hiddenField])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Readonly!="No"'), [readonlyField])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Address.Street="Main"'), [address])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Rows.Role CONTAINS "Judge"'), [rows])).toBe(true);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Writable="Yes"'), [writableField])).toBe(false);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition(''), [hiddenField])).toBe(false);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Hidden="Yes" AND Writable="No"'), [hiddenField, writableField])).toBe(false);
+    expect(ShowCondition.hiddenCannotChange(new ShowCondition('Hidden="Yes"'), [])).toBe(true);
+  });
+
+  it('prefixes show-condition references once and keeps empty or already-prefixed inputs stable', () => {
+    expect(ShowCondition.addPathPrefixToCondition('Choice="Yes" AND Choice="No"', 'data'))
+      .toBe('data.Choice="Yes" AND data.Choice="No"');
+    expect(ShowCondition.addPathPrefixToCondition('data.Choice="Yes"', 'data')).toBe('data.Choice="Yes"');
+    expect(ShowCondition.addPathPrefixToCondition('Role CONTAINS "Judge"', 'data')).toBe('data.Role CONTAINS "Judge"');
+    expect(ShowCondition.addPathPrefixToCondition('Choice="Yes"', '')).toBe('Choice="Yes"');
+    expect(ShowCondition.addPathPrefixToCondition('', 'data')).toBe('');
+  });
+
   it('omits hidden writable controls while retaining readonly, retained and visible sibling values', () => {
     const drop = hidden(field('Drop')), keep = hidden(field('Keep'), true), readonly = hidden(field('ReadOnly'));
     readonly.display_context = 'READONLY';
@@ -95,6 +148,40 @@ describe('Submission visibility contracts', () => {
     expect(payload(form)).toEqual({ data: { Choice: 'No', Rows: [
       { id: 'one', value: { Keep: 'first', Drop: null } }, { id: 'two', value: { Keep: 'second', Drop: null } }
     ] } });
+  });
+
+  it('ignores an unknown legacy child key while clearing declared children in a retained collection row', () => {
+    const keep = field('Keep'); keep.retain_hidden_value = true;
+    const collection = hidden(field('Rows', 'Collection'), true);
+    collection.field_type.collection_field_type = Object.assign(new FieldType(), {
+      id: 'Row', type: 'Complex', complex_fields: [keep, field('Drop')]
+    });
+    const fields = [field('Choice'), collection];
+    const row = new FormGroup({ id: new FormControl('one'), value: new FormGroup({ Keep: new FormControl('safe'),
+      Drop: new FormControl('secret'), LegacyExtra: new FormControl('leave') }) });
+    const form = new FormGroup({ data: new FormGroup({ Choice: new FormControl('No'), Rows: new FormArray([row]) }) });
+
+    purger().clearHiddenFields(form, new Wizard([page('current', fields)]), trigger(fields), 'current');
+
+    expect(payload(form)).toEqual({ data: { Choice: 'No', Rows: [
+      { id: 'one', value: { Keep: 'safe', Drop: null, LegacyExtra: 'leave' } }
+    ] } });
+  });
+
+  it('ignores unknown legacy child keys when deleting a complex collection value', () => {
+    const known = field('Known');
+    const collection = field('Rows', 'Collection');
+    collection.field_type.collection_field_type = Object.assign(new FieldType(), {
+      id: 'Row', type: 'Complex', complex_fields: [known]
+    });
+    const rows = new FormArray([new FormGroup({ id: new FormControl('one'), value: new FormGroup({
+      Known: new FormControl('remove'), LegacyExtra: new FormControl('preserve')
+    }) })]);
+    const form = new FormGroup({ Rows: rows });
+
+    purger().deleteFieldValue(form, collection);
+
+    expect(rows.getRawValue()).toEqual([{ id: 'one', value: { Known: null, LegacyExtra: 'preserve' } }]);
   });
 
   it('clears document controls to a backend-safe null document without erasing an unrelated sibling', () => {
@@ -235,5 +322,21 @@ describe('Submission visibility contracts', () => {
     expect(() => new WizardPageFieldToCaseFieldMapper().mapAll([metadata], [parent, safe])).toThrow(/Cannot find leaf/);
     expect(safe.value).toBe('keep');
     expect(child.display_context).toBe('OPTIONAL');
+  });
+});
+
+describe('Toolkit array-clearing compatibility', () => {
+  it('maps undefined and null array entries to empty objects accepted by the form array', () => {
+    expect(purger().mapArrayValuesToNull([undefined, null])).toEqual([{}, {}]);
+  });
+
+  it('maps object keys and primitive values to null while preserving the object shape', () => {
+    const values = [{ id: '0', value: 'Test' }, 'Test'];
+    expect(purger().mapArrayValuesToNull(values)).toEqual([{ id: null, value: null }, null]);
+  });
+
+  it('preserves an empty array when mapping hidden values to null', () => {
+    const empty: unknown[] = [];
+    expect(purger().mapArrayValuesToNull(empty)).toEqual([]);
   });
 });

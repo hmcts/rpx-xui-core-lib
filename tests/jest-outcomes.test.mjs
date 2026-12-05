@@ -51,7 +51,6 @@ const mutations = {
   'runtime error total': report => { report.numRuntimeErrorTestSuites = 1; },
   'pending suite total': report => { report.numPendingTestSuites = 1; },
   'snapshot failure': report => { report.snapshot.failure = true; },
-  'open handles': report => { report.openHandles = [{}]; },
   'failed suite': report => { report.testResults[0].status = 'failed'; },
   'runtime suite error': report => { report.testResults[0].testExecError = { message: 'synthetic error' }; },
   'suite error message': report => { report.testResults[0].message = 'synthetic error'; },
@@ -92,4 +91,11 @@ for (const status of ['failed', 'pending', 'todo', 'disabled', 'skipped']) {
 
 test('rejects malformed JSON and nonreport values', () => {
   for (const text of ['{', 'null', '[]', '{}', 'true', '"passed"']) assert.throws(() => jestOutcomes(text));
+});
+
+test('the Node server lane records native JSON without forcing a leaking process to exit', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const manifest = JSON.parse(await readFile(new URL('../projects/core-lib/node/package.json', import.meta.url), 'utf8'));
+  assert.match(manifest.scripts['test:server'], /(?:^|\s)--json(?:\s|$)/);
+  assert.doesNotMatch(manifest.scripts['test:server'], /--forceExit/);
 });

@@ -36,6 +36,7 @@ import { FootersModule } from '@hmcts/rpx-xui-core-lib/case/editor-footer';
 import { FormModule } from '../../../components/form/form.module';
 import { CaseEditDataModule } from '../../commons/case-edit-data';
 import { LabelSubstitutorModule } from '../../directives/substitutor';
+import { FocusElementModule } from '../../directives/focus-element';
 import { PipesModule } from '../../pipes/pipes.module';
 import { CaseFlagRefdataService } from '../../services/case-flag/case-flag-refdata.service';
 import { FormValidatorsService } from '../../services/form/form-validators.service';
@@ -221,6 +222,7 @@ const PALETTE_COMPONENTS = [
     FormModule,
     TabsModule,
     LabelSubstitutorModule,
+    FocusElementModule,
     MarkdownModule.forChild(),
     NgxMatDatepickerActions,
     NgxMatDatepickerApply,

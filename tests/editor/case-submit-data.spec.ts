@@ -24,6 +24,100 @@ describe('Case editor submission data contract', () => {
     expect(editor.replaceEmptyComplexFieldValues(data)).toEqual({ empty: null, list: [], populated: { child: 'value' }, zero: { child: 0 } });
   });
 
+  it('preserves a retained hidden scalar and restores nested values from the parent original data', () => {
+    const form = new FormGroup({
+      hidden: new FormControl('edited hidden value'),
+      nested: new FormGroup({ child: new FormControl('edited nested value') }),
+      visible: new FormControl('edited visible value'),
+      notRetained: new FormControl('edited non-retained value')
+    });
+    const editor = Object.create(CaseEditComponent.prototype) as CaseEditComponent;
+    const fields = [
+      { id: 'hidden', hidden: true, retain_hidden_value: true, formatted_value: 'original value', field_type: { type: 'Text' } },
+      {
+        id: 'nested', hidden: true, retain_hidden_value: true, value: { child: 'original nested value' },
+        formatted_value: { child: 'original nested value' },
+        field_type: { type: 'Complex', complex_fields: [
+          { id: 'child', retain_hidden_value: true, field_type: { type: 'Text' } }
+        ] }
+      },
+      { id: 'visible', hidden: false, retain_hidden_value: true, formatted_value: 'original visible value', field_type: { type: 'Text' } },
+      { id: 'notRetained', hidden: true, retain_hidden_value: false, formatted_value: 'original non-retained value', field_type: { type: 'Text' } }
+    ];
+
+    const result = (editor as unknown as {
+      replaceHiddenFormValuesWithOriginalCaseData(group: FormGroup, caseFields: unknown[]): object;
+    }).replaceHiddenFormValuesWithOriginalCaseData(form, fields);
+
+    expect(result).toEqual({
+      hidden: 'edited hidden value',
+      nested: { child: 'original nested value' },
+      visible: 'edited visible value',
+      notRetained: 'edited non-retained value'
+    });
+  });
+
+  it('runs the existing case-data sanitizers in order and includes the event token and warning choice', () => {
+    const form = new FormGroup({
+      data: new FormGroup({ emptyComplex: new FormControl({ child: null as null }), answer: new FormControl('yes') }),
+      event: new FormGroup({ id: new FormControl('update') })
+    });
+    const data = { emptyComplex: { child: null as null }, answer: 'yes' };
+    const formValueService = {
+      sanitiseDynamicLists: vi.fn(), sanitise: vi.fn(() => data), clearNonCaseFields: vi.fn(),
+      removeNullLabels: vi.fn(), removeEmptyDocuments: vi.fn(), removeEmptyCollectionsWithMinValidation: vi.fn(),
+      repopulateFormDataFromCaseFieldValues: vi.fn(), populateLinkedCasesDetailsFromCaseFields: vi.fn(),
+      removeCaseFieldsOfType: vi.fn(), removeUnnecessaryFields: vi.fn()
+    };
+    const validPageListCaseFieldsService = {
+      deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => [])
+    };
+    const eventTrigger = { case_fields: [] as unknown[], event_token: 'token-1' };
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      formValueService, validPageListCaseFieldsService, validPageList: [],
+      isCaseFlagSubmission: false, ignoreWarning: true, confirmation: null
+    }) as CaseEditComponent;
+    const generateCaseEventData = (editor as unknown as { generateCaseEventData: (input: never) => object }).generateCaseEventData.bind(editor);
+
+    const result = generateCaseEventData({ eventTrigger, form } as never) as {
+      data: Record<string, unknown>; event: unknown; event_token: string; ignore_warning: boolean;
+    };
+
+    expect(result).toEqual({
+      data: { emptyComplex: null, answer: 'yes' }, event: { id: 'update' }, event_token: 'token-1', ignore_warning: true
+    });
+    expect(formValueService.sanitiseDynamicLists).toHaveBeenCalledExactlyOnceWith([], {
+      data: { emptyComplex: { child: null }, answer: 'yes' }
+    });
+    expect(formValueService.removeCaseFieldsOfType).toHaveBeenCalledExactlyOnceWith(result.data, [], ['FlagLauncher', 'ComponentLauncher']);
+    expect(validPageListCaseFieldsService.deleteNonValidatedFields).toHaveBeenCalledExactlyOnceWith([], result.data, [], false, form.controls.data.value);
+    expect(formValueService.removeUnnecessaryFields).toHaveBeenCalledOnce();
+  });
+
+  it('clears persisted case data after confirmation and leaves flag submission fields available', () => {
+    const form = new FormGroup({ data: new FormGroup({ answer: new FormControl('yes') }), event: new FormGroup({ id: new FormControl('update') }) });
+    const data: Record<string, unknown> = { answer: 'yes' };
+    const removeUnnecessaryFields = vi.fn();
+    const formValueService = {
+      sanitiseDynamicLists: vi.fn(), sanitise: vi.fn(() => data), clearNonCaseFields: vi.fn(),
+      removeNullLabels: vi.fn(), removeEmptyDocuments: vi.fn(), removeEmptyCollectionsWithMinValidation: vi.fn(),
+      repopulateFormDataFromCaseFieldValues: vi.fn(), populateLinkedCasesDetailsFromCaseFields: vi.fn(),
+      removeCaseFieldsOfType: vi.fn(), removeUnnecessaryFields
+    };
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      formValueService, validPageListCaseFieldsService: { deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => []) },
+      validPageList: [], isCaseFlagSubmission: true, ignoreWarning: false, confirmation: { title: 'Confirm' }
+    }) as CaseEditComponent;
+    const generateCaseEventData = (editor as unknown as { generateCaseEventData: (input: never) => object }).generateCaseEventData.bind(editor);
+
+    const result = generateCaseEventData({ eventTrigger: { case_fields: [] as unknown[], event_token: 'token-2' }, form } as never) as { data: object; event_token: string };
+
+    expect(result.data).toEqual({});
+    expect(result.event_token).toBe('token-2');
+    expect(formValueService.repopulateFormDataFromCaseFieldValues).toHaveBeenCalledOnce();
+    expect(removeUnnecessaryFields).not.toHaveBeenCalled();
+  });
+
   it('selects callback or draft status according to callback outcome', () => {
     const editor = Object.create(CaseEditComponent.prototype);
     expect(editor.getStatus({ callback_response_status: 'FAILED', delete_draft_response_status: 'DELETED' })).toBe('FAILED');

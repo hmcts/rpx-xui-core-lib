@@ -24,10 +24,13 @@ export class FormErrorService {
     let inArray = false;
     let control: FormControl;
     fields.every((field, index) => {
+      if (!group?.controls) return false;
       if (index === fields.length - 1) {
         control = group.controls[field] as FormControl;
       } else {
         group = group.controls[field] as FormGroup;
+
+        if (!group) return false;
 
         if (inArray && group.controls['value']) {
           group = group.controls['value'] as FormGroup;

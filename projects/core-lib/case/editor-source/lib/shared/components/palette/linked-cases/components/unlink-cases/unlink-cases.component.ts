@@ -1,6 +1,6 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
-import { forkJoin, Observable } from 'rxjs';
+import { forkJoin, Observable, Subscription } from 'rxjs';
 import { CaseView, ErrorMessage, Journey } from '../../../../../domain';
 import { CasesService } from '../../../../case-editor/services/cases.service';
 import { CaseLink, LinkedCasesState } from '../../domain';
@@ -14,7 +14,7 @@ import { MultipageComponentStateService } from '../../../../../services';
   templateUrl: './unlink-cases.component.html',
   standalone: false
 })
-export class UnLinkCasesComponent extends AbstractFieldWriteJourneyComponent implements OnInit, Journey {
+export class UnLinkCasesComponent extends AbstractFieldWriteJourneyComponent implements OnDestroy, OnInit, Journey {
 
   private static readonly LINKED_CASES_TAB_ID = 'linked_cases_sscs';
   private static readonly CASE_NAME_MISSING_TEXT = 'Case name missing';
@@ -33,6 +33,8 @@ export class UnLinkCasesComponent extends AbstractFieldWriteJourneyComponent imp
   public unlinkErrorMessage: string;
   public isLoaded: boolean;
   public isServerError = false;
+  public serverErrorMessage = LinkedCasesErrorMessages.SomethingWrong;
+  private readonly requests = new Subscription();
 
   constructor(private readonly fb: FormBuilder,
     private readonly casesService: CasesService,
@@ -51,6 +53,11 @@ export class UnLinkCasesComponent extends AbstractFieldWriteJourneyComponent imp
     }
   }
 
+  public ngOnDestroy(): void {
+    this.requests.unsubscribe();
+    super.ngOnDestroy();
+  }
+
   public getJourneyCollection(): Journey {
     return this.multipageComponentStateService.getJourneyCollection()[0];
   }
@@ -64,17 +71,34 @@ export class UnLinkCasesComponent extends AbstractFieldWriteJourneyComponent imp
       this.linkedCases = this.linkedCasesService.linkedCases;
       this.getAllLinkedCaseInformation();
     } else {
-      this.casesService.getCaseViewV2(this.caseId).subscribe((caseView: CaseView) => {
-        const linkedCasesTab = caseView.tabs.find((tab) => {
+      this.requests.add(this.casesService.getCaseViewV2(this.caseId).subscribe({
+        next: (caseView: CaseView) => {
+        const linkedCasesTab = caseView?.tabs?.find((tab) => {
           return tab.id === UnLinkCasesComponent.LINKED_CASES_TAB_ID || tab.id === UnLinkCasesComponent.LINKED_CASES_TAB_ID_2;
         });
-        if (linkedCasesTab) {
-          const linkedCases: CaseLink[] = linkedCasesTab.fields[0].value;
-          this.linkedCases = linkedCases;
-          this.linkedCasesService.linkedCases = linkedCases;
-          this.getAllLinkedCaseInformation();
+        const caseLinksField = linkedCasesTab?.fields?.find(field => field.id === 'caseLinks');
+        if (!caseLinksField || !Array.isArray(caseLinksField.value)) {
+          this.linkedCases = [];
+          this.linkedCasesService.linkedCases = [];
+          this.isServerError = true;
+          this.notifyAPIFailure.emit(true);
+          return;
         }
-      });
+        const linkedCases = caseLinksField.value as CaseLink[];
+        this.linkedCases = linkedCases;
+        this.linkedCasesService.linkedCases = linkedCases;
+        this.isServerError = false;
+        if (linkedCases.length) {
+          this.getAllLinkedCaseInformation();
+        } else {
+          this.initForm();
+        }
+        },
+        error: () => {
+          this.isServerError = true;
+          this.notifyAPIFailure.emit(true);
+        }
+      }));
     }
   }
 
@@ -92,7 +116,7 @@ export class UnLinkCasesComponent extends AbstractFieldWriteJourneyComponent imp
       searchCasesResponse.push(this.casesService.getCaseViewV2(caseRefToSearch));
     });
     if (searchCasesResponse.length) {
-      (this.searchCasesByCaseIds(searchCasesResponse) as Observable<CaseView[]>).subscribe((searchCases) => {
+      this.requests.add((this.searchCasesByCaseIds(searchCasesResponse) as Observable<CaseView[]>).subscribe((searchCases) => {
         searchCases.forEach((response: CaseView) => {
           const linkedCaseFromList = this.linkedCases.find((linkedCase) => {
             const caseRefToUse = this.getLinkedCaseId(linkedCase);
@@ -120,7 +144,7 @@ export class UnLinkCasesComponent extends AbstractFieldWriteJourneyComponent imp
       () => {
         this.isServerError = true;
         this.notifyAPIFailure.emit(true);
-      });
+      }));
     }
   }
 

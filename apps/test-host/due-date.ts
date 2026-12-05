@@ -8,6 +8,7 @@ import { DueDateModule } from '@hmcts/rpx-xui-core-lib/ui/due-date';
   imports: [DueDateModule],
   template: `<main><h1>Due date diagnostic</h1>
     <label for="due-date">Due date</label><input id="due-date" type="date" (input)="update($event)">
+    <label for="due-instant">Due instant</label><input id="due-instant" type="datetime-local" (input)="updateInstant($event)">
     <label for="high-cutoff">High urgency cutoff</label><input id="high-cutoff" type="number" [value]="high" (input)="high = +$any($event.target).value">
     <label for="medium-cutoff">Medium urgency cutoff</label><input id="medium-cutoff" type="number" [value]="medium" (input)="medium = +$any($event.target).value">
     <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
@@ -23,6 +24,10 @@ class DueDateGallery {
   update(event: Event) {
     const value = (event.target as HTMLInputElement).value;
     this.dueDate = value ? new Date(`${value}T12:00:00Z`) : null;
+  }
+  updateInstant(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.dueDate = value ? new Date(value) : null;
   }
 }
 

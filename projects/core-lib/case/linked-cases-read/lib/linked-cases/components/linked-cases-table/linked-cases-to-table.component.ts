@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { forkJoin, Observable } from 'rxjs';
+import { forkJoin, Observable, Subscription } from 'rxjs';
 import { CaseView, CaseField, CasesService, CaseLink, LinkReason } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { Jurisdiction } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { LinkedCasesService } from '../../services/linked-cases.service';
@@ -22,7 +22,7 @@ interface LinkedCasesResponse {
   styleUrls: ['./linked-cases-to-table.component.scss'],
   standalone: false
 })
-export class LinkedCasesToTableComponent implements OnInit, AfterViewInit {
+export class LinkedCasesToTableComponent implements OnInit, OnDestroy {
 
   private static readonly CASE_CONSOLIDATED_REASON_CODE = 'CLRC015';
   private static readonly CASE_PROGRESS_REASON_CODE = 'CLRC016';
@@ -39,30 +39,29 @@ export class LinkedCasesToTableComponent implements OnInit, AfterViewInit {
   public isServerError = false;
   public isServerReasonCodeError = false;
   public jurisdictionsResponse: Jurisdiction[] = [];
+  private refreshSubscription: Subscription;
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly linkedCasesService: LinkedCasesService,
     private readonly casesService: CasesService) { }
 
-  public ngAfterViewInit(): void {
-    let labelField = document.getElementsByClassName('govuk-heading-l');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
-    }
-    labelField = document.getElementsByClassName('heading-h2');
-    if (labelField && labelField.length) {
-      labelField[0].replaceWith('');
-    }
-  }
 
   public ngOnInit(): void {
     this.caseId = this.route.snapshot && this.route.snapshot.data && this.route.snapshot.data.case.case_id;
-    this.getAllLinkedCaseInformation();
     if (this.route.snapshot.data.case) {
       this.linkedCasesService.caseDetails = this.route.snapshot.data.case;
     }
     this.isServerReasonCodeError = this.linkedCasesService.isServerReasonCodeError;
+    this.getAllLinkedCaseInformation();
+    this.refreshSubscription = this.linkedCasesService.refreshRequests.subscribe(() => {
+      this.isServerReasonCodeError = this.linkedCasesService.isServerReasonCodeError;
+      this.getAllLinkedCaseInformation();
+    });
+  }
+
+  public ngOnDestroy(): void {
+    this.refreshSubscription?.unsubscribe();
   }
 
   public getCaseRefereneLink(caseRef: string): string {
@@ -95,6 +94,7 @@ export class LinkedCasesToTableComponent implements OnInit, AfterViewInit {
   }
 
   public getAllLinkedCaseInformation(): void {
+    this.isServerError = false;
     const searchCasesResponse: unknown[] = [];
     const caseFieldValue = this.caseField && this.caseField.id === 'caseLinks' ? this.caseField.value : [];
     // Generate the list of observables

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parse } from 'node-html-parser';
 import { validateMapping, renderMatrix } from '../scripts/feature-evidence-matrix.mjs';
@@ -17,10 +18,10 @@ test('rendered filter rows show verified counts and the consumer adoption gate',
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
   const expected = {
-    'Filter state': { unit: 15, package: 2 },
-    'Filter renderers': { unit: 8, browser: 6, package: 3 },
+    'Filter state': { unit: 16, package: 2 },
+    'Filter renderers': { unit: 9, browser: 6, package: 3 },
     'Capitalize pipe': { unit: 1, package: 1 },
-    'Generic Filter': { unit: 12, browser: 5, package: 3 },
+    'Generic Filter': { unit: 15, browser: 7, package: 3 },
     'Generic Filter accessibility': { browser: 2 },
   };
   for (const [name, counts] of Object.entries(expected)) {
@@ -62,18 +63,18 @@ test('rendered lookup report exposes inherited accessibility and cache limitatio
 });
 
 test('all migrated Node server cases have named feature groups', () => {
-  assert.equal(inventory.nodeServerUnit.required.length, 183);
-  assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 9);
+  assert.equal(inventory.nodeServerUnit.required.length, 252);
+  assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 10);
   const html = renderMatrix('verified', mapping, {}, inventory);
   for (const feature of ['Node logger namespaces', 'Node HTTP session middleware', 'Node content security policy', 'Node authentication strategy', 'Node login handler failure completion', 'Node OIDC authentication', 'Node token refresh integration',
-    'Node OAuth2 authentication', 'Node service authentication', 'Node application middleware', 'Node file sessions', 'Node Redis sessions']) {
+    'Node OAuth2 authentication', 'Node service authentication', 'Node application middleware', 'Node file sessions', 'Node Redis sessions', 'Node outbound HTTP']) {
     assert.ok(html.includes(feature));
   }
   assert.match(html, /<th scope="col">nodeServerUnit<\/th>/);
-  assert.match(html, /57 required cases passed/);
+  assert.match(html, /61 required cases passed/);
   assert.match(html, /21 required cases passed/);
   const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
-  assert.match(auth.text, /18 required cases passed/);
+  assert.match(auth.text, /30 required cases passed/);
 });
 
 
@@ -115,4 +116,109 @@ test('legacy behavior dispositions reference real Core contracts and retain pend
     if (!group.core.length || group.disposition === 'retire') assert.ok(group.gaps.length || group.owner.acceptance === 'approved', `${group.id}: unresolved disposition`);
   }
   assert.deepEqual([...families].sort(), Object.keys(ledger.sources).sort());
+});
+
+test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expectedFiles = [
+    'src/auth/models/strategy.class.spec.ts',
+    'src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts',
+    'src/auth/oauth2/models/oauth2.class.spec.ts',
+    'src/auth/oidc/models/openid.class.spec.ts',
+    'src/auth/s2s/s2s.class.spec.ts',
+    'src/common/models/xuiNode.class.spec.ts',
+    'src/common/util/arrayPatternMatch.spec.ts',
+    'src/common/util/contentSecurityPolicy.spec.ts',
+    'src/common/util/csp.spec.ts',
+    'src/common/util/debug.logger.spec.ts',
+    'src/common/util/hasKey.spec.ts',
+    'src/common/util/sortArray.spec.ts',
+    'src/common/util/stringPatternMatch.spec.ts',
+    'src/common/util/userTimeout.spec.ts',
+    'src/index.spec.ts',
+    'src/session/models/fileSessionStore.class.spec.ts',
+    'src/session/models/redisSessionStore.class.spec.ts',
+  ];
+  const records = ledger.sources.node.testFiles;
+  assert.ok(Array.isArray(records), 'Node source inventory must be recorded');
+  assert.deepEqual(records.map(record => record.path).sort(), expectedFiles.sort());
+
+  const nodeGroups = ledger.groups.filter(group => group.family === 'node');
+  const behaviorMapped = new Set(nodeGroups
+    .filter(group => group.disposition !== 'retire')
+    .flatMap(group => group.legacy.map(legacy => legacy.path)));
+  const dispositions = new Map(nodeGroups.flatMap(group => group.legacy.map(legacy => [legacy.path, group.disposition])));
+  for (const record of records) {
+    if (record.disposition === 'mapped') assert.ok(behaviorMapped.has(record.path), `${record.path}: missing behavior group`);
+    else {
+      assert.equal(record.disposition, 'retired', `${record.path}: unsupported inventory disposition`);
+      assert.ok(record.rationale?.trim(), `${record.path}: retirement rationale`);
+      assert.equal(dispositions.get(record.path), 'retire', `${record.path}: retirement must have a ledger disposition`);
+    }
+  }
+  for (const group of nodeGroups) {
+    for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
+  }
+});
+
+test('the pinned Translation test-file inventory is mapped to Core scenarios', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expectedFiles = [
+    'playwright_tests/accessibility/translation-demo.a11y.spec.ts',
+    'playwright_tests/smoke/translation-demo.spec.ts',
+    'playwright_tests/smoke/translation-language.spec.ts',
+    'projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts',
+    'projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts',
+    'projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts',
+  ];
+  const records = ledger.sources.translation.testFiles;
+  assert.ok(Array.isArray(records), 'Translation source inventory must be recorded');
+  assert.deepEqual(records.map(record => record.path).sort(), expectedFiles.sort());
+
+  const groups = ledger.groups.filter(group => group.family === 'translation');
+  const referenced = new Set(groups.flatMap(group => group.legacy.map(legacy => legacy.path)));
+  for (const path of expectedFiles) assert.ok(referenced.has(path), `${path}: missing behavior group`);
+  for (const group of groups) {
+    for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
+  }
+});
+
+test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and supporting files', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = {
+    common: { count: 118, sha256: '9c59237e5db3ff5c249554794651dd8e8d871c9021146c07a92b274b83a2a53f' },
+    toolkit: { count: 348, sha256: '1b1f27a82fdea31a42b2f1d3d847c188d7efaed320bc2fa0712e6dda24a2e075' },
+  };
+
+  for (const [family, contract] of Object.entries(expected)) {
+    const records = ledger.sources[family].testFiles;
+    assert.ok(Array.isArray(records), `${family} source inventory must be recorded`);
+    const paths = records.map(record => record.path).sort();
+    assert.equal(paths.length, contract.count, `${family} source file count`);
+    assert.equal(new Set(paths).size, paths.length, `${family} inventory paths must be unique`);
+    assert.equal(createHash('sha256').update(paths.join('\n')).digest('hex'), contract.sha256, `${family} inventory must match the pinned source tree`);
+
+    const groups = ledger.groups.filter(group => group.family === family);
+    const mapped = new Set(groups.flatMap(group => group.legacy.map(legacy => legacy.path)));
+    const recordsByPath = new Map(records.map(record => [record.path, record]));
+    for (const record of records) {
+      if (record.disposition === 'mapped') assert.ok(mapped.has(record.path), `${family}/${record.path}: missing behavior group`);
+      else if (record.disposition === 'unassessed') {
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it remains unassessed`);
+        assert.ok(!mapped.has(record.path), `${family}/${record.path}: mapped file cannot be marked unassessed`);
+      } else {
+        assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
+        assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it is supporting evidence`);
+        assert.ok(!mapped.has(record.path), `${family}/${record.path}: supporting file cannot be marked mapped`);
+      }
+    }
+    for (const group of groups) {
+      for (const legacy of group.legacy) assert.ok(recordsByPath.has(legacy.path), `${family}/${legacy.path}: missing from pinned inventory`);
+    }
+  }
 });

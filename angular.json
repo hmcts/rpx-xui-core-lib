@@ -94,9 +94,12 @@
           },
           "configurations": {
             "coverage": {
+              "tsConfig": "tests/i18n/tsconfig.coverage.json",
+              "include": ["**/*.spec.ts", "../../projects/core-lib/i18n/**/*.ts"],
+              "exclude": ["**/*.d.ts", "**/*.mock.ts", "**/*.fixture.ts", "**/test/**", "**/testing/**", "**/test-data/**", "**/__tests__/**", "**/__mocks__/**", "**/fixtures/**"],
               "codeCoverage": true,
               "codeCoverageReporters": ["json"],
-              "codeCoverageExclude": ["**/*.map"]
+              "codeCoverageExclude": ["**/*.map", "**/fixtures/**"]
             }
           }
         }
@@ -117,7 +120,9 @@
             "aot": false,
             "styles": [],
             "polyfills": ["reflect-metadata"],
-            "assets": [],
+            "assets": [
+              { "glob": "**/*", "input": "tests/editor/fixtures", "output": "/fixtures" }
+            ],
             "optimization": false,
             "sourceMap": true,
             "outputHashing": "none",
@@ -147,16 +152,19 @@
             "tsConfig": "tests/editor/tsconfig.vitest.json",
             "runner": "vitest",
             "browsers": ["ChromiumHeadless"],
-            "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts"],
+            "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../i18n/**/*.spec.ts"],
             "providersFile": "tests/vitest-zoneless.providers.ts",
             "setupFiles": ["tests/vitest-setup.ts"],
             "reporters": ["default", "./tests/reporters/vitest-evidence-reporter.mjs"]
           },
           "configurations": {
             "coverage": {
+              "tsConfig": "tests/editor/tsconfig.coverage.json",
+              "include": ["**/*.spec.ts", "../../projects/core-lib/case/editor-source/**/*.spec.ts", "../i18n/**/*.spec.ts", "../../projects/core-lib/case/**/*.ts"],
+              "exclude": ["**/*.d.ts", "**/*.mock.ts", "**/*.fixture.ts", "**/test/**", "**/testing/**", "**/test-data/**", "**/__tests__/**", "**/__mocks__/**", "**/fixtures/**"],
               "codeCoverage": true,
               "codeCoverageReporters": ["json"],
-              "codeCoverageExclude": ["**/*.map"]
+              "codeCoverageExclude": ["**/*.map", "**/fixtures/**"]
             }
           }
         }

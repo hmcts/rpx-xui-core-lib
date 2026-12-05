@@ -34,6 +34,7 @@ export class CaseEditFormComponent implements OnDestroy, AfterViewInit {
   public initial: any;
   public pageChangeSubscription: Subscription;
   public formGroupChangeSubscription: Subscription;
+  private pageChangeTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private readonly formValueService: FormValueService) { }
 
@@ -44,6 +45,7 @@ export class CaseEditFormComponent implements OnDestroy, AfterViewInit {
     if (this.formGroupChangeSubscription) {
       this.formGroupChangeSubscription.unsubscribe();
     }
+    if (this.pageChangeTimer !== undefined) clearTimeout(this.pageChangeTimer);
   }
 
   // We need the below un/subscribe complexity as we do not have proper page component per page with its AfterViewInit hook
@@ -55,7 +57,9 @@ export class CaseEditFormComponent implements OnDestroy, AfterViewInit {
         this.formGroupChangeSubscription.unsubscribe();
       }
       // Timeout is required for the form to be rendered before subscription to form changes and initial form values retrieval.
-      setTimeout(() => {
+      if (this.pageChangeTimer !== undefined) clearTimeout(this.pageChangeTimer);
+      this.pageChangeTimer = setTimeout(() => {
+        this.pageChangeTimer = undefined;
         this.subscribeToFormChanges();
         this.retrieveInitialFormValues();
       });

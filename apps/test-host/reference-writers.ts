@@ -136,7 +136,11 @@ class ReferenceWritersGallery {
   readonly form = new FormGroup({ safe: new FormControl('Keep this note') });
   submission: object | null = null;
 
-  constructor(readonly fixture: ReferenceWriterFixtures) {}
+  constructor(readonly fixture: ReferenceWriterFixtures) {
+    if (new URLSearchParams(window.location.search).has('saved-judicial')) {
+      this.judicial.value = { idamId: 'judge-one', personalCode: 'JUDGE-ONE' };
+    }
+  }
 
   submit(): void {
     const service = new FormValueService(new FieldTypeSanitiser());

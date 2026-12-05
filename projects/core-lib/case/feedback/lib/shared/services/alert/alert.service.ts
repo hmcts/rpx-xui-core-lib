@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { ConnectableObservable, Observable, Observer, Subscription } from 'rxjs';
@@ -8,7 +8,7 @@ import { AlertStatusParams } from '../../domain/alert/alert-status-params.model'
 import { Alert } from '../../domain/alert/alert.model';
 
 @Injectable()
-export class AlertService {
+export class AlertService implements OnDestroy {
   // the preserved messages
   public preservedError = '';
   public preservedWarning = '';
@@ -26,7 +26,8 @@ export class AlertService {
 
   private successObserver: Observer<Alert>;
   private errorObserver: Observer<Alert>;
-  private errorTranslationSubscription?: Subscription;
+  private alertTranslationSubscription?: Subscription;
+  private readonly lifetime = new Subscription();
   private warningObserver: Observer<Alert>;
   // TODO: Remove
   private alertObserver: Observer<Alert>;
@@ -40,21 +41,21 @@ export class AlertService {
         publish(),
         refCount()
       );
-    this.successes.subscribe();
+    this.lifetime.add(this.successes.subscribe());
 
     this.errors = Observable
       .create((observer: Observer<Alert>) => this.errorObserver = observer).pipe(
         publish(),
         refCount()
       );
-    this.errors.subscribe();
+    this.lifetime.add(this.errors.subscribe());
 
     this.warnings = Observable
       .create((observer: Observer<Alert>) => this.warningObserver = observer).pipe(
         publish(),
         refCount()
       );
-    this.warnings.subscribe();
+    this.lifetime.add(this.warnings.subscribe());
 
     // TODO: Remove
     this.alerts = Observable
@@ -62,9 +63,9 @@ export class AlertService {
         publish(),
         refCount()
       );
-    this.alerts.subscribe();
+    this.lifetime.add(this.alerts.subscribe());
 
-    this.router
+    this.lifetime.add(this.router
       .events
       .subscribe(event => {
         if (event instanceof NavigationStart) {
@@ -75,11 +76,11 @@ export class AlertService {
           // if not, then set the preserving of alerts to false so rendering to a new page
           this.preserveAlerts = false;
         }
-      });
+      }));
   }
 
   public clear(): void {
-    this.errorTranslationSubscription?.unsubscribe();
+    this.alertTranslationSubscription?.unsubscribe();
     this.successObserver.next(null);
     this.errorObserver.next(null);
     this.warningObserver.next(null);
@@ -92,60 +93,51 @@ export class AlertService {
     this.message = '';
   }
 
-  public error({ phrase, replacements}: Omit<AlertStatusParams, 'preserve'>): void {
-    this.errorTranslationSubscription?.unsubscribe();
+  public ngOnDestroy(): void {
+    this.alertTranslationSubscription?.unsubscribe();
+    this.lifetime.unsubscribe();
+  }
+
+  public error(params: Omit<AlertStatusParams, 'preserve'>): void {
+    this.showTranslatedAlert('error', params);
+  }
+
+  public warning(params: Omit<AlertStatusParams, 'preserve'>): void {
+    this.showTranslatedAlert('warning', params);
+  }
+
+  public success(params: AlertStatusParams): void {
+    this.preserveAlerts = params.preserve || this.preserveAlerts;
+    this.showTranslatedAlert('success', params);
+  }
+
+  private showTranslatedAlert(level: AlertLevel, { phrase, replacements }: Omit<AlertStatusParams, 'preserve'>): void {
+    this.alertTranslationSubscription?.unsubscribe();
     const translation = replacements
       ? this.rpxTranslationService.getTranslationWithReplacements$(phrase, replacements)
       : this.rpxTranslationService.getTranslation$(phrase);
     const subscription = new Subscription();
     const preserveOnCreation = this.preserveAlerts;
-    this.errorTranslationSubscription = subscription;
+    this.alertTranslationSubscription = subscription;
     subscription.add(translation.subscribe(message => {
-      this.preservedError = preserveOnCreation ? message : this.preserveMessages(message);
-      const alert: Alert = { level: 'error', message };
-      this.errorObserver.next(alert);
+      const preserved = preserveOnCreation ? message : this.preserveMessages(message);
+      const alert: Alert = { level, message };
+      switch (level) {
+        case 'error':
+          this.preservedError = preserved;
+          this.errorObserver.next(alert);
+          break;
+        case 'warning':
+          this.preservedWarning = preserved;
+          this.warningObserver.next(alert);
+          break;
+        case 'success':
+          this.preservedSuccess = preserved;
+          this.successObserver.next(alert);
+          break;
+      }
       if (!subscription.closed) this.push(alert);
     }));
-  }
-
-  public warning({ phrase, replacements}: Omit<AlertStatusParams, 'preserve'>): void {
-    this.errorTranslationSubscription?.unsubscribe();
-    const message = this.getTranslationWithReplacements(phrase, replacements);
-
-    this.preservedWarning = this.preserveMessages(message);
-    const alert: Alert = { level: 'warning', message };
-    this.warningObserver.next(alert);
-
-    // EUI-3381.
-    this.push(alert);
-  }
-
-  public success({ preserve, phrase, replacements}: AlertStatusParams): void {
-    this.errorTranslationSubscription?.unsubscribe();
-    const message = this.getTranslationWithReplacements(phrase, replacements);
-
-    this.preserveAlerts = preserve || this.preserveAlerts;
-    const alert: Alert = { level: 'success', message };
-    this.preservedSuccess = this.preserveMessages(message);
-    this.successObserver.next(alert);
-
-    // EUI-3381.
-    this.push(alert);
-  }
-
-  private getTranslationWithReplacements(phrase: string, replacements: AlertStatusParams['replacements']): string {
-    let message: string;
-    if (replacements) {
-      this.rpxTranslationService.getTranslationWithReplacements$(phrase, replacements).subscribe(translation => {
-        message = translation;
-      });
-    } else {
-      this.rpxTranslationService.getTranslation$(phrase).subscribe(translation => {
-        message = translation;
-      });
-    }
-
-    return message;
   }
 
   public setPreserveAlerts(preserve: boolean, urlInfo?: string[]) {

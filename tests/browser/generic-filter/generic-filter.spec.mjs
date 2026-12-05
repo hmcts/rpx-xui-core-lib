@@ -41,12 +41,14 @@ test('Work Allocation composes scalar service, booking location, person, task an
   });
 
   const person = widget.getByRole('combobox', { name: 'select a person' });
+  await expect(person).toHaveAttribute('id', 'inputSelectPersonperson');
   await selectSuggestion(page, person, 'Alex', 'Alex Example (alex@example.com)');
   await expect.poll(() => value(page, 'person-lookup')).toEqual({
     searchTerm: 'Alex', userRole: 'Legal Ops', services: ['A'], userIncluded: false,
   });
 
   const task = widget.getByRole('combobox', { name: 'select a task name' });
+  await expect(task).toHaveAttribute('id', 'inputSelectTaskNametask');
   await selectSuggestion(page, task, 'Review', 'Review task');
   await expect.poll(() => value(page, 'task-service')).toBe('A');
   const workType = widget.getByRole('combobox', { name: 'Search for a work type by name' });
@@ -70,6 +72,53 @@ test('Work Allocation composes scalar service, booking location, person, task an
   await widget.getByRole('radio', { name: 'All locations' }).check();
   await expect(location).toHaveValue('');
   await expect.poll(async () => (await widgetState(page)).form.location).toEqual([]);
+});
+
+test('Generic Filter select-all checks and clears every checkbox through the rendered control', async ({ page }) => {
+  collectPageDiagnostics(page);
+  await page.goto('/generic-filter?mode=checkbox');
+  const widget = page.locator('xuilib-generic-filter');
+  const selectAll = widget.getByRole('checkbox', { name: 'All services' });
+  const services = [selectAll, widget.getByRole('checkbox', { name: 'Alpha service' }), widget.getByRole('checkbox', { name: 'Beta service' })];
+
+  await selectAll.check();
+  for (const checkbox of services) await expect(checkbox).toBeChecked();
+  await expect.poll(async () => (await widgetState(page)).form.services).toEqual([true, true, true]);
+
+  await selectAll.uncheck();
+  for (const checkbox of services) await expect(checkbox).not.toBeChecked();
+  await expect.poll(async () => (await widgetState(page)).form.services).toEqual([false, false, false]);
+});
+
+test('filter stream restores an owner-scoped setting after user details load', async ({ page }) => {
+  await page.goto('/generic-filter?mode=identity');
+  await expect(page.getByTestId('persisted')).toHaveText('null');
+  await expect(page.getByTestId('identity-loaded')).toHaveText('false');
+
+  await page.getByRole('button', { name: 'Load user details' }).click();
+
+  await expect(page.getByTestId('identity-loaded')).toHaveText('true');
+  await expect.poll(() => value(page, 'persisted')).toEqual({
+    id: 'core-generic-filter-identity',
+    fields: [{ name: 'service', value: ['B'] }],
+    ownerHash: 'a'.repeat(64),
+  });
+
+  const savedBytes = await page.evaluate(() => localStorage.getItem('core-generic-filter-identity'));
+  await page.getByRole('button', { name: 'Clear user details' }).click();
+  await expect(page.getByTestId('persisted')).toHaveText('null');
+  expect(await page.evaluate(() => localStorage.getItem('core-generic-filter-identity'))).toBe(savedBytes);
+
+  await page.getByRole('button', { name: 'Load user details' }).click();
+  await expect.poll(() => value(page, 'persisted')).toEqual({
+    id: 'core-generic-filter-identity',
+    fields: [{ name: 'service', value: ['B'] }],
+    ownerHash: 'a'.repeat(64),
+  });
+
+  await page.getByRole('button', { name: 'Switch user' }).click();
+  await expect(page.getByTestId('persisted')).toHaveText('null');
+  expect(await page.evaluate(() => localStorage.getItem('core-generic-filter-identity'))).toBeNull();
 });
 
 test('Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations', async ({ page }) => {
@@ -179,6 +228,10 @@ test('invalid Apply exposes template errors and Reset rebinds edits to the activ
   const widget = page.locator('xuilib-generic-filter');
   const name = widget.getByRole('textbox', { name: 'Name' });
   const email = widget.getByRole('textbox', { name: 'Email' });
+  await expect(widget.locator('[id="name"]')).toHaveCount(1);
+  await expect(widget.locator('[id="name-group"]')).toHaveCount(1);
+  await expect(widget.locator('[id="email"]')).toHaveCount(1);
+  await expect(widget.locator('[id="email-group"]')).toHaveCount(1);
   await expect(widget.getByText('Validation filters')).toBeVisible();
   await expect(name).toHaveValue('Seed name');
   await name.fill('ab');
@@ -187,7 +240,10 @@ test('invalid Apply exposes template errors and Reset rebinds edits to the activ
   await widget.getByRole('checkbox', { name: 'Administrator' }).check();
   await widget.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByTestId('apply-count')).toHaveText('1');
-  expect(await value(page, 'errors')).toEqual([{ name: 'name', error: 'Enter at least three characters' }]);
+  expect(await value(page, 'errors')).toEqual([
+    { name: 'name', error: 'Enter at least three characters' },
+    { name: 'roles', error: 'Select only one role' },
+  ]);
   await expect(widget.getByText('Select only one role')).toBeVisible();
   await expect(widget.getByText('Enter an email address')).toBeVisible();
   await expect(page.getByTestId('persisted')).toHaveText('null');

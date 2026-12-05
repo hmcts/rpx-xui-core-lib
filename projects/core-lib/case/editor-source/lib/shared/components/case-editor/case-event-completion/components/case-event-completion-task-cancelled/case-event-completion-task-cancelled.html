@@ -6,16 +6,20 @@
     <div class="govuk-error-summary__body">
       <ul class="govuk-list govuk-error-summary__list">
         <li>
-          <a href="#">{{'Task cancelled/marked as done' | rpxTranslate}}</a>
+          <a href="#" (click)="$event.preventDefault(); problemHeading.focus()">{{(context.taskStatusUnavailable ? 'Task information unavailable' : 'Task cancelled/marked as done') | rpxTranslate}}</a>
         </li>
       </ul>
     </div>
   </div>
 
   <div class="govuk-form-group govuk-form-group--error">
-    <h2 class="govuk-heading-m">{{'Task cancelled/marked as done' | rpxTranslate}}</h2>
-    <p>{{'This task has been cancelled or marked as done.' | rpxTranslate}}</p>
-    <p>{{'Click Continue to complete the event and save your progress.' | rpxTranslate}}</p>
+    <h2 #problemHeading class="govuk-heading-m" tabindex="-1">
+      {{(context.taskStatusUnavailable ? 'Task information unavailable' : 'Task cancelled/marked as done') | rpxTranslate}}
+    </h2>
+    <p *ngIf="context.taskStatusUnavailable">{{'We could not confirm the task status.' | rpxTranslate}}</p>
+    <p *ngIf="!context.taskStatusUnavailable">{{'This task has been cancelled or marked as done.' | rpxTranslate}}</p>
+    <p *ngIf="context.taskStatusUnavailable">{{'You can return to your tasks or continue this event without completing the task.' | rpxTranslate}}</p>
+    <p *ngIf="!context.taskStatusUnavailable">{{'Click Continue to complete the event and save your progress.' | rpxTranslate}}</p>
 
     <p>{{'Alternatively, click Cancel to return to the tasks tab without saving your progress.' | rpxTranslate}}</p>
 

@@ -181,3 +181,17 @@ test('Express refresh failure reaches error handler and never reaches protected 
     await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()))
   }
 })
+
+
+test('opaque access token uses the advertised introspection endpoint without JWT decoding', async () => {
+  const refresh = jest.fn()
+  const introspect = jest.fn().mockResolvedValue({ active: true, exp: Math.floor(Date.now() / 1000) + 600 })
+  const { oidc, req } = fixture(introspect, refresh)
+  req.session.passport.user.tokenset.accessToken = 'opaque-provider-token'
+  const next = jest.fn()
+  await oidc.keepAliveHandler(req, response, next)
+  expect(next.mock.calls).toEqual([[]])
+  expect(req.session.passport.user.tokenset.accessToken).toBe('opaque-provider-token')
+  expect(introspect).toHaveBeenCalledWith('opaque-provider-token')
+  expect(refresh).not.toHaveBeenCalled()
+})

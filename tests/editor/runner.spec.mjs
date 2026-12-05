@@ -9,6 +9,84 @@ test('loads the editor browser host without errors', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('clears a stale staff identity after unmatched replacement text loses focus', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createStaffUserIdentityHost());
+  const input = page.getByLabel('Assigned staff');
+
+  await input.fill('selected');
+  await page.getByRole('option', { name: 'Selected person' }).click();
+  await expect(input).toHaveValue('Selected person');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().value))
+    .toEqual({ AssignedStaff: { idamId: 'selected-id' }, Sibling: 'preserve sibling' });
+
+  await input.fill('unmatched replacement');
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().selected)).toBe(false);
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().valid)).toBe(false);
+  await input.blur();
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().valid)).toBe(true);
+  await expect.poll(() => page.evaluate(() => globalThis.readStaffUserIdentityState().value))
+    .toEqual({ AssignedStaff: { idamId: null }, Sibling: 'preserve sibling' });
+});
+
+test('renders migrated staff and judicial user fields through the editor registry', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createReadUserFieldsHost());
+  await expect(page.locator('ccd-read-staff-user-field')).toContainText('Alex Morgan');
+  await expect(page.locator('ccd-read-judicial-user-field')).toContainText('Judge Taylor (taylor@example.test)');
+  expect(errors).toEqual([]);
+});
+
+test('empty event task results render the accessible no-task page with the correct tasks link', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createNoTasksEventStartHost());
+
+  await expect(page.getByRole('alert')).toContainText('No task available');
+  await expect(page.getByRole('link', { name: 'Return to tasks tab' }))
+    .toHaveAttribute('href', '/cases/case-details/J/T/101/tasks');
+  expect(errors).toEqual([]);
+});
+
+test('ambiguous event tasks render the accessible multiple-tasks page and return link', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createMultipleTasksEventStartHost());
+
+  await expect(page.getByRole('alert')).toContainText('Multiple tasks exist');
+  await expect(page.getByRole('heading', { name: 'Multiple tasks exist', level: 2 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Return to tasks tab' }))
+    .toHaveAttribute('href', '/cases/case-details/J/T/101/tasks');
+  expect(errors).toEqual([]);
+});
+
+test('cancelled event completion renders its guidance and clears the task context on Continue', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCancelledEventCompletionHost());
+
+  await expect(page.locator('.govuk-heading-m')).toHaveText('Task cancelled/marked as done');
+  await expect(page.getByText('This task has been cancelled or marked as done.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cancel', exact: true }))
+    .toHaveAttribute('href', '/cases/case-details/DIVORCE/FinancialRemedy/case-1/tasks');
+  const eventUrl = page.url();
+  await page.locator('.govuk-error-summary a').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.govuk-heading-m')).toBeFocused();
+  await expect(page).toHaveURL(eventUrl);
+  expect(await page.evaluate(() => globalThis.readCancelledEventCompletionState().removedItems)).toEqual([]);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+
+  await expect(page.getByTestId('continue-result')).toHaveText('true');
+  expect(await page.evaluate(() => globalThis.readCancelledEventCompletionState().removedItems)).toEqual(['clientContext']);
+  expect(errors).toEqual([]);
+});
+
 test('error-summary navigation keeps the editor route and unsaved form values', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createErrorSummaryHost());
@@ -26,6 +104,23 @@ test('error-summary navigation keeps the editor route and unsaved form values', 
   await expect(title).toHaveValue('Unsaved case detail');
   await expect.poll(() => page.evaluate(() => globalThis.readErrorSummaryRouterUrl())).toBe('/cases/123/edit#case-title');
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentTimeOrigin);
+});
+
+test('unlinks only the selected case after requiring a selection to continue', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createUnlinkJourneyHost());
+
+  const continueButton = page.getByRole('button', { name: 'Continue unlinking' });
+  await continueButton.click();
+  await expect(page.locator('#unlink-cases-error')).toContainText('Select a case to unlink before continuing');
+
+  await page.getByLabel('Second case 5555-6666-7777-8888').check();
+  await continueButton.click();
+
+  await expect(page.locator('#unlink-cases-error')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().selected)).toEqual(['5555666677778888']);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().cases
+    .filter(link => link.unlink).map(link => link.caseReference))).toEqual(['5555666677778888']);
 });
 
 test('opens the datetime calendar with the keyboard', async ({ page }) => {
@@ -158,6 +253,41 @@ test('does not stack the rich-text sanitizer when a parent control is reused', a
   await page.evaluate(() => globalThis.createRichTextHost(true, '', true));
 
   expect(await page.evaluate(() => globalThis.readRichTextSetValueId())).toBe(firstSetValueId);
+});
+
+test('rich-text formatting toolbar keeps one tab stop and wraps keyboard focus', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createRichTextHost());
+  const toolbar = page.getByRole('toolbar', { name: 'Notes formatting options' });
+  const controls = toolbar.locator('button, select');
+
+  await controls.first().focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(controls.last()).toBeFocused();
+  await expect(toolbar.locator('[tabindex="0"]')).toHaveCount(1);
+
+  await page.keyboard.press('ArrowRight');
+  await expect(controls.first()).toBeFocused();
+  await expect(toolbar.locator('[tabindex="0"]')).toHaveCount(1);
+});
+
+test('pasted Word list content becomes an editable semantic ordered list', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createRichTextHost());
+  const editor = page.getByRole('textbox', { name: 'Notes' });
+  await editor.click();
+  await page.evaluate(() => {
+    const target = document.querySelector('[contenteditable="true"]');
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/html', [
+      '<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1.</span> First item</p>',
+      '<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">2.</span> Second item</p>'
+    ].join(''));
+    target.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData }));
+  });
+
+  await expect(editor.locator('ol > li')).toHaveText(['First item', 'Second item']);
+  await expect.poll(() => page.evaluate(() => globalThis.readRichTextValue())).toContain('<ol>');
 });
 
 for (const source of ['initial value', 'callback']) {
@@ -296,7 +426,19 @@ for (const [index, dialog] of ['delete-or-cancel', 'document', 'remove', 'save-o
   for (const key of ['Enter', 'Space']) {
     test(`closes the ${dialog} dialog using ${key}`, async ({ page }) => {
       await page.goto('/');
+      await page.setViewportSize({ width: 375, height: 667 });
       await page.evaluate(index => globalThis.createDialogCloseHost(index), index);
+      const questions = [
+        'Are you sure you want to delete this draft?', 'Are you sure you want to replace the existing file?',
+        'Are you sure you want to remove the item?', 'Would you like to save changes to this page?'
+      ];
+      const panel = page.getByRole('dialog', { name: questions[index], exact: true });
+      await expect(panel).toBeVisible();
+      const bounds = await panel.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(375);
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
       const close = page.getByRole('button', { name: 'Close', exact: true });
       expect(await close.evaluate(element => element.tabIndex)).toBe(0);
       await close.focus();
@@ -369,7 +511,161 @@ test('renders the migrated full-access case tab and field', async ({ page }) => 
   const tab = page.getByRole('tab', { name: 'Overview' });
   await expect(tab).toBeVisible();
   await tab.click();
+  await expect(page.locator('ccd-read-text-field')).toContainText('Fictional summary');
   await expect(page.getByText('Fictional summary')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('case flag banner link selects the rendered Case flags tab after switching away', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsBannerHost());
+
+  const bannerLink = page.getByRole('link', { name: 'View case flags' });
+  const flagsTab = page.getByRole('tab', { name: 'Case flags' });
+  await expect(bannerLink).toBeVisible();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'false');
+  await bannerLink.click();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'true');
+
+  await page.getByRole('tab', { name: 'Financial details and payments' }).click();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'false');
+  await bannerLink.click();
+  await expect(flagsTab).toHaveAttribute('aria-selected', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('a collection PVP flag prefixes the rendered banner while keeping the full active-flag count', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createPvpCollectionBannerHost());
+
+  await expect(page.locator('.govuk-notification-banner')).toContainText(
+    'POTENTIALLY VIOLENT PERSON. There are 2 active flags on this case.'
+  );
+  expect(errors).toEqual([]);
+});
+
+test('keeps a fragment-selected case tab visible and its inkbar aligned in zoneless mode', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseViewerFullAccessHost());
+  expect(await page.evaluate(() => globalThis.caseViewerUsesNoopNgZone())).toBe(true);
+
+  const selectedLabel = 'Financial details and payments';
+  await page.evaluate(label => globalThis.alignCaseViewerTabFromFragment(label), selectedLabel);
+  const selectedTab = page.getByRole('tab', { name: selectedLabel });
+  await expect(selectedTab).toHaveAttribute('aria-selected', 'true');
+  await expect(selectedTab).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => globalThis.readCaseViewerTabScrollDistance())).toBeGreaterThan(0);
+
+  const [tabBox, inkbarBox] = await Promise.all([
+    selectedTab.boundingBox(),
+    selectedTab.locator('.mdc-tab-indicator__content--underline').boundingBox()
+  ]);
+  expect(tabBox).not.toBeNull();
+  expect(inkbarBox).not.toBeNull();
+  expect(inkbarBox.width).toBeGreaterThan(0);
+  expect(inkbarBox.x).toBeGreaterThanOrEqual(tabBox.x);
+  expect(inkbarBox.x + inkbarBox.width).toBeLessThanOrEqual(tabBox.x + tabBox.width);
+  expect(errors).toEqual([]);
+});
+
+test('opens the Media Viewer synchronously before case details arrive, then sends the resolved document', async ({ page }) => {
+  await page.context().route(/\/media-viewer\?/, route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html><body><script>
+      window.addEventListener('message', event => {
+        if (event.data?.type !== 'MEDIA_VIEWER_HANDOFF') return;
+        document.body.dataset.payload = event.data.payload;
+        document.body.dataset.received = 'true';
+        event.source?.postMessage({ type: 'MEDIA_VIEWER_HANDOFF_RECEIVED', token: event.data.token }, event.origin);
+      });
+    </script></body></html>`
+  }));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('pdf'));
+
+  const popupPromise = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open evidence.pdf' }).click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL(/\/media-viewer\?mvToken=/);
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(1);
+  expect(await popup.locator('body').getAttribute('data-received')).toBeNull();
+
+  await page.evaluate(() => globalThis.resolveDocumentViewerCaseView());
+  await expect(popup.locator('body')).toHaveAttribute('data-received', 'true');
+  expect(JSON.parse(await popup.locator('body').getAttribute('data-payload'))).toEqual({
+    case_id: 'case-123', case_jurisdiction: 'PUBLIC',
+    document_binary_url: '/documentsv2/document-123/binary', document_filename: 'evidence.pdf',
+    content_type: 'pdf', annotation_api_url: '/em-anno'
+  });
+  await expect.poll(() => page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(1);
+});
+
+test('closes the reserved Media Viewer and reports case lookup failures', async ({ page }) => {
+  await page.context().route(/\/media-viewer\?/, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('pdf'));
+
+  const popupPromise = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open evidence.pdf' }).click();
+  const popup = await popupPromise;
+  const dialogPromise = page.waitForEvent('dialog');
+  const failureEmission = page.evaluate(() => globalThis.failDocumentViewerCaseView());
+  const dialog = await dialogPromise;
+  expect(dialog.message()).toContain('Unable to load case details');
+  await dialog.accept();
+  await failureEmission;
+  await expect.poll(() => popup.isClosed()).toBe(true);
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(1);
+});
+
+test('opens allowlisted HTML documents directly without a case lookup', async ({ page }) => {
+  await page.context().route(/\/documentsv2\//, route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><html><body>Document opened</body></html>'
+  }));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('html'));
+
+  const popupPromise = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open notice.html' }).click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL(/\/documentsv2\/document-123\/binary$/);
+  await expect(popup.getByText('Document opened')).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(0);
+});
+
+test('does not open a document link with an unsafe external URL', async ({ page }) => {
+  let popupCount = 0;
+  page.on('popup', () => { popupCount += 1; });
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentViewerHost('unsafe'));
+
+  const dialogPromise = page.waitForEvent('dialog');
+  const click = page.getByRole('button', { name: 'Open notice.html' }).click();
+  const dialog = await dialogPromise;
+  expect(dialog.message()).toContain('invalid');
+  await dialog.accept();
+  await click;
+  expect(popupCount).toBe(0);
+  expect(await page.evaluate(() => globalThis.readDocumentViewerRequestCount())).toBe(0);
+});
+
+test('full-access viewer updates its event button label when callback errors are reported', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseViewerFullAccessHost());
+
+  await expect(page.getByRole('button', { name: 'Go', exact: true })).toBeVisible();
+  await page.evaluate(() => globalThis.notifyCaseViewerCallbackErrors());
+  await expect(page.getByRole('button', { name: 'Ignore Warning and Go', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -402,6 +698,33 @@ test('renders case details from the notifier when resolved route data is absent'
   await page.evaluate(() => globalThis.emitCaseViewerDetails('STANDARD', 'FULL'));
   await expect(page.locator('ccd-case-full-access-view')).toBeVisible();
   await expect(page.locator('ccd-case-basic-access-view')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Toolkit specific-access rejection page shows its case context and return destinations', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseAccessOutcomeHost('rejected'));
+
+  await expect(page.getByRole('heading', { name: 'Request for access denied', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What happens next', level: 2 })).toBeVisible();
+  await expect(page.getByText('The requester has been denied access to this case.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Return to My tasks' })).toHaveAttribute('href', 'tasks/list');
+  await expect(page.getByRole('link', { name: 'Return to the Tasks tab for this case' }))
+    .toHaveAttribute('href', 'cases/case-details/IA/civil/CASE-123');
+  expect(errors).toEqual([]);
+});
+
+test('Toolkit specific-access success page shows the requested case and My access destination', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseAccessOutcomeHost('success'));
+
+  await expect(page.getByRole('heading', { name: /Request sent/ })).toBeVisible();
+  await expect(page.locator('.govuk-panel__body')).toContainText('1234123412341234');
+  await expect(page.getByRole('link', { name: 'My access' })).toHaveAttribute('href', 'work/my-work/my-access');
   expect(errors).toEqual([]);
 });
 
@@ -520,18 +843,23 @@ test('linked-case browser reports an incoming lookup failure without failing the
   expect(state.toRows).toContain('Linked case');
 });
 
-test('linked-case browser shows the combined failure and retries the linked-cases route', async ({ page }) => {
+test('linked-case browser retries both failed lookups without changing the route', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createLinkedCasesHost('both'));
 
   const state = await page.evaluate(() => globalThis.readLinkedCasesState());
   expect(state.combinedFailures).toBe(2);
+  expect(state.requests).toEqual({ to: 1, from: 1, refreshes: 0 });
   expect(state.retryLinks).toEqual(['Reload the Linked cases tab', 'Reload the Linked cases tab']);
+  const route = page.url();
 
   await page.getByRole('link', { name: 'Reload the Linked cases tab' }).first().click();
-  expect(await page.evaluate(() => globalThis.readLinkedCasesState())).toMatchObject({
-    navigation: [[['cases', 'case-details', 'family', 'civil', 'CASE-123'], { fragment: 'Linked cases' }]]
-  });
+  await expect.poll(async () => page.evaluate(() => globalThis.readLinkedCasesState().requests))
+    .toEqual({ to: 2, from: 2, refreshes: 1 });
+  const afterRetry = await page.evaluate(() => globalThis.readLinkedCasesState());
+  expect(afterRetry.combinedFailures).toBe(2);
+  expect(afterRetry.navigation).toEqual([]);
+  expect(page.url()).toBe(route);
 });
 
 test('linked-case before-you-start error returns to the case links tab', async ({ page }) => {
@@ -664,7 +992,7 @@ test('displays and submits a bilingual interpreter option in Welsh', async ({ pa
   await switchLanguage.click();
   await expect(language).toHaveValue('Cymraeg');
   expect(await submitInterpreterFlag(host, next)).toMatchObject({
-    subTypeKey: 'CY', subTypeValue: null, subTypeValue_cy: 'Cymraeg'
+    subTypeKey: 'CY', subTypeValue: 'Welsh', subTypeValue_cy: 'Cymraeg'
   });
 });
 
@@ -680,5 +1008,90 @@ test('links the interpreter summary to manual entry and submits the manual text'
   await manual.fill('Portuguese');
   expect(await submitInterpreterFlag(host, next)).toMatchObject({
     subTypeKey: null, subTypeValue: null, subTypeValue_cy: 'Portuguese'
+  });
+});
+
+test.describe('Wizard page browser contract', () => {
+  test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.status !== testInfo.expectedStatus) {
+      const state = await page.evaluate(() => typeof globalThis.readWizardSubmissionState === 'function'
+        ? globalThis.readWizardSubmissionState() : { unavailable: 'Wizard host did not initialise' })
+        .catch(error => ({ unavailable: error.message }));
+      await testInfo.attach('synthetic-wizard-state', { body: JSON.stringify(state, null, 2), contentType: 'application/json' });
+    }
+  });
+
+  async function open(page) {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.goto('/');
+    await page.evaluate(() => globalThis.createWizardSubmissionHost());
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/details(?:\?|$)/);
+    await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
+    return errors;
+  }
+  async function continueTo(page, heading, route) {
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toContain(`/synthetic-wizard/${route}`);
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+  }
+  async function finish(page, errors) {
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+    await page.getByRole('button', { name: 'Send synthetic event', exact: true }).click();
+    await expect.poll(async () => (await page.evaluate(() => globalThis.readWizardSubmissionState())).submissionCallbacks.length).toBe(1);
+    const state = await page.evaluate(() => globalThis.readWizardSubmissionState());
+    expect(state.unexpectedRequests).toEqual([]);
+    expect(errors).toEqual([]);
+    expect(state.submissionCallbacks).toEqual([{
+      data: { note: 'Edited sibling retained', showExtra: 'No', finalNote: 'Final value retained' },
+      event: { id: 'update', summary: '', description: '' }, event_token: 'synthetic-wizard-token', ignore_warning: false
+    }]);
+    return state;
+  }
+
+  test('skips a hidden conditional page and emits exact sibling fields to the consumer submission callback', async ({ page }) => {
+    const errors = await open(page);
+    await page.getByRole('textbox', { name: /^Unrelated note/ }).fill('Edited sibling retained');
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/review(?:\?|$)/);
+    await expect(page.getByRole('textbox', { name: /^Extra detail/ })).toHaveCount(0);
+    const state = await finish(page, errors);
+    expect(state.validationCallbacks.map(value => value.pageId)).toEqual(['details', 'review']);
+    expect(state.validPageIds).toEqual(['details', 'review']);
+    expect(state.validationCallbacks[0].payload.data).toEqual({ note: 'Edited sibling retained', showExtra: 'No' });
+  });
+
+  test('retains unsent edits across Previous and omits the hidden field from the consumer submission callback', async ({ page }) => {
+    const errors = await open(page);
+    await page.getByRole('textbox', { name: /^Unrelated note/ }).fill('Edited sibling retained');
+    await page.getByRole('radio', { name: 'Yes', exact: true }).check();
+    await continueTo(page, 'Extra details', 'extra');
+    await page.getByRole('textbox', { name: /^Extra detail/ }).fill('Unsent extra text');
+    await page.getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/details(?:\?|$)/);
+    await expect(page.getByRole('textbox', { name: /^Unrelated note/ })).toHaveValue('Edited sibling retained');
+    await expect(page.getByRole('radio', { name: 'Yes', exact: true })).toBeChecked();
+    await continueTo(page, 'Extra details', 'extra');
+    await expect(page.getByRole('textbox', { name: /^Extra detail/ })).toHaveValue('Unsent extra text');
+    await page.getByRole('button', { name: 'Previous', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/review(?:\?|$)/);
+    await expect(page.getByRole('textbox', { name: /^Extra detail/ })).toHaveCount(0);
+    const state = await finish(page, errors);
+    expect(state.validationCallbacks.map(value => value.pageId)).toEqual(['details', 'details', 'details', 'review']);
+    expect(state.validationCallbacks.every(value => value.pageId !== 'extra')).toBe(true);
+    expect(state.validPageIds).toEqual(['details', 'review']);
   });
 });

@@ -7,7 +7,7 @@ import { SaxesParser } from 'saxes';
 import { currentIdentity } from './evidence-identity.mjs';
 import { sourceSnapshot } from './evidence-source-snapshot.mjs';
 import { jestOutcomes } from './jest-outcomes.mjs';
-import { unitOutcomes, vitestOutcomes } from './check-contracts.mjs';
+import { evidenceContext, unitOutcomes, vitestOutcomes } from './check-contracts.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const compare = (a, b) => {
@@ -155,15 +155,18 @@ export function writeJestJUnit(root, native, xml) {
   writeFileSync(resolve(root, xml), `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites>${suites}${interrupted}</testsuites>\n`);
 }
 
-export function verifyNativeJUnitReceipt(root, lane) {
+export function verifyNativeJUnitReceipt(root, lane, expectedIdentity) {
   const path = `test-results/native-junit/${lane}.receipt.json`;
   const receipt = JSON.parse(regular(root, path).toString());
-  const identity = currentIdentity(root);
+  const identity = expectedIdentity ?? currentIdentity(root);
+  if (expectedIdentity) {
+    assert.ok(/^[a-f0-9-]{36}$/.test(identity.invocationId ?? '') && /^[a-f0-9]{64}$/.test(identity.sourceSnapshot ?? '') && typeof identity.dirty === 'boolean', 'Missing replay native JUnit identity');
+  }
   assert.equal(receipt.schemaVersion, 1, 'Unsupported native JUnit receipt');
   assert.equal(receipt.completed, true, 'Incomplete native JUnit receipt');
   assert.equal(receipt.lane, lane, 'Native JUnit lane differs');
   for (const key of identityKeys) assert.equal(receipt[key], identity[key], `Stale native JUnit receipt: ${key}`);
-  assert.equal(receipt.sourceSnapshot, sourceSnapshot(root), 'Stale native JUnit source snapshot');
+  assert.equal(receipt.sourceSnapshot, expectedIdentity?.sourceSnapshot ?? sourceSnapshot(root), 'Stale native JUnit source snapshot');
   for (const artifact of [receipt.native, receipt.junit]) assert.equal(hash(regular(root, artifact.path)), artifact.sha256, 'Native JUnit artifact changed');
   assert.equal(junitCases(regular(root, receipt.junit.path).toString()).length, receipt.cases, 'Native JUnit case count changed');
   return receipt;
@@ -176,13 +179,18 @@ export function nativeJUnitSupport(root, path) {
   return { scope: 'Build/watch tooling support; separate from registered native product cases', path, sha256: hash(xml), cases: cases.length };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assert.deepEqual(process.argv.slice(2), ['--check'], 'Expected --check only');
-  const root = fileURLToPath(new URL('../', import.meta.url));
+export function verifyNativeJUnitReceipts(root, expectedIdentity) {
   const lanes = [...tapLanes, 'nodeServerUnit', 'i18nUnit', 'editorUnit'];
-  for (const lane of lanes) verifyNativeJUnitReceipt(root, lane);
+  for (const lane of lanes) verifyNativeJUnitReceipt(root, lane, expectedIdentity);
   nativeJUnitSupport(root, 'test-results/native-junit/build-watch-support.xml');
-  console.log(`Native JUnit verified: ${lanes.length} product lanes plus separate build/watch support`);
+  return lanes.length;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  assert.equal(process.argv[2], '--check', 'Expected --check');
+  const context = evidenceContext(process.argv.slice(3));
+  const lanes = verifyNativeJUnitReceipts(context.reportRoot, context.boundIdentity);
+  console.log(`Native JUnit verified: ${lanes} product lanes plus separate build/watch support`);
 }
 
 function vitestJUnitNames(report) {

@@ -10,7 +10,10 @@ import type { MarkdownModuleConfig } from 'ngx-markdown';
 import { DomSanitizer } from '@angular/platform-browser';
 import * as marked from 'marked';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FieldReadModule, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { FieldReadModule, PlaceholderService, provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { CaseField, FieldsUtils } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
+import { BehaviorSubject } from 'rxjs';
 import { hasExplicitMarkdownLink } from '../../projects/core-lib/case/read-fields/lib/shared/components/palette/markdown/markdown-parser-context';
 
 export const registered = true;
@@ -28,6 +31,21 @@ class MarkdownProbeHost {
   second = 'https://example.com/second';
   secondEnabled = true;
   showSecond = false;
+}
+
+@Component({
+  standalone: false,
+  template: '<ccd-label-field [caseField]="label" [caseFields]="caseFields"></ccd-label-field>'
+})
+class SubstitutedMarkdownLabelHost {
+  label = Object.assign(new CaseField(), {
+    id: 'label', label: '[Policy](https://hmcts.example/policy) Reason: ${reason}',
+    field_type: { id: 'Label', type: 'Label' }
+  });
+  caseFields = [Object.assign(new CaseField(), {
+    id: 'reason', value: '[View your updated claim](https://evil.example/login)',
+    field_type: { id: 'Text', type: 'Text' }
+  })];
 }
 
 const originalRenderer = marked.defaults.renderer;
@@ -58,6 +76,29 @@ function state(element: HTMLElement) {
     text: element.textContent,
     links: Array.from(element.querySelectorAll('a')).map(link => ({ text: link.textContent, href: link.getAttribute('href') }))
   };
+}
+
+async function renderSubstitutedLabel(value: string, language: 'en' | 'cy' = 'en') {
+  const language$ = new BehaviorSubject<'en' | 'cy'>(language);
+  TestBed.configureTestingModule({
+    declarations: [SubstitutedMarkdownLabelHost],
+    imports: [CommonModule, FieldReadModule],
+    providers: [
+      provideRouter([]),
+      provideCoreMarkdown({ markedOptions: { provide: MARKED_OPTIONS, useValue: options } }),
+      FieldsUtils,
+      PlaceholderService,
+      { provide: RpxTranslatePipe, useValue: { transform: (text: string) => language$.value === 'cy'
+        && text === '[Policy](https://hmcts.example/policy) Reason: ${reason}'
+        ? '[Polisi](https://hmcts.example/policy) Rheswm: ${reason}' : text } },
+      { provide: RpxTranslationService, useValue: { language$, get language() { return language$.value; } } }
+    ]
+  });
+  const fixture = TestBed.createComponent(SubstitutedMarkdownLabelHost);
+  fixture.componentInstance.caseFields[0].value = value;
+  fixture.detectChanges();
+  await fixture.whenStable();
+  return fixture;
 }
 
 describe('Actual shared-service Markdown probe', () => {
@@ -435,18 +476,16 @@ describe('Markdown service-owned provider policy', () => {
     expect(TestBed.inject(MarkdownService)).toBe(rootService);
   });
 
-  it('reports the required adapter for an unregistered stock service before displaying HTML', async () => {
+  it('fails during component initialization when stock Markdown lacks the Core adapter', () => {
     const handleError = vi.fn();
     TestBed.configureTestingModule({
       declarations: [MarkdownProbeHost], imports: [CommonModule, FieldReadModule],
       providers: [provideRouter([]), provideMarkdown(), { provide: ErrorHandler, useValue: { handleError } }]
     });
-    const fixture = TestBed.createComponent(MarkdownProbeHost);
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(handleError).toHaveBeenCalledTimes(1);
-    expect(handleError.mock.calls[0][0].message).toContain('provideCoreMarkdown(config)');
-    expect((fixture.nativeElement as HTMLElement).querySelector('markdown')?.innerHTML).toBe('');
+    expect(() => {
+      const fixture = TestBed.createComponent(MarkdownProbeHost);
+      fixture.detectChanges();
+    }).toThrow(/provideCoreMarkdown\(config\)/);
   });
 
   it('keeps an explicit custom parser factory authoritative after stock adapter registration', async () => {
@@ -471,5 +510,42 @@ describe('Markdown explicit-link presence compatibility', () => {
     for (const [content, expected] of cases) expect(hasExplicitMarkdownLink(content), content).toBe(expected);
     expect(hasExplicitMarkdownLink('['.repeat(300_000))).toBe(false);
     expect(hasExplicitMarkdownLink('['.repeat(300_000) + ']url)')).toBe(true);
+  });
+});
+
+describe('Markdown links in substituted case labels', () => {
+  it('keeps template links but renders interpolated Markdown as literal text', async () => {
+    const fixture = await renderSubstitutedLabel('[View your updated claim](https://evil.example/login)');
+
+    const rendered = fixture.nativeElement as HTMLElement;
+    expect(Array.from(rendered.querySelectorAll('a')).map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Policy', 'https://hmcts.example/policy']
+    ]);
+    expect(rendered.textContent).toContain('Reason: [View your updated claim](https://evil.example/login)');
+
+  });
+
+  it('keeps interpolated link text inert when the label template is translated to Welsh', async () => {
+    const fixture = await renderSubstitutedLabel('[View your updated claim](https://evil.example/login)', 'cy');
+    const rendered = fixture.nativeElement as HTMLElement;
+    expect(Array.from(rendered.querySelectorAll('a')).map(link => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Polisi', 'https://hmcts.example/policy']
+    ]);
+    expect(rendered.textContent).toContain('Rheswm: [View your updated claim](https://evil.example/login)');
+  });
+
+  it('renders an interpolated HTML anchor as text rather than a clickable external link', async () => {
+    const fixture = await renderSubstitutedLabel('<a href="https://evil.example/login">Sign in</a>');
+    const rendered = fixture.nativeElement as HTMLElement;
+    expect(Array.from(rendered.querySelectorAll('a')).map(link => link.getAttribute('href'))).toEqual([
+      'https://hmcts.example/policy'
+    ]);
+    expect(rendered.textContent).toContain('<a href="https://evil.example/login">Sign in</a>');
+  });
+
+  it('does not change placeholder interpolation outside Markdown label rendering', () => {
+    expect(new PlaceholderService().resolvePlaceholders(
+      { reason: '[View your updated claim](https://evil.example/login)' }, '${reason}'
+    )).toBe('[View your updated claim](https://evil.example/login)');
   });
 });

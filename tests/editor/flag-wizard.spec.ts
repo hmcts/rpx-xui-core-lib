@@ -2,6 +2,41 @@ import { describe, expect, it } from 'vitest';
 import { createFlagWriterFixture, interpreterFlagTypes } from './flag-writer-host';
 
 describe('Case flag writer rendered journey', () => {
+  it('moves focus from the error summary to the location radios', async () => {
+    const { fixture } = await createFlagWriterFixture();
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('.govuk-error-summary__list a') as HTMLAnchorElement;
+    const radios = fixture.nativeElement.querySelector('#conditional-radios-list') as HTMLDivElement;
+
+    expect(link.getAttribute('href')).toBe('#conditional-radios-list');
+    link.click();
+
+    expect(document.activeElement).toBe(radios);
+    fixture.destroy();
+  });
+
+  it('moves focus from the error summary to the flag-type radios', async () => {
+    const { fixture, refdata } = await createFlagWriterFixture();
+    (fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    refdata.next([{ name: 'Root', childFlags: [{ name: 'New concern', flagCode: 'NEW', isParent: false,
+      flagComment: true, Path: ['Root', 'New concern'] }] }]);
+    fixture.detectChanges();
+
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('.govuk-error-summary__list a') as HTMLAnchorElement;
+    const radios = fixture.nativeElement.querySelector('#conditional-radios-list') as HTMLDivElement;
+    expect(link.getAttribute('href')).toBe('#conditional-radios-list');
+    link.click();
+
+    expect(document.activeElement).toBe(radios);
+    fixture.destroy();
+  });
+
   it('preserves persisted details through the real writer location type and comment stages', async () => {
     const { fixture, flags, refdata, reviewRequested } = await createFlagWriterFixture();
     expect(fixture.nativeElement.querySelector('ccd-select-flag-location')).not.toBeNull();
@@ -80,7 +115,7 @@ describe('Case flag interpreter selection', () => {
     });
     search.setValue(welsh.writer.flagType.listOfValues[1]);
     expect(welsh.writer.populateNewFlagDetailInstance()).toMatchObject({
-      subTypeKey: 'CY', subTypeValue: null, subTypeValue_cy: 'Cymraeg'
+      subTypeKey: 'CY', subTypeValue: 'Welsh', subTypeValue_cy: 'Cymraeg'
     });
     welsh.fixture.destroy();
 

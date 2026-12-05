@@ -27,7 +27,6 @@ export class HttpErrorService {
     }
     let httpError = new HttpError();
     if (error instanceof HttpErrorResponse) {
-      httpError.status = error.status;
       if (error.headers?.get(HttpErrorService.CONTENT_TYPE)?.includes(HttpErrorService.JSON)) {
         try {
           httpError = HttpError.from(error);
@@ -35,11 +34,12 @@ export class HttpErrorService {
           HttpErrorService.logger.error('Unable to convert HTTP error response.', { error: e });
         }
       }
+      if (!httpError.status) httpError.status = error.status;
     } else if (error) {
       if (error.message) {
         httpError.message = error.message;
       }
-      if (error.status || error.status === 0) {
+      if (error.status) {
         httpError.status = error.status;
       }
     }

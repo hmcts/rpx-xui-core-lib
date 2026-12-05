@@ -1,3 +1,4 @@
+import browserIdentity from '../../scripts/browser-contract-identity.cjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -78,18 +79,20 @@ test('main and focused visual discovery select only their actual registered brow
   for (const lane of ['browser', 'visual']) {
     const result = spawnSync(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '-c', `tests/${lane}/playwright.config.mjs`, '--list', '--reporter=json'], { cwd: root, env, encoding: 'utf8', timeout: 30_000 });
     assert.equal(result.status, 0, result.stderr);
+    const declaration = JSON.parse(result.stdout);
+    const context = browserIdentity.browserContext(declaration.config, lane);
     const actual = [];
     const visit = suites => {
       for (const suite of suites) {
         for (const spec of suite.specs ?? []) {
           assert.ok(lane === 'visual' ? spec.file === 'input.visual.spec.mjs' : spec.file.startsWith('browser/') || spec.file === 'visual/input.visual.spec.mjs', `Unexpected discovery scope: ${spec.file}`);
-          for (const project of spec.tests) actual.push(JSON.stringify([project.projectName, spec.title]));
+          for (const project of spec.tests) actual.push(JSON.stringify([project.projectName, spec.title, browserIdentity.browserFile(spec.file, context)]));
         }
         visit(suite.suites ?? []);
       }
     };
-    visit(JSON.parse(result.stdout).suites);
-    const expected = required.filter(item => lane === 'browser' || item.feature === 'input-visual').map(item => JSON.stringify([item.projectName, item.title]));
+    visit(declaration.suites);
+    const expected = required.filter(item => lane === 'browser' || item.feature === 'input-visual').map(item => JSON.stringify([item.projectName, item.title, item.file]));
     assert.equal(new Set(actual).size, actual.length, 'Duplicate actual browser contract');
     actual.sort();
     expected.sort();

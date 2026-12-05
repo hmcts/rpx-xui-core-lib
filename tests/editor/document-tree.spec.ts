@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { DocumentManagementService as CoreDocumentManagementService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { AbstractAppConfig } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { DocumentManagementService } from '../../projects/core-lib/case/editor-source/lib/shared/services/document-management/document-management.service';
 import { DocumentTreeNode } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-file-view/document-tree-node/document-tree-node.model';
 import { DocumentTreeNodeType } from '../../projects/core-lib/case/editor-source/lib/shared/domain/case-file-view/document-tree-node/document-tree-node-type.model';
@@ -40,5 +42,79 @@ describe('Document type migration contract', () => {
     expect(service.isHtmlDocument({ content_type: 'application/pdf', document_filename: 'file.html' })).toBe(false);
     expect(service.isHtmlDocument({ content_type: 'application/xhtml+xml', document_filename: 'file.html' })).toBe(false);
     expect(service.isHtmlDocument({ document_filename: 'file.pdf' })).toBe(false);
+  });
+});
+
+describe('Document management service migration contract', () => {
+  function service(config: object = {}) {
+    const instance = Object.assign(Object.create(CoreDocumentManagementService.prototype), { appConfig: config }) as CoreDocumentManagementService;
+    vi.spyOn(instance, 'setCaseInfo').mockImplementation(() => undefined);
+    return instance;
+  }
+
+  it('maps known file extensions to Media Viewer types and preserves unknown extensions', () => {
+    const instance = service();
+    expect(['notice.PNG', 'notice.docx', 'notice.xlsx', 'notice.ppt', 'notice.txt', 'notice.rtf', 'notice.pdf', 'notice.csv']
+      .map(document_filename => instance.getContentType({ document_filename }))).toEqual([
+      'image', 'word', 'excel', 'powerpoint', 'txt', 'rtf', 'pdf', 'csv'
+    ]);
+    expect(instance.getContentType({})).toBe('<unknown>');
+    expect(instance.getContentType({ document_filename: 'empty.' })).toBe('');
+  });
+
+  it('preserves the complete Media Viewer payload for Toolkit document-name categories', () => {
+    const instance = service({
+      getAnnotationApiUrl: () => '/em-anno',
+      getRemoteHrsUrl: () => '',
+      getHrsUrl: () => '/hearing-recordings',
+      getRemoteDocumentManagementUrl: () => '',
+      getDocumentManagementUrl: () => '/documents',
+      getDocumentManagementUrlV2: () => '/documentsv2',
+      getCdamExclusionList: () => ''
+    });
+    const documents = [
+      ['sample.pdf', 'pdf'], ['sample.jpeg', 'image'], ['sample.gif', 'image'], ['sample.png', 'image'],
+      ['sample.doc', 'word'], ['sample.docx', 'word'], ['sample.xls', 'excel'], ['sample.xlsx', 'excel'],
+      ['sample.txt', 'txt'], ['sample.rtf', 'rtf'], ['sample.', ''], ['sample', '<unknown>'],
+      ['sample.tif', 'tif'], ['sample.TiF', 'TiF'], ['sample.TFF', 'TFF'], ['sample.tiff', 'tiff'],
+      ['sample.TiFf', 'TiFf'], ['sample.TIFF', 'TIFF']
+    ];
+
+    expect(documents.map(([document_filename]) => JSON.parse(instance.getMediaViewerInfo({
+      document_binary_url: '/documents/document-123/binary', document_filename,
+      id: 'document-123', jurisdiction: 'PUBLIC'
+    })))).toEqual(documents.map(([document_filename, content_type]) => ({
+      document_binary_url: '/documents/document-123/binary', document_filename, content_type,
+      annotation_api_url: '/em-anno', case_id: 'document-123', case_jurisdiction: 'PUBLIC'
+    })));
+  });
+
+  it('rewrites remote binary origins to the configured secure or legacy document store', () => {
+    const config = {
+      getRemoteHrsUrl: () => 'remote-hrs', getHrsUrl: () => 'hrs',
+      getRemoteDocumentManagementUrl: () => 'remote-doc',
+      getDocumentManagementUrlV2: () => 'secure-doc', getDocumentManagementUrl: () => 'legacy-doc'
+    };
+    const instance = service(config);
+    const secureMode = vi.spyOn(instance, 'isDocumentSecureModeEnabled').mockReturnValue(true);
+
+    expect(instance.getDocumentBinaryUrl({ document_binary_url: 'remote-hrs/remote-doc/file' })).toBe('hrs/secure-doc/file');
+    expect(instance.getDocumentBinaryUrl({})).toBe('');
+    secureMode.mockReturnValue(false);
+    expect(instance.getDocumentBinaryUrl({ document_binary_url: 'remote-doc/file' })).toBe('legacy-doc/file');
+  });
+
+  it('parses session case data safely and disables secure storage only for configured exclusions', () => {
+    const logMessage = vi.fn();
+    const instance = service({ getCdamExclusionList: () => 'LEGACY' , logMessage } as unknown as AbstractAppConfig);
+    Object.assign(instance, { caseTypeId: 'LEGACY' });
+
+    expect(instance.parseCaseInfo(null)).toBeNull();
+    expect(instance.parseCaseInfo('{bad json')).toBeNull();
+    expect(instance.parseCaseInfo('{"caseType":"LEGACY"}')).toEqual({ caseType: 'LEGACY' });
+    expect(logMessage).toHaveBeenCalledWith('Failed to parse caseInfo from session storage');
+    expect(instance.isDocumentSecureModeEnabled()).toBe(false);
+    (instance as unknown as { appConfig: AbstractAppConfig }).appConfig = { getCdamExclusionList: () => '' } as AbstractAppConfig;
+    expect(instance.isDocumentSecureModeEnabled()).toBe(true);
   });
 });

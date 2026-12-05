@@ -7,12 +7,16 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideRouter } from '@angular/router';
+import { NgxEditorModule } from 'ngx-editor';
+import { DateInputModule } from '@hmcts/rpx-xui-core-lib/case/editor-date';
 import { CaseField } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import {
   AddressModel, AddressesService, CaseFieldService, FieldWriteComponent, FocusElementModule,
-  FormValidatorsService, LabelSubstitutorModule, PaletteService, PaletteUtilsModule,
+  FormValidatorsService, LabelSubstitutorModule, MoneyGbpInputComponent, PaletteService, PaletteUtilsModule,
   Profile, ProfileNotifier, RemoveDialogComponent, WriteAddressFieldComponent, WriteCollectionFieldComponent,
-  WriteComplexFieldComponent, WriteDynamicListFieldComponent, WriteDynamicRadioListFieldComponent, WriteTextFieldComponent
+  WriteComplexFieldComponent, WriteDateContainerFieldComponent, WriteDateFieldComponent,
+  WriteDynamicListFieldComponent, WriteDynamicRadioListFieldComponent, WriteEmailFieldComponent,
+  WriteMoneyGbpFieldComponent, WriteMultiSelectListFieldComponent, WriteRichTextAreaFieldComponent, WriteTextFieldComponent
 } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { FieldReadModule, FieldTypeSanitiser, FormValueService, PALETTE_REGISTRY,
   provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
@@ -65,11 +69,13 @@ async function mount(configure: (host: CollectionHost) => void = () => {}) {
   const notifier = new ProfileNotifier();
   notifier.announceProfile(Object.assign(new Profile(), { user: { idam: { roles: ['editor'] } } }));
   await TestBed.configureTestingModule({
-    imports: [CommonModule, ReactiveFormsModule, MatDialogModule, FieldReadModule,
-      PaletteUtilsModule, LabelSubstitutorModule, FocusElementModule, RpxTranslationPipeModule],
+    imports: [CommonModule, ReactiveFormsModule, MatDialogModule, NgxEditorModule, FieldReadModule,
+      PaletteUtilsModule, LabelSubstitutorModule, FocusElementModule, RpxTranslationPipeModule, DateInputModule],
     declarations: [CollectionHost, FieldWriteComponent, WriteCollectionFieldComponent,
       WriteComplexFieldComponent, WriteTextFieldComponent, WriteDynamicListFieldComponent, WriteDynamicRadioListFieldComponent,
-      WriteAddressFieldComponent, RemoveDialogComponent],
+      WriteAddressFieldComponent, WriteEmailFieldComponent, WriteMoneyGbpFieldComponent,
+      WriteMultiSelectListFieldComponent, MoneyGbpInputComponent,
+      WriteDateContainerFieldComponent, WriteDateFieldComponent, WriteRichTextAreaFieldComponent, RemoveDialogComponent],
     providers: [provideRouter([]), provideNoopAnimations(), provideCoreMarkdown(),
       FormValidatorsService, CaseFieldService, PaletteService,
       { provide: PALETTE_REGISTRY, useValue: PaletteService },
@@ -190,6 +196,20 @@ describe('Collection real child form contracts', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('names the real remove dialog from its question and uses viewport bounded layout', async () => {
+    const { fixture, writer } = await mount();
+    writer.openModal(1);
+    await render(fixture);
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    await expect.element(dialog).toHaveAccessibleName('Are you sure you want to remove the item?');
+    const config = TestBed.inject(MatDialog).openDialogs[0];
+    expect(config.componentInstance).toBeInstanceOf(RemoveDialogComponent);
+    const pane = dialog.closest<HTMLElement>('.cdk-overlay-pane')!;
+    expect(pane.style.maxWidth).toBe('90vw');
+    expect(pane.style.left).toBe('');
+    expect(pane.style.top).toBe('');
+  });
+
   it('keeps actual child edits and control identity when the real remove dialog is cancelled', async () => {
     const { fixture, writer } = await mount();
     const control = writer.formArray.at(0);
@@ -301,6 +321,115 @@ describe('Collection real child form contracts', () => {
     const finalIds = Array.from(root(fixture).querySelectorAll('[id]'), element => element.id);
     expect(new Set(finalIds).size).toBe(finalIds.length);
     await assertTextLabels(fixture);
+  });
+
+  it('associates non-Text simple collection headings with their rendered Email inputs', async () => {
+    const { fixture } = await mount(host => {
+      host.field.field_type.collection_field_type = { id: 'Email', type: 'Email' } as CaseField['field_type']['collection_field_type'];
+      host.field.value = [{ id: 'first', value: 'first@example.test' }, { id: 'second', value: 'second@example.test' }];
+    });
+    for (const [index, row] of rows(fixture).entries()) {
+      const heading = row.querySelector<HTMLLabelElement>('.collection-title label')!;
+      const email = row.querySelector<HTMLInputElement>('ccd-write-email-field input')!;
+      expect(heading.htmlFor).toBe(email.id);
+      expect(email.id).toBe(`edit_items_${index}_value`);
+      heading.click();
+      await render(fixture);
+      expect(document.activeElement).toBe(email);
+    }
+  });
+
+  it('associates the collection heading with the Money input rendered inside its CVA', async () => {
+    const { fixture } = await mount(host => {
+      host.field.field_type.collection_field_type = { id: 'MoneyGBP', type: 'MoneyGBP' } as CaseField['field_type']['collection_field_type'];
+      host.field.value = [{ id: 'first', value: '1234' }, { id: 'second', value: '5678' }];
+    });
+    for (const [index, row] of rows(fixture).entries()) {
+      const heading = row.querySelector<HTMLLabelElement>('.collection-title label')!;
+      const input = row.querySelector<HTMLInputElement>('ccd-money-gbp-input input')!;
+      expect(input.id).toBe(`edit_items_${index}_value`);
+      expect(heading.htmlFor).toBe(input.id);
+      heading.click();
+      await render(fixture);
+      expect(document.activeElement).toBe(input);
+    }
+  });
+
+  it('keeps compound collection choices named by the row legend and their own option labels', async () => {
+    const { fixture } = await mount(host => {
+      host.field.field_type.collection_field_type = {
+        id: 'MultiSelectList', type: 'MultiSelectList', fixed_list_items: choices()
+      } as CaseField['field_type']['collection_field_type'];
+      host.field.value = [{ id: 'first', value: ['a'] }, { id: 'second', value: ['b'] }];
+    });
+
+    for (const [index, row] of rows(fixture).entries()) {
+      const rowGroup = row.querySelector<HTMLElement>('fieldset.govuk-fieldset')!;
+      const heading = row.querySelector('.collection-title label');
+      const checkboxes = Array.from(row.querySelectorAll<HTMLInputElement>('ccd-write-multi-select-list-field input[type="checkbox"]'));
+
+      expect(heading).toBeNull();
+      await expect.element(rowGroup).toHaveAccessibleName(index ? 'Item 2' : 'Item');
+      expect(checkboxes.map(checkbox => checkbox.checked)).toEqual(index ? [false, true] : [true, false]);
+      for (const checkbox of checkboxes) {
+        expect(row.querySelector(`label[for="${checkbox.id}"]`)).not.toBeNull();
+        await expect.element(checkbox).toHaveAccessibleName(checkbox.value === 'a' ? 'Alpha' : 'Beta');
+      }
+    }
+    const ids = Array.from(root(fixture).querySelectorAll('[id]'), element => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(serialise(fixture.componentInstance)).toMatchObject({ items: [
+      { value: ['a'] }, { value: ['b'] }
+    ] });
+  });
+
+  it('names collection RichTextArea textboxes from the row legend and refreshes the name and id after removal', async () => {
+    const { fixture } = await mount(host => {
+      host.field.field_type.collection_field_type = { id: 'RichTextArea', type: 'RichTextArea' } as CaseField['field_type']['collection_field_type'];
+      host.field.value = [{ id: 'first', value: '<p>First note</p>' }, { id: 'second', value: '<p>Second note</p>' }];
+    });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await render(fixture);
+    const secondEditor = rows(fixture)[1].querySelector<HTMLElement>('.ProseMirror')!;
+    expect(secondEditor).not.toBeNull();
+    expect(secondEditor.getAttribute('role')).toBe('textbox');
+    const originalEditorId = secondEditor.id;
+    expect(originalEditorId).toBe('edit_items_1_value');
+    expect(secondEditor.getAttribute('aria-labelledby')).toBe('edit_items_1_collection_legend');
+    await expect.element(secondEditor).toHaveAccessibleName('Item 2');
+
+    await dialogAction(fixture, 0, 'Remove');
+    await render(fixture);
+
+    const survivingRow = rows(fixture)[0];
+    const survivingEditor = survivingRow.querySelector<HTMLElement>('.ProseMirror')!;
+    const legend = survivingRow.querySelector<HTMLElement>(':scope > fieldset > legend')!;
+    expect(survivingEditor).toBe(secondEditor);
+    expect(survivingEditor.id).not.toBe(originalEditorId);
+    expect(survivingEditor.id).toBe('edit_items_0_value');
+    expect(survivingEditor.getAttribute('aria-labelledby')).toBe(legend.id);
+    expect(legend.id).toBe('edit_items_0_collection_legend');
+    await expect.element(survivingEditor).toHaveAccessibleName('Item');
+    expect(survivingEditor.textContent).toContain('Second note');
+  });
+
+  it('keeps segmented Date collection IDs unique across saved and newly added rows', async () => {
+    const { fixture, writer } = await mount(host => {
+      host.field.field_type.collection_field_type = { id: 'Date', type: 'Date' } as CaseField['field_type']['collection_field_type'];
+      host.field.value = [{ id: 'first', value: '2024-05-06' }, { id: 'second', value: '2024-05-07' }];
+    });
+    const dayIds = () => rows(fixture).map(row => row.querySelector<HTMLInputElement>('.form-group-day input')!.id);
+
+    expect(dayIds()).toEqual(['edit_items_0_value-day', 'edit_items_1_value-day']);
+    expect(new Set(dayIds()).size).toBe(2);
+    expect(new Set(Array.from(root(fixture).querySelectorAll('[id]'), element => element.id)).size)
+      .toBe(root(fixture).querySelectorAll('[id]').length);
+
+    writer.addItem(false);
+    await render(fixture);
+    expect(dayIds()).toEqual(['edit_items_0_value-day', 'edit_items_1_value-day', 'edit_items_2_value-day']);
+    expect(new Set(Array.from(root(fixture).querySelectorAll('[id]'), element => element.id)).size)
+      .toBe(root(fixture).querySelectorAll('[id]').length);
   });
 
   it('preserves a caller prefix containing a row index when the first row is removed', async () => {

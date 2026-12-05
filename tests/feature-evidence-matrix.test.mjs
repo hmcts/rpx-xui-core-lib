@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { matrixState, renderMatrix, writeFeatureMatrix } from '../scripts/feature-evidence-matrix.mjs';
-import { checkContracts } from '../scripts/check-contracts.mjs';
+import { checkLaneContracts } from '../scripts/check-contracts.mjs';
 
 const identity = { sourceSha: 'a'.repeat(40), runId: '42', attempt: '1', invocationId: '12345678-1234-1234-1234-123456789012' };
 function fixture(t) {
@@ -19,7 +19,7 @@ function fixture(t) {
 }
 const mapping = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
 const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
-const checks = { sourceSnapshot: () => 'b'.repeat(64), checkContracts: () => 1 };
+const checks = { sourceSnapshot: () => 'b'.repeat(64), checkLaneContracts: () => 1 };
 test('shows only explicitly mapped cases and labels unmapped layers', t => {
   const root = fixture(t);
   const state = matrixState(root, identity, true, checks);
@@ -29,11 +29,19 @@ test('shows only explicitly mapped cases and labels unmapped layers', t => {
   assert.match(html, /required cases passed/);
   assert.match(html, /Not mapped/);
 });
+test('renders every migration scope limitation as a separate escaped list item', () => {
+  const html = renderMatrix('verified', { ...mapping, unmigrated: ['First gap', '<Second & gap>'] }, identity, inventory);
+  const scope = html.match(/<ul class="feature-evidence-gaps">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(scope, 'migration limitations use a semantic list');
+  assert.equal((scope.match(/<li>/g) ?? []).length, 2);
+  assert.match(scope, /<li>First gap<\/li>/);
+  assert.match(scope, /<li>&lt;Second &amp; gap&gt;<\/li>/);
+});
 test('missing receipt cannot produce verified results', t => {
   const root = fixture(t);
   writeFileSync(join(root, 'test-results/validation.tap'), 'TAP version 13\n');
-  assert.throws(() => checkContracts(root, identity), /unit\.json/);
-  assert.equal(matrixState(root, identity, true, { ...checks, checkContracts }), 'unavailable');
+  assert.throws(() => checkLaneContracts(root, identity), /unit\.json/);
+  assert.equal(matrixState(root, identity, true, { ...checks, checkLaneContracts }), 'unavailable');
   assert.doesNotMatch(renderMatrix('unavailable', mapping, identity, inventory), /required cases passed/);
 });
 test('stale identity, source and unsuccessful sequence remain unavailable', t => {

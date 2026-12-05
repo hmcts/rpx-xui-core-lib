@@ -14,11 +14,18 @@ test('sub-navigation exposes its label, active page, item links and roundel', as
 });
 
 test('error summary focuses the summary, links to a present field and reports missing targets as text', async ({ page }) => {
+  await page.goto('/hmcts-shell?origin=retained&caseId=case-123#existing-section');
+  const originalUrl = page.url();
+  const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+  const historyLength = await page.evaluate(() => history.length);
+  const field = page.locator('#case-reference');
+  await field.fill('Unsaved reference');
   const originalTitle = await page.title();
   await page.getByRole('button', { name: 'Show errors' }).click();
 
   const summary = page.getByRole('alert');
   await expect(summary).toBeVisible();
+  await expect(summary.getByRole('heading', { level: 2, name: 'There is a problem' })).toBeVisible();
   await expect(summary).toBeFocused();
   await expect(page).toHaveTitle(`Error: ${originalTitle}`);
   const caseReferenceLink = summary.getByRole('link', { name: 'Enter the case reference' });
@@ -28,9 +35,17 @@ test('error summary focuses the summary, links to a present field and reports mi
   await expect(summary.getByText('A field that is not on this page')).toBeVisible();
 
   await summary.getByRole('link', { name: 'Enter the case reference' }).click();
-  await expect(page.locator('#case-reference')).toBeFocused();
-  await summary.getByRole('link', { name: 'Enter the second case reference' }).click();
+  await expect(field).toBeFocused();
+  await expect(page).toHaveURL(originalUrl);
+  await expect(field).toHaveValue('Unsaved reference');
+  const second = summary.getByRole('link', { name: 'Enter the second case reference' });
+  await second.focus();
+  await second.press('Enter');
   await expect(page.locator('#case\\:reference')).toBeFocused();
+  await expect(page).toHaveURL(originalUrl);
+  await expect(field).toHaveValue('Unsaved reference');
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+  expect(await page.evaluate(() => history.length)).toBe(historyLength);
 });
 
 test('clearing errors hides the summary and removes only the error title prefix', async ({ page }) => {

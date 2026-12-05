@@ -20,9 +20,13 @@ const cases = [
 const sha256 = async file => createHash('sha256').update(await readFile(file)).digest('hex');
 const readJson = async file => JSON.parse(await readFile(file, 'utf8'));
 
-/** @param {ReadonlyArray<{ id: string, passed: boolean }>} outcomes */
+/** @param {ReadonlyArray<{ id: string, file: string, passed: boolean }>} outcomes */
 export function assertQualificationOutcomes(outcomes) {
-  const expected = cases.map(title => ({ id: JSON.stringify(['chromium', title]), passed: true }));
+  const expected = cases.map(title => ({
+    id: JSON.stringify(['chromium', title]),
+    file: 'tests/package/query-qualification/browser.spec.mjs',
+    passed: true
+  }));
   const byId = (left, right) => left.id.localeCompare(right.id);
   assert.deepEqual([...outcomes].sort(byId), expected.sort(byId));
 }
@@ -130,7 +134,7 @@ export async function verifyInstalledQualification({ root, candidate, evidence, 
     });
     const report = await readJson(browserReport);
     assert.equal(report.config.metadata.qualificationInvocation, invocation);
-    assertQualificationOutcomes(browserOutcomes(report));
+    assertQualificationOutcomes(browserOutcomes(report, 'packageQualification'));
     assert.equal(await sha256(candidate), archiveSha256);
     assert.equal(await sha256(join(workspace, 'candidate.tgz')), archiveSha256);
     assert.equal(await sha256(lock), lockSha256);

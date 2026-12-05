@@ -101,7 +101,7 @@ export function readFieldKind(field: CaseField): ReadFieldKind {
     case 'CaseHistoryViewer': return 'case-history';
     case 'WaysToPay': return 'ways-to-pay';
     case 'ComponentLauncher': {
-      const argument = field.display_context_parameter?.match(/#ARGUMENT\((.*?)\)/)[1];
+      const argument = field.display_context_parameter?.match(/#ARGUMENT\((.*?)\)/)?.[1];
       const launcher = argument?.split(',').find(value => !Object.values(DisplayContextParameter).some(context => context === value));
       switch (launcher) {
         case DisplayContextCustomParameter.CaseFileView: return 'case-file-view';

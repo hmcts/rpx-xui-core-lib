@@ -80,4 +80,10 @@ export class CaseEventCompletionComponent implements OnChanges, EventCompletionC
       this.eventCanBeCompleted.emit(completable);
     }
   }
+
+  public continueWithoutTask(completable: boolean): void {
+    if (completable) {
+      this.eventCanBeCompleted.emit(true);
+    }
+  }
 }

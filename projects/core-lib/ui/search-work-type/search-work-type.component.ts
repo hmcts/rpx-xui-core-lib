@@ -89,35 +89,4 @@ export class SearchWorkTypeComponent implements OnInit {
     );
   }
 
-  public removeInvalidString(formInputValue: KeyboardEvent) {
-    if (!this.isCharacterValid(formInputValue)) {
-      formInputValue.preventDefault();
-    }
-  }
-
-  public isCharacterValid(event: KeyboardEvent): boolean {
-    let pressed = undefined
-    if (event.key !== undefined) {
-      pressed = event.key;
-      if (pressed.length > 1) {
-        switch (pressed) {
-          case 'Tab':
-            return true;
-          case 'ArrowRight':
-            return true;
-          case 'ArrowLeft':
-            return true;
-          case 'Backspace':
-            return true;
-          case 'Enter':
-            return true;
-          default: return false;
-        }
-      }
-    } else if (event.keyCode !== undefined) {
-      pressed = String.fromCharCode(event.keyCode);
-    }
-    return pressed && (/[a-zA-Z \s'-]/).test(pressed);
-  }
-
 }

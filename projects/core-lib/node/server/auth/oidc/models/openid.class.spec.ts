@@ -118,6 +118,53 @@ test('OIDC loginHandler with session', async () => {
     expect(spy).toHaveBeenCalled()
 })
 
+test('OIDC loginHandler waits for session persistence and sends the exact saved state', async () => {
+    const openId = new OpenID(Router(), createMock<XuiLogger>())
+    Object.assign(openId, { options: { sessionKey: 'auth' } })
+    let completeSave: (() => void) | undefined
+    const save = jest.fn((done: () => void) => { completeSave = done })
+    const sibling = { value: 'keep' }
+    const session = { save, sibling, callbackURL: 'https://service.test/callback', auth: { state: 'prior-state' } }
+    const request = { session } as unknown as Request
+    const response = {} as Response
+    const next = jest.fn()
+    const handler = jest.fn((_req: Request, _res: Response, done: () => void) => done())
+    const authenticate = jest.spyOn(passport, 'authenticate').mockReturnValue(handler)
+
+    const pending = openId.loginHandler(request, response, next)
+    try {
+        expect(save).toHaveBeenCalledTimes(1)
+        expect(session.auth.state).toEqual(expect.any(String))
+        expect(session.auth.state).not.toBe('prior-state')
+        const savedState = session.auth.state
+        expect(authenticate).not.toHaveBeenCalled()
+        expect(handler).not.toHaveBeenCalled()
+        expect(next).not.toHaveBeenCalled()
+        expect(session.sibling).toBe(sibling)
+        if (!completeSave) throw new Error('Login did not request session persistence')
+        completeSave()
+        await pending
+
+        expect(authenticate).toHaveBeenCalledTimes(1)
+        expect(authenticate).toHaveBeenCalledWith(openId.strategyName, expect.objectContaining({
+            state: savedState, redirect_uri: session.callbackURL
+        }), expect.any(Function))
+        expect(handler).toHaveBeenCalledTimes(1)
+        expect(handler).toHaveBeenCalledWith(request, response, next)
+        expect(next.mock.calls).toEqual([[]])
+        expect(session.auth.state).toBe(savedState)
+        expect(session.sibling).toBe(sibling)
+    } finally {
+        completeSave?.()
+        try {
+            await pending
+        } finally {
+            authenticate.mockRestore()
+        }
+    }
+})
+
+
 test('OIDC loginHandler reports safe error details without returning raw credentials', async () => {
     const logger = createMock<XuiLogger>()
     const openId = new OpenID(Router({ mergeParams: true }), logger)
@@ -529,11 +576,12 @@ test('registered OIDC callback validates the new login without refreshing the ol
     app.use(session({ secret: 'synthetic-test-session-secret', resave: false, saveUninitialized: true }))
     app.use((req, _res, next) => {
         Object.assign(req.session, {
-            passport: { user: { tokenset: { accessToken: 'old-access', refreshToken: 'old-refresh' } } },
+            passport: { user: { tokenset: { accessToken: 'old-access', refreshToken: 'old-refresh' }, userinfo: { roles: ['caseworker'] } } },
             recovery: { state: 'new-login-state', nonce: 'new-login-nonce', response_type: 'code' },
             callbackURL: 'http://service.test/oauth2/callback',
         })
-        next()
+        // This models a persisted existing login, not an unsaved request-local session.
+        req.session.save(next)
     })
     app.use(openId.configure({ ...options, sessionKey: 'recovery', useRoutes: true, responseTypes: ['code'], callbackURL: AUTH.ROUTE.OAUTH_CALLBACK }))
     await openId.waitUntilReady()
@@ -755,26 +803,11 @@ test('OIDC strategy diagnostics omit option values and discovery URL queries', a
     expect(diagnostic).not.toContain('synthetic-query-token')
 })
 
-test('OIDC HTTP diagnostics omit request URLs and query parameters', () => {
+test('OIDC defaults contain only the supported timeout and explicit HTTP options', () => {
     const logger = createMock<XuiLogger>()
     const httpDefaults = jest.spyOn(custom, 'setHttpOptionsDefaults')
     new OpenID(Router({ mergeParams: true }), logger)
-    const configured = httpDefaults.mock.calls[0][0] as unknown as { hooks: {
-        beforeRequest: Array<(request: { method: string; href: string }) => void>
-        afterResponse: Array<(response: { statusCode: number; request: { gotOptions: { method: string; href: string } } }) => unknown>
-    } }
-    const hooks = configured.hooks
-
-    hooks.beforeRequest[0]({ method: 'get', href: 'https://idam.test/token?access_token=synthetic-query-token' })
-    hooks.afterResponse[0]({
-        statusCode: 200,
-        request: { gotOptions: { method: 'post', href: 'https://idam.test/token?client_secret=synthetic-client-secret' } },
-    })
-
-    const diagnostic = JSON.stringify(logger.log.mock.calls)
-    expect(diagnostic).not.toContain('https://idam.test')
-    expect(diagnostic).not.toContain('synthetic-query-token')
-    expect(diagnostic).not.toContain('synthetic-client-secret')
+    expect(httpDefaults).toHaveBeenCalledWith({ timeout: 15000 })
     httpDefaults.mockRestore()
 })
 
@@ -998,7 +1031,9 @@ test('keepAliveHandler session and isAuthenticated uses introspection for refres
     const mockRequestProps = {
         ...mockRequestRequired,
         body: {},
-        session: session
+        session: session,
+        // Keep this provider-only unit fixture outside the persistent-store integration boundary.
+        sessionID: '',
     }
 
     const mockRequest = createMockPassportRequest('user', mockRequestProps)
@@ -1260,4 +1295,49 @@ test('isRouteCredentialNeeded false', () => {
     }
     const isRouteCredentialsNeeded = oidc.isRouteCredentialNeeded('route1', options)
     expect(isRouteCredentialsNeeded).toBeFalsy()
+})
+
+
+test('client construction errors remain failed after the discovery retry cooldown', async () => {
+    const openId = new OpenID(Router(), createMock<XuiLogger>())
+    const issuer = new Issuer({ issuer: 'https://idam.test', authorization_endpoint: 'https://idam.test/auth', token_endpoint: 'https://idam.test/token' })
+    const discoverIssuer = jest.spyOn(openId, 'discoverIssuer').mockResolvedValue(issuer)
+    const clientError = new Error('synthetic invalid client configuration')
+    jest.spyOn(openId, 'getClientFromIssuer').mockImplementation(() => { throw clientError })
+    openId.configure(options)
+    await expect(openId.waitUntilReady()).rejects.toBe(clientError)
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 60000)
+    await expect(openId.waitUntilReady()).rejects.toBe(clientError)
+    expect(discoverIssuer).toHaveBeenCalledTimes(1)
+})
+
+
+test('permanent discovery configuration rejection is not retried after the cooldown', async () => {
+    const openId = new OpenID(Router(), createMock<XuiLogger>())
+    const error = Object.assign(new Error('synthetic invalid discovery credentials'), { response: { statusCode: 401 } })
+    const discoverIssuer = jest.spyOn(openId, 'discoverIssuer').mockRejectedValue(error)
+    openId.configure(options)
+    await expect(openId.waitUntilReady()).rejects.toBe(error)
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 60000)
+    await expect(openId.waitUntilReady()).rejects.toBe(error)
+    expect(discoverIssuer).toHaveBeenCalledTimes(2)
+})
+
+test('late discovery from an older configuration cannot replace a newer ready client or Passport strategy', async () => {
+    const openId = new OpenID(Router(), createMock<XuiLogger>())
+    let releaseOldDiscovery!: (issuer: Issuer<Client>) => void
+    const oldIssuer = new Issuer({ issuer: 'https://old-idam.test', authorization_endpoint: 'https://old-idam.test/auth', token_endpoint: 'https://old-idam.test/token' })
+    const newIssuer = new Issuer({ issuer: 'https://new-idam.test', authorization_endpoint: 'https://new-idam.test/auth', token_endpoint: 'https://new-idam.test/token' })
+    jest.spyOn(openId, 'discoverIssuer').mockImplementationOnce(() => new Promise((resolve) => { releaseOldDiscovery = resolve })).mockResolvedValue(newIssuer)
+    jest.spyOn(openId, 'getNewStrategy').mockReturnValue({} as never)
+    const useStrategy = jest.spyOn(openId, 'useStrategy').mockImplementation(() => {})
+    openId.configure({ ...options, clientID: 'old-client', discoveryEndpoint: 'https://old-idam.test' })
+    openId.configure({ ...options, clientID: 'new-client', discoveryEndpoint: 'https://new-idam.test' })
+    await openId.waitUntilReady()
+    const currentClient = openId.getClient()
+    releaseOldDiscovery(oldIssuer)
+    await new Promise<void>((resolve) => setImmediate(resolve))
+    expect(openId.getClient()).toBe(currentClient)
+    expect(useStrategy).toHaveBeenCalledTimes(1)
+    await expect(openId.waitUntilReady()).resolves.toBeUndefined()
 })

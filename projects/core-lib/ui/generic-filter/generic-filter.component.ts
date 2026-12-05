@@ -117,26 +117,9 @@ export class GenericFilterComponent implements OnInit, OnDestroy {
       return false;
     }
     if (typeof field.showCondition === 'string') {
-      const control = form.get(field.name) as FormControl;
-      const [name, value] = field.showCondition.split('=');
-      if (form.value && form.value[name] === value) {
-        if (field.type === 'find-person') {
-          control.get('email').setValidators(Validators.required);
-          control.get('email').updateValueAndValidity();
-        } else {
-          control.setValidators(Validators.required);
-          control.updateValueAndValidity();
-        }
-        return false;
-      }
-
-      if (field.type === 'find-person') {
-        control.get('email').clearValidators();
-        control.get('email').updateValueAndValidity();
-      } else {
-        control.clearValidators();
-        control.updateValueAndValidity();
-      }
+      const visible = this.conditionMatches(field.showCondition, form);
+      this.setConditionRequired(field, form, visible);
+      return !visible;
     }
     return true;
   }
@@ -146,25 +129,10 @@ export class GenericFilterComponent implements OnInit, OnDestroy {
       return null;
     }
     if (typeof field.enableCondition === 'string') {
-      const control = form.get(field.name) as FormControl;
-      const [name, value] = field.enableCondition.split('=');
-      if (form.value && form.value[name] === value) {
-        if (field.type === 'find-person') {
-          control.get('email').setValidators(Validators.required);
-          control.get('email').updateValueAndValidity();
-        } else {
-          control.setValidators(Validators.required);
-          control.updateValueAndValidity();
-        }
+      const enabled = this.conditionMatches(field.enableCondition, form);
+      this.setConditionRequired(field, form, enabled);
+      if (enabled) {
         return null;
-      }
-
-      if (field.type === 'find-person') {
-        control.get('email').clearValidators();
-        control.get('email').updateValueAndValidity();
-      } else {
-        control.clearValidators();
-        control.updateValueAndValidity();
       }
     }
     // find-location is special case where need to reset textbox (by existing disabling functionality)
@@ -174,6 +142,21 @@ export class GenericFilterComponent implements OnInit, OnDestroy {
     }
     // Note: field.disable decides whether to actually disable or not
     return field.disable ? field.disable : null;
+  }
+
+  private conditionMatches(condition: string, form: FormGroup): boolean {
+    const [name, value] = condition.split('=');
+    return Boolean(form.value && form.value[name] === value);
+  }
+
+  private setConditionRequired(field: FilterFieldConfig, form: FormGroup, required: boolean): void {
+    const fieldControl = form.get(field.name);
+    const control = field.type === 'find-person' ? fieldControl?.get('email') : fieldControl;
+    if (!control || control.hasValidator(Validators.required) === required) return;
+
+    if (required) control.addValidators(Validators.required);
+    else control.removeValidators(Validators.required);
+    control.updateValueAndValidity({ emitEvent: false });
   }
 
   public applyFilter(form: FormGroup): void {
@@ -376,9 +359,7 @@ export class GenericFilterComponent implements OnInit, OnDestroy {
     const control = form.get(resetField);
     const defaultValue = this.config.cancelSetting.fields.find((f) => f.name === resetField);
     if (control instanceof FormArray) {
-      for (let i = 0; i < control.length; i++) {
-        control.removeAt(i);
-      }
+      control.clear();
     } else if (control instanceof FormGroup) {
       const keys = Object.keys(control.value);
       for (const key of keys) {
@@ -537,7 +518,7 @@ export class GenericFilterComponent implements OnInit, OnDestroy {
       if (formGroup && formGroup.errors && (formGroup.errors.minlength || formGroup.errors.required)) {
         errors.push({ name: fieldName, error: field.minSelectedError });
       }
-      if (formGroup && formGroup.errors && formGroup.errors.maxlength) {
+      if (formGroup && formGroup.errors && formGroup.errors.maxLength) {
         errors.push({ name: fieldName, error: field.maxSelectedError });
       }
     }

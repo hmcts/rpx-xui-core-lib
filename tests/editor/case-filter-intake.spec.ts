@@ -160,7 +160,7 @@ describe('Case filter intake', () => {
     const result = firstValueFrom(definitions.getCaseTypes('Family', 'create'));
     const request = http.expectOne(`${API}/caseworkers/:uid/jurisdictions/Family/case-types?access=create`);
     expect(request.request.headers.get('X-Definition-Host')).toBe('fixture');
-    request.flush({ message: 'Definition provider unavailable', path: '/definitions' }, {
+    request.flush({ status: 503, message: 'Definition provider unavailable', path: '/definitions' }, {
       status: 503,
       statusText: 'Service Unavailable',
       headers: new HttpHeaders({ 'Content-Type': 'application/json' })

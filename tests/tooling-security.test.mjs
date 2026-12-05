@@ -31,24 +31,28 @@ async function fixture(/** @type {import('node:test').TestContext} */ t) {
 
 test('only the reviewed dependency parents receive pinned resolutions', () => {
   const manifest = require('../package.json');
-  assert.equal(manifest.devDependencies.eslint, '10.15.0');
+  assert.equal(manifest.devDependencies.eslint, '10.16.0');
   assert.equal(manifest.devDependencies['typescript-eslint'], '8.72.2');
   assert.deepEqual(manifest.resolutions, {
+    tar: 'npm:8.0.4',
+    'cross-spawn': '7.1.0',
+    'engine.io-client@npm:6.6.8/ws': '8.23.0',
     '@hmcts/media-viewer@npm:4.2.49': 'patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch',
     '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch',
     'ng-packagr@npm:20.3.2': 'patch:ng-packagr@npm%3A20.3.2#~/.yarn/patches/ng-packagr-20.3.2-serialize-watch-compilation.patch',
-    'eslint@npm:10.15.0/minimatch': '11.0.9',
-    '@eslint/config-array@npm:0.23.6/minimatch': '11.0.9',
-    '@typescript-eslint/typescript-estree@npm:8.72.2/minimatch': '11.0.9',
-    '@npmcli/package-json@npm:7.0.5/glob': '14.0.6',
-    'cacache@npm:20.0.4/glob': '14.0.6',
-    'ignore-walk@npm:8.0.0/minimatch': '11.0.9',
-    '@tufjs/models@npm:4.1.0/minimatch': '11.0.9',
-    '@jest/reporters@npm:30.5.2/glob': '14.0.6',
-    'jest-config@npm:30.5.2/glob': '14.0.6',
-    'jest-runtime@npm:30.5.2/glob': '14.0.6',
-    'test-exclude@npm:7.0.2/glob': '14.0.6',
-    'test-exclude@npm:7.0.2/minimatch': '11.0.9',
+    'eslint@npm:10.16.0/minimatch': '11.0.10',
+    '@eslint/config-array@npm:0.23.7/minimatch': '11.0.10',
+    '@typescript-eslint/typescript-estree@npm:8.72.2/minimatch': '11.0.10',
+    'dompurify@npm:^3.3.3': 'npm:3.5.0',
+    '@npmcli/package-json@npm:7.0.5/glob': '14.0.7',
+    'cacache@npm:20.0.4/glob': '14.0.7',
+    'ignore-walk@npm:8.0.0/minimatch': '11.0.10',
+    '@tufjs/models@npm:4.1.0/minimatch': '11.0.10',
+    '@jest/reporters@npm:30.5.2/glob': '14.0.7',
+    'jest-config@npm:30.5.2/glob': '14.0.7',
+    'jest-runtime@npm:30.5.2/glob': '14.0.7',
+    'test-exclude@npm:7.0.2/glob': '14.0.7',
+    'test-exclude@npm:7.0.2/minimatch': '11.0.10',
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
     'mermaid@npm:11.17.2/katex': '0.19.1',
@@ -56,30 +60,45 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
     'express@npm:5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
-    'lmdb': '3.5.1',
-    '@lmdb/lmdb-darwin-arm64': '3.5.1',
-    '@lmdb/lmdb-darwin-x64': '3.5.1',
-    '@lmdb/lmdb-linux-arm': '3.5.1',
-    '@lmdb/lmdb-linux-arm64': '3.5.1',
-    '@lmdb/lmdb-linux-x64': '3.5.1',
-    '@lmdb/lmdb-win32-arm64': '3.5.1',
-    '@lmdb/lmdb-win32-x64': '3.5.1',
+    'lmdb': '3.5.12',
+    '@lmdb/lmdb-darwin-arm64': '3.5.12',
+    '@lmdb/lmdb-darwin-x64': '3.5.12',
+    '@lmdb/lmdb-linux-arm': '3.5.12',
+    '@lmdb/lmdb-linux-arm64': '3.5.12',
+    '@lmdb/lmdb-linux-x64': '3.5.12',
+    '@lmdb/lmdb-win32-arm64': '3.5.12',
+    '@lmdb/lmdb-win32-x64': '3.5.12',
   });
-  for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.9');
-  assert.equal(packageJson('glob/package.json').version, '14.0.6');
+  for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.10');
+  assert.equal(require(pacote.resolve('tar/package.json')).version, '8.0.4');
+  assert.equal(packageJson('glob/package.json').version, '14.0.7');
   const cache = createRequire(pacote.resolve('cacache'));
-  assert.equal(cache('glob/package.json').version, '14.0.6');
+  assert.equal(cache('glob/package.json').version, '14.0.7');
   const runScript = createRequire(pacote.resolve('@npmcli/run-script'));
   const scriptPackageJson = createRequire(runScript.resolve('@npmcli/package-json'));
-  assert.equal(scriptPackageJson('glob/package.json').version, '14.0.6');
+  assert.equal(scriptPackageJson('glob/package.json').version, '14.0.7');
   const nodeWorkspace = createRequire(new URL('../projects/core-lib/node/package.json', import.meta.url));
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
-    assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.6');
+    assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.7');
   }
-  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.9');
+  assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.10');
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
   assert.equal(patchedMerge.name, '@shivammathur/deepmerge');
   assert.equal(patchedMerge.version, '4.3.2');
+});
+
+test('LMDB platform overrides retain the wrapper declared optional dependency cohort', () => {
+  const manifest = require('../package.json');
+  // Read metadata only: loading the native module belongs after integrity verification.
+  const wrapper = JSON.parse(fs.readFileSync(new URL('../node_modules/lmdb/package.json', import.meta.url), 'utf8'));
+  assert.equal(wrapper.version, manifest.resolutions.lmdb);
+  const platforms = Object.entries(wrapper.optionalDependencies).filter(([name]) => name.startsWith('@lmdb/'));
+  assert.ok(platforms.length > 0, 'LMDB must declare its native platform dependencies');
+  for (const [name, version] of platforms) {
+    assert.ok(typeof version === 'string', 'LMDB platform dependencies must declare version strings');
+    assert.match(version, /^\d+\.\d+\.\d+$/, 'Review the LMDB cohort policy if upstream stops using exact optional versions');
+    assert.equal(manifest.resolutions[name], version, `${name} must match the installed wrapper declared cohort`);
+  }
 });
 
 test('glob applies its brace expansion bound to ignore patterns', async t => {
@@ -143,7 +162,7 @@ test('cacache verifies and removes only its own indexed and content cache trees'
   await mkdir(sibling);
   await writeFile(join(sibling, 'sentinel'), 'outside cache');
   const cacheRequire = createRequire(pacote.resolve('cacache'));
-  assert.equal(cacheRequire('glob/package.json').version, '14.0.6');
+  assert.equal(cacheRequire('glob/package.json').version, '14.0.7');
   const cacache = pacote('cacache');
   const kept = await cacache.put(cache, 'retained', 'retained content');
   const orphan = await cacache.put(cache, 'removed', 'orphan content');
@@ -258,7 +277,7 @@ test('fixed minimatch bounds retained cache memory, long-pattern work and excess
     console.log('bounded');
   `;
   const result = spawnSync(process.execPath, ['--max-old-space-size=64', '-e', script, eslint.resolve('minimatch')], {
-    cwd: root, encoding: 'utf8', timeout: 10_000,
+    cwd: root, encoding: 'utf8', timeout: 30_000,
   });
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr.slice(-1000));

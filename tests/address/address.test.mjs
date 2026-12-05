@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import assert from 'node:assert/strict';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { FormControl, FormGroup } from '@angular/forms';
 import { test } from 'node:test';
 import {
@@ -31,8 +31,8 @@ test('address service preserves the external postcode endpoint and formats retur
   const result = await firstValueFrom(createService(http).getAddressesForPostcode('SW1A2AA'));
 
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], '/external/addresses?postcode=SW1A2AA');
-  assert.equal(calls[0][1], undefined);
+  assert.equal(calls[0][0], '/external/addresses');
+  assert.equal(calls[0][1].params.get('postcode'), 'SW1A2AA');
   assert.deepEqual(result[0], Object.assign(new AddressModel(), {
     addressLine1: '10 Downing Street',
     addressLine2: '',
@@ -41,6 +41,16 @@ test('address service preserves the external postcode endpoint and formats retur
     postCode: 'SW1A 2AA',
     country: 'United Kingdom',
   }));
+});
+
+test('address service encodes postcode delimiters as a query parameter value', () => {
+  const calls = [];
+  const http = { get: (...args) => { calls.push(args); return of({ results: [] }); } };
+  createService(http).getAddressesForPostcode('SW1A1AA&MAXRESULTS=1#part');
+
+  assert.equal(calls[0][0], '/external/addresses');
+  assert.equal(calls[0][1].params.toString(), 'postcode=SW1A1AA%26MAXRESULTS=1%23part');
+  assert.equal(calls[0][1].params.get('postcode'), 'SW1A1AA&MAXRESULTS=1#part');
 });
 
 test('address service returns an empty list without a request for an empty postcode', async () => {
@@ -98,6 +108,40 @@ test('address component rejects a blank postcode and emits the CommonLib lookup 
   assert.equal(requested, false);
   assert.deepEqual(reset, [true]);
   assert.deepEqual(canSelect, [false]);
+});
+
+test('address component removes all postcode whitespace before lookup', () => {
+  const requested = [];
+  const component = new WriteAddressFieldComponent(createService({ get: (_url, options) => { requested.push(options.params.get('postcode')); return of([]); } }));
+  component.formGroup = new FormGroup({ address: new FormControl({}) });
+  component.ngOnInit();
+  component.addressFormGroup.get('postcode').setValue('sw1a\t 1aa');
+
+  component.findAddress();
+  assert.deepEqual(requested, ['SW1A1AA']);
+});
+
+test('address component ignores a stale postcode response after a newer lookup starts', () => {
+  const requests = [];
+  const service = {
+    getAddressesForPostcode: postcode => {
+      const response = new Subject();
+      requests.push({ postcode, response });
+      return response;
+    },
+  };
+  const component = new WriteAddressFieldComponent(/** @type {AddressService} */ (/** @type {unknown} */ (service)));
+  component.formGroup = new FormGroup({ address: new FormControl({}) });
+  component.ngOnInit();
+  component.addressFormGroup.get('postcode').setValue('SW1A1AA');
+  component.findAddress();
+  component.addressFormGroup.get('postcode').setValue('SW1A2AA');
+  component.findAddress();
+
+  requests[1].response.next([Object.assign(new AddressModel(), { addressLine1: 'New postcode' })]);
+  requests[0].response.next([Object.assign(new AddressModel(), { addressLine1: 'Old postcode' })]);
+  assert.equal(component.addressOptions[1].value.addressLine1, 'New postcode');
+  component.ngOnDestroy();
 });
 
 test('address component retains manual and international selection events', () => {

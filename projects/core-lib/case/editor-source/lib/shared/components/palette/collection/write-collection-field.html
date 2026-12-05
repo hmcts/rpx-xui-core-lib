@@ -19,11 +19,16 @@
       <div *ngFor="let item of collItems; let i = index; trackBy: trackByCollectionItem" #collectionItem
           [id]="this.buildIdPrefix(i) + i + '_collection'" class="form-group">
         <fieldset class="govuk-fieldset">
-          <legend class="govuk-visually-hidden">{{itemLabel(i) | rpxTranslate}}</legend>
+          <legend [id]="buildIdPrefix(i) + 'collection_legend'" class="govuk-visually-hidden">{{itemLabel(i) | rpxTranslate}}</legend>
           <div class="collection-title">
             <div class="float-left">
               <div class="govuk-fieldset__legend">
-                <label [for]="item.caseField.field_type.type === 'Text' ? item.prefix + item.caseField.id : item.prefix + i"><h3 class="heading-h3">{{itemLabel(i) | rpxTranslate}}</h3></label>
+                <ng-container *ngIf="collectionItemLabelTargetId(item.caseField, item.prefix) as labelTarget; else nonLabelableHeading">
+                  <label [for]="labelTarget"><h3 class="heading-h3">{{itemLabel(i) | rpxTranslate}}</h3></label>
+                </ng-container>
+                <ng-template #nonLabelableHeading>
+                  <h3 class="heading-h3">{{itemLabel(i) | rpxTranslate}}</h3>
+                </ng-template>
               </div>
             </div>
             <div class="float-right">

@@ -8,6 +8,8 @@ import { XuiNodeMiddlewareInterface } from './xuiNodeMiddleware.interface'
 export class XuiNode extends EventEmitter {
     protected readonly router: Router
     protected readonly middlewares: Array<string>
+    private readonly readinessChecks: Array<() => Promise<void>> = []
+
     protected readonly logger: XuiLogger
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- preserve the migrated Node Lib public callback or provider contract until a separately versioned type change.
     public authenticateMiddleware: any
@@ -55,7 +57,7 @@ export class XuiNode extends EventEmitter {
 
     public configure = (options: XuiNodeOptions): RequestHandler => {
         const setup = this.middlewares.reduce(
-            (ready, middleware) => ready.then(() => this.applyMiddleware(middleware, options)),
+            (ready, middleware) => ready.then(() => this.applyMiddleware(middleware, options, false)),
             Promise.resolve(),
         )
         const readiness = setup.then(
@@ -63,8 +65,9 @@ export class XuiNode extends EventEmitter {
             (error: unknown) => ({ failed: true as const, error }),
         )
         return (req, res, next) => {
-            void readiness.then((result) => {
+            void readiness.then(async (result) => {
                 if (result.failed) return next(result.error ?? new Error('XUI middleware setup failed'))
+                await Promise.all(this.readinessChecks.map((check) => check()))
                 return this.router(req, res, next)
             }).catch(next)
         }
@@ -88,15 +91,17 @@ export class XuiNode extends EventEmitter {
         }
     }
 
-    public applyMiddleware = async (middleware: string, options: XuiNodeOptions): Promise<void> => {
+    public applyMiddleware = async (middleware: string, options: XuiNodeOptions, waitForReadiness = true): Promise<void> => {
         if (hasKey(options, middleware)) {
             const middlewareLayerOptions = options[middleware]
             const middlewareLayer = await this.importMiddleware(middleware)
             this.applyMiddlewareLayer(middlewareLayer, middlewareLayerOptions)
-            await Promise.all(Object.keys(middlewareLayerOptions).flatMap((key) => {
+            const checks = Object.keys(middlewareLayerOptions).flatMap((key) => {
                 const layer = Reflect.get(middlewareLayer, key)
-                return typeof layer?.waitUntilReady === 'function' ? [layer.waitUntilReady()] : []
-            }))
+                return typeof layer?.waitUntilReady === 'function' ? [() => layer.waitUntilReady() as Promise<void>] : []
+            })
+            this.readinessChecks.push(...checks)
+            if (waitForReadiness) await Promise.all(checks.map((check) => check()))
         }
     }
 

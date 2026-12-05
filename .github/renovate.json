@@ -2,5 +2,18 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
         "local>hmcts/.github:renovate-config"
+    ],
+    "packageRules": [
+        {
+            "matchDatasources": [
+                "npm"
+            ],
+            "matchPackageNames": [
+                "lmdb",
+                "@lmdb/**"
+            ],
+            "groupName": "LMDB native cohort",
+            "separateMajorMinor": false
+        }
     ]
 }

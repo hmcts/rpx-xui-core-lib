@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, ValidationErrors, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { forkJoin, Observable, of, Subscription } from 'rxjs';
 import { catchError, debounceTime, filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { Constants } from '../../../commons/constants';
@@ -58,7 +58,8 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
     super.ngOnInit();
     this.staffUserControl = new FormControl(this.caseField.value);
 
-    this.formGroup.setControl(`${this.caseField.id}_staffUserControl`, this.staffUserControl);
+    const validationGroup = this.parent instanceof FormGroup ? this.parent : this.formGroup;
+    validationGroup.setControl(`${this.caseField.id}_staffUserControl`, this.staffUserControl);
     FieldsUtils.addCaseFieldAndComponentReferences(this.staffUserControl, this.caseField, this);
     this.setupValidation();
     if (this.caseField.value?.idamId) {
@@ -66,7 +67,12 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
     }
 
     this.filteredStaffUsers$ = this.staffUserControl.valueChanges.pipe(
-      tap(() => this.showAutocomplete = false),
+      tap(input => {
+        this.showAutocomplete = false;
+        if (typeof input === 'string') {
+          this.staffUserSelected = false;
+        }
+      }),
       filter(input => typeof input === 'string'),
       debounceTime(300),
       map(input => input as string),
@@ -166,8 +172,10 @@ export class WriteStaffUserFieldComponent extends WriteComplexFieldComponent imp
   public setupValidation(): void {
     this.complexGroup.get('idamId')?.clearValidators();
     if (this.caseField.display_context === Constants.MANDATORY) {
-      this.staffUserControl.setValidators(Validators.required);
+      this.staffUserControl.addValidators(Validators.required);
     }
+    this.staffUserControl.addValidators(control => typeof control.value === 'string' ? { required: true } : null);
+    this.staffUserControl.updateValueAndValidity();
   }
 
   public displayStaffUser(staffUser?: StaffUser): string | undefined {

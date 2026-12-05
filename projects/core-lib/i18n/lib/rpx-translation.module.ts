@@ -9,14 +9,14 @@ export class RpxTranslationPipeModule {}
 
 @NgModule({
   imports: [RpxTranslationPipeModule],
-  exports: [RpxTranslationPipeModule],
-  providers: [provideHttpClient(withInterceptorsFromDi())]
+  exports: [RpxTranslationPipeModule]
 })
 export class RpxTranslationModule {
   public static forRoot(config: RpxTranslationConfig): ModuleWithProviders<RpxTranslationModule> {
     return {
       ngModule: RpxTranslationModule,
       providers: [
+        provideHttpClient(withInterceptorsFromDi()),
         {
           provide: RpxTranslationConfig, useValue: config
         },

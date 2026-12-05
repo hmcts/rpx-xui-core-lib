@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.vitest.json",
+  "include": [
+    "**/*.spec.ts",
+    "../../projects/core-lib/case/**/*.ts",
+    "../i18n/**/*.spec.ts",
+    "../vitest-setup.ts",
+    "../vitest-zoneless.providers.ts"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@hmcts/rpx-xui-core-lib": [
+        "../../projects/core-lib/public-api.ts"
+      ],
+      "@hmcts/rpx-xui-core-lib/*": [
+        "../../projects/core-lib/*/public-api.ts"
+      ]
+    }
+  }
+}

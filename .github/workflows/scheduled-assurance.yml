@@ -26,11 +26,15 @@ jobs:
           persist-credentials: false
       - name: Trust this checkout in the container
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
+      - run: |
+          node scripts/verify-yarn-release.mjs
+          node .yarn/releases/yarn-4.19.0.cjs install --immutable --mode=skip-build
+          node scripts/native-dependency-integrity.mjs
+          node .yarn/releases/yarn-4.19.0.cjs rebuild
       - name: Run the unchanged complete Chromium foundation gate
         timeout-minutes: 45
         run: node .yarn/releases/yarn-4.19.0.cjs test:all
@@ -67,11 +71,15 @@ jobs:
           persist-credentials: false
       - name: Trust this checkout in the container
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: node .yarn/releases/yarn-4.19.0.cjs install --immutable
+      - run: |
+          node scripts/verify-yarn-release.mjs
+          node .yarn/releases/yarn-4.19.0.cjs install --immutable --mode=skip-build
+          node scripts/native-dependency-integrity.mjs
+          node .yarn/releases/yarn-4.19.0.cjs rebuild
       - run: node .yarn/releases/yarn-4.19.0.cjs build
       - name: Verify all functional contracts and repeated Welsh translation races
         env:

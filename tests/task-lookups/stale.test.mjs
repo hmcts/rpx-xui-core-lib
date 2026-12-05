@@ -44,6 +44,25 @@ test('disabling work-type clears all selected values', () => {
   assert.deepEqual(component.form.get('workTypes').value, []);
 });
 
+test('work-type disable state honors the field-level flag regardless of input binding order', () => {
+  const setup = () => {
+    const component = new FindWorkTypeComponent();
+    component.field = { name: 'workTypes', options: [], minSelected: 0, maxSelected: 3, type: 'find-work-type' };
+    component.form = new FormGroup({ workTypes: new FormArray([]) });
+    component.searchWorkTypeComponent = searchComponent({ resetSearchTerm() {} });
+    return component;
+  };
+  const component = setup();
+  component.disableInputField = true;
+  component.disabled = true;
+  assert.equal(component.disabled, true);
+
+  const reversed = setup();
+  reversed.disabled = true;
+  reversed.disableInputField = true;
+  assert.equal(reversed.disabled, true);
+});
+
 test('task-name reports request failure and can search again', async t => {
   const { config } = await import('rxjs');
   const previous = config.onUnhandledError;

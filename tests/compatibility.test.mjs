@@ -58,6 +58,16 @@ test('the Core Yarn resolution targets the selected Express locator and applies 
     `Missing effective Express body-parser descriptor ${parserDescriptor}`);
 });
 
+test('the Core Yarn resolution patches ws for the locked engine.io-client locator', () => {
+  const root = require('../package.json');
+  const lock = yaml.load(readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
+  const engineIoClient = lock['engine.io-client@npm:~6.6.1'];
+  assert.ok(engineIoClient?.resolution, 'Missing locked engine.io-client selection');
+  assert.equal(root.resolutions[`${engineIoClient.resolution}/ws`], '8.23.0');
+  assert.ok(Object.keys(lock).some(key => key.split(', ').includes('ws@npm:8.23.0')),
+    'Missing patched ws lock entry');
+});
+
 test('current core projection resolves a Yarn patched package without changing its locked version', () => {
   const patch = 'patch:@angular/build@npm%3A20.3.43#~/.yarn/patches/build.patch';
   const projection = compatibility.currentCoreProjection(
@@ -258,7 +268,7 @@ test('the frozen MC profile preserves its declared and locked marked requirement
 
 test('the refreshed MC profile preserves current telemetry, proxy, webpack and host resolution selections', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.gitHead, '3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5');
+  assert.equal(profile.gitHead, '9983cb6fb2e92b83b828231abc0789fb14adba27');
   assert.equal(profile.actual_requirements.applicationinsights, '^3.17.1');
   assert.equal(profile.locked_peer_versions.applicationinsights, '3.17.1');
   assert.equal(profile.actual_requirements['global-agent'], '^4.1.3');
@@ -282,10 +292,10 @@ test('compatibility snapshots pin the latest reviewed application cohorts', () =
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: 'e2a51f94e30e19ef447533cc03f4adb89c6eb284',
-    'rpx-xui-webapp': '3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5',
-    'rpx-xui-manage-organisations': 'a2f8580f0815818e041650a4cce397c86789f9ca',
-    'rpx-xui-approve-org': 'cc8a3ea8e06c49caee89e63214c1ea07cd6070e1',
+    core: 'aace1190805d037bc7b5c9b4cb14f42fa24a8b1f',
+    'rpx-xui-webapp': '9983cb6fb2e92b83b828231abc0789fb14adba27',
+    'rpx-xui-manage-organisations': '552332dc58fd3d4361323707a32e2138b0ec3325',
+    'rpx-xui-approve-org': '0c2860ed2d805dd8d0e8fd1776a54e5b7fb3449e',
   };
   for (const [id, sha] of Object.entries(expectedHeads)) {
     const profile = id === 'core' ? profiles.core : profiles.profiles.find((entry) => entry.id === id);
@@ -295,6 +305,7 @@ test('compatibility snapshots pin the latest reviewed application cohorts', () =
   const webapp = profiles.profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const manage = profiles.profiles.find((entry) => entry.id === 'rpx-xui-manage-organisations');
   assert.equal(webapp.actual_requirements['@angular/core'], '20.3.35');
+  assert.equal(webapp.actual_requirements['@hmcts/media-viewer'], '4.2.49');
   assert.equal(webapp.actual_requirements['rpx-xui-translation'], '1.2.19');
   assert.equal(manage.actual_requirements['@hmcts/media-viewer'], '4.2.49');
   assert.equal(manage.actual_requirements['rpx-xui-translation'], '1.2.19');
@@ -302,7 +313,7 @@ test('compatibility snapshots pin the latest reviewed application cohorts', () =
 
 test('standalone MC API retains declared runtime dependencies and explicit inherited-lock provenance', () => {
   const profile = fixture('profiles.json').standalone_mc_api;
-  assert.equal(profile.gitHead, '3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5');
+  assert.equal(profile.gitHead, '9983cb6fb2e92b83b828231abc0789fb14adba27');
   assert.deepEqual(profile.actual_requirements, { applicationinsights: '^3.17.1', express: '^5.3.0' });
   assert.deepEqual(profile.locked_peer_versions, { applicationinsights: '3.17.1', express: '5.3.0' });
   assert.equal(profile.lock_source, 'yarn.lock (root); no api/yarn.lock exists');
@@ -346,7 +357,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
 test('MC root seeds the exact committed host lock before resolving prospective additions', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const source = fixture('source-contract.json');
-  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/3fe8c36f234d1bfa23952d2a5d7fcd35e89700e5/yarn.lock');
+  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/9983cb6fb2e92b83b828231abc0789fb14adba27/yarn.lock');
   assert.equal(profile.lock_sha256, source.sources['rpx-xui-webapp'].files['yarn.lock']);
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
 });
@@ -659,14 +670,14 @@ test('current core cohort rejects source and lock drift independently of git HEA
 test('LMDB cache workaround stays in the Core development cohort, outside consumer manifests', () => {
   const currentCore = fixture('core-current-contract.json');
   const expectedLmdbResolutions = {
-    lmdb: '3.5.1',
-    '@lmdb/lmdb-darwin-arm64': '3.5.1',
-    '@lmdb/lmdb-darwin-x64': '3.5.1',
-    '@lmdb/lmdb-linux-arm': '3.5.1',
-    '@lmdb/lmdb-linux-arm64': '3.5.1',
-    '@lmdb/lmdb-linux-x64': '3.5.1',
-    '@lmdb/lmdb-win32-arm64': '3.5.1',
-    '@lmdb/lmdb-win32-x64': '3.5.1',
+    lmdb: '3.5.12',
+    '@lmdb/lmdb-darwin-arm64': '3.5.12',
+    '@lmdb/lmdb-darwin-x64': '3.5.12',
+    '@lmdb/lmdb-linux-arm': '3.5.12',
+    '@lmdb/lmdb-linux-arm64': '3.5.12',
+    '@lmdb/lmdb-linux-x64': '3.5.12',
+    '@lmdb/lmdb-win32-arm64': '3.5.12',
+    '@lmdb/lmdb-win32-x64': '3.5.12',
   };
   const contractLmdbResolutions = Object.fromEntries(Object.entries(currentCore.resolutions).filter(([name]) => name === 'lmdb' || name.startsWith('@lmdb/')));
   assert.deepEqual(contractLmdbResolutions, expectedLmdbResolutions);
@@ -722,9 +733,9 @@ test('matrix CLI rejects unknown or duplicate artifact options before executing 
   }
 });
 
-test('Core viewer peer accepts only the two artifact-verified patch versions', () => {
+test('Core viewer peer advertises only the current consumer patch version', () => {
   const library = JSON.parse(readFileSync(new URL('../projects/core-lib/package.json', import.meta.url), 'utf8'));
-  assert.equal(library.peerDependencies['@hmcts/media-viewer'], '4.2.48 || 4.2.49');
+  assert.equal(library.peerDependencies['@hmcts/media-viewer'], '4.2.49');
   assert.equal(library.peerDependenciesMeta['@hmcts/media-viewer'].optional, true);
 });
 

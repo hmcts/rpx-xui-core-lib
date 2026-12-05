@@ -3,7 +3,7 @@
     <div class="govuk-form-group" [ngClass]="{'form-group-error': errorMessages.length > 0}">
       <h1 class="govuk-label-wrapper govuk-!-margin-bottom-4">
         <label class="govuk-label govuk-label--m">
-          {{updateFlagTitle | rpxTranslate}}
+          {{updateFlagTitle | rpxTranslate}}<ng-container *ngIf="updateFlagDescription"> {{updateFlagDescription}}</ng-container>
         </label>
       </h1>
       <div id="update-flag-hint-external" class="govuk-hint" *ngIf="externalUserUpdate">
@@ -15,7 +15,7 @@
           {{
             externalUserUpdate
               ? (updateFlagStepEnum.COMMENT_FIELD_LABEL_EXTERNAL | rpxTranslate)
-              : (updateFlagTitle | rpxTranslate) + (' comments' | rpxTranslate)
+              : (updateFlagTitle | rpxTranslate) + (updateFlagDescription ? ' ' + updateFlagDescription : '') + (' comments' | rpxTranslate)
           }}
         </label>
         <div id="update-flag-comments-hint-external" class="govuk-hint" *ngIf="externalUserUpdate">

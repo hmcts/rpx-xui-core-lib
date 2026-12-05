@@ -18,6 +18,7 @@ test('runtime services load their own external tags once and retain browser even
     'https://www.googletagmanager.com/gtm.js?id=GTM-CORE-TEST',
   ]);
   expect(await page.locator('script[src^="https://www.googletagmanager.com/"]').evaluateAll(scripts => scripts.every(script => /** @type {HTMLScriptElement} */ (script).async))).toBe(true);
+  expect(await page.locator('script[src^="https://www.googletagmanager.com/"]').evaluateAll(scripts => scripts.every(script => /** @type {HTMLScriptElement} */ (script).nonce === 'test-host-csp-nonce'))).toBe(true);
 
   await page.getByRole('button', { name: 'Navigate to case' }).click();
   await expect.poll(() => page.evaluate(() => {

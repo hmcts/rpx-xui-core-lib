@@ -8,6 +8,8 @@ test('banner renders and removes the configured success message and icon', async
   const successBanner = banner.locator('.hmcts-banner--success');
   await expect(successBanner).toBeVisible();
   await expect(successBanner).toHaveCSS('border-top-width', '5px');
+  await expect(successBanner).toHaveCSS('border-top-color', 'rgb(0, 112, 60)');
+  await expect(successBanner).toHaveCSS('color', 'rgb(0, 112, 60)');
   await expect(banner.locator('.hmcts-banner__message')).toHaveCSS('font-size', '19px');
   await expect(banner.locator('.hmcts-banner__icon--success')).toBeVisible();
   await expect(banner).toContainText('Saved');

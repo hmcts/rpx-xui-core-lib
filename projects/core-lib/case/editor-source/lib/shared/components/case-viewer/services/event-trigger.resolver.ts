@@ -86,11 +86,9 @@ export class EventTriggerResolver implements Resolve<CaseEventTrigger> {
   }
 
   private getAndCacheEventTrigger(route: ActivatedRouteSnapshot): Promise<CaseEventTrigger> {
-    const cid = route.parent.paramMap.get(EventTriggerResolver.PARAM_CASE_ID);
-    // tslint:disable-next-line: prefer-const
-    let caseTypeId: string;
-    const jurisdiction = route.parent.paramMap.get('jurisdiction');
-    const caseType = route.parent.paramMap.get('caseType');
+    const cid = route.parent?.paramMap.get(EventTriggerResolver.PARAM_CASE_ID) || route.paramMap.get(EventTriggerResolver.PARAM_CASE_ID);
+    const caseTypeId = route.parent?.paramMap.get('caseType') || route.paramMap.get('caseType');
+    const jurisdiction = route.parent?.paramMap.get('jurisdiction') || route.paramMap.get('jurisdiction');
     const eventTriggerId = route.paramMap.get(EventTriggerResolver.PARAM_EVENT_ID);
     let ignoreWarning = route.queryParamMap.get(EventTriggerResolver.IGNORE_WARNING);
     if (-1 === EventTriggerResolver.IGNORE_WARNING_VALUES.indexOf(ignoreWarning)) {
@@ -100,7 +98,7 @@ export class EventTriggerResolver implements Resolve<CaseEventTrigger> {
     const profile$ = this.profileService.get().pipe(
       tap(profile => this.profileNotifier.announceProfile(profile))
     );
-    const eventTrigger$ = this.casesService.getEventTrigger(caseTypeId, eventTriggerId, cid, ignoreWarning);
+    const eventTrigger$ = this.casesService.getEventTrigger(cid ? undefined : caseTypeId, eventTriggerId, cid, ignoreWarning);
 
     return forkJoin([profile$, eventTrigger$])
       .pipe(
@@ -111,8 +109,7 @@ export class EventTriggerResolver implements Resolve<CaseEventTrigger> {
           this.alertService.error({ phrase: error.message });
           this.errorNotifier.announceError(error);
           if (!this.router.url?.includes('/cases/case-details/')) {
-            caseTypeId = route.parent.paramMap.get('caseType');
-            this.router.navigate([`/cases/case-details/${jurisdiction}/${caseType}/${cid}`], { fragment: 'Tasks' });
+            this.router.navigate([`/cases/case-details/${jurisdiction}/${caseTypeId}/${cid}`], { fragment: 'Tasks' });
           }
           return throwError(error);
         })

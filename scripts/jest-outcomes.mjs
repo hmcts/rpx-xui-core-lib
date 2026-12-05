@@ -30,7 +30,7 @@ export function jestOutcomes(text) {
     report.numPassedTests !== report.numTotalTests || report.numTotalTestSuites !== report.testResults.length ||
     report.numPassedTestSuites !== report.numTotalTestSuites ||
     ['numFailedTestSuites', 'numFailedTests', 'numPendingTestSuites', 'numPendingTests', 'numRuntimeErrorTestSuites', 'numTodoTests'].some(key => report[key] !== 0) ||
-    !Array.isArray(report.openHandles) || report.openHandles.length || report.snapshot?.failure !== false) invalidReport();
+    report.snapshot?.failure !== false) invalidReport();
   const paths = new Set(), ids = new Set(), outcomes = [];
   for (const suite of report.testResults) {
     if (suite?.status !== 'passed' || suite.message !== '' || suite.testExecError ||

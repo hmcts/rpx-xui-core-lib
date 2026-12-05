@@ -160,7 +160,7 @@ describe('Work allocation transport contracts', () => {
   it('forwards a task-read 401 through the real HTTP authentication boundary', async () => {
     const result = firstValueFrom(service.getTask('task-1'));
     const rejected = expect(result).rejects.toMatchObject({ status: 401 });
-    http.expectOne('/local-wa/task/task-1').flush({}, { status: 401, statusText: 'Unauthorised' });
+    http.expectOne('/local-wa/task/task-1').flush({ status: 401 }, { status: 401, statusText: 'Unauthorised', headers: { 'Content-Type': 'application/json' } });
     await rejected;
     expect(auth.signIn).toHaveBeenCalledTimes(1);
     expect(alerts.warning).not.toHaveBeenCalled();
@@ -169,7 +169,7 @@ describe('Work allocation transport contracts', () => {
   it('retains an assignment failure for the caller without issuing completion warnings', async () => {
     const result = firstValueFrom(service.assignTask('task-1', 'user-1'));
     const rejected = expect(result).rejects.toMatchObject({ status: 409 });
-    http.expectOne('/local-wa/task/task-1/assign').flush({}, { status: 409, statusText: 'Conflict' });
+    http.expectOne('/local-wa/task/task-1/assign').flush({ status: 409 }, { status: 409, statusText: 'Conflict', headers: { 'Content-Type': 'application/json' } });
     await rejected;
     const failure = errors.removeError();
     expect(failure).toMatchObject({ status: 409 });
@@ -181,7 +181,7 @@ describe('Work allocation transport contracts', () => {
   it('preserves an internal-user completion warning and forwards failure rather than a successful completion', async () => {
     const result = firstValueFrom(service.completeTask('task-1', 'Submit'));
     const rejected = expect(result).rejects.toMatchObject({ status: 500 });
-    http.expectOne('/local-wa/task/task-1/complete').flush({}, { status: 500, statusText: 'Failure' });
+    http.expectOne('/local-wa/task/task-1/complete').flush({ status: 500 }, { status: 500, statusText: 'Failure', headers: { 'Content-Type': 'application/json' } });
     await rejected;
     const failure = errors.removeError();
     expect(failure).toMatchObject({ status: 500 });
@@ -194,7 +194,7 @@ describe('Work allocation transport contracts', () => {
     roles = ['pui-case-manager'];
     const result = firstValueFrom(service.assignAndCompleteTask('task-1', 'Submit'));
     const rejected = expect(result).rejects.toMatchObject({ status: 403 });
-    http.expectOne('/local-wa/task/task-1/complete').flush({}, { status: 403, statusText: 'Forbidden' });
+    http.expectOne('/local-wa/task/task-1/complete').flush({ status: 403 }, { status: 403, statusText: 'Forbidden', headers: { 'Content-Type': 'application/json' } });
     await rejected;
     const failure = errors.removeError();
     expect(failure).toMatchObject({ status: 403 });
@@ -207,7 +207,7 @@ describe('Work allocation transport contracts', () => {
   it('allows a fresh successful completion after a failed request without replaying or swallowing either result', async () => {
     const failed = firstValueFrom(service.completeTask('task-1', 'Submit'));
     const rejected = expect(failed).rejects.toMatchObject({ status: 409 });
-    http.expectOne('/local-wa/task/task-1/complete').flush({}, { status: 409, statusText: 'Conflict' });
+    http.expectOne('/local-wa/task/task-1/complete').flush({ status: 409 }, { status: 409, statusText: 'Conflict', headers: { 'Content-Type': 'application/json' } });
     await rejected;
     errors.removeError();
     const recovered = firstValueFrom(service.completeTask('task-1', 'Submit'));

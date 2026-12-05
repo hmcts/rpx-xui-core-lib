@@ -3,6 +3,11 @@ import { Injectable } from '@angular/core';
 const MEDIA_VIEWER_HANDOFF_RETRY_INTERVAL_MS = 100;
 const MEDIA_VIEWER_HANDOFF_MAX_ATTEMPTS = 100;
 
+export interface DeferredWindowMessageHandoff {
+  deliver(message: string): void;
+  cancel(): void;
+}
+
 @Injectable()
 export class WindowService {
   public setLocalStorage(key: string, value: string): void {
@@ -45,10 +50,31 @@ export class WindowService {
   }
 
   public openOnNewTabWithMessage(url: string, message: string, token: string): void {
+    this.openOnNewTabWithDeferredMessage(url, token)?.deliver(message);
+  }
+
+  public openOnNewTabWithDeferredMessage(url: string, token: string): DeferredWindowMessageHandoff | null {
     const openedWindow = window.open(url, '_blank');
     if (!openedWindow) {
-      return;
+      return null;
     }
+
+    let settled = false;
+    return {
+      deliver: (message: string) => {
+        if (settled) return;
+        settled = true;
+        this.sendHandoff(openedWindow, message, token);
+      },
+      cancel: () => {
+        if (settled) return;
+        settled = true;
+        if (!openedWindow.closed) openedWindow.close();
+      }
+    };
+  }
+
+  private sendHandoff(openedWindow: Window, message: string, token: string): void {
 
     const targetOrigin = window.location.origin;
     const handoff = { type: 'MEDIA_VIEWER_HANDOFF', token, payload: message };

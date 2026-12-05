@@ -150,7 +150,11 @@ export class WriteDocumentFieldComponent extends AbstractFieldWriteComponent imp
     this.cancelPendingUpload();
     let fileTypeRegex;
     if (allowedRegex) {
-      fileTypeRegex = new RegExp(`(${allowedRegex.replace(/,/g, '|')})`, 'i');
+      const extensions = allowedRegex.split(',').map(extension => extension.trim());
+      const pattern = extensions.every(extension => /^(?:\.[a-z\d]+)+$/i.test(extension))
+        ? extensions.map(extension => extension.replace(/\./g, '\\.')).join('|')
+        : allowedRegex.replace(/,/g, '|');
+      fileTypeRegex = new RegExp(`(?:${pattern})$`, 'i');
     }
     if (fileInput.target?.files[0] && !fileInput.target?.files[0]?.name?.match(fileTypeRegex)) {
       this.invalidFileFormat();

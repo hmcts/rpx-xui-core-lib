@@ -58,18 +58,20 @@ describe('Search and editor field registry', () => {
     }
   });
 
-  it('preserves first-custom-token precedence and legacy malformed launcher handling', () => {
+  it('preserves first-custom-token precedence and renders malformed launchers as unsupported', () => {
     const registry = new palette.PaletteService();
-    for (const argument of [undefined, '#ARGUMENT()', '#ARGUMENT(READ,UPDATE)', '#ARGUMENT(unknown,QueryManagement)', '#ARGUMENT( LinkedCases)', '#ARGUMENT(linkedcases)']) {
+    const results = new SearchResultReadResolver();
+    for (const argument of [undefined, '#TABLE(a,b)', '#ARGUMENTS(READ,LinkedCases)', '#ARGUMENT()', '#ARGUMENT(READ,UPDATE)', '#ARGUMENT(unknown,QueryManagement)', '#ARGUMENT( LinkedCases)', '#ARGUMENT(linkedcases)']) {
       const definition = field('ComponentLauncher', '', argument);
       expect(readFieldKind(definition)).toBe('unsupported');
       expect(registry.getFieldComponentClass(definition, true)).toBe(palette.UnsupportedFieldComponent);
+      expect(results.resolve(definition)).toBe(palette.UnsupportedFieldComponent);
     }
     expect(readFieldKind(field('ComponentLauncher', '', '#ARGUMENT(UPDATE,LinkedCases,QueryManagement)'))).toBe('linked-cases');
     for (const malformed of ['', 'unmatched', '#ARGUMENT(']) {
       const definition = field('ComponentLauncher', '', malformed);
-      expect(() => readFieldKind(definition)).toThrow(TypeError);
-      expect(() => registry.getFieldComponentClass(definition, true)).toThrow(TypeError);
+      expect(readFieldKind(definition)).toBe('unsupported');
+      expect(registry.getFieldComponentClass(definition, true)).toBe(palette.UnsupportedFieldComponent);
     }
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FormGroup } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { WriteDocumentFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/document/write-document-field.component';
 import { FileUploadStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/document/file-upload-state.service';
 
@@ -16,6 +16,44 @@ type UploadResponse = {
 };
 
 describe('Document upload migration contract', () => {
+  it('requires an explicit Replace choice before opening the file picker for an existing document', () => {
+    const click = vi.fn();
+    const dialog = { open: vi.fn(() => ({ beforeClosed: () => of('Cancel') })) };
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    component.caseField = { value: { document_filename: 'existing.pdf' } };
+    component.dialog = dialog;
+    component.dialogConfig = {};
+    component.fileInput = { nativeElement: { click } };
+
+    component.fileSelectEvent();
+    expect(dialog.open).toHaveBeenCalledOnce();
+    expect(click).not.toHaveBeenCalled();
+    expect(component.confirmReplaceResult).toBe('Cancel');
+    expect(component.triggerReplace()).toBe(false);
+
+    component.confirmReplaceResult = 'Replace';
+    expect(component.triggerReplace()).toBe(true);
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it('opens the picker for a new upload and reads a filename only after upload', () => {
+    const click = vi.fn();
+    const dialog = { open: vi.fn() };
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    component.caseField = { value: null };
+    component.dialog = dialog;
+    component.dialogConfig = {};
+    component.fileInput = { nativeElement: { click } };
+
+    component.fileSelectEvent();
+    expect(click).toHaveBeenCalledOnce();
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(component.getUploadedFileName()).toBeUndefined();
+
+    component.uploadedDocument = { get: vi.fn(() => ({ value: 'uploaded.pdf' })) };
+    expect(component.getUploadedFileName()).toBe('uploaded.pdf');
+  });
+
   it('keeps upload state active until every document field finishes', () => {
     const service = new FileUploadStateService();
     const firstField = {};
@@ -36,6 +74,7 @@ describe('Document upload migration contract', () => {
     const service = new FileUploadStateService();
     service.beginUpload({});
     service.beginUpload({});
+    expect(service.isUploadInProgress()).toBe(true);
 
     service.setUploadInProgress(false);
 
@@ -54,6 +93,59 @@ describe('Document upload migration contract', () => {
     expect(component.formGroup.hasError('invalidFileFormat')).toBe(true);
     expect(component.fileUploadMessages).toBe(WriteDocumentFieldComponent.UPLOAD_ERROR_INVALID_FORMAT);
   });
+  it('rejects a filename with an allowed extension followed by another extension', () => {
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    const uploadFile = vi.fn(() => new Subject<UploadResponse>());
+    component.formGroup = new FormGroup({});
+    component.documentManagement = { uploadFile };
+    component.uploadedDocument = new FormGroup({});
+    component.updateDocumentForm = vi.fn();
+    component.fileUploadStateService = createUploadStateMock();
+
+    component.fileChangeEvent({ target: { files: [new File(['x'], 'evidence.pdf.exe')] } }, '\\.pdf');
+
+    expect(uploadFile).not.toHaveBeenCalled();
+    expect(component.formGroup.hasError('invalidFileFormat')).toBe(true);
+  });
+  it('accepts a filename whose last extension matches an unanchored metadata pattern', () => {
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    const upload = new Subject<UploadResponse>();
+    const uploadFile = vi.fn(() => upload);
+    component.formGroup = new FormGroup({});
+    component.documentManagement = { uploadFile };
+    component.uploadedDocument = new FormGroup({});
+    component.updateDocumentForm = vi.fn();
+    component.fileUploadStateService = createUploadStateMock();
+
+    component.fileChangeEvent({ target: { files: [new File(['x'], 'evidence.pdf')] } }, '\\.pdf');
+
+    expect(uploadFile).toHaveBeenCalledOnce();
+    component.fileUploadSubscription.unsubscribe();
+  });
+  it.each([
+    ['missing extension separator', 'notpdf', '.pdf, .docx', false],
+    ['disguised final extension', 'invoice.pdf.exe', '.pdf, .docx', false],
+    ['uppercase allowed extension', 'invoice.PDF', '.pdf, .docx', true],
+    ['second allowed extension', 'invoice.docx', '.pdf, .docx', true],
+    ['compound extension', 'archive.tar.gz', '.tar.gz', true],
+    ['compound extension separators', 'archivextarXgz', '.tar.gz', false]
+  ] as const)('enforces a literal extension list for %s', (_description, filename, allowedPattern, allowed) => {
+    const component = Object.create(WriteDocumentFieldComponent.prototype);
+    const upload = new Subject<UploadResponse>();
+    const uploadFile = vi.fn(() => upload);
+    component.formGroup = new FormGroup({});
+    component.documentManagement = { uploadFile };
+    component.uploadedDocument = new FormGroup({});
+    component.updateDocumentForm = vi.fn();
+    component.fileUploadStateService = createUploadStateMock();
+
+    component.fileChangeEvent({ target: { files: [new File(['x'], filename)] } }, allowedPattern);
+
+    expect(uploadFile).toHaveBeenCalledTimes(allowed ? 1 : 0);
+    expect(component.formGroup.hasError('invalidFileFormat')).toBe(!allowed);
+    component.fileUploadSubscription?.unsubscribe();
+  });
+
   it('updates secure document references and clears the upload state', () => {
     const component = Object.create(WriteDocumentFieldComponent.prototype);
     component.fileSecureModeOn = true;

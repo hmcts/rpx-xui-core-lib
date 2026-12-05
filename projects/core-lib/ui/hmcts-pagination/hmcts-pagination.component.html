@@ -6,7 +6,7 @@
       <ul class="hmcts-pagination__list">
         <li class="hmcts-pagination__item  hmcts-pagination__item--prev" [class.disabled]="p.isFirstPage()">
           @if (1 < p.getCurrent()) {
-            <a href="#" class="hmcts-pagination__link" (click)="p.previous(); $event.preventDefault()">{{'Previous' | rpxTranslate}} <span class="govuk-visually-hidden">{{'set of pages' | rpxTranslate}}</span></a>
+            <button type="button" class="hmcts-pagination__link" (click)="p.previous()">{{'Previous' | rpxTranslate}} <span class="govuk-visually-hidden">{{'set of pages' | rpxTranslate}}</span></button>
             }
           </li>
           @if (showPageNumbers) {
@@ -14,10 +14,10 @@
               <li class="hmcts-pagination__item" [class.hmcts-pagination__item--active]="p.getCurrent() === page.value"
                 [class.hmcts-pagination__item--dots]="page.label === '...'">
                 @if (p.getCurrent() !== page.value) {
-                  <a href="#" class="hmcts-pagination__link" (click)="p.setCurrent(page.value); $event.preventDefault()">
+                  <button type="button" class="hmcts-pagination__link" (click)="p.setCurrent(page.value)">
                     <span class="govuk-visually-hidden">{{'page' | rpxTranslate}} </span>
                     <span>{{ (page.label === '...') ? page.label : (page.label | number:'') }}</span>
-                  </a>
+                  </button>
                 }
                 @if (p.getCurrent() === page.value) {
                   <span aria-current="page">{{ (page.label === '...') ? page.label : (page.label | number:'') }}</span>
@@ -27,13 +27,13 @@
           }
           <li class="hmcts-pagination__item  hmcts-pagination__item--next" [class.disabled]="p.isLastPage()">
             @if (!p.isLastPage()) {
-            <a href="#" class="hmcts-pagination__link" (click)="p.next(); $event.preventDefault()">{{'Next' | rpxTranslate}}<span class="govuk-visually-hidden"> {{'page' | rpxTranslate}}</span></a>
+            <button type="button" class="hmcts-pagination__link" (click)="p.next()">{{'Next' | rpxTranslate}}<span class="govuk-visually-hidden"> {{'page' | rpxTranslate}}</span></button>
               }
             </li>
           </ul>
         }
         @if (showResultCount) {
-          <p class="hmcts-pagination__results">{{'Showing' | rpxTranslate}} <b>{{(p.getCurrent() * pageSize) - pageSize + 1}}</b>
+          <p class="hmcts-pagination__results">{{'Showing' | rpxTranslate}} <b>{{p.getTotalItems() === 0 ? 0 : (p.getCurrent() * pageSize) - pageSize + 1}}</b>
           {{'to' | rpxTranslate}} <b>{{ p.getCurrent() * pageSize > p.getTotalItems() ? p.getTotalItems() : p.getCurrent() *
           pageSize}}</b> {{'of' | rpxTranslate}} <b>{{p.getTotalItems()}}</b> {{'results' | rpxTranslate}}</p>
         }

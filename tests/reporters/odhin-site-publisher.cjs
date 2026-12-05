@@ -3,6 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const lanes = ['browser', 'cache-upgrade'];
+const DEFAULT_PAGES_RUN_LIMIT = 20;
+const DEFAULT_PAGES_BYTE_LIMIT = 750 * 1024 * 1024;
 const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
 function slugifyBranch(branch) {
@@ -92,10 +94,195 @@ function publishReport({ sourceDir, siteDir, rawBranch, runKey, runId, runAttemp
   return paths;
 }
 
+function directoryBytes(directory) {
+  const stat = fs.lstatSync(directory);
+  if (stat.isSymbolicLink()) throw new Error('Report trees must not contain symbolic links');
+  if (stat.isFile()) return stat.size;
+  if (!stat.isDirectory()) throw new Error('Report trees must contain only regular files');
+  return fs.readdirSync(directory).reduce((total, name) => total + directoryBytes(path.join(directory, name)), 0);
+}
+
+function readArchivedRuns(archiveDir) {
+  const archiveStat = fs.lstatSync(archiveDir);
+  if (archiveStat.isSymbolicLink() || !archiveStat.isDirectory()) throw new Error('Immutable archive must be a real directory');
+  const reportsDir = path.join(archiveDir, 'reports');
+  const reportsStat = fs.lstatSync(reportsDir);
+  if (reportsStat.isSymbolicLink() || !reportsStat.isDirectory()) throw new Error('Immutable archive has no safe reports directory');
+  const branches = [];
+  const runs = [];
+  for (const branchSlug of fs.readdirSync(reportsDir).sort()) {
+    const branchDir = path.join(reportsDir, branchSlug);
+    const branchStat = fs.lstatSync(branchDir);
+    if (branchStat.isSymbolicLink()) throw new Error(`Immutable archive contains a symbolic-link branch: ${branchSlug}`);
+    if (!branchStat.isDirectory()) continue;
+    const branchRunsDir = path.join(branchDir, 'runs');
+    if (!fs.existsSync(branchRunsDir)) continue;
+    const branchRunsStat = fs.lstatSync(branchRunsDir);
+    if (branchRunsStat.isSymbolicLink()) throw new Error(`Immutable archive contains a symbolic-link run collection: ${branchSlug}`);
+    if (!branchRunsStat.isDirectory()) continue;
+    const branchRuns = [];
+    for (const runKey of fs.readdirSync(branchRunsDir).sort()) {
+      const runDir = path.join(branchRunsDir, runKey);
+      const runStat = fs.lstatSync(runDir);
+      if (runStat.isSymbolicLink()) throw new Error(`Immutable archive contains a symbolic-link run: ${branchSlug}/${runKey}`);
+      if (!runStat.isDirectory()) continue;
+      const identityPath = path.join(runDir, 'odhin-run.json');
+      if (!fs.existsSync(identityPath)) continue;
+      const identityStat = fs.lstatSync(identityPath);
+      if (identityStat.isSymbolicLink()) throw new Error(`Immutable archive contains a symbolic-link identity: ${branchSlug}/${runKey}`);
+      if (!identityStat.isFile()) continue;
+      const identity = JSON.parse(fs.readFileSync(identityPath, 'utf8'));
+      if (identity.runKey !== runKey || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runKey) || slugifyBranch(identity.rawBranch) !== branchSlug || !/^\d+$/.test(identity.runId) || !/^\d+$/.test(identity.runAttempt) || new URL(identity.runUrl).protocol !== 'https:') {
+        throw new Error(`Invalid immutable report identity: ${branchSlug}/${runKey}`);
+      }
+      if (!Array.isArray(identity.available) || !identity.available.length || identity.available.some(lane => !lanes.includes(lane)) || new Set(identity.available).size !== identity.available.length) {
+        throw new Error(`Invalid immutable report lanes: ${branchSlug}/${runKey}`);
+      }
+      const run = { ...identity, branchSlug, runDir, runUrlPath: `reports/${branchSlug}/runs/${runKey}/`, archivePath: `reports/${branchSlug}/runs/${runKey}` };
+      branchRuns.push(run);
+      runs.push(run);
+    }
+    if (branchRuns.length) branches.push({ branchSlug, rawBranch: branchRuns[0].rawBranch, runs: branchRuns });
+  }
+  if (!runs.length) throw new Error('Immutable archive contains no complete Odhín reports');
+  runs.sort((a, b) => Number(b.runId) - Number(a.runId) || Number(b.runAttempt) - Number(a.runAttempt) || a.rawBranch.localeCompare(b.rawBranch));
+  for (const branch of branches) branch.runs.sort((a, b) => Number(b.runId) - Number(a.runId) || Number(b.runAttempt) - Number(a.runAttempt));
+  branches.sort((a, b) => a.branchSlug.localeCompare(b.branchSlug));
+  return { branches, runs };
+}
+
+function archiveBrowseUrl(repositoryUrl, run) {
+  return `${repositoryUrl}/tree/odhin-reports/${run.archivePath}`;
+}
+
+function archivedLandingHtml(run, repositoryUrl, lane) {
+  const archiveLink = `<a href="${escapeHtml(archiveBrowseUrl(repositoryUrl, run))}">Browse archived report files</a>`;
+  const workflowLink = `<a href="${escapeHtml(run.runUrl)}">Open the source Actions run and its retained evidence</a>`;
+  const content = `<p>The full report is retained in the immutable <code>odhin-reports</code> archive. This bounded Pages view keeps only the newest complete reports online.</p><p>${workflowLink}</p><p>${archiveLink}</p><p>Run ${escapeHtml(run.runKey)} · commit ${escapeHtml(run.sha)}${lane ? ` · report ${escapeHtml(lane)}` : ''}</p>`;
+  return page('Odhín report archived', content);
+}
+
+function createArchiveLanding(stageDir, run, repositoryUrl) {
+  const runDir = path.join(stageDir, run.runUrlPath);
+  fs.mkdirSync(runDir, { recursive: true });
+  fs.writeFileSync(path.join(runDir, 'index.html'), archivedLandingHtml(run, repositoryUrl));
+  for (const lane of run.available) {
+    const laneDir = path.join(runDir, lane);
+    fs.mkdirSync(laneDir, { recursive: true });
+    fs.writeFileSync(path.join(laneDir, 'index.html'), archivedLandingHtml(run, repositoryUrl, lane));
+  }
+}
+
+function createPagesNavigation(stageDir, branches, runs, includedRunKeys, repositoryUrl) {
+  const branchLinks = branches.map(branch => `<li><a href="./reports/${encodeURIComponent(branch.branchSlug)}/index.html">${escapeHtml(branch.rawBranch)}</a> · ${branch.runs.length} archived runs</li>`).join('');
+  fs.writeFileSync(path.join(stageDir, 'index.html'), page('RPX XUI Core Odhín reports', `<p>This Pages site is a bounded view of complete reports. Older run links open archive landing pages; the immutable archive retains all report files.</p><ul>${branchLinks}</ul>`));
+  for (const branch of branches) {
+    const included = branch.runs.filter(run => includedRunKeys.has(`${run.branchSlug}/${run.runKey}`));
+    const reports = included.map(run => `<li><a href="./runs/${encodeURIComponent(run.runKey)}/index.html">Run ${escapeHtml(run.runKey)}</a> · ${escapeHtml(run.sha)}</li>`).join('');
+    const archiveLink = `${repositoryUrl}/tree/odhin-reports/reports/${encodeURIComponent(branch.branchSlug)}/runs`;
+    const content = `<p>Branch: ${escapeHtml(branch.rawBranch)} · ${included.length} complete reports online · ${branch.runs.length - included.length} archived landing pages.</p>${included.length ? `<ul>${reports}</ul>` : '<p>No full report from this branch fits in the current Pages window.</p>'}<p><a href="${escapeHtml(archiveLink)}">Browse all immutable archived report files</a></p>`;
+    fs.writeFileSync(path.join(stageDir, 'reports', branch.branchSlug, 'index.html'), page(`Odhín · ${branch.rawBranch}`, content));
+  }
+  fs.writeFileSync(path.join(stageDir, '.nojekyll'), '');
+}
+
+/**
+ * Build a bounded Pages view without pruning the immutable source archive.
+ * `maxBytes` bounds the uncompressed site tree; using a conservative uncompressed
+ * budget leaves room for the upload/deployment packaging overhead.
+ * @param {{ archiveDir: string, pagesDir: string, repositoryUrl: string, maxRuns?: number, maxBytes?: number }} options
+ */
+function stagePagesSnapshot({ archiveDir, pagesDir, repositoryUrl, maxRuns = DEFAULT_PAGES_RUN_LIMIT, maxBytes = DEFAULT_PAGES_BYTE_LIMIT }) {
+  if (!Number.isSafeInteger(maxRuns) || maxRuns < 1 || !Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new Error('Pages run and byte limits must be positive safe integers');
+  const repository = new URL(repositoryUrl);
+  if (repository.protocol !== 'https:' || repository.username || repository.password || repository.search || repository.hash || !/^\/[^/]+\/[^/]+\/?$/.test(repository.pathname)) {
+    throw new Error('Repository URL must identify an HTTPS repository without credentials, query, or fragment');
+  }
+  const archive = path.resolve(archiveDir);
+  const pages = path.resolve(pagesDir);
+  if (archive === pages || archive.startsWith(pages + path.sep) || pages.startsWith(archive + path.sep)) throw new Error('Archive and Pages trees must be separate');
+  const { branches, runs } = readArchivedRuns(archive);
+  const repoPath = repository.pathname.replace(/\/$/, '');
+  for (const run of runs) {
+    const sourceUrl = new URL(run.runUrl);
+    if (sourceUrl.origin !== repository.origin || sourceUrl.pathname !== `${repoPath}/actions/runs/${run.runId}/attempts/${run.runAttempt}`) {
+      throw new Error(`Source run URL does not match repository and attempt identity: ${run.runKey}`);
+    }
+  }
+  const parent = path.dirname(pages);
+  fs.mkdirSync(parent, { recursive: true });
+  if (fs.existsSync(pages)) rejectLinks(pages);
+  const staging = fs.mkdtempSync(path.join(parent, `.${path.basename(pages)}.odhin-`));
+  try {
+    fs.mkdirSync(path.join(staging, 'reports'), { recursive: true });
+    const includedRunKeys = new Set();
+    for (const branch of branches) {
+      const branchDir = path.join(staging, 'reports', branch.branchSlug);
+      fs.mkdirSync(path.join(branchDir, 'runs'), { recursive: true });
+      for (const run of branch.runs) createArchiveLanding(staging, run, repository.href.replace(/\/$/, ''));
+    }
+    createPagesNavigation(staging, branches, runs, includedRunKeys, repository.href.replace(/\/$/, ''));
+    let bytes = directoryBytes(staging);
+    if (bytes > maxBytes) throw new Error(`Archive landing pages and navigation exceed the ${maxBytes}-byte Pages budget`);
+    let includedRuns = 0;
+    for (const run of runs) {
+      if (includedRuns >= maxRuns) break;
+      const runSiteDir = path.join(staging, run.runUrlPath);
+      const stubBytes = directoryBytes(runSiteDir);
+      const available = validateSource(run.runDir);
+      if (available.length !== run.available.length || !available.every(lane => run.available.includes(lane))) {
+        throw new Error(`Immutable report contents differ from archived lane metadata: ${run.runKey}`);
+      }
+      const fullBytes = directoryBytes(run.runDir);
+      const projectedBytes = bytes - stubBytes + fullBytes;
+      if (projectedBytes > maxBytes) {
+        if (includedRuns === 0) throw new Error(`The newest complete report cannot fit in the ${maxBytes}-byte Pages budget`);
+        break;
+      }
+      fs.rmSync(runSiteDir, { recursive: true, force: true });
+      fs.cpSync(run.runDir, runSiteDir, { recursive: true, errorOnExist: true });
+      includedRunKeys.add(`${run.branchSlug}/${run.runKey}`);
+      includedRuns += 1;
+      createPagesNavigation(staging, branches, runs, includedRunKeys, repository.href.replace(/\/$/, ''));
+      const exactBytes = directoryBytes(staging);
+      if (exactBytes > maxBytes) {
+        fs.rmSync(runSiteDir, { recursive: true, force: true });
+        createArchiveLanding(staging, run, repository.href.replace(/\/$/, ''));
+        includedRunKeys.delete(`${run.branchSlug}/${run.runKey}`);
+        includedRuns -= 1;
+        createPagesNavigation(staging, branches, runs, includedRunKeys, repository.href.replace(/\/$/, ''));
+        bytes = directoryBytes(staging);
+        if (includedRuns === 0) throw new Error(`The newest complete report cannot fit in the ${maxBytes}-byte Pages budget`);
+        break;
+      }
+      bytes = exactBytes;
+    }
+    createPagesNavigation(staging, branches, runs, includedRunKeys, repository.href.replace(/\/$/, ''));
+    bytes = directoryBytes(staging);
+    if (bytes > maxBytes) throw new Error(`Staged Pages site exceeds the ${maxBytes}-byte Pages budget`);
+    let backup;
+    if (fs.existsSync(pages)) {
+      backup = `${pages}.previous-${process.pid}-${crypto.randomBytes(6).toString('hex')}`;
+      fs.renameSync(pages, backup);
+    }
+    try {
+      fs.renameSync(staging, pages);
+    } catch (error) {
+      if (backup) fs.renameSync(backup, pages);
+      throw error;
+    }
+    if (backup) fs.rmSync(backup, { recursive: true, force: true });
+    return { includedRuns, totalRuns: runs.length, bytes, pagesDir: pages };
+  } finally {
+    fs.rmSync(staging, { recursive: true, force: true });
+  }
+}
+
 if (require.main === module) {
   try {
     const args = Object.fromEntries(Array.from({ length: (process.argv.length - 2) / 2 }, (_, index) => [process.argv[2 + index * 2], process.argv[3 + index * 2]]));
     if (args['--check-source']) validateSource(args['--check-source']);
+    else if (args['--stage-pages']) console.log(JSON.stringify(stagePagesSnapshot({ archiveDir: args['--archive'], pagesDir: args['--stage-pages'], repositoryUrl: args['--repository'], maxRuns: Number(args['--max-runs'] ?? DEFAULT_PAGES_RUN_LIMIT), maxBytes: Number(args['--max-bytes'] ?? DEFAULT_PAGES_BYTE_LIMIT) })));
     else console.log(JSON.stringify(publishReport({ sourceDir: args['--source'], siteDir: args['--site'], rawBranch: args['--branch'], runKey: args['--run-key'], runId: args['--run-id'], runAttempt: args['--run-attempt'], sha: args['--sha'], runUrl: args['--run-url'] })));
   } catch (error) {
     console.error(error.message);
@@ -103,4 +290,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { publishReport, slugifyBranch, validateSource };
+module.exports = { publishReport, slugifyBranch, validateSource, stagePagesSnapshot, DEFAULT_PAGES_RUN_LIMIT, DEFAULT_PAGES_BYTE_LIMIT };

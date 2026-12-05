@@ -11,6 +11,9 @@ export class ActivityIconComponent implements OnInit {
   public description: string;
 
   @Input()
+  public descriptionLiterals: Record<string, string> = {};
+
+  @Input()
   public imageLink: string;
 
   constructor() { }

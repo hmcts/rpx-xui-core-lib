@@ -4,8 +4,14 @@ import { FieldsUtils } from '../../../services/fields/fields.utils';
 import { ShowCondition } from '../../conditional-show/domain/conditional-show.model';
 import peg from './condition.peg';
 
-// Match the legacy Array.sort ordering used by selected values.
-const compareCodeUnits = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
+// Preserve default Array.sort string coercion and locale-independent code-unit ordering.
+const compareCodeUnits = (a: unknown, b: unknown): number => {
+  const left = `${a}`;
+  const right = `${b}`;
+  if (left < right) { return -1; }
+  if (left > right) { return 1; }
+  return 0;
+};
 
 export class ConditionParser {
   private static readonly logger = new StructuredLoggerService();
@@ -136,7 +142,7 @@ export class ConditionParser {
 
   private static checkMultiSelectListEquals(expectedValue: string, currentValue: unknown, conditionSeparator: string): boolean {
     const expectedValues = expectedValue.split(',').sort(compareCodeUnits).toString();
-    const values = currentValue ? (currentValue as { sort(): unknown[] }).sort().toString() : '';
+    const values = currentValue ? [...(currentValue as unknown[])].sort(compareCodeUnits).toString() : '';
     if (conditionSeparator === ShowCondition.CONDITION_NOT_EQUALS) {
       return expectedValues !== values;
     } else {
@@ -147,7 +153,7 @@ export class ConditionParser {
   private static checkValueContains(expectedValue: string, currentValue: unknown): boolean {
     if (expectedValue.search(',') > -1) {
       const expectedValues = expectedValue.split(',').sort(compareCodeUnits);
-      const values = currentValue ? (currentValue as { sort(): unknown[] }).sort().toString() : '';
+      const values = currentValue ? [...(currentValue as unknown[])].sort(compareCodeUnits).toString() : '';
       return expectedValues.every(item => values.search(item) >= 0);
     } else {
       const values = currentValue && Array.isArray(currentValue) ? currentValue.toString() : '';

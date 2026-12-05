@@ -9,7 +9,7 @@ import { currentIdentity } from './evidence-identity.mjs';
 import { sourceSnapshot } from './evidence-source-snapshot.mjs';
 import { jestOutcomes } from './jest-outcomes.mjs';
 import { vitestOutcomes } from './check-contracts.mjs';
-import { isOwnedSourceCandidate, summarizeSourceCoverage } from './source-coverage-data.mjs';
+import { isOwnedSourceCandidate, isSourceInCoverageLayer, summarizeSourceCoverage } from './source-coverage-data.mjs';
 import { prepareNativeJUnit, recordNativeJUnit, writeJestJUnit } from './native-junit.mjs';
 
 const layers = {
@@ -55,7 +55,7 @@ function provider(root, layer) {
   assert.equal(runnerVersion, coverageVersion, 'Vitest source coverage provider version differs from runner');
   return { runner: 'vitest', runnerVersion, name: 'v8', version: coverageVersion };
 }
-export function sourceCoverageInventory(root) {
+export function sourceCoverageInventory(root, layer = 'all') {
   root = realpathSync(root);
   const result = [];
   function visit(directory) {
@@ -63,7 +63,7 @@ export function sourceCoverageInventory(root) {
       if (entry.name === 'node_modules') continue;
       const path = join(directory, entry.name);
       if (entry.isDirectory()) visit(path);
-      else if (isOwnedSourceCandidate(root, path)) {
+      else if (isOwnedSourceCandidate(root, path) && isSourceInCoverageLayer(root, path, layer)) {
         assert.ok(entry.isFile(), 'Owned source inventory contains a non-regular source');
         result.push(relative(root, path).split(sep).join('/'));
       }
@@ -111,9 +111,9 @@ export function recordSourceCoverage({ root, layer, preparation }) {
   assert.ok(outcomes.every(outcome => outcome.passed), 'Native source coverage tests did not pass');
   assert.deepEqual(outcomes.map(outcome => outcome.id).sort(compare), [...inventory.required].sort(compare), 'Source coverage native inventory differs');
   const raw = regular(paths.root, paths.raw, 'raw coverage');
-  const ownedFiles = sourceCoverageInventory(paths.root);
+  const ownedFiles = sourceCoverageInventory(paths.root, layer);
   const { ownedCoverage, ...summary } = summarizeSourceCoverage({ root: paths.root,
-    rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles, expectedSources: [paths.expected] });
+    rawCoverage: JSON.parse(raw.toString('utf8')), ownedFiles, expectedSources: [paths.expected], layer });
   const compressed = gzipSync(raw, { level: 6 });
   const retained = { schemaVersion: 1, layer, ...summary };
   const rawArtifact = write(paths.root, `${paths.directory}/raw.json.gz`, compressed);
