@@ -243,3 +243,16 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
     assert.equal(group?.core.length, upstreamCaseCount, `${path}: all upstream cases map to required Core outcomes`);
   }
 });
+
+test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-writer-unit-parity');
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(group?.legacy[0]?.path, sourcePath);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 66, skipped: 1 });
+  assert.equal(group?.core.length, 74);
+  assert.ok(group?.gaps.some(gap => /Case-by-case assertion parity .* remains open/.test(gap)));
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+});

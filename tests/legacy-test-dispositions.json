@@ -1393,8 +1393,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts",
@@ -11236,6 +11235,353 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-writer-unit-parity",
+      "family": "toolkit",
+      "contract": "The case-flag writer handles initialization, create and update payloads, nested flag state, Welsh translation, wizard transitions, location routing, validation and focus behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "sourceSpecSha256": "07fce3efc82306e5e303c173423ba946330b6a76048a202110218405053504e3",
+          "caseInventory": {
+            "active": 66,
+            "skipped": 1
+          },
+          "scenarios": [
+            "Initialization, trigger extraction, display contexts and registration: 16 active source cases.",
+            "Create/update values, persistence and translation: 10 active source cases.",
+            "Wizard transitions, validation and interpreter steps: 15 active source cases.",
+            "Final case-field payload for create/update variants: 7 active source cases.",
+            "State, cache reset and final-state decisions: 8 active source cases.",
+            "Location selection and submit/error handling: 10 active source cases."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract copies formatted values while retaining other case-field values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract initializes a new flag journey with default location state when route data is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores the update journey, normalises route fields and handles empty or populated case titles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores matching flag statuses in root and nested details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract submits a selected new flag with persisted details and retains the snapshot for retry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey preserves persisted details through the real writer location type and comment stages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract replaces only a prior unsaved flag when the writer adds another flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection returns null for a null label input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract chooses the matching external collection for an externally visible internal-user flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract classifies case flag create, update, external and version 2.1 display contexts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract clears flag errors and continues only after valid state emissions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract creates an English flag detail from a selected language and flag type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract creates Welsh manual-language, description and comment values in Welsh mode"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract detects final stages for create and manage journeys and applies their completion side effects"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract emits the flag-type validation contract when no flag type is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract filters Other from external flag types and restores the root path on Previous"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract handles the back button for the start page and the flag-type subjourney boundary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract loads children for a selected parent and emits its current subjourney state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract marks the flag form invalid when an externally visible flag has no external collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract moves back from comments to the flag type and records optional comments"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores persisted values before applying an update to the selected flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores status across formatted, collection and direct case-field flag details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract scrolls and focuses an existing error target and ignores absent targets"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract selects the manage-flag final page from the Welsh translation requirement"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract skips the language-interpreter page and stops when the journey is final"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract uses the matching state transition when adding or managing a flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract routes internal and external flag journeys to review only at their documented terminal steps"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract keeps the selected collection unless an internal user must route by visibility"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts replaces a draft flag when changing nested locations and initializes empty details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts blocks review when an internal-only flag has no matching collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts updates Welsh comments in the chosen nested flag and restores a previous draft edit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions finishes external support journeys after comments or an update"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions uses the correct final step for internal v1, v2.1 and Welsh-update journeys"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions recognizes the last page for each create and manage journey version"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions returns from comments to the interpreter step when the flag has no value list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts asks for a comment on a required internal flag and reports the field for correction"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts uses support-request wording when an external user leaves the required comment blank"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts accepts an empty comment when the selected flag type makes comments optional"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts marks comments optional when reference data says the selected leaf does not require them"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts rejects comments over the 200-character limit while allowing the user to correct the field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation restores an abandoned nested flag edit after hydration and selection of another flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation detaches nested aliased baselines before subsequent edits"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation detaches root aliased baselines before subsequent edits"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation preserves the English Other description through unchecked translation and re-entry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation does not save an untouched English fallback as a Welsh flag comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation preserves a saved Welsh flag comment when its fallback control is untouched"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation saves a changed comment as Welsh when edited in the Welsh interface"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag update dynamic display text shows free-text language details without sending them through translation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag update dynamic display text shows free-text flag descriptions without sending them through translation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey moves focus from the error summary to the location radios"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey moves focus from the error summary to the flag-type radios"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection keeps the manage-selection validation target programmatically focusable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation saves an English comment edit as English if the interface switches to Welsh before submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation saves a Welsh comment edit as Welsh if the interface switches to English before submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation uses source and Welsh flag comments when entering translation from the Welsh update screen"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation carries a dirty Welsh single-control edit into the Welsh translation field on handoff"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation does not save an untouched Welsh fallback as an English flag comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation preserves a Welsh comment when the translation step is re-entered"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation keeps Welsh comment ownership through update, translation, back and re-entry"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core organizes this behavior across focused writer, data-preservation, comments, final-step and rendered-control contracts. The 74 required outcomes provide a scenario-level cross-reference to the 66 active upstream cases; counts are not treated as one-to-one equivalence.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+        "tests/editor/flag-write.spec.ts",
+        "tests/editor/flag-data-retention.spec.ts",
+        "tests/editor/flag-update-contract.spec.ts",
+        "tests/editor/case-flag-component-coverage-slice.spec.ts",
+        "tests/editor/case-flag-final-step-coverage-slice.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-flag maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Case-by-case assertion parity between the 66 active Toolkit cases and the 74 Core outcomes remains open; this scenario-level cross-reference does not prove every original expectation has an equivalent assertion.",
+        "Synthetic Core coverage does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     }
   ]
