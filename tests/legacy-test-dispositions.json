@@ -979,7 +979,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Eleven active scenarios across the task-matching and rejected-submission groups are cross-referenced to Core tests. The remaining 52 active cases in this spec are still unassessed; this file-level status means partial reference, not complete suite parity."
+          "rationale": "Twelve active scenarios across task matching, rejected submission and rejected completion are cross-referenced to Core tests. The remaining 51 active cases in this spec are still unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -11732,7 +11732,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "This is a scenario-level cross-reference for the upstream rejected-submission case. The Core test also verifies task context retention, while exact complete-suite parity and the other 52 active source cases remain open.",
+      "rationale": "This is a scenario-level cross-reference for the upstream rejected-submission case. The Core test also verifies task context retention; exact complete-suite parity remains open, with 51 other active source cases still unassessed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
@@ -11746,7 +11746,47 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This maps one of the source cases not previously cross-referenced; the other 52 cases remain unassessed."
+        "This maps one source case; 51 other active cases in the spec remain unassessed."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-completion-rejected",
+      "family": "toolkit",
+      "contract": "When task completion checks reject the event, the case is not submitted and the user returns to the Tasks tab for that case.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should NOT submit the case and should navigate to tasks tab"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract navigates to the case tasks tab when completion checks reject the event"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core test verifies the Tasks-tab route and that the submit callback is not called. This is a scenario-level cross-reference; the other 51 active source cases remain unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one active source scenario; the other 51 cases remain unassessed."
       ]
     }
   ]

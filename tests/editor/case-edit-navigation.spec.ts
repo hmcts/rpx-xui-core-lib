@@ -296,16 +296,18 @@ describe('Case edit navigation and completion contract', () => {
 
   it('navigates to the case tasks tab when completion checks reject the event', () => {
     const navigate = vi.fn();
+    const submit = vi.fn();
     const component = Object.assign(Object.create(CaseEditComponent.prototype), {
       router: { navigate }, caseDetails: { case_type: { jurisdiction: { id: 'J' }, id: 'T' } }
     }) as CaseEditComponent;
 
     component.onEventCanBeCompleted({
       eventCanBeCompleted: false, caseDetails: { case_id: 'case-2' } as never,
-      eventTrigger: {} as never, form: {} as never, submit: vi.fn()
+      eventTrigger: {} as never, form: {} as never, submit
     });
 
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/cases/case-details/J/T/case-2'], { fragment: 'Tasks' });
+    expect(submit).not.toHaveBeenCalled();
   });
 });
 
