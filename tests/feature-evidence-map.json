@@ -960,6 +960,11 @@
             "projectName": "chromium",
             "title": "non-heading label preserves supplied text when language changes",
             "feature": "ui-primitives"
+          },
+          {
+            "projectName": "chromium",
+            "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+            "feature": "ui-primitives"
           }
         ]
       }
@@ -1955,7 +1960,10 @@
           "task-name uses the cached result for an unaffected service after incompatible data",
           "task-name setting the same service preserves an active lookup",
           "uncached task-name request uses the same endpoint and leaves storage untouched",
-          "work-type disable state honors the field-level flag regardless of input binding order"
+          "work-type disable state honors the field-level flag regardless of input binding order",
+          "work-type keyboard guard allows letters and blocks numeric input",
+          "work-type keyboard guard retains legacy navigation and editing keys",
+          "work-type keyboard guard falls back to alphabetic and numeric key codes"
         ],
         "browser": [
           {
@@ -2036,6 +2044,11 @@
           {
             "projectName": "chromium",
             "title": "task-name legacy focus id remains stable after the component is recreated"
+          },
+          {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups"
           }
         ],
         "package": [

@@ -358,7 +358,9 @@ i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh 
 selected-cases|sharing can remove one assignee when another remains assigned
 pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
-pagination|HMCTS contract pagination reports the corrected page after its list shrinks`.split('\n').map(row => {
+pagination|HMCTS contract pagination reports the corrected page after its list shrinks
+task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
+ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });

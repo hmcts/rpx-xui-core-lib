@@ -8,6 +8,7 @@
   <input
     id="inputWorkTypeSearch"
     #char
+    (keydown)="removeInvalidString($event)"
     (input)="onInput()"
     [formControl]="searchTermFormControl"
     [matAutocomplete]="autoSearchWorkType"

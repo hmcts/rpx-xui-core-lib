@@ -65,8 +65,7 @@
         },
         {
           "path": "e2e/src/component-validator-coverage.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "e2e/src/coverage.spec.ts",
@@ -110,8 +109,7 @@
         },
         {
           "path": "e2e/src/public-contracts.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "e2e/src/remaining-component-contracts.spec.ts",
@@ -268,8 +266,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
@@ -396,8 +393,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-form-group-wrapper/gov-uk-form-group-wrapper.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-input/gov-uk-input.component.spec.ts",
@@ -10039,6 +10035,254 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The local test host uses synthetic address-provider responses; consuming-application wiring, live provider behavior, and production Welsh content remain separate acceptance checks."
+      ]
+    },
+    {
+      "id": "common-public-contracts-browser-parity",
+      "family": "common",
+      "contract": "The CommonLib public browser contracts remain observable through Core service selection, invitation permissions, location selection and GOV.UK labels.",
+      "legacy": [
+        {
+          "path": "e2e/src/public-contracts.spec.ts",
+          "runner": "Playwright against CommonLib public-contract demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "SearchService selects a service and exposes the output",
+            "InviteUserPermission renders its accessible role choices",
+            "SearchLocation exposes a dedicated selectable location journey",
+            "GOV.UK label renders the page-heading and optional branches"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single service selection commits immediately and keeps its text on submission",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation emits entered details and selected permissions",
+            "feature": "invitation",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "permission error is announced by the permissions fieldset",
+            "feature": "invitation",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "keyboard search presents and selects a location",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "form label associates the field and retains optional heading variants",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/filter-renderers",
+        "@hmcts/rpx-xui-core-lib/ui/invitation",
+        "@hmcts/rpx-xui-core-lib/ui/search-location",
+        "@hmcts/rpx-xui-core-lib/ui/form-label"
+      ],
+      "disposition": "redesign",
+      "rationale": "The four source journeys map to Core Playwright tests against the public components and local host. Location selection now also asserts the selected EPIMMS identity. These tests provide component evidence, not consumer integration acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/public-contracts.spec.ts",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs",
+        "tests/browser/invitation/invitation.spec.mjs",
+        "tests/browser/search-location/search-location.spec.mjs",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local test host uses synthetic service, permission and location data; consuming-application wiring remains a separate acceptance gate."
+      ]
+    },
+    {
+      "id": "common-search-work-type-browser-validation",
+      "family": "common",
+      "contract": "SearchWorkType waits for the legacy 300 ms debounce, requires at least three characters before lookup, permits keyboard option selection and rejects numeric input.",
+      "legacy": [
+        {
+          "path": "e2e/src/component-validator-coverage.spec.ts",
+          "runner": "Playwright against CommonLib validator-coverage demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "SearchWorkType waits for the minimum term and prevents numeric input"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core Playwright journey checks the threshold after the debounce, resolves a synthetic result, selects it with ArrowDown and Enter, then proves a numeric key does not alter the selected value.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/component-validator-coverage.spec.ts",
+        "tests/browser/task-lookups/task-lookups.spec.mjs",
+        "projects/core-lib/ui/search-work-type/search-work-type.component.html",
+        "projects/core-lib/ui/search-work-type/search-work-type.component.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local TaskService is synthetic; consumer endpoint and accessibility acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-search-work-type-keyboard-guard",
+      "family": "common",
+      "contract": "SearchWorkType preserves the legacy keyboard input whitelist and legacy key-code fallback.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
+          "runner": "CommonLib unit suite at source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "allows letters and blocks invalid characters through the keyboard guard",
+            "allows navigation and editing keys",
+            "accepts alphabetic key codes and rejects numeric key codes"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard allows letters and blocks numeric input"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard retains legacy navigation and editing keys"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard falls back to alphabetic and numeric key codes"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type"
+      ],
+      "disposition": "redesign",
+      "rationale": "The behavioral guard is restored from CommonLib and covered at both the direct helper boundary and browser input boundary. Other SearchWorkType source assertions remain outside this scoped claim.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
+        "projects/core-lib/ui/search-work-type/search-work-type.component.ts",
+        "tests/task-lookups/stale.test.mjs",
+        "tests/browser/task-lookups/task-lookups.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This group covers the keyboard guard only; it does not claim full parity for every SearchWorkType component unit assertion."
+      ]
+    },
+    {
+      "id": "common-form-group-wrapper-contract",
+      "family": "common",
+      "contract": "The GOV.UK form-group wrapper renders its group name and associates its hint and error description with the fieldset.",
+      "legacy": [
+        {
+          "path": "e2e/src/component-validator-coverage.spec.ts",
+          "runner": "Playwright against CommonLib validator-coverage demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "GOV.UK form-group wrapper exposes its group and described-by contract"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-form-group-wrapper/gov-uk-form-group-wrapper.component.spec.ts",
+          "runner": "CommonLib unit suite at source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should create",
+            "should have form group element"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
+      ],
+      "disposition": "redesign",
+      "rationale": "The browser contract verifies the wrapper in the installed Core test host, including its formGroupName attribute, fieldset description targets, hint, child control and rendered error.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/component-validator-coverage.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-form-group-wrapper/gov-uk-form-group-wrapper.component.spec.ts",
+        "apps/test-host/primitives.ts",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The test host is synthetic and does not replace application form integration or assistive-technology acceptance."
       ]
     }
   ]

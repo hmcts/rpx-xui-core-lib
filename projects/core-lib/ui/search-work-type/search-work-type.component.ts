@@ -72,6 +72,25 @@ export class SearchWorkTypeComponent implements OnInit {
     this.searchWorkTypeChanged.emit();
   }
 
+  public removeInvalidString(event: KeyboardEvent): void {
+    if (!this.isCharacterValid(event)) {
+      event.preventDefault();
+    }
+  }
+
+  public isCharacterValid(event: KeyboardEvent): boolean {
+    let pressed: string | undefined;
+    if (event.key !== undefined) {
+      pressed = event.key;
+      if (pressed.length > 1) {
+        return ['Tab', 'ArrowRight', 'ArrowLeft', 'Backspace', 'Enter'].includes(pressed);
+      }
+    } else if (event.keyCode !== undefined) {
+      pressed = String.fromCharCode(event.keyCode);
+    }
+    return Boolean(pressed && /[a-zA-Z\s'-]/.test(pressed));
+  }
+
   public resetSearchTerm(): void {
     this.searchTermFormControl.setValue('');
   }

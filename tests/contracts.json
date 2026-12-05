@@ -297,7 +297,10 @@
       "null and later valid emissions clear stale banners and validation errors",
       "work-type disable state honors the field-level flag regardless of input binding order",
       "case sharing undoes a pending share across every case without changing unrelated user decisions",
-      "judicial display name uses name and email when fullName is absent"
+      "judicial display name uses name and email when fullName is absent",
+      "work-type keyboard guard allows letters and blocks numeric input",
+      "work-type keyboard guard retains legacy navigation and editing keys",
+      "work-type keyboard guard falls back to alphabetic and numeric key codes"
     ]
   },
   "browser": {
@@ -2216,6 +2219,18 @@
         "title": "HMCTS contract pagination reports the corrected page after its list shrinks",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+        "feature": "ui-primitives",
+        "file": "tests/browser/primitives/primitives.spec.mjs"
       }
     ]
   },

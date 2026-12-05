@@ -26,6 +26,26 @@ test('work-type lookup rejects an old response after input changes', async ({ pa
   await expect(page.getByRole('option', { name: 'new' })).toBeVisible();
 });
 
+test('SearchWorkType waits for the minimum term and prevents numeric input', async ({ page }) => {
+  await page.goto('/task-lookups');
+  const input = page.locator('#inputWorkTypeSearch');
+
+  await input.fill('Re');
+  await page.waitForTimeout(350);
+  expect(await page.evaluate(() => window.lookupHarness.counts()[1])).toBe(0);
+
+  await input.fill('Review');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(1);
+  await page.evaluate(() => window.lookupHarness.answerWork(0, 'Review case'));
+  await expect(page.getByRole('option', { name: 'Review case', exact: true })).toBeVisible();
+
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(input).toHaveValue('Review case');
+  await input.press('1');
+  await expect(input).toHaveValue('Review case');
+});
+
 test('task-name shows no-results only after an empty successful response', async ({ page }) => {
   await page.goto('/task-lookups'); const input = page.locator('#inputSelectTaskName');
   await input.fill('missing'); await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(1);
