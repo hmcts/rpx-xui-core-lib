@@ -452,7 +452,7 @@ const primitiveJourneys = [
 const addedBrowserJourneys = [
   "query qualification requires a choice and renders the selected detail",
   "query qualification renders Welsh content and falls back to English",
-  "query qualification back navigation clears the selected option",
+  "query qualification back navigation preserves the selected option",
   "sharing can remove one assignee when another remains assigned",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",

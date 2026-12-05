@@ -5208,7 +5208,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "query qualification back navigation clears the selected option",
+            "title": "query qualification back navigation preserves the selected option",
             "feature": "query-qualification"
           }
         ],
