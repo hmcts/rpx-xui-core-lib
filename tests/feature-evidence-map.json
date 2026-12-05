@@ -5767,6 +5767,7 @@
           }
         ],
         "editorUnit": [
+          "Query-management service boundary coverage extracts the selected collection and its existing message data",
           "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
         ]
       }

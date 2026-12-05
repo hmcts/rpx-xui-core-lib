@@ -5128,6 +5128,7 @@
       "Rich text toolbar accessibility branch contracts uses the first toolbar control as Escape fallback when no control is the tab stop",
       "Rich text toolbar accessibility branch contracts ignores toolbar focus and modified navigation from non-controls",
       "Rich text toolbar accessibility branch contracts restores bold formatting with the toolbar undo and redo commands",
+      "Query-management service boundary coverage extracts the selected collection and its existing message data",
       "Query-management service boundary coverage rejects events without an editable query collection and clears stale case state",
       "Query-management service boundary coverage falls back safely when a civil event has multiple query collections but no first-page fields",
       "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page",
