@@ -190,6 +190,7 @@ selected-cases|selected case accordion references its own content
 selected-cases|selected case accordion can be operated with the keyboard
 selected-cases|selected case controls have no automated accessibility violations
 selected-cases|sharing requires a change and adds a selected user
+selected-cases|sharing cancellation returns to the case list without losing a pending addition
 selected-cases|sharing can remove a selected existing user from all cases
 selected-cases|sharing user lookup has its visible label and accessible description
 selected-cases|sharing cannot add a person before an autocomplete selection
