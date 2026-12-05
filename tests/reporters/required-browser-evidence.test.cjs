@@ -220,8 +220,11 @@ pagination|CCD pagination has no automated accessibility violations
 pagination|generic pagination preserves null events and exposes keyboard-operable page actions
 pagination|HMCTS paginator is independently usable and keeps separate list state
 pagination|pagination entries have no automated accessibility violations
+address|blank postcode reports an error without issuing a lookup
 address|address lookup uses the external endpoint and writes the selected public model
 address|address lookup presents the empty state after an unsuccessful request
+address|address lookup presents an explicit no-result state without emitting a selection
+address|manual international address entry updates the nested model and switches labels
 address|address entry has no automated accessibility violations
 invitation|invitation emits submit and displays parent validation
 invitation|invitation emits entered details and selected permissions
@@ -271,6 +274,13 @@ gov-controls|migrated controls expose errors and remove missing error descriptio
 gov-controls|migrated controls support form reset and have no automated accessibility violations
 gov-controls|the standalone GOV.UK radio entry binds the configured radio to its reactive control
 gov-controls|radio group error descriptions follow the rendered error message state
+form-controls|form controls keep select and keyboard textarea edits isolated
+form-controls|supplied control errors render and clear
+form-controls|valid date updates parent values and validity
+form-controls|impossible date exposes the library validation message
+form-controls|correcting an impossible date restores validity
+form-controls|optional date remains valid after clearing all fields
+form-controls|file upload supports metadata, clear and reselect
 pagination|generic pagination disables next after the final result page
 pagination|HMCTS paginator reflects the final page and its visible result range
 pagination|HMCTS paginator hides page controls and result count for a single-page list
