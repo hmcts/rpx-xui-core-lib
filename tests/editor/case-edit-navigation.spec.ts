@@ -1,5 +1,5 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
 
@@ -382,5 +382,47 @@ describe('Case edit task completion delivery contract', () => {
     expect(workAllocationService.completeTask).not.toHaveBeenCalled();
     expect(abstractConfig.logMessage).toHaveBeenCalledWith(expect.stringContaining('no task to complete'));
     expect(submitted).toHaveBeenCalledOnce();
+  });
+
+  it('maps a rejected event submission to field errors and keeps task context for retry', () => {
+    const failure = { details: { field_errors: [{ id: 'answer', message: 'Invalid answer' }] } };
+    const form = new FormGroup({ data: new FormGroup({ answer: new FormControl('bad') }), event: new FormGroup({ id: new FormControl('Edit') }) });
+    const sessionStorageService = { getItem: vi.fn(() => null), setItem: vi.fn(), removeItem: vi.fn() };
+    const loadingService = { register: vi.fn(() => 'submission'), unregister: vi.fn() };
+    const formValueService = {
+      sanitiseDynamicLists: vi.fn(), sanitise: vi.fn((value: object) => value), clearNonCaseFields: vi.fn(),
+      removeNullLabels: vi.fn(), removeEmptyDocuments: vi.fn(), removeEmptyCollectionsWithMinValidation: vi.fn(),
+      repopulateFormDataFromCaseFieldValues: vi.fn(), populateLinkedCasesDetailsFromCaseFields: vi.fn(),
+      removeCaseFieldsOfType: vi.fn(), removeUnnecessaryFields: vi.fn()
+    };
+    const mapFieldErrors = vi.fn();
+    const callbackErrors = { next: vi.fn() };
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      isSubmitting: true, isCaseFlagSubmission: false, validPageList: [], ignoreWarning: false,
+      eventTrigger: { case_fields: [], event_token: 'event-token', name: 'Edit' },
+      caseDetails: { case_id: 'case-1', case_type: { id: 'T', jurisdiction: { id: 'J' } } },
+      sessionStorageService, loadingService, formValueService,
+      validPageListCaseFieldsService: { deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => []) },
+      abstractConfig: { logMessage: vi.fn() }, callbackErrorsSubject: callbackErrors,
+      formErrorService: { mapFieldErrors }, workAllocationService: { completeTask: vi.fn() },
+      caseNotifier: { removeCachedCase: vi.fn() }
+    }) as CaseEditComponent;
+    const submit = vi.fn(() => throwError(() => failure));
+
+    component.onEventCanBeCompleted({
+      eventTrigger: component.eventTrigger, eventCanBeCompleted: true,
+      caseDetails: component.caseDetails, form, submit
+    } as never);
+
+    expect(submit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      data: { answer: 'bad' }, event: { id: 'Edit' }, event_token: 'event-token', ignore_warning: false
+    }));
+    expect(component.error).toBe(failure);
+    expect(mapFieldErrors).toHaveBeenCalledExactlyOnceWith(failure.details.field_errors, form.controls.data, 'validation');
+    expect(callbackErrors.next).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(component.isSubmitting).toBe(false);
+    expect(loadingService.unregister).toHaveBeenCalledExactlyOnceWith('submission');
+    expect(sessionStorageService.removeItem).not.toHaveBeenCalledWith(CaseEditComponent.CLIENT_CONTEXT);
+    expect(sessionStorageService.removeItem).not.toHaveBeenCalledWith(CaseEditComponent.TASK_EVENT_COMPLETION_INFO);
   });
 });

@@ -2378,5 +2378,6 @@
   "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language",
   "Case edit task completion boundary contracts retains a matching task exactly at the 24-hour completion boundary",
   "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
-  "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user"
+  "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user",
+  "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry"
 ]

@@ -5953,7 +5953,8 @@
           "Check your answers link accessibility names each rendered Change link with its field and navigates to that answer",
           "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal",
           "Wizard factory migration contracts creates a working ordered wizard without replacing page identities or mutating route pages",
-          "Wizard factory migration contracts retains conditional page filtering on the created wizard"
+          "Wizard factory migration contracts retains conditional page filtering on the created wizard",
+          "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry"
         ]
       }
     },

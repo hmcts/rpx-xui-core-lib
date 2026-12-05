@@ -979,7 +979,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Ten active taskExistsForThisEvent scenarios are cross-referenced to Core tests. The remaining 53 active cases in this spec are still unassessed; this file-level status means only partial reference, not complete suite parity."
+          "rationale": "Eleven active scenarios across the task-matching and rejected-submission groups are cross-referenced to Core tests. The remaining 52 active cases in this spec are still unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -11706,7 +11706,47 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Only 10 of the 63 active test cases in this source spec are cross-referenced; 53 remain unassessed. This is not assertion-by-assertion parity or consumer acceptance."
+        "This group cross-references 10 of the 63 active cases; it does not claim coverage of the other scenarios."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-event-submission-error",
+      "family": "toolkit",
+      "contract": "A rejected event submission maps field errors, publishes the failure to callback-error listeners, resets the submitting state, and retains task context for correction and retry.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should NOT submit the case due to error"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "This is a scenario-level cross-reference for the upstream rejected-submission case. The Core test also verifies task context retention, while exact complete-suite parity and the other 52 active source cases remain open.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one of the source cases not previously cross-referenced; the other 52 cases remain unassessed."
       ]
     }
   ]
