@@ -628,6 +628,11 @@
         "browser": [
           {
             "projectName": "chromium",
+            "title": "blank postcode reports an error without issuing a lookup",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
             "title": "switches English and Welsh with the keyboard after replacing the language control",
             "feature": "i18n"
           },
@@ -3865,6 +3870,16 @@
           {
             "projectName": "chromium",
             "title": "address lookup presents the empty state after an unsuccessful request",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
+            "title": "address lookup presents an explicit no-result state without emitting a selection",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
+            "title": "manual international address entry updates the nested model and switches labels",
             "feature": "address"
           },
           {

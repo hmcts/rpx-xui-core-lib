@@ -1385,6 +1385,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "blank postcode reports an error without issuing a lookup",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "address lookup uses the external endpoint and writes the selected public model",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
@@ -1392,6 +1398,18 @@
       {
         "projectName": "chromium",
         "title": "address lookup presents the empty state after an unsuccessful request",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "address lookup presents an explicit no-result state without emitting a selection",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "manual international address entry updates the nested model and switches labels",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
       },
