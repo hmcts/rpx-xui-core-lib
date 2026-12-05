@@ -5195,6 +5195,11 @@
           "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors",
           "Query check-your-answers contracts retries task completion after a saved response without creating the response again"
         ],
+        "browser": [
+          "query qualification requires a choice and renders the selected detail",
+          "query qualification renders Welsh content and falls back to English",
+          "query qualification back navigation clears the selected option"
+        ],
         "package": [
           "package.query-qualification-installed"
         ]
