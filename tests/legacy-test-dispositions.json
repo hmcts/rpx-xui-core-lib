@@ -978,8 +978,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Ten active taskExistsForThisEvent scenarios are cross-referenced to Core tests. The remaining 53 active cases in this spec are still unassessed; this file-level status means only partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -11621,6 +11621,92 @@
       "gaps": [
         "Case-by-case assertion parity between the 66 active Toolkit cases and the 74 Core outcomes remains open; this scenario-level cross-reference does not prove every original expectation has an equivalent assertion.",
         "Synthetic Core coverage does not replace consumer application integration, backend behavior or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-task-matching",
+      "family": "toolkit",
+      "contract": "Case-edit task matching rejects absent and wrong-case tasks, preserves other-task metadata precedence, and clears stale event or user completion metadata while retaining task context at the 24-hour boundary.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should return false when there is no task present",
+            "should return false when there is a task present that does not match the current case",
+            "should return true when there is a task present that matches the current case when there is no event in session storage",
+            "should return true when there is a task present that matches the current case and current event",
+            "should return false when there is a task present that matches the current case but does not match the event",
+            "should return true when there is a task present that matches the current case, does not match the event but does not match the task associated with the event in session storage",
+            "should return true when there is a task present that matches the current case, matches the event and does not match the task associated with the event in session storage",
+            "should return false when there is a task present that matches the current case, matches the event but does not match the user",
+            "should return false when there is a task present that matches the current case, matches the event but the timestamp is older than day ago",
+            "should return true when there is a task present that matches the current case, matches the event but the timestamp is less than day ago"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts does not match when no task is present"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts does not match a task from another case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract matches a task for the same event when no prior completion record exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts clears completion metadata from a different event while preserving client language"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts retains the current task when different-event metadata belongs to another task id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "These ten cases are scenario-level cross-references. Core tightens stale-time coverage to the exact 24-hour boundary instead of the source 26-hour example; assertions and timing are not line-by-line equivalents. No conclusion is made about the other 53 active cases in this 63-case spec.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-completion-branch-contracts.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Only 10 of the 63 active test cases in this source spec are cross-referenced; 53 remain unassessed. This is not assertion-by-assertion parity or consumer acceptance."
       ]
     }
   ]

@@ -2188,7 +2188,15 @@
           "Case resolver navigation-dependent recovery contract sends an ordinary case 404 to no results rather than using stale event-submit history",
           "Case resolver navigation-dependent recovery contract routes a non-404 failure through error and role-specific default pages while preserving the error",
           "Case service original assertion parity classifies both incomplete event statuses while rejecting complete and unknown statuses",
-          "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result"
+          "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result",
+          "Case edit task completion boundary contracts does not match when no task is present",
+          "Case edit task completion boundary contracts does not match a task from another case",
+          "Case edit task completion boundary contracts retains the current task when different-event metadata belongs to another task id",
+          "Case edit task completion boundary contracts clears completion metadata from a different event while preserving client language",
+          "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language",
+          "Case edit task completion boundary contracts retains a matching task exactly at the 24-hour completion boundary",
+          "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
+          "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user"
         ],
         "editorDrivers": [
           {
