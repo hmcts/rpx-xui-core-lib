@@ -325,6 +325,9 @@ collection-editor|collection editing cancels then confirms middle removal withou
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+query-qualification|query qualification requires a choice and renders the selected detail
+query-qualification|query qualification renders Welsh content and falls back to English
+query-qualification|query qualification back navigation preserves the selected option
 query-writer|raising a query trims its content and records the current user
 query-writer|a query subject at the 200-character limit is accepted and emitted unchanged
 query-writer|an oversized query subject is truncated before its collection payload is emitted
