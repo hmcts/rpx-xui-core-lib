@@ -451,6 +451,7 @@ const primitiveJourneys = [
 ];
 const addedBrowserJourneys = [
   "sharing can remove one assignee when another remains assigned",
+  "sharing cancellation preserves a pending addition on another case",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",

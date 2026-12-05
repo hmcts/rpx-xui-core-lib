@@ -3654,6 +3654,10 @@
           {
             "projectName": "chromium",
             "title": "sharing can remove one assignee when another remains assigned"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing cancellation preserves a pending addition on another case"
           }
         ],
         "package": [
