@@ -221,4 +221,11 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
       for (const legacy of group.legacy) assert.ok(recordsByPath.has(legacy.path), `${family}/${legacy.path}: missing from pinned inventory`);
     }
   }
+
+  const fieldsUtilsPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts';
+  const fieldsUtilsRecord = ledger.sources.toolkit.testFiles.find(record => record.path === fieldsUtilsPath);
+  const fieldsUtilsGroup = ledger.groups.find(group => group.id === 'toolkit-fields-utils');
+  assert.equal(fieldsUtilsRecord?.disposition, 'mapped', `${fieldsUtilsPath}: reconciled test inventory`);
+  assert.equal(fieldsUtilsGroup?.legacy[0]?.path, fieldsUtilsPath);
+  assert.equal(fieldsUtilsGroup?.core.length, 109, 'all upstream FieldsUtils test cases map to required Core outcomes');
 });

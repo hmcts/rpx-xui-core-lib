@@ -2170,8 +2170,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
@@ -10284,6 +10283,492 @@
       "gaps": [
         "The test host is synthetic and does not replace application form integration or assistive-technology acceptance."
       ]
+    },
+    {
+      "id": "toolkit-fields-utils",
+      "family": "toolkit",
+      "contract": "FieldsUtils preserves Toolkit case-field extraction, value and label merging, non-empty-value detection, dynamic-list setup, flag and linked-case helpers, validation messages, and client-context task parsing.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "createToken: 3 test cases",
+            "getCaseFields: 2 test cases",
+            "mergeLabelCaseFieldsAndFormFields using formFields data: 5 test cases",
+            "mergeLabelCaseFieldsAndFormFields using data from caseFields value: 2 test cases",
+            "mergeLabelCaseFieldsAndFormFields containing MultiSelectLists: 3 test cases",
+            "containsNonEmptyValues() function tests: 50 test cases",
+            "setDynamicListDefinition(): 1 test cases",
+            "isFlagsCaseField() function test: 4 test cases",
+            "isFlagLauncherCaseField() function test: 3 test cases",
+            "isFlagsFieldType() function test: 4 test cases",
+            "extractFlagsDataFromCaseField() function test: 4 test cases",
+            "isComponentLauncherCaseField() function test: 3 test cases",
+            "isLinkedCasesCaseField() function test: 3 test cases",
+            "containsLinkedCasesCaseField() function test: 2 test cases",
+            "isCaseFieldOfType() function test: 8 test cases",
+            "getValidationErrorMessageForFlagLauncherCaseField() function test: 7 test cases",
+            "isValidDisplayContext() function test: 2 test cases",
+            "getUserTaskFromClientContext: 3 test cases"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils createToken should use crypto.randomUUID when available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils createToken should use crypto.getRandomValues when randomUUID is not available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils createToken should fall back to a timestamp-based token when crypto is not available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getCaseFields should return array of case data fields and metadata fields as case fields for given case view object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getCaseFields should return array of unique case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should merge simple Date field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should handle numeric zero in MoneyGBP field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should handle invalid value in MoneyGBP field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should merge complex field containing Date and Money field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should merge complex field containing Date and Money two levels deep"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using data from caseFields value should merge simple Date field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using data from caseFields value should merge complex field containing Date and Money two levels deep"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields containing MultiSelectLists should set up ---LABEL properties for multi-select values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields containing MultiSelectLists should set up ---LABEL properties for multi-select values within complex types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields containing MultiSelectLists should set up ---LABEL properties for multi-select values within collections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object containing a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object with an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object with an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object with an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array containing a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array containing an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array with an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array with an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array with an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array with an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array with an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object containing a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object with an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object with an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object with an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array containing a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array with an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array with an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array with an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array with an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array with an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils setDynamicListDefinition() should set data for dynamic lists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return false if field type ID is not \"Flags\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return false if field type ID is \"Flags\" but field type is not Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return true if field type ID is \"Flags\" and field type is Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagLauncherCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagLauncherCaseField() function test should return false if case field is not of type FlagLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagLauncherCaseField() function test should return true if case field is of type FlagLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return false if field type is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return false if field type ID is not \"Flags\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return false if field type ID is \"Flags\" but field type is not Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return true if field type ID is \"Flags\" and field type is Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should extract flags data from a root-level Flags case field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should not fail if the root-level Flags case field is the special \"caseFlags\" field and its value is an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should not fail if the root-level Flags case field is the special \"caseFlags\" field and its value is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should not fail if the root-level Flags case field is the special \"caseFlags\" field and its value is undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isComponentLauncherCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isComponentLauncherCaseField() function test should return false if case field is not of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isComponentLauncherCaseField() function test should return true if case field is of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isLinkedCasesCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isLinkedCasesCaseField() function test should return false if case field is not of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isLinkedCasesCaseField() function test should return true if case field is of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsLinkedCasesCaseField() function test should return false if case field is not of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsLinkedCasesCaseField() function test should return true if case field is of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if case field is not of the specified type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if case field is not any of the specified types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return true if case field is of the specified type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return true if case field is of one of the specified types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if the types argument is falsy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if no types are specified"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return true if case field is of the specified type but type ID and name are different (e.g. \"Flags\" type)"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return empty string if the display context parameter provided is incorrect"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when creating case flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when updating case flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when creating support request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when updating support request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when creating case flag, Case Flags v2.1 enabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when updating case flag, Case Flags v2.1 enabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isValidDisplayContext() function test should return false if display context is not one of the 5 allowed values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isValidDisplayContext() function test should return true for each of the 5 allowed values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getUserTaskFromClientContext should return null when clientContextStr is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getUserTaskFromClientContext should return null when clientContextStr is invalid JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getUserTaskFromClientContext should return user task when clientContextStr is valid"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "All 109 upstream cases are retained in order. The Core suite renames the second duplicate containsNonEmptyValues suite label only; all case titles otherwise match after normalizing that label. A line-by-line spec diff shows only equivalent Jasmine-to-Vitest spy and matcher syntax and TypeScript type annotations beyond that label change. All 109 Core outcomes are present in the required editorUnit inventory.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/services/fields/fields.utils.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
   ]
 }
