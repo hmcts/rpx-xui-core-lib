@@ -18,7 +18,7 @@ import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
 import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
 import { createFileViewReadHost } from './file-view-read-host';
-import { createWizardSubmissionHost, readWizardSubmissionState } from './wizard-submission-host';
+import { createWizardSubmissionHost, readWizardSubmissionState, holdWizardSubmission, completeWizardSubmission } from './wizard-submission-host';
 import { createDocumentViewerHost, destroyDocumentViewerHost, failDocumentViewerCaseView, readDocumentViewerRequestCount, resolveDocumentViewerCaseView } from './document-viewer-host';
 import { createCasePrinterHost } from './case-printer-host';
 
@@ -34,6 +34,8 @@ getTestBed().initTestEnvironment([BrowserTestingModule, ZonelessHostTestingModul
 Object.assign(globalThis, {
   createWizardSubmissionHost,
   readWizardSubmissionState,
+  holdWizardSubmission,
+  completeWizardSubmission,
   createRichTextHost: async (preexistingControl?: boolean, initialValue?: string, reuseParentFormGroup?: boolean) => { await createRichTextHost(preexistingControl, initialValue, reuseParentFormGroup); return true; },
   readRichTextValue,
   readRichTextSetValueId,

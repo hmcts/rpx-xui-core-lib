@@ -198,13 +198,21 @@ describe('CaseEditSubmitComponent public behavior', () => {
     const { component, eventTrigger } = createComponent();
     component.eventTrigger = Object.assign(eventTrigger, { case_fields: [{ show_summary_content_option: -1 }, { show_summary_content_option: 0 }] });
     expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(true);
+    component.eventTrigger.case_fields = [];
+    expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(false);
     const field = {} as never;
-    const caseFieldService = { isLabel: vi.fn(() => true), isReadOnly: vi.fn(() => false) };
+    const caseFieldService = {
+      isLabel: vi.fn(() => true),
+      isReadOnly: vi.fn((candidate: { display_context?: string }) => candidate.display_context === 'READONLY')
+    };
     Object.assign(component, { caseFieldService });
+    const readOnlyField = { display_context: 'READONLY' } as never;
+    const editableField = { display_context: 'OPTIONAL' } as never;
     expect(component.isLabel(field)).toBe(true);
-    expect(component.isChangeAllowed(field)).toBe(true);
+    expect(component.isChangeAllowed(readOnlyField)).toBe(false);
+    expect(component.isChangeAllowed(editableField)).toBe(true);
     expect(caseFieldService.isLabel).toHaveBeenCalledExactlyOnceWith(field);
-    expect(caseFieldService.isReadOnly).toHaveBeenCalledExactlyOnceWith(field);
+    expect(caseFieldService.isReadOnly.mock.calls).toEqual([[readOnlyField], [editableField]]);
   });
 
   it('uses case details for fields and title, with safe empty title and cancel labels', () => {

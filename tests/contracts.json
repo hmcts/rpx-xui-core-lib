@@ -3337,6 +3337,11 @@
         "projectName": "chromium",
         "title": "Toolkit case edit form validation blocks submission and shows the required error for an empty field",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case edit review disables its actions while submission is in progress",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },
@@ -5723,7 +5728,8 @@
       "Case edit task completion boundary contracts retains a matching task exactly at the 24-hour completion boundary",
       "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
       "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user",
-      "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry"
+      "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry",
+      "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
     ]
   },
   "cookieBannerUnit": {

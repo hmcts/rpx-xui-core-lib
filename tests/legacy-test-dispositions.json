@@ -963,8 +963,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-utils/case-edit.utils.spec.ts",
@@ -11787,6 +11786,71 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This maps one active source scenario; the other 51 cases remain unassessed."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-submit-action-state",
+      "family": "toolkit",
+      "contract": "Case edit review preserves summary ordering and read-only rules, and prevents duplicate navigation or submission while an event request is in flight.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "sourceSpecSha256": "d0357fcec37b756feb93e90dd71bef90a8f818200d360e4363341301e0e4ed7e",
+          "caseInventory": {
+            "active": 55,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should not allow changes for READONLY fields",
+            "should allow changes for non READONLY fields",
+            "readOnlySummaryFieldsToDisplayExists returns false when no field is configured; the duplicated upstream assertion is consolidated into one Core contract",
+            "should sort case fields with show_summary_content_option",
+            "should disable submit button, previous button and cancel link when isSubmitting is set to true",
+            "should enable submit button, previous button and cancel link when isSubmitting is set to false"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior reports read-only summary fields and delegates label and editability checks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit review disables its actions while submission is in progress",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core combines the two equivalent no-summary-field assertions and exercises submitting state through the real routed editor, rendered controls and a pending consumer Observable. The mapping covers six distinct assertions from the source suite; no case-count parity is claimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
+        "tests/editor/case-edit-submit-coverage.spec.ts",
+        "tests/editor/case-edit-submit-branch-slice.spec.ts",
+        "tests/editor/wizard-submission-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This cross-references six distinct assertions from the 55 active source cases; the remaining 49 source cases have not been reconciled case by case.",
+        "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     }
   ]

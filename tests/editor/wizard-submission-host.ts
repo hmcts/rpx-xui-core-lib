@@ -13,7 +13,7 @@ import { RequestOptionsBuilder } from '@hmcts/rpx-xui-core-lib/case/search-data'
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 
 // Real router, guard, editor/page/submit components, forms and cleanup services.
 // Host configuration, synthetic profile HTTP responses and public consumer callbacks
@@ -26,6 +26,8 @@ interface CallbackEvidence {
 }
 const evidence = signal<CallbackEvidence>({ validationCallbacks: [], submissionCallbacks: [], unexpectedRequests: [], routerEvents: [] });
 let fixture: ComponentFixture<WizardApp> | undefined;
+let holdNextSubmission = false;
+let pendingSubmission: Subject<object> | undefined;
 
 function field(id: string, label: string, type: string, value: unknown): CaseField {
   return Object.assign(new CaseField(), {
@@ -75,6 +77,11 @@ class WizardRouteHost {
   };
   submit = (payload: CaseEventData): Observable<object> => {
     evidence.update(value => ({ ...value, submissionCallbacks: [...value.submissionCallbacks, structuredClone(payload)] }));
+    if (holdNextSubmission) {
+      holdNextSubmission = false;
+      pendingSubmission = new Subject<object>();
+      return pendingSubmission.asObservable();
+    }
     return of({ id: caseDetails.case_id, jurisdiction: 'TEST', case_type: 'CASE' });
   };
   saveDraft = (): Observable<never> => throwError(() => new Error('Unexpected consumer draft callback in a non-draft wizard'));
@@ -108,6 +115,8 @@ export async function createWizardSubmissionHost(): Promise<void> {
   fixture?.destroy();
   fixture?.nativeElement.remove();
   TestBed.resetTestingModule();
+  holdNextSubmission = false;
+  pendingSubmission = undefined;
   evidence.set({ validationCallbacks: [], submissionCallbacks: [], unexpectedRequests: [], routerEvents: [] });
   // Only this isolated synthetic host's known editor keys; do not clear arbitrary storage.
   for (const key of ['eventUrl', 'isPageRefreshed', 'clientContext', 'taskEventCompletionInfo', 'assignNeeded']) sessionStorage.removeItem(key);
@@ -156,4 +165,15 @@ export function readWizardSubmissionState() {
       visible: page.parsedShowCondition.match(editor.form.controls['data'].value)
     })) ?? []
   };
+}
+
+export function holdWizardSubmission(): void {
+  holdNextSubmission = true;
+}
+
+export function completeWizardSubmission(): void {
+  if (!pendingSubmission) throw new Error('Synthetic wizard submission is not pending');
+  pendingSubmission.next({ id: caseDetails.case_id, jurisdiction: 'TEST', case_type: 'CASE' });
+  pendingSubmission.complete();
+  pendingSubmission = undefined;
 }

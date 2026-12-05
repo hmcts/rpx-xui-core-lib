@@ -46,6 +46,18 @@ function createReview(data: FormGroup, fields: CaseField[], pages: WizardPage[] 
 }
 
 describe('Case edit submit review and completion contract', () => {
+  it('renders summary fields in configured order instead of source response order', () => {
+    const third = Object.assign(textField('third', 'Third'), { show_summary_content_option: 3 });
+    const first = Object.assign(textField('first', 'First'), { show_summary_content_option: 1 });
+    const second = Object.assign(textField('second', 'Second'), { show_summary_content_option: 2 });
+    const { component } = createReview(new FormGroup({}), [third, first, second]);
+
+    component.ngOnInit();
+
+    expect(component.showSummaryFields.map(field => field.id)).toEqual(['first', 'second', 'third']);
+    component.ngOnDestroy();
+  });
+
   it('uses current disabled answers ahead of stored data in review labels and stops receiving profiles after destroy', () => {
     const storedAnswer = textField('answer', 'Stored answer');
     const caseReference = textField('caseReference', 'CASE-42');

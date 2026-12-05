@@ -6332,6 +6332,21 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Toolkit case edit review and submission state",
+      "contracts": {
+        "editorUnit": [
+          "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "case edit review disables its actions while submission is in progress",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [

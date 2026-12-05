@@ -1195,4 +1195,31 @@ test.describe('Wizard page browser contract', () => {
     expect(state.validationCallbacks.every(value => value.pageId !== 'extra')).toBe(true);
     expect(state.validPageIds).toEqual(['details', 'review']);
   });
+
+  test('case edit review disables its actions while submission is in progress', async ({ page }) => {
+    const errors = await open(page);
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+    const previous = page.getByRole('button', { name: 'Previous', exact: true });
+    const submit = page.getByRole('button', { name: 'Send synthetic event', exact: true });
+    const cancel = page.getByRole('link', { name: 'Cancel', exact: true });
+    await expect(previous).toBeEnabled();
+    await expect(submit).toBeEnabled();
+    await expect(cancel).not.toHaveClass(/disabled/);
+
+    await page.evaluate(() => globalThis.holdWizardSubmission());
+    await submit.click();
+    await expect(previous).toBeDisabled();
+    await expect(submit).toBeDisabled();
+    await expect(cancel).toHaveClass(/disabled/);
+
+    await page.evaluate(() => globalThis.completeWizardSubmission());
+    await expect.poll(async () => (await page.evaluate(() => globalThis.readWizardSubmissionState())).submissionCallbacks.length).toBe(1);
+    expect(errors).toEqual([]);
+  });
 });
