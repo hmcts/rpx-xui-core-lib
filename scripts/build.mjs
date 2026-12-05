@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFile, mkdir, symlink, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, symlink, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync, readdirSync, watch } from 'node:fs';
 import { join } from 'node:path';
 
@@ -11,24 +11,32 @@ const packager = ngPackagr()
   .forProject('projects/core-lib/ng-package.json')
   .withTsConfig('projects/core-lib/tsconfig.lib.json');
 
+async function ensureDirectoryLink(target, link) {
+  try {
+    await symlink(target, link, 'dir');
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    try {
+      if (await realpath(link) === await realpath(target)) return;
+    } catch (resolutionError) {
+      if (resolutionError.code !== 'ENOENT') throw resolutionError;
+    }
+    if (!(await lstat(link)).isSymbolicLink()) throw error;
+    await rm(link, { force: true });
+    await symlink(target, link, 'dir');
+  }
+}
+
 async function stage() {
   const nodeBuild = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'projects/core-lib/node/tsconfig.json'], { stdio: 'inherit' });
   if (nodeBuild.status !== 0) throw new Error('Node library compilation failed');
   const nodeModulesLink = 'dist/core-lib/node/node_modules';
-  try {
-    await symlink('../../../projects/core-lib/node/node_modules', nodeModulesLink, 'dir');
-  } catch (error) {
-    if (error.code !== 'EEXIST' || await realpath(nodeModulesLink) !== await realpath('projects/core-lib/node/node_modules')) throw error;
-  }
+  await ensureDirectoryLink('../../../projects/core-lib/node/node_modules', nodeModulesLink);
   await writeFile('dist/core-lib/node/package.json', '{"type":"commonjs"}\n');
   await copyFile('LICENCE', 'dist/core-lib/LICENCE');
   await mkdir('node_modules/@hmcts', { recursive: true });
   const link = 'node_modules/@hmcts/rpx-xui-core-lib';
-  try {
-    await symlink('../../dist/core-lib', link, 'dir');
-  } catch (error) {
-    if (error.code !== 'EEXIST' || await realpath(link) !== await realpath('dist/core-lib')) throw error;
-  }
+  await ensureDirectoryLink('../../dist/core-lib', link);
   console.log('Validation diagnostic build ready');
 }
 
