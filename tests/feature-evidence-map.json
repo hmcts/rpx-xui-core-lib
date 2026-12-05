@@ -3598,6 +3598,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "sharing cancellation returns to the case list without losing a pending addition",
+            "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
             "title": "sharing can remove a selected existing user from all cases",
             "feature": "selected-cases"
           },
