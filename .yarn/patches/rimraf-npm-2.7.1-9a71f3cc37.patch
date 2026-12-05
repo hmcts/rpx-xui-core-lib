@@ -1,0 +1,7 @@
+diff --git a/rimraf.js b/rimraf.js
+index a90ad029f3ece16f4e04dbdfa811a9498dddf8db..c51f691623861dd44a8ee022c47a853bbeef3d7b 100644
+--- a/rimraf.js
++++ b/rimraf.js
+@@ -77 +77 @@
+-    glob(p, options.glob, afterGlob)
++    glob.glob(p, options.glob).then(results => afterGlob(null, results), afterGlob)
