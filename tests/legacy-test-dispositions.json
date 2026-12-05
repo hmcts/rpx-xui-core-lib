@@ -188,8 +188,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-location/find-location.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
@@ -9182,6 +9181,61 @@
       },
       "consumerAcceptance": "pending",
       "gaps": ["The synthetic browser host does not certify consumer timezone, locale or route configuration."]
+    },
+    {
+      "id": "common-find-location-selection-and-reset",
+      "family": "common",
+      "contract": "Find-location renders its title, adds and removes selected locations, emits form changes, resets its search term on submission and unsubscribes on destruction.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-location/find-location.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "creates the component",
+            "displays the find-location title",
+            "adds and removes a location from the selected list",
+            "emits when the form control receives a new value",
+            "resets the search term on form submission and unsubscribes on destroy"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Staff Admin lookup uses service option objects and displays venue names, then resets on submission"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single location selection keeps its committed text on submission"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-location"],
+      "disposition": "redesign",
+      "rationale": "Core transfers the source selection, reset and submission behavior into real-browser journeys across multi-select, service-object and single-selection modes. The browser contracts are stronger than the original component smoke assertions; consumer endpoint and route integration remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-location/find-location.component.spec.ts",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib find-location maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic host does not certify a consuming application's location service endpoint, route configuration or locale behavior."]
     },
     {
       "id": "common-invitation-submit-without-payload",
