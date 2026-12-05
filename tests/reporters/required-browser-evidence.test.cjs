@@ -42,6 +42,9 @@ test('malformed and duplicate inventory and absent suite do not yield success', 
 
 const reviewedContracts = `query-details|query details presents the query, response and follow-up as readable tables
 query-details|query details shows the caseworker response name only to HMCTS and judiciary roles
+query-qualification|query qualification requires a choice and renders the selected detail
+query-qualification|query qualification renders Welsh content and falls back to English
+query-qualification|query qualification back navigation clears the selected option
 hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix
