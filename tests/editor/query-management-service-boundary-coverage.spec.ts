@@ -72,6 +72,23 @@ describe('Query-management service boundary coverage', () => {
     expect(service.fieldId).toBe('');
   });
 
+  it('extracts the selected collection and its existing message data', () => {
+    const { service } = createService();
+    const collection = {
+      partyName: 'Applicant',
+      roleOnCase: 'Claimant',
+      caseMessages: [{ id: 'message-1', value: { id: 'message-1', subject: 'Existing query' } }],
+    };
+
+    expect(service.setCaseQueriesCollectionData(
+      event([queryField('first', collection)]),
+      QueryCreateContext.NEW_QUERY,
+      details('CIVIL'),
+    )).toBe(true);
+    expect(service.fieldId).toBe('first');
+    expect(service.caseQueriesCollections).toEqual([collection]);
+  });
+
   it('uses the explicit first-page order ahead of a collection omitted from that page', () => {
     const { service } = createService();
     const ordered = event(
