@@ -1122,12 +1122,12 @@ test.describe('Wizard page browser contract', () => {
     }
   });
 
-  async function open(page) {
+  async function open(page, endButtonLabel = 'Send synthetic event') {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.goto('/');
-    await page.evaluate(() => globalThis.createWizardSubmissionHost());
+    await page.evaluate(label => globalThis.createWizardSubmissionHost(label), endButtonLabel);
     await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
       .toMatch(/\/synthetic-wizard\/details(?:\?|$)/);
     await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
@@ -1220,6 +1220,19 @@ test.describe('Wizard page browser contract', () => {
 
     await page.evaluate(() => globalThis.completeWizardSubmission());
     await expect.poll(async () => (await page.evaluate(() => globalThis.readWizardSubmissionState())).submissionCallbacks.length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('renders the default Submit label when the event has no custom button label', async ({ page }) => {
+    const errors = await open(page, null);
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+    await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

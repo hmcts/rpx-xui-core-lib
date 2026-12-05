@@ -44,14 +44,15 @@ function page(id: string, label: string, order: number, fields: CaseField[], con
     parsedShowCondition: ShowCondition.getInstance(condition)
   });
 }
-function eventTrigger(): CaseEventTrigger {
+function eventTrigger(endButtonLabel: string | null): CaseEventTrigger {
   const note = field('note', 'Unrelated note', 'Text', 'Saved note');
   const showExtra = field('showExtra', 'Show extra details', 'YesOrNo', 'No');
   const extra = field('extra', 'Extra detail', 'Text', '');
   const finalNote = field('finalNote', 'Final note', 'Text', '');
   return Object.assign(new CaseEventTrigger(), {
     id: 'update', name: 'Synthetic wizard event', event_token: 'synthetic-wizard-token',
-    show_summary: true, show_event_notes: false, can_save_draft: false, end_button_label: 'Send synthetic event',
+    show_summary: true, show_event_notes: false, can_save_draft: false,
+    ...(endButtonLabel === null ? {} : { end_button_label: endButtonLabel }),
     case_fields: [note, showExtra, extra, finalNote],
     wizard_pages: [page('details', 'Details', 1, [note, showExtra]),
       page('extra', 'Extra details', 2, [extra], 'showExtra="Yes"'),
@@ -111,7 +112,7 @@ const syntheticApi: HttpInterceptorFn = request => {
   return throwError(() => new Error('Unexpected API transport request in the synthetic wizard fixture'));
 };
 
-export async function createWizardSubmissionHost(): Promise<void> {
+export async function createWizardSubmissionHost(endButtonLabel: string | null = 'Send synthetic event'): Promise<void> {
   fixture?.destroy();
   fixture?.nativeElement.remove();
   TestBed.resetTestingModule();
@@ -123,7 +124,7 @@ export async function createWizardSubmissionHost(): Promise<void> {
   if (!document.querySelector('base')) {
     const base = document.createElement('base'); base.href = '/'; document.head.prepend(base);
   }
-  const trigger = eventTrigger();
+  const trigger = eventTrigger(endButtonLabel);
   await TestBed.configureTestingModule({
     imports: [CommonModule, MatDialogModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CaseEditorModule, SearchFiltersModule, LoadingModule,
       RpxTranslationModule.forRoot({ baseUrl: '/synthetic-translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }),

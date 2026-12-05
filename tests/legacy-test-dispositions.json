@@ -11807,7 +11807,15 @@
             "readOnlySummaryFieldsToDisplayExists returns false when no field is configured; the duplicated upstream assertion is consolidated into one Core contract",
             "should sort case fields with show_summary_content_option",
             "should disable submit button, previous button and cancel link when isSubmitting is set to true",
-            "should enable submit button, previous button and cancel link when isSubmitting is set to false"
+            "should enable submit button, previous button and cancel link when isSubmitting is set to false",
+            "checkYourAnswerFieldsToDisplayExists honours false/null show_summary and visible field configuration",
+            "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
+            "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
+            "missing end_button_label renders the default Submit action in the routed editor",
+            "metadata fields retain their values in the review submission context",
+            "unresolved placeholder detection distinguishes placeholder strings from ordinary and non-string values",
+            "existing flags are not duplicated when the current submission already contains them",
+            "an absent initial flag snapshot preserves current flag details"
           ]
         }
       ],
@@ -11827,13 +11835,33 @@
             "title": "case edit review disables its actions while submission is in progress",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract does not duplicate a flag already present in the current submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the default Submit label when the event has no custom button label",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the two equivalent no-summary-field assertions and exercises submitting state through the real routed editor, rendered controls and a pending consumer Observable. The mapping covers six distinct assertions from the source suite; no case-count parity is claimed.",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and button labels. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
         "tests/editor/case-edit-submit-coverage.spec.ts",
@@ -11849,7 +11877,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This cross-references six distinct assertions from the 55 active source cases; the remaining 49 source cases have not been reconciled case by case.",
+        "The 55 active source cases still need a stable case-by-case reconciliation; duplicate source titles prevent treating grouped scenarios as a one-to-one count.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     }

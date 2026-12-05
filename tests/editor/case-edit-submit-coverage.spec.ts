@@ -152,12 +152,29 @@ describe('CaseEditSubmitComponent public behavior', () => {
     const flag = { field_type: { type: 'FlagLauncher' }, display_context_parameter: '#ARGUMENT(UPDATE,EXTERNAL)' };
     component.eventTrigger = Object.assign(eventTrigger, { case_fields: [flag] });
     expect(component['getPageTitle']()).toBe('Review support request');
-    flag.display_context_parameter = '#ARGUMENT(CREATE,EXTERNAL)';
-    expect(component['getPageTitle']()).toBe('Review support request');
-    flag.display_context_parameter = '#ARGUMENT(UPDATE,INTERNAL)';
-    expect(component['getPageTitle']()).toBe('Review flag details');
+    for (const displayContextParameter of [
+      '#ARGUMENT(CREATE,EXTERNAL)',
+      '#ARGUMENT(CREATE)',
+      '#ARGUMENT(UPDATE)',
+      '#ARGUMENT(CREATE,VERSION2.1)',
+      '#ARGUMENT(UPDATE,VERSION2.1)'
+    ]) {
+      flag.display_context_parameter = displayContextParameter;
+      expect(component['getPageTitle']()).toBe(
+        displayContextParameter.includes('EXTERNAL') ? 'Review support request' : 'Review flag details'
+      );
+    }
     component.eventTrigger.case_fields = [];
     expect(component['getPageTitle']()).toBe('Check your answers');
+  });
+
+  it('detects unresolved placeholder text only when a string contains a placeholder', () => {
+    const { component } = createComponent();
+    component.PLACEHOLDER_PATTERN = /\$\{[a-zA-Z0-9_.\][]+\}/;
+
+    expect(component['hasUnresolvedPlaceholder']('${completionNextStep}')).toBe(true);
+    expect(component['hasUnresolvedPlaceholder']('Submit')).toBeFalsy();
+    expect(component['hasUnresolvedPlaceholder'](null as never)).toBeFalsy();
   });
 
   it('compares summary fields by configured order, including zero and missing order', () => {
@@ -171,6 +188,10 @@ describe('CaseEditSubmitComponent public behavior', () => {
   it('shows event notes only for enabled non-solicitor non-flag journeys', () => {
     const { component, eventTrigger, caseEdit } = createComponent();
     component.eventTrigger = Object.assign(eventTrigger, { show_event_notes: false });
+    expect(component.showEventNotes()).toBe(false);
+    component.eventTrigger.show_event_notes = null;
+    expect(component.showEventNotes()).toBe(false);
+    component.eventTrigger.show_event_notes = undefined;
     expect(component.showEventNotes()).toBe(false);
     component.eventTrigger.show_event_notes = true;
     component.profile = { isSolicitor: () => false } as never;
@@ -186,12 +207,18 @@ describe('CaseEditSubmitComponent public behavior', () => {
     const { component, eventTrigger } = createComponent();
     component.eventTrigger = Object.assign(eventTrigger, { show_summary: false });
     expect(component.checkYourAnswerFieldsToDisplayExists()).toBe(false);
-    component.eventTrigger.show_summary = null;
-    component.wizard = { pages: [{ case_fields: [{ id: 'shown', show_summary_change_option: true }] }] } as never;
+
     vi.spyOn(component, 'isShown').mockReturnValue(true);
-    expect(component.checkYourAnswerFieldsToDisplayExists()).toBe(true);
-    vi.spyOn(component, 'canShowFieldInCYA').mockReturnValue(false);
+    component.eventTrigger.show_summary = true;
+    component.wizard = { pages: [{ case_fields: [] }] } as never;
     expect(component.checkYourAnswerFieldsToDisplayExists()).toBe(false);
+    component.wizard.pages[0].case_fields = [{ id: 'hidden', show_summary_change_option: false }] as never;
+    expect(component.checkYourAnswerFieldsToDisplayExists()).toBe(false);
+    component.wizard.pages[0].case_fields = [{ id: 'shown', show_summary_change_option: true }] as never;
+    expect(component.checkYourAnswerFieldsToDisplayExists()).toBe(true);
+
+    component.eventTrigger.show_summary = null;
+    expect(component.checkYourAnswerFieldsToDisplayExists()).toBe(true);
   });
 
   it('reports read-only summary fields and delegates label and editability checks', () => {

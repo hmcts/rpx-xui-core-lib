@@ -2528,6 +2528,9 @@
           "CaseEditSubmitComponent public behavior shows event notes only for enabled non-solicitor non-flag journeys",
           "CaseEditSubmitComponent public behavior submits the current event, form and case details after valid summary fields",
           "CaseEditSubmitComponent public behavior uses case details for fields and title, with safe empty title and cancel labels",
+          "CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder",
+          "Case edit submit review and completion contract does not duplicate a flag already present in the current submission",
+          "Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details",
           "Organisation search migration contract caps results at one hundred and does not duplicate exact results in the word-match phase",
           "Organisation search migration contract matches searches across every supported organisation address and identity field",
           "Organisation search migration contract preselects the user organisation when configured and inherits the parent hidden-value policy",
@@ -6343,6 +6346,11 @@
           {
             "projectName": "chromium",
             "title": "case edit review disables its actions while submission is in progress",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
           }
         ]

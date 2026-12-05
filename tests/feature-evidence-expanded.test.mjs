@@ -256,3 +256,21 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.gaps.some(gap => /Case-by-case assertion parity .* remains open/.test(gap)));
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
+
+test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
+  const expected = [
+    ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
+    ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
+    ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
+    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }]
+  ];
+
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
+  for (const [lane, id] of expected) {
+    assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
+  }
+  assert.ok(group?.gaps.some(gap => /55 active source cases still need a stable case-by-case reconciliation/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
+});
