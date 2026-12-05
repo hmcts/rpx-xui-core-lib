@@ -1668,6 +1668,21 @@
         "projectName": "chromium",
         "title": "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
         "feature": "typed-fields"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification requires a choice and renders the selected detail",
+        "feature": "query-qualification"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification renders Welsh content and falls back to English",
+        "feature": "query-qualification"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification back navigation clears the selected option",
+        "feature": "query-qualification"
       }
     ]
   },

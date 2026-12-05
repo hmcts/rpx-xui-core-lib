@@ -318,7 +318,10 @@ reference-writers|reference writers preserve manual and looked-up address values
 collection-editor|collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
-typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership`.split('\n').map(row => {
+typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+query-qualification|query qualification requires a choice and renders the selected detail
+query-qualification|query qualification renders Welsh content and falls back to English
+query-qualification|query qualification back navigation clears the selected option`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
