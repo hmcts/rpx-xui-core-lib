@@ -299,7 +299,7 @@
       "case sharing undoes a pending share across every case without changing unrelated user decisions",
       "judicial display name uses name and email when fullName is absent",
       "work-type keyboard guard allows letters and blocks numeric input",
-      "work-type keyboard guard retains legacy navigation and editing keys",
+      "work-type keyboard guard allows normal editing and autocomplete navigation keys",
       "work-type keyboard guard falls back to alphabetic and numeric key codes"
     ]
   },
@@ -2223,6 +2223,12 @@
       {
         "projectName": "chromium",
         "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "SearchWorkType supports Home, End and Delete while editing",
         "feature": "task-lookups",
         "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
       },
@@ -5707,7 +5713,8 @@
       "Wizard model original assertion parity skips a hidden middle page in both navigation directions",
       "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
       "Event start guard case identity rejects activation when refreshed case details are unavailable",
-      "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+      "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
+      "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
     ]
   },
   "cookieBannerUnit": {

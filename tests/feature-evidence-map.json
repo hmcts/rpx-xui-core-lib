@@ -1962,7 +1962,7 @@
           "uncached task-name request uses the same endpoint and leaves storage untouched",
           "work-type disable state honors the field-level flag regardless of input binding order",
           "work-type keyboard guard allows letters and blocks numeric input",
-          "work-type keyboard guard retains legacy navigation and editing keys",
+          "work-type keyboard guard allows normal editing and autocomplete navigation keys",
           "work-type keyboard guard falls back to alphabetic and numeric key codes"
         ],
         "browser": [
@@ -2048,6 +2048,11 @@
           {
             "projectName": "chromium",
             "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "SearchWorkType supports Home, End and Delete while editing",
             "feature": "task-lookups"
           }
         ],
@@ -5749,6 +5754,9 @@
             "projectName": "chromium",
             "title": "an empty response is rejected while the original query remains visible"
           }
+        ],
+        "editorUnit": [
+          "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
         ]
       }
     },

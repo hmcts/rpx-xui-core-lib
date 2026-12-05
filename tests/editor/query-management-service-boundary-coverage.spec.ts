@@ -94,6 +94,24 @@ describe('Query-management service boundary coverage', () => {
     expect(service.fieldId).toBe('');
   });
 
+  it('logs the jurisdiction context and fails closed for unsupported multiple collections', () => {
+    const { service } = createService();
+    const logError = vi.spyOn(service['logger'], 'error');
+
+    expect(service.setCaseQueriesCollectionData(
+      event([queryField('first'), queryField('second')]),
+      QueryCreateContext.NEW_QUERY,
+      details('PUBLICLAW'),
+    )).toBe(false);
+
+    expect(service.fieldId).toBe('');
+    expect(service.caseQueriesCollections).toEqual([]);
+    expect(logError).toHaveBeenCalledWith(
+      'Multiple CaseQueriesCollections are not supported yet for this jurisdiction.',
+      { jurisdictionId: 'PUBLICLAW' },
+    );
+  });
+
   it('accepts the single eligible field but leaves its collection empty when the value is not a collection object', () => {
     const { service } = createService();
 

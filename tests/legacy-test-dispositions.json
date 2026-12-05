@@ -5050,10 +5050,22 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/query-management.service.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (frozen source runner; not executed by this Core validation)",
           "scenarios": [
-            "A response to a matched message appends one reply while preserving the original case message."
-          ]
+            "Single-field extraction keeps the selected collection and its case-message data.",
+            "Multiple collection selection follows the lowest first-page wizard order.",
+            "Unsupported PUBLICLAW collection selection logs jurisdiction context and fails closed.",
+            "Missing field ID routes payload generation to service-down and throws the documented error.",
+            "A new query creates a collection with the supplied author identity.",
+            "Responding to a matched message appends a reply while preserving the original message.",
+            "Private wizard-order helper returns the lowest-order collection.",
+            "One skipped HMCTS persistence case remains excluded because the source test is disabled."
+          ],
+          "sourceSpecSha256": "8441bd77764208e0a9db3dfff540135c2886990f23b1078e079bf5c745621980",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 1
+          }
         }
       ],
       "core": [
@@ -5116,6 +5128,22 @@
         {
           "lane": "editorUnit",
           "id": "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management case-isolation contract chooses the earliest eligible collection on a civil new-query journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage rejects payload generation when no field was resolved and routes to service down"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage uses the supplied author name when creating a collection without existing messages"
         }
       ],
       "entryPoints": [
@@ -5123,7 +5151,7 @@
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "redesign",
-      "rationale": "Exercise the real public Toolkit writer components and templates in a local synthetic host, then assert validation and emitted collection payloads through Chromium. The existing component contracts remain complementary; these browser journeys prove the rendered form and serialization path together.",
+      "rationale": "Exercise the real public Toolkit writer components and templates in a local synthetic host, then assert validation and emitted collection payloads through Chromium. The existing component contracts remain complementary; these browser journeys prove the rendered form and serialization path together. The service-level source suite also cross-references seven active cases to existing Core editor-unit and browser contracts; this is scenario mapping, not a one-to-one assertion count. One disabled upstream HMCTS-status test is excluded.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.positive.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.negative.spec.ts",
@@ -5136,7 +5164,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The host uses fictional data and mocked local case services; it does not prove CCD persistence, consumer routes, real authorization or translated production content."
+        "The host uses fictional data and mocked local case services; it does not prove CCD persistence, consumer routes, real authorization or translated production content.",
+        "The source test expects an undefined fieldId for unsupported PUBLICLAW; Core clears stale state to an empty string and now verifies the same fail-closed decision plus jurisdiction logging. Consumers requiring the undefined representation have not accepted a contract change."
       ]
     },
     {
@@ -10168,7 +10197,7 @@
     {
       "id": "common-search-work-type-keyboard-guard",
       "family": "common",
-      "contract": "SearchWorkType preserves the legacy keyboard input whitelist and legacy key-code fallback.",
+      "contract": "Core extends CommonLib keyboard handling to permit standard editing and autocomplete navigation keys while retaining numeric-key rejection and key-code fallback.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
@@ -10187,7 +10216,7 @@
         },
         {
           "lane": "unit",
-          "id": "work-type keyboard guard retains legacy navigation and editing keys"
+          "id": "work-type keyboard guard allows normal editing and autocomplete navigation keys"
         },
         {
           "lane": "unit",
@@ -10201,13 +10230,22 @@
             "feature": "task-lookups",
             "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType supports Home, End and Delete while editing",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/search-work-type"
       ],
       "disposition": "redesign",
-      "rationale": "The behavioral guard is restored from CommonLib and covered at both the direct helper boundary and browser input boundary. Other SearchWorkType source assertions remain outside this scoped claim.",
+      "rationale": "Core intentionally extends the pinned CommonLib allowlist: ArrowUp, ArrowDown, Delete, Home, End and Escape are allowed so the autocomplete and normal text editing remain usable; letters stay allowed and numeric input stays blocked. These keys were blocked by the source allowlist. This is a documented compatibility improvement, not exact key-whitelist parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
         "projects/core-lib/ui/search-work-type/search-work-type.component.ts",
@@ -10222,6 +10260,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
+        "The browser regression covers Home, End and Delete in a synthetic host; real consuming application behavior and accessibility acceptance remain pending.",
         "This group covers the keyboard guard only; it does not claim full parity for every SearchWorkType component unit assertion."
       ]
     },

@@ -46,6 +46,25 @@ test('SearchWorkType waits for the minimum term and prevents numeric input', asy
   await expect(input).toHaveValue('Review case');
 });
 
+test('SearchWorkType supports Home, End and Delete while editing', async ({ page }) => {
+  await page.goto('/task-lookups');
+  const input = page.locator('#inputWorkTypeSearch');
+  await input.fill('Review');
+
+  await input.press('Home');
+  await input.press('X');
+  await expect(input).toHaveValue('XReview');
+
+  await input.press('End');
+  await input.press('Space');
+  await input.pressSequentially('case');
+  await expect(input).toHaveValue('XReview case');
+
+  await input.press('Home');
+  await input.press('Delete');
+  await expect(input).toHaveValue('Review case');
+});
+
 test('task-name shows no-results only after an empty successful response', async ({ page }) => {
   await page.goto('/task-lookups'); const input = page.locator('#inputSelectTaskName');
   await input.fill('missing'); await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(1);

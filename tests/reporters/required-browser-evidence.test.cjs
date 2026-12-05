@@ -360,6 +360,7 @@ pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks
 task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
+task-lookups|SearchWorkType supports Home, End and Delete while editing
 ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];

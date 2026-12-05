@@ -83,7 +83,9 @@ export class SearchWorkTypeComponent implements OnInit {
     if (event.key !== undefined) {
       pressed = event.key;
       if (pressed.length > 1) {
-        return ['Tab', 'ArrowRight', 'ArrowLeft', 'Backspace', 'Enter'].includes(pressed);
+        return [
+          'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace', 'Delete', 'Home', 'End', 'Enter', 'Escape'
+        ].includes(pressed);
       }
     } else if (event.keyCode !== undefined) {
       pressed = String.fromCharCode(event.keyCode);

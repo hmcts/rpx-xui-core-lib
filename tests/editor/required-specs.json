@@ -2369,5 +2369,6 @@
   "Wizard model original assertion parity skips a hidden middle page in both navigation directions",
   "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
   "Event start guard case identity rejects activation when refreshed case details are unavailable",
-  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
+  "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
 ]

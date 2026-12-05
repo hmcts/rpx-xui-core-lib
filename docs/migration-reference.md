@@ -573,6 +573,8 @@ The local `/query-writer?mode=raise|respond|followup` gallery renders the public
 
 Run the focused slice with `QUERY_DETAILS_OUTPUT_DIR=/private/tmp/core-query-writer yarn playwright test -c tests/browser/query-details/focused.config.mjs`; it builds the package and test host before Chromium starts. Traces are retained for failures. This local host does not contact CCD or prove application routing, server-side authorization, persistence, or production-language content; consumer acceptance remains outstanding.
 
+Core clears `QueryManagementService.fieldId` to an empty string when collection selection fails; the pinned Toolkit source test expects `undefined`. Clearing stale state prevents a previous case's field from being reused, and payload generation still throws and routes to service-down. This representation difference needs consumer-owner acceptance before cutover.
+
 ### Source compatibility and local verification
 
 Core keeps feature imports separate. Consolidating the repositories does not require an application to import the whole library. Use the entry that owns the required contract; matching class names do not always mean matching APIs.
@@ -750,3 +752,7 @@ Core synchronizes the rendered editor with its sanitized saved value, including 
 Angle-bracket drafting text is distinguished from actual HTML. Ordinary encoded placeholders such as `<date on which the order was made>` remain usable; actual active markup, unsafe URLs and obfuscated payloads remain rejected or sanitized. Word paste uses explicit heading class tokens or outline metadata; incidental class substrings such as `word-heading` and a large-font descendant alone no longer turn a whole body paragraph into a heading. A smaller explicit child font overrides inherited large-font styling. Verify document-generation formatting during consumer adoption.
 
 A rich-text field inside a collection takes its accessible name from the owning row legend when its own label is empty. Removing a row updates the surviving editor's ID and name association without replacing its DOM or losing its content. These synthetic-host contracts do not replace screen-reader or real consumer acceptance.
+
+## Work-type search editing keys
+
+Core allows ArrowUp and ArrowDown for autocomplete navigation, Home and End for caret movement, Delete for forward deletion, and Escape for closing the suggestion panel. CommonLib's pinned guard blocked these keys and prevented their browser defaults. Core continues to reject numeric input. This intentional compatibility improvement has unit and Chromium evidence; consuming applications still need to verify their autocomplete keyboard behavior.

@@ -301,13 +301,12 @@ test('work-type keyboard guard allows letters and blocks numeric input', () => {
   assert.deepEqual(prevented, ['1']);
 });
 
-test('work-type keyboard guard retains legacy navigation and editing keys', () => {
+test('work-type keyboard guard allows normal editing and autocomplete navigation keys', () => {
   const component = new SearchWorkTypeComponent(taskService({ searchWorkTypes() { return new Subject(); } }));
 
-  for (const key of ['Tab', 'ArrowLeft', 'ArrowRight', 'Backspace', 'Enter']) {
+  for (const key of ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete', 'Home', 'End', 'Enter', 'Escape']) {
     assert.equal(component.isCharacterValid(keyboardEvent({ key })), true, `${key} should remain available`);
   }
-  assert.equal(component.isCharacterValid(keyboardEvent({ key: 'ArrowDown' })), false);
 });
 
 test('work-type keyboard guard falls back to alphabetic and numeric key codes', () => {
