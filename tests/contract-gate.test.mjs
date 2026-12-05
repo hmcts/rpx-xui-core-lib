@@ -455,6 +455,7 @@ const addedBrowserJourneys = [
   "query qualification back navigation restores the saved selection",
   "sharing can remove one assignee when another remains assigned",
   "sharing cancellation returns to the case list without losing a pending addition",
+  "sharing cancellation preserves a pending addition on another case",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",
