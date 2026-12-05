@@ -642,8 +642,7 @@
         },
         {
           "path": "playwright_tests/tests/address-lookup.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/advanced-fields.negative.spec.ts",
@@ -9330,6 +9329,41 @@
       },
       "consumerAcceptance": "pending",
       "gaps": ["The synthetic browser host does not certify consumer-specific service options, endpoint data or route configuration."]
+    },
+    {
+      "id": "toolkit-address-lookup-recovery",
+      "family": "toolkit",
+      "contract": "Address lookup recovers after an unavailable service: a failed postcode lookup leaves the control usable, and a later successful lookup can be selected and written to the document values.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/address-lookup.negative.spec.ts",
+          "runner": "Pinned Toolkit Playwright baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": ["recovers from an unavailable address service with a successful lookup"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "address lookup recovers after an unavailable service and a later successful lookup"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/address"],
+      "disposition": "redesign",
+      "rationale": "Core now carries the Toolkit recovery journey in its local browser host, preserving retryability and the selected public address model. The host uses synthetic address responses; consumer endpoints and application document wiring remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/address-lookup.negative.spec.ts",
+        "tests/browser/address/address.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit address maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic host does not certify the consuming application's address endpoint or CCD document schema."]
     },
     {
       "id": "common-invitation-submit-without-payload",

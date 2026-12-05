@@ -61,6 +61,28 @@ test('address lookup presents the empty state after an unsuccessful request', as
   await expect(page.getByTestId('selected-count')).toHaveText('0');
 });
 
+test('address lookup recovers after an unavailable service and a later successful lookup', async ({ page }) => {
+  await page.route('**/external/addresses?postcode=*', route => {
+    const postcode = new URL(route.request().url()).searchParams.get('postcode');
+    if (postcode === 'SW1A3AA') return route.fulfill({ status: 500, body: 'unavailable' });
+    return route.fulfill({ json: { results: [{ DPA: {
+      CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '1', THOROUGHFARE_NAME: 'TEST STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 1AA',
+    } }] } });
+  });
+  await page.goto('/address');
+  await page.getByLabel('Enter a UK postcode').fill('SW1A 3AA');
+  await page.getByRole('button', { name: 'Find address' }).click();
+  await expect(page.getByLabel('Select an address')).toHaveText('No address found');
+  await expect(page.getByRole('button', { name: 'Find address' })).toBeEnabled();
+
+  await page.getByLabel('Enter a UK postcode').fill('SW1A 1AA');
+  await page.getByRole('button', { name: 'Find address' }).click();
+  await page.getByLabel('Select an address').selectOption({ label: '1 Test Street, London' });
+  await expect(page.getByTestId('address-value')).toContainText('1 Test Street');
+  await expect(page.getByTestId('address-value')).toContainText('SW1A 1AA');
+  await expect(page.getByTestId('selected-count')).toHaveText('1');
+});
+
 test('an empty lookup is not selectable and emits no address selection', async ({ page }) => {
   await page.route('**/external/addresses?postcode=*', route => route.fulfill({ json: { results: [] } }));
   await page.goto('/address');

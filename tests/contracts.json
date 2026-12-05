@@ -1400,6 +1400,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "address lookup recovers after an unavailable service and a later successful lookup",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "blank postcode shows an error without issuing a lookup",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
