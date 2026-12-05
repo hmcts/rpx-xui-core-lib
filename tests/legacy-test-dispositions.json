@@ -162,8 +162,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/checkbox-list/checkbox-list.component.spec.ts",
@@ -9081,6 +9080,48 @@
       "gaps": [
         "The browser host uses the Core entry point and does not certify an adopting application's actual Dynatrace or translation configuration."
       ]
+    },
+    {
+      "id": "common-accessibility-statement-rendering",
+      "family": "common",
+      "contract": "The accessibility statement renders through the Core entry point, selects the application context, exposes service links and translates its visible heading.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": ["creates the AccessibilityComponent"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accessibility statement selects the application context and exposes service links"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accessibility statement translates its visible heading"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/accessibility"],
+      "disposition": "redesign",
+      "rationale": "The original smoke assertion is covered by stronger real-browser rendering, translation and link assertions against the selective Core entry point. Consumer routing and application-specific accessibility acceptance remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
+        "tests/browser/accessibility/accessibility.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib accessibility maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic Core host does not certify an adopting application's route configuration or end-to-end accessibility statement content."]
     },
     {
       "id": "common-invitation-submit-without-payload",
