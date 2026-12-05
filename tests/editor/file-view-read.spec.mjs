@@ -95,3 +95,20 @@ test('hides Change folder for a read-only document', async ({ page }) => {
   await expect(page.locator('.overlay-menu__item')).toHaveCount(3);
   await expect(page.getByText('Change folder', { exact: true })).toHaveCount(0);
 });
+
+test('renders the service error page when case-file categories cannot be loaded', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/?file-view-read&case-file=unavailable');
+
+  await expect(page.getByRole('heading', { name: 'Sorry, there is a problem with the service' })).toBeVisible();
+  await expect(page.getByText('Try again later.')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('renders an empty case-file shell when no categories or documents are returned', async ({ page }) => {
+  await page.goto('/?file-view-read&case-file=empty');
+
+  await expect(page.getByRole('heading', { name: 'Case file' })).toBeVisible();
+  await expect(page.locator('ccd-case-file-view-field').getByRole('treeitem')).toHaveCount(0);
+});

@@ -5766,6 +5766,14 @@
         "editorDrivers": [
           {
             "projectName": "chromium",
+            "title": "renders the service error page when case-file categories cannot be loaded"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders an empty case-file shell when no categories or documents are returned"
+          },
+          {
+            "projectName": "chromium",
             "title": "downloads the selected case document with its original filename and bytes"
           },
           {

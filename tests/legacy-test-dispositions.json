@@ -5944,6 +5944,20 @@
         {
           "lane": "editorUnit",
           "id": "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the service error page when case-file categories cannot be loaded"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders an empty case-file shell when no categories or documents are returned"
+          }
         }
       ],
       "entryPoints": [

@@ -2931,6 +2931,16 @@
       },
       {
         "projectName": "chromium",
+        "title": "renders the service error page when case-file categories cannot be loaded",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders an empty case-file shell when no categories or documents are returned",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "opens the move-folder dialog from an authorized document menu",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
