@@ -172,8 +172,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/cookie-banner/cookie-banner.component.spec.ts",
@@ -8952,6 +8951,55 @@
       "gaps": [
         "The local browser journey uses a synthetic message receiver and does not test the separate Media Viewer application or consuming-app route configuration.",
         "This mapping covers the Media Viewer cases in one Toolkit service spec, not every other upload, storage and URL-rewrite assertion in that spec."
+      ]
+    },
+    {
+      "id": "common-contact-details-rendering",
+      "family": "common",
+      "contract": "Contact details render configured title, badge, contact channels and opening times, while omitting absent optional values.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should display html based on data",
+            "should not display html when data is missing"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "contact details show optional fields and translate labels"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "contact links are keyboard reachable and remain accessible through data changes"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/contact-details"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
+        "tests/browser/contact/contact.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib contact-details maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration."
       ]
     },
     {
