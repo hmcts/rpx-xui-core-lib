@@ -2931,6 +2931,16 @@
       },
       {
         "projectName": "chromium",
+        "title": "renders the service error page when case-file categories cannot be loaded",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders an empty case-file shell when no categories or documents are returned",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "opens the move-folder dialog from an authorized document menu",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
@@ -3739,6 +3749,8 @@
       "Event completion migration contract retains the existing client context storage key",
       "Case notifier migration contract refreshes the cached case and emits its basic fields",
       "Case notifier migration contract propagates failed loads without replacing the last case",
+      "Case notifier migration contract recovers from a failed refresh and publishes the next successful case",
+      "Case notifier migration contract publishes an empty initial state and replaces it on each successful refresh",
       "Case notifier migration contract uses the existing CasesService injection token and a single notifier instance",
       "Event completion migration contract removes only the user task from client context",
       "Case notifier migration contract exports the same injection tokens from both public entry points",
@@ -4422,6 +4434,8 @@
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503",
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504",
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500",
+      "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
+      "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
       "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
       "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header",
       "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions",
