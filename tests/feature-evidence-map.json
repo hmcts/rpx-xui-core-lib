@@ -4531,6 +4531,41 @@
           {
             "projectName": "chromium",
             "title": "GOV.UK controls preserve CommonLib raw labels when the language changes"
+      },
+      {
+        "projectName": "chromium",
+        "title": "form controls keep select and keyboard textarea edits isolated",
+        "feature": "form-controls"
+      },
+      {
+        "projectName": "chromium",
+        "title": "supplied control errors render and clear",
+        "feature": "form-controls"
+      },
+      {
+        "projectName": "chromium",
+        "title": "valid date updates parent values and validity",
+        "feature": "form-controls"
+      },
+      {
+        "projectName": "chromium",
+        "title": "impossible date exposes the library validation message",
+        "feature": "form-controls"
+      },
+      {
+        "projectName": "chromium",
+        "title": "correcting an impossible date restores validity",
+        "feature": "form-controls"
+      },
+      {
+        "projectName": "chromium",
+        "title": "optional date remains valid after clearing all fields",
+        "feature": "form-controls"
+      },
+      {
+        "projectName": "chromium",
+        "title": "file upload supports metadata, clear and reselect",
+        "feature": "form-controls"
           }
         ],
         "package": [

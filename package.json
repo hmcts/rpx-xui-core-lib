@@ -135,7 +135,7 @@
   },
   "resolutions": {
     "tar": "npm:8.0.4",
-    "cross-spawn": "7.1.0",
+    "cross-spawn": "7.1.1",
     "engine.io-client@npm:6.6.8/ws": "8.23.0",
     "@hmcts/media-viewer@npm:4.2.49": "patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch",
     "@ngxmc/datetime-picker@npm:20.1.0": "patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch",
@@ -154,6 +154,7 @@
     "jest-runtime@npm:30.5.2/glob": "14.0.7",
     "test-exclude@npm:7.0.2/glob": "14.0.7",
     "test-exclude@npm:7.0.2/minimatch": "11.0.10",
+    "glob@npm:14.0.7/minimatch": "11.0.10",
     "jest-config@npm:30.5.2/deepmerge": "npm:@shivammathur/deepmerge@4.3.2",
     "ngx-markdown@npm:20.1.0/katex": "0.19.1",
     "mermaid@npm:11.17.2/katex": "0.19.1",

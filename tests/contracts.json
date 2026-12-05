@@ -1691,6 +1691,48 @@
       },
       {
         "projectName": "chromium",
+        "title": "form controls keep select and keyboard textarea edits isolated",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "supplied control errors render and clear",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "valid date updates parent values and validity",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "impossible date exposes the library validation message",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "correcting an impossible date restores validity",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "optional date remains valid after clearing all fields",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "file upload supports metadata, clear and reselect",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "generic pagination disables next after the final result page",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"
