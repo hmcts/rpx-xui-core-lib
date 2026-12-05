@@ -5243,7 +5243,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "query qualification back navigation clears the selected option"
+            "title": "query qualification back navigation restores the saved selection"
           }
         ],
         "editorUnit": [

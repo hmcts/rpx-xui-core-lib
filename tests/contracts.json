@@ -329,7 +329,7 @@
       },
       {
         "projectName": "chromium",
-        "title": "query qualification back navigation clears the selected option",
+        "title": "query qualification back navigation restores the saved selection",
         "feature": "query-qualification",
         "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
       },
