@@ -960,6 +960,11 @@
             "projectName": "chromium",
             "title": "non-heading label preserves supplied text when language changes",
             "feature": "ui-primitives"
+          },
+          {
+            "projectName": "chromium",
+            "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+            "feature": "ui-primitives"
           }
         ]
       }
@@ -1955,7 +1960,10 @@
           "task-name uses the cached result for an unaffected service after incompatible data",
           "task-name setting the same service preserves an active lookup",
           "uncached task-name request uses the same endpoint and leaves storage untouched",
-          "work-type disable state honors the field-level flag regardless of input binding order"
+          "work-type disable state honors the field-level flag regardless of input binding order",
+          "work-type keyboard guard allows letters and blocks numeric input",
+          "work-type keyboard guard allows normal editing and autocomplete navigation keys",
+          "work-type keyboard guard falls back to alphabetic and numeric key codes"
         ],
         "browser": [
           {
@@ -2036,6 +2044,16 @@
           {
             "projectName": "chromium",
             "title": "task-name legacy focus id remains stable after the component is recreated"
+          },
+          {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "SearchWorkType supports Home, End and Delete while editing",
+            "feature": "task-lookups"
           }
         ],
         "package": [
@@ -2170,7 +2188,15 @@
           "Case resolver navigation-dependent recovery contract sends an ordinary case 404 to no results rather than using stale event-submit history",
           "Case resolver navigation-dependent recovery contract routes a non-404 failure through error and role-specific default pages while preserving the error",
           "Case service original assertion parity classifies both incomplete event statuses while rejecting complete and unknown statuses",
-          "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result"
+          "Case service original assertion parity rejects an event trigger when profile loading fails without announcing or caching an incomplete result",
+          "Case edit task completion boundary contracts does not match when no task is present",
+          "Case edit task completion boundary contracts does not match a task from another case",
+          "Case edit task completion boundary contracts retains the current task when different-event metadata belongs to another task id",
+          "Case edit task completion boundary contracts clears completion metadata from a different event while preserving client language",
+          "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language",
+          "Case edit task completion boundary contracts retains a matching task exactly at the 24-hour completion boundary",
+          "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
+          "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user"
         ],
         "editorDrivers": [
           {
@@ -2502,6 +2528,9 @@
           "CaseEditSubmitComponent public behavior shows event notes only for enabled non-solicitor non-flag journeys",
           "CaseEditSubmitComponent public behavior submits the current event, form and case details after valid summary fields",
           "CaseEditSubmitComponent public behavior uses case details for fields and title, with safe empty title and cancel labels",
+          "CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder",
+          "Case edit submit review and completion contract does not duplicate a flag already present in the current submission",
+          "Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details",
           "Organisation search migration contract caps results at one hundred and does not duplicate exact results in the word-match phase",
           "Organisation search migration contract matches searches across every supported organisation address and identity field",
           "Organisation search migration contract preselects the user organisation when configured and inherits the parent hidden-value policy",
@@ -3873,6 +3902,26 @@
           },
           {
             "projectName": "chromium",
+            "title": "address lookup recovers after an unavailable service and a later successful lookup",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
+            "title": "blank postcode shows an error without issuing a lookup",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
+            "title": "an empty lookup is not selectable and emits no address selection",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
+            "title": "manual international entry updates the form and switches country and postcode fields",
+            "feature": "address"
+          },
+          {
+            "projectName": "chromium",
             "title": "address entry has no automated accessibility violations",
             "feature": "address"
           }
@@ -5158,6 +5207,8 @@
       "feature": "Case editor: event trigger resolution",
       "contracts": {
         "editorUnit": [
+          "Editor alert migration contract maps success and warning alert types to their legacy icon classes",
+          "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class",
           "Editor alert migration contract shows the event-trigger failure message and preserves its rejection",
           "Event trigger resolver migration behavior uses the case event route for existing cases and preserves case type for create-case events",
           "Event trigger resolver migration behavior uses current-route identifiers when the parent route does not contain them",
@@ -5504,6 +5555,12 @@
           "Work allocation transport contracts preserves an internal-user completion warning and forwards failure rather than a successful completion",
           "Work allocation transport contracts keeps external-user assign-and-complete failures visible without an internal-user warning",
           "Work allocation transport contracts allows a fresh successful completion after a failed request without replaying or swallowing either result",
+          "Work allocation transport contracts skips automatic task completion when the requested case type is disabled",
+          "Work allocation transport contracts searches with the requested case and event and succeeds when no task is eligible",
+          "Work allocation transport contracts completes only the single task returned by the event search",
+          "Work allocation transport contracts rejects an ambiguous event search without completing either task",
+          "Work allocation transport contracts retains the original event task search failure and never attempts completion",
+          "Work allocation transport contracts does not report success when the single task completion fails",
           "Case event task cancellation explains when task status is unknown and offers an explicit event-only continuation",
           "Event completion state-machine branch contracts offers explicit continue when task completion is unavailable from a missing task response",
           "Event completion state-machine branch contracts offers explicit continue when task completion is unavailable from a response without task state",
@@ -5719,6 +5776,10 @@
             "projectName": "chromium",
             "title": "an empty response is rejected while the original query remains visible"
           }
+        ],
+        "editorUnit": [
+          "Query-management service boundary coverage extracts the selected collection and its existing message data",
+          "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
         ]
       }
     },
@@ -5907,7 +5968,8 @@
           "Check your answers link accessibility names each rendered Change link with its field and navigates to that answer",
           "Editor refresh dialog accessibility names and translates the refresh dialog, traps keyboard focus and restores the opener on dismissal",
           "Wizard factory migration contracts creates a working ordered wizard without replacing page identities or mutating route pages",
-          "Wizard factory migration contracts retains conditional page filtering on the created wizard"
+          "Wizard factory migration contracts retains conditional page filtering on the created wizard",
+          "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry"
         ]
       }
     },
@@ -6154,7 +6216,11 @@
           "LabelSubstitutor directive typed-value parity leaves a null MoneyGBP placeholder empty",
           "LabelSubstitutor directive typed-value parity formats a read-only Date case value before substituting it into the label",
           "LabelSubstitutor directive typed-value parity formats the editable Date value and gives it precedence over the saved case value",
-          "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty"
+          "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty",
+          "Label substitution migration contract removes a NOCACHE marker in the middle of a placeholder before resolving it",
+          "Label substitution migration contract removes a NOCACHE marker at the end of a placeholder before resolving it",
+          "Label substitution migration contract removes NOCACHE markers from multiple placeholders before resolving them",
+          "Label substitution migration contract does not cache a marker-only placeholder and lets the real resolver clear its missing field"
         ]
       }
     },
@@ -6239,6 +6305,65 @@
           {
             "projectName": "chromium",
             "title": "renders the case printer document list with local print-service links"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit case flag read workflow",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders grouped internal party flags and case-level flags",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit case edit form validation and conditional state",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation accepts corrected required values and preserves optional values",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation hides conditional fields and omits their values while hidden",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation blocks submission and shows the required error for an empty field",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit case edit review and submission state",
+      "contracts": {
+        "editorUnit": [
+          "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
+        ],
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "case edit review disables its actions while submission is in progress",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders the default Submit label when the event has no custom button label",
+            "file": "tests/editor/runner.spec.mjs"
           }
         ]
       }

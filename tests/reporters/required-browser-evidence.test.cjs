@@ -222,6 +222,10 @@ pagination|HMCTS paginator is independently usable and keeps separate list state
 pagination|pagination entries have no automated accessibility violations
 address|address lookup uses the external endpoint and writes the selected public model
 address|address lookup presents the empty state after an unsuccessful request
+address|address lookup recovers after an unavailable service and a later successful lookup
+address|blank postcode shows an error without issuing a lookup
+address|an empty lookup is not selectable and emits no address selection
+address|manual international entry updates the form and switches country and postcode fields
 address|address entry has no automated accessibility violations
 invitation|invitation emits submit and displays parent validation
 invitation|invitation emits entered details and selected permissions
@@ -356,7 +360,10 @@ selected-cases|sharing can remove one assignee when another remains assigned
 selected-cases|sharing cancellation preserves a pending addition on another case
 pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
-pagination|HMCTS contract pagination reports the corrected page after its list shrinks`.split('\n').map(row => {
+pagination|HMCTS contract pagination reports the corrected page after its list shrinks
+task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
+task-lookups|SearchWorkType supports Home, End and Delete while editing
+ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
