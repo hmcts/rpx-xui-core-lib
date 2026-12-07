@@ -22,8 +22,8 @@
         },
         {
           "path": "e2e/accessibility/feature-states.spec.ts",
-          "disposition": "reuse",
-          "rationale": "Invitation states are represented by Core invitation contracts; remaining form-control states still require a Core host."
+          "disposition": "mapped",
+          "rationale": "Invitation feature-state scenarios are mapped to Core invitation contracts; the same legacy file also contains form-control states that remain unassessed and are not claimed by the mapping."
         },
         {
           "path": "e2e/accessibility/lighthouse.spec.ts",
