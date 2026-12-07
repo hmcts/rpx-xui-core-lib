@@ -3416,10 +3416,7 @@
           "Linked cases writer public composition keeps page headings outside the writer when it initializes",
           "Linked-case host heading ownership preserves all host headings when reader initializes its view",
           "Linked-case host heading ownership preserves all host headings when outgoing table initializes its view",
-          "Linked-case host heading ownership preserves all host headings when incoming table initializes its view",
-          "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
-          "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
-          "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
+          "Linked-case host heading ownership preserves all host headings when incoming table initializes its view"
         ],
         "editorDrivers": [
           {
@@ -4195,11 +4192,6 @@
           "case list emits the requested current page",
           "browser service classifies legacy browser user-agent strings",
           "case selection uses the configured row ID when case_id is absent"
-        ],
-        "editorUnit": [
-          "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
-          "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
-          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
         ],
         "browser": [
           {

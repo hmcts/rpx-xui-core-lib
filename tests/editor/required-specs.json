@@ -2390,11 +2390,5 @@
   "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
   "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user",
   "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry",
-  "Case edit submit review and completion contract renders summary fields in configured order instead of source response order",
-  "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
-  "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
-  "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
-  "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
-  "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
-  "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
+  "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
 ]
