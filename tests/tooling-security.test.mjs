@@ -56,7 +56,6 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'glob@npm:14.0.7/minimatch': '11.0.10',
     'rimraf@npm:2': 'patch:rimraf@npm%3A2.7.1#~/.yarn/patches/rimraf-npm-2.7.1-9a71f3cc37.patch',
     '@jest/reporters@npm:30.5.2/glob': '14.0.7',
-    'glob@npm:14.0.7/minimatch': '11.0.10',
     'jest-config@npm:30.5.2/glob': '14.0.7',
     'jest-runtime@npm:30.5.2/glob': '14.0.7',
     'test-exclude@npm:7.0.2/glob': '14.0.7',
