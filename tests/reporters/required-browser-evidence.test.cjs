@@ -224,9 +224,6 @@ pagination|pagination entries have no automated accessibility violations
 address|address lookup uses the external endpoint and writes the selected public model
 address|address lookup presents the empty state after an unsuccessful request
 address|address lookup recovers after an unavailable service and a later successful lookup
-address|blank postcode reports an error without issuing a lookup
-address|address lookup presents an explicit no-result state without emitting a selection
-address|manual international address entry updates the nested model and switches labels
 address|blank postcode shows an error without issuing a lookup
 address|an empty lookup is not selectable and emits no address selection
 address|manual international entry updates the form and switches country and postcode fields
