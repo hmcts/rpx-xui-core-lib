@@ -297,7 +297,10 @@
       "null and later valid emissions clear stale banners and validation errors",
       "work-type disable state honors the field-level flag regardless of input binding order",
       "case sharing undoes a pending share across every case without changing unrelated user decisions",
-      "judicial display name uses name and email when fullName is absent"
+      "judicial display name uses name and email when fullName is absent",
+      "work-type keyboard guard allows letters and blocks numeric input",
+      "work-type keyboard guard allows normal editing and autocomplete navigation keys",
+      "work-type keyboard guard falls back to alphabetic and numeric key codes"
     ]
   },
   "browser": {
@@ -1397,6 +1400,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "address lookup recovers after an unavailable service and a later successful lookup",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "blank postcode shows an error without issuing a lookup",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "an empty lookup is not selectable and emits no address selection",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "manual international entry updates the form and switches country and postcode fields",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "address entry has no automated accessibility violations",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
@@ -2198,6 +2225,24 @@
         "title": "HMCTS contract pagination reports the corrected page after its list shrinks",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "SearchWorkType supports Home, End and Delete while editing",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+        "feature": "ui-primitives",
+        "file": "tests/browser/primitives/primitives.spec.mjs"
       }
     ]
   },
@@ -3283,6 +3328,41 @@
         "projectName": "chromium",
         "title": "a collection PVP flag prefixes the rendered banner while keeping the full active-flag count",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case flag read workflow renders grouped internal party flags and case-level flags",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case edit form validation accepts corrected required values and preserves optional values",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case edit form validation hides conditional fields and omits their values while hidden",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit case edit form validation blocks submission and shows the required error for an empty field",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case edit review disables its actions while submission is in progress",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders the default Submit label when the event has no custom button label",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },
@@ -3599,6 +3679,8 @@
       "Payment bindings migration contract does not create ways-to-pay when the user has no roles",
       "Address lookup migration contract uses the postcode lookup and formats returned address lines",
       "Address lookup migration contract preserves RD06 address lines and the Welsh country name",
+      "Editor alert migration contract maps success and warning alert types to their legacy icon classes",
+      "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class",
       "Editor alert migration contract preserves a success through one navigation then clears it on the next",
       "Editor alert migration contract updates an active error when the translation arrives and stops after navigation clears it",
       "Editor alert migration contract does not replace a newer success with a delayed error translation",
@@ -4077,6 +4159,12 @@
       "Work allocation transport contracts preserves an internal-user completion warning and forwards failure rather than a successful completion",
       "Work allocation transport contracts keeps external-user assign-and-complete failures visible without an internal-user warning",
       "Work allocation transport contracts allows a fresh successful completion after a failed request without replaying or swallowing either result",
+      "Work allocation transport contracts skips automatic task completion when the requested case type is disabled",
+      "Work allocation transport contracts searches with the requested case and event and succeeds when no task is eligible",
+      "Work allocation transport contracts completes only the single task returned by the event search",
+      "Work allocation transport contracts rejects an ambiguous event search without completing either task",
+      "Work allocation transport contracts retains the original event task search failure and never attempts completion",
+      "Work allocation transport contracts does not report success when the single task completion fails",
       "Collection real child form contracts hydrates real nested text and dynamic children into the owning form and exact serialized rows",
       "Collection real child form contracts removes only the confirmed middle row while keeping surviving controls, DOM and payload values",
       "Collection real child form contracts keeps actual child edits and control identity when the real remove dialog is cancelled",
@@ -4351,6 +4439,9 @@
       "CaseEditSubmitComponent public behavior shows event notes only for enabled non-solicitor non-flag journeys",
       "CaseEditSubmitComponent public behavior submits the current event, form and case details after valid summary fields",
       "CaseEditSubmitComponent public behavior uses case details for fields and title, with safe empty title and cancel labels",
+      "CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder",
+      "Case edit submit review and completion contract does not duplicate a flag already present in the current submission",
+      "Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details",
       "Editor low-coverage behavior contracts applies create access recursively through complex and collection fields",
       "Editor low-coverage behavior contracts applies picker date bounds and preserves valid, invalid and empty typed input",
       "Editor low-coverage behavior contracts builds an order-summary form with payment values and fee rows",
@@ -4920,6 +5011,10 @@
       "Placeholder collection migration contract substitutes display labels for multi-select values and omits an unanswered field",
       "Label substitution migration contract interpolates current disabled form values after each language change and releases the subscription on destroy",
       "Label substitution migration contract leaves the resolved label available to the render pipe when both Welsh translations exist",
+      "Label substitution migration contract removes a NOCACHE marker in the middle of a placeholder before resolving it",
+      "Label substitution migration contract removes a NOCACHE marker at the end of a placeholder before resolving it",
+      "Label substitution migration contract removes NOCACHE markers from multiple placeholders before resolving them",
+      "Label substitution migration contract does not cache a marker-only placeholder and lets the real resolver clear its missing field",
       "Label substitution migration contract refreshes a no-cache label with the new form owner and retains the literal marker outside the placeholder",
       "Label substitution migration contract substitutes only the search result value using the first matching context field",
       "Workbasket Filters component contracts restores stored selections and resolves saved values using a composite filter field ID",
@@ -5055,6 +5150,7 @@
       "Rich text toolbar accessibility branch contracts uses the first toolbar control as Escape fallback when no control is the tab stop",
       "Rich text toolbar accessibility branch contracts ignores toolbar focus and modified navigation from non-controls",
       "Rich text toolbar accessibility branch contracts restores bold formatting with the toolbar undo and redo commands",
+      "Query-management service boundary coverage extracts the selected collection and its existing message data",
       "Query-management service boundary coverage rejects events without an editable query collection and clears stale case state",
       "Query-management service boundary coverage falls back safely when a civil event has multiple query collections but no first-page fields",
       "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page",
@@ -5653,7 +5749,18 @@
       "Wizard model original assertion parity skips a hidden middle page in both navigation directions",
       "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
       "Event start guard case identity rejects activation when refreshed case details are unavailable",
-      "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+      "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
+      "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections",
+      "Case edit task completion boundary contracts does not match when no task is present",
+      "Case edit task completion boundary contracts does not match a task from another case",
+      "Case edit task completion boundary contracts retains the current task when different-event metadata belongs to another task id",
+      "Case edit task completion boundary contracts clears completion metadata from a different event while preserving client language",
+      "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language",
+      "Case edit task completion boundary contracts retains a matching task exactly at the 24-hour completion boundary",
+      "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
+      "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user",
+      "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry",
+      "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
     ]
   },
   "cookieBannerUnit": {

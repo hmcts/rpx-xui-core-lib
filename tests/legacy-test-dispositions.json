@@ -47,8 +47,7 @@
         },
         {
           "path": "e2e/src/address.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "e2e/src/advanced-filter.spec.ts",
@@ -66,8 +65,7 @@
         },
         {
           "path": "e2e/src/component-validator-coverage.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "e2e/src/coverage.spec.ts",
@@ -111,8 +109,7 @@
         },
         {
           "path": "e2e/src/public-contracts.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "e2e/src/remaining-component-contracts.spec.ts",
@@ -165,28 +162,23 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/checkbox-list/checkbox-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/cookie-banner/cookie-banner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/due-date/due-date.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/exui-main-wrapper/exui-page-wrapper.component.spec.ts",
@@ -195,8 +187,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-location/find-location.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-person/find-person.component.spec.ts",
@@ -204,8 +195,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-task-name/find-task-name.component.spec.ts",
@@ -269,8 +259,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
@@ -397,8 +386,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-form-group-wrapper/gov-uk-form-group-wrapper.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-input/gov-uk-input.component.spec.ts",
@@ -654,8 +642,7 @@
         },
         {
           "path": "playwright_tests/tests/address-lookup.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/advanced-fields.negative.spec.ts",
@@ -674,13 +661,11 @@
         },
         {
           "path": "playwright_tests/tests/case-edit-form.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/case-edit-form.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/case-file-media.positive.spec.ts",
@@ -704,8 +689,7 @@
         },
         {
           "path": "playwright_tests/tests/case-flags-workflow.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "playwright_tests/tests/case-notifier.negative.spec.ts",
@@ -971,8 +955,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-utils/case-edit.utils.spec.ts",
@@ -986,8 +969,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Twelve active scenarios across task matching, rejected submission and rejected completion are cross-referenced to Core tests. The remaining 51 active cases in this spec are still unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -1072,8 +1055,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/work-allocation.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-header/case-header.component.spec.ts",
@@ -1282,13 +1264,11 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-write.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
@@ -1404,8 +1384,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts",
@@ -1423,8 +1402,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
@@ -2179,8 +2157,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/field-type-sanitiser.spec.ts",
@@ -2197,8 +2174,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-value.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service.spec.ts",
@@ -5065,10 +5041,22 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/query-management.service.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib (frozen source runner; not executed by this Core validation)",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (frozen source runner; not executed by this Core validation)",
           "scenarios": [
-            "A response to a matched message appends one reply while preserving the original case message."
-          ]
+            "Single-field extraction keeps the selected collection and its case-message data.",
+            "Multiple collection selection follows the lowest first-page wizard order.",
+            "Unsupported PUBLICLAW collection selection logs jurisdiction context and fails closed.",
+            "Missing field ID routes payload generation to service-down and throws the documented error.",
+            "A new query creates a collection with the supplied author identity.",
+            "Responding to a matched message appends a reply while preserving the original message.",
+            "Private wizard-order helper returns the lowest-order collection.",
+            "One skipped HMCTS persistence case remains excluded because the source test is disabled."
+          ],
+          "sourceSpecSha256": "8441bd77764208e0a9db3dfff540135c2886990f23b1078e079bf5c745621980",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 1
+          }
         }
       ],
       "core": [
@@ -5131,6 +5119,22 @@
         {
           "lane": "editorUnit",
           "id": "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management case-isolation contract chooses the earliest eligible collection on a civil new-query journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage rejects payload generation when no field was resolved and routes to service down"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage uses the supplied author name when creating a collection without existing messages"
         }
       ],
       "entryPoints": [
@@ -5138,7 +5142,7 @@
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "redesign",
-      "rationale": "Exercise the real public Toolkit writer components and templates in a local synthetic host, then assert validation and emitted collection payloads through Chromium. The existing component contracts remain complementary; these browser journeys prove the rendered form and serialization path together.",
+      "rationale": "Exercise the real public Toolkit writer components and templates in a local synthetic host, then assert validation and emitted collection payloads through Chromium. The existing component contracts remain complementary; these browser journeys prove the rendered form and serialization path together. The service-level source suite also cross-references seven active cases to existing Core editor-unit and browser contracts; this is scenario mapping, not a one-to-one assertion count. One disabled upstream HMCTS-status test is excluded.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.positive.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/query-writer.negative.spec.ts",
@@ -5151,7 +5155,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The host uses fictional data and mocked local case services; it does not prove CCD persistence, consumer routes, real authorization or translated production content."
+        "The host uses fictional data and mocked local case services; it does not prove CCD persistence, consumer routes, real authorization or translated production content.",
+        "The source test expects an undefined fieldId for unsupported PUBLICLAW; Core clears stale state to an empty string and now verifies the same fail-closed decision plus jurisdiction logging. Consumers requiring the undefined representation have not accepted a contract change."
       ]
     },
     {
@@ -7948,7 +7953,9 @@
           "scenarios": [
             "display labels and selection ordering",
             "editable form values take precedence over saved values",
-            "money/date formatting and empty invalid/null values"
+            "money/date formatting and empty invalid/null values",
+            "NOCACHE marker at the middle and end of a placeholder",
+            "multiple NOCACHE placeholders and a marker-only placeholder"
           ]
         }
       ],
@@ -7992,6 +7999,22 @@
         {
           "lane": "editorUnit",
           "id": "LabelSubstitutor directive typed-value parity leaves an invalid Date placeholder empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract removes a NOCACHE marker in the middle of a placeholder before resolving it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract removes a NOCACHE marker at the end of a placeholder before resolving it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract removes NOCACHE markers from multiple placeholders before resolving them"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Label substitution migration contract does not cache a marker-only placeholder and lets the real resolver clear its missing field"
         }
       ],
       "entryPoints": [
@@ -8984,6 +9007,425 @@
       ]
     },
     {
+      "id": "common-contact-details-rendering",
+      "family": "common",
+      "contract": "Contact details render configured title, badge, contact channels and opening times, while omitting absent optional values.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should display html based on data",
+            "should not display html when data is missing"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "contact details show optional fields and translate labels"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "contact links are keyboard reachable and remain accessible through data changes"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/contact-details"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core retains the CommonLib data rendering contract and adds translation, keyboard and Axe coverage through the real browser host. The mapped browser journeys cover both populated and partial data states; consumer adoption remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/contact-details/contact-details.component.spec.ts",
+        "tests/browser/contact/contact.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib contact-details maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration."
+      ]
+    },
+    {
+      "id": "common-cookie-banner-consent-and-analytics",
+      "family": "common",
+      "contract": "Cookie banner accepts or rejects consent, persists the decision for one year, controls optional Dynatrace activation, and remains safe when no browser window is available.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/cookie-banner/cookie-banner.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "acceptCookie() makes a setCookie call",
+            "rejectCookie() makes a setCookie call",
+            "enables RUM only when enableDynatrace is true",
+            "does not enable RUM when enableDynatrace is not set",
+            "does not enable RUM when the Dynatrace object is absent",
+            "setState() checks the cookie and shows or hides the banner",
+            "setState() notifies rejection for a stored false value",
+            "setState() notifies acceptance for a stored true value"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "cookieBannerUnit",
+          "id": "cookie banner shows the consent prompt and reports rejection when no consent exists"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "cookie banner hides the prompt and reports accepted consent from the stored value"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "accepting consent stores true for one year, reports acceptance and reloads the page"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "rejecting consent stores false, reports rejection and reloads the page"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "stored acceptance does not enable Dynatrace unless the host opts in"
+        },
+        {
+          "lane": "cookieBannerUnit",
+          "id": "cookie banner remains safe without a browser window during server rendering"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "rejecting analytics consent persists false and does not enable Dynatrace"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/cookie-banner",
+        "@hmcts/rpx-xui-core-lib/ui/cookie"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core preserves the consent, expiry and optional analytics contracts while adding explicit server-rendering safety and real-browser accessibility and translation coverage. The unit and browser checks cover the source assertions without changing production behavior; consumer adoption remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/cookie-banner/cookie-banner.component.spec.ts",
+        "tests/cookie-banner/cookie-banner.test.mjs",
+        "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib cookie-banner maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host uses the Core entry point and does not certify an adopting application's actual Dynatrace or translation configuration."
+      ]
+    },
+    {
+      "id": "common-accessibility-statement-rendering",
+      "family": "common",
+      "contract": "The accessibility statement renders through the Core entry point, selects the application context, exposes service links and translates its visible heading.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": ["creates the AccessibilityComponent"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accessibility statement selects the application context and exposes service links"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accessibility statement translates its visible heading"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/accessibility"],
+      "disposition": "redesign",
+      "rationale": "The original smoke assertion is covered by stronger real-browser rendering, translation and link assertions against the selective Core entry point. Consumer routing and application-specific accessibility acceptance remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/accessibility/accessibility.component.spec.ts",
+        "tests/browser/accessibility/accessibility.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib accessibility maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic Core host does not certify an adopting application's route configuration or end-to-end accessibility statement content."]
+    },
+    {
+      "id": "common-due-date-urgency-and-accessibility",
+      "family": "common",
+      "contract": "Due-date renders only when a date exists, calculates calendar-day labels and urgency cutoffs, updates threshold changes, and exposes translated accessible labels.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/due-date/due-date.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "only shows when dueDate is set",
+            "does no setup without dueDate",
+            "sets labels and urgency for today, overdue and future dates",
+            "updates high and medium urgency cutoffs"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date displays urgency, date and accessible labels at cutoff boundaries"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date counts calendar days instead of elapsed 24-hour periods"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date updates urgency when thresholds change and high urgency wins"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "due-date translates visible and accessible labels"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/due-date"],
+      "disposition": "redesign",
+      "rationale": "Core transfers the source rendering and cutoff behavior into real-browser checks, adding calendar-day and accessibility/translation assertions. Consumer date formatting and application integration remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/due-date/due-date.component.spec.ts",
+        "tests/browser/due-date/due-date.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib due-date maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic browser host does not certify consumer timezone, locale or route configuration."]
+    },
+    {
+      "id": "common-find-location-selection-and-reset",
+      "family": "common",
+      "contract": "Find-location renders its title, adds and removes selected locations, emits form changes, resets its search term on submission and unsubscribes on destruction.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-location/find-location.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "creates the component",
+            "displays the find-location title",
+            "adds and removes a location from the selected list",
+            "emits when the form control receives a new value",
+            "resets the search term on form submission and unsubscribes on destroy"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Staff Admin lookup uses service option objects and displays venue names, then resets on submission"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single location selection keeps its committed text on submission"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-location"],
+      "disposition": "redesign",
+      "rationale": "Core transfers the source selection, reset and submission behavior into real-browser journeys across multi-select, service-object and single-selection modes. The browser contracts are stronger than the original component smoke assertions; consumer endpoint and route integration remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-location/find-location.component.spec.ts",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib find-location maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic host does not certify a consuming application's location service endpoint, route configuration or locale behavior."]
+    },
+    {
+      "id": "common-checkbox-list-selection-and-preselection",
+      "family": "common",
+      "contract": "Checkbox-list renders configured options, honours valid preselection and label functions, rejects unavailable preselection, tracks item and select-all state, and keeps instances independent.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/checkbox-list/checkbox-list.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "creates the component",
+            "tracks available options and all-selected state",
+            "accepts object preselection by label",
+            "rejects preselection that is not a valid option",
+            "reports and toggles selected items"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "checkbox list instances keep labels and selections independent"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "checkbox list supports keyboard selection and select-all transitions"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/checkbox-list"],
+      "disposition": "redesign",
+      "rationale": "Core transfers the original option, selection and preselection behavior into real-browser journeys, adding keyboard, select-all, accessibility and instance-isolation assertions. Consumer form composition remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/checkbox-list/checkbox-list.component.spec.ts",
+        "tests/browser/checkbox-list/checkbox-list.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib checkbox-list maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic browser host does not certify consumer-specific form wiring or application-level option data."]
+    },
+    {
+      "id": "common-find-service-selection-and-form-state",
+      "family": "common",
+      "contract": "Find-service sorts and selects service options, applies default and single/multi-selection rules, updates its FormArray and preserves submission text and reset behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "creates and alphabetically sorts options",
+            "applies a default option",
+            "adds a selected service to the form",
+            "honours single versus add-button selection rules",
+            "clears and repopulates the FormArray"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindService exposes the service label, native disabling, Add and the Select All display tag"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single service selection commits immediately and keeps its text on submission"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-service"],
+      "disposition": "redesign",
+      "rationale": "Core covers the source selection and form-state behavior through real browser interactions, including add-button and single-selection modes, disabled state and submitted values. Consumer-specific service data and route integration remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib find-service maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic browser host does not certify consumer-specific service options, endpoint data or route configuration."]
+    },
+    {
+      "id": "toolkit-address-lookup-recovery",
+      "family": "toolkit",
+      "contract": "Address lookup recovers after an unavailable service: a failed postcode lookup leaves the control usable, and a later successful lookup can be selected and written to the document values.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/address-lookup.negative.spec.ts",
+          "runner": "Pinned Toolkit Playwright baseline at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": ["recovers from an unavailable address service with a successful lookup"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "address lookup recovers after an unavailable service and a later successful lookup"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/address"],
+      "disposition": "redesign",
+      "rationale": "Core now carries the Toolkit recovery journey in its local browser host, preserving retryability and the selected public address model. The host uses synthetic address responses; consumer endpoints and application document wiring remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/address-lookup.negative.spec.ts",
+        "tests/browser/address/address.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit address maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic host does not certify the consuming application's address endpoint or CCD document schema."]
+    },
+    {
       "id": "common-invitation-submit-without-payload",
       "family": "common",
       "contract": "Invitation form emits exactly one submit notification without a payload.",
@@ -9815,6 +10257,2149 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-work-allocation-service",
+      "family": "toolkit",
+      "contract": "Work Allocation task search, assignment and completion keep their public transport, error and task-selection behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/work-allocation.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "searchTasks posts exact request, returns matches and forwards failures",
+            "assignTask posts the selected assignee, forwards failures and is disabled for unsupported cases",
+            "completeTask posts the event, forwards failures and is disabled for unsupported cases",
+            "assignAndCompleteTask posts the combined request, forwards failures and is disabled for unsupported cases",
+            "completion errors warn caseworkers but not external users",
+            "completeAppropriateTask succeeds with no task, completes the single task, rejects multiple tasks and propagates completion failures",
+            "getTask retrieves the requested task and logs its identifier"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts returns disabled read shapes without issuing requests when configuration is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts requires both the current jurisdiction and case type to match the configured service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts uses the latest notified case context rather than a previously enabled case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts forwards a task response only when its credentialed JSON GET settles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts keeps explicit event lookup route arguments and the task-required response intact"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts retains the empty tasks response rather than fabricating a required task"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts posts only the selected assignee to the assignment endpoint"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts posts event completion without assignment options and forwards the completion response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts posts assign-and-complete as one request with the event name and assignment option"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts returns disabled mutation results without transport while preserving manual-completion warnings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts forwards a task-read 401 through the real HTTP authentication boundary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts retains an assignment failure for the caller without issuing completion warnings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts preserves an internal-user completion warning and forwards failure rather than a successful completion"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts keeps external-user assign-and-complete failures visible without an internal-user warning"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts allows a fresh successful completion after a failed request without replaying or swallowing either result"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts skips automatic task completion when the requested case type is disabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts searches with the requested case and event and succeeds when no task is eligible"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts completes only the single task returned by the event search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts rejects an ambiguous event search without completing either task"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts retains the original event task search failure and never attempts completion"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Work allocation transport contracts does not report success when the single task completion fails"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier",
+        "@hmcts/rpx-xui-core-lib/case/feedback"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core contracts preserve the Toolkit service scenarios against Angular HTTP testing while making automatic completion await and propagate the completion result instead of reporting success before the request settles.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/work-allocation.service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Live Work Allocation configuration, backend authorization and consuming-application acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-form-validation-state",
+      "family": "toolkit",
+      "contract": "The case edit form preserves optional values, blocks submission for missing mandatory values, and excludes hidden conditional values while retaining them when shown again.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/case-edit-form.positive.spec.ts",
+          "runner": "Playwright Chromium at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Accepts a corrected required value and preserves the optional value.",
+            "Shows, validates, hides and omits a conditional required field."
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/case-edit-form.negative.spec.ts",
+          "runner": "Playwright Chromium at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Keeps the form invalid while the required field is empty and displays its required error."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation accepts corrected required values and preserves optional values"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation hides conditional fields and omits their values while hidden"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case edit form validation blocks submission and shows the required error for an empty field"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/forms/validation"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core test host renders the real CaseEditFormComponent and field writers from CaseEditorModule with the pinned Toolkit form definitions; the browser tests cover the upstream validation, optional-value and conditional-value outcomes.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-edit-form.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-edit-form.negative.spec.ts",
+        "tests/editor/case-edit-form-validation-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit editor maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser host validates the library component contract but does not replace acceptance in a consuming application with its backend and assistive-technology setup."
+      ]
+    },
+    {
+      "id": "toolkit-case-flags-read-workflow",
+      "family": "toolkit",
+      "contract": "Case flag read views combine grouped party flags and case-level flags for internal users; external users see party support requests without case-level data or change controls.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/case-flags-workflow.spec.ts",
+          "runner": "Playwright Chromium at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "scenarios": [
+            "Renders internal grouped party flags and case-level flags.",
+            "Renders the external support view without case-level flags or change controls."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/flags-read",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core browser host uses the real FlagsReadModule and ReadCaseFlagFieldComponent with the pinned Toolkit route-data shapes, then verifies the rendered internal and external user journeys.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-flags-workflow.spec.ts",
+        "tests/editor/case-flags-read-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case-flags maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real application roles, backend data and consumer accessibility acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "common-address-browser-journeys",
+      "family": "common",
+      "contract": "The CommonLib address field validates postcode input, normalizes successful lookups, emits selected values, handles empty and failed results, and supports manual international entry.",
+      "legacy": [
+        {
+          "path": "e2e/src/address.spec.ts",
+          "runner": "Playwright against CommonLib address demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "blank postcode shows an error without issuing a lookup",
+            "lookup normalizes postcode and emits the parsed selected address once",
+            "successful lookup marks the address list selectable and maps the first result",
+            "empty lookup has no selectable address and emits no selection",
+            "HTTP 500 lookup clears address options and preserves the empty contract",
+            "manual international entry updates real nested controls and toggles country and postcode labels"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "address lookup uses the external endpoint and writes the selected public model"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "blank postcode shows an error without issuing a lookup"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "address lookup presents the empty state after an unsuccessful request"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an empty lookup is not selectable and emits no address selection"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "manual international entry updates the form and switches country and postcode fields"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/address"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core verifies the public address component in its installed test host with controlled HTTP responses, exact normalized request values, emitted selection state, empty and failed results, and international form inputs. It uses a redesigned standalone component and synthetic address data; live address-provider responses and consuming-application integration are not asserted.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/address.spec.ts",
+        "tests/browser/address/address.spec.mjs",
+        "apps/test-host/address.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib address capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local test host uses synthetic address-provider responses; consuming-application wiring, live provider behavior, and production Welsh content remain separate acceptance checks."
+      ]
+    },
+    {
+      "id": "common-public-contracts-browser-parity",
+      "family": "common",
+      "contract": "The CommonLib public browser contracts remain observable through Core service selection, invitation permissions, location selection and GOV.UK labels.",
+      "legacy": [
+        {
+          "path": "e2e/src/public-contracts.spec.ts",
+          "runner": "Playwright against CommonLib public-contract demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "SearchService selects a service and exposes the output",
+            "InviteUserPermission renders its accessible role choices",
+            "SearchLocation exposes a dedicated selectable location journey",
+            "GOV.UK label renders the page-heading and optional branches"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single service selection commits immediately and keeps its text on submission",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation emits entered details and selected permissions",
+            "feature": "invitation",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "permission error is announced by the permissions fieldset",
+            "feature": "invitation",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "keyboard search presents and selects a location",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "form label associates the field and retains optional heading variants",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/filter-renderers",
+        "@hmcts/rpx-xui-core-lib/ui/invitation",
+        "@hmcts/rpx-xui-core-lib/ui/search-location",
+        "@hmcts/rpx-xui-core-lib/ui/form-label"
+      ],
+      "disposition": "redesign",
+      "rationale": "The four source journeys map to Core Playwright tests against the public components and local host. Location selection now also asserts the selected EPIMMS identity. These tests provide component evidence, not consumer integration acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/public-contracts.spec.ts",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs",
+        "tests/browser/invitation/invitation.spec.mjs",
+        "tests/browser/search-location/search-location.spec.mjs",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local test host uses synthetic service, permission and location data; consuming-application wiring remains a separate acceptance gate."
+      ]
+    },
+    {
+      "id": "common-search-work-type-browser-validation",
+      "family": "common",
+      "contract": "SearchWorkType waits for the legacy 300 ms debounce, requires at least three characters before lookup, permits keyboard option selection and rejects numeric input.",
+      "legacy": [
+        {
+          "path": "e2e/src/component-validator-coverage.spec.ts",
+          "runner": "Playwright against CommonLib validator-coverage demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "SearchWorkType waits for the minimum term and prevents numeric input"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core Playwright journey checks the threshold after the debounce, resolves a synthetic result, selects it with ArrowDown and Enter, then proves a numeric key does not alter the selected value.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/component-validator-coverage.spec.ts",
+        "tests/browser/task-lookups/task-lookups.spec.mjs",
+        "projects/core-lib/ui/search-work-type/search-work-type.component.html",
+        "projects/core-lib/ui/search-work-type/search-work-type.component.ts"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The local TaskService is synthetic; consumer endpoint and accessibility acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-search-work-type-keyboard-guard",
+      "family": "common",
+      "contract": "Core extends CommonLib keyboard handling to permit standard editing and autocomplete navigation keys while retaining numeric-key rejection and key-code fallback.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
+          "runner": "CommonLib unit suite at source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "allows letters and blocks invalid characters through the keyboard guard",
+            "allows navigation and editing keys",
+            "accepts alphabetic key codes and rejects numeric key codes"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard allows letters and blocks numeric input"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard allows normal editing and autocomplete navigation keys"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type keyboard guard falls back to alphabetic and numeric key codes"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType supports Home, End and Delete while editing",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core intentionally extends the pinned CommonLib allowlist: ArrowUp, ArrowDown, Delete, Home, End and Escape are allowed so the autocomplete and normal text editing remain usable; letters stay allowed and numeric input stays blocked. These keys were blocked by the source allowlist. This is a documented compatibility improvement, not exact key-whitelist parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-work-type/search-work-type.component.spec.ts",
+        "projects/core-lib/ui/search-work-type/search-work-type.component.ts",
+        "tests/task-lookups/stale.test.mjs",
+        "tests/browser/task-lookups/task-lookups.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The browser regression covers Home, End and Delete in a synthetic host; real consuming application behavior and accessibility acceptance remain pending.",
+        "This group covers the keyboard guard only; it does not claim full parity for every SearchWorkType component unit assertion."
+      ]
+    },
+    {
+      "id": "common-form-group-wrapper-contract",
+      "family": "common",
+      "contract": "The GOV.UK form-group wrapper renders its group name and associates its hint and error description with the fieldset.",
+      "legacy": [
+        {
+          "path": "e2e/src/component-validator-coverage.spec.ts",
+          "runner": "Playwright against CommonLib validator-coverage demo (source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e)",
+          "scenarios": [
+            "GOV.UK form-group wrapper exposes its group and described-by contract"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-form-group-wrapper/gov-uk-form-group-wrapper.component.spec.ts",
+          "runner": "CommonLib unit suite at source master commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should create",
+            "should have form group element"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
+      ],
+      "disposition": "redesign",
+      "rationale": "The browser contract verifies the wrapper in the installed Core test host, including its formGroupName attribute, fieldset description targets, hint, child control and rendered error.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/component-validator-coverage.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-form-group-wrapper/gov-uk-form-group-wrapper.component.spec.ts",
+        "apps/test-host/primitives.ts",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The test host is synthetic and does not replace application form integration or assistive-technology acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-fields-utils",
+      "family": "toolkit",
+      "contract": "FieldsUtils preserves Toolkit case-field extraction, value and label merging, non-empty-value detection, dynamic-list setup, flag and linked-case helpers, validation messages, and client-context task parsing.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "createToken: 3 test cases",
+            "getCaseFields: 2 test cases",
+            "mergeLabelCaseFieldsAndFormFields using formFields data: 5 test cases",
+            "mergeLabelCaseFieldsAndFormFields using data from caseFields value: 2 test cases",
+            "mergeLabelCaseFieldsAndFormFields containing MultiSelectLists: 3 test cases",
+            "containsNonEmptyValues() function tests: 50 test cases",
+            "setDynamicListDefinition(): 1 test cases",
+            "isFlagsCaseField() function test: 4 test cases",
+            "isFlagLauncherCaseField() function test: 3 test cases",
+            "isFlagsFieldType() function test: 4 test cases",
+            "extractFlagsDataFromCaseField() function test: 4 test cases",
+            "isComponentLauncherCaseField() function test: 3 test cases",
+            "isLinkedCasesCaseField() function test: 3 test cases",
+            "containsLinkedCasesCaseField() function test: 2 test cases",
+            "isCaseFieldOfType() function test: 8 test cases",
+            "getValidationErrorMessageForFlagLauncherCaseField() function test: 7 test cases",
+            "isValidDisplayContext() function test: 2 test cases",
+            "getUserTaskFromClientContext: 3 test cases"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils createToken should use crypto.randomUUID when available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils createToken should use crypto.getRandomValues when randomUUID is not available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils createToken should fall back to a timestamp-based token when crypto is not available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getCaseFields should return array of case data fields and metadata fields as case fields for given case view object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getCaseFields should return array of unique case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should merge simple Date field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should handle numeric zero in MoneyGBP field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should handle invalid value in MoneyGBP field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should merge complex field containing Date and Money field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using formFields data should merge complex field containing Date and Money two levels deep"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using data from caseFields value should merge simple Date field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields using data from caseFields value should merge complex field containing Date and Money two levels deep"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields containing MultiSelectLists should set up ---LABEL properties for multi-select values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields containing MultiSelectLists should set up ---LABEL properties for multi-select values within complex types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils mergeLabelCaseFieldsAndFormFields containing MultiSelectLists should set up ---LABEL properties for multi-select values within collections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object containing a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object containing an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object with an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an object with an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an object with an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array containing a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array containing an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array with an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array with an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array with an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return false for an array with an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() function tests should return true for an array with an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object containing a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object containing an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object with an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an object with an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an object with an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for a non-empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array containing a non-empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array containing an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array with an object containing only null and empty string values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array with an object containing only an undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array with an object containing a zero number value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return false for an array with an object containing no non-empty descendant values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsNonEmptyValues() additional cases should return true for an array with an object containing at least one non-empty descendant value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils setDynamicListDefinition() should set data for dynamic lists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return false if field type ID is not \"Flags\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return false if field type ID is \"Flags\" but field type is not Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsCaseField() function test should return true if field type ID is \"Flags\" and field type is Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagLauncherCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagLauncherCaseField() function test should return false if case field is not of type FlagLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagLauncherCaseField() function test should return true if case field is of type FlagLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return false if field type is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return false if field type ID is not \"Flags\""
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return false if field type ID is \"Flags\" but field type is not Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isFlagsFieldType() function test should return true if field type ID is \"Flags\" and field type is Complex"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should extract flags data from a root-level Flags case field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should not fail if the root-level Flags case field is the special \"caseFlags\" field and its value is an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should not fail if the root-level Flags case field is the special \"caseFlags\" field and its value is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils extractFlagsDataFromCaseField() function test should not fail if the root-level Flags case field is the special \"caseFlags\" field and its value is undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isComponentLauncherCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isComponentLauncherCaseField() function test should return false if case field is not of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isComponentLauncherCaseField() function test should return true if case field is of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isLinkedCasesCaseField() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isLinkedCasesCaseField() function test should return false if case field is not of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isLinkedCasesCaseField() function test should return true if case field is of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsLinkedCasesCaseField() function test should return false if case field is not of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils containsLinkedCasesCaseField() function test should return true if case field is of type ComponentLauncher"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if case field is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if case field is not of the specified type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if case field is not any of the specified types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return true if case field is of the specified type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return true if case field is of one of the specified types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if the types argument is falsy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return false if no types are specified"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isCaseFieldOfType() function test should return true if case field is of the specified type but type ID and name are different (e.g. \"Flags\" type)"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return empty string if the display context parameter provided is incorrect"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when creating case flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when updating case flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when creating support request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when updating support request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when creating case flag, Case Flags v2.1 enabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getValidationErrorMessageForFlagLauncherCaseField() function test should return correct validation error message when updating case flag, Case Flags v2.1 enabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isValidDisplayContext() function test should return false if display context is not one of the 5 allowed values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils isValidDisplayContext() function test should return true for each of the 5 allowed values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getUserTaskFromClientContext should return null when clientContextStr is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getUserTaskFromClientContext should return null when clientContextStr is invalid JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldsUtils getUserTaskFromClientContext should return user task when clientContextStr is valid"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "All 109 upstream cases are retained in order. The Core suite renames the second duplicate containsNonEmptyValues suite label only; all case titles otherwise match after normalizing that label. A line-by-line spec diff shows only equivalent Jasmine-to-Vitest spy and matcher syntax and TypeScript type annotations beyond that label change. All 109 Core outcomes are present in the required editorUnit inventory.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/services/fields/fields.utils.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-field-read",
+      "family": "toolkit",
+      "contract": "FieldReadComponent preserves Toolkit dynamic field resolution, child injection, context forwarding and label visibility.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "5 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should NOT display label by default"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should display label if required"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should get field read class from PaletteService"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should inject component instance as child"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldReadComponent should pass context to field instance"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-read.component.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-read.component.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-field-write",
+      "family": "toolkit",
+      "contract": "FieldWriteComponent preserves Toolkit dynamic field resolution, child injection, input refresh, address mandatory handling and pre-child change handling.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-write.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "5 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should get field write class from PaletteService"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should ignore ngOnChanges before the child component is created"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should inject component instance as child"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should refresh child inputs when host inputs change"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FieldWriteComponent should set ignoreMandatory on AddressGlobal child components"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-write.component.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-write.component.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/palette/base-field/field-write.component.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-collection-read",
+      "family": "toolkit",
+      "contract": "ReadCollectionFieldComponent preserves Toolkit empty-value handling, table rendering, child row identity and display-context rendering.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "6 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent render values as a table with one row and one cell per value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent renders values with indexed child identifiers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent should NOT render anything when value is empty array"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent should NOT render anything when value is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent should NOT render anything when value is undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadCollectionFieldComponent with display_context_parameter render as a table with one row and one cell to be passed down the chain"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/components/palette/collection/read-collection-field.component.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-form-value",
+      "family": "toolkit",
+      "contract": "FormValueService preserves Toolkit form sanitisation, field lookup and projection, collection handling, linked-case values, document cleanup and DynamicList conversion.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-value.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "scenarios": [
+            "66 upstream test cases; Core test and assertion correspondence checked against the pinned source spec."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService component launcher linked cases should populate linked cases details from case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService component launcher linked cases should remove component launcher field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection of complex types should return simple text collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection of complex types should return undefined if collection item absent for given index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection of complex types should return undefined if collection item is a complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return simple number collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return simple text collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return undefined if collection item is another collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value collection types should return undefined if collection item is complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex of collection of complex types should return collection item by index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex of collection of complex types should return undefined if collection item absent for given index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex of collection of complex types should return undefined if collection item is complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return undefined if complex leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return undefined if reference key has trailing delimiter"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value complex types should return undefined if reference key not matched"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should retrieve undefined if form is a collection with one empty item"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return empty object if form is a simple item with empty object value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return empty value if form is a simple item with empty value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return label value if form is an object with a collection that is multivalue list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return undefined if form is a simple item with no value "
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return undefined referenced key is not in the form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a collection with simple object referenced by exact key reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a complex item with nonempty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a complex item with nonempty object recursive"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a simple object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService get field value simple types should return value if form is a simple object recursive"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeCaseFieldsOfType should remove case fields from the data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if empty, the FieldType is \"Collection\", with no min attribute value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if empty, the FieldType is not \"Collection\", min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if not an array, the FieldType is \"Collection\", min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should not remove the collection field if not empty, the FieldType is \"Collection\", min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyCollectionsWithMinValidation should remove the collection field if empty, the FieldType is \"Collection\", with min attribute greater than zero"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyDocuments should keep empty document fields when hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeEmptyDocuments should remove empty document fields when not hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeInvalidCollectionData should empty the collection field if it contains id as null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeInvalidCollectionData should empty the collection field if it contains only id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeInvalidCollectionData should not alter the collection field if it contains valid data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle an empty object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle null data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle removal within a collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle removal within a nested object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle undefined data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle when a label to remove has no corresponding MultiSelect"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle when there are labels to remove at the top level"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeMultiSelectLabels should handle when there are no labels to remove"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeNullLabels should remove unnecessary fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should empty the collection field if it contains only id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should keep the field if it contains only id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should remove empty complex field from previous page when not on current page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService removeUnnecessaryFields should remove optional complex field when empty and clearEmpty is true"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService repopulateFormDataFromCaseFieldValues should re-populate the data object containing the form data correctly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_binary_url = null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_filename = null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService sanitise for Document fields should return null for the Document field if the data to be sanitised has document_url = null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should convert numbers to strings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should filter current page fields and process DynamicList values back to JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should filter current page fields without mutating the original form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should keep empty sanitised array field in case flag journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should populate flag details from case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should remove empty sanitised array field when not in case flag journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should return null when given null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should sanitise case reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should trim spaces from strings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should trim spaces from strings in collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormValueService should trim spaces from strings recursively"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core retains the upstream behavior coverage in the corresponding spec. Jasmine-to-Vitest and TypeScript adaptations are treated as runner changes; projects/core-lib/case/editor-source/lib/shared/services/form/form-value.service.spec.ts contains the mapped Core cases.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-value.service.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/services/form/form-value.service.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-writer-unit-parity",
+      "family": "toolkit",
+      "contract": "The case-flag writer handles initialization, create and update payloads, nested flag state, Welsh translation, wizard transitions, location routing, validation and focus behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "sourceSpecSha256": "07fce3efc82306e5e303c173423ba946330b6a76048a202110218405053504e3",
+          "caseInventory": {
+            "active": 66,
+            "skipped": 1
+          },
+          "scenarios": [
+            "Initialization, trigger extraction, display contexts and registration: 16 active source cases.",
+            "Create/update values, persistence and translation: 10 active source cases.",
+            "Wizard transitions, validation and interpreter steps: 15 active source cases.",
+            "Final case-field payload for create/update variants: 7 active source cases.",
+            "State, cache reset and final-state decisions: 8 active source cases.",
+            "Location selection and submit/error handling: 10 active source cases."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract copies formatted values while retaining other case-field values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract initializes a new flag journey with default location state when route data is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores the update journey, normalises route fields and handles empty or populated case titles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores matching flag statuses in root and nested details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract submits a selected new flag with persisted details and retains the snapshot for retry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey preserves persisted details through the real writer location type and comment stages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract replaces only a prior unsaved flag when the writer adds another flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection returns null for a null label input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection uses one tab stop per radio group and submits the arrow-selected flag independently"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract chooses the matching external collection for an externally visible internal-user flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract classifies case flag create, update, external and version 2.1 display contexts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract clears flag errors and continues only after valid state emissions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract creates an English flag detail from a selected language and flag type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract creates Welsh manual-language, description and comment values in Welsh mode"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract detects final stages for create and manage journeys and applies their completion side effects"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract emits the flag-type validation contract when no flag type is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract filters Other from external flag types and restores the root path on Previous"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract handles the back button for the start page and the flag-type subjourney boundary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract loads children for a selected parent and emits its current subjourney state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract marks the flag form invalid when an externally visible flag has no external collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract moves back from comments to the flag type and records optional comments"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores persisted values before applying an update to the selected flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores status across formatted, collection and direct case-field flag details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract scrolls and focuses an existing error target and ignores absent targets"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract selects the manage-flag final page from the Welsh translation requirement"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract skips the language-interpreter page and stops when the journey is final"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract uses the matching state transition when adding or managing a flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract routes internal and external flag journeys to review only at their documented terminal steps"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract keeps the selected collection unless an internal user must route by visibility"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts replaces a draft flag when changing nested locations and initializes empty details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts blocks review when an internal-only flag has no matching collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer collection contracts updates Welsh comments in the chosen nested flag and restores a previous draft edit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions finishes external support journeys after comments or an update"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions uses the correct final step for internal v1, v2.1 and Welsh-update journeys"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions recognizes the last page for each create and manage journey version"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag final-step decisions returns from comments to the interpreter step when the flag has no value list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts asks for a comment on a required internal flag and reports the field for correction"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts uses support-request wording when an external user leaves the required comment blank"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts accepts an empty comment when the selected flag type makes comments optional"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts marks comments optional when reference data says the selected leaf does not require them"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts rejects comments over the 200-character limit while allowing the user to correct the field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation restores an abandoned nested flag edit after hydration and selection of another flag"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation detaches nested aliased baselines before subsequent edits"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation detaches root aliased baselines before subsequent edits"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation preserves the English Other description through unchecked translation and re-entry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation discards translation drafts for an untranslated flag when translation is unchecked"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation does not save an untouched English fallback as a Welsh flag comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation preserves a saved Welsh flag comment when its fallback control is untouched"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation saves a changed comment as Welsh when edited in the Welsh interface"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag update dynamic display text shows free-text language details without sending them through translation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag update dynamic display text shows free-text flag descriptions without sending them through translation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey moves focus from the error summary to the location radios"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey moves focus from the error summary to the flag-type radios"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection keeps the manage-selection validation target programmatically focusable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation saves an English comment edit as English if the interface switches to Welsh before submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation saves a Welsh comment edit as Welsh if the interface switches to English before submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation uses source and Welsh flag comments when entering translation from the Welsh update screen"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation carries a dirty Welsh single-control edit into the Welsh translation field on handoff"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation does not save an untouched Welsh fallback as an English flag comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation preserves a Welsh comment when the translation step is re-entered"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag data preservation keeps Welsh comment ownership through update, translation, back and re-entry"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core organizes this behavior across focused writer, data-preservation, comments, final-step and rendered-control contracts. The 74 required outcomes provide a scenario-level cross-reference to the 66 active upstream cases; counts are not treated as one-to-one equivalence.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
+        "tests/editor/flag-write.spec.ts",
+        "tests/editor/flag-data-retention.spec.ts",
+        "tests/editor/flag-update-contract.spec.ts",
+        "tests/editor/case-flag-component-coverage-slice.spec.ts",
+        "tests/editor/case-flag-final-step-coverage-slice.spec.ts",
+        "tests/contracts.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-flag maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Case-by-case assertion parity between the 66 active Toolkit cases and the 74 Core outcomes remains open; this scenario-level cross-reference does not prove every original expectation has an equivalent assertion.",
+        "Synthetic Core coverage does not replace consumer application integration, backend behavior or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-task-matching",
+      "family": "toolkit",
+      "contract": "Case-edit task matching rejects absent and wrong-case tasks, preserves other-task metadata precedence, and clears stale event or user completion metadata while retaining task context at the 24-hour boundary.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should return false when there is no task present",
+            "should return false when there is a task present that does not match the current case",
+            "should return true when there is a task present that matches the current case when there is no event in session storage",
+            "should return true when there is a task present that matches the current case and current event",
+            "should return false when there is a task present that matches the current case but does not match the event",
+            "should return true when there is a task present that matches the current case, does not match the event but does not match the task associated with the event in session storage",
+            "should return true when there is a task present that matches the current case, matches the event and does not match the task associated with the event in session storage",
+            "should return false when there is a task present that matches the current case, matches the event but does not match the user",
+            "should return false when there is a task present that matches the current case, matches the event but the timestamp is older than day ago",
+            "should return true when there is a task present that matches the current case, matches the event but the timestamp is less than day ago"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts does not match when no task is present"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts does not match a task from another case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract matches a task for the same event when no prior completion record exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts clears completion metadata from a different event while preserving client language"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts retains the current task when different-event metadata belongs to another task id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "These ten cases are scenario-level cross-references. Core tightens stale-time coverage to the exact 24-hour boundary instead of the source 26-hour example; assertions and timing are not line-by-line equivalents. No conclusion is made about the other 53 active cases in this 63-case spec.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-completion-branch-contracts.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This group cross-references 10 of the 63 active cases; it does not claim coverage of the other scenarios."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-event-submission-error",
+      "family": "toolkit",
+      "contract": "A rejected event submission maps field errors, publishes the failure to callback-error listeners, resets the submitting state, and retains task context for correction and retry.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should NOT submit the case due to error"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "This is a scenario-level cross-reference for the upstream rejected-submission case. The Core test also verifies task context retention; exact complete-suite parity remains open, with 51 other active source cases still unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one source case; 51 other active cases in the spec remain unassessed."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-completion-rejected",
+      "family": "toolkit",
+      "contract": "When task completion checks reject the event, the case is not submitted and the user returns to the Tasks tab for that case.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should NOT submit the case and should navigate to tasks tab"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case edit navigation and completion contract navigates to the case tasks tab when completion checks reject the event"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core test verifies the Tasks-tab route and that the submit callback is not called. This is a scenario-level cross-reference; the other 51 active source cases remain unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one active source scenario; the other 51 cases remain unassessed."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-submit-action-state",
+      "family": "toolkit",
+      "contract": "Case edit review preserves summary ordering and read-only rules, and prevents duplicate navigation or submission while an event request is in flight.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "sourceSpecSha256": "d0357fcec37b756feb93e90dd71bef90a8f818200d360e4363341301e0e4ed7e",
+          "caseInventory": {
+            "active": 55,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should not allow changes for READONLY fields",
+            "should allow changes for non READONLY fields",
+            "readOnlySummaryFieldsToDisplayExists returns false when no field is configured; the duplicated upstream assertion is consolidated into one Core contract",
+            "should sort case fields with show_summary_content_option",
+            "should disable submit button, previous button and cancel link when isSubmitting is set to true",
+            "should enable submit button, previous button and cancel link when isSubmitting is set to false",
+            "checkYourAnswerFieldsToDisplayExists honours false/null show_summary and visible field configuration",
+            "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
+            "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
+            "missing end_button_label renders the default Submit action in the routed editor",
+            "metadata fields retain their values in the review submission context",
+            "unresolved placeholder detection distinguishes placeholder strings from ordinary and non-string values",
+            "existing flags are not duplicated when the current submission already contains them",
+            "an absent initial flag snapshot preserves current flag details"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior reports read-only summary fields and delegates label and editability checks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit review disables its actions while submission is in progress",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract does not duplicate a flag already present in the current submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the default Submit label when the event has no custom button label",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and button labels. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
+        "tests/editor/case-edit-submit-coverage.spec.ts",
+        "tests/editor/case-edit-submit-branch-slice.spec.ts",
+        "tests/editor/wizard-submission-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The 55 active source cases still need a stable case-by-case reconciliation; duplicate source titles prevent treating grouped scenarios as a one-to-one count.",
+        "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
+      ]
     }
   ]
 }

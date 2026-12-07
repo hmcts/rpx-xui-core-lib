@@ -46,11 +46,24 @@ function createReview(data: FormGroup, fields: CaseField[], pages: WizardPage[] 
 }
 
 describe('Case edit submit review and completion contract', () => {
+  it('renders summary fields in configured order instead of source response order', () => {
+    const third = Object.assign(textField('third', 'Third'), { show_summary_content_option: 3 });
+    const first = Object.assign(textField('first', 'First'), { show_summary_content_option: 1 });
+    const second = Object.assign(textField('second', 'Second'), { show_summary_content_option: 2 });
+    const { component } = createReview(new FormGroup({}), [third, first, second]);
+
+    component.ngOnInit();
+
+    expect(component.showSummaryFields.map(field => field.id)).toEqual(['first', 'second', 'third']);
+    component.ngOnDestroy();
+  });
+
   it('uses current disabled answers ahead of stored data in review labels and stops receiving profiles after destroy', () => {
     const storedAnswer = textField('answer', 'Stored answer');
     const caseReference = textField('caseReference', 'CASE-42');
+    const caseType = textField('[CASE_TYPE]', 'DIVORCE');
     const caseDetails = Object.assign(new CaseView(), {
-      metadataFields: [storedAnswer, caseReference], tabs: [{ fields: [] as CaseField[] }]
+      metadataFields: [storedAnswer, caseReference, caseType], tabs: [{ fields: [] as CaseField[] }]
     });
     const formData = new FormGroup({ answer: new FormControl({ value: 'Current answer', disabled: true }) });
     const { component, eventTrigger, profileNotifier } = createReview(formData, [storedAnswer], [], caseDetails);
@@ -58,6 +71,7 @@ describe('Case edit submit review and completion contract', () => {
 
     component.ngOnInit();
     expect(component.triggerText).toBe('Complete Current answer (CASE-42)');
+    expect(component.allFieldsValues['[CASE_TYPE]']).toBe('DIVORCE');
     const displayedAnswer = component.summaryCaseField(storedAnswer);
     expect(displayedAnswer).not.toBe(storedAnswer);
     expect(displayedAnswer.value).toBe('Current answer');
@@ -142,6 +156,45 @@ describe('Case edit submit review and completion contract', () => {
       eventTrigger, form, submit: caseEdit.submit, caseDetails: caseEdit.caseDetails
     });
     expect(resetLinkedCaseData).toHaveBeenCalledOnce();
+    component.ngOnDestroy();
+  });
+
+  it('does not duplicate a flag already present in the current submission', () => {
+    const currentDetails = [{ id: 'existing' }];
+    const field = Object.assign(textField('flags', ''), {
+      _value: { details: currentDetails }, formatted_value: { details: currentDetails }
+    });
+    const data = new FormGroup({ flags: new FormControl({ details: [{ id: 'existing' }] }) });
+    const { component, eventTrigger, flags } = createReview(data, [field]);
+    component.ngOnInit();
+    component['caseEdit'].isCaseFlagSubmission = true;
+    flags.initialCaseFlags = { data: { flags: { details: [{ id: 'existing' }] } } } as never;
+
+    component.checkExistingDataInSubmission();
+
+    expect(field._value.details).toEqual([{ id: 'existing' }]);
+    expect(field.formatted_value.details).toBe(field._value.details);
+    expect(eventTrigger.case_fields[0].formatted_value?.details).toEqual([{ id: 'existing' }]);
+    component.ngOnDestroy();
+  });
+
+  it('leaves current flag details unchanged when the initial snapshot has no details', () => {
+    const currentDetails = [{ id: 'current' }];
+    const field = Object.assign(textField('flags', ''), {
+      _value: { details: currentDetails }, formatted_value: { details: currentDetails }
+    });
+    const formDetails = [{ id: 'current' }];
+    const data = new FormGroup({ flags: new FormControl({ details: formDetails }) });
+    const { component, eventTrigger, flags } = createReview(data, [field]);
+    component.ngOnInit();
+    component['caseEdit'].isCaseFlagSubmission = true;
+    flags.initialCaseFlags = { data: { flags: { details: undefined } } } as never;
+
+    component.checkExistingDataInSubmission();
+
+    expect(field._value.details).toBe(currentDetails);
+    expect(eventTrigger.case_fields[0].formatted_value?.details).toBe(currentDetails);
+    expect(data.getRawValue().flags.details).toBe(formDetails);
     component.ngOnDestroy();
   });
 
