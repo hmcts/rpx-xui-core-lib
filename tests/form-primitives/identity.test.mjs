@@ -21,3 +21,19 @@ test('the standalone host-removal directive preserves the existing selector', ()
   const definition = /** @type {{ selectors: string[][] }} */ (RemoveHostDirective.ɵdir);
   assert.equal(definition.selectors[0][1], 'appRemoveHost');
 });
+
+test('host-removal moves children out in order and removes an empty host', () => {
+  const first = { name: 'first' }; const second = { name: 'second' };
+  const parent = {
+    children: [],
+    insertBefore(child, before) { child.parentNode = this; this.children.splice(this.children.indexOf(before), 0, child); },
+    removeChild(child) { this.children.splice(this.children.indexOf(child), 1); }
+  };
+  let remaining = [first, second];
+  const host = { parentElement: parent, get firstChild() { return remaining[0] ?? null; } };
+  parent.children = [host];
+  const originalInsert = parent.insertBefore;
+  parent.insertBefore = (child, before) => { remaining = remaining.slice(1); originalInsert.call(parent, child, before); };
+  new RemoveHostDirective(/** @type {any} */ ({ nativeElement: host })).ngOnInit();
+  assert.deepEqual(parent.children.map(child => child.name), ['first', 'second']);
+});

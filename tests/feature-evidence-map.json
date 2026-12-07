@@ -4595,7 +4595,8 @@
           "file upload retains legacy label sizing and reload default",
           "invitation and standalone form-group entries share their wrapper and fieldset classes",
           "date, form-group, form-label and input entries share their canonical fieldset and label classes",
-          "the standalone host-removal directive preserves the existing selector"
+          "the standalone host-removal directive preserves the existing selector",
+          "host-removal moves children out in order and removes an empty host"
         ],
         "browser": [
           {

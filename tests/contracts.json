@@ -232,6 +232,7 @@
       "invitation and standalone form-group entries share their wrapper and fieldset classes",
       "date, form-group, form-label and input entries share their canonical fieldset and label classes",
       "the standalone host-removal directive preserves the existing selector",
+      "host-removal moves children out in order and removes an empty host",
       "single checkbox has an independent entry and preserves its CommonLib form contract",
       "Invitation preserves the checkbox public API by re-exporting the shared class",
       "Google Analytics initializes one external script and queues the original configuration without inline markup",
