@@ -105,6 +105,7 @@
       "initialization retains the legacy parent group update and validation emissions",
       "a retained control drives lookup events until component destruction",
       "recreating a component retains parent-owned state and leaves only the new subscription active",
+      "task-name selection preserves the source control and event contract",
       "task-name cancels earlier response when input changes",
       "work-type cancels earlier response when input changes",
       "disabling work-type clears all selected values",

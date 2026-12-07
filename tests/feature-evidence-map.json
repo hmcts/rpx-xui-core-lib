@@ -1963,6 +1963,7 @@
       "feature": "Task and work-type lookups",
       "contracts": {
         "unit": [
+          "task-name selection preserves the source control and event contract",
           "task-name cancels earlier response when input changes",
           "work-type cancels earlier response when input changes",
           "disabling work-type clears all selected values",
