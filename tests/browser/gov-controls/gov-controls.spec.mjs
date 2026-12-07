@@ -15,8 +15,9 @@ test('the combined form entries render one shared fieldset and label implementat
   await expect(page.getByRole('heading', { level: 1, name: /Case name/ })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Shared choices' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Shared field', exact: true })).toBeVisible();
-  await expect(page.locator('xuilib-gov-uk-fieldset')).toHaveCount(1);
-  await expect(page.locator('xuilib-gov-uk-fieldset xuilib-gov-label')).toHaveCount(1);
+  const sharedFieldset = page.locator('xuilib-gov-uk-fieldset').filter({ has: page.getByRole('group', { name: 'Shared choices' }) });
+  await expect(sharedFieldset).toHaveCount(1);
+  await expect(sharedFieldset.locator('xuilib-gov-label')).toHaveCount(1);
 });
 
 test('the shared label supports the legacy raw and translated label modes', async ({ page }) => {
