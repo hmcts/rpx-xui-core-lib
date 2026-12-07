@@ -1132,7 +1132,11 @@ addedBrowserJourneys.push(
   'HMCTS contract pagination reports the corrected page after its list shrinks',
   'advanced filter select-all persists concrete keys and supports deselection',
   'advanced filter maximum selection reports a field error and does not persist invalid values',
-  'advanced filter conditional detail becomes required only when enabled'
+  'advanced filter conditional detail becomes required only when enabled',
+  'advanced filter grouped skills are restricted to the selected service',
+  'advanced filter nested skills retain selected identity when a service is added',
+  'advanced filter session persistence restores a changed selection after reload',
+  'advanced filter cancel restores defaults and clear removes persisted state'
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

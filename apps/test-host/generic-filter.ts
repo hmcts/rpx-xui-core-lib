@@ -145,6 +145,9 @@ function setting(id: string, values: Record<string, unknown[]>): FilterSetting {
         <button type="button" (click)="clearUserDetails()">Clear user details</button>
         <output data-testid="identity-loaded">{{ userDetailsLoaded() }}</output>
       }
+      @if (mode === 'advanced') {
+        <button type="button" (click)="clearAdvancedSettings()">Clear</button>
+      }
       <pre data-testid="persisted">{{ persisted() | json }}</pre>
       <pre data-testid="errors">{{ errors() | json }}</pre>
       <output data-testid="apply-count">{{ applyCount() }}</output>
@@ -190,7 +193,8 @@ class GenericFilterGallery {
         field('find-service', 'primary-service', 'Primary service', { options: [serviceA], enableAddButton: true }),
         field('find-service', 'secondary-service', 'Secondary service', { options: [serviceB], enableAddButton: true }),
       ] : staff ? staffFields() : validation ? validationFields() : workFields(checkbox),
-      persistence: staff ? 'session' : validation ? 'memory' : 'local',
+      persistence: advanced ? (new URLSearchParams(window.location.search).get('persistence') as FilterConfig['persistence'] ?? 'local')
+        : staff ? 'session' : validation ? 'memory' : 'local',
       applyButtonText: staff ? 'Search' : 'Apply', cancelButtonText: 'Reset to default',
       cancelSetting: setting(id, defaults), showCancelFilterButton: !staff,
       applyButtonCallback: () => this.applyCount.update(count => count + 1),
@@ -232,6 +236,10 @@ class GenericFilterGallery {
     window.sessionStorage.removeItem('userDetails');
     this.userDetailsLoaded.set(false);
     this.filters.refreshStreams();
+  }
+
+  clearAdvancedSettings(): void {
+    this.filters.clearSessionAndLocalPersistance(this.config.id);
   }
 
   private setUserDetails(filterOwnerHash: string): void {
