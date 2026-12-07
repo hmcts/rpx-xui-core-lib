@@ -64,7 +64,7 @@ test('Work Allocation composes scalar service, booking location, person, task an
     task: [{ task_type_id: 'review', task_type_name: 'Review task' }],
     'work-types': [{ key: 'routine', label: 'Routine work' }],
   });
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('core-generic-filter-work')));
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('core-generic-filter-work-default')));
   expect(stored).toMatchObject({ ownerHash: 'a'.repeat(64), reset: false });
 
   await task.fill('');
@@ -99,26 +99,26 @@ test('filter stream restores an owner-scoped setting after user details load', a
 
   await expect(page.getByTestId('identity-loaded')).toHaveText('true');
   await expect.poll(() => value(page, 'persisted')).toEqual({
-    id: 'core-generic-filter-identity',
+    id: 'core-generic-filter-identity-default',
     fields: [{ name: 'service', value: ['B'] }],
     ownerHash: 'a'.repeat(64),
   });
 
-  const savedBytes = await page.evaluate(() => localStorage.getItem('core-generic-filter-identity'));
+  const savedBytes = await page.evaluate(() => localStorage.getItem('core-generic-filter-identity-default'));
   await page.getByRole('button', { name: 'Clear user details' }).click();
   await expect(page.getByTestId('persisted')).toHaveText('null');
-  expect(await page.evaluate(() => localStorage.getItem('core-generic-filter-identity'))).toBe(savedBytes);
+  expect(await page.evaluate(() => localStorage.getItem('core-generic-filter-identity-default'))).toBe(savedBytes);
 
   await page.getByRole('button', { name: 'Load user details' }).click();
   await expect.poll(() => value(page, 'persisted')).toEqual({
-    id: 'core-generic-filter-identity',
+    id: 'core-generic-filter-identity-default',
     fields: [{ name: 'service', value: ['B'] }],
     ownerHash: 'a'.repeat(64),
   });
 
   await page.getByRole('button', { name: 'Switch user' }).click();
   await expect(page.getByTestId('persisted')).toHaveText('null');
-  expect(await page.evaluate(() => localStorage.getItem('core-generic-filter-identity'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('core-generic-filter-identity-default'))).toBeNull();
 });
 
 test('Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations', async ({ page }) => {
@@ -188,7 +188,7 @@ test('Staff Admin titles its combobox, filters skills, and persists venue record
     'user-services': [{ key: 'A', label: 'Alpha service' }, { key: 'B', label: 'Beta service' }],
     'user-location': [{ epimms_id: 'venue-1', venue_name: 'Civic hall' }],
   });
-  const stored = await page.evaluate(() => JSON.parse(sessionStorage.getItem('core-generic-filter-staff')));
+  const stored = await page.evaluate(() => JSON.parse(sessionStorage.getItem('core-generic-filter-staff-default')));
   expect(stored.reset).toBe(false);
 
   await widget.locator('#user-services').getByRole('link', { name: 'All', exact: true }).click();
