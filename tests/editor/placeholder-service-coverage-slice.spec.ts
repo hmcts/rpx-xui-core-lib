@@ -76,6 +76,44 @@ describe('Label substitution migration contract', () => {
     directive.ngOnDestroy();
   });
 
+  it('removes a NOCACHE marker in the middle of a placeholder before resolving it', () => {
+    const { directive, field } = createDirective({ label: 'Data: ${prefix[NOCACHE]fieldName}' });
+    directive.formGroup = new FormGroup({ prefixfieldName: new FormControl('value123') });
+
+    directive.ngOnInit();
+    expect(field).toMatchObject({ label: 'Data: value123', noCacheLabel: 'Data: ${prefixfieldName}' });
+    directive.ngOnDestroy();
+  });
+
+  it('removes a NOCACHE marker at the end of a placeholder before resolving it', () => {
+    const { directive, field } = createDirective({ label: 'Info: ${fieldName[NOCACHE]}' });
+    directive.formGroup = new FormGroup({ fieldName: new FormControl('info') });
+
+    directive.ngOnInit();
+    expect(field).toMatchObject({ label: 'Info: info', noCacheLabel: 'Info: ${fieldName}' });
+    directive.ngOnDestroy();
+  });
+
+  it('removes NOCACHE markers from multiple placeholders before resolving them', () => {
+    const { directive, field } = createDirective({ label: '${[NOCACHE]field1} and ${[NOCACHE]field2}' });
+    directive.formGroup = new FormGroup({ field1: new FormControl('value1'), field2: new FormControl('value2') });
+
+    directive.ngOnInit();
+    expect(field).toMatchObject({ label: 'value1 and value2', noCacheLabel: '${field1} and ${field2}' });
+    directive.ngOnDestroy();
+  });
+
+  it('does not cache a marker-only placeholder and lets the real resolver clear its missing field', () => {
+    const label = 'Value: ${[NOCACHE]}';
+    const { directive, field } = createDirective({ label });
+    directive.formGroup = new FormGroup({});
+
+    directive.ngOnInit();
+    expect(field.label).toBe('Value: ');
+    expect(field.noCacheLabel).toBeUndefined();
+    directive.ngOnDestroy();
+  });
+
   it('refreshes a no-cache label with the new form owner and retains the literal marker outside the placeholder', () => {
     const template = 'For ${[NOCACHE]person} [NOCACHE]';
     const first = createDirective({ label: template });

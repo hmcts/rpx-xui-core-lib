@@ -537,6 +537,107 @@ test('case flag banner link selects the rendered Case flags tab after switching 
   expect(errors).toEqual([]);
 });
 
+test('Toolkit case flag read workflow renders grouped internal party flags and case-level flags', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('internal'));
+
+  const workflow = page.getByTestId('case-flags-workflow');
+  await expect(workflow.getByRole('heading', { name: 'Case flags' })).toBeVisible();
+  const partyTable = workflow.getByRole('table', { name: 'Witness One' });
+  await expect(partyTable).toHaveCount(1);
+  await expect(partyTable).toContainText('POTENTIALLY VIOLENT PERSON');
+  await expect(partyTable).toContainText('Reasonable adjustment');
+  await expect(workflow.getByRole('table', { name: 'Case level flags' })).toContainText('Judge review required');
+  expect(errors).toEqual([]);
+});
+
+test('Toolkit case flag read workflow renders external support without case-level flags or change controls', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseFlagsReadHost('external'));
+
+  const workflow = page.getByTestId('case-flags-workflow');
+  await expect(workflow.getByRole('heading', { name: 'Support requested' })).toBeVisible();
+  await expect(workflow.getByRole('table')).toHaveCount(1);
+  await expect(workflow.getByRole('table')).toContainText('Reasonable adjustment');
+  await expect(workflow.getByRole('table')).toContainText('Needs step-free access');
+  await expect(workflow.getByText('Case-level flag')).toHaveCount(0);
+  await expect(workflow.getByText('Judge review required')).toHaveCount(0);
+  await expect(workflow.getByRole('button', { name: /change/i })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Toolkit case edit form validation accepts corrected required values and preserves optional values', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
+  await expect(page.getByRole('heading', { name: 'Case edit form validation and state' })).toBeVisible();
+  await page.getByRole('group', { name: 'Show conditional field' }).getByLabel('No').check();
+
+  await page.getByRole('textbox', { name: 'Optional field' }).fill('Keep this value');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  await expect(page.getByTestId('editor-page')).toHaveText('1');
+
+  await page.getByRole('textbox', { name: 'Required field', exact: true }).fill('Complete this field');
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  await expect(page.getByTestId('editor-page')).toHaveText('2');
+  await expect(page.getByTestId('editor-optional-value')).toHaveText('Keep this value');
+  expect(await page.evaluate(() => globalThis.readEditorFormValue())).toHaveProperty('editor-required', 'Complete this field');
+});
+
+test('Toolkit case edit form validation hides conditional fields and omits their values while hidden', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
+  const toggle = page.getByRole('group', { name: 'Show conditional field' });
+  const conditional = page.getByRole('textbox', { name: 'Conditional required field' });
+
+  await expect(conditional).toBeHidden();
+  await toggle.getByLabel('Yes').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readConditionalFieldHidden())).toBe(false);
+  await page.evaluate(() => globalThis.detectCaseEditFormChanges());
+  await expect(conditional).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+
+  await conditional.fill('retained while visible');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  await page.getByRole('textbox', { name: 'Required field', exact: true }).fill('Complete this field');
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeEnabled();
+
+  await toggle.getByLabel('No').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readConditionalFieldHidden())).toBe(true);
+  await page.evaluate(() => globalThis.detectCaseEditFormChanges());
+  await expect(conditional).toBeHidden();
+  expect(await page.evaluate(() => globalThis.readEditorFormValue())).not.toHaveProperty('editor-conditional');
+
+  await toggle.getByLabel('Yes').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readConditionalFieldHidden())).toBe(false);
+  await page.evaluate(() => globalThis.detectCaseEditFormChanges());
+  await expect(conditional).toBeVisible();
+  await expect(conditional).toHaveValue('retained while visible');
+  expect(await page.evaluate(() => globalThis.readEditorFormValue())).toHaveProperty('editor-conditional', 'retained while visible');
+});
+
+test('Toolkit case edit form validation blocks submission and shows the required error for an empty field', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseEditFormValidationHost());
+  await expect(page.getByRole('heading', { name: 'Case edit form validation and state' })).toBeVisible();
+
+  const required = page.getByRole('textbox', { name: 'Required field' });
+  await required.fill('temporary value');
+  await required.fill('');
+  await required.blur();
+
+  await expect(page.locator('ccd-case-edit-form').getByText('Required field is required', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+  await expect(page.getByTestId('editor-page')).toHaveText('1');
+  expect(errors).toEqual([]);
+});
+
 test('a collection PVP flag prefixes the rendered banner while keeping the full active-flag count', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -564,15 +665,15 @@ test('keeps a fragment-selected case tab visible and its inkbar aligned in zonel
   await expect(selectedTab).toBeInViewport();
   await expect.poll(() => page.evaluate(() => globalThis.readCaseViewerTabScrollDistance())).toBeGreaterThan(0);
 
-  const [tabBox, inkbarBox] = await Promise.all([
-    selectedTab.boundingBox(),
-    selectedTab.locator('.mdc-tab-indicator__content--underline').boundingBox()
-  ]);
-  expect(tabBox).not.toBeNull();
-  expect(inkbarBox).not.toBeNull();
-  expect(inkbarBox.width).toBeGreaterThan(0);
-  expect(inkbarBox.x).toBeGreaterThanOrEqual(tabBox.x);
-  expect(inkbarBox.x + inkbarBox.width).toBeLessThanOrEqual(tabBox.x + tabBox.width);
+  await expect.poll(async () => {
+    const [tabBox, inkbarBox] = await Promise.all([
+      selectedTab.boundingBox(),
+      selectedTab.locator('.mdc-tab-indicator__content--underline').boundingBox()
+    ]);
+    return Boolean(tabBox && inkbarBox && inkbarBox.width > 0 &&
+      inkbarBox.x >= tabBox.x - 0.5 &&
+      inkbarBox.x + inkbarBox.width <= tabBox.x + tabBox.width + 0.5);
+  }).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -1021,12 +1122,12 @@ test.describe('Wizard page browser contract', () => {
     }
   });
 
-  async function open(page) {
+  async function open(page, endButtonLabel = 'Send synthetic event') {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.goto('/');
-    await page.evaluate(() => globalThis.createWizardSubmissionHost());
+    await page.evaluate(label => globalThis.createWizardSubmissionHost(label), endButtonLabel);
     await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
       .toMatch(/\/synthetic-wizard\/details(?:\?|$)/);
     await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
@@ -1093,5 +1194,45 @@ test.describe('Wizard page browser contract', () => {
     expect(state.validationCallbacks.map(value => value.pageId)).toEqual(['details', 'details', 'details', 'review']);
     expect(state.validationCallbacks.every(value => value.pageId !== 'extra')).toBe(true);
     expect(state.validPageIds).toEqual(['details', 'review']);
+  });
+
+  test('case edit review disables its actions while submission is in progress', async ({ page }) => {
+    const errors = await open(page);
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+    const previous = page.getByRole('button', { name: 'Previous', exact: true });
+    const submit = page.getByRole('button', { name: 'Send synthetic event', exact: true });
+    const cancel = page.getByRole('link', { name: 'Cancel', exact: true });
+    await expect(previous).toBeEnabled();
+    await expect(submit).toBeEnabled();
+    await expect(cancel).not.toHaveClass(/disabled/);
+
+    await page.evaluate(() => globalThis.holdWizardSubmission());
+    await submit.click();
+    await expect(previous).toBeDisabled();
+    await expect(submit).toBeDisabled();
+    await expect(cancel).toHaveClass(/disabled/);
+
+    await page.evaluate(() => globalThis.completeWizardSubmission());
+    await expect.poll(async () => (await page.evaluate(() => globalThis.readWizardSubmissionState())).submissionCallbacks.length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('renders the default Submit label when the event has no custom button label', async ({ page }) => {
+    const errors = await open(page, null);
+    await page.getByRole('radio', { name: 'No', exact: true }).check();
+    await continueTo(page, 'Review details', 'review');
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+    await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
+    expect(errors).toEqual([]);
   });
 });

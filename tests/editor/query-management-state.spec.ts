@@ -38,6 +38,9 @@ describe('Query-management case-isolation contract', () => {
     expect(service.setCaseQueriesCollectionData(event, QueryCreateContext.NEW_QUERY, caseDetails('CIVIL'))).toBe(true);
     expect(service.fieldId).toBe('wizard-first');
     expect(service.caseQueriesCollections).toHaveLength(1);
+    expect(service.caseQueriesCollections[0].caseMessages).toMatchObject([
+      { id: 'wizard-first-row', value: { id: 'wizard-first-message', subject: 'First', body: 'First body' } },
+    ]);
   });
 
   it('uses the sole eligible field even when other fields are not query collections', () => {

@@ -221,4 +221,56 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
       for (const legacy of group.legacy) assert.ok(recordsByPath.has(legacy.path), `${family}/${legacy.path}: missing from pinned inventory`);
     }
   }
+
+  const fieldsUtilsPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.utils.spec.ts';
+  const fieldsUtilsRecord = ledger.sources.toolkit.testFiles.find(record => record.path === fieldsUtilsPath);
+  const fieldsUtilsGroup = ledger.groups.find(group => group.id === 'toolkit-fields-utils');
+  assert.equal(fieldsUtilsRecord?.disposition, 'mapped', `${fieldsUtilsPath}: reconciled test inventory`);
+  assert.equal(fieldsUtilsGroup?.legacy[0]?.path, fieldsUtilsPath);
+  assert.equal(fieldsUtilsGroup?.core.length, 109, 'all upstream FieldsUtils test cases map to required Core outcomes');
+
+  const toolkitCounterparts = [
+    ['toolkit-field-read', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts', 5],
+    ['toolkit-field-write', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-write.component.spec.ts', 5],
+    ['toolkit-collection-read', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts', 6],
+    ['toolkit-form-value', 'projects/ccd-case-ui-toolkit/src/lib/shared/services/form/form-value.service.spec.ts', 66],
+  ];
+  for (const [id, path, upstreamCaseCount] of toolkitCounterparts) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const group = ledger.groups.find(item => item.id === id);
+    assert.equal(record?.disposition, 'mapped', `${path}: reconciled test inventory`);
+    assert.equal(group?.legacy[0]?.path, path);
+    assert.equal(group?.core.length, upstreamCaseCount, `${path}: all upstream cases map to required Core outcomes`);
+  }
+});
+
+test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-writer-unit-parity');
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(group?.legacy[0]?.path, sourcePath);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 66, skipped: 1 });
+  assert.equal(group?.core.length, 74);
+  assert.ok(group?.gaps.some(gap => /Case-by-case assertion parity .* remains open/.test(gap)));
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+});
+
+test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
+  const expected = [
+    ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
+    ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
+    ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
+    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }]
+  ];
+
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
+  for (const [lane, id] of expected) {
+    assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
+  }
+  assert.ok(group?.gaps.some(gap => /55 active source cases still need a stable case-by-case reconciliation/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
