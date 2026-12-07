@@ -23,7 +23,7 @@
         {
           "path": "e2e/accessibility/feature-states.spec.ts",
           "disposition": "mapped",
-          "rationale": "Invitation feature-state scenarios are mapped to Core invitation contracts; the same legacy file also contains form-control states that remain unassessed and are not claimed by the mapping."
+          "rationale": "The invitation mapping covers validation, permission selection and submission. Other feature states in this file require separate assessment."
         },
         {
           "path": "e2e/accessibility/lighthouse.spec.ts",
@@ -10226,14 +10226,15 @@
     {
       "id": "common-accessibility-invitation-feature-states",
       "family": "common",
-      "contract": "Invitation accessibility feature-state journeys remain represented by Core's invitation browser contracts.",
+      "contract": "Invitation validation, permission selection and submission have Core browser coverage.",
       "legacy": [
         {
           "path": "e2e/accessibility/feature-states.spec.ts",
           "runner": "Pinned CommonLib Playwright baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "scenarios": [
-            "invitation initial state and validation errors",
-            "invitation submitted permissions and role mapping"
+            "invitation — initial form",
+            "invitation — parent validation errors",
+            "invitation — submitted details and permissions"
           ]
         }
       ],
@@ -10277,7 +10278,7 @@
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/invitation"],
       "disposition": "reuse",
-      "rationale": "Core already has nine invitation browser journeys covering the inspected invitation states, including Axe, validation, permissions, preselection and role mapping. Form-control feature states remain unassessed because Core has no equivalent browser host.",
+      "rationale": "Nine Core journeys exercise initial control availability, validation messages, a single valid submission, role mapping, keyboard interaction and preselection. Full-page Axe checks cover the initial, invalid and submitted states.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/accessibility/feature-states.spec.ts",
         "tests/browser/invitation/invitation.spec.mjs",
@@ -10291,7 +10292,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This mapping covers the invitation states inspected from the source file; form-controls journeys require a real Core host before they can be mapped.",
+        "The original also runs WAVE-like and screen-reader-like checks. Their outcomes and the original accessibility report attachments remain unverified in Core.",
         "Consumer application accessibility acceptance remains pending."
       ]
     },

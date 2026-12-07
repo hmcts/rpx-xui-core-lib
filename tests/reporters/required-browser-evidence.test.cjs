@@ -224,9 +224,6 @@ pagination|pagination entries have no automated accessibility violations
 address|address lookup uses the external endpoint and writes the selected public model
 address|address lookup presents the empty state after an unsuccessful request
 address|address lookup recovers after an unavailable service and a later successful lookup
-address|blank postcode reports an error without issuing a lookup
-address|address lookup presents an explicit no-result state without emitting a selection
-address|manual international address entry updates the nested model and switches labels
 address|blank postcode shows an error without issuing a lookup
 address|an empty lookup is not selectable and emits no address selection
 address|manual international entry updates the form and switches country and postcode fields
@@ -386,7 +383,19 @@ pagination|HMCTS contract display flags preserve multi-page navigation independe
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks
 task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
 task-lookups|SearchWorkType supports Home, End and Delete while editing
-ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract`.split('\n').map(row => {
+ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract
+date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
+date-input|date input rejects a cleared mandatory value before accepting a complete date
+date-input|date input rejects an impossible calendar date
+date-input|date input accepts leap day only in a leap year
+selected-cases|sharing cancellation preserves a pending addition on another case
+filter-renderers|service selection filters mixed case and adds the keyboard-selected service
+filter-renderers|service selection excludes selected options and restores a removed option
+filter-renderers|select all writes concrete unique service keys and a concrete choice replaces all
+filter-renderers|removing select all empties the form and restores suggestions
+filter-renderers|single selection replaces the previous value without an Add button
+filter-renderers|disabled service search cannot be focused and preserves its selection
+filter-renderers|explicit disabled false permits service selection`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
