@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const filterId = 'core-generic-filter-work';
+const filterId = 'core-generic-filter-work-default';
 const firstOwner = 'a'.repeat(64);
 const otherOwner = 'b'.repeat(64);
 
