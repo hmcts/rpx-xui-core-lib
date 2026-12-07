@@ -41,13 +41,20 @@ class ShareCaseFixtureState {
   ];
   readonly delayed = new URLSearchParams(window.location.search).has('delayed');
   users = this.delayed ? null as unknown as typeof this.availableUsers : this.availableUsers;
-  readonly cases = new BehaviorSubject<SharedCase[]>([{
-    caseId: 'case-one',
-    caseTitle: 'Synthetic case',
-    sharedWith: new URLSearchParams(window.location.search).has('multipleAssignees')
-      ? [...this.availableUsers]
-      : [this.availableUsers[0]]
-  }]);
+  readonly cases = new BehaviorSubject<SharedCase[]>([
+    {
+      caseId: 'case-one',
+      caseTitle: 'Synthetic case',
+      sharedWith: new URLSearchParams(window.location.search).has('multipleAssignees')
+        ? [...this.availableUsers]
+        : [this.availableUsers[0]]
+    },
+    ...(new URLSearchParams(window.location.search).has('twoCases') ? [{
+      caseId: 'case-two',
+      caseTitle: 'Second synthetic case',
+      sharedWith: [this.availableUsers[0]]
+    }] : [])
+  ]);
   loadUsers() { this.users = this.availableUsers; }
 }
 
