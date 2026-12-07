@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Subject, firstValueFrom, throwError } from 'rxjs';
+import { Subject, firstValueFrom, of, throwError } from 'rxjs';
 import { FeatureToggleGuard } from '@hmcts/rpx-xui-core-lib/ui/feature-toggle-guard';
 
 function createGuard(valuesByFeature) {
@@ -66,6 +66,17 @@ test('literal false inverts the all-enabled rule; other values keep the default 
   const defaultDecision = firstValueFrom(defaultRule.guard.canActivate(route({ ...routeData, needsFeaturesEnabled: ['first'], expectFeatureEnabled: 0 })));
   enabledByDefault.next(true);
   assert.equal(await defaultDecision, true);
+});
+
+test('an explicit enabled expectation allows an enabled flag and parses the redirect for a disabled flag', async () => {
+  const registration = route({ needsFeaturesEnabled: ['registration'], expectFeatureEnabled: true, featureDisabledRedirect: '/old-registration' });
+  const enabled = createGuard({ registration: of(true) });
+  assert.equal(await firstValueFrom(enabled.guard.canActivate(registration)), true);
+  assert.deepEqual(enabled.parsedUrls, []);
+
+  const disabled = createGuard({ registration: of(false) });
+  assert.deepEqual(await firstValueFrom(disabled.guard.canActivate(registration)), { redirectTo: '/old-registration' });
+  assert.deepEqual(disabled.parsedUrls, ['/old-registration']);
 });
 
 test('feature-toggle guard propagates provider errors', async () => {
