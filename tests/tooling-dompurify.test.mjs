@@ -23,7 +23,7 @@ test('Mermaid sanitizer does not reconstruct a template expression when sanitize
       return { version: purifier.version, text: container.textContent };
     });
     assert.doesNotMatch(result.text, /\{\{syntheticMarker\}\}/, `DOMPurify ${result.version} rebuilt a template expression`);
-    assert.equal(result.version, '3.5.0');
+    assert.equal(result.version, '3.5.1');
   } catch (error) {
     const trace = resolve('test-results/tooling-dompurify/trace.zip');
     await mkdir(dirname(trace), { recursive: true });

@@ -1,0 +1,108 @@
+import { expect, test } from '@playwright/test';
+
+const result = page => page.getByTestId('persisted');
+const errors = page => page.getByTestId('errors');
+
+test('advanced filter select-all persists concrete keys and supports deselection', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=default');
+  await page.getByRole('checkbox', { name: 'All categories', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('civil');
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).uncheck();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('civil');
+  await expect(result(page)).not.toContainText('family');
+});
+
+test('advanced filter maximum selection reports a field error and does not persist invalid values', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=limits');
+  await page.getByRole('checkbox', { name: 'Civil category', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(errors(page)).toContainText('Choose at most one category');
+  await expect(result(page)).toHaveText('null');
+});
+
+test('advanced filter required text and email reject invalid input before saving valid values', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=text');
+  await page.getByLabel('Name', { exact: true }).fill('Al');
+  await page.getByLabel('Email', { exact: true }).fill('not-an-email');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('#name-error')).toContainText('Enter at least three characters');
+  await expect(page.locator('#email-error')).toContainText('Enter a valid email');
+  await expect(result(page)).toHaveText('null');
+  await page.getByLabel('Name', { exact: true }).fill('Alex');
+  await page.getByLabel('Email', { exact: true }).fill('alex@example.test');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('Alex');
+  await expect(result(page)).toContainText('alex@example.test');
+});
+
+test('advanced filter conditional detail becomes required only when enabled', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=conditional');
+  await page.getByRole('radio', { name: 'Include detail', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('#detail-error')).toContainText('Enter a detail');
+  await page.getByLabel('Detail', { exact: true }).fill('Demo hearing');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('Demo hearing');
+});
+
+test('advanced filter grouped skills are restricted to the selected service', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=groups');
+  await page.getByRole('checkbox', { name: 'Civil service', exact: true }).check();
+  await expect(page.locator('optgroup option')).toHaveText(['Case preparation', 'Appeals']);
+  await page.getByRole('combobox', { name: 'Skills', exact: true }).selectOption('101');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('101');
+});
+
+test('advanced filter nested skills retain selected identity when a service is added', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=nested');
+  await page.getByRole('checkbox', { name: 'Civil service', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'Appeals', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'Family service', exact: true }).check();
+  await expect(page.getByRole('checkbox', { name: 'Appeals', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Hearings', exact: true })).not.toBeChecked();
+});
+
+test('advanced filter session persistence restores a changed selection after reload', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=session');
+  await page.getByRole('checkbox', { name: 'Civil category', exact: true }).uncheck();
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).toBeChecked();
+});
+
+test('advanced filter memory persistence does not survive a reload', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=memory');
+  await page.getByRole('checkbox', { name: 'Civil category', exact: true }).uncheck();
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Civil category', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+  await expect(result(page)).toHaveText('null');
+});
+
+test('advanced filter local persistence is isolated when the owner changes', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=choices&owner=first');
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('family');
+  await page.goto('/generic-filter?mode=advanced&feature=choices&owner=second');
+  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+  await expect(result(page)).toHaveText('null');
+});
+
+test('advanced filter cancel restores defaults and clear removes persisted state', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=choices');
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.getByRole('button', { name: 'Reset to default' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Civil category', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(result(page)).toHaveText('null');
+});

@@ -6462,6 +6462,53 @@
           }
         ]
       }
+    },
+    {
+      "feature": "CommonLib advanced filter parity",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "advanced filter select-all persists concrete keys and supports deselection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter maximum selection reports a field error and does not persist invalid values"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter required text and email reject invalid input before saving valid values"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter conditional detail becomes required only when enabled"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter grouped skills are restricted to the selected service"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter nested skills retain selected identity when a service is added"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter session persistence restores a changed selection after reload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter memory persistence does not survive a reload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter local persistence is isolated when the owner changes"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter cancel restores defaults and clear removes persisted state"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [
