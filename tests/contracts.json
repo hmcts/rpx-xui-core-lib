@@ -1412,24 +1412,6 @@
       },
       {
         "projectName": "chromium",
-        "title": "blank postcode reports an error without issuing a lookup",
-        "feature": "address",
-        "file": "tests/browser/address/address.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "address lookup presents an explicit no-result state without emitting a selection",
-        "feature": "address",
-        "file": "tests/browser/address/address.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "manual international address entry updates the nested model and switches labels",
-        "feature": "address",
-        "file": "tests/browser/address/address.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
         "title": "blank postcode shows an error without issuing a lookup",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
@@ -2387,6 +2369,78 @@
         "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
         "feature": "ui-primitives",
         "file": "tests/browser/primitives/primitives.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "date input keeps an incomplete mandatory value invalid before accepting a complete date",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "date input rejects a cleared mandatory value before accepting a complete date",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "date input rejects an impossible calendar date",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "date input accepts leap day only in a leap year",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "sharing cancellation preserves a pending addition on another case",
+        "feature": "selected-cases",
+        "file": "tests/browser/selected-cases/share-case.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service selection filters mixed case and adds the keyboard-selected service",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service selection excludes selected options and restores a removed option",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "select all writes concrete unique service keys and a concrete choice replaces all",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "removing select all empties the form and restores suggestions",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "single selection replaces the previous value without an Add button",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "disabled service search cannot be focused and preserves its selection",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "explicit disabled false permits service selection",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
       }
     ]
   },
@@ -5904,13 +5958,13 @@
       "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
       "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user",
       "Case edit task completion delivery contract maps a rejected event submission to field errors and keeps task context for retry",
-    "Case edit submit review and completion contract renders summary fields in configured order instead of source response order",
-    "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
-    "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
-    "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
-    "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
-    "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
-    "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
+      "Case edit submit review and completion contract renders summary fields in configured order instead of source response order",
+      "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
+      "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
+      "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
+      "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
+      "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
+      "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
     ]
   },
   "cookieBannerUnit": {
