@@ -6477,6 +6477,10 @@
           },
           {
             "projectName": "chromium",
+            "title": "advanced filter required text and email reject invalid input before saving valid values"
+          },
+          {
+            "projectName": "chromium",
             "title": "advanced filter conditional detail becomes required only when enabled"
           },
           {
@@ -6490,6 +6494,14 @@
           {
             "projectName": "chromium",
             "title": "advanced filter session persistence restores a changed selection after reload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter memory persistence does not survive a reload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter local persistence is isolated when the owner changes"
           },
           {
             "projectName": "chromium",

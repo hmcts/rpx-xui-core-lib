@@ -23,6 +23,21 @@ test('advanced filter maximum selection reports a field error and does not persi
   await expect(result(page)).toHaveText('null');
 });
 
+test('advanced filter required text and email reject invalid input before saving valid values', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=text');
+  await page.getByLabel('Name', { exact: true }).fill('Al');
+  await page.getByLabel('Email', { exact: true }).fill('not-an-email');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('#name-error')).toContainText('Enter at least three characters');
+  await expect(page.locator('#email-error')).toContainText('Enter a valid email');
+  await expect(result(page)).toHaveText('null');
+  await page.getByLabel('Name', { exact: true }).fill('Alex');
+  await page.getByLabel('Email', { exact: true }).fill('alex@example.test');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('Alex');
+  await expect(result(page)).toContainText('alex@example.test');
+});
+
 test('advanced filter conditional detail becomes required only when enabled', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=conditional');
   await page.getByRole('radio', { name: 'Include detail', exact: true }).check();
@@ -58,6 +73,27 @@ test('advanced filter session persistence restores a changed selection after rel
   await page.getByRole('button', { name: 'Apply' }).click();
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).toBeChecked();
+});
+
+test('advanced filter memory persistence does not survive a reload', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=memory');
+  await page.getByRole('checkbox', { name: 'Civil category', exact: true }).uncheck();
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Civil category', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+  await expect(result(page)).toHaveText('null');
+});
+
+test('advanced filter local persistence is isolated when the owner changes', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=choices&owner=first');
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('family');
+  await page.goto('/generic-filter?mode=advanced&feature=choices&owner=second');
+  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+  await expect(result(page)).toHaveText('null');
 });
 
 test('advanced filter cancel restores defaults and clear removes persisted state', async ({ page }) => {

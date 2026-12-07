@@ -1132,10 +1132,13 @@ addedBrowserJourneys.push(
   'HMCTS contract pagination reports the corrected page after its list shrinks',
   'advanced filter select-all persists concrete keys and supports deselection',
   'advanced filter maximum selection reports a field error and does not persist invalid values',
+  'advanced filter required text and email reject invalid input before saving valid values',
   'advanced filter conditional detail becomes required only when enabled',
   'advanced filter grouped skills are restricted to the selected service',
   'advanced filter nested skills retain selected identity when a service is added',
   'advanced filter session persistence restores a changed selection after reload',
+  'advanced filter memory persistence does not survive a reload',
+  'advanced filter local persistence is isolated when the owner changes',
   'advanced filter cancel restores defaults and clear removes persisted state'
 );
 

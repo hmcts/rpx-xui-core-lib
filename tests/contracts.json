@@ -1670,6 +1670,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "advanced filter required text and email reject invalid input before saving valid values",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "advanced filter conditional detail becomes required only when enabled",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
@@ -1689,6 +1695,18 @@
       {
         "projectName": "chromium",
         "title": "advanced filter session persistence restores a changed selection after reload",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter memory persistence does not survive a reload",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter local persistence is isolated when the owner changes",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
       },
