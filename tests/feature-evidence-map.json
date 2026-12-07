@@ -5127,7 +5127,10 @@
           "Search filters provider scope reuses application-owned editor state in a child injector",
           "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
           "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
-          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
+          "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
+          "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
+          "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
         ],
         "browser": [
           {
