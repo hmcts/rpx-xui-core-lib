@@ -486,8 +486,7 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/feature-toggle/feature-toggle.guard.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/feature-toggle/launch-darkly.service.spec.ts",
@@ -7406,6 +7405,70 @@
         "Partial capability cross-reference, not a complete upstream scenario inventory.",
         "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
         "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-feature-toggle-guard",
+      "family": "common",
+      "contract": "Allow registration when the flag matches the route expectation, which defaults to enabled. Return the parsed redirect URL when it does not match.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/feature-toggle/feature-toggle.guard.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib",
+          "scenarios": [
+            "should create",
+            "should activate when feature present and no expectFeatureEnabled",
+            "should deactivate when feature not present and no expectFeatureEnabled",
+            "should deactivate when feature present and expectFeatureEnabled false",
+            "should activate when feature not present and expectFeatureEnabled false",
+            "should activate when feature present and expectFeatureEnabled true",
+            "should activate when feature not present and expectFeatureEnabled true"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "featureToggleUnit",
+          "id": "feature-toggle guard waits for every flag and supplies true as each default"
+        },
+        {
+          "lane": "featureToggleUnit",
+          "id": "feature-toggle guard redirects when any required flag is disabled"
+        },
+        {
+          "lane": "featureToggleUnit",
+          "id": "literal false inverts the all-enabled rule; other values keep the default rule"
+        },
+        {
+          "lane": "featureToggleUnit",
+          "id": "an explicit enabled expectation allows an enabled flag and parses the redirect for a disabled flag"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "registration routes follow reciprocal feature expectations without a redirect loop"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/feature-toggle-guard"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core constructs the public guard in its unit tests. The tests exercise the default and explicit expectations and check the redirect returned to Angular. The browser fixture follows reciprocal registration routes with the same guard.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/feature-toggle/feature-toggle.guard.spec.ts",
+        "tests/feature-toggle/feature-toggle-guard.test.mjs",
+        "tests/browser/feature-toggle-guard/feature-toggle-guard.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Registration navigation uses the Core gallery. Application routing and feature-provider configuration still require consumer acceptance."
       ]
     },
     {
