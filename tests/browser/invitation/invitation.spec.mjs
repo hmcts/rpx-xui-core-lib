@@ -1,8 +1,13 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('invitation emits submit and displays parent validation', async ({ page }) => {
   await page.goto('/invitation');
-  await page.getByRole('button', {name:'Send invitation'}).click();
+  const submit = page.getByRole('button', { name: 'Send invitation' });
+  await expect(page.getByLabel('First name')).toBeVisible();
+  await expect(submit).toBeEnabled();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await submit.click();
   await expect(page.getByText('Enter a first name')).toBeVisible();
   await expect(page.getByText('Enter a valid email address')).toBeVisible();
 });
@@ -26,7 +31,6 @@ test('invitation form supports keyboard selection and passes axe', async ({ page
   await checkbox.focus();
   await page.keyboard.press('Space');
   await expect(checkbox).toBeChecked();
-  const { default: AxeBuilder } = await import('@axe-core/playwright');
   const result = await new AxeBuilder({ page }).include('xuilib-invite-user-form').analyze();
   expect(result.violations).toEqual([]);
 });
@@ -37,8 +41,7 @@ test('invalid invitation inputs expose their errors accessibly', async ({ page }
   const firstName = page.getByLabel('First name');
   await expect(firstName).toHaveAccessibleDescription(/Enter a first name/);
   await expect(firstName).toHaveAttribute('aria-invalid', 'true');
-  const { default: AxeBuilder } = await import('@axe-core/playwright');
-  const result = await new AxeBuilder({ page }).include('xuilib-invite-user-form').analyze();
+  const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations).toEqual([]);
 });
 
@@ -61,6 +64,9 @@ test('invitation maps case manager to the pui-case-manager role alone', async ({
   await page.getByLabel('Manage Cases').check();
   await page.getByRole('button', { name: 'Send invitation' }).click();
   const data = JSON.parse(await page.getByTestId('submitted').innerText());
+  await expect(page.getByTestId('invitation-submissions')).toHaveText('1');
+  await expect(page.getByTestId('invitation-valid')).toHaveText('true');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(data.roles).toEqual({
     'pui-case-manager': true,
     'pui-user-manager': false,
