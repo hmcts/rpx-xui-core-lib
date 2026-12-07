@@ -27,6 +27,9 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
     <xuilib-gov-label [config]="{label:'Synthetic name', name:'translatedName', id:'translated-label', isPageHeading:false, classes:'govuk-label'}" [translateLabel]="true" />
     <input id="translated-label" />
     <xuilib-gov-uk-input [config]="inputConfig" [group]="inputGroup" />
+    <xuilib-gov-uk-form-group-wrapper data-testid="form-group-demo" group="wrapped-options" [config]="wrappedOptionsConfig" [error]="wrappedOptionsError">
+      <label><input type="checkbox"> Wrapped option</label>
+    </xuilib-gov-uk-form-group-wrapper>
   </main>`,
 })
 class PrimitivesGallery {
@@ -34,6 +37,8 @@ class PrimitivesGallery {
   showBanner = true;
   inputGroup = new FormGroup({ name: new FormControl('') });
   inputConfig = { id: 'input-label', name: 'name', label: 'Synthetic name', isPageHeading: false, type: 'text' };
+  wrappedOptionsConfig = { id: 'wrapped-options', key: 'wrapped-options', legend: 'Wrapped options', hint: 'The wrapper owns this hint.', isPageHeading: false };
+  wrappedOptionsError = { isInvalid: true, messages: ['Choose at least one option'] };
   constructor(public translations: RpxTranslationService) {}
 }
 export function startPrimitivesGallery() {

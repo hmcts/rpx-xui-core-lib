@@ -72,6 +72,23 @@ describe('Query-management service boundary coverage', () => {
     expect(service.fieldId).toBe('');
   });
 
+  it('extracts the selected collection and its existing message data', () => {
+    const { service } = createService();
+    const collection = {
+      partyName: 'Applicant',
+      roleOnCase: 'Claimant',
+      caseMessages: [{ id: 'message-1', value: { id: 'message-1', subject: 'Existing query' } }],
+    };
+
+    expect(service.setCaseQueriesCollectionData(
+      event([queryField('first', collection)]),
+      QueryCreateContext.NEW_QUERY,
+      details('CIVIL'),
+    )).toBe(true);
+    expect(service.fieldId).toBe('first');
+    expect(service.caseQueriesCollections).toEqual([collection]);
+  });
+
   it('uses the explicit first-page order ahead of a collection omitted from that page', () => {
     const { service } = createService();
     const ordered = event(
@@ -92,6 +109,24 @@ describe('Query-management service boundary coverage', () => {
       details(),
     )).toBe(false);
     expect(service.fieldId).toBe('');
+  });
+
+  it('logs the jurisdiction context and fails closed for unsupported multiple collections', () => {
+    const { service } = createService();
+    const logError = vi.spyOn(service['logger'], 'error');
+
+    expect(service.setCaseQueriesCollectionData(
+      event([queryField('first'), queryField('second')]),
+      QueryCreateContext.NEW_QUERY,
+      details('PUBLICLAW'),
+    )).toBe(false);
+
+    expect(service.fieldId).toBe('');
+    expect(service.caseQueriesCollections).toEqual([]);
+    expect(logError).toHaveBeenCalledWith(
+      'Multiple CaseQueriesCollections are not supported yet for this jurisdiction.',
+      { jurisdictionId: 'PUBLICLAW' },
+    );
   });
 
   it('accepts the single eligible field but leaves its collection empty when the value is not a collection object', () => {
