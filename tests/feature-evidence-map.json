@@ -1961,6 +1961,7 @@
       "feature": "Task and work-type lookups",
       "contracts": {
         "unit": [
+          "let directive exposes and updates both template context aliases",
           "task-name cancels earlier response when input changes",
           "work-type cancels earlier response when input changes",
           "disabling work-type clears all selected values",

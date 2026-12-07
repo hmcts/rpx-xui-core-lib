@@ -105,6 +105,7 @@
       "initialization retains the legacy parent group update and validation emissions",
       "a retained control drives lookup events until component destruction",
       "recreating a component retains parent-owned state and leaves only the new subscription active",
+      "let directive exposes and updates both template context aliases",
       "task-name cancels earlier response when input changes",
       "work-type cancels earlier response when input changes",
       "disabling work-type clears all selected values",
