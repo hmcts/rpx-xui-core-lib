@@ -236,6 +236,7 @@ const addedLaneNames = {
     "directive does not resubscribe when teardown reenters during destruction",
     "feature-toggle guard waits for every flag and supplies true as each default",
     "feature-toggle guard redirects when any required flag is disabled",
+    "an explicit enabled expectation allows an enabled flag and parses the redirect for a disabled flag",
     "literal false inverts the all-enabled rule; other values keep the default rule",
     "feature-toggle guard propagates provider errors",
     "feature-toggle guard preserves missing and empty route metadata behavior"
@@ -552,11 +553,6 @@ addedBrowserJourneys.push('explicit labels preserve caller context and distinct 
 addedBrowserJourneys.push('blank opt-in preserves the external name and explicit text takes precedence');
 packageIds.push('package.search-location-graph');
 packageIds.push('package.address-graph', 'package.address-behavior');
-addedBrowserJourneys.push(
-  'blank postcode reports an error without issuing a lookup',
-  'address lookup presents an explicit no-result state without emitting a selection',
-  'manual international address entry updates the nested model and switches labels',
-);
 packageIds.push('package.search-judicials-graph', 'package.search-venue-graph');
 packageIds.push(
   'package.hmcts-error-summary-graph',
@@ -857,6 +853,13 @@ const filterFeatureContracts = [
       "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
       "Staff Admin lookup uses service option objects and displays venue names, then resets on submission",
       "single location selection keeps its committed text on submission",
+      "service selection filters mixed case and adds the keyboard-selected service",
+      "service selection excludes selected options and restores a removed option",
+      "select all writes concrete unique service keys and a concrete choice replaces all",
+      "removing select all empties the form and restores suggestions",
+      "single selection replaces the previous value without an Add button",
+      "disabled service search cannot be focused and preserves its selection",
+      "explicit disabled false permits service selection",
     ],
     package: [
       "package.find-location-graph",
@@ -1140,6 +1143,14 @@ addedBrowserJourneys.push(
   'advanced filter memory persistence does not survive a reload',
   'advanced filter local persistence is isolated when the owner changes',
   'advanced filter cancel restores defaults and clear removes persisted state'
+);
+
+addedBrowserJourneys.push(
+  "date input keeps an incomplete mandatory value invalid before accepting a complete date",
+  "date input rejects a cleared mandatory value before accepting a complete date",
+  "date input rejects an impossible calendar date",
+  "date input accepts leap day only in a leap year",
+  "sharing cancellation preserves a pending addition on another case",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

@@ -184,6 +184,7 @@ class GenericFilterGallery {
     const id = `core-generic-filter-${this.mode}-${feature}`;
     const defaults: Record<string, unknown[]> = multipleServices ? {} : staff ? { 'user-skills': ['All'] }
       : validation ? { name: ['Default name'], email: ['initial@example.com'] }
+        : advanced && feature === 'choices' ? { categories: ['civil'] }
         : {
           'location-scope': ['location_all'],
           ...(checkbox ? {} : { service: ['A'], role: [PersonRole.LEGAL_OPERATIONS] }),
