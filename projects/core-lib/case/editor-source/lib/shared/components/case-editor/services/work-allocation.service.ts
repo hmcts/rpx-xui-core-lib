@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, of, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { AbstractAppConfig } from '../../../../app.config';
 import { TaskSearchParameter, WAFeatureConfig } from '../../../domain';
 import { TaskResponse } from '../../../domain/work-allocation/task-response.model';
@@ -174,6 +174,26 @@ export class WorkAllocationService {
       this.alertService.setPreserveAlerts(true, ['cases/case', 'submit']);
       this.alertService.warning({ phrase:'A task could not be completed successfully. Please complete the task associated with the case manually.'});
     }
+  }
+
+  /**
+   * Complete the task when exactly one task matches the case and event.
+   */
+  // Preserve the Toolkit public return type until consumers migrate.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  public completeAppropriateTask(ccdId: string, eventId: string, jurisdiction: string, caseTypeId: string): Observable<any> {
+    if (!this.isWAEnabled(jurisdiction, caseTypeId)) {
+      return of(null);
+    }
+    const taskSearchParameter: TaskSearchParameter = { ccdId, eventId, jurisdiction, caseTypeId };
+    return this.searchTasks(taskSearchParameter).pipe(
+      switchMap((response: { tasks?: { id: string }[] }) => {
+        const tasks = response.tasks;
+        if (!tasks?.length) return of(true);
+        if (tasks.length > 1) throw new Error(MULTIPLE_TASKS_FOUND);
+        return this.completeTask(tasks[0].id, eventId).pipe(map(() => true));
+      })
+    );
   }
 
   /**

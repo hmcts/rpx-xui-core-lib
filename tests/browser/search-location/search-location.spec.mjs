@@ -11,6 +11,7 @@ test('keyboard search presents and selects a location', async ({page}) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('selected')).toHaveText('Synthetic Court');
+  await expect(page.getByTestId('selected-id')).toHaveText('1');
 });
 
 test('location search accepts punctuation, digits and Welsh characters and supports editing keys', async ({page}) => {
