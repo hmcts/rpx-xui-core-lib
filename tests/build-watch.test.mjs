@@ -62,6 +62,7 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     for (const name of await readdir(join(root, 'node_modules/@hmcts'))) {
       if (name !== 'rpx-xui-core-lib') await symlink(resolve(root, 'node_modules/@hmcts', name), join(fixture, 'node_modules/@hmcts', name));
     }
+    await symlink(root, join(fixture, 'node_modules/@hmcts/rpx-xui-core-lib'), 'dir');
     await symlink(resolve(root, 'projects/core-lib/node/node_modules'), join(fixture, 'projects/core-lib/node/node_modules'));
     const buildReceipt = join(fixture, 'dist/core-build-source.json');
     await mkdir(join(fixture, 'dist'));
