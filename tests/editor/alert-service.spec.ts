@@ -18,6 +18,10 @@ import { NavigationNotifierService as SourceNavigationNotifierService } from '..
 import { FocusService as SourceFocusService } from '../../projects/core-lib/case/editor-source/lib/shared/services/window/focus.service';
 
 import { EventTriggerResolver } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-viewer/services/event-trigger.resolver';
+import { AlertIconClassPipe } from '../../projects/core-lib/case/editor-alert/lib/alert/alert-icon-class.pipe';
+import { NotificationBannerComponent } from '../../projects/core-lib/case/editor-notification-banner/lib/notification-banner/notification-banner.component';
+import { NotificationBannerHeaderClass, NotificationBannerType } from '../../projects/core-lib/case/editor-notification-banner/lib/notification-banner/enums';
+import { CommonModule } from '@angular/common';
 
 export const registered = true;
 
@@ -52,6 +56,43 @@ describe('Public feedback entry identity', () => {
 });
 
 describe('Editor alert migration contract', () => {
+  it('maps success and warning alert types to their legacy icon classes', () => {
+    const pipe = new AlertIconClassPipe();
+
+    expect(pipe.transform('success')).toBe('icon-tick');
+    expect(pipe.transform('warning')).toBe('icon-alert');
+  });
+
+  it('renders every Toolkit notification banner state with its configured heading and class', async () => {
+    await TestBed.configureTestingModule({
+      imports: [CommonModule],
+      declarations: [NotificationBannerComponent]
+    }).compileComponents();
+
+    const states = [
+      [NotificationBannerType.INFORMATION, NotificationBannerHeaderClass.INFORMATION, 'Important'],
+      [NotificationBannerType.WARNING, NotificationBannerHeaderClass.WARNING, 'Warning'],
+      [NotificationBannerType.ERROR, NotificationBannerHeaderClass.ERROR, 'Error'],
+      [NotificationBannerType.SUCCESS, NotificationBannerHeaderClass.SUCCESS, 'Success']
+    ] as const;
+
+    for (const [bannerType, headerClass, headingText] of states) {
+      const fixture = TestBed.createComponent(NotificationBannerComponent);
+      fixture.componentInstance.notificationBannerConfig = {
+        bannerType,
+        headingText,
+        description: 'There are 4 active flags on this case.',
+        showLink: false,
+        headerClass
+      };
+      fixture.detectChanges();
+      const banner = fixture.nativeElement.querySelector('.govuk-notification-banner') as HTMLElement;
+      expect(banner.textContent).toContain(headingText);
+      expect(banner.classList).toContain(headerClass);
+      fixture.destroy();
+    }
+  });
+
   for (const level of ['warning', 'success'] as const) {
     it(`updates ${level} translations asynchronously and releases them on clear`, () => {
       const translation = new Subject<string>();

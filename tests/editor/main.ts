@@ -1,4 +1,6 @@
 import { mountFlagWriterHost } from './flag-writer-host';
+import { createCaseFlagsReadHost } from './case-flags-read-host';
+import { createCaseEditFormValidationHost, detectCaseEditFormChanges, readConditionalFieldHidden, readEditorFormValue } from './case-edit-form-validation-host';
 import '@angular/compiler';
 import { NgModule, provideZonelessChangeDetection } from '@angular/core';
 import { getTestBed } from '@angular/core/testing';
@@ -16,7 +18,7 @@ import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
 import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
 import { createFileViewReadHost } from './file-view-read-host';
-import { createWizardSubmissionHost, readWizardSubmissionState } from './wizard-submission-host';
+import { createWizardSubmissionHost, readWizardSubmissionState, holdWizardSubmission, completeWizardSubmission } from './wizard-submission-host';
 import { createDocumentViewerHost, destroyDocumentViewerHost, failDocumentViewerCaseView, readDocumentViewerRequestCount, resolveDocumentViewerCaseView } from './document-viewer-host';
 import { createCasePrinterHost } from './case-printer-host';
 
@@ -32,6 +34,8 @@ getTestBed().initTestEnvironment([BrowserTestingModule, ZonelessHostTestingModul
 Object.assign(globalThis, {
   createWizardSubmissionHost,
   readWizardSubmissionState,
+  holdWizardSubmission,
+  completeWizardSubmission,
   createRichTextHost: async (preexistingControl?: boolean, initialValue?: string, reuseParentFormGroup?: boolean) => { await createRichTextHost(preexistingControl, initialValue, reuseParentFormGroup); return true; },
   readRichTextValue,
   readRichTextSetValueId,
@@ -40,6 +44,11 @@ Object.assign(globalThis, {
   refreshDatetimeToggleHost,
   createDialogCloseHost: async (index: number) => { await createDialog(index); return true; },
   mountFlagWriterHost,
+  createCaseFlagsReadHost,
+  createCaseEditFormValidationHost,
+  detectCaseEditFormChanges,
+  readConditionalFieldHidden,
+  readEditorFormValue,
   createCaseFlagHost: async (persistedStatus?: string) => { await createCaseFlagHost(persistedStatus); return true; },
   readCaseFlagSelection,
   readCaseFlagState,

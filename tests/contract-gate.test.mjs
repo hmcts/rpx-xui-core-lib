@@ -542,6 +542,7 @@ unitNames.push('search requires three characters and cancels previous in-flight 
 unitNames.push('constructor uses the supplied location and session instances without copying');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push('keyboard search presents and selects a location', 'a caller supplied label gives the location search an accessible name');
+addedBrowserJourneys.push('address lookup recovers after an unavailable service and a later successful lookup');
 addedBrowserJourneys.push('unlabelled booking-style host exposes the existing accessible-name gap');
 addedBrowserJourneys.push('explicit labels preserve caller context and distinct input identifiers', 'changing, clearing and removing a supplied label updates the input name', 'synthetic Welsh responses update explicit names without replacing an external label');
 addedBrowserJourneys.push('blank opt-in preserves the external name and explicit text takes precedence');
@@ -625,7 +626,9 @@ unitNames.push("uses a parent-owned existing control and preserves its value and
 addedBrowserJourneys.push("retained parent control drives lookup before and after component recreation");
 
 unitNames.push(...["task-name cancels earlier response when input changes", "work-type cancels earlier response when input changes", "disabling work-type clears all selected values", "task-name reports request failure and can search again", "task-name reuses an existing parent control on recreation", "task-name handles synchronous malformed cache and recovers on next input", "task-name handles synchronous storage exception and recovers on next input", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers", "task-name reports malformed task payload and accepts a later valid response"]);
+unitNames.push(...["work-type keyboard guard allows letters and blocks numeric input", "work-type keyboard guard allows normal editing and autocomplete navigation keys", "work-type keyboard guard falls back to alphabetic and numeric key codes"]);
 addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "task-name uses its stable default and explicit ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
+addedBrowserJourneys.push('SearchWorkType waits for the minimum term and prevents numeric input', 'SearchWorkType supports Home, End and Delete while editing', 'GOV.UK form-group wrapper exposes its group and described-by contract');
 packageIds.push(...["package.task-lookups-behavior", "package.find-task-name-graph", "package.search-work-type-graph", "package.find-work-type-graph"]);
 
 unitNames.push("task-name retries incompatible cached results without modifying shared cache");
@@ -685,7 +688,14 @@ addedBrowserJourneys.push('users without a route can be selected with the keyboa
 addedBrowserJourneys.push('user list pages through users and emits the chosen user', 'pagination can be operated with the keyboard', 'user list and pagination have no automated accessibility violations');
 addedBrowserJourneys.push('CCD pagination shows the Toolkit labels and moves pages with the keyboard', 'CCD pagination corrects the current page when the result set shrinks', 'CCD pagination only hides one-page controls when autoHide is enabled', 'CCD pagination has no automated accessibility violations');
 addedBrowserJourneys.push('generic pagination preserves null events and exposes keyboard-operable page actions', 'HMCTS paginator is independently usable and keeps separate list state', 'pagination entries have no automated accessibility violations');
-addedBrowserJourneys.push('address lookup uses the external endpoint and writes the selected public model', 'address lookup presents the empty state after an unsuccessful request', 'address entry has no automated accessibility violations');
+addedBrowserJourneys.push(
+  'address lookup uses the external endpoint and writes the selected public model',
+  'address lookup presents the empty state after an unsuccessful request',
+  'blank postcode shows an error without issuing a lookup',
+  'an empty lookup is not selectable and emits no address selection',
+  'manual international entry updates the form and switches country and postcode fields',
+  'address entry has no automated accessibility violations'
+);
 addedBrowserJourneys.push('invitation emits submit and displays parent validation', 'invitation emits entered details and selected permissions', 'invitation form supports keyboard selection and passes axe', 'invalid invitation inputs expose their errors accessibly', 'invitation retains and updates a preselected permission', 'invitation maps case manager to the pui-case-manager role alone', 'invitation maps organisation manager to the pui-organisation-manager role alone', 'permission error is announced by the permissions fieldset', 'permissions with an empty error never reference a missing message');
 addedBrowserJourneys.push(
   'case list renders configured columns and selects a case once with the keyboard',
@@ -900,7 +910,7 @@ test('registers each new filter feature against the independently required contr
   }
 });
 
-test('Case query write journeys maps every required browser contract', () => {
+test('Case query write journeys maps every required browser and editor-unit contract', () => {
   const map = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const titles = [
     'raising a query trims its content and records the current user',
@@ -914,6 +924,10 @@ test('Case query write journeys maps every required browser contract', () => {
   ];
   assert.deepEqual(map.features.find(row => row.feature === 'Case query write journeys')?.contracts, {
     browser: titles.map(title => ({ projectName: 'chromium', title })),
+    editorUnit: [
+      'Query-management service boundary coverage extracts the selected collection and its existing message data',
+      'Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections'
+    ],
   });
 });
 
