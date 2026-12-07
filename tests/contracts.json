@@ -767,6 +767,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "date input keeps an incomplete mandatory value invalid before accepting a complete date",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "date input rejects a cleared mandatory value before accepting a complete date",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "date input rejects an impossible calendar date",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "date input accepts leap day only in a leap year",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "session error page shows default content and supports custom messages",
         "feature": "session-error",
         "file": "tests/browser/session-error/session-error.spec.mjs"
@@ -1571,6 +1595,48 @@
       },
       {
         "projectName": "chromium",
+        "title": "service selection filters mixed case and adds the keyboard-selected service",
+        "feature": "service-selection",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service selection excludes selected options and restores a removed option",
+        "feature": "service-selection",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "select all writes concrete unique service keys and a concrete choice replaces all",
+        "feature": "service-selection",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "removing select all empties the form and restores suggestions",
+        "feature": "service-selection",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "single selection replaces the previous value without an Add button",
+        "feature": "service-selection",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "disabled service search cannot be focused and preserves its selection",
+        "feature": "service-selection",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "explicit disabled false permits service selection",
+        "feature": "service-selection",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "Work Allocation composes scalar service, booking location, person, task and work-type fields",
         "feature": "generic-filter",
         "file": "tests/browser/generic-filter/generic-filter.spec.mjs"
@@ -2015,6 +2081,24 @@
       },
       {
         "projectName": "chromium",
+        "title": "query qualification requires a choice and renders the selected detail",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification renders Welsh content and falls back to English",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification back navigation preserves the selected option",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "raising a query trims its content and records the current user",
         "feature": "query-writer",
         "file": "tests/browser/query-details/query-writer.spec.mjs"
@@ -2178,6 +2262,12 @@
       {
         "projectName": "chromium",
         "title": "sharing can remove one assignee when another remains assigned",
+        "feature": "selected-cases",
+        "file": "tests/browser/selected-cases/share-case.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "sharing cancellation preserves a pending addition on another case",
         "feature": "selected-cases",
         "file": "tests/browser/selected-cases/share-case.spec.mjs"
       },

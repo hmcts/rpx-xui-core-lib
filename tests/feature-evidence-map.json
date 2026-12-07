@@ -1412,6 +1412,26 @@
             "projectName": "chromium",
             "title": "date input has accessible keyboard reachable date fields",
             "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input keeps an incomplete mandatory value invalid before accepting a complete date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input rejects a cleared mandatory value before accepting a complete date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input rejects an impossible calendar date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input accepts leap day only in a leap year",
+            "feature": "date-input"
           }
         ],
         "package": [
@@ -3654,6 +3674,10 @@
           {
             "projectName": "chromium",
             "title": "sharing can remove one assignee when another remains assigned"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing cancellation preserves a pending addition on another case"
           }
         ],
         "package": [
@@ -5195,6 +5219,23 @@
           "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors",
           "Query check-your-answers contracts retries task completion after a saved response without creating the response again"
         ],
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "query qualification requires a choice and renders the selected detail",
+            "feature": "query-qualification"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query qualification renders Welsh content and falls back to English",
+            "feature": "query-qualification"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query qualification back navigation preserves the selected option",
+            "feature": "query-qualification"
+          }
+        ],
         "package": [
           "package.query-qualification-installed"
         ]
@@ -6236,6 +6277,20 @@
             "projectName": "chromium",
             "title": "renders the case printer document list with local print-service links"
           }
+        ]
+      }
+    },
+    {
+      "feature": "Service selection browser parity",
+      "contracts": {
+        "browser": [
+          {"projectName":"chromium","title":"service selection filters mixed case and adds the keyboard-selected service"},
+          {"projectName":"chromium","title":"service selection excludes selected options and restores a removed option"},
+          {"projectName":"chromium","title":"select all writes concrete unique service keys and a concrete choice replaces all"},
+          {"projectName":"chromium","title":"removing select all empties the form and restores suggestions"},
+          {"projectName":"chromium","title":"single selection replaces the previous value without an Add button"},
+          {"projectName":"chromium","title":"disabled service search cannot be focused and preserves its selection"},
+          {"projectName":"chromium","title":"explicit disabled false permits service selection"}
         ]
       }
     }

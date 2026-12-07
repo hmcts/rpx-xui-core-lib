@@ -65,6 +65,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/terms-display', start: () => import('./terms-display').then(({ startTermsDisplayGallery }) => startTermsDisplayGallery()) },
   { matches: path => path === '/generic-filter', start: () => import('./generic-filter').then(({ startGenericFilterGallery }) => startGenericFilterGallery()) },
   { matches: path => path === '/filter-renderers', start: () => import('./filter-renderers').then(({ startFilterRenderersGallery }) => startFilterRenderersGallery()) },
+  { matches: path => path === '/service-selection', start: () => import('./service-selection').then(({ startServiceSelectionGallery }) => startServiceSelectionGallery()) },
   { matches: path => path === '/search-location', start: () => import('./search-location').then(({ startSearchLocationGallery }) => startSearchLocationGallery()) },
   { matches: path => path === '/hearing-lookups', start: () => import('./hearing-lookups').then(({ startHearingLookupsGallery }) => startHearingLookupsGallery()) },
   { matches: path => path === '/session-error', start: () => import('./session-error').then(({ startSessionErrorGallery }) => startSessionErrorGallery()) },

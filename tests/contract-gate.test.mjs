@@ -450,7 +450,11 @@ const primitiveJourneys = [
   "non-heading label preserves supplied text when language changes",
 ];
 const addedBrowserJourneys = [
+  "query qualification requires a choice and renders the selected detail",
+  "query qualification renders Welsh content and falls back to English",
+  "query qualification back navigation preserves the selected option",
   "sharing can remove one assignee when another remains assigned",
+  "sharing cancellation preserves a pending addition on another case",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",
@@ -533,7 +537,14 @@ packageIds.push("package.service-messages-graph", "package.service-messages-beha
 packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-graph", "package.feature-directive-graph", "package.role-state-graph", "package.role-guard-graph", "package.feature-toggle-behavior", "package.feature-toggle-guard-behavior", "package.role-state-behavior", "package.role-guard-behavior");
 
 packageIds.push('package.editor-date-graph');
-addedBrowserJourneys.push('date input preserves validation and values across translations', 'date input has accessible keyboard reachable date fields');
+addedBrowserJourneys.push(
+  'date input preserves validation and values across translations',
+  'date input has accessible keyboard reachable date fields',
+  'date input keeps an incomplete mandatory value invalid before accepting a complete date',
+  'date input rejects a cleared mandatory value before accepting a complete date',
+  'date input rejects an impossible calendar date',
+  'date input accepts leap day only in a leap year'
+);
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
@@ -1097,7 +1108,14 @@ addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 
 addedBrowserJourneys.push(
   'HMCTS contract pagination exposes first, middle and final ranges',
   'HMCTS contract display flags preserve multi-page navigation independently',
-  'HMCTS contract pagination reports the corrected page after its list shrinks'
+  'HMCTS contract pagination reports the corrected page after its list shrinks',
+  'service selection filters mixed case and adds the keyboard-selected service',
+  'service selection excludes selected options and restores a removed option',
+  'select all writes concrete unique service keys and a concrete choice replaces all',
+  'removing select all empties the form and restores suggestions',
+  'single selection replaces the previous value without an Add button',
+  'disabled service search cannot be focused and preserves its selection',
+  'explicit disabled false permits service selection'
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
