@@ -27,6 +27,18 @@ test('form label associates the field and retains optional heading variants', as
   await expect(field).toBeVisible();
 });
 
+test('GOV.UK form-group wrapper exposes its group and described-by contract', async ({ page }) => {
+  const wrapper = page.getByTestId('form-group-demo');
+  const group = wrapper.locator('.govuk-form-group');
+  const fieldset = wrapper.getByRole('group', { name: 'Wrapped options' });
+
+  await expect(group).toHaveAttribute('formgroupname', 'wrapped-options');
+  await expect(fieldset).toHaveAttribute('aria-describedby', 'wrapped-options-hint wrapped-options-error');
+  await expect(wrapper.getByText('The wrapper owns this hint.', { exact: true })).toBeVisible();
+  await expect(wrapper.getByRole('checkbox', { name: 'Wrapped option' })).toBeVisible();
+  await expect(wrapper.locator('#wrapped-options-error')).toContainText('Choose at least one option');
+});
+
 test('heading label and banner use translated messages', async ({ page }) => {
   const response = page.waitForResponse('**/translations/cy');
   await page.getByRole('button', { name: 'Cymraeg' }).click();

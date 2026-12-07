@@ -13,7 +13,7 @@ import { RequestOptionsBuilder } from '@hmcts/rpx-xui-core-lib/case/search-data'
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 
 // Real router, guard, editor/page/submit components, forms and cleanup services.
 // Host configuration, synthetic profile HTTP responses and public consumer callbacks
@@ -26,6 +26,8 @@ interface CallbackEvidence {
 }
 const evidence = signal<CallbackEvidence>({ validationCallbacks: [], submissionCallbacks: [], unexpectedRequests: [], routerEvents: [] });
 let fixture: ComponentFixture<WizardApp> | undefined;
+let holdNextSubmission = false;
+let pendingSubmission: Subject<object> | undefined;
 
 function field(id: string, label: string, type: string, value: unknown): CaseField {
   return Object.assign(new CaseField(), {
@@ -42,14 +44,15 @@ function page(id: string, label: string, order: number, fields: CaseField[], con
     parsedShowCondition: ShowCondition.getInstance(condition)
   });
 }
-function eventTrigger(): CaseEventTrigger {
+function eventTrigger(endButtonLabel: string | null): CaseEventTrigger {
   const note = field('note', 'Unrelated note', 'Text', 'Saved note');
   const showExtra = field('showExtra', 'Show extra details', 'YesOrNo', 'No');
   const extra = field('extra', 'Extra detail', 'Text', '');
   const finalNote = field('finalNote', 'Final note', 'Text', '');
   return Object.assign(new CaseEventTrigger(), {
     id: 'update', name: 'Synthetic wizard event', event_token: 'synthetic-wizard-token',
-    show_summary: true, show_event_notes: false, can_save_draft: false, end_button_label: 'Send synthetic event',
+    show_summary: true, show_event_notes: false, can_save_draft: false,
+    ...(endButtonLabel === null ? {} : { end_button_label: endButtonLabel }),
     case_fields: [note, showExtra, extra, finalNote],
     wizard_pages: [page('details', 'Details', 1, [note, showExtra]),
       page('extra', 'Extra details', 2, [extra], 'showExtra="Yes"'),
@@ -75,6 +78,11 @@ class WizardRouteHost {
   };
   submit = (payload: CaseEventData): Observable<object> => {
     evidence.update(value => ({ ...value, submissionCallbacks: [...value.submissionCallbacks, structuredClone(payload)] }));
+    if (holdNextSubmission) {
+      holdNextSubmission = false;
+      pendingSubmission = new Subject<object>();
+      return pendingSubmission.asObservable();
+    }
     return of({ id: caseDetails.case_id, jurisdiction: 'TEST', case_type: 'CASE' });
   };
   saveDraft = (): Observable<never> => throwError(() => new Error('Unexpected consumer draft callback in a non-draft wizard'));
@@ -104,17 +112,19 @@ const syntheticApi: HttpInterceptorFn = request => {
   return throwError(() => new Error('Unexpected API transport request in the synthetic wizard fixture'));
 };
 
-export async function createWizardSubmissionHost(): Promise<void> {
+export async function createWizardSubmissionHost(endButtonLabel: string | null = 'Send synthetic event'): Promise<void> {
   fixture?.destroy();
   fixture?.nativeElement.remove();
   TestBed.resetTestingModule();
+  holdNextSubmission = false;
+  pendingSubmission = undefined;
   evidence.set({ validationCallbacks: [], submissionCallbacks: [], unexpectedRequests: [], routerEvents: [] });
   // Only this isolated synthetic host's known editor keys; do not clear arbitrary storage.
   for (const key of ['eventUrl', 'isPageRefreshed', 'clientContext', 'taskEventCompletionInfo', 'assignNeeded']) sessionStorage.removeItem(key);
   if (!document.querySelector('base')) {
     const base = document.createElement('base'); base.href = '/'; document.head.prepend(base);
   }
-  const trigger = eventTrigger();
+  const trigger = eventTrigger(endButtonLabel);
   await TestBed.configureTestingModule({
     imports: [CommonModule, MatDialogModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CaseEditorModule, SearchFiltersModule, LoadingModule,
       RpxTranslationModule.forRoot({ baseUrl: '/synthetic-translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }),
@@ -156,4 +166,15 @@ export function readWizardSubmissionState() {
       visible: page.parsedShowCondition.match(editor.form.controls['data'].value)
     })) ?? []
   };
+}
+
+export function holdWizardSubmission(): void {
+  holdNextSubmission = true;
+}
+
+export function completeWizardSubmission(): void {
+  if (!pendingSubmission) throw new Error('Synthetic wizard submission is not pending');
+  pendingSubmission.next({ id: caseDetails.case_id, jurisdiction: 'TEST', case_type: 'CASE' });
+  pendingSubmission.complete();
+  pendingSubmission = undefined;
 }

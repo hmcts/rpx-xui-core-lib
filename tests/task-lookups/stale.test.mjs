@@ -10,6 +10,7 @@ import { FormArray, FormControl, FormGroup } from '@angular/forms';
 const wait = () => new Promise(resolve => setTimeout(resolve, 360));
 const task = label => ({ task_type: { task_type_name: label } });
 const detector = { detectChanges() {}, markForCheck() {}, detach() {}, checkNoChanges() {}, reattach() {} };
+const keyboardEvent = value => /** @type {KeyboardEvent} */ (/** @type {unknown} */ (value));
 /** @param {unknown} value */
 const taskService = value => /** @type {import('@hmcts/rpx-xui-core-lib/ui/task-data').TaskService} */ (value);
 /** @param {unknown} value */
@@ -288,4 +289,29 @@ test('uncached task-name request uses the same endpoint and leaves storage untou
   assert.deepEqual(calls[0], {url:'/workallocation/taskNames', body:{service:'IA'}});
   fail = true; await assert.rejects(firstValueFrom(service.getTaskNameUncached('B')), error => error === failure);
   assert.deepEqual(calls[1], {url:'/workallocation/taskNames', body:{service:'B'}});
+});
+
+test('work-type keyboard guard allows letters and blocks numeric input', () => {
+  const component = new SearchWorkTypeComponent(taskService({ searchWorkTypes() { return new Subject(); } }));
+  const prevented = [];
+
+  component.removeInvalidString(keyboardEvent({ key: 'A', preventDefault() { prevented.push('A'); } }));
+  component.removeInvalidString(keyboardEvent({ key: '1', preventDefault() { prevented.push('1'); } }));
+
+  assert.deepEqual(prevented, ['1']);
+});
+
+test('work-type keyboard guard allows normal editing and autocomplete navigation keys', () => {
+  const component = new SearchWorkTypeComponent(taskService({ searchWorkTypes() { return new Subject(); } }));
+
+  for (const key of ['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete', 'Home', 'End', 'Enter', 'Escape']) {
+    assert.equal(component.isCharacterValid(keyboardEvent({ key })), true, `${key} should remain available`);
+  }
+});
+
+test('work-type keyboard guard falls back to alphabetic and numeric key codes', () => {
+  const component = new SearchWorkTypeComponent(taskService({ searchWorkTypes() { return new Subject(); } }));
+
+  assert.equal(component.isCharacterValid(keyboardEvent({ key: undefined, keyCode: 65 })), true);
+  assert.equal(component.isCharacterValid(keyboardEvent({ key: undefined, keyCode: 49 })), false);
 });

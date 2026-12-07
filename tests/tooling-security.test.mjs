@@ -35,7 +35,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(manifest.devDependencies['typescript-eslint'], '8.72.2');
   assert.deepEqual(manifest.resolutions, {
     tar: 'npm:8.0.4',
-  'cross-spawn': '7.1.1',
+    'cross-spawn': '7.1.1',
     'engine.io-client@npm:6.6.8/ws': '8.23.0',
     '@hmcts/media-viewer@npm:4.2.49': 'patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch',
     '@ngxmc/datetime-picker@npm:20.1.0': 'patch:@ngxmc/datetime-picker@npm%3A20.1.0#~/.yarn/patches/ngxmc-datetime-picker-20.1.0-date-filter-types.patch',
@@ -48,12 +48,16 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'cacache@npm:20.0.4/glob': '14.0.7',
     'ignore-walk@npm:8.0.0/minimatch': '11.0.10',
     '@tufjs/models@npm:4.1.0/minimatch': '11.0.10',
+    'glob@npm:^7.1.3': '14.0.7',
+    'glob@npm:^7.1.4': '14.0.7',
+    'glob@npm:^7.2.3': '14.0.7',
+    'glob@npm:14.0.7/minimatch': '11.0.10',
+    'rimraf@npm:2': 'patch:rimraf@npm%3A2.7.1#~/.yarn/patches/rimraf-npm-2.7.1-9a71f3cc37.patch',
     '@jest/reporters@npm:30.5.2/glob': '14.0.7',
     'jest-config@npm:30.5.2/glob': '14.0.7',
     'jest-runtime@npm:30.5.2/glob': '14.0.7',
     'test-exclude@npm:7.0.2/glob': '14.0.7',
     'test-exclude@npm:7.0.2/minimatch': '11.0.10',
-  'glob@npm:14.0.7/minimatch': '11.0.10',
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
     'mermaid@npm:11.17.2/katex': '0.19.1',
@@ -86,6 +90,40 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
   assert.equal(patchedMerge.name, '@shivammathur/deepmerge');
   assert.equal(patchedMerge.version, '4.3.2');
+  const legacyGlobConsumers = [
+    createRequire(require.resolve('archiver-utils/package.json')),
+    createRequire(createRequire(require.resolve('zip-stream/package.json')).resolve('archiver-utils/package.json')),
+    createRequire(require.resolve('rimraf/package.json')),
+  ];
+  for (const parent of legacyGlobConsumers) {
+    assert.equal(parent('glob/package.json').version, '14.0.7');
+    assert.equal(parent('minimatch/package.json').version, '11.0.10');
+  }
+});
+
+test('glob absolute ignores remain effective when paths contain braces', async t => {
+  const root = await fixture(t);
+  const project = join(root, 'project-{7,8}');
+  await mkdir(project);
+  await writeFile(join(project, 'keep.txt'), 'keep');
+  await writeFile(join(project, 'skip.log'), 'skip');
+  for (const parent of [
+    createRequire(require.resolve('archiver-utils/package.json')),
+    createRequire(createRequire(require.resolve('zip-stream/package.json')).resolve('archiver-utils/package.json')),
+  ]) {
+    assert.deepEqual(parent('glob').sync('*', {
+      cwd: project,
+      root: project,
+      ignore: ['/skip.log'],
+    }), ['keep.txt']);
+  }
+  const removable = join(root, 'remove-this');
+  await mkdir(removable);
+  await writeFile(join(removable, 'file.txt'), 'remove');
+  await new Promise((resolve, reject) => createRequire(require.resolve('rimraf/package.json'))('rimraf')(
+    join(root, 'remove-*'), error => error ? reject(error) : resolve(),
+  ));
+  await assert.rejects(readdir(removable), { code: 'ENOENT' });
 });
 
 test('LMDB platform overrides retain the wrapper declared optional dependency cohort', () => {
