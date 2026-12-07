@@ -383,19 +383,19 @@ pagination|HMCTS contract display flags preserve multi-page navigation independe
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks
 task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
 task-lookups|SearchWorkType supports Home, End and Delete while editing
+ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract
 date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
 date-input|date input rejects a cleared mandatory value before accepting a complete date
 date-input|date input rejects an impossible calendar date
 date-input|date input accepts leap day only in a leap year
-case-sharing|sharing cancellation preserves a pending addition on another case
-service-selection|service selection filters mixed case and adds the keyboard-selected service
-service-selection|service selection excludes selected options and restores a removed option
-service-selection|select all writes concrete unique service keys and a concrete choice replaces all
-service-selection|removing select all empties the form and restores suggestions
-service-selection|single selection replaces the previous value without an Add button
-service-selection|disabled service search cannot be focused and preserves its selection
-service-selection|explicit disabled false permits service selection
-ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract`.split('\n').map(row => {
+selected-cases|sharing cancellation preserves a pending addition on another case
+filter-renderers|service selection filters mixed case and adds the keyboard-selected service
+filter-renderers|service selection excludes selected options and restores a removed option
+filter-renderers|select all writes concrete unique service keys and a concrete choice replaces all
+filter-renderers|removing select all empties the form and restores suggestions
+filter-renderers|single selection replaces the previous value without an Add button
+filter-renderers|disabled service search cannot be focused and preserves its selection
+filter-renderers|explicit disabled false permits service selection`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
