@@ -346,20 +346,6 @@
           "checkbox validator supports FormArray selection thresholds",
           "radio validator supports FormArray validity and empty containers"
         ],
-        "browser": [
-          {
-            "projectName": "chromium",
-            "title": "query qualification requires a choice and renders the selected detail"
-          },
-          {
-            "projectName": "chromium",
-            "title": "query qualification renders Welsh content and falls back to English"
-          },
-          {
-            "projectName": "chromium",
-            "title": "query qualification back navigation restores the saved selection"
-          }
-        ],
         "package": [
           "package.validation-graph",
           "package.validation-ao-reinvite"
@@ -1430,6 +1416,26 @@
           {
             "projectName": "chromium",
             "title": "date input has accessible keyboard reachable date fields",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input keeps an incomplete mandatory value invalid before accepting a complete date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input rejects a cleared mandatory value before accepting a complete date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input rejects an impossible calendar date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "date input accepts leap day only in a leap year",
             "feature": "date-input"
           }
         ],
@@ -3430,7 +3436,10 @@
           "Linked cases writer public composition keeps page headings outside the writer when it initializes",
           "Linked-case host heading ownership preserves all host headings when reader initializes its view",
           "Linked-case host heading ownership preserves all host headings when outgoing table initializes its view",
-          "Linked-case host heading ownership preserves all host headings when incoming table initializes its view"
+          "Linked-case host heading ownership preserves all host headings when incoming table initializes its view",
+          "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
+          "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
+          "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
         ],
         "editorDrivers": [
           {
@@ -3707,7 +3716,8 @@
           },
           {
             "projectName": "chromium",
-            "title": "sharing cancellation preserves a pending addition on another case"
+            "title": "sharing cancellation preserves a pending addition on another case",
+            "feature": "selected-cases"
           }
         ],
         "package": [
@@ -3924,21 +3934,6 @@
           {
             "projectName": "chromium",
             "title": "address lookup recovers after an unavailable service and a later successful lookup",
-            "feature": "address"
-          },
-          {
-            "projectName": "chromium",
-            "title": "blank postcode reports an error without issuing a lookup",
-            "feature": "address"
-          },
-          {
-            "projectName": "chromium",
-            "title": "address lookup presents an explicit no-result state without emitting a selection",
-            "feature": "address"
-          },
-          {
-            "projectName": "chromium",
-            "title": "manual international address entry updates the nested model and switches labels",
             "feature": "address"
           },
           {
@@ -4211,6 +4206,11 @@
           "browser service classifies legacy browser user-agent strings",
           "case selection uses the configured row ID when case_id is absent"
         ],
+        "editorUnit": [
+          "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
+          "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
+          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+        ],
         "browser": [
           {
             "projectName": "chromium",
@@ -4312,6 +4312,34 @@
           {
             "projectName": "chromium",
             "title": "single location selection keeps its committed text on submission"
+          },
+          {
+            "projectName": "chromium",
+            "title": "service selection filters mixed case and adds the keyboard-selected service"
+          },
+          {
+            "projectName": "chromium",
+            "title": "service selection excludes selected options and restores a removed option"
+          },
+          {
+            "projectName": "chromium",
+            "title": "select all writes concrete unique service keys and a concrete choice replaces all"
+          },
+          {
+            "projectName": "chromium",
+            "title": "removing select all empties the form and restores suggestions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "single selection replaces the previous value without an Add button"
+          },
+          {
+            "projectName": "chromium",
+            "title": "disabled service search cannot be focused and preserves its selection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "explicit disabled false permits service selection"
           }
         ],
         "package": [
