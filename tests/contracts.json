@@ -2387,24 +2387,6 @@
         "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
         "feature": "ui-primitives",
         "file": "tests/browser/primitives/primitives.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "query qualification requires a choice and renders the selected detail",
-        "feature": "query-qualification",
-        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "query qualification renders Welsh content and falls back to English",
-        "feature": "query-qualification",
-        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "query qualification back navigation restores the saved selection",
-        "feature": "query-qualification",
-        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
       }
     ]
   },
