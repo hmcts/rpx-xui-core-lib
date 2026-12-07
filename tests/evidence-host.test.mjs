@@ -46,6 +46,7 @@ test('the supervised gallery serves the verified Core build with its fixture and
   writeFileSync(join(cwd, 'node_modules/@angular/cli/bin/ng.js'), `
     (async () => {
       const args = process.argv.slice(2);
+      if (!args.includes('--proxy-config')) { console.log(JSON.stringify({ args })); return; }
       const proxy = (await import(args[args.indexOf('--proxy-config') + 1])).default;
       const route = '/__core-evidence/' + process.env.CORE_EVIDENCE_RUN_ID;
       const response = await fetch(proxy[route].target + route);
@@ -88,4 +89,15 @@ test('the supervised gallery serves the verified Core build with its fixture and
   const focused = launch('');
   assert.equal(focused.status, 0, focused.stderr);
   assert.match(focused.stdout, /developer watcher/);
+  const built = spawnSync(process.execPath, [fileURLToPath(new URL('./evidence-host/start.mjs', import.meta.url)), 'gallery'], {
+    cwd, env: { ...process.env, CORE_EVIDENCE_RUN_ID: undefined, CORE_USE_BUILT_HOST: 'true', CORE_HOST_PORT: '4491' }, encoding: 'utf8', timeout: 10000,
+  });
+  assert.equal(built.status, 0, built.stderr);
+  assert.deepEqual(JSON.parse(built.stdout).args, ['serve', 'test-host', '--port', '4491']);
+  rmSync(join(cwd, 'dist/core-build-source.json'));
+  const missing = spawnSync(process.execPath, [fileURLToPath(new URL('./evidence-host/start.mjs', import.meta.url)), 'gallery'], {
+    cwd, env: { ...process.env, CORE_EVIDENCE_RUN_ID: undefined, CORE_USE_BUILT_HOST: 'true' }, encoding: 'utf8', timeout: 10000,
+  });
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /completed Core build/i);
 });
