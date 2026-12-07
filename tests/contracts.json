@@ -1208,6 +1208,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "sharing cancellation returns to the case list without losing a pending addition",
+        "feature": "selected-cases",
+        "file": "tests/browser/selected-cases/share-case.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "sharing can remove a selected existing user from all cases",
         "feature": "selected-cases",
         "file": "tests/browser/selected-cases/share-case.spec.mjs"
@@ -1401,6 +1407,24 @@
       {
         "projectName": "chromium",
         "title": "address lookup recovers after an unavailable service and a later successful lookup",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "blank postcode reports an error without issuing a lookup",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "address lookup presents an explicit no-result state without emitting a selection",
+        "feature": "address",
+        "file": "tests/browser/address/address.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "manual international address entry updates the nested model and switches labels",
         "feature": "address",
         "file": "tests/browser/address/address.spec.mjs"
       },
@@ -1715,6 +1739,48 @@
         "title": "radio group error descriptions follow the rendered error message state",
         "feature": "gov-controls",
         "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "form controls keep select and keyboard textarea edits isolated",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "supplied control errors render and clear",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "valid date updates parent values and validity",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "impossible date exposes the library validation message",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "correcting an impossible date restores validity",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "optional date remains valid after clearing all fields",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "file upload supports metadata, clear and reselect",
+        "feature": "form-controls",
+        "file": "tests/browser/form-controls/form-controls.spec.mjs"
       },
       {
         "projectName": "chromium",
@@ -2039,6 +2105,24 @@
         "title": "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
         "feature": "typed-fields",
         "file": "tests/browser/typed-fields/typed-fields.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification requires a choice and renders the selected detail",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification renders Welsh content and falls back to English",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification back navigation restores the saved selection",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
       },
       {
         "projectName": "chromium",
@@ -2976,6 +3060,16 @@
       },
       {
         "projectName": "chromium",
+        "title": "renders the service error page when case-file categories cannot be loaded",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders an empty case-file shell when no categories or documents are returned",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "opens the move-folder dialog from an authorized document menu",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
@@ -3821,6 +3915,8 @@
       "Event completion migration contract retains the existing client context storage key",
       "Case notifier migration contract refreshes the cached case and emits its basic fields",
       "Case notifier migration contract propagates failed loads without replacing the last case",
+      "Case notifier migration contract recovers from a failed refresh and publishes the next successful case",
+      "Case notifier migration contract publishes an empty initial state and replaces it on each successful refresh",
       "Case notifier migration contract uses the existing CasesService injection token and a single notifier instance",
       "Event completion migration contract removes only the user task from client context",
       "Case notifier migration contract exports the same injection tokens from both public entry points",
@@ -4513,6 +4609,8 @@
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503",
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504",
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500",
+      "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
+      "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
       "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
       "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header",
       "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions",

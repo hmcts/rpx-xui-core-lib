@@ -450,7 +450,11 @@ const primitiveJourneys = [
   "non-heading label preserves supplied text when language changes",
 ];
 const addedBrowserJourneys = [
+  "query qualification requires a choice and renders the selected detail",
+  "query qualification renders Welsh content and falls back to English",
+  "query qualification back navigation restores the saved selection",
   "sharing can remove one assignee when another remains assigned",
+  "sharing cancellation returns to the case list without losing a pending addition",
   "cookie service writes a strict cookie with the current default path and expiry",
   "cookie deletion requires the matching real browser path and domain",
   "cookie reads and prefix deletion preserve the legacy boundaries in a browser",
@@ -548,6 +552,11 @@ addedBrowserJourneys.push('explicit labels preserve caller context and distinct 
 addedBrowserJourneys.push('blank opt-in preserves the external name and explicit text takes precedence');
 packageIds.push('package.search-location-graph');
 packageIds.push('package.address-graph', 'package.address-behavior');
+addedBrowserJourneys.push(
+  'blank postcode reports an error without issuing a lookup',
+  'address lookup presents an explicit no-result state without emitting a selection',
+  'manual international address entry updates the nested model and switches labels',
+);
 packageIds.push('package.search-judicials-graph', 'package.search-venue-graph');
 packageIds.push(
   'package.hmcts-error-summary-graph',
@@ -606,6 +615,15 @@ addedBrowserJourneys.push('date updates validation as month and year change', 's
 
 addedBrowserJourneys.push('date errors describe the correct fieldset without duplicate or missing targets', 'empty date and select messages never reference absent error elements');
 addedBrowserJourneys.push('the standalone GOV.UK radio entry binds the configured radio to its reactive control', 'radio group error descriptions follow the rendered error message state');
+addedBrowserJourneys.push(
+  'form controls keep select and keyboard textarea edits isolated',
+  'supplied control errors render and clear',
+  'valid date updates parent values and validity',
+  'impossible date exposes the library validation message',
+  'correcting an impossible date restores validity',
+  'optional date remains valid after clearing all fields',
+  'file upload supports metadata, clear and reselect',
+);
 addedBrowserJourneys.push('lookup disabled inputs lock the native fields and can be enabled again');
 addedBrowserJourneys.push('radio controls with equal configured keys retain independent ownership forms', 'radio controls with equal configured keys retain independent ownership noforms');
 unitNames.push('checkbox list maps preselection to actual options and removes unavailable selections', 'checkbox list emits user selection and select-all transitions', 'checkbox list keeps an active user selection when preselection later changes');

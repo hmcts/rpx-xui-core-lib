@@ -117,6 +117,10 @@ role-guard|role guard waits for initialized roles and redirects routes without a
 role-guard|role guard ALL mode requires every configured role
 date-input|date input preserves validation and values across translations
 date-input|date input has accessible keyboard reachable date fields
+date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
+date-input|date input rejects a cleared mandatory value before accepting a complete date
+date-input|date input rejects an impossible calendar date
+date-input|date input accepts leap day only in a leap year
 session-error|session error page shows default content and supports custom messages
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
@@ -190,6 +194,7 @@ selected-cases|selected case accordion references its own content
 selected-cases|selected case accordion can be operated with the keyboard
 selected-cases|selected case controls have no automated accessibility violations
 selected-cases|sharing requires a change and adds a selected user
+selected-cases|sharing cancellation returns to the case list without losing a pending addition
 selected-cases|sharing can remove a selected existing user from all cases
 selected-cases|sharing user lookup has its visible label and accessible description
 selected-cases|sharing cannot add a person before an autocomplete selection
@@ -255,6 +260,13 @@ filter-renderers|single service selection commits immediately and keeps its text
 filter-renderers|Work Allocation lookup uses scalar and positional codes with booking context, then clears every location
 filter-renderers|Staff Admin lookup uses service option objects and displays venue names, then resets on submission
 filter-renderers|single location selection keeps its committed text on submission
+service-selection|service selection filters mixed case and adds the keyboard-selected service
+service-selection|service selection excludes selected options and restores a removed option
+service-selection|select all writes concrete unique service keys and a concrete choice replaces all
+service-selection|removing select all empties the form and restores suggestions
+service-selection|single selection replaces the previous value without an Add button
+service-selection|disabled service search cannot be focused and preserves its selection
+service-selection|explicit disabled false permits service selection
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
 generic-filter|Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations
 generic-filter|Generic Filter select-all checks and clears every checkbox through the rendered control
@@ -329,6 +341,9 @@ collection-editor|collection editing cancels then confirms middle removal withou
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+query-qualification|query qualification requires a choice and renders the selected detail
+query-qualification|query qualification renders Welsh content and falls back to English
+query-qualification|query qualification back navigation preserves the selected option
 query-writer|raising a query trims its content and records the current user
 query-writer|a query subject at the 200-character limit is accepted and emitted unchanged
 query-writer|an oversized query subject is truncated before its collection payload is emitted
@@ -357,6 +372,7 @@ i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
 i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
 selected-cases|sharing can remove one assignee when another remains assigned
+selected-cases|sharing cancellation preserves a pending addition on another case
 pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks

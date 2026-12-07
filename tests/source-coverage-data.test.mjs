@@ -230,6 +230,17 @@ test('narrow nonmetric classification excludes erased and pure re-export source 
   }
 });
 
+test('provider counters cannot make a pure re-export barrel executable', t => {
+  const { root, options } = fixture(t);
+  const file = 'projects/core-lib/barrel.ts';
+  writeFileSync(join(root, file), "export { value } from './feature';\n");
+  options.ownedFiles.push(file);
+  options.rawCoverage[join(root, file)] = record(join(root, file));
+  const result = summarizeSourceCoverage(options);
+  assert.deepEqual(result.mappedOwnedFiles, ['projects/core-lib/feature.ts']);
+  assert.ok(result.nonmetricOwnedFiles.some(item => item.path === file));
+});
+
 test('an empty map cannot stand in for executable owned source coverage', t => {
   const { root, options } = fixture(t), file = 'projects/core-lib/runtime.ts';
   const path = join(root, file); writeFileSync(path, 'export class Model {}'); options.ownedFiles.push(file);

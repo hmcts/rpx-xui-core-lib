@@ -39,6 +39,20 @@ test('sharing requires a change and adds a selected user', async ({ page }) => {
   await expect(page.locator('#casesToConfirm')).toContainText('sam@example.invalid');
 });
 
+test('sharing cancellation returns to the case list without losing a pending addition', async ({ page }) => {
+  await page.goto('/share-case');
+  const input = page.locator('xuilib-user-select input');
+  await input.fill('Sam');
+  await page.getByRole('option', { name: 'Sam Example - sam@example.invalid' }).click();
+  await page.getByRole('button', { name: /Add user/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/confirmation$/);
+  await page.getByRole('link', { name: 'Change' }).click();
+  await expect(page).toHaveURL(/\/share-case$/);
+  await expect(page.getByText('Sam Example', { exact: true })).toBeVisible();
+  await expect(page.getByText('To be added')).toBeVisible();
+});
+
 test('sharing user lookup has its visible label and accessible description', async ({ page }) => {
   await page.goto('/share-case');
   const input = page.locator('xuilib-user-select input');
@@ -97,6 +111,30 @@ test('sharing can remove one assignee when another remains assigned', async ({ p
   const confirmation = page.locator('#casesToConfirm');
   await expect(confirmation).toContainText('alex@example.invalid');
   await expect(confirmation.locator('.hmcts-badge--red')).toHaveText('To be removed');
+});
+
+test('sharing cancellation preserves a pending addition on another case', async ({ page }) => {
+  await page.goto('/share-case?twoCases=1');
+  const input = page.locator('xuilib-user-select input');
+  await input.fill('Sam');
+  await page.getByRole('option', { name: 'Sam Example - sam@example.invalid' }).click();
+  await page.getByRole('button', { name: /Add user/ }).click();
+
+  const firstCase = page.locator('#govuk-accordion__section-case-one');
+  const secondCase = page.locator('#govuk-accordion__section-case-two');
+  for (const section of [firstCase, secondCase]) {
+    const accordion = section.locator('button.govuk-accordion__section-button');
+    if (await accordion.getAttribute('aria-expanded') === 'false') await accordion.click();
+  }
+  await expect(firstCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
+  await expect(secondCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
+
+  await firstCase.getByRole('link', { name: 'Cancel adding Sam Example to case' }).click();
+  await expect(firstCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toHaveCount(0);
+  await expect(secondCase.locator('tbody tr').filter({ hasText: 'sam@example.invalid' })).toContainText('To be added');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/confirmation$/);
+  await expect(page.locator('#casesToConfirm')).toContainText('sam@example.invalid');
 });
 
 
