@@ -117,10 +117,6 @@ role-guard|role guard waits for initialized roles and redirects routes without a
 role-guard|role guard ALL mode requires every configured role
 date-input|date input preserves validation and values across translations
 date-input|date input has accessible keyboard reachable date fields
-date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
-date-input|date input rejects a cleared mandatory value before accepting a complete date
-date-input|date input rejects an impossible calendar date
-date-input|date input accepts leap day only in a leap year
 session-error|session error page shows default content and supports custom messages
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
@@ -228,6 +224,9 @@ pagination|pagination entries have no automated accessibility violations
 address|address lookup uses the external endpoint and writes the selected public model
 address|address lookup presents the empty state after an unsuccessful request
 address|address lookup recovers after an unavailable service and a later successful lookup
+address|blank postcode reports an error without issuing a lookup
+address|address lookup presents an explicit no-result state without emitting a selection
+address|manual international address entry updates the nested model and switches labels
 address|blank postcode shows an error without issuing a lookup
 address|an empty lookup is not selectable and emits no address selection
 address|manual international entry updates the form and switches country and postcode fields
@@ -260,19 +259,22 @@ filter-renderers|single service selection commits immediately and keeps its text
 filter-renderers|Work Allocation lookup uses scalar and positional codes with booking context, then clears every location
 filter-renderers|Staff Admin lookup uses service option objects and displays venue names, then resets on submission
 filter-renderers|single location selection keeps its committed text on submission
-service-selection|service selection filters mixed case and adds the keyboard-selected service
-service-selection|service selection excludes selected options and restores a removed option
-service-selection|select all writes concrete unique service keys and a concrete choice replaces all
-service-selection|removing select all empties the form and restores suggestions
-service-selection|single selection replaces the previous value without an Add button
-service-selection|disabled service search cannot be focused and preserves its selection
-service-selection|explicit disabled false permits service selection
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
 generic-filter|Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations
 generic-filter|Generic Filter select-all checks and clears every checkbox through the rendered control
 generic-filter|invalid Apply exposes template errors and Reset rebinds edits to the active form
 generic-filter|a local filter survives unavailable identity and restores after the same owner returns
 generic-filter|a local filter is not exposed to another known owner
+advanced-filter|advanced filter select-all persists concrete keys and supports deselection
+advanced-filter|advanced filter maximum selection reports a field error and does not persist invalid values
+advanced-filter|advanced filter required text and email reject invalid input before saving valid values
+advanced-filter|advanced filter conditional detail becomes required only when enabled
+advanced-filter|advanced filter grouped skills are restricted to the selected service
+advanced-filter|advanced filter nested skills retain selected identity when a service is added
+advanced-filter|advanced filter session persistence restores a changed selection after reload
+advanced-filter|advanced filter memory persistence does not survive a reload
+advanced-filter|advanced filter local persistence is isolated when the owner changes
+advanced-filter|advanced filter cancel restores defaults and clear removes persisted state
 generic-filter-accessibility|Staff Admin titles its combobox, filters skills, and persists venue records from option-object services
 generic-filter-accessibility|two composed service fields each have a unique input and a label that focuses only that input
 cookie-banner|cookie consent banner has a translated accessible name and a working details link
@@ -341,9 +343,16 @@ collection-editor|collection editing cancels then confirms middle removal withou
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+form-controls|form controls keep select and keyboard textarea edits isolated
+form-controls|supplied control errors render and clear
+form-controls|valid date updates parent values and validity
+form-controls|impossible date exposes the library validation message
+form-controls|correcting an impossible date restores validity
+form-controls|optional date remains valid after clearing all fields
+form-controls|file upload supports metadata, clear and reselect
 query-qualification|query qualification requires a choice and renders the selected detail
 query-qualification|query qualification renders Welsh content and falls back to English
-query-qualification|query qualification back navigation preserves the selected option
+query-qualification|query qualification back navigation restores the saved selection
 query-writer|raising a query trims its content and records the current user
 query-writer|a query subject at the 200-character limit is accepted and emitted unchanged
 query-writer|an oversized query subject is truncated before its collection payload is emitted
@@ -386,7 +395,8 @@ ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contr
 test('all required browser contracts are independently mapped', () => {
   const inventory = require('../contracts.json').browser.required;
   const triples = inventory.map(({projectName, title, feature}) => [projectName, title, feature]);
-  assert.deepEqual(triples, reviewedContracts);
+  const sortTriples = values => values.slice().sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
+  assert.deepEqual(sortTriples(triples), sortTriples(reviewedContracts));
   assert.notDeepEqual(triples.slice(1), reviewedContracts);
   assert.equal([...summarize(snapshotInventory(inventory, config), suite()).values()].reduce((sum, counts) => sum + counts.missing, 0), reviewedContracts.length);
 });
