@@ -85,10 +85,10 @@ function fixture() {
   return { data, alpha, beta, nested };
 }
 
-function createCaseFileReader(nativeElement = globalThis.document.createElement('div'), moveResult = of(true)) {
+function createCaseFileReader(nativeElement = globalThis.document.createElement('div'), moveResult = of(true), categoriesResult = of({ case_version: 4 })) {
   const route = { snapshot: { paramMap: { get: () => 'case-1' } } };
   const caseFileViewService = {
-    getCategoriesAndDocuments: vi.fn(() => of({ case_version: 4 })),
+    getCategoriesAndDocuments: vi.fn(() => categoriesResult),
     updateDocumentCategory: vi.fn(() => moveResult)
   };
   const documentManagementService = {
@@ -446,6 +446,27 @@ describe('Migrated case-file reader lifecycle', () => {
     expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
     expect(reload).toHaveBeenCalledOnce();
     expect(component.errorMessages).toEqual([]);
+  });
+
+  it('reports the case-file service error without leaving a stale success state', () => {
+    const { component } = createCaseFileReader(undefined, of(true), throwError(() => new Error('categories unavailable')));
+
+    component.ngOnInit();
+
+    expect(component.getCategoriesAndDocumentsError).toBe(true);
+  });
+
+  it('renders an empty case-file tree when the service returns no categories or documents', () => {
+    const { component } = createComponent();
+    const data = new CategoriesAndDocuments();
+    data.categories = [];
+    data.uncategorised_documents = [];
+    component.categoriesAndDocuments = of(data);
+
+    component.ngOnInit();
+
+    expect(component.nestedDataSource).toEqual([]);
+    expect(component.documentCount).toBe(0);
   });
 
   it.each([

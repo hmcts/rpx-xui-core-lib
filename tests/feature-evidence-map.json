@@ -2130,6 +2130,8 @@
           "Event completion migration contract initialises the state machine and emits only a non-completable result",
           "Event completion migration contract retains the existing client context storage key",
           "Case notifier migration contract propagates failed loads without replacing the last case",
+          "Case notifier migration contract recovers from a failed refresh and publishes the next successful case",
+          "Case notifier migration contract publishes an empty initial state and replaces it on each successful refresh",
           "Case notifier migration contract uses the existing CasesService injection token and a single notifier instance",
           "Event completion migration contract removes only the user task from client context",
           "Case notifier migration contract exports the same injection tokens from both public entry points",
@@ -5800,6 +5802,8 @@
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503",
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504",
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500",
+          "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
+          "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
           "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
           "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected",
           "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category",
@@ -5821,6 +5825,14 @@
           "Case-file folder menu migration contracts emits only the selected Collapse All action"
         ],
         "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "renders the service error page when case-file categories cannot be loaded"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders an empty case-file shell when no categories or documents are returned"
+          },
           {
             "projectName": "chromium",
             "title": "downloads the selected case document with its original filename and bytes"

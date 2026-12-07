@@ -5,7 +5,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import {
   AbstractAppConfig,
   CaseField,
@@ -105,8 +105,11 @@ export async function createFileViewReadHost(): Promise<void> {
   }
   sessionStorage.setItem('userDetails', JSON.stringify({ roles: ['caseworker'] }));
 
+  const state = new URLSearchParams(location.search).get('case-file');
   const caseFileViewService = {
-    getCategoriesAndDocuments: () => of(readDocuments()),
+    getCategoriesAndDocuments: () => state === 'unavailable'
+      ? throwError(() => new Error('categories unavailable'))
+      : of(state === 'empty' ? new CategoriesAndDocuments() : readDocuments()),
     updateDocumentCategory: (caseId: string, caseVersion: number, attributePath: string, newCategory: string) => {
       const moves = JSON.parse(sessionStorage.getItem(DOCUMENT_MOVES_KEY) ?? '[]');
       moves.push({ caseId, caseVersion, attributePath, newCategory });

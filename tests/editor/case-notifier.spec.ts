@@ -77,6 +77,46 @@ describe('Case notifier migration contract', () => {
     expect(notifier.cachedCaseView).toBe(previous);
     expect(seen.length).toBe(1);
   });
+
+  it('recovers from a failed refresh and publishes the next successful case', async () => {
+    const previous = Object.assign(new CaseView(), { case_id: 'old' });
+    const recovered = { case_id: 'new', tabs: [{ fields: [] as never[] }] };
+    const loader = {
+      getCaseViewV2: vi.fn()
+        .mockReturnValueOnce(throwError(() => new Error('temporarily unavailable')))
+        .mockReturnValueOnce(of(recovered))
+    };
+    const notifier = new CaseNotifier(loader as unknown as ConstructorParameters<typeof CaseNotifier>[0]);
+    notifier.cachedCaseView = previous;
+    const seen: CaseView[] = [];
+    notifier.caseView.subscribe(value => seen.push(value));
+
+    await expect(firstValueFrom(notifier.fetchAndRefresh('new'))).rejects.toThrow('temporarily unavailable');
+    const result = await firstValueFrom(notifier.fetchAndRefresh('new'));
+
+    expect(result.case_id).toBe('new');
+    expect(notifier.cachedCaseView).toBe(result);
+    expect(seen.at(-1)).toBe(result);
+    expect(loader.getCaseViewV2).toHaveBeenCalledTimes(2);
+  });
+
+  it('publishes an empty initial state and replaces it on each successful refresh', async () => {
+    const first = { case_id: 'challenged', tabs: [{ fields: [] as never[] }] };
+    const second = { case_id: 'standard', tabs: [{ fields: [] as never[] }] };
+    const loader = {
+      getCaseViewV2: vi.fn().mockReturnValueOnce(of(first)).mockReturnValueOnce(of(second))
+    };
+    const notifier = new CaseNotifier(loader as unknown as ConstructorParameters<typeof CaseNotifier>[0]);
+    const seen: CaseView[] = [];
+    notifier.caseView.subscribe(value => seen.push(value));
+
+    expect(seen[0].case_id).toBeUndefined();
+    await firstValueFrom(notifier.fetchAndRefresh('challenged'));
+    await firstValueFrom(notifier.fetchAndRefresh('standard'));
+
+    expect(seen.map(value => value.case_id)).toEqual([undefined, 'challenged', 'standard']);
+    expect(notifier.cachedCaseView?.case_id).toBe('standard');
+  });
 });
 
 
