@@ -181,8 +181,9 @@ class GenericFilterGallery {
     const feature = new URLSearchParams(window.location.search).get('feature') ?? 'default';
     const checkbox = this.mode === 'checkbox';
     const multipleServices = this.mode === 'services';
-    const id = `core-generic-filter-${this.mode}-${feature}`;
-    const defaults: Record<string, unknown[]> = multipleServices ? {} : staff ? { 'user-skills': ['All'] }
+    const id = `core-generic-filter-${this.mode}${advanced ? `-${feature}` : ''}`;
+    const defaults: Record<string, unknown[]> = advanced && feature === 'choices' ? { categories: ['civil'] }
+      : multipleServices ? {} : staff ? { 'user-skills': ['All'] }
       : validation ? { name: ['Default name'], email: ['initial@example.com'] }
         : {
           'location-scope': ['location_all'],
