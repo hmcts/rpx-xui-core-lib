@@ -2120,7 +2120,7 @@
       },
       {
         "projectName": "chromium",
-        "title": "query qualification back navigation preserves the selected option",
+        "title": "query qualification back navigation restores the saved selection",
         "feature": "query-qualification",
         "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
       },
@@ -2294,12 +2294,6 @@
       },
       {
         "projectName": "chromium",
-        "title": "sharing cancellation preserves a pending addition on another case",
-        "feature": "selected-cases",
-        "file": "tests/browser/selected-cases/share-case.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
         "title": "HMCTS contract pagination exposes first, middle and final ranges",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"
@@ -2333,24 +2327,6 @@
         "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
         "feature": "ui-primitives",
         "file": "tests/browser/primitives/primitives.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "query qualification requires a choice and renders the selected detail",
-        "feature": "query-qualification",
-        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "query qualification renders Welsh content and falls back to English",
-        "feature": "query-qualification",
-        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "query qualification back navigation restores the saved selection",
-        "feature": "query-qualification",
-        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
       }
     ]
   },
