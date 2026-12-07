@@ -7,6 +7,24 @@ import { RoleMatching as StateRoleMatching, RoleService } from '@hmcts/rpx-xui-c
 
 const route = data => /** @type {import('@angular/router').ActivatedRouteSnapshot} */ (/** @type {unknown} */ ({ data }));
 
+test('role guard preserves the legacy creation, literal matching and denial contracts', async () => {
+  const roles = new RoleService();
+  const redirects = [];
+  const router = /** @type {import('@angular/router').Router} */ (/** @type {unknown} */ ({ parseUrl: path => {
+    redirects.push(path);
+    return { path };
+  } }));
+  const guard = new RoleGuard(roles, router);
+
+  assert.ok(guard);
+  roles.roles = ['role_a', 'role_b'];
+  assert.equal(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ANY, needsRole: ['role_a'] }))), true);
+  assert.equal(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ALL, needsRole: ['role_a', 'role_b'] }))), true);
+  assert.deepEqual(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ANY, needsRole: ['role_c'], noRoleMatchRedirect: '/denied' }))), { path: '/denied' });
+  assert.deepEqual(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ALL, needsRole: ['role_c', 'role_b'], noRoleMatchRedirect: '/denied-many' }))), { path: '/denied-many' });
+  assert.deepEqual(redirects, ['/denied', '/denied-many']);
+});
+
 test('role guard waits for role state before allowing a matching route', async () => {
   const roles = new RoleService();
   const router = /** @type {import('@angular/router').Router} */ (/** @type {unknown} */ ({ parseUrl: path => ({ path }) }));

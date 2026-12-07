@@ -1,8 +1,18 @@
 import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { firstValueFrom } from 'rxjs';
 import { InjectionToken, Injector } from '@angular/core';
 import { RoleService, RoleMatching, matchRoles } from '@hmcts/rpx-xui-core-lib/ui/role-state';
+
+test('role state stores assigned roles and exposes them through the observable', async () => {
+  const roles = new RoleService();
+  roles.roles = ['a', 'b', 'c'];
+
+  assert.equal(roles.pRoles.value.length, 3);
+  assert.equal(roles.pRoles.value[0], 'a');
+  assert.deepEqual(await firstValueFrom(roles.roles$), ['a', 'b', 'c']);
+});
 
 test('role state suppresses its initial null and emits each assigned array without copying',t=>{
   const roles=new RoleService();assert.equal(roles.pRoles.value,null);
