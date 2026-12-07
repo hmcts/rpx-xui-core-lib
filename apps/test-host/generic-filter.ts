@@ -182,13 +182,21 @@ class GenericFilterGallery {
     const checkbox = this.mode === 'checkbox';
     const multipleServices = this.mode === 'services';
     const id = `core-generic-filter-${this.mode}-${feature}`;
-    const defaults: Record<string, unknown[]> = multipleServices ? {} : staff ? { 'user-skills': ['All'] }
-      : validation ? { name: ['Default name'], email: ['initial@example.com'] }
-        : advanced && feature === 'choices' ? { categories: ['civil'] }
-        : {
-          'location-scope': ['location_all'],
-          ...(checkbox ? {} : { service: ['A'], role: [PersonRole.LEGAL_OPERATIONS] }),
-        };
+    const defaults: Record<string, unknown[]> = {};
+    if (advanced && feature === 'choices') {
+      defaults.categories = ['civil'];
+    } else if (staff) {
+      defaults['user-skills'] = ['All'];
+    } else if (validation) {
+      defaults.name = ['Default name'];
+      defaults.email = ['initial@example.com'];
+    } else if (!multipleServices) {
+      defaults['location-scope'] = ['location_all'];
+      if (!checkbox) {
+        defaults.service = ['A'];
+        defaults.role = [PersonRole.LEGAL_OPERATIONS];
+      }
+    }
     this.config = {
       id, fields: advanced ? advancedFields(feature) : multipleServices ? [
         field('find-service', 'primary-service', 'Primary service', { options: [serviceA], enableAddButton: true }),
