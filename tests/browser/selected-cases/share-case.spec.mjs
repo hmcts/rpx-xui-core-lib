@@ -39,6 +39,20 @@ test('sharing requires a change and adds a selected user', async ({ page }) => {
   await expect(page.locator('#casesToConfirm')).toContainText('sam@example.invalid');
 });
 
+test('sharing cancellation returns to the case list without losing a pending addition', async ({ page }) => {
+  await page.goto('/share-case');
+  const input = page.locator('xuilib-user-select input');
+  await input.fill('Sam');
+  await page.getByRole('option', { name: 'Sam Example - sam@example.invalid' }).click();
+  await page.getByRole('button', { name: /Add user/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page).toHaveURL(/\/confirmation$/);
+  await page.getByRole('link', { name: 'Change' }).click();
+  await expect(page).toHaveURL(/\/share-case$/);
+  await expect(page.getByText('Sam Example', { exact: true })).toBeVisible();
+  await expect(page.getByText('To be added')).toBeVisible();
+});
+
 test('sharing user lookup has its visible label and accessible description', async ({ page }) => {
   await page.goto('/share-case');
   const input = page.locator('xuilib-user-select input');
