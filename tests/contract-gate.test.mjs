@@ -537,14 +537,7 @@ packageIds.push("package.service-messages-graph", "package.service-messages-beha
 packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-graph", "package.feature-directive-graph", "package.role-state-graph", "package.role-guard-graph", "package.feature-toggle-behavior", "package.feature-toggle-guard-behavior", "package.role-state-behavior", "package.role-guard-behavior");
 
 packageIds.push('package.editor-date-graph');
-addedBrowserJourneys.push(
-  'date input preserves validation and values across translations',
-  'date input has accessible keyboard reachable date fields',
-  'date input keeps an incomplete mandatory value invalid before accepting a complete date',
-  'date input rejects a cleared mandatory value before accepting a complete date',
-  'date input rejects an impossible calendar date',
-  'date input accepts leap day only in a leap year',
-);
+addedBrowserJourneys.push('date input preserves validation and values across translations', 'date input has accessible keyboard reachable date fields');
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
@@ -559,9 +552,6 @@ addedBrowserJourneys.push('explicit labels preserve caller context and distinct 
 addedBrowserJourneys.push('blank opt-in preserves the external name and explicit text takes precedence');
 packageIds.push('package.search-location-graph');
 packageIds.push('package.address-graph', 'package.address-behavior');
-addedBrowserJourneys.push('sharing cancellation preserves a pending addition on another case');
-addedBrowserJourneys.push(
-);
 packageIds.push('package.search-judicials-graph', 'package.search-venue-graph');
 packageIds.push(
   'package.hmcts-error-summary-graph',
@@ -859,6 +849,9 @@ const filterFeatureContracts = [
       "SearchService binds native disabled, two-way terms, visibility, selected keys and option objects",
       "FindService exposes the service label, native disabling, Add and the Select All display tag",
       "single service selection commits immediately and keeps its text on submission",
+      "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+      "Staff Admin lookup uses service option objects and displays venue names, then resets on submission",
+      "single location selection keeps its committed text on submission",
       "service selection filters mixed case and adds the keyboard-selected service",
       "service selection excludes selected options and restores a removed option",
       "select all writes concrete unique service keys and a concrete choice replaces all",
@@ -866,9 +859,6 @@ const filterFeatureContracts = [
       "single selection replaces the previous value without an Add button",
       "disabled service search cannot be focused and preserves its selection",
       "explicit disabled false permits service selection",
-      "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
-      "Staff Admin lookup uses service option objects and displays venue names, then resets on submission",
-      "single location selection keeps its committed text on submission",
     ],
     package: [
       "package.find-location-graph",
@@ -1152,6 +1142,14 @@ addedBrowserJourneys.push(
   'advanced filter memory persistence does not survive a reload',
   'advanced filter local persistence is isolated when the owner changes',
   'advanced filter cancel restores defaults and clear removes persisted state'
+);
+
+addedBrowserJourneys.push(
+  "date input keeps an incomplete mandatory value invalid before accepting a complete date",
+  "date input rejects a cleared mandatory value before accepting a complete date",
+  "date input rejects an impossible calendar date",
+  "date input accepts leap day only in a leap year",
+  "sharing cancellation preserves a pending addition on another case",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

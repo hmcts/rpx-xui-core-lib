@@ -18,6 +18,13 @@ test('editor dependencies resolve the same ProseMirror model as the library', ()
   verify(modelResolutions(rootRequire, ['ngx-editor', 'prosemirror-state', 'prosemirror-commands', 'prosemirror-schema-list']));
 });
 
+test('packed consumer ProseMirror resolutions match its declared versions', async () => {
+  const consumer = JSON.parse(await readFile(new URL('../fixtures/package/package.json', import.meta.url), 'utf8'));
+  for (const dependency of prosemirrorPackages) {
+    assert.equal(consumer.resolutions?.[dependency], consumer.dependencies?.[dependency], `${dependency} resolution must match the consumer version`);
+  }
+});
+
 test('Core shares the consumer-provided ProseMirror model with ngx-editor', async () => {
   const sourceManifest = JSON.parse(await readFile(new URL('../../projects/core-lib/package.json', import.meta.url), 'utf8'));
   const root = await mkdtemp(join(tmpdir(), 'core-consumer-model-identity-'));
