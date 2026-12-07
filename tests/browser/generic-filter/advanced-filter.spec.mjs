@@ -51,7 +51,7 @@ test('advanced filter conditional detail becomes required only when enabled', as
 test('advanced filter grouped skills are restricted to the selected service', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=groups');
   await page.getByRole('checkbox', { name: 'Civil service', exact: true }).check();
-  await expect(page.locator('optgroup option')).toHaveText(['Case preparation', 'Appeals']);
+  await expect(page.locator('optgroup option')).toHaveText(['Appeals', 'Case preparation']);
   await page.getByRole('combobox', { name: 'Skills', exact: true }).selectOption('101');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(result(page)).toContainText('101');

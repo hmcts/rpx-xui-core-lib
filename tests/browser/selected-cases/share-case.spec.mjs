@@ -49,6 +49,8 @@ test('sharing cancellation returns to the case list without losing a pending add
   await expect(page).toHaveURL(/\/confirmation$/);
   await page.getByRole('link', { name: 'Change' }).click();
   await expect(page).toHaveURL(/\/share-case$/);
+  const button = page.locator('#govuk-accordion__section-case-one button.govuk-accordion__section-button');
+  if (await button.getAttribute('aria-expanded') === 'false') await button.click();
   await expect(page.getByText('Sam Example', { exact: true })).toBeVisible();
   await expect(page.getByText('To be added')).toBeVisible();
 });
