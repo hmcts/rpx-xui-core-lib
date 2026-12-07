@@ -5729,7 +5729,10 @@
       "Wizard model original assertion parity skips a hidden middle page in both navigation directions",
       "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
       "Event start guard case identity rejects activation when refreshed case details are unavailable",
-      "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+      "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
+      "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
+      "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
+      "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
     ]
   },
   "cookieBannerUnit": {

@@ -5124,7 +5124,10 @@
           "Case Search filters removes 'malformed' legacy criteria when no jurisdictions are available",
           "Case Search filters keeps filtering usable when removing legacy criteria is denied",
           "Case Search filters emits one search for native Apply button Enter and Space when the results heading is missing",
-          "Search filters provider scope reuses application-owned editor state in a child injector"
+          "Search filters provider scope reuses application-owned editor state in a child injector",
+          "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
+          "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available",
+          "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
         ],
         "browser": [
           {
