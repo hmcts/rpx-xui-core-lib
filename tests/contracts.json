@@ -2108,6 +2108,24 @@
       },
       {
         "projectName": "chromium",
+        "title": "query qualification requires a choice and renders the selected detail",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification renders Welsh content and falls back to English",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query qualification back navigation preserves the selected option",
+        "feature": "query-qualification",
+        "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "raising a query trims its content and records the current user",
         "feature": "query-writer",
         "file": "tests/browser/query-details/query-writer.spec.mjs"
