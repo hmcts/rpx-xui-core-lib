@@ -537,7 +537,14 @@ packageIds.push("package.service-messages-graph", "package.service-messages-beha
 packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-graph", "package.feature-directive-graph", "package.role-state-graph", "package.role-guard-graph", "package.feature-toggle-behavior", "package.feature-toggle-guard-behavior", "package.role-state-behavior", "package.role-guard-behavior");
 
 packageIds.push('package.editor-date-graph');
-addedBrowserJourneys.push('date input preserves validation and values across translations', 'date input has accessible keyboard reachable date fields');
+addedBrowserJourneys.push(
+  'date input preserves validation and values across translations',
+  'date input has accessible keyboard reachable date fields',
+  'date input keeps an incomplete mandatory value invalid before accepting a complete date',
+  'date input rejects a cleared mandatory value before accepting a complete date',
+  'date input rejects an impossible calendar date',
+  'date input accepts leap day only in a leap year',
+);
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
@@ -552,10 +559,8 @@ addedBrowserJourneys.push('explicit labels preserve caller context and distinct 
 addedBrowserJourneys.push('blank opt-in preserves the external name and explicit text takes precedence');
 packageIds.push('package.search-location-graph');
 packageIds.push('package.address-graph', 'package.address-behavior');
+addedBrowserJourneys.push('sharing cancellation preserves a pending addition on another case');
 addedBrowserJourneys.push(
-  'blank postcode reports an error without issuing a lookup',
-  'address lookup presents an explicit no-result state without emitting a selection',
-  'manual international address entry updates the nested model and switches labels',
 );
 packageIds.push('package.search-judicials-graph', 'package.search-venue-graph');
 packageIds.push(
@@ -854,6 +859,13 @@ const filterFeatureContracts = [
       "SearchService binds native disabled, two-way terms, visibility, selected keys and option objects",
       "FindService exposes the service label, native disabling, Add and the Select All display tag",
       "single service selection commits immediately and keeps its text on submission",
+      "service selection filters mixed case and adds the keyboard-selected service",
+      "service selection excludes selected options and restores a removed option",
+      "select all writes concrete unique service keys and a concrete choice replaces all",
+      "removing select all empties the form and restores suggestions",
+      "single selection replaces the previous value without an Add button",
+      "disabled service search cannot be focused and preserves its selection",
+      "explicit disabled false permits service selection",
       "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
       "Staff Admin lookup uses service option objects and displays venue names, then resets on submission",
       "single location selection keeps its committed text on submission",
