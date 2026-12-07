@@ -2879,6 +2879,7 @@
       "directive does not resubscribe when teardown reenters during destruction",
       "feature-toggle guard waits for every flag and supplies true as each default",
       "feature-toggle guard redirects when any required flag is disabled",
+      "an explicit enabled expectation allows an enabled flag and parses the redirect for a disabled flag",
       "literal false inverts the all-enabled rule; other values keep the default rule",
       "feature-toggle guard propagates provider errors",
       "feature-toggle guard preserves missing and empty route metadata behavior"
