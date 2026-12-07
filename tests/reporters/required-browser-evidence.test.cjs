@@ -117,6 +117,10 @@ role-guard|role guard waits for initialized roles and redirects routes without a
 role-guard|role guard ALL mode requires every configured role
 date-input|date input preserves validation and values across translations
 date-input|date input has accessible keyboard reachable date fields
+date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
+date-input|date input rejects a cleared mandatory value before accepting a complete date
+date-input|date input rejects an impossible calendar date
+date-input|date input accepts leap day only in a leap year
 session-error|session error page shows default content and supports custom messages
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
@@ -256,6 +260,13 @@ filter-renderers|single service selection commits immediately and keeps its text
 filter-renderers|Work Allocation lookup uses scalar and positional codes with booking context, then clears every location
 filter-renderers|Staff Admin lookup uses service option objects and displays venue names, then resets on submission
 filter-renderers|single location selection keeps its committed text on submission
+service-selection|service selection filters mixed case and adds the keyboard-selected service
+service-selection|service selection excludes selected options and restores a removed option
+service-selection|select all writes concrete unique service keys and a concrete choice replaces all
+service-selection|removing select all empties the form and restores suggestions
+service-selection|single selection replaces the previous value without an Add button
+service-selection|disabled service search cannot be focused and preserves its selection
+service-selection|explicit disabled false permits service selection
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
 generic-filter|Work Allocation checkbox service lookup omits services_all and disabling clears all selected locations
 generic-filter|Generic Filter select-all checks and clears every checkbox through the rendered control

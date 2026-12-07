@@ -240,7 +240,15 @@ export class DateInputComponent implements ControlValueAccessor, Validator, OnIn
   }
 
   private isDateFormat(val: string): boolean {
-    return this.DATE_FORMAT.test(val);
+    const match = this.DATE_FORMAT.exec(val);
+    if (!match) return false;
+    const year = Number(val.slice(0, 4));
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(0);
+    date.setUTCHours(0, 0, 0, 0);
+    date.setUTCFullYear(year, month - 1, day);
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   }
 
   private pad(num: string, padNum = 2): string {

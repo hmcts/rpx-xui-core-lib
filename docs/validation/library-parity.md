@@ -23,6 +23,15 @@ The Core branch `fixes/label-substitution-parity-20261204` passed the complete l
 
 ## What closes parity
 
+## Latest local parity increment
+
+The Core test host now carries the seven CommonLib service-selection journeys as strict Chromium contracts: mixed-case filtering and keyboard selection, selected-option exclusion and restoration, select-all expansion and replacement, select-all removal, single-selection replacement, disabled-state focus preservation and the explicit `disabled=false` contract. They run through a dedicated `/service-selection` gallery, are registered in the browser inventory and feature-evidence map, and are covered by the contract-gate fixtures. A fresh local test-host run passed all seven in 4.0 seconds on Node 24.22.2. This is a completed parity slice, not a claim that the remaining CommonLib or Toolkit inventory is reconciled.
+
+The same seven service-selection journeys now have a local three-engine matrix in [`tests/browser/service-selection/matrix.config.mjs`](../../tests/browser/service-selection/matrix.config.mjs). With the Core gallery running on port 4307, Chromium, Firefox and WebKit each passed all seven journeys (21/21 total) on Node 24.22.2. The matrix is an additional cross-engine confidence check; the required evidence inventory remains Chromium-only until the scheduled multi-engine acceptance lane is enabled.
+
+The Core editor-date gallery now covers the Toolkit's mandatory and calendar-validity browser contracts: an incomplete date remains invalid until completed, a cleared mandatory date is rejected before a complete value is accepted, and an impossible date such as `2024-02-31` is rejected. These scenarios pass in the local Chromium lane and are registered as required browser evidence.
+
+
 For each supported capability, record:
 
 1. The original public contract and its Core entry point: exported types, token/provider identity, component inputs/outputs, services, routes, defaults, persistence and required styles/assets.

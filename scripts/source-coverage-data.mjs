@@ -157,8 +157,14 @@ export function summarizeSourceCoverage({ root, rawCoverage, ownedFiles, expecte
   const nonmetricOwnedFiles = [];
   for (const path of sources.keys()) {
     const mapped = ownedCoverage[path];
-    if (mapped && [mapped.s, mapped.f, mapped.b].some(counters => Object.keys(counters).length > 0)) continue;
     const reason = nonmetricReason(readFileSync(path, 'utf8'), path);
+    const hasCounters = mapped && [mapped.s, mapped.f, mapped.b].some(counters => Object.keys(counters).length > 0);
+    if (reason && hasCounters) {
+      delete ownedCoverage[path];
+      nonmetricOwnedFiles.push({ path: relative(root, path).split(sep).join('/'), reason });
+      continue;
+    }
+    if (hasCounters) continue;
     assert.ok(reason, `Unmapped executable owned source: ${relative(root, path)}`);
     nonmetricOwnedFiles.push({ path: relative(root, path).split(sep).join('/'), reason });
   }

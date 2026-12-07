@@ -39,3 +39,51 @@ test('date input has accessible keyboard reachable date fields', async ({ page }
   const results = await new AxeBuilder({ page }).include('core-editor-date-host').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('date input keeps an incomplete mandatory value invalid before accepting a complete date', async ({ page }) => {
+  await page.goto('/editor-date');
+  await page.getByRole('textbox', { name: 'Day' }).fill('03');
+  await page.getByRole('textbox', { name: 'Month' }).fill('02');
+  await page.getByRole('button', { name: 'Validate' }).click();
+  await expect(page.getByTestId('valid')).toHaveText('false');
+
+  await page.getByRole('textbox', { name: 'Year' }).fill('2024');
+  await page.getByRole('textbox', { name: 'Year' }).press('Tab');
+  await expect(page.getByTestId('valid')).toHaveText('true');
+  await expect(page.getByTestId('value')).toHaveText('2024-02-03');
+});
+
+test('date input rejects a cleared mandatory value before accepting a complete date', async ({ page }) => {
+  await page.goto('/editor-date');
+  await page.getByRole('button', { name: 'Validate' }).click();
+  await expect(page.getByTestId('valid')).toHaveText('false');
+
+  await page.getByRole('textbox', { name: 'Day' }).fill('03');
+  await page.getByRole('textbox', { name: 'Month' }).fill('02');
+  await page.getByRole('textbox', { name: 'Year' }).fill('2026');
+  await page.getByRole('textbox', { name: 'Year' }).press('Tab');
+  await expect(page.getByTestId('valid')).toHaveText('true');
+  await expect(page.getByTestId('value')).toHaveText('2026-02-03');
+});
+
+test('date input rejects an impossible calendar date', async ({ page }) => {
+  await page.goto('/editor-date');
+  await page.getByRole('textbox', { name: 'Day' }).fill('31');
+  await page.getByRole('textbox', { name: 'Month' }).fill('02');
+  await page.getByRole('textbox', { name: 'Year' }).fill('2024');
+  await page.getByRole('button', { name: 'Validate' }).click();
+  await expect(page.getByTestId('valid')).toHaveText('false');
+});
+
+test('date input accepts leap day only in a leap year', async ({ page }) => {
+  await page.goto('/editor-date');
+  const day = page.getByRole('textbox', { name: 'Day' });
+  const month = page.getByRole('textbox', { name: 'Month' });
+  const year = page.getByRole('textbox', { name: 'Year' });
+  await day.fill('29'); await month.fill('02'); await year.fill('2024');
+  await year.press('Tab');
+  await expect(page.getByTestId('valid')).toHaveText('true');
+  await year.fill('2023');
+  await year.press('Tab');
+  await expect(page.getByTestId('valid')).toHaveText('false');
+});

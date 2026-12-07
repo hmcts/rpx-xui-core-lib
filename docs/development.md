@@ -30,6 +30,17 @@ node scripts/core-yarn.mjs start
 
 Wait for `Validation diagnostic build ready` and `http://127.0.0.1:4307`. The watcher builds Core before serving the gallery, then rebuilds after source, template or style edits. Use the gallery's synthetic examples to exercise the built package. Stop the process with Ctrl+C before a normal build, package checks or the full gate: they share the same build output, and the browser suites also need port 4307. Use separate checkouts for concurrent development.
 
+If the package watch process is unstable on the local machine, use the one-shot
+gallery workflow instead:
+
+```sh
+node scripts/core-yarn.mjs start:stable
+```
+
+This performs a normal Core build and then serves the gallery from that build on
+port 4307. Re-run it after changing Core source; the Angular host itself still
+reloads application and gallery changes while it is running.
+
 The root workspace patches the JavaScript watcher in ng-packagr 20.3.2. Overlapping compilations could leave bundles and declarations behind the latest edit. The patch collects changed paths and rebuilds them together after the active compilation finishes. Node keeps its default heap settings. Remove the patch once an upstream version passes the mixed-edit regression without it. The two vendor declaration patches described below address separate type-checking issues.
 
 The watch regression uses two small Angular entry points and the complete Node program. The full `test:all` gate builds and tests the complete Core package. To exercise the full project in watch mode, run the gallery command above, edit a component template, and check that the change appears in the browser.
