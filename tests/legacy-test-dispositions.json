@@ -22,8 +22,8 @@
         },
         {
           "path": "e2e/accessibility/feature-states.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "reuse",
+          "rationale": "Invitation states are represented by Core invitation contracts; remaining form-control states still require a Core host."
         },
         {
           "path": "e2e/accessibility/lighthouse.spec.ts",
