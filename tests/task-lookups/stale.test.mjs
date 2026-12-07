@@ -45,6 +45,17 @@ test('disabling work-type clears all selected values', () => {
   assert.deepEqual(component.form.get('workTypes').value, []);
 });
 
+test('disabling work-type resets search and clears the disabled state', () => {
+  const component = new FindWorkTypeComponent(); let resets = 0;
+  component.field = { name: 'workTypes', options: [], minSelected: 0, maxSelected: 2, type: 'find-work-type' };
+  component.form = new FormGroup({ workTypes: new FormArray([new FormControl({ key: 'a', label: 'A' })]) });
+  component.searchWorkTypeComponent = searchComponent({ resetSearchTerm() { resets++; } });
+  component.disabled = true;
+  assert.equal(resets, 1);
+  assert.deepEqual(component.form.get('workTypes').value, []);
+  assert.equal(component.disabled, false);
+});
+
 test('work-type disable state honors the field-level flag regardless of input binding order', () => {
   const setup = () => {
     const component = new FindWorkTypeComponent();

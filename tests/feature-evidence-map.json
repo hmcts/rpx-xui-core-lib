@@ -1964,6 +1964,7 @@
           "task-name cancels earlier response when input changes",
           "work-type cancels earlier response when input changes",
           "disabling work-type clears all selected values",
+          "disabling work-type resets search and clears the disabled state",
           "task-name reports request failure and can search again",
           "task-name reuses an existing parent control on recreation",
           "task-name handles synchronous malformed cache and recovers on next input",
