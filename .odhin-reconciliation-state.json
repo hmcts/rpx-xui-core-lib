@@ -1,4 +1,11 @@
 {
   "schemaVersion": 1,
-  "runs": {}
+  "runs": {
+    "47793794347-attempt-1": {
+      "runId": "47793794347",
+      "attempt": "1",
+      "checks": 1,
+      "nextCheckAt": "2026-12-07T10:50:17.949Z"
+    }
+  }
 }
