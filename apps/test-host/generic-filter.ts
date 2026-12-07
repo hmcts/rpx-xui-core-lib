@@ -97,6 +97,33 @@ function validationFields(): FilterFieldConfig[] {
   ];
 }
 
+function advancedFields(feature: string): FilterFieldConfig[] {
+  const services = field('checkbox', 'user-services', 'Services', {
+    options: [{ key: 'civil', label: 'Civil service' }, { key: 'family', label: 'Family service' }],
+  });
+  const groups = [
+    { group: 'family', options: [{ key: '201', label: 'Hearings' }] },
+    { group: 'civil', options: [{ key: '102', label: 'Case preparation' }, { key: '101', label: 'Appeals' }] },
+  ];
+  if (feature === 'text') return [
+    field('text-input', 'name', 'Name', { minSelected: 3, displayMinSelectedError: true, minSelectedError: 'Enter at least three characters' }),
+    field('email-input', 'email', 'Email', { minSelected: 1, emailError: 'Enter a valid email' }),
+  ];
+  if (feature === 'conditional') return [
+    field('radio', 'include', 'Include details', { options: [{ key: 'no', label: 'No detail' }, { key: 'yes', label: 'Include detail' }] }),
+    field('text-input', 'detail', 'Detail', { showCondition: 'include=yes', minSelected: 1, displayMinSelectedError: true, minSelectedError: 'Enter a detail' }),
+  ];
+  if (feature === 'groups') return [services, field('group-select', 'user-skills', 'Skills', { groupOptions: groups, disabledText: 'Choose a skill' })];
+  if (feature === 'nested') return [services, field('nested-checkbox', 'user-skills', 'Skills', { groupOptions: groups })];
+  return [field('checkbox-large', 'categories', 'Categories', {
+    maxSelected: feature === 'limits' ? 1 : 0,
+    displayMaxSelectedError: true,
+    maxSelectedError: 'Choose at most one category',
+    options: feature === 'limits' ? [{ key: 'civil', label: 'Civil category' }, { key: 'family', label: 'Family category' }]
+      : [{ key: 'all', label: 'All categories', selectAll: true }, { key: 'civil', label: 'Civil category' }, { key: 'family', label: 'Family category' }],
+  })];
+}
+
 function setting(id: string, values: Record<string, unknown[]>): FilterSetting {
   return { id, fields: Object.entries(values).map(([name, value]) => ({ name, value })) };
 }
@@ -147,9 +174,11 @@ class GenericFilterGallery {
   constructor(private readonly filters: FilterService) {
     const staff = this.mode === 'staff';
     const validation = this.mode === 'validation';
+    const advanced = this.mode === 'advanced';
+    const feature = new URLSearchParams(window.location.search).get('feature') ?? 'default';
     const checkbox = this.mode === 'checkbox';
     const multipleServices = this.mode === 'services';
-    const id = `core-generic-filter-${this.mode}`;
+    const id = `core-generic-filter-${this.mode}-${feature}`;
     const defaults: Record<string, unknown[]> = multipleServices ? {} : staff ? { 'user-skills': ['All'] }
       : validation ? { name: ['Default name'], email: ['initial@example.com'] }
         : {
@@ -157,7 +186,7 @@ class GenericFilterGallery {
           ...(checkbox ? {} : { service: ['A'], role: [PersonRole.LEGAL_OPERATIONS] }),
         };
     this.config = {
-      id, fields: multipleServices ? [
+      id, fields: advanced ? advancedFields(feature) : multipleServices ? [
         field('find-service', 'primary-service', 'Primary service', { options: [serviceA], enableAddButton: true }),
         field('find-service', 'secondary-service', 'Secondary service', { options: [serviceB], enableAddButton: true }),
       ] : staff ? staffFields() : validation ? validationFields() : workFields(checkbox),
@@ -167,7 +196,9 @@ class GenericFilterGallery {
       applyButtonCallback: () => this.applyCount.update(count => count + 1),
       cancelButtonCallback: () => this.cancelCount.update(count => count + 1),
     };
-    this.seed = setting(id, validation ? { name: ['Seed name'], email: ['seed@example.com'] } : defaults);
+    this.seed = setting(id, advanced && feature === 'conditional' ? { include: ['no'], detail: [''] }
+      : advanced && feature === 'choices' ? { categories: ['civil'] }
+        : validation ? { name: ['Seed name'], email: ['seed@example.com'] } : defaults);
     if (this.config.persistence === 'local') {
       const query = new URLSearchParams(window.location.search);
       if (this.mode === 'identity') {

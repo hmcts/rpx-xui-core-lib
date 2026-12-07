@@ -6462,6 +6462,25 @@
           }
         ]
       }
+    },
+    {
+      "feature": "CommonLib advanced filter parity",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "advanced filter select-all persists concrete keys and supports deselection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter maximum selection reports a field error and does not persist invalid values"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter conditional detail becomes required only when enabled"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [

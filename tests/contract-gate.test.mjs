@@ -1129,7 +1129,10 @@ addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 
 addedBrowserJourneys.push(
   'HMCTS contract pagination exposes first, middle and final ranges',
   'HMCTS contract display flags preserve multi-page navigation independently',
-  'HMCTS contract pagination reports the corrected page after its list shrinks'
+  'HMCTS contract pagination reports the corrected page after its list shrinks',
+  'advanced filter select-all persists concrete keys and supports deselection',
+  'advanced filter maximum selection reports a field error and does not persist invalid values',
+  'advanced filter conditional detail becomes required only when enabled'
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
