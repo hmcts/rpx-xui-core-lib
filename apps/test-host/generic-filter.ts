@@ -111,7 +111,7 @@ function advancedFields(feature: string): FilterFieldConfig[] {
   ];
   if (feature === 'conditional') return [
     field('radio', 'include', 'Include details', { options: [{ key: 'no', label: 'No detail' }, { key: 'yes', label: 'Include detail' }] }),
-    field('text-input', 'detail', 'Detail', { showCondition: 'include=yes', minSelected: 1, displayMinSelectedError: true, minSelectedError: 'Enter a detail' }),
+    field('text-input', 'detail', 'Detail', { showCondition: 'include=yes', minSelected: 0, displayMinSelectedError: true, minSelectedError: 'Enter a detail' }),
   ];
   if (feature === 'groups') return [services, field('group-select', 'user-skills', 'Skills', { groupOptions: groups, disabledText: 'Choose a skill' })];
   if (feature === 'nested') return [services, field('nested-checkbox', 'user-skills', 'Skills', { groupOptions: groups })];
