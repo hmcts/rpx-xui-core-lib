@@ -90,6 +90,7 @@
       "find-person preserves empty results and forwards request failures",
       "find-person explicit injection alias shares a service and child override stays distinct",
       "find-person snapshots an assigned-user array before a judicial response",
+      "find-person forwards options and excludes only exact assigned judicial IDs",
       "find-person snapshots role, search term, current user and assigned array for each delayed response",
       "find-person retains prior user ID if session details are absent",
       "find-person asynchronous mapping dispatches through public overrides",
@@ -309,7 +310,8 @@
       "work-type keyboard guard allows letters and blocks numeric input",
       "work-type keyboard guard allows normal editing and autocomplete navigation keys",
       "work-type keyboard guard falls back to alphabetic and numeric key codes",
-      "terms display delegates HTML sanitization with the HTML security context"
+      "terms display delegates HTML sanitization with the HTML security context",
+      "selected case cannot remove a user with a pending unshare when removal is enabled"
     ]
   },
   "browser": {
@@ -3943,6 +3945,8 @@
       "Case event lifecycle reports task-completion, incomplete callback and successful outcomes",
       "Event completion migration contract initialises the state machine and emits only a non-completable result",
       "Search request options migration contract preserves nested collection values and omits blank criteria",
+      "Search request options migration contract serializes primitive array case criteria as a bracketed list",
+      "Search request options migration contract returns empty body-observed options when no criteria or view are supplied",
       "Flag display migration contract shows interpreter language in the selected language with fallback",
       "Flag display migration contract updates when an existing interpreter pipe receives a different language",
       "Interpreter language rendering contract updates the displayed language when the existing view receives another option",

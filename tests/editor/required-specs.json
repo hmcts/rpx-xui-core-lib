@@ -345,6 +345,8 @@
   "Case event lifecycle reports task-completion, incomplete callback and successful outcomes",
   "Event completion migration contract initialises the state machine and emits only a non-completable result",
   "Search request options migration contract preserves nested collection values and omits blank criteria",
+  "Search request options migration contract serializes primitive array case criteria as a bracketed list",
+  "Search request options migration contract returns empty body-observed options when no criteria or view are supplied",
   "Flag display migration contract shows interpreter language in the selected language with fallback",
   "Flag display migration contract updates when an existing interpreter pipe receives a different language",
   "Interpreter language rendering contract updates the displayed language when the existing view receives another option",
