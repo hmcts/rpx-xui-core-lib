@@ -106,6 +106,7 @@ function counterpartProof() {
 }
 
 const unitNames = [
+  "case sharing requests unshare from every case when case id is omitted",
   "case sharing undoes a pending share across every case without changing unrelated user decisions",
   'rejects an empty group with the default minimum',
   'rejects unchecked controls',
