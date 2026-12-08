@@ -10859,6 +10859,46 @@
       "gaps": []
     },
     {
+      "id": "translation-null-yes-no-input-semantics",
+      "family": "translation",
+      "contract": "The pinned Translation source rejects null outside the string-only Yes/No input contract; Core currently emits an empty string.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+          "runner": "Pinned Translation Jasmine/Karma baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "rejects null outside the string-only Yes/No input contract"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "The pinned source expects a TypeError and no next value; the required Core contract currently expects an empty string with no HTTP request. Record this semantic divergence for Translation owner decision without changing Core behavior in this PR.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+        "tests/i18n/lib/rpx-translation.service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4",
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Translation owner must decide whether Core's empty-string behavior is an approved redesign or whether the source TypeError contract must be restored."
+      ]
+    },
+    {
       "id": "toolkit-case-notifier-refresh-recovery",
       "family": "toolkit",
       "contract": "Case notifier keeps the selected cached case after a failed refresh and publishes the next successful refresh.",
