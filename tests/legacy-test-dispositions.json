@@ -3442,14 +3442,32 @@
     {
       "id": "node-redis-client-configuration",
       "family": "node",
-      "contract": "Redis store uses requested URL, prefix/TTL and initiates connection, including legacy TLS URL normalization.",
+      "contract": "Redis store normalizes supported connection URLs and credentials, preserves TLS, handles optional TTL, reports client events and connection failures, and maps session-store configuration.",
       "legacy": [
         {
           "path": "src/session/models/redisSessionStore.class.spec.ts",
-          "runner": "Jest --env node; selected OIDC keepAlive cases are xtest upstream",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868",
           "scenarios": [
             "should create and connect the redis client with the redisCloudUrl.",
-            "should normalize legacy tls query URLs to rediss for redis v6."
+            "should normalize legacy tls query URLs to rediss for redis v6.",
+            "should convert username-only URL credentials to password auth.",
+            "should keep rediss URLs unchanged.",
+            "should parse legacy Azure redis connection strings.",
+            "should use provided username from legacy Azure redis connection strings.",
+            "should leave ttl undefined when redisTtl is not configured.",
+            "should leave ttl undefined when redisTtl is invalid.",
+            "should log and emit redis client errors when connect rejects.",
+            "should listen for redisClient on 'ready' event.",
+            "should emit and log when redisClient receives the 'ready' event.",
+            "should listen for redisClient on 'error' event.",
+            "should log and emit when redisClient receives the 'error' event.",
+            "sessionStore configure",
+            "sessionStore getClassStore error",
+            "sessionStore getClassStore",
+            "sessionStore mapSessionOptions",
+            "emitEvent with no subscribers",
+            "emitEvent with subscribers"
           ]
         }
       ],
@@ -3461,13 +3479,81 @@
         {
           "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should normalize legacy tls query URLs to rediss for redis v6."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should convert username-only URL credentials to password auth."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should keep rediss URLs unchanged."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should parse legacy Azure redis connection strings."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should use provided username from legacy Azure redis connection strings."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should leave ttl undefined when redisTtl is not configured."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should leave ttl undefined when redisTtl is invalid."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should log and emit redis client errors when connect rejects."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should listen for redisClient on 'ready' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should emit and log when redisClient receives the 'ready' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should listen for redisClient on 'error' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should log and emit when redisClient receives the 'error' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore configure"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore getClassStore error"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore getClassStore"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore mapSessionOptions"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts emitEvent with no subscribers"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts emitEvent with subscribers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/node/server/session"
       ],
       "disposition": "reuse",
-      "rationale": "Core retains actual mocked createClient URL/connect assertions and resulting RedisStore prefix/TTL; TLS case retains rediss check. This is configuration and adapter evidence, not a reachable Redis/backend persistence test.",
+      "rationale": "Pinned source scenarios map to required Core tests for supported Redis URL/credential formats, optional TTL, client event and error handling, and session-store configuration. These are mocked configuration and adapter contracts, not reachable Redis/backend persistence tests.",
       "evidence": [
         "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts"
       ],
