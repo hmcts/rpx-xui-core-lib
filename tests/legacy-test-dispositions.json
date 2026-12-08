@@ -303,8 +303,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9c190bf44c13a0dc5642bc4312097348df41c76bccecc3084ee8053c12a1a87b",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The source component-creation assertion maps to the Core confirmation output contract, which constructs the component and verifies its confirm event. See the confirmation-button ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-html/tc-display-html.component.spec.ts",
@@ -13056,6 +13058,34 @@
       "gaps": [
         "Rendered access-row content, links and navigation behavior require separate source and consumer reconciliation."
       ]
+    },
+    {
+      "id": "common-terms-confirmation-button-contract",
+      "family": "common",
+      "contract": "Terms confirmation constructs and emits a confirm event when activated.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "9c190bf44c13a0dc5642bc4312097348df41c76bccecc3084ee8053c12a1a87b",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should create"]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "confirmation button emits the confirm event" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/terms/confirmation"],
+      "disposition": "redesign",
+      "rationale": "Core directly constructs the public confirmation component and asserts its confirm output on activation, which covers the source creation smoke check and adds the event behavior contract.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
+        "tests/terms/terms-confirmation.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib terms capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
     },
     {
       "id": "common-terms-display-sanitization-contract",
