@@ -6842,7 +6842,7 @@
     {
       "id": "toolkit-search-criteria-privacy",
       "family": "toolkit",
-      "contract": "Search applies current values and retains non-sensitive preferences without restoring unowned saved criteria; cleanup failure is observable and never enables reuse.",
+      "contract": "Apply stores the current form values for the Webapp search consumer's paging and sorting; component initialization and Reset clear those criteria so a new session does not reuse them. Saved jurisdiction, case type and metadata preferences remain separate.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-filters/search-filters.component.spec.ts",
@@ -6880,6 +6880,10 @@
         {
           "lane": "editorUnit",
           "id": "Case Search filters does not reuse legacy criteria written after initialization"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case Search filters persists current criteria for the Webapp search consumer and clears them on Reset"
         },
         {
           "lane": "editorUnit",
@@ -6972,7 +6976,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Retains current Apply/form/default and preference contracts while intentionally retiring ownerless criteria persistence. Exact-key cleanup is best effort; a denied cleanup warns without criteria, and Core never reads or writes that key. No sessionStorage substitution or unverified identity hash is introduced.",
+      "rationale": "Restores the current Apply form snapshot required by Webapp getEvent() for paging and sorting, without restoring prior criteria on component initialization. Reset and initialization still clear the key; Webapp sign-out performs a full-page navigation. This keeps the cross-session privacy fix while preserving the active consumer contract.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/search-filters/search-filters.component.spec.ts",
         "tests/editor/search-filters.spec.ts",
@@ -6987,7 +6991,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This is a behavior-level cross-reference, not a complete port of the source SearchFilters component suite.",
-        "Reload/component-recreation no longer restores entered criteria. Denied deletion can leave the legacy value on disk. Other writers and actual consumer logout or mixed-version identity wiring are not established by gallery tests."
+        "Core editor tests prove Apply persistence and component-init/Reset cleanup; the current Webapp source calls getEvent() and performs full-page sign-out navigation, but a real deployed consumer journey and mixed-version identity wiring remain unverified."
       ]
     },
     {
