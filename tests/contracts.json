@@ -4117,7 +4117,6 @@
       "Case editor submission data contract reports failed confirmation navigation without resubmitting an accepted event",
       "Case editor submission data contract emits the submitted event when an accepted callback response has no confirmation data",
       "Editor error summary accessibility renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings",
-      "Editor error summary accessibility associates one heading for each generic or event error branch",
       "Editor error summary accessibility associates one heading for each generic or callback viewer error branch",
       "Condition parser migration contract matches multi-select values using the existing code-unit ordering",
       "Jurisdiction selection migration contract retains current selection separately from non-replaying announcements",
