@@ -337,8 +337,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b1f8d1b67724136a24c78ae627cc62233e4994b94599421bd591fbc8da5151e4",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "rationale": "All seven pinned source cases map across Core role and direct event contracts, five rendered browser journeys and a rendered Angular contract that clicks both actions and asserts each emits the exact original user once. Real consumer wiring and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
@@ -14957,6 +14962,54 @@
         "The two disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain skipped and unproven.",
         "Consuming-application request integration and acceptance remain separate."
       ]
+    },
+    {
+      "id": "common-user-details-scenario-parity",
+      "family": "common",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
+          "runner": "Karma",
+          "revision": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "b1f8d1b67724136a24c78ae627cc62233e4994b94599421bd591fbc8da5151e4",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "creates the component",
+            "renders the configured warning title",
+            "shows resend invitation when resendInvite is true",
+            "emits the exact invited user once when resend invitation is clicked",
+            "shows suspend when the suspend action is enabled",
+            "emits the exact suspended user once when suspend is clicked",
+            "checks whether the user has the requested role"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "user details checks roles safely for absent and present users" },
+        { "lane": "unit", "id": "user details emits the original user for suspend and reinvite actions" },
+        { "lane": "editorUnit", "id": "UserDetails component migration contract forwards the exact original user once from each rendered action" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details shows roles and emits a suspend action", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details renders every configured permission and warning", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details shows edit and help links independently", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "pending user hides permissions and emits a reinvite action", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details actions work from the keyboard and pass an axe scan", "file": "tests/browser/user-details/user-details.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/user-details"],
+      "contract": "Rendered suspend and reinvite actions emit the exact original User object once; role and configured presentation behavior remain covered by existing Core tests.",
+      "disposition": "reuse",
+      "rationale": "The seven pinned source cases map to Core role behavior, exact event identity and accessible rendered journeys. The new rendered contract closes the source click-to-output identity path without production changes.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
+        "projects/core-lib/ui/user-details/user-details.component.ts",
+        "projects/core-lib/ui/user-details/user-details.component.html",
+        "tests/organisation/user-details.test.mjs",
+        "tests/editor/user-details-rendered.spec.ts",
+        "tests/browser/user-details/user-details.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib user-management maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Synthetic Core tests do not prove real application imports, backend persistence, deployed journeys or human accessibility acceptance; those remain outstanding."]
     }
   ]
 }
