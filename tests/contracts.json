@@ -302,6 +302,7 @@
       "an invalid role pattern skips only its own message",
       "null and later valid emissions clear stale banners and validation errors",
       "work-type disable state honors the field-level flag regardless of input binding order",
+      "case sharing requests unshare from every case when case id is omitted",
       "case sharing undoes a pending share across every case without changing unrelated user decisions",
       "judicial display name uses name and email when fullName is absent",
       "work-type keyboard guard allows letters and blocks numeric input",

@@ -105,6 +105,17 @@ test('case sharing cancels pending unshare by email and emits the updated state'
   subscription.unsubscribe();
 });
 
+test('case sharing requests unshare from every case when case id is omitted', () => {
+  const service = new CaseSharingStateService();
+  service.setCases([base('one', { sharedWith: [person] }), base('two', { sharedWith: [person] })]);
+
+  const result = service.requestUnshare(person);
+
+  assert.deepEqual(result.map(item => item.pendingUnshares), [[person], [person]]);
+  assert.deepEqual(result.map(item => item.caseId), ['one', 'two']);
+  assert.equal(service.getCases(), result);
+});
+
 test('case sharing undoes a pending share across every case without changing unrelated user decisions', () => {
   const other = { ...person, email: 'other@example.invalid', idamId: 'other-id' };
   const service = new CaseSharingStateService();
