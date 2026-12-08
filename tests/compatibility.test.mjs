@@ -84,7 +84,7 @@ test('current core projection resolves a Yarn patched package without changing i
 test('the current Core projection keeps local ProseMirror selections when the library declares peers', () => {
   const dependencies = {
     'prosemirror-commands': '1.7.2',
-    'prosemirror-history': '1.5.2',
+    'prosemirror-history': '1.5.3',
     'prosemirror-model': '1.25.13',
     'prosemirror-schema-list': '1.6.1',
     'prosemirror-state': '1.4.4'

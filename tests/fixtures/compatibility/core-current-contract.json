@@ -845,6 +845,7 @@
     "yarnPath": ".yarn/releases/yarn-4.19.0.cjs",
     "npmPreapprovedPackages": [
       "minimatch@11.0.10",
+      "minimatch@11.0.11",
       "glob@14.0.8"
     ],
     "nmHoistingLimits": "workspaces"

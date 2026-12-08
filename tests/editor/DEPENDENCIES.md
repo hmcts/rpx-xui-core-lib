@@ -34,7 +34,7 @@ The successful probe resolved these additional packages:
 | ngx-markdown | 20.1.0 |
 | ngx-pagination | 6.0.3 |
 | prosemirror-commands | `^1.7.1` optional peer; local root lock selects 1.7.2 |
-| prosemirror-history | `^1.5.0` optional peer; local root lock selects 1.5.2 |
+| prosemirror-history | `^1.5.0` optional peer; local root lock selects 1.5.3 |
 | prosemirror-model | `^1.25.0` optional peer; local root lock selects 1.25.13 |
 | prosemirror-schema-list | `^1.5.1` optional peer; local root lock selects 1.6.1 |
 | prosemirror-state | `^1.4.3` optional peer; local root lock selects 1.4.4 |
