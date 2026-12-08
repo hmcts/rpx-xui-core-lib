@@ -44,6 +44,22 @@ test('Capitalize lowers the input and capitalizes only the first character', () 
   assert.equal(pipe.transform(' TWO WORDS'), ' two words');
 });
 
+test('let directive exposes and updates both template context aliases', async () => {
+  const { LetContext, LetDirective } = await import('@hmcts/rpx-xui-core-lib/ui/let');
+  /** @type {any} */ let context = null;
+  const viewContainer = /** @type {any} */ ({ createEmbeddedView(_template, value) { context = value; return {}; } });
+  const directive = new LetDirective(viewContainer, /** @type {any} */ ({}));
+  assert.ok(context instanceof LetContext);
+  directive.xuilibLet = 'first';
+  assert.equal(context.$implicit, 'first');
+  assert.equal(context.xuilibLet, 'first');
+  directive.xuilibLet = 'second';
+  assert.equal(context.$implicit, 'second');
+  assert.equal(context.xuilibLet, 'second');
+  assert.equal(LetDirective.ngTemplateContextGuard(directive, context), true);
+  assert.equal(LetDirective.ngTemplateContextGuard(/** @type {any} */ ({}), context), false);
+});
+
 test('all 14 field types restore their form shapes and project their saved records', () => {
   const all = { ...option('services_all'), selectAll: true };
   const alpha = option('A');
@@ -152,6 +168,34 @@ test('max-selected validation accepts an empty selection and reports only select
   component.form.get('roles').setValue([true, true]);
   component.applyFilter(component.form);
   assert.deepEqual(givenErrors.value, [{ name: 'roles', error: 'At most one role' }]);
+});
+
+test('checkbox utility contracts count truthy selections and project only available option keys', () => {
+  const options = [option('IA'), option('CIVIL'), option('SSCS')];
+  const { component } = fixture([
+    makeField('checkbox', 'selected', { options, minSelected: 2, maxSelected: 2 }),
+    makeField('checkbox', 'unbounded', { options }),
+    makeField('checkbox', 'empty', { options }),
+  ]);
+  const selected = component.form.get('selected');
+  selected.setValue([false, false, false]);
+  assert.deepEqual(selected.errors, { minlength: true });
+  selected.setValue([true, false, false]);
+  assert.deepEqual(selected.errors, { minlength: true });
+  selected.setValue([true, false, true]);
+  assert.equal(selected.errors, null);
+  const projected = component['getSelectedValues']({
+    selected: [true, false, true],
+    unbounded: [false, 0, undefined, true],
+    empty: [],
+  }, component.config);
+  assert.deepEqual(projected, [
+    { name: 'selected', value: ['IA', 'SSCS'] },
+    { name: 'unbounded', value: [] },
+    { name: 'empty', value: [] },
+  ]);
+  selected.setValue([true, true, true]);
+  assert.deepEqual(selected.errors, { maxLength: true });
 });
 
 test('changing a field clears every value in a dependent checkbox FormArray', () => {

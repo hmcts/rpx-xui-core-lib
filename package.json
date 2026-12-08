@@ -145,6 +145,7 @@
     "@eslint/config-array@npm:0.23.7/minimatch": "11.0.11",
     "@typescript-eslint/typescript-estree@npm:8.72.2/minimatch": "11.0.11",
     "dompurify@npm:^3.3.3": "npm:dompurify@3.5.1",
+    "ngx-editor@npm:19.0.0-beta.1/prosemirror-history": "1.5.3",
     "@npmcli/package-json@npm:7.0.5/glob": "14.0.8",
     "cacache@npm:20.0.4/glob": "14.0.8",
     "glob@npm:^7.1.3": "14.0.8",

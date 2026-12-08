@@ -72,6 +72,14 @@ test('list forwards selection and confirmation displays pending changes only', (
   list.onUnselect(selectedCase);
   assert.equal(unselected, selectedCase);
   assert.equal(list.caseCount, 1);
+  assert.equal(list.trackByCaseId(selectedCase), 'case-one');
+  let synchronized;
+  list.synchronizeStore.subscribe(value => { synchronized = value; });
+  Reflect.apply(list.onSynchronizeStore, list, [selectedCase]);
+  assert.equal(synchronized, selectedCase);
+  const synchronizedCases = [selectedCase];
+  list.onSynchronizeStore(synchronizedCases);
+  assert.equal(synchronized, synchronizedCases);
   confirm.sharedCase = selectedCase;
   assert.ok(!confirm.showUserAccessBlock());
   confirm.sharedCase = { ...selectedCase, pendingShares: [{ idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' }] };

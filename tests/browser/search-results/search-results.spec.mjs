@@ -80,16 +80,15 @@ test('search results gallery translates every column heading while keeping case 
     return route.fulfill({ json: { translations: Object.fromEntries(phrases.map(phrase => [phrase, translations[phrase] ?? phrase])) } });
   });
 
-  await page.goto('/search-results?mode=local');
-  await page.evaluate(() => new Promise((resolve, reject) => {
-    const request = indexedDB.deleteDatabase('RpxTranslations');
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error('Translation database deletion was blocked'));
-  }));
-
   for (const fieldType of fieldTypes) {
+    await page.context().clearCookies();
     await page.goto(`/search-results?mode=local&headingType=${fieldType}`);
+    await page.evaluate(() => new Promise((resolve, reject) => {
+      const request = indexedDB.deleteDatabase('RpxTranslations');
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('Translation database deletion was blocked'));
+    }));
     await page.getByRole('button', { name: 'Cymraeg' }).click();
 
     const result = page.locator('ccd-search-result');

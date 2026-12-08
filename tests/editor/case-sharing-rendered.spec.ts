@@ -203,6 +203,24 @@ describe('case sharing rendered components', () => {
       .toEqual(['first@example.test', 'second@example.test']);
   });
 
+  it('sorts shared and pending case users by first name and gives pending rows distinct ids', async () => {
+    const pendingAlice = user('pending-alice', 'Alice');
+    const pendingBob = user('pending-bob', 'Bob');
+    const sharedCharlie = user('shared-charlie', 'Charlie');
+    await mount([{
+      ...sharedCase('case-sorted-users', [sharedCharlie]),
+      pendingShares: [pendingAlice, pendingBob]
+    }]);
+
+    const rows = Array.from(fixture.nativeElement.querySelectorAll('tbody tr') as NodeListOf<HTMLTableRowElement>);
+    expect(rows.map(row => row.cells[0].textContent?.trim())).toEqual(['Alice User', 'Bob User', 'Charlie User']);
+    expect(rows.map(row => row.cells[0].id)).toEqual([
+      'share-user-full-name-pendingShares-0-case-sorted-users',
+      'share-user-full-name-pendingShares-1-case-sorted-users',
+      'share-user-full-name-2-case-sorted-users'
+    ]);
+  });
+
   it('renders confirmation rows for pending shares and removals and hides the block without changes', async () => {
     const fixture = TestBed.createComponent(ShareCaseConfirmComponent);
     const case$ = new BehaviorSubject<SharedCase[]>([{

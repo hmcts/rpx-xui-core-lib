@@ -2052,6 +2052,7 @@
   "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
   "case sharing rendered components renders and removes a deselected case through the host state contract",
   "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
+  "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
   "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
   "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page",
   "case sharing rendered components selects an assigned person through the rendered remove-from-all-cases control",
@@ -2396,5 +2397,6 @@
   "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
   "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
   "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
-  "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
+  "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
+  "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
 ]

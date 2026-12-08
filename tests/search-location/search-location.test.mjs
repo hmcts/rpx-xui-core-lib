@@ -92,3 +92,16 @@ test('service lookup handles empty search and filters by configured property', (
   component.searchTermFormControl.setValue(''); assert.equal(subscriptions,0); assert.deepEqual(values,[null]);
   component.searchTermFormControl.setValue('trib'); assert.equal(subscriptions,1); assert.deepEqual(values,[null,[location]]); sub.unsubscribe();
 });
+test('BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup', () => {
+  const storedLocations = [
+    {service:'IA',locations:[{epimms_id:'12345'}]},
+    {service:'CIVIL',locations:[{epimms_id:'32456'}]},
+  ];
+  let argumentsSeen;
+  const storage = {getItem(key) {assert.equal(key, 'userLocations'); return JSON.stringify(storedLocations);}};
+  const component = create({getAllLocations(...args) {argumentsSeen = args; return of([]);}}, undefined, storage);
+  component.serviceIds = 'IA,CIVIL';
+  component.bookingCheck = BookingCheckType.BOOKINGS_AND_BASE;
+  component.getLocations('court').subscribe();
+  assert.deepEqual(argumentsSeen, ['api/locations/getLocations','IA,CIVIL','','court',storedLocations]);
+});
