@@ -581,6 +581,7 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
             this.discard();
           } else if (result === 'Save') {
             const draftCaseEventData: CaseEventData = this.formValueService.sanitise(this.editForm.value) as CaseEventData;
+            this.formValueService.clearNonCaseFields(draftCaseEventData.data, this.eventTrigger.case_fields);
             if (this.route.snapshot.queryParamMap.get(CaseEditComponent.ORIGIN_QUERY_PARAM) === 'viewDraft') {
               this.caseEdit.cancelled.emit({ status: CaseEditPageComponent.RESUMED_FORM_SAVE, data: draftCaseEventData });
             } else {

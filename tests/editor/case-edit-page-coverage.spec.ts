@@ -652,14 +652,24 @@ describe('Case edit page migrated flow', () => {
     expect(reset).toHaveBeenCalledOnce();
   });
 
-  it('sanitises and emits a changed draft using the current create or resume origin', () => {
+  it.each([
+    ['createCase', CaseEditPageComponent.NEW_FORM_SAVE],
+    ['viewDraft', CaseEditPageComponent.RESUMED_FORM_SAVE]
+  ])('sanitises and filters nested user helper controls before cancel-save for %s', (origin, status) => {
     const emit = vi.fn();
-    const sanitised = { data: { answer: 'safe' } };
+    const judicialField = { id: 'Judge', field_type: { type: 'JudicialUser' } };
+    const staffField = { id: 'Staff', field_type: { type: 'StaffUser' } };
+    const parentField = { id: 'Parent', field_type: { type: 'Complex', complex_fields: [judicialField, staffField] } };
     const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
-      eventTrigger: { can_save_draft: true }, formValuesChanged: true,
-      route: { snapshot: { queryParamMap: { get: () => 'createCase' } } },
-      editForm: new FormGroup({ data: new FormGroup({ answer: new FormControl('safe') }) }),
-      formValueService: { sanitise: vi.fn(() => sanitised) },
+      eventTrigger: { can_save_draft: true, case_fields: [parentField] }, formValuesChanged: true,
+      route: { snapshot: { queryParamMap: { get: () => origin } } },
+      editForm: new FormGroup({ data: new FormGroup({ Parent: new FormGroup({
+        Judge: new FormGroup({ idamId: new FormControl('judge-id') }),
+        Judge_judicialUserControl: new FormControl({ fullName: 'Judge Name' }),
+        Staff: new FormGroup({ idamId: new FormControl('staff-id') }),
+        Staff_staffUserControl: new FormControl({ fullName: 'Staff Name' })
+      }) }) }),
+      formValueService: new FormValueService(new FieldTypeSanitiser()),
       dialog: { open: () => ({ afterClosed: () => of('Save') }) },
       caseEdit: { cancelled: { emit }, caseNotifier: { removeCachedCase: vi.fn() } },
       multipageComponentStateService: { reset: vi.fn() }
@@ -668,7 +678,12 @@ describe('Case edit page migrated flow', () => {
 
     component.cancel();
 
-    expect(emit).toHaveBeenCalledExactlyOnceWith({ status: CaseEditPageComponent.NEW_FORM_SAVE, data: sanitised });
+    expect(emit).toHaveBeenCalledExactlyOnceWith({
+      status,
+      data: { data: { Parent: {
+        Judge: { idamId: 'judge-id' }, Staff: { idamId: 'staff-id' }
+      } } }
+    });
   });
 
   it('restores original linked-case references and resets linked-case state', () => {
@@ -910,9 +925,11 @@ describe('Case edit page additional coverage contracts', () => {
 
     const validationRequest = component.buildCaseEventData() as unknown as { data: Record<string, unknown>; event_data: Record<string, unknown> };
 
-    expect(validationRequest.data).toEqual({
+    const expectedCaseData = {
       Parent: { Judge: { idamId: 'judge-id' }, Staff: { idamId: 'staff-id' } }
-    });
+    };
+    expect(validationRequest.data).toEqual(expectedCaseData);
+    expect(validationRequest.event_data).toEqual(expectedCaseData);
   });
 
   it('omits nested JudicialUser helper identity from the saved draft', () => {
