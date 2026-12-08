@@ -614,6 +614,7 @@
   "Case Search filters discards malformed legacy criteria before loading definition defaults",
   "Case Search filters ignores malformed saved case type and uses the first available type",
   "Case Search filters does not reuse legacy criteria written after initialization",
+  "Case Search filters persists current criteria for the Webapp search consumer and clears them on Reset",
   "Case Search filters keeps Apply disabled when search input metadata fails and accepts a later selection",
   "Case Search filters applies fixed-list and multi-select values from CCD search metadata",
   "Case Search filters applies an edited text collection through the expanded search writer",

@@ -142,6 +142,7 @@ export class SearchFiltersComponent implements OnInit {
   }
 
   public populateValuesInLocalStorage(): void {
+    this.windowService.setLocalStorage(FORM_GROUP_VALUE_LOC_STORAGE, JSON.stringify(this.selected.formGroup.value));
     this.windowService.setLocalStorage(META_FIELDS_LOC_STORAGE, JSON.stringify(this.selected.metadataFields));
     try {
       const compJurisd = compressToUTF16(JSON.stringify(this.selected.jurisdiction));
