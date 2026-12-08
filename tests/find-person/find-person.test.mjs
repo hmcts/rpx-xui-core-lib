@@ -60,6 +60,29 @@ test('find-person snapshots an assigned-user array before a judicial response', 
   assert.deepEqual(received, ['b']);
 });
 
+test('find-person forwards options and excludes only exact assigned judicial IDs', () => {
+  const judges = [{ id: '12' }, { id: '124' }, { id: '125' }];
+  const cases = [
+    { assignedUser: '124', expected: ['12', '125'] },
+    { assignedUser: ['124', '125'], expected: ['12'] },
+    { assignedUser: '12', expected: ['124', '125'] },
+    { assignedUser: ['12'], expected: ['124', '125'] },
+  ];
+
+  for (const { assignedUser, expected } of cases) {
+    const { service, calls } = fixture();
+    const searchOptions = { ...options(assignedUser), searchTerm: 'synthetic', userRole: PersonRole.JUDICIAL, userIncluded: false };
+    let result;
+
+    service.find(searchOptions).subscribe(value => result = value.map(person => person.id));
+
+    assert.equal(calls[0].url, '/workallocation/findPerson');
+    assert.deepEqual(calls[0].body, { searchOptions });
+    calls[0].response.next(judges);
+    assert.deepEqual(result, expected);
+  }
+});
+
 test('find-person snapshots role, search term, current user and assigned array for each delayed response', () => {
   let currentUser = JSON.stringify({ uid: 'a' }); const calls = [];
   const service = new FindAPersonService(asHttp({ post(url, body) { const response = new Subject(); calls.push({url,body,response}); return response; } }), storage(() => currentUser));
