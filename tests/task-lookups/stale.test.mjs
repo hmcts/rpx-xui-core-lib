@@ -221,9 +221,10 @@ test('task-name retries corrupt cache without writing on a failed uncached reque
 });
 
 test('task-name preserves null event and selected task object contract', async t => {
-  const requests = []; const selected = [];
+  const requests = []; const selected = []; let inputChanges = 0;
   const component = new FindTaskNameComponent(detector, taskService({ getTaskName() { const request = new Subject(); requests.push(request); return request; } }));
-  component.taskNameSelected.subscribe(value => selected.push(value)); component.ngOnInit(); t.after(() => component.ngOnDestroy());
+  component.taskNameSelected.subscribe(value => selected.push(value)); component.taskNameFieldChanged.subscribe(() => inputChanges++); component.ngOnInit(); t.after(() => component.ngOnDestroy());
+  component.onInput(); assert.equal(inputChanges, 1);
   component.findTaskNameControl.setValue('alpha'); await wait();
   assert.deepEqual(selected, ['null']);
   const choice = task('Alpha'); requests[0].next([choice]); component.onSelectionChange(choice);
