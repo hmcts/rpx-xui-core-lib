@@ -16,6 +16,20 @@ const taskService = value => /** @type {import('@hmcts/rpx-xui-core-lib/ui/task-
 /** @param {unknown} value */
 const searchComponent = value => /** @type {import('@hmcts/rpx-xui-core-lib/ui/search-work-type').SearchWorkTypeComponent} */ (value);
 
+test('task-name selection preserves the source control and event contract', () => {
+  const component = new FindTaskNameComponent(detector, taskService({ getTaskName() { return new Subject(); } }));
+  component.findTaskNameGroup = new FormGroup({});
+  component.ngOnInit();
+  const selected = []; const sub = component.taskNameSelected.subscribe(value => selected.push(value));
+  component.onSelectionChange({ task_type: { task_type_name: 'Review Hearing bundle' } });
+  assert.equal(component.findTaskNameControl.value, 'Review Hearing bundle');
+  assert.deepEqual(selected, [{ task_type: { task_type_name: 'Review Hearing bundle' } }]);
+  assert.equal(component.getTaskTypeName(null), '');
+  assert.equal(component.getTaskTypeName(undefined), '');
+  component.ngOnDestroy();
+  sub.unsubscribe();
+});
+
 test('task-name cancels earlier response when input changes', async t => {
   const requests = [];
   const component = new FindTaskNameComponent(detector, taskService({ getTaskName() { const request = new Subject(); requests.push(request); return request; } }));
