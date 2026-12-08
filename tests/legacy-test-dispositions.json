@@ -291,8 +291,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
+          "caseInventory": { "active": 24, "skipped": 0 },
+          "rationale": "A bounded Core rendered journey maps continuation validation, add-user behavior, assigned/pending rows, and confirmation navigation. This is partial scenario coverage: 16 active source cases remain unmapped and are listed as gaps in the ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
@@ -316,8 +318,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "a637809317e0bfd0ce9d52b15db458e4b383ed777dc5441af595bbc47531651e",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both source assertions have Core mappings: rendered component creation and an exact SecurityContext.HTML sanitizer call. See the terms display ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
@@ -13051,6 +13055,95 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Rendered access-row content, links and navigation behavior require separate source and consumer reconciliation."
+      ]
+    },
+    {
+      "id": "common-terms-display-sanitization-contract",
+      "family": "common",
+      "contract": "TermsAndConditions sanitizes HTML with Angular SecurityContext.HTML before rendering document content.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "a637809317e0bfd0ce9d52b15db458e4b383ed777dc5441af595bbc47531651e",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "should create",
+            "should sanitize html content"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "terms display delegates HTML sanitization with the HTML security context" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "terms display renders sanitized HTML and excludes unsafe attributes", "file": "tests/browser/terms-display/terms-display.spec.mjs" } }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/terms/display"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core unit assertion proves the exact sanitizer context, supplied content and returned sanitized value; Chromium proves safe content renders and unsafe script markup is absent. Both active source tests map to direct Core evidence.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
+        "tests/terms/terms-confirmation.test.mjs",
+        "tests/browser/terms-display/terms-display.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib terms capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-share-case-continuation-scenario-parity",
+      "family": "common",
+      "contract": "ShareCase validates user changes and case assignment state before allowing the user to continue to confirmation.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
+          "caseInventory": { "active": 24, "skipped": 0 },
+          "scenarios": [
+            "should not allow to continue",
+            "should allow to continue when adding a user",
+            "should be able to add user",
+            "should set an error message if not allowed to continue",
+            "should navigate to the confirmation page if allowed to continue",
+            "should get a list of assigned users, both current and pending",
+            "should set an error message if there is at least one case that would become unassigned",
+            "should navigate to the confirmation page if there are no cases that would become unassigned"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "continue validation reads current state without keeping subscriptions" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
+        { "lane": "editorUnit", "id": "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/share-case",
+        "@hmcts/rpx-xui-core-lib/case/sharing-state"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core combines the public ShareCase page with the sharing-state service and tests the invalid unassigned state, add-user selection, pending-share row, no-change validation, and successful confirmation navigation in a rendered host. This is a bounded scenario mapping, not complete source-spec parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
+        "tests/case-sharing/share-case.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib case-sharing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Sixteen active source cases remain unmapped: component creation and static page elements, the empty case list, zero shared cases, Add-button enable/disable states, case deselection validation, initialization and refresh of assigned-user choices, selected/unselected removal behavior, and the remaining user-list transitions.",
+        "Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
       ]
     },
     {

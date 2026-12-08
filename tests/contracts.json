@@ -305,7 +305,8 @@
       "judicial display name uses name and email when fullName is absent",
       "work-type keyboard guard allows letters and blocks numeric input",
       "work-type keyboard guard allows normal editing and autocomplete navigation keys",
-      "work-type keyboard guard falls back to alphabetic and numeric key codes"
+      "work-type keyboard guard falls back to alphabetic and numeric key codes",
+      "terms display delegates HTML sanitization with the HTML security context"
     ]
   },
   "browser": {

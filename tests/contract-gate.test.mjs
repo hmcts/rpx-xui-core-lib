@@ -154,6 +154,7 @@ const unitNames = [
   "radio validator supports FormArray validity and empty containers",
 ];
 unitNames.push('judicial display name uses name and email when fullName is absent');
+unitNames.push('terms display delegates HTML sanitization with the HTML security context');
 unitNames.push('selected case stops listening to shared state when destroyed',
   'SelectedCaseListComponent stops listening to shared state when destroyed',
   'SelectedCaseConfirmComponent stops listening to shared state when destroyed',

@@ -1558,6 +1558,9 @@
     {
       "feature": "Terms display",
       "contracts": {
+        "unit": [
+          "terms display delegates HTML sanitization with the HTML security context"
+        ],
         "browser": [
           {
             "projectName": "chromium",
