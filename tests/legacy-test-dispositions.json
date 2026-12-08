@@ -274,7 +274,9 @@
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Core selected-case unit, rendered browser and case-sharing contracts cover selected-case removal/cancellation state, confirmation visibility, accessible accordion behavior and rendered controls. This is a partial scenario cross-reference: the source's detailed per-user eligibility, pending-add/remove labels, sorted table rows and generated IDs still require assertion-by-assertion reconciliation."
+          "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
+          "caseInventory": { "active": 23, "skipped": 0 },
+          "rationale": "Core selected-case unit, rendered browser and case-sharing contracts cover selected-case removal/cancellation state, confirmation visibility, accessible accordion behavior, sorted shared/pending user rows and their distinct generated IDs. This remains a partial scenario cross-reference: per-user eligibility, every access-summary branch, remaining source template assertions and direct action details are not fully mapped."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
@@ -13285,10 +13287,13 @@
           "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
           "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
+          "caseInventory": { "active": 23, "skipped": 0 },
           "scenarios": [
             "case removal is cancelled and the existing user remains available",
             "pending additions and removals render their respective status labels",
-            "an empty case shows no-user access information and an existing case renders its user row"
+            "an empty case shows no-user access information and an existing case renders its user row",
+            "shared and pending users are combined and sorted by first name",
+            "pending and existing users receive distinct generated row IDs"
           ]
         }
       ],
@@ -13301,7 +13306,8 @@
         { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case accordion can be operated with the keyboard", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
         { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" },
         { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
-        { "lane": "editorUnit", "id": "case sharing rendered components renders and removes a deselected case through the host state contract" }
+        { "lane": "editorUnit", "id": "case sharing rendered components renders and removes a deselected case through the host state contract" },
+        { "lane": "editorUnit", "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids" }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/selected-case",
@@ -13324,7 +13330,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact per-user canRemove/canCancel eligibility, all access-summary branches, combined and sorted user rows, and generated IDs remain to be reconciled against source assertions",
+        "Exact per-user canRemove/canCancel eligibility and remaining access-summary branches are not fully reconciled against source assertions",
         "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
       ]
     },
