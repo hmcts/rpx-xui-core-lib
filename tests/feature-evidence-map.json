@@ -1497,6 +1497,7 @@
           "service-code filtering excludes selected and duplicate locations",
           "reset and booking session inputs retain source behavior",
           "constructor uses the supplied location and session instances without copying",
+          "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup",
           "input change emits both source events with the entered term",
           "lookup uses configured arguments and excludes previously selected locations",
           "service lookup handles empty search and filters by configured property"

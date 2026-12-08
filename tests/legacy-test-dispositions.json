@@ -12967,7 +12967,7 @@
     {
       "id": "common-search-location-scenario-parity",
       "family": "common",
-      "contract": "SearchLocation preserves minimum-term lookup behavior, service-code filtering, booking inputs, keyboard validation, selected-location identity and public search events.",
+      "contract": "SearchLocation covers minimum-term lookup behavior, service-code filtering, booking inputs, rendered keyboard interactions, selected-location identity and public search events.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
@@ -12997,6 +12997,7 @@
         { "lane": "unit", "id": "service-code filtering excludes selected and duplicate locations" },
         { "lane": "unit", "id": "reset and booking session inputs retain source behavior" },
         { "lane": "unit", "id": "constructor uses the supplied location and session instances without copying" },
+        { "lane": "unit", "id": "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup" },
         { "lane": "unit", "id": "input change emits both source events with the entered term" },
         { "lane": "unit", "id": "lookup uses configured arguments and excludes previously selected locations" },
         { "lane": "unit", "id": "service lookup handles empty search and filters by configured property" },
@@ -13009,7 +13010,7 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "The Core unit contracts exercise the public component and service collaborators; Chromium contracts prove the actual searchable control, user-level keyboard behavior and selection. This is a scenario-level cross-reference, not a claim of one-to-one count or complete file parity.",
+      "rationale": "Core unit contracts exercise the public component and collaborators, including the exact five-argument BOOKING_AND_BASE lookup with stored IA and CIVIL locations; Chromium contracts prove the rendered searchable control and selection. This is scenario-level evidence, not one-to-one count or complete file parity. Core intentionally permits digits while the pinned source rejects them, so keyboard parity remains an owner decision.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "tests/search-location/search-location.test.mjs",
@@ -13024,8 +13025,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Direct SearchLocation template input-to-handler wiring remains unproven by an assertion equivalent to the upstream spy tests.",
-        "Core browser tests cover user keyboard behavior, but the legacy keyCode fallback and direct removeInvalidString method contract are not independently asserted.",
-        "The upstream BOOKING_AND_BASE path that adds CIVIL locations and its exact getAllLocations arguments remain unasserted in Core; booking/session input cases cover only the mapped branches.",
+        "The pinned legacy keyboard rules reject digits and several keys and exercise keyCode fallback; Core intentionally allows digits in its rendered browser contract, so the difference requires CommonLib owner acceptance before parity can be claimed.",
         "This scenario cross-reference does not establish exact parity for every assertion in the source spec, real-consumer integration, backend behavior or human accessibility acceptance."
       ]
     },
