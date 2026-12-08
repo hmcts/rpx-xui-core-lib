@@ -4666,6 +4666,71 @@
       ]
     },
     {
+      "id": "node-s2s-token-lifecycle-and-middleware-contracts",
+      "family": "node",
+      "contract": "S2S token generation, cache reuse and expiry, cache deletion, middleware authorization headers, next() forwarding and provider-error forwarding retain their source behavior.",
+      "legacy": [
+        {
+          "path": "src/auth/s2s/s2s.class.spec.ts",
+          "runner": "Jest --env node at Node Lib master ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "2308e598a9398b2a63bcf72e684019d73eddf005576e2ae46b816a93f538140f",
+          "scenarios": [
+            "should generate an S2S token",
+            "should get a cached S2S token",
+            "should generate a new S2S token if the existing one has expired",
+            "should delete the cached S2S token",
+            "should add an S2S token to the request headers and return next()",
+            "should catch any error occurring and call next() with the error"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should generate an S2S token"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should get a cached S2S token"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should generate a new S2S token if the existing one has expired"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should delete the cached S2S token"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should add an S2S token to the request headers and return next()"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should catch any error occurring and call next() with the error"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node"
+      ],
+      "disposition": "redesign",
+      "rationale": "The pinned source assertions map to existing required Core Node server unit contracts for token lifecycle and middleware behavior. The source event-emission case and empty-lease deviation remain in separate mappings; this cross-reference does not claim live provider or consumer integration.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/s2s/s2s.class.spec.ts",
+        "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Live S2S provider interaction, deployed middleware wiring and consumer error-response acceptance require separate evidence."
+      ]
+    },
+    {
       "id": "node-middleware-event-and-import-assertions",
       "family": "node",
       "contract": "S2S dispatches its success event; unknown middleware rejects; subscribed middleware events reach the server with original arguments.",
