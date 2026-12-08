@@ -28,17 +28,35 @@ function headingId(root: HTMLElement): string {
 }
 
 describe('Editor error summary accessibility', () => {
-  it('associates one heading for each generic or event error branch', async () => {
+  it('renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings', async () => {
     await TestBed.configureTestingModule({ imports: [CommonModule], declarations: [CaseEditGenericErrorsComponent] }).compileComponents();
     const fixture = TestBed.createComponent(CaseEditGenericErrorsComponent);
     fixture.componentInstance.error = {} as typeof fixture.componentInstance.error;
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(headingId(fixture.nativeElement)).toBe('edit-case-event_error-summary-heading');
-    fixture.componentInstance.error = { message: 'Error' } as typeof fixture.componentInstance.error;
+    expect(fixture.nativeElement.textContent).toContain('Something went wrong');
+    expect(fixture.nativeElement.textContent).toContain("We're working to fix the problem. Try again shortly.");
+    fixture.componentInstance.error = {
+      message: 'There are field validation errors',
+      details: { field_errors: [{ message: 'First field error' }, { message: 'Second field error' }] }
+    } as typeof fixture.componentInstance.error;
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(headingId(fixture.nativeElement)).toBe('edit-case-event_error-details-heading');
+    expect(fixture.nativeElement.textContent).toContain('There are field validation errors');
+    expect(Array.from(fixture.nativeElement.querySelectorAll('.error-summary-list li'), (item: HTMLElement) => item.textContent?.trim()))
+      .toEqual(['First field error', 'Second field error']);
+
+    for (const error of [
+      { callbackErrors: ['First error', 'Second error'] },
+      { callbackWarnings: ['First warning', 'Second warning'] }
+    ]) {
+      fixture.componentInstance.error = error as typeof fixture.componentInstance.error;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.error-summary')).toBeNull();
+    }
     fixture.destroy();
   });
 
