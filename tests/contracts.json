@@ -2341,6 +2341,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "HMCTS contract pagination caps the visible page window at maxSize",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "HMCTS contract pagination exposes first, middle and final ranges",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"

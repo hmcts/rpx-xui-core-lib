@@ -8973,6 +8973,13 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "HMCTS contract pagination caps the visible page window at maxSize"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "HMCTS contract display flags preserve multi-page navigation independently"
           }
         },
@@ -9002,7 +9009,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The direct id and maxSize forwarding contract to ngx-pagination is not asserted.",
+        "Core browser contracts prove separate paginator IDs preserve independent list state and maxSize bounds the visible page window; they do not spy on ngx-pagination's internal inputs.",
         "These mappings remain a partial reconciliation of the eight original unit assertions."
       ]
     },

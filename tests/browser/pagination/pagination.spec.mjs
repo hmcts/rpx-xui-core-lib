@@ -128,6 +128,18 @@ test('HMCTS paginator reports a zero range for an empty result set', async ({ pa
   await expect(navigation.locator('.hmcts-pagination__results')).toHaveText('Showing 0 to 0 of 0 results');
 });
 
+test('HMCTS contract pagination caps the visible page window at maxSize', async ({ page }) => {
+  await page.goto('/pagination?hmctsWindow=true');
+  const navigation = page.getByRole('navigation', { name: 'HMCTS contract list pagination' });
+  const numberedPages = navigation.locator('.hmcts-pagination__item:not(.hmcts-pagination__item--prev):not(.hmcts-pagination__item--next)');
+
+  await expect(numberedPages).toHaveCount(3);
+  await expect(numberedPages).toHaveText(['1', 'page ...', 'page 10']);
+  await navigation.getByRole('button', { name: /next/i }).click();
+  await expect(page.getByTestId('hmcts-contract-page')).toHaveText('2');
+  await expect(numberedPages).toHaveCount(3);
+});
+
 test('HMCTS contract pagination exposes first, middle and final ranges', async ({ page }) => {
   await page.goto('/pagination?hmctsContract=true');
   const section = page.getByRole('region', { name: 'HMCTS contract list paging' });

@@ -1131,6 +1131,7 @@ unitNames.push(...["address service encodes postcode delimiters as a query param
 addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
 
 addedBrowserJourneys.push(
+  'HMCTS contract pagination caps the visible page window at maxSize',
   'HMCTS contract pagination exposes first, middle and final ranges',
   'HMCTS contract display flags preserve multi-page navigation independently',
   'HMCTS contract pagination reports the corrected page after its list shrinks',
