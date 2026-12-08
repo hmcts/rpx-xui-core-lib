@@ -269,7 +269,7 @@
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-list/selected-case-list.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Core unit contracts cover selected-case unselection, the synchronizeStore output, caseId tracking, shared-state updates, case count and subscription teardown; the source assertions now have direct coverage."
+          "rationale": "Core unit contracts cover selected-case unselection, caseId tracking, shared-state updates, case count and subscription teardown. Forwarding is checked for both the source spec's case-object payload and Core's full state-array payload. The source output is typed SharedCase while Core declares SharedCase[]; owner acceptance of this public type change remains pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
@@ -13003,6 +13003,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
+        "The legacy output is typed SharedCase and its unit spec forwards a case object, while Core exposes SharedCase[]; confirm this public type change with the CommonLib owner and real consumers.",
         "The upstream spec's full Angular template rendering and consumer wiring remain outside this focused unit cross-reference."
       ]
     },
@@ -13023,13 +13024,14 @@
       ],
       "core": [
         { "lane": "unit", "id": "list forwards selection and confirmation displays pending changes only" },
-        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" }
+        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/selected-case"
       ],
       "disposition": "redesign",
-      "rationale": "Core checks pending additions and removals and the no-change state through unit and rendered confirmation contracts. This is a narrow scenario mapping to the two assertions in this source spec, not coverage of the complete selected-case confirmation journey.",
+      "rationale": "Core checks pending additions and removals and the no-change state through unit, rendered and browser confirmation contracts. This is a narrow scenario mapping to the two assertions in this source spec, not coverage of the complete selected-case confirmation journey.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -13056,10 +13058,9 @@
           "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
           "scenarios": [
-            "case can be removed and a pending removal is cancelled",
-            "pending share and pending unshare users have distinct labels and actions",
-            "case access summaries cover empty, existing and all-pending-removal states",
-            "shared users are combined and sorted with stable pending and non-pending IDs"
+            "case removal is cancelled and the existing user remains available",
+            "pending additions and removals render their respective status labels",
+            "an empty case shows no-user access information and an existing case renders its user row"
           ]
         }
       ],
@@ -13070,7 +13071,9 @@
         { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case accordion references its own content", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case accordion can be operated with the keyboard", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
-        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" }
+        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders and removes a deselected case through the host state contract" }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/selected-case",
@@ -13093,7 +13096,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact per-user canRemove/canCancel eligibility, pending-add/remove labels, combined and sorted user rows, generated IDs and empty/access-summary branches remain to be reconciled against source assertions.",
+        "Exact per-user canRemove/canCancel eligibility, all access-summary branches, combined and sorted user rows, and generated IDs remain to be reconciled against source assertions",
         "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
       ]
     },

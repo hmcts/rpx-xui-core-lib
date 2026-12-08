@@ -75,6 +75,8 @@ test('list forwards selection and confirmation displays pending changes only', (
   assert.equal(list.trackByCaseId(selectedCase), 'case-one');
   let synchronized;
   list.synchronizeStore.subscribe(value => { synchronized = value; });
+  Reflect.apply(list.onSynchronizeStore, list, [selectedCase]);
+  assert.equal(synchronized, selectedCase);
   const synchronizedCases = [selectedCase];
   list.onSynchronizeStore(synchronizedCases);
   assert.equal(synchronized, synchronizedCases);
