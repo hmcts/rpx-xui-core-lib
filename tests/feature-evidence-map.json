@@ -6513,7 +6513,8 @@
       "feature": "Toolkit case edit review and submission state",
       "contracts": {
         "editorUnit": [
-          "Case edit submit review and completion contract renders summary fields in configured order instead of source response order"
+          "Case edit submit review and completion contract renders summary fields in configured order instead of source response order",
+          "Case editor submission data contract emits a successful event response when the after-submit callback is absent"
         ],
         "editorDrivers": [
           {

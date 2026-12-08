@@ -134,6 +134,7 @@ test('Timeout Notifications defaults keepalive, deduplicates countdowns and clos
   context.idle.onTimeoutWarning.next(61);
   context.idle.onTimeoutWarning.next(61);
   context.idle.onTimeoutWarning.next(60);
+  context.idle.onTimeoutWarning.next(1);
   context.idle.onTimeout.next();
   context.keepalive.onPing.next();
   service.close();
@@ -144,6 +145,7 @@ test('Timeout Notifications defaults keepalive, deduplicates countdowns and clos
   assert.deepEqual(events, [
     { eventType: 'countdown', readableCountdown: '2 minutes' },
     { eventType: 'countdown', readableCountdown: '60 seconds' },
+    { eventType: 'countdown', readableCountdown: '1 seconds' },
     { eventType: 'sign-out' },
     { eventType: 'keep-alive' }
   ]);
