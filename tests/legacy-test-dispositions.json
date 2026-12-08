@@ -8842,13 +8842,14 @@
     {
       "id": "common-undo-pending-share-all-cases",
       "family": "common",
-      "contract": "Undoing a pending share without a case ID updates every case while retaining unrelated decisions.",
+      "contract": "Unsharing without a case ID updates every case for both pending additions and existing access.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/services/case-sharing-state/case-sharing-state.service.spec.ts",
           "runner": "Pinned original assertion crosswalk at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "scenarios": [
-            "Undoing a pending share without a case ID updates every case while retaining unrelated decisions."
+            "Undoing a pending share without a case ID updates every case while retaining unrelated decisions.",
+            "Requesting unshare for a user with access and no case ID queues removal for every case."
           ]
         }
       ],
@@ -8856,6 +8857,10 @@
         {
           "lane": "unit",
           "id": "case sharing undoes a pending share across every case without changing unrelated user decisions"
+        },
+        {
+          "lane": "unit",
+          "id": "case sharing requests unshare from every case when case id is omitted"
         }
       ],
       "entryPoints": [
