@@ -275,6 +275,41 @@ test('template condition checks do not emit form changes that clear the submitte
   assert.deepEqual(component.form.get('person.email').errors, null);
 });
 
+test('All locations can be applied without a selection and search restores location validation', () => {
+  const location = makeField('find-location', 'location', {
+    minSelected: 1,
+    maxSelected: 1,
+    enableCondition: 'selectLocation=search',
+  });
+  const { component, calls } = fixture([
+    makeField('radio', 'selectLocation', { options: [option('location_all'), option('search')] }),
+    location,
+  ], {}, setting({ selectLocation: ['location_all'], location: [] }));
+  const locations = /** @type {FormArray} */ (component.form.get('location'));
+
+  assert.equal(component.disabled(location, component.form), true);
+  assert.deepEqual(locations.errors, null);
+  assert.equal(locations.valid, true);
+  assert.equal(component.form.valid, true);
+  component.applyFilter(component.form);
+  assert.deepEqual(calls[0][1].fields, setting({ selectLocation: ['location_all'], location: [] }).fields);
+
+  component.form.get('selectLocation').setValue('search');
+  assert.equal(component.disabled(location, component.form), null);
+  assert.deepEqual(locations.errors, { minlength: true, required: true });
+  assert.equal(locations.valid, false);
+  assert.equal(component.form.valid, false);
+
+  locations.push(new FormControl({}));
+  assert.equal(locations.errors, null);
+  assert.equal(locations.valid, true);
+  assert.equal(component.form.valid, true);
+  locations.push(new FormControl({}));
+  assert.deepEqual(locations.errors, { maxLength: true });
+  assert.equal(locations.valid, false);
+  assert.equal(component.form.valid, false);
+});
+
 test('nested skill checkbox selection maps back to keys and keeps the selected groups', () => {
   const services = makeField('checkbox', 'user-services', { options: [option('A'), option('B')] });
   const skills = makeField('nested-checkbox', 'user-skills', {

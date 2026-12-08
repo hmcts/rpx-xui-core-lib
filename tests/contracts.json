@@ -220,6 +220,7 @@
       "Reset still empties the work-type form array even when a work-type default is configured",
       "copyFields may return a replacement FormGroup used for Apply and edits",
       "conditional fields toggle required validators, location reset and radio activation",
+      "All locations can be applied without a selection and search restores location validation",
       "nested skill checkbox selection maps back to keys and keeps the selected groups",
       "skill groups sort by English alphabetic order regardless of letter case",
       "known person and task values update only declared controls and the task clear sentinel empties task fields",
