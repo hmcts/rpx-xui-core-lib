@@ -52,7 +52,6 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'glob@npm:^7.1.4': '14.0.7',
     'glob@npm:^7.2.3': '14.0.7',
     'glob@npm:14.0.7/minimatch': '11.0.10',
-    'rimraf@npm:2': 'patch:rimraf@npm%3A2.7.1#~/.yarn/patches/rimraf-npm-2.7.1-9a71f3cc37.patch',
     '@jest/reporters@npm:30.5.2/glob': '14.0.7',
     'jest-config@npm:30.5.2/glob': '14.0.7',
     'jest-runtime@npm:30.5.2/glob': '14.0.7',
@@ -62,6 +61,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
     'mermaid@npm:11.17.2/katex': '0.19.1',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
+    'exceljs@npm:4.4.0/unzipper': '0.12.5',
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
     'express@npm:5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
@@ -93,7 +93,6 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   const legacyGlobConsumers = [
     createRequire(require.resolve('archiver-utils/package.json')),
     createRequire(createRequire(require.resolve('zip-stream/package.json')).resolve('archiver-utils/package.json')),
-    createRequire(require.resolve('rimraf/package.json')),
   ];
   for (const parent of legacyGlobConsumers) {
     assert.equal(parent('glob/package.json').version, '14.0.7');
@@ -117,13 +116,6 @@ test('glob absolute ignores remain effective when paths contain braces', async t
       ignore: ['/skip.log'],
     }), ['keep.txt']);
   }
-  const removable = join(root, 'remove-this');
-  await mkdir(removable);
-  await writeFile(join(removable, 'file.txt'), 'remove');
-  await new Promise((resolve, reject) => createRequire(require.resolve('rimraf/package.json'))('rimraf')(
-    join(root, 'remove-*'), error => error ? reject(error) : resolve(),
-  ));
-  await assert.rejects(readdir(removable), { code: 'ENOENT' });
 });
 
 test('LMDB platform overrides retain the wrapper declared optional dependency cohort', () => {
