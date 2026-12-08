@@ -308,6 +308,15 @@ test('All locations can be applied without a selection and search restores locat
   assert.deepEqual(locations.errors, { maxLength: true });
   assert.equal(locations.valid, false);
   assert.equal(component.form.valid, false);
+
+  locations.clear();
+  component.form.get('selectLocation').setValue('location_all');
+  assert.equal(component.disabled(location, component.form), true);
+  assert.deepEqual(locations.errors, null);
+  assert.equal(locations.valid, true);
+  assert.equal(component.form.valid, true);
+  component.applyFilter(component.form);
+  assert.deepEqual(calls.at(-1)[1].fields, setting({ selectLocation: ['location_all'], location: [] }).fields);
 });
 
 test('nested skill checkbox selection maps back to keys and keeps the selected groups', () => {
