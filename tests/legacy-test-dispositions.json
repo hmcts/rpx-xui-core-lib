@@ -8960,7 +8960,7 @@
       "core": [
         {
           "lane": "unit",
-          "id": "user-list and standalone HMCTS pagination share one component identity"
+          "id": "user-list and standalone HMCTS pagination share one component identity and preserve exact outputs"
         },
         {
           "lane": "browser",
@@ -9003,8 +9003,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The direct id and maxSize forwarding contract to ngx-pagination is not asserted.",
-        "The original direct pageChange.emit(3) assertion is not replicated as a direct output assertion; the browser journey selects page 3 and verifies that the host page value becomes 3.",
-        "The original direct pageBoundsCorrection.emit(2) assertion is not replicated; the browser journey verifies a real shrink correction and the host receives corrected page 1.",
         "These mappings remain a partial reconciliation of the eight original unit assertions."
       ]
     },
