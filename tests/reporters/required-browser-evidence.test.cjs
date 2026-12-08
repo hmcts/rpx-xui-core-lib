@@ -378,6 +378,7 @@ i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
 i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
 selected-cases|sharing can remove one assignee when another remains assigned
+selected-cases|sharing confirmation shows an empty-state message and hides the case list and confirm action
 pagination|HMCTS contract pagination caps the visible page window at maxSize
 pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently

@@ -286,8 +286,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9ae8d541e52c62029a7d0a42867b283a912765a5fd25d474621ef45a75c21009",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "rationale": "Core Chromium covers component creation through the populated confirmation journey and confirms the empty case message, absent case rows and absent Confirm action. This maps the three active source assertions; consumer wiring and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
@@ -13187,6 +13189,42 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-share-case-confirmation-empty-state",
+      "family": "common",
+      "contract": "ShareCase confirmation presents an explicit empty state without case rows or a confirm action when there are no cases.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "9ae8d541e52c62029a7d0a42867b283a912765a5fd25d474621ef45a75c21009",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": ["should create", "should see case list", "should see no case to display"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "sharing confirmation shows an empty-state message and hides the case list and confirm action",
+            "file": "tests/browser/selected-cases/share-case.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/share-case"],
+      "disposition": "redesign",
+      "rationale": "The Core test-host routes direct confirmation entry through the ShareCase gallery, then Chromium asserts the empty-state message, no summary sections and no Confirm action. A separate populated journey asserts one summary section and case content.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
+        "apps/test-host/share-case.ts",
+        "apps/test-host/main.ts",
+        "tests/browser/selected-cases/share-case.spec.mjs"
+      ],
+      "owner": { "role": "CommonLib case-sharing maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic host does not establish real consumer wiring, backend persistence or human accessibility acceptance."]
     },
     {
       "id": "common-share-case-continuation-scenario-parity",

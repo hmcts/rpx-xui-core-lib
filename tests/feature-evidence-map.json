@@ -3618,6 +3618,11 @@
             "projectName": "chromium",
             "title": "selected cases gallery starts without Angular routing errors",
             "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing confirmation shows an empty-state message and hides the case list and confirm action",
+            "feature": "selected-cases"
           }
         ],
         "package": [
