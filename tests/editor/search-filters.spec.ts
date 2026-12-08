@@ -226,7 +226,7 @@ describe('Case Search filters', () => {
     expect(payload.selected).toMatchObject({ jurisdiction: { id: 'Family' }, caseType: { id: 'Civil' }, page: 1, metadataFields: ['[CASE_REFERENCE]'] });
     expect(payload.queryParams).toEqual({ jurisdiction: 'Family', 'case-type': 'Civil' });
     expect(document.activeElement).toBe(root().querySelector('caption h2'));
-    expect(localStorage.getItem(keys.form)).toBeNull();
+    expect(localStorage.getItem(keys.form)).toBe(JSON.stringify(filters));
     expect(JSON.parse(localStorage.getItem(keys.caseType)!)).toMatchObject({ id: 'Civil' });
     expect(JSON.parse(decompressFromUTF16(localStorage.getItem(keys.jurisdiction)!))).toMatchObject({ id: 'Family', currentCaseType: { id: 'Civil' } });
     expect(JSON.parse(localStorage.getItem(keys.metadata)!)).toEqual(['[CASE_REFERENCE]']);
@@ -356,6 +356,21 @@ describe('Case Search filters', () => {
     expect(input('Subject.Name')).toBeInstanceOf(HTMLInputElement);
   });
 
+  it('persists current criteria for the Webapp search consumer and clears them on Reset', async () => {
+    await render([jurisdiction('Family', [caseType('Civil')])]);
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+
+    enter(input('Subject.Name'), 'Current subject');
+    apply().click();
+    expect(JSON.parse(localStorage.getItem(keys.form)!)).toEqual({ 'Subject.Name': 'Current subject' });
+
+    root().querySelector<HTMLButtonElement>('#reset')!.click();
+    lookup('Civil').flush({ searchInputs: [searchInputs()[1]] });
+    await refresh(fixture);
+    expect(localStorage.getItem(keys.form)).toBeNull();
+  });
+
   it('does not reuse legacy criteria written after initialization', async () => {
     await render([jurisdiction('Family', [caseType('Civil')])]);
     localStorage.setItem(keys.form, JSON.stringify({ 'Subject.Name': 'Later legacy subject' }));
@@ -410,7 +425,7 @@ describe('Case Search filters', () => {
     enter(input('Subject.Name'), 'Current subject');
     apply().click();
     expect(fixture.componentInstance.applied[0].selected.formGroup.value).toEqual({ 'Subject.Name': 'Current subject' });
-    expect(localStorage.getItem(keys.form)).toBe(stored);
+    expect(JSON.parse(localStorage.getItem(keys.form)!)).toEqual({ 'Subject.Name': 'Current subject' });
   });
 
   it('keeps Apply disabled when search input metadata fails and accepts a later selection', async () => {
@@ -469,7 +484,7 @@ describe('Case Search filters', () => {
     const values = { DfjArea: 'North', LocalAuthority: ['Authority 2'] };
     expect(payload.selected.formGroup.value).toEqual(values);
     expect(payload.selected.metadataFields).toEqual([]);
-    expect(localStorage.getItem(keys.form)).toBeNull();
+    expect(localStorage.getItem(keys.form)).toBe(JSON.stringify(values));
   });
 
   it('applies an edited text collection through the expanded search writer', async () => {
@@ -489,7 +504,7 @@ describe('Case Search filters', () => {
     expect(fixture.componentInstance.applied).toHaveLength(1);
     const values = { Aliases: [{ id: 'alias-1', value: 'Updated alias' }] };
     expect(fixture.componentInstance.applied[0].selected.formGroup.value).toEqual(values);
-    expect(localStorage.getItem(keys.form)).toBeNull();
+    expect(JSON.parse(localStorage.getItem(keys.form)!)).toEqual(values);
   });
 
   it('emits one search for native Apply button Enter and Space when the results heading is missing', async () => {

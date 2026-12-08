@@ -23,6 +23,7 @@ export class GenericFilterComponent implements OnInit, OnDestroy {
   public isServiceSelected: boolean = false;
   public serviceErrorMsg = 'Please select a service';
   private selectedServices: string[] = [];
+  private readonly conditionRequiredFormArrays = new WeakMap<FormArray, boolean>();
 
   constructor(private readonly filterService: FilterService, private readonly fb: FormBuilder, private readonly cdr: ChangeDetectorRef) { }
 
@@ -152,10 +153,18 @@ export class GenericFilterComponent implements OnInit, OnDestroy {
   private setConditionRequired(field: FilterFieldConfig, form: FormGroup, required: boolean): void {
     const fieldControl = form.get(field.name);
     const control = field.type === 'find-person' ? fieldControl?.get('email') : fieldControl;
-    if (!control || control.hasValidator(Validators.required) === required) return;
+    if (!control) return;
 
-    if (required) control.addValidators(Validators.required);
-    else control.removeValidators(Validators.required);
+    if (control instanceof FormArray) {
+      if (this.conditionRequiredFormArrays.get(control) === required) return;
+      this.conditionRequiredFormArrays.set(control, required);
+      control.setValidators(required ? [...GenericFilterComponent.addFormValidators(field), Validators.required] : []);
+    } else if (control.hasValidator(Validators.required) !== required) {
+      if (required) control.addValidators(Validators.required);
+      else control.removeValidators(Validators.required);
+    } else {
+      return;
+    }
     control.updateValueAndValidity({ emitEvent: false });
   }
 
