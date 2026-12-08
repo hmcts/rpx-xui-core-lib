@@ -2504,7 +2504,7 @@
           "Editor HTTP error handler contract passes an existing HTTP error through unchanged",
           "Editor HTTP error handler contract does not redirect when authentication recovery is disabled",
           "Editor HTTP error handler contract keeps the legacy default when direct model conversion has no body status",
-          "Editor error summary accessibility associates one heading for each generic or event error branch",
+          "Editor error summary accessibility renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings",
           "Editor error summary accessibility associates one heading for each generic or callback viewer error branch",
           "Case editor submission data contract clears the case flag snapshot after a successful event response",
           "Case editor submission data contract keeps persisted case flags available when a failed submission is retried",
