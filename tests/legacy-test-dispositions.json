@@ -232,8 +232,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/loading-spinner/loading-spinner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core browser contract spinner displays default, updated and translated text covers creation, default Loading text, overridden loadingText, and rendered status semantics."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/pagination/pagination.component.spec.ts",
@@ -1243,8 +1243,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/loading-spinner/loading-spinner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core browser contract spinner displays default, updated and translated text covers creation, default Loading text, overridden loadingText, and rendered status semantics."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
@@ -3684,6 +3684,90 @@
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-loading-spinner-display",
+      "family": "common",
+      "contract": "LoadingSpinner renders its default and overridden loading text through the accessible status output.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/loading-spinner/loading-spinner.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should create",
+            "should display loading text",
+            "should display overriden loading text"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "spinner displays default, updated and translated text"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/loading-spinner"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core spinner browser contract exercises the real component with default text, changed loadingText, translation, accessible status output and hide/show lifecycle.",
+      "evidence": [
+        "tests/browser/spinner/spinner.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-loading-spinner-display",
+      "family": "toolkit",
+      "contract": "The Toolkit loading spinner preserves default and overridden loading text through the shared Core component.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/loading-spinner/loading-spinner.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should create",
+            "should display loading text",
+            "should display overriden loading text"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "spinner displays default, updated and translated text"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/loading-spinner"
+      ],
+      "disposition": "reuse",
+      "rationale": "The shared Core spinner browser contract exercises the same rendered behavior used by Toolkit consumers.",
+      "evidence": [
+        "tests/browser/spinner/spinner.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI capability maintainer and SDET",
         "acceptance": "pending",
         "reference": null
       },
