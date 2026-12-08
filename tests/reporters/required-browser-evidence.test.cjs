@@ -301,6 +301,7 @@ commonlib-checkbox|preselected role checkbox follows its FormGroup and preserves
 commonlib-checkbox|checkbox hints remain associated, translate and have no automated accessibility violations
 commonlib-primitives|let directive updates both template variables without recreating its view
 commonlib-primitives|let directive renders false and zero values rather than treating them as conditions
+commonlib-primitives|tabs render no material tabs when the item list is empty
 commonlib-primitives|tabs translate labels and emit the selected index and tab on keyboard navigation
 commonlib-primitives|identity bar translates the supplied name and disappears when the identity is cleared
 commonlib-primitives|GOV.UK table translates its labels, formats date cells once and keeps row links
@@ -378,6 +379,8 @@ i18n|uses the test-mode fallback after an HTTP 503 without caching the fallback
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
 i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
 selected-cases|sharing can remove one assignee when another remains assigned
+selected-cases|sharing confirmation shows an empty-state message and hides the case list and confirm action
+pagination|HMCTS contract pagination caps the visible page window at maxSize
 pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks

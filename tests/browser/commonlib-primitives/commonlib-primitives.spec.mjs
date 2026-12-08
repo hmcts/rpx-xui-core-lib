@@ -23,9 +23,16 @@ test('let directive renders false and zero values rather than treating them as c
   await expect(page.getByTestId('let-zero')).toHaveText('0');
 });
 
+test('tabs render no material tabs when the item list is empty', async ({ page }) => {
+  await page.goto('/commonlib-primitives?emptyTabs=1');
+  await expect(page.getByRole('heading', { name: 'CommonLib primitives' })).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(0);
+});
+
 test('tabs translate labels and emit the selected index and tab on keyboard navigation', async ({ page }) => {
   const tablist = page.getByRole('tablist');
   await expect(tablist).toHaveAccessibleName('Service sections');
+  await expect(tablist.getByRole('tab')).toHaveCount(2);
   await page.getByRole('button', { name: 'Cymraeg' }).click();
   const overview = tablist.getByRole('tab', { name: 'Trosolwg' });
   const history = tablist.getByRole('tab', { name: 'Hanes' });

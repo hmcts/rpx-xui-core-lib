@@ -154,6 +154,7 @@ const unitNames = [
   "radio validator supports FormArray validity and empty containers",
 ];
 unitNames.push('judicial display name uses name and email when fullName is absent');
+unitNames.push('terms display delegates HTML sanitization with the HTML security context');
 unitNames.push('selected case stops listening to shared state when destroyed',
   'SelectedCaseListComponent stops listening to shared state when destroyed',
   'SelectedCaseConfirmComponent stops listening to shared state when destroyed',
@@ -169,7 +170,7 @@ unitNames.push('selected case stops listening to shared state when destroyed',
 unitNames.push('user details checks roles safely for absent and present users', 'user details emits the original user for suspend and reinvite actions');
 unitNames.push('user list retains the legacy 50-item page and emits the selected user', 'user list updates the current page and emits the requested page');
 unitNames.push('CCD pagination preserves its Toolkit input defaults', 'CCD pagination coerces false string inputs to false');
-unitNames.push('generic pagination retains the null payload on both public outputs', 'user-list and standalone HMCTS pagination share one component identity', 'both pagination entries allow a caller to distinguish navigation landmarks');
+unitNames.push('generic pagination retains the null payload on both public outputs', 'user-list and standalone HMCTS pagination share one component identity and preserve exact outputs', 'both pagination entries allow a caller to distinguish navigation landmarks');
 unitNames.push('postcode parser preserves RD06 address line placement and country metadata', 'postcode parser removes absent fields and shifts formatted lines upward', 'postcode formatter preserves the existing first-line priority and capitalization', 'postcode parser ignores null and missing source fields without leaking sentinel text', 'address service preserves the external postcode endpoint and formats returned models', 'address service returns an empty list without a request for an empty postcode', 'address service propagates postcode lookup failures', 'address service drops results without a DPA record and handles a missing result list', 'address models and address option labels keep the CommonLib public field contract', 'address option keeps the supplied default row label without inventing an address value', 'address component rejects a blank postcode and emits the CommonLib lookup outputs', 'address component retains manual and international selection events');
 unitNames.push('invitation form defaults missing errors and emits a submit event', 'invitation permissions retain legacy default flags');
 unitNames.push(
@@ -546,7 +547,7 @@ packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
 
 unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
-unitNames.push('constructor uses the supplied location and session instances without copying');
+unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push('keyboard search presents and selects a location', 'a caller supplied label gives the location search an accessible name');
 addedBrowserJourneys.push('address lookup recovers after an unavailable service and a later successful lookup');
@@ -641,7 +642,7 @@ addedBrowserJourneys.push("accessible name remains meaningful across delayed tra
 unitNames.push("uses a parent-owned existing control and preserves its value and validators after destruction", "retains an existing disabled control and does not replace parent state", "creates a control with selectedPerson when absent and keeps it in parent after destroy", "preserves legacy initialization when the existing entry is not a FormControl", "initialization retains the legacy parent group update and validation emissions", "a retained control drives lookup events until component destruction", "recreating a component retains parent-owned state and leaves only the new subscription active");
 addedBrowserJourneys.push("retained parent control drives lookup before and after component recreation");
 
-unitNames.push(...["task-name selection preserves the source control and event contract", "task-name cancels earlier response when input changes", "work-type cancels earlier response when input changes", "disabling work-type clears all selected values", "task-name reports request failure and can search again", "task-name reuses an existing parent control on recreation", "task-name handles synchronous malformed cache and recovers on next input", "task-name handles synchronous storage exception and recovers on next input", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers", "task-name reports malformed task payload and accepts a later valid response"]);
+unitNames.push(...["let directive exposes and updates both template context aliases", "task-name selection preserves the source control and event contract", "task-name cancels earlier response when input changes", "work-type cancels earlier response when input changes", "disabling work-type clears all selected values", "disabling work-type resets search and clears the disabled state", "task-name reports request failure and can search again", "task-name reuses an existing parent control on recreation", "task-name handles synchronous malformed cache and recovers on next input", "task-name handles synchronous storage exception and recovers on next input", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers", "task-name reports malformed task payload and accepts a later valid response"]);
 unitNames.push(...["work-type keyboard guard allows letters and blocks numeric input", "work-type keyboard guard allows normal editing and autocomplete navigation keys", "work-type keyboard guard falls back to alphabetic and numeric key codes"]);
 addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "task-name uses its stable default and explicit ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
 addedBrowserJourneys.push('SearchWorkType waits for the minimum term and prevents numeric input', 'SearchWorkType supports Home, End and Delete while editing', 'GOV.UK form-group wrapper exposes its group and described-by contract');
@@ -650,12 +651,13 @@ packageIds.push(...["package.task-lookups-behavior", "package.find-task-name-gra
 unitNames.push("task-name retries incompatible cached results without modifying shared cache");
 
 unitNames.push("task-name cancels an active request when its service changes");
-unitNames.push(...["radio preserves caller configuration identity and focus/class initialization", "checkbox columns and selection preserve legacy order without mutating the prior value", "textarea and file upload preserve configured hint and error descriptions", "file upload retains legacy label sizing and reload default", "invitation and standalone form-group entries share their wrapper and fieldset classes", "date, form-group, form-label and input entries share their canonical fieldset and label classes", "the standalone host-removal directive preserves the existing selector"]);
+unitNames.push(...["radio preserves caller configuration identity and focus/class initialization", "checkbox columns and selection preserve legacy order without mutating the prior value", "textarea and file upload preserve configured hint and error descriptions", "file upload retains legacy label sizing and reload default", "invitation and standalone form-group entries share their wrapper and fieldset classes", "date, form-group, form-label and input entries share their canonical fieldset and label classes", "the standalone host-removal directive preserves the existing selector", "host-removal moves children out in order and removes an empty host"]);
 addedBrowserJourneys.push(...["remaining GOV.UK controls update their reactive form values through real browser input", "textarea instances have unique existing hint and error targets", "migrated controls expose errors and remove missing error descriptions when messages clear", "migrated controls support form reset and have no automated accessibility violations"]);
 packageIds.push(...["package.gov-controls-browser", "package.gov-controls-types", "package.gov-controls-behavior", "package.gov-controls-graphs"]);
 addedBrowserJourneys.push(...[
   'let directive updates both template variables without recreating its view',
   'let directive renders false and zero values rather than treating them as conditions',
+  'tabs render no material tabs when the item list is empty',
   'tabs translate labels and emit the selected index and tab on keyboard navigation',
   'identity bar translates the supplied name and disappears when the identity is cleared',
   'GOV.UK table translates its labels, formats date cells once and keeps row links',
@@ -893,6 +895,7 @@ const filterFeatureContracts = [
       "skill groups sort by English alphabetic order regardless of letter case",
       "known person and task values update only declared controls and the task clear sentinel empties task fields",
       "max-selected validation accepts an empty selection and reports only selections above the limit",
+      "checkbox utility contracts count truthy selections and project only available option keys",
       "changing a field clears every value in a dependent checkbox FormArray",
       "template condition checks do not emit form changes that clear the submitted state",
     ],
@@ -1133,6 +1136,7 @@ unitNames.push(...["address service encodes postcode delimiters as a query param
 addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
 
 addedBrowserJourneys.push(
+  'HMCTS contract pagination caps the visible page window at maxSize',
   'HMCTS contract pagination exposes first, middle and final ranges',
   'HMCTS contract display flags preserve multi-page navigation independently',
   'HMCTS contract pagination reports the corrected page after its list shrinks',
@@ -1154,6 +1158,7 @@ addedBrowserJourneys.push(
   "date input rejects an impossible calendar date",
   "date input accepts leap day only in a leap year",
   "sharing cancellation preserves a pending addition on another case",
+  "sharing confirmation shows an empty-state message and hides the case list and confirm action",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

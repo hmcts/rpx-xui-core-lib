@@ -51,7 +51,7 @@ class CommonLibPrimitivesGallery {
   selectedIndex = '';
   selectedLabel = '';
   identityContent: { name?: string | null } | null | undefined = { name: '' };
-  readonly tabItems: TabItem[] = [{ text: 'Overview' }, { text: 'History' }];
+  readonly tabItems: TabItem[] = new URLSearchParams(window.location.search).has('emptyTabs') ? [] : [{ text: 'Overview' }, { text: 'History' }];
   readonly tableColumns: GovukTableColumnConfig[] = [
     { header: 'Case name', key: 'caseName', type: 'text' },
     { header: 'Date opened', key: 'dateOpened', type: 'date' },

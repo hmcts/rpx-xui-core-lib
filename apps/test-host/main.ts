@@ -55,7 +55,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/address', start: () => import('./address').then(({ startAddressGallery }) => startAddressGallery()) },
   { matches: path => path === '/task-lookups', start: () => import('./task-lookups').then(({ startTaskLookupsGallery }) => startTaskLookupsGallery()) },
   { matches: path => path === '/selected-cases', start: () => import('./selected-cases').then(({ startSelectedCasesGallery }) => startSelectedCasesGallery()) },
-  { matches: path => path === '/share-case', start: () => import('./share-case').then(({ startShareCaseGallery }) => startShareCaseGallery()) },
+  { matches: path => path === '/share-case' || path === '/confirmation', start: () => import('./share-case').then(({ startShareCaseGallery }) => startShareCaseGallery()) },
   { matches: path => path === '/reuse-person', start: () => import('./reuse-person').then(({ startReusePersonHost }) => startReusePersonHost()) },
   { matches: path => path === '/find-person', start: () => import('./find-person').then(({ startFindPersonGallery }) => startFindPersonGallery()) },
   { matches: path => path === '/checkbox-list', start: () => import('./checkbox-list').then(({ startCheckboxListGallery }) => startCheckboxListGallery()) },
