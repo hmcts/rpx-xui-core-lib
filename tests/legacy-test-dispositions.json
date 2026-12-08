@@ -520,8 +520,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core's Google Analytics tests cover service construction and initialization, event forwarding, and NavigationEnd path/title configuration: `Google Analytics initializes one external script and queues the original configuration without inline markup`, `Google Analytics shim queues Arguments objects for initialization, events and navigation`, and `Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init`."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
