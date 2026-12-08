@@ -140,6 +140,7 @@ const unitNames = [
   "case sharing pending additions and access use email while unshare uses user id",
   "case sharing removes a pending share by user id only for the requested case",
   "case sharing cancels pending unshare by email and emits the updated state",
+  "selected case cannot remove a user with a pending unshare when removal is enabled",
   "storage forwards set, get, remove and clear with exact values",
   "storage propagates read failures without removing data",
   "storage supports one DI instance with a synthetic token alias",

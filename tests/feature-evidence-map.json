@@ -1384,7 +1384,8 @@
           "case sharing removes a pending share by user id only for the requested case",
           "case sharing cancels pending unshare by email and emits the updated state",
           "case sharing requests unshare from every case when case id is omitted",
-          "case sharing undoes a pending share across every case without changing unrelated user decisions"
+          "case sharing undoes a pending share across every case without changing unrelated user decisions",
+          "selected case cannot remove a user with a pending unshare when removal is enabled"
         ],
         "package": [
           "package.case-sharing-state-behavior",
@@ -2931,6 +2932,7 @@
           "Address lookup migration contract uses the postcode lookup and formats returned address lines",
           "Address lookup migration contract preserves RD06 address lines and the Welsh country name",
           "Search request options migration contract preserves nested collection values and omits blank criteria",
+          "Search request options migration contract serializes primitive array case criteria as a bracketed list",
           "Read field filtering migration contract keeps populated fields and labels while filtering empty values",
           "Read field filtering migration contract keeps nested populated data in the general field filter",
           "Read field filtering migration contract reads the selected collection entry without using a neighbouring entry",

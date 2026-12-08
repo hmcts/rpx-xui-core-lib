@@ -5,6 +5,15 @@ import { RequestOptionsBuilder } from '../../projects/core-lib/case/editor-sourc
 export const registered = true;
 
 describe('Search request options migration contract', () => {
+  it('serializes primitive array case criteria as a bracketed list', () => {
+    const options = new RequestOptionsBuilder().buildOptions({}, {
+      'boHandoffReasonList.value.caseHandoffReason': ['ColligendaBona', 'Caveat']
+    });
+
+    const params = options.params as HttpParams;
+    expect(params.get('case.boHandoffReasonList.value.caseHandoffReason')).toBe('[ColligendaBona, Caveat]');
+  });
+
   it('preserves nested collection values and omits blank criteria', () => {
     const options = new RequestOptionsBuilder().buildOptions({ page: 2, empty: ' ' }, { 'people.value.name': [{ value: { name: ' Alice ' } }, { value: { name: 'Bob' } }], ignored: '' }, 'SEARCH');
     const params = options.params as HttpParams;

@@ -2248,8 +2248,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The active primitive-array scenario maps to 'Search request options migration contract serializes primitive array case criteria as a bracketed list'; the active collection-row array scenario maps to 'Search request options migration contract preserves nested collection values and omits blank criteria'. The source no-parameters case and disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain unmapped."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/router/router-helper.service.spec.ts",
@@ -13301,6 +13301,7 @@
           "caseInventory": { "active": 23, "skipped": 0 },
           "scenarios": [
             "case removal is cancelled and the existing user remains available",
+            "a user with a pending unshare cannot be removed again",
             "pending additions and removals render their respective status labels",
             "an empty case shows no-user access information and an existing case renders its user row",
             "shared and pending users are combined and sorted by first name",
@@ -13309,7 +13310,14 @@
         }
       ],
       "core": [
-        { "lane": "unit", "id": "selected case actions use the same state and forward emitted changes" },
+        {
+          "lane": "unit",
+          "id": "selected case actions use the same state and forward emitted changes"
+        },
+        {
+          "lane": "unit",
+          "id": "selected case cannot remove a user with a pending unshare when removal is enabled"
+        },
         { "lane": "unit", "id": "case sharing cancels pending unshare by email and emits the updated state" },
         { "lane": "unit", "id": "case sharing removes a pending share by user id only for the requested case" },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
@@ -13325,7 +13333,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. The mapping is scenario-level and does not assert one-to-one file parity.",
+      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. The Core pending-unshare eligibility test strengthens the pinned source case: source uses the removal toggle off and a different pending user, while Core proves the pending-unshare guard takes precedence over shared membership with the toggle on. The mapping is scenario-level and does not assert one-to-one file parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -13341,7 +13349,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact per-user canRemove/canCancel eligibility and remaining access-summary branches are not fully reconciled against source assertions",
+        "Exact per-user canCancel eligibility and remaining access-summary branches are not fully reconciled against source assertions",
         "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -13557,6 +13565,52 @@
       "owner": { "role": "CommonLib UI maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": ["Real application imports, integration behavior, deployed evidence and human accessibility acceptance remain outstanding."]
+    },
+    {
+      "id": "toolkit-search-request-options-primitives",
+      "family": "toolkit",
+      "contract": "Plain array case criteria serialize as bracketed values under the prefixed request key.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2b8aa173f6fe8963ba7a06aacd0cc892b9755fad58d793cd1595226119553116",
+          "scenarios": [
+            "should set multiple case criteria values as a list for the same field",
+            "should set multiple values from collection case criteria as a list for the same field"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search request options migration contract serializes primitive array case criteria as a bracketed list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search request options migration contract preserves nested collection values and omits blank criteria"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-data"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core editor contracts cover the active primitive-array and object-collection array scenarios through RequestOptionsBuilder, including their bracketed values under prefixed request keys.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
+        "tests/editor/request-options.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit search-data maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source no-parameters case and disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain unmapped.",
+        "Consuming-application request integration and acceptance remain separate."
+      ]
     }
   ]
 }
