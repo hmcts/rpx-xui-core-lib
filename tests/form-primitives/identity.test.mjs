@@ -36,4 +36,11 @@ test('host-removal moves children out in order and removes an empty host', () =>
   parent.insertBefore = (child, before) => { remaining = remaining.slice(1); originalInsert.call(parent, child, before); };
   new RemoveHostDirective(/** @type {any} */ ({ nativeElement: host })).ngOnInit();
   assert.deepEqual(parent.children.map(child => child.name), ['first', 'second']);
+
+  const root = { children: [parent] };
+  const emptyHost = { parentElement: parent, firstChild: null };
+  parent.children = [emptyHost];
+  new RemoveHostDirective(/** @type {any} */ ({ nativeElement: emptyHost })).ngOnInit();
+  assert.deepEqual(root.children, [parent]);
+  assert.deepEqual(parent.children, []);
 });

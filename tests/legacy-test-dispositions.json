@@ -227,8 +227,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core covers the rendered role labels and submitted role keys, selected permission state, and accessible group errors. Direct wrapper-object identity and every boolean input binding remain unasserted implementation details, recorded as a mapping gap."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/loading-spinner/loading-spinner.component.spec.ts",
@@ -351,8 +351,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/directives/let/let.directive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both source scenarios are covered by the Core unit contract, which checks the implicit and explicit aliases on first render and after the bound value changes."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkbox/gov-uk-checkbox.component.spec.ts",
@@ -458,8 +458,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/directives/remove-host.directive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core contracts cover selector compatibility, removal of the host, ordered movement of all children, and removal of an empty host while retaining the surrounding parent."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/gov-ui.service.spec.ts",
@@ -9988,6 +9988,162 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "tests/browser/generic-filter/generic-filter.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-invite-user-permission-surface",
+      "family": "common",
+      "contract": "Invitation permissions expose the intended accessible choices and role values, preserve selected roles, and associate permission errors with the group.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "component is created",
+            "permissions group wrapper receives its config, group name and error object",
+            "three enabled choices retain their exact role values and labels",
+            "role selection flags are passed to their matching checkboxes"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "invitation permissions retain legacy default flags"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation maps case manager to the pui-case-manager role alone",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation maps organisation manager to the pui-organisation-manager role alone",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation retains and updates a preselected permission",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "permission error is announced by the permissions fieldset",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/invitation"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core proves the user-visible role names, values, selected state and fieldset error behavior through the invitation workflow rather than asserting the legacy stub wrapper's internal object wiring.",
+      "evidence": [
+        "tests/organisation/invitation.test.mjs",
+        "tests/browser/invitation/invitation.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib invitation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core does not directly assert identity of the wrapper config/error objects or each boolean input-to-checkbox binding; the existing browser journeys assert rendered and submitted user-facing behavior, and consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "common-let-directive-context-aliases",
+      "family": "common",
+      "contract": "LetDirective exposes its value through both template context aliases and updates both aliases when its input changes.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/directives/let/let.directive.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "exposes the assigned value through implicit and explicit template context",
+            "updates both context aliases when the input value changes"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "let directive exposes and updates both template context aliases"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/let"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core test exercises both aliases with the initial and updated values through the current directive.",
+      "evidence": [
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-remove-host-child-order",
+      "family": "common",
+      "contract": "RemoveHostDirective preserves its selector, removes the host, moves all children in order, and safely handles an empty host without removing the surrounding parent.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/directives/remove-host.directive.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "removes the parent host",
+            "moves every child out while preserving element order",
+            "removes an empty host without removing its parent"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "the standalone host-removal directive preserves the existing selector"
+        },
+        {
+          "lane": "unit",
+          "id": "host-removal moves children out in order and removes an empty host"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core contracts now cover the source selector and all three host-removal behaviors, including the empty-host edge case.",
+      "evidence": [
+        "tests/form-primitives/identity.test.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
