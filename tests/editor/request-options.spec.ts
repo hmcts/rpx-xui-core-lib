@@ -14,6 +14,13 @@ describe('Search request options migration contract', () => {
     expect(params.get('case.boHandoffReasonList.value.caseHandoffReason')).toBe('[ColligendaBona, Caveat]');
   });
 
+  it('returns empty body-observed options when no criteria or view are supplied', () => {
+    const options = new RequestOptionsBuilder().buildOptions({}, {});
+
+    expect((options.params as HttpParams).keys()).toEqual([]);
+    expect(options.observe).toBe('body');
+  });
+
   it('preserves nested collection values and omits blank criteria', () => {
     const options = new RequestOptionsBuilder().buildOptions({ page: 2, empty: ' ' }, { 'people.value.name': [{ value: { name: ' Alice ' } }, { value: { name: 'Bob' } }], ignored: '' }, 'SEARCH');
     const params = options.params as HttpParams;
