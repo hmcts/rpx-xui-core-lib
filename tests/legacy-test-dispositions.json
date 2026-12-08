@@ -204,8 +204,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-work-type/find-work-type.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core task-lookup contracts cover each original parent-component assertion: creation, adding/resetting, single and multiple selection, removal, submission reset and teardown, and clearing a single selection on input."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter-utils.spec.ts",
@@ -3776,6 +3776,54 @@
       ],
       "owner": {
         "role": "Core UI capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-find-work-type-selection",
+      "family": "common",
+      "contract": "FindWorkType preserves single and multiple selection behavior, form submission resets, service mapping, and cleanup of its submission listener.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-work-type/find-work-type.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should create",
+            "addWorkType should push temp selection and reset search",
+            "single-select: replaces existing selection",
+            "multi-select: stores in temp until Add",
+            "removeWorkType removes the matching entry",
+            "resets the search term on each formSubmissionEvent$ when not exactly one selected in single mode",
+            "unsubscribes on ngOnDestroy",
+            "onInputChanged clears selection in single-select when term is a string"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "work-type parent maps services and adds or removes unique selections"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type parent single selection and submit respect subscription lifecycle"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-work-type"
+      ],
+      "disposition": "redesign",
+      "rationale": "Real FormArray operations and Subject subscription lifecycle replace Angular TestBed spy assertions while retaining selection state, service IDs, reset and teardown behavior. Current Add coverage additionally verifies duplicate keys are ignored.",
+      "evidence": [
+        "tests/task-lookups/stale.test.mjs",
+        "tests/contract-gate.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
         "acceptance": "pending",
         "reference": null
       },
