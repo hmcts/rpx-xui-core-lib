@@ -46,7 +46,7 @@ test('generic pagination retains the null payload on both public outputs', () =>
   assert.deepEqual(events, [['previous', null], ['next', null]]);
 });
 
-test('user-list and standalone HMCTS pagination share one component identity', () => {
+test('user-list and standalone HMCTS pagination share one component identity and preserve exact outputs', () => {
   assert.equal(UserListHmctsPaginationComponent, DirectHmctsPaginationComponent);
   const pagination = new DirectHmctsPaginationComponent();
   assert.equal(pagination.navigationLabel, 'Pagination navigation');
@@ -54,6 +54,14 @@ test('user-list and standalone HMCTS pagination share one component identity', (
   assert.equal(pagination.pageSize, 10);
   assert.equal(pagination.showPageNumbers, true);
   assert.equal(pagination.showResultCount, true);
+  const events = [];
+  pagination.pageChange.subscribe(page => events.push(['page', page]));
+  pagination.pageBoundsCorrection.subscribe(page => events.push(['corrected', page]));
+
+  pagination.pageChange.emit(3);
+  pagination.pageBoundsCorrection.emit(2);
+
+  assert.deepEqual(events, [['page', 3], ['corrected', 2]]);
 });
 
 test('both pagination entries allow a caller to distinguish navigation landmarks', () => {

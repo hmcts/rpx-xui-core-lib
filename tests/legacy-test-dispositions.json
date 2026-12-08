@@ -182,8 +182,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/exui-main-wrapper/exui-page-wrapper.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core browser contracts cover the back link, title, functional caption, projected content, and omitted optional shell elements; the first journey also verifies Welsh labels and back navigation."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-location/find-location.component.spec.ts",
@@ -199,18 +199,18 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-task-name/find-task-name.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core task lookup tests cover construction and public selection emission, including ignoring null selections and emitting the selected object; the browser and unit contracts cover input-change notification through its functional lookup behavior."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/find-work-type/find-work-type.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core task-lookup contracts cover each original parent-component assertion: creation, adding/resetting, single and multiple selection, removal, submission reset and teardown, and clearing a single selection on input."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter-utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core Generic Filter component contracts exercise the source utility boundaries: empty and below-minimum values, truthy selection counts, exact and excessive maxima, and option-key projection that omits falsey or unmatched indexes."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
@@ -218,8 +218,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The source checks component creation and that the close output exists. Core’s rendered browser contract opens the dialog, verifies projected content, invokes the close output, observes the event count, and closes with keyboard activation."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
@@ -227,13 +227,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core covers the rendered role labels and submitted role keys, selected permission state, and accessible group errors. Direct wrapper-object identity and every boolean input binding remain unasserted implementation details, recorded as a mapping gap."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/loading-spinner/loading-spinner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core browser contract spinner displays default, updated and translated text covers creation, default Loading text, overridden loadingText, and rendered status semantics."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/pagination/pagination.component.spec.ts",
@@ -245,13 +245,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "A scenario-level Core cross-reference now covers search thresholds and cancellation, service-code filtering, booking inputs, keyboard rules, selection identity and change events. The legacy assertions for exact BOOKING_AND_BASE/CIVIL augmentation and template wiring still need direct reconciliation."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-service/search-service.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The Core unit and rendered browser contracts cover the source's minimum search length, case-insensitive filtering and order, selected-option exclusion, term/reset events, selected versus deselected option events, and disabled-state transitions."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-venue/search-venue.component.spec.ts",
@@ -263,18 +263,20 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core unit and rendered confirmation contracts cover the absent pending-change state and the visible block when pending additions or removals exist. The source spec only asserts these visibility branches; this does not reconcile the surrounding row content or routing behavior."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-list/selected-case-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core unit contracts cover selected-case unselection, caseId tracking, shared-state updates, case count and subscription teardown. Forwarding is checked for both the source spec's case-object payload and Core's full state-array payload. The source output is typed SharedCase while Core declares SharedCase[]; owner acceptance of this public type change remains pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
+          "caseInventory": { "active": 23, "skipped": 0 },
+          "rationale": "Core selected-case unit, rendered browser and case-sharing contracts cover selected-case removal/cancellation state, confirmation visibility, accessible accordion behavior, sorted shared/pending user rows and their distinct generated IDs. This remains a partial scenario cross-reference: per-user eligibility, every access-summary branch, remaining source template assertions and direct action details are not fully mapped."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/service-message/service-message.component.spec.ts",
@@ -286,38 +288,52 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9ae8d541e52c62029a7d0a42867b283a912765a5fd25d474621ef45a75c21009",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "rationale": "Core Chromium covers component creation through the populated confirmation journey and confirms the empty case message, absent case rows and absent Confirm action. This maps the three active source assertions; consumer wiring and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
+          "caseInventory": { "active": 24, "skipped": 0 },
+          "rationale": "A bounded Core rendered journey maps continuation validation, add-user behavior, assigned/pending rows, and confirmation navigation. This is partial scenario coverage: 16 active source cases remain unmapped and are listed as gaps in the ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "66221c8d8e0b5876cb2a87313107ac68f1020acf27046591aa6750a607a338b3",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "The Core browser host covers component creation, one tab per item, the empty-item state and keyboard selection; an editor unit contract verifies the selected MatTabChangeEvent is forwarded by reference. Real consumer wiring and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9c190bf44c13a0dc5642bc4312097348df41c76bccecc3084ee8053c12a1a87b",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The source component-creation assertion maps to the Core confirmation output contract, which constructs the component and verifies its confirm event. See the confirmation-button ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-html/tc-display-html.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "61f10061aa7887d5973dd7b70889aea673c83640894631c2f3d991e21167d335",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Core browser evidence constructs the HTML projection and directly asserts projected content remains a child of the public component without an extra wrapper, alongside sanitization. See the HTML projection ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-plain/tc-display-plain.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "93df77471dde5a7a208b34a5bc0088a997c3d73561d2d32ad0f639fb2cccdc6c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "Core browser evidence constructs the plain-text projection and directly asserts supplied child content remains intact without an extra wrapper. See the plain-text projection ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "a637809317e0bfd0ce9d52b15db458e4b383ed777dc5441af595bbc47531651e",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both source assertions have Core mappings: rendered component creation and an exact SecurityContext.HTML sanitizer call. See the terms display ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
@@ -351,8 +367,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/directives/let/let.directive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both source scenarios are covered by the Core unit contract, which checks the implicit and explicit aliases on first render and after the bound value changes."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkbox/gov-uk-checkbox.component.spec.ts",
@@ -458,8 +474,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/directives/remove-host.directive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core contracts cover selector compatibility, removal of the host, ordered movement of all children, and removal of an empty host while retaining the surrounding parent."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/gov-ui.service.spec.ts",
@@ -1243,8 +1259,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/loading-spinner/loading-spinner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core browser contract spinner displays default, updated and translated text covers creation, default Loading text, overridden loadingText, and rendered status semantics."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
@@ -3684,6 +3700,227 @@
       ],
       "owner": {
         "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-loading-spinner-display",
+      "family": "common",
+      "contract": "LoadingSpinner renders its default and overridden loading text through the accessible status output.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/loading-spinner/loading-spinner.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should create",
+            "should display loading text",
+            "should display overriden loading text"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "spinner displays default, updated and translated text"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/loading-spinner"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core spinner browser contract exercises the real component with default text, changed loadingText, translation, accessible status output and hide/show lifecycle.",
+      "evidence": [
+        "tests/browser/spinner/spinner.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-page-wrapper-shell",
+      "family": "common",
+      "contract": "The CommonLib page wrapper renders optional back link, title and functional caption around projected page content.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/exui-main-wrapper/exui-page-wrapper.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should create",
+            "should show back link",
+            "should show title",
+            "should show functional title"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "page wrapper renders its translated shell and projected content"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "page wrapper omits unset shell elements and passes a scoped accessibility scan"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/page-wrapper"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core browser contracts exercise the actual public wrapper and assert the original shell elements, alongside translated labels, projected content, back navigation and absent optional elements.",
+      "evidence": [
+        "tests/browser/page-wrapper/page-wrapper.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-find-work-type-selection",
+      "family": "common",
+      "contract": "FindWorkType preserves single and multiple selection behavior, form submission resets, service mapping, and cleanup of its submission listener.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-work-type/find-work-type.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should create",
+            "addWorkType should push temp selection and reset search",
+            "single-select: replaces existing selection",
+            "multi-select: stores in temp until Add",
+            "removeWorkType removes the matching entry",
+            "resets the search term on each formSubmissionEvent$ when not exactly one selected in single mode",
+            "unsubscribes on ngOnDestroy",
+            "onInputChanged clears selection in single-select when term is a string"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "work-type parent maps services and adds or removes unique selections"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type parent single selection and submit respect subscription lifecycle"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-work-type"
+      ],
+      "disposition": "redesign",
+      "rationale": "Real FormArray operations and Subject subscription lifecycle replace Angular TestBed spy assertions while retaining selection state, service IDs, reset and teardown behavior. Current Add coverage additionally verifies duplicate keys are ignored.",
+      "evidence": [
+        "tests/task-lookups/stale.test.mjs",
+        "tests/contract-gate.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-find-task-name-selection-events",
+      "family": "common",
+      "contract": "FindTaskName ignores null selection events, emits the selected task object unchanged, and notifies the host when input changes.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/find-task-name/find-task-name.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "is Truthy",
+            "selection change emits change with task name",
+            "should emit an event when search task name emits an event to the component"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "task-name preserves null event and selected task object contract"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-task-name"
+      ],
+      "disposition": "reuse",
+      "rationale": "The real component unit contract verifies host notification on input, the legacy string null event, the unchanged selected task object, and empty task-name formatting for a null choice.",
+      "evidence": [
+        "tests/task-lookups/stale.test.mjs",
+        "tests/contract-gate.test.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "toolkit-loading-spinner-display",
+      "family": "toolkit",
+      "contract": "The Toolkit loading spinner preserves default and overridden loading text through the shared Core component.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/loading-spinner/loading-spinner.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "should create",
+            "should display loading text",
+            "should display overriden loading text"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "spinner displays default, updated and translated text"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/loading-spinner"
+      ],
+      "disposition": "reuse",
+      "rationale": "The shared Core spinner browser contract exercises the same rendered behavior used by Toolkit consumers.",
+      "evidence": [
+        "tests/browser/spinner/spinner.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI capability maintainer and SDET",
         "acceptance": "pending",
         "reference": null
       },
@@ -8739,13 +8976,20 @@
       "core": [
         {
           "lane": "unit",
-          "id": "user-list and standalone HMCTS pagination share one component identity"
+          "id": "user-list and standalone HMCTS pagination share one component identity and preserve exact outputs"
         },
         {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
             "title": "HMCTS contract pagination exposes first, middle and final ranges"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination caps the visible page window at maxSize"
           }
         },
         {
@@ -8781,9 +9025,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The direct id and maxSize forwarding contract to ngx-pagination is not asserted.",
-        "The original direct pageChange.emit(3) assertion is not replicated as a direct output assertion; the browser journey selects page 3 and verifies that the host page value becomes 3.",
-        "The original direct pageBoundsCorrection.emit(2) assertion is not replicated; the browser journey verifies a real shrink correction and the host receives corrected page 1.",
+        "Core browser contracts prove separate paginator IDs preserve independent list state and maxSize bounds the visible page window; they do not spy on ngx-pagination's internal inputs.",
         "These mappings remain a partial reconciliation of the eight original unit assertions."
       ]
     },
@@ -9767,6 +10009,305 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "tests/browser/generic-filter/generic-filter.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-invite-user-permission-surface",
+      "family": "common",
+      "contract": "Invitation permissions expose the intended accessible choices and role values, preserve selected roles, and associate permission errors with the group.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "component is created",
+            "permissions group wrapper receives its config, group name and error object",
+            "three enabled choices retain their exact role values and labels",
+            "role selection flags are passed to their matching checkboxes"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "invitation permissions retain legacy default flags"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation maps case manager to the pui-case-manager role alone",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation maps organisation manager to the pui-organisation-manager role alone",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation retains and updates a preselected permission",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "permission error is announced by the permissions fieldset",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/invitation"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core proves the user-visible role names, values, selected state and fieldset error behavior through the invitation workflow rather than asserting the legacy stub wrapper's internal object wiring.",
+      "evidence": [
+        "tests/organisation/invitation.test.mjs",
+        "tests/browser/invitation/invitation.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib invitation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core does not directly assert identity of the wrapper config/error objects or each boolean input-to-checkbox binding; the existing browser journeys assert rendered and submitted user-facing behavior, and consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "common-search-service-filter-and-selection",
+      "family": "common",
+      "contract": "SearchService preserves minimum search length, case-insensitive option filtering, selected-option exclusion, disabled-state binding, term events and valid selection output.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-service/search-service.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "component is created",
+            "disabled state binds to the native input",
+            "native input is re-enabled when disabled changes to false",
+            "native input is disabled when disabled changes to true",
+            "filtered options match the current search term",
+            "all remaining options are returned without a search term",
+            "labels filter case-insensitively while preserving option order",
+            "selected options are excluded before filtering",
+            "search terms shorter than three characters do not filter options",
+            "reset clears the search term",
+            "search and reset emit the updated terms",
+            "valid selected options emit optionChanged",
+            "deselected options do not emit optionChanged"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "search service filters by unselected key and case-insensitive label and emits the configured option"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchService binds native disabled, two-way terms, visibility, selected keys and option objects",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-service"
+      ],
+      "disposition": "reuse",
+      "rationale": "The unit contract distinguishes selected from deselected options and verifies exact emitted objects, while the browser journey covers the three-character threshold, unfiltered short term, disabled transitions, rendered option ordering, two-way terms and reset behavior.",
+      "evidence": [
+        "tests/filter-renderers/renderers.test.mjs",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-let-directive-context-aliases",
+      "family": "common",
+      "contract": "LetDirective exposes its value through both template context aliases and updates both aliases when its input changes.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/directives/let/let.directive.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "exposes the assigned value through implicit and explicit template context",
+            "updates both context aliases when the input value changes"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "let directive exposes and updates both template context aliases"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/let"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core test exercises both aliases with the initial and updated values through the current directive.",
+      "evidence": [
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-remove-host-child-order",
+      "family": "common",
+      "contract": "RemoveHostDirective preserves its selector, removes the host, moves all children in order, and safely handles an empty host without removing the surrounding parent.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/directives/remove-host.directive.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "removes the parent host",
+            "moves every child out while preserving element order",
+            "removes an empty host without removing its parent"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "the standalone host-removal directive preserves the existing selector"
+        },
+        {
+          "lane": "unit",
+          "id": "host-removal moves children out in order and removes an empty host"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core contracts now cover the source selector and all three host-removal behaviors, including the empty-host edge case.",
+      "evidence": [
+        "tests/form-primitives/identity.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-session-dialog-create-close",
+      "family": "common",
+      "contract": "The session dialog component is available and exposes a working close output.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/hmcts-session-dialog/hmcts-session-dialog.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "component instance is created",
+            "close output exists"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session dialog displays projected content and preserves close output",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/session-dialog"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core browser journey provides stronger user-visible evidence than the two shallow source-unit assertions, including successful close-output emission and keyboard dismissal.",
+      "evidence": [
+        "tests/browser/session-dialog/session-dialog.spec.mjs",
+        "tests/contracts.json",
+        "tests/legacy-test-dispositions.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-generic-filter-selection-utilities",
+      "family": "common",
+      "contract": "Generic Filter validators count truthy selected values at minimum and maximum boundaries, and selection projection returns only keys for truthy option indexes.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter-utils.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "accepts a populated value at the minimum",
+            "rejects an empty value and values below the minimum",
+            "counts only truthy selected values",
+            "accepts a populated value at the maximum",
+            "rejects values above the maximum",
+            "returns option keys at truthy value indexes",
+            "omits falsey indexes and ignores values without an option"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "checkbox utility contracts count truthy selections and project only available option keys"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core component test runs the same validator and projection helpers through the public GenericFilterComponent contract, including empty/below-minimum, truthy counts, exact/excessive maximum, falsey indexes, and a truthy value beyond the option list.",
+      "evidence": [
+        "tests/generic-filter/generic-filter.test.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -12445,6 +12986,422 @@
       ]
     },
     {
+      "id": "common-selected-case-list-scenario-parity",
+      "family": "common",
+      "contract": "SelectedCaseList emits the selected case when unselected, tracks cases by caseId and forwards store synchronization events.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/selected-case-list/selected-case-list.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d78e64a5268c60d5cff64e68d46ade77938889531c4fb940ca6795a0119a87ea",
+          "scenarios": [
+            "should unselect the supplied case",
+            "should synchronize the store with the supplied cases",
+            "should track by case id"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "list forwards selection and confirmation displays pending changes only" },
+        { "lane": "unit", "id": "SelectedCaseListComponent stops listening to shared state when destroyed" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/selected-case"
+      ],
+      "disposition": "redesign",
+      "rationale": "The existing Core list unit contract verifies unselection and the state update/case count behavior; rendered case-sharing coverage exercises the selected case within the full flow. The list is part of the selected-case selective entry. No one-to-one test count is claimed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case-list/selected-case-list.component.spec.ts",
+        "tests/case-sharing/selected-case.test.mjs",
+        "tests/browser/selected-cases/selected-cases.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib case-sharing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The legacy output is typed SharedCase and its unit spec forwards a case object, while Core exposes SharedCase[]; confirm this public type change with the CommonLib owner and real consumers.",
+        "The upstream spec's full Angular template rendering and consumer wiring remain outside this focused unit cross-reference."
+      ]
+    },
+    {
+      "id": "common-selected-case-confirm-scenario-parity",
+      "family": "common",
+      "contract": "The selected-case confirmation block is hidden without pending changes and shown when pending additions or removals exist.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82",
+          "scenarios": [
+            "should not show user access block without pending changes",
+            "should show user access block for a pending unshare"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "list forwards selection and confirmation displays pending changes only" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/selected-case"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core checks pending additions and removals and the no-change state through unit, rendered and browser confirmation contracts. This is a narrow scenario mapping to the two assertions in this source spec, not coverage of the complete selected-case confirmation journey.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
+        "tests/case-sharing/selected-case.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib case-sharing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Rendered access-row content, links and navigation behavior require separate source and consumer reconciliation."
+      ]
+    },
+    {
+      "id": "common-terms-confirmation-button-contract",
+      "family": "common",
+      "contract": "Terms confirmation constructs and emits a confirm event when activated.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "9c190bf44c13a0dc5642bc4312097348df41c76bccecc3084ee8053c12a1a87b",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should create"]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "confirmation button emits the confirm event" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/terms/confirmation"],
+      "disposition": "redesign",
+      "rationale": "Core directly constructs the public confirmation component and asserts its confirm output on activation, which covers the source creation smoke check and adds the event behavior contract.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
+        "tests/terms/terms-confirmation.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib terms capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-terms-html-projection-contract",
+      "family": "common",
+      "contract": "Terms HTML projection preserves supplied child markup without adding a wrapper.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-html/tc-display-html.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "61f10061aa7887d5973dd7b70889aea673c83640894631c2f3d991e21167d335",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should project supplied terms content without adding a wrapper"]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "terms display renders sanitized HTML and excludes unsafe attributes", "file": "tests/browser/terms-display/terms-display.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/terms/display"],
+      "disposition": "redesign",
+      "rationale": "The browser contract renders a direct projected p/strong child under xuilib-tc-display-html and verifies it without an intermediate wrapper; the same journey checks sanitized terms content.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-html/tc-display-html.component.spec.ts",
+        "apps/test-host/terms-display.ts",
+        "tests/browser/terms-display/terms-display.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib terms capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-terms-plain-projection-contract",
+      "family": "common",
+      "contract": "Terms plain-text projection preserves supplied child markup without adding a wrapper.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-plain/tc-display-plain.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "93df77471dde5a7a208b34a5bc0088a997c3d73561d2d32ad0f639fb2cccdc6c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should create"]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "terms display treats plain text as text and handles unsupported MIME types", "file": "tests/browser/terms-display/terms-display.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/terms/display"],
+      "disposition": "redesign",
+      "rationale": "The browser contract constructs the plain-text projection and directly verifies a supplied child element remains intact as a direct child, while also checking text terms render as text.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-plain/tc-display-plain.component.spec.ts",
+        "apps/test-host/terms-display.ts",
+        "tests/browser/terms-display/terms-display.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib terms capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-terms-display-sanitization-contract",
+      "family": "common",
+      "contract": "TermsAndConditions sanitizes HTML with Angular SecurityContext.HTML before rendering document content.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "a637809317e0bfd0ce9d52b15db458e4b383ed777dc5441af595bbc47531651e",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "should create",
+            "should sanitize html content"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "terms display delegates HTML sanitization with the HTML security context" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "terms display renders sanitized HTML and excludes unsafe attributes", "file": "tests/browser/terms-display/terms-display.spec.mjs" } }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/terms/display"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core unit assertion proves the exact sanitizer context, supplied content and returned sanitized value; Chromium proves safe content renders and unsafe script markup is absent. Both active source tests map to direct Core evidence.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
+        "tests/terms/terms-confirmation.test.mjs",
+        "tests/browser/terms-display/terms-display.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib terms capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-share-case-confirmation-empty-state",
+      "family": "common",
+      "contract": "ShareCase confirmation presents an explicit empty state without case rows or a confirm action when there are no cases.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "9ae8d541e52c62029a7d0a42867b283a912765a5fd25d474621ef45a75c21009",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": ["should create", "should see case list", "should see no case to display"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "sharing confirmation shows an empty-state message and hides the case list and confirm action",
+            "file": "tests/browser/selected-cases/share-case.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/share-case"],
+      "disposition": "redesign",
+      "rationale": "The Core test-host routes direct confirmation entry through the ShareCase gallery, then Chromium asserts the empty-state message, no summary sections and no Confirm action. A separate populated journey asserts one summary section and case content.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case-confirm/share-case-confirm.component.spec.ts",
+        "apps/test-host/share-case.ts",
+        "apps/test-host/main.ts",
+        "tests/browser/selected-cases/share-case.spec.mjs"
+      ],
+      "owner": { "role": "CommonLib case-sharing maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic host does not establish real consumer wiring, backend persistence or human accessibility acceptance."]
+    },
+    {
+      "id": "common-share-case-continuation-scenario-parity",
+      "family": "common",
+      "contract": "ShareCase validates user changes and case assignment state before allowing the user to continue to confirmation.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
+          "caseInventory": { "active": 24, "skipped": 0 },
+          "scenarios": [
+            "should not allow to continue",
+            "should allow to continue when adding a user",
+            "should be able to add user",
+            "should set an error message if not allowed to continue",
+            "should navigate to the confirmation page if allowed to continue",
+            "should get a list of assigned users, both current and pending",
+            "should set an error message if there is at least one case that would become unassigned",
+            "should navigate to the confirmation page if there are no cases that would become unassigned"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "continue validation reads current state without keeping subscriptions" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
+        { "lane": "editorUnit", "id": "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/share-case",
+        "@hmcts/rpx-xui-core-lib/case/sharing-state"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core combines the public ShareCase page with the sharing-state service and tests the invalid unassigned state, add-user selection, pending-share row, no-change validation, and successful confirmation navigation in a rendered host. This is a bounded scenario mapping, not complete source-spec parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
+        "tests/case-sharing/share-case.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib case-sharing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Sixteen active source cases remain unmapped: component creation and static page elements, the empty case list, zero shared cases, Add-button enable/disable states, case deselection validation, initialization and refresh of assigned-user choices, selected/unselected removal behavior, and the remaining user-list transitions.",
+        "Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
+      ]
+    },
+    {
+      "id": "common-selected-case-scenario-parity",
+      "family": "common",
+      "contract": "SelectedCase presents shared-user access and pending changes, and permits removal or cancellation according to case-sharing state.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
+          "caseInventory": { "active": 23, "skipped": 0 },
+          "scenarios": [
+            "case removal is cancelled and the existing user remains available",
+            "pending additions and removals render their respective status labels",
+            "an empty case shows no-user access information and an existing case renders its user row",
+            "shared and pending users are combined and sorted by first name",
+            "pending and existing users receive distinct generated row IDs"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "selected case actions use the same state and forward emitted changes" },
+        { "lane": "unit", "id": "case sharing cancels pending unshare by email and emits the updated state" },
+        { "lane": "unit", "id": "case sharing removes a pending share by user id only for the requested case" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case accordion references its own content", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case accordion can be operated with the keyboard", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders and removes a deselected case through the host state contract" },
+        { "lane": "editorUnit", "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/selected-case",
+        "@hmcts/rpx-xui-core-lib/case/sharing"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. The mapping is scenario-level and does not assert one-to-one file parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+        "tests/case-sharing/selected-case.test.mjs",
+        "tests/case-sharing/state.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/browser/selected-cases/selected-cases.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib case-sharing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Exact per-user canRemove/canCancel eligibility and remaining access-summary branches are not fully reconciled against source assertions",
+        "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "common-search-location-scenario-parity",
+      "family": "common",
+      "contract": "SearchLocation covers minimum-term lookup behavior, service-code filtering, booking inputs, rendered keyboard interactions, selected-location identity and public search events.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
+          "scenarios": [
+            "should emit value from searchTermFormControl when touching the input",
+            "should emit locationTermSearchInputChanged when filteredList$ emits",
+            "should return null and should not call the api when input characters are less then three",
+            "should call getLocationsByServiceCodes as part of the switchMap with the service codes from the form",
+            "should return null and should not call the api when observable searchTerm valueChanges emits",
+            "should filter locations based off string value and propertyNameFilter",
+            "should filter out selected locations",
+            "should not display duplicates based off the propertyNameFilter",
+            "should call get locations with the correct parameters",
+            "should accept letters, spaces, punctuation and navigation keys",
+            "should reject digits, symbols and unsupported navigation keys",
+            "should use keyCode when the keyboard event has no key",
+            "should prevent invalid input but leave valid input actionable",
+            "should set the selected location and emit the exact selected object",
+            "should emit when the location input changes"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "search requires three characters and cancels previous in-flight request" },
+        { "lane": "unit", "id": "service-code filtering excludes selected and duplicate locations" },
+        { "lane": "unit", "id": "reset and booking session inputs retain source behavior" },
+        { "lane": "unit", "id": "constructor uses the supplied location and session instances without copying" },
+        { "lane": "unit", "id": "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup" },
+        { "lane": "unit", "id": "input change emits both source events with the entered term" },
+        { "lane": "unit", "id": "lookup uses configured arguments and excludes previously selected locations" },
+        { "lane": "unit", "id": "service lookup handles empty search and filters by configured property" },
+        { "lane": "unit", "id": "lookup failure emits null and selection retains object identity" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "keyboard search presents and selects a location", "file": "tests/browser/search-location/search-location.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys", "file": "tests/browser/search-location/search-location.spec.mjs" } }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-location",
+        "@hmcts/rpx-xui-core-lib/reference/locations"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core unit contracts exercise the public component and collaborators, including the exact five-argument BOOKING_AND_BASE lookup with stored IA and CIVIL locations; Chromium contracts prove the rendered searchable control and selection. This is scenario-level evidence, not one-to-one count or complete file parity. Core intentionally permits digits while the pinned source rejects them, so keyboard parity remains an owner decision.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+        "tests/search-location/search-location.test.mjs",
+        "tests/browser/search-location/search-location.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib SearchLocation maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Direct SearchLocation template input-to-handler wiring remains unproven by an assertion equivalent to the upstream spy tests.",
+        "The pinned legacy keyboard rules reject digits and several keys and exercise keyCode fallback; Core intentionally allows digits in its rendered browser contract, so the difference requires CommonLib owner acceptance before parity can be claimed.",
+        "This scenario cross-reference does not establish exact parity for every assertion in the source spec, real-consumer integration, backend behavior or human accessibility acceptance."
+      ]
+    },
+    {
       "id": "toolkit-case-edit-submit-action-state",
       "family": "toolkit",
       "contract": "Case edit review preserves summary ordering and read-only rules, and prevents duplicate navigation or submission while an event request is in flight.",
@@ -12536,6 +13493,61 @@
         "The 55 active source cases still need a stable case-by-case reconciliation; duplicate source titles prevent treating grouped scenarios as a one-to-one count.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
+    },
+    {
+      "id": "common-tab-component-scenario-parity",
+      "family": "common",
+      "contract": "CommonLib TabComponent creates tabs from supplied items, renders none for an empty list and forwards the selected change event unchanged.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "66221c8d8e0b5876cb2a87313107ac68f1020acf27046591aa6750a607a338b3",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "creates the component",
+            "renders one material tab for each supplied item",
+            "renders no material tabs when the item list is empty",
+            "forwards the selected tab change event unchanged"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "tabs render no material tabs when the item list is empty",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "tabs translate labels and emit the selected index and tab on keyboard navigation",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/tabs"],
+      "disposition": "reuse",
+      "rationale": "The four source assertions map to Core's rendered tab host and exact event forwarding test. The two rendered journeys and unit contract distribute coverage by behavior rather than one-to-one file parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
+        "projects/core-lib/ui/tabs/tab.component.ts",
+        "apps/test-host/commonlib-primitives.ts",
+        "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
+        "tests/editor/commonlib-tabs-parity.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib UI maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Real application imports, integration behavior, deployed evidence and human accessibility acceptance remain outstanding."]
     }
   ]
 }

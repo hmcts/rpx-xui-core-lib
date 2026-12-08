@@ -60,6 +60,7 @@
       "service-code filtering excludes selected and duplicate locations",
       "reset and booking session inputs retain source behavior",
       "constructor uses the supplied location and session instances without copying",
+      "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup",
       "input change emits both source events with the entered term",
       "lookup uses configured arguments and excludes previously selected locations",
       "service lookup handles empty search and filters by configured property",
@@ -105,10 +106,12 @@
       "initialization retains the legacy parent group update and validation emissions",
       "a retained control drives lookup events until component destruction",
       "recreating a component retains parent-owned state and leaves only the new subscription active",
+      "let directive exposes and updates both template context aliases",
       "task-name selection preserves the source control and event contract",
       "task-name cancels earlier response when input changes",
       "work-type cancels earlier response when input changes",
       "disabling work-type clears all selected values",
+      "disabling work-type resets search and clears the disabled state",
       "task-name reports request failure and can search again",
       "task-name reuses an existing parent control on recreation",
       "task-name handles synchronous malformed cache and recovers on next input",
@@ -145,7 +148,7 @@
       "CCD pagination preserves its Toolkit input defaults",
       "CCD pagination coerces false string inputs to false",
       "generic pagination retains the null payload on both public outputs",
-      "user-list and standalone HMCTS pagination share one component identity",
+      "user-list and standalone HMCTS pagination share one component identity and preserve exact outputs",
       "both pagination entries allow a caller to distinguish navigation landmarks",
       "postcode parser preserves RD06 address line placement and country metadata",
       "postcode parser removes absent fields and shifts formatted lines upward",
@@ -231,6 +234,7 @@
       "invitation and standalone form-group entries share their wrapper and fieldset classes",
       "date, form-group, form-label and input entries share their canonical fieldset and label classes",
       "the standalone host-removal directive preserves the existing selector",
+      "host-removal moves children out in order and removes an empty host",
       "single checkbox has an independent entry and preserves its CommonLib form contract",
       "Invitation preserves the checkbox public API by re-exporting the shared class",
       "Google Analytics initializes one external script and queues the original configuration without inline markup",
@@ -292,6 +296,7 @@
       "case selection uses the configured row ID when case_id is absent",
       "a filter stream can refresh its owner-scoped snapshot after user details load",
       "max-selected validation accepts an empty selection and reports only selections above the limit",
+      "checkbox utility contracts count truthy selections and project only available option keys",
       "changing a field clears every value in a dependent checkbox FormArray",
       "template condition checks do not emit form changes that clear the submitted state",
       "an invalid role pattern skips only its own message",
@@ -301,7 +306,8 @@
       "judicial display name uses name and email when fullName is absent",
       "work-type keyboard guard allows letters and blocks numeric input",
       "work-type keyboard guard allows normal editing and autocomplete navigation keys",
-      "work-type keyboard guard falls back to alphabetic and numeric key codes"
+      "work-type keyboard guard falls back to alphabetic and numeric key codes",
+      "terms display delegates HTML sanitization with the HTML security context"
     ]
   },
   "browser": {
@@ -1917,6 +1923,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "tabs render no material tabs when the item list is empty",
+        "feature": "commonlib-primitives",
+        "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "tabs translate labels and emit the selected index and tab on keyboard navigation",
         "feature": "commonlib-primitives",
         "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
@@ -2337,6 +2349,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "HMCTS contract pagination caps the visible page window at maxSize",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "HMCTS contract pagination exposes first, middle and final ranges",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"
@@ -2398,6 +2416,12 @@
       {
         "projectName": "chromium",
         "title": "sharing cancellation preserves a pending addition on another case",
+        "feature": "selected-cases",
+        "file": "tests/browser/selected-cases/share-case.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "sharing confirmation shows an empty-state message and hides the case list and confirm action",
         "feature": "selected-cases",
         "file": "tests/browser/selected-cases/share-case.spec.mjs"
       },
@@ -5624,6 +5648,7 @@
       "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
       "case sharing rendered components renders and removes a deselected case through the host state contract",
       "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
+      "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
       "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
       "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page",
       "case sharing rendered components selects an assigned person through the rendered remove-from-all-cases control",
@@ -5968,7 +5993,8 @@
       "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
       "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
       "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
-      "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
+      "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
+      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
     ]
   },
   "cookieBannerUnit": {

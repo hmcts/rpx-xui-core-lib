@@ -36,6 +36,7 @@ test('sharing requires a change and adds a selected user', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/confirmation$/);
   await expect(page.getByRole('heading', { name: 'Confirm sharing' })).toBeVisible();
+  await expect(page.locator('#summarySections')).toHaveCount(1);
   await expect(page.locator('#casesToConfirm')).toContainText('sam@example.invalid');
 });
 
@@ -53,6 +54,14 @@ test('sharing cancellation returns to the case list without losing a pending add
   if (await button.getAttribute('aria-expanded') === 'false') await button.click();
   await expect(page.getByText('Sam Example', { exact: true })).toBeVisible();
   await expect(page.getByText('To be added')).toBeVisible();
+});
+
+test('sharing confirmation shows an empty-state message and hides the case list and confirm action', async ({ page }) => {
+  await page.goto('/confirmation?empty=1');
+  await expect(page.getByRole('heading', { name: 'Confirm sharing' })).toBeVisible();
+  await expect(page.locator('#casesToConfirm #noCaseDisplay')).toHaveText('No cases to display.');
+  await expect(page.locator('#summarySections')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Confirm' })).toHaveCount(0);
 });
 
 test('sharing user lookup has its visible label and accessible description', async ({ page }) => {

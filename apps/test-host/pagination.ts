@@ -81,10 +81,11 @@ import { PaginationModule as CcdPaginationModule } from '@hmcts/rpx-xui-core-lib
   </main>`,
 })
 class PaginationGallery {
-  readonly hmctsContractMode = new URL(window.location.href).searchParams.get('hmctsContract') === 'true';
+  readonly hmctsContractMode = ['hmctsContract', 'hmctsWindow'].some((key) => new URL(window.location.href).searchParams.has(key));
+  readonly hmctsWindowMode = new URL(window.location.href).searchParams.get('hmctsWindow') === 'true';
   readonly items = Array.from({ length: 25 }, (_, index) => `Synthetic item ${index + 1}`);
   ccdItems = Array.from({ length: 25 }, (_, index) => `CCD item ${index + 1}`);
-  hmctsContractItems = Array.from({ length: 25 }, (_, index) => `HMCTS contract item ${index + 1}`);
+  hmctsContractItems = Array.from({ length: this.hmctsWindowMode ? 95 : 25 }, (_, index) => `HMCTS contract item ${index + 1}`);
   readonly singleItem = ['Single synthetic item'];
   emptyItems = ['Synthetic result'];
   ccdPage = 1;
@@ -98,7 +99,7 @@ class PaginationGallery {
   hmctsContractBoundsPage = 0;
   readonly hmctsContractId = 'hmcts-contract-list';
   readonly hmctsContractPageSize = 10;
-  readonly hmctsContractMaxSize = 7;
+  readonly hmctsContractMaxSize = this.hmctsWindowMode ? 3 : 7;
   hmctsContractShowPageNumbers = true;
   hmctsContractShowResultCount = true;
   lastEvent = 'none';

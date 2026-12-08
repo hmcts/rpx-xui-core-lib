@@ -8,7 +8,7 @@ import type { TCDocument } from '@hmcts/rpx-xui-core-lib/terms/models';
   <main><button (click)="html()">HTML</button><button (click)="plain()">Plain text</button>
   <button (click)="unsupported()">Unsupported</button><button (click)="traceSanitizer()">Trace sanitizer</button><button (click)="translations.language = 'cy'">Cymraeg</button>
   <button (click)="translations.language = 'en'">English</button>
-  <xuilib-terms-and-conditions [document]="document" /><output data-testid="sanitized-input">{{ sanitizedInput }}</output></main>` })
+  <xuilib-terms-and-conditions [document]="document" /><xuilib-tc-display-html><p data-testid="projected-html"><strong>Projected terms</strong></p></xuilib-tc-display-html><xuilib-tc-display-plain><p data-testid="projected-plain"><strong>Projected text</strong></p></xuilib-tc-display-plain><output data-testid="sanitized-input">{{ sanitizedInput }}</output></main>` })
 class TermsDisplayGallery {
   @ViewChild(TermsAndConditionsComponent) component!: TermsAndConditionsComponent;
   sanitizedInput = '';

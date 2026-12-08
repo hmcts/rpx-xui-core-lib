@@ -1499,6 +1499,7 @@
           "service-code filtering excludes selected and duplicate locations",
           "reset and booking session inputs retain source behavior",
           "constructor uses the supplied location and session instances without copying",
+          "BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup",
           "input change emits both source events with the entered term",
           "lookup uses configured arguments and excludes previously selected locations",
           "service lookup handles empty search and filters by configured property"
@@ -1559,6 +1560,9 @@
     {
       "feature": "Terms display",
       "contracts": {
+        "unit": [
+          "terms display delegates HTML sanitization with the HTML security context"
+        ],
         "browser": [
           {
             "projectName": "chromium",
@@ -1963,10 +1967,12 @@
       "feature": "Task and work-type lookups",
       "contracts": {
         "unit": [
+          "let directive exposes and updates both template context aliases",
           "task-name selection preserves the source control and event contract",
           "task-name cancels earlier response when input changes",
           "work-type cancels earlier response when input changes",
           "disabling work-type clears all selected values",
+          "disabling work-type resets search and clears the disabled state",
           "task-name reports request failure and can search again",
           "task-name reuses an existing parent control on recreation",
           "task-name handles synchronous malformed cache and recovers on next input",
@@ -3615,6 +3621,11 @@
             "projectName": "chromium",
             "title": "selected cases gallery starts without Angular routing errors",
             "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing confirmation shows an empty-state message and hides the case list and confirm action",
+            "feature": "selected-cases"
           }
         ],
         "package": [
@@ -3625,6 +3636,7 @@
           "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
           "case sharing rendered components renders and removes a deselected case through the host state contract",
           "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
+          "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
           "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
           "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page",
           "case sharing rendered components selects an assigned person through the rendered remove-from-all-cases control",
@@ -3817,7 +3829,7 @@
           "CCD pagination preserves its Toolkit input defaults",
           "CCD pagination coerces false string inputs to false",
           "generic pagination retains the null payload on both public outputs",
-          "user-list and standalone HMCTS pagination share one component identity",
+          "user-list and standalone HMCTS pagination share one component identity and preserve exact outputs",
           "both pagination entries allow a caller to distinguish navigation landmarks"
         ],
         "browser": [
@@ -3878,6 +3890,11 @@
           {
             "projectName": "chromium",
             "title": "CCD pagination exposes the current page as non-interactive current-page text"
+          },
+          {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination caps the visible page window at maxSize",
+            "feature": "pagination"
           },
           {
             "projectName": "chromium",
@@ -4381,6 +4398,7 @@
           "skill groups sort by English alphabetic order regardless of letter case",
           "known person and task values update only declared controls and the task clear sentinel empties task fields",
           "max-selected validation accepts an empty selection and reports only selections above the limit",
+          "checkbox utility contracts count truthy selections and project only available option keys",
           "changing a field clears every value in a dependent checkbox FormArray",
           "template condition checks do not emit form changes that clear the submitted state"
         ],
@@ -4596,7 +4614,8 @@
           "file upload retains legacy label sizing and reload default",
           "invitation and standalone form-group entries share their wrapper and fieldset classes",
           "date, form-group, form-label and input entries share their canonical fieldset and label classes",
-          "the standalone host-removal directive preserves the existing selector"
+          "the standalone host-removal directive preserves the existing selector",
+          "host-removal moves children out in order and removes an empty host"
         ],
         "browser": [
           {
@@ -4821,6 +4840,9 @@
     {
       "feature": "CommonLib UI primitives",
       "contracts": {
+        "editorUnit": [
+          "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+        ],
         "browser": [
           {
             "projectName": "chromium",
@@ -4830,6 +4852,11 @@
           {
             "projectName": "chromium",
             "title": "let directive renders false and zero values rather than treating them as conditions",
+            "feature": "commonlib-primitives"
+          },
+          {
+            "projectName": "chromium",
+            "title": "tabs render no material tabs when the item list is empty",
             "feature": "commonlib-primitives"
           },
           {

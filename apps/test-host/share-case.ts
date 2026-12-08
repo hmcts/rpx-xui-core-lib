@@ -41,7 +41,7 @@ class ShareCaseFixtureState {
   ];
   readonly delayed = new URLSearchParams(window.location.search).has('delayed');
   users = this.delayed ? null as unknown as typeof this.availableUsers : this.availableUsers;
-  readonly cases = new BehaviorSubject<SharedCase[]>([
+  readonly cases = new BehaviorSubject<SharedCase[]>(new URLSearchParams(window.location.search).has('empty') ? [] : [
     {
       caseId: 'case-one',
       caseTitle: 'Synthetic case',
