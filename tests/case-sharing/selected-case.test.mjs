@@ -59,6 +59,26 @@ test('selected case actions use the same state and forward emitted changes', asy
   list.ngOnDestroy();
 });
 
+test('selected case canCancel allows cancelling a pending share', async () => {
+  const state = new CaseSharingStateService();
+  const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
+  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', pendingShares: [user] }]);
+  const component = new SelectedCaseComponent(state);
+  component.ngOnInit();
+  assert.equal(await firstValueFrom(component.canCancel('case-one', user)), true);
+  component.ngOnDestroy();
+});
+
+test('selected case canCancel allows cancelling a pending unshare', async () => {
+  const state = new CaseSharingStateService();
+  const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
+  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', pendingUnshares: [user] }]);
+  const component = new SelectedCaseComponent(state);
+  component.ngOnInit();
+  assert.equal(await firstValueFrom(component.canCancel('case-one', user)), true);
+  component.ngOnDestroy();
+});
+
 test('list forwards selection and confirmation displays pending changes only', () => {
   const state = new CaseSharingStateService();
   const selectedCase = { caseId: 'case-one', caseTitle: 'Case' };

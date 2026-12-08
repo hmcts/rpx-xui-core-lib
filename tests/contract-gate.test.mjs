@@ -134,6 +134,8 @@ const unitNames = [
   "case sharing projects public fields and preserves legacy nested references",
   "case sharing updates current state eagerly and does not require a host echo",
   "case sharing unshares and cancels only the selected case",
+  "selected case canCancel allows cancelling a pending share",
+  "selected case canCancel allows cancelling a pending unshare",
   "case sharing removes a case only when more than one exists",
   "case sharing DI supports one instance with a synthetic alias",
   "case sharing removal emits a new array and ignores a missing case id",
