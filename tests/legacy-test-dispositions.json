@@ -2852,11 +2852,13 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "sourceSpecSha256": "4f931ae541e81cb424470c80baf11e183ba121c9e7392b3a2ae3efd389fee259",
           "scenarios": [
             "should delete fields of a collection of Document types",
             "should delete fields of a MultiSelectList type",
             "should delete fields of a Document type",
             "should map array values to null, retaining any keys for object values",
+            "should not map array values to null when array is empty",
             "should delete the field of a DynamicList type"
           ]
         }
