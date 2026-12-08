@@ -516,6 +516,23 @@ describe('Case flag writer migration contract', () => {
     expect(multipageComponentStateService.setJourneyState).toHaveBeenCalledOnce();
   });
 
+  it('leaves primitive case-field values unchanged when formatted values are present', () => {
+    const writer = Object.create(WriteCaseFlagFieldComponent.prototype) as WriteCaseFlagFieldComponent;
+    const fields = [
+      { value: 'Yes', formatted_value: 'Yes' },
+      { value: 5, formatted_value: { label: 'five' } },
+      { value: { status: 'old' }, formatted_value: 'display value' }
+    ];
+
+    writer.validateCaseFields(fields);
+
+    expect(fields).toEqual([
+      { value: 'Yes', formatted_value: 'Yes' },
+      { value: 5, formatted_value: { label: 'five' } },
+      { value: { status: 'old' }, formatted_value: 'display value' }
+    ]);
+  });
+
   it('submits a selected new flag with persisted details and retains the snapshot for retry', () => {
     const persistedDetails = [
       { id: 'persisted-1', value: { name: 'Existing concern one', status: 'Active' } },

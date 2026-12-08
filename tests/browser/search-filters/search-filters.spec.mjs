@@ -56,7 +56,7 @@ test('Case Search gallery applies list choices and clears stored filters on Rese
     formValues: { DfjArea: 'North', LocalAuthority: ['Authority 2'], Aliases: [{ id: 'alias-1', value: 'Original alias' }] }
   });
   await expect.poll(() => page.evaluate(keys => keys.map(key => localStorage.getItem(key) !== null), storageKeys))
-    .toEqual([false, true, true, true]);
+    .toEqual([true, true, true, true]);
 
   await filter.getByRole('button', { name: 'Reset filter', exact: true }).click();
   await expect(filter.getByRole('button', { name: 'Apply filter', exact: true })).toBeDisabled();

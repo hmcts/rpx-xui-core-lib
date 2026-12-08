@@ -238,7 +238,8 @@ export class WriteCaseFlagFieldComponent extends AbstractFieldWriteJourneyCompon
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   validateCaseFields(caseFields: any[]) {
     caseFields.forEach((field: { formatted_value?: Record<string, unknown>; value: Record<string, unknown> }) => {
-      if (field.formatted_value) {
+      if (field.value && typeof field.value === 'object' && !Array.isArray(field.value) &&
+        field.formatted_value && typeof field.formatted_value === 'object' && !Array.isArray(field.formatted_value)) {
         if (field.value === field.formatted_value) {
           field.value = { ...field.value };
         }
