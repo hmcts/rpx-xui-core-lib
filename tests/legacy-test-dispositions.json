@@ -263,13 +263,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core unit and rendered confirmation contracts cover the absent pending-change state and the visible block when pending additions or removals exist. The source spec only asserts these visibility branches; this does not reconcile the surrounding row content or routing behavior."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case-list/selected-case-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core unit contracts cover selected-case unselection, the synchronizeStore output, caseId tracking, shared-state updates, case count and subscription teardown; the source assertions now have direct coverage."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
@@ -12962,6 +12962,88 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This maps one active source scenario; the other 51 cases remain unassessed."
+      ]
+    },
+    {
+      "id": "common-selected-case-list-scenario-parity",
+      "family": "common",
+      "contract": "SelectedCaseList emits the selected case when unselected, tracks cases by caseId and forwards store synchronization events.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/selected-case-list/selected-case-list.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d78e64a5268c60d5cff64e68d46ade77938889531c4fb940ca6795a0119a87ea",
+          "scenarios": [
+            "should unselect the supplied case",
+            "should synchronize the store with the supplied cases",
+            "should track by case id"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "list forwards selection and confirmation displays pending changes only" },
+        { "lane": "unit", "id": "SelectedCaseListComponent stops listening to shared state when destroyed" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/selected-case"
+      ],
+      "disposition": "redesign",
+      "rationale": "The existing Core list unit contract verifies unselection and the state update/case count behavior; rendered case-sharing coverage exercises the selected case within the full flow. The list is part of the selected-case selective entry. No one-to-one test count is claimed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case-list/selected-case-list.component.spec.ts",
+        "tests/case-sharing/selected-case.test.mjs",
+        "tests/browser/selected-cases/selected-cases.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib case-sharing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The upstream spec's full Angular template rendering and consumer wiring remain outside this focused unit cross-reference."
+      ]
+    },
+    {
+      "id": "common-selected-case-confirm-scenario-parity",
+      "family": "common",
+      "contract": "The selected-case confirmation block is hidden without pending changes and shown when pending additions or removals exist.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d2cb41e834088cfb0464c23b08b30da516b8effaef96b618ffddef0413a86f82",
+          "scenarios": [
+            "should not show user access block without pending changes",
+            "should show user access block for a pending unshare"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "list forwards selection and confirmation displays pending changes only" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/selected-case"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core checks pending additions and removals and the no-change state through unit and rendered confirmation contracts. This is a narrow scenario mapping to the two assertions in this source spec, not coverage of the complete selected-case confirmation journey.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case-confirm/selected-case-confirm.component.spec.ts",
+        "tests/case-sharing/selected-case.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib case-sharing maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Rendered access-row content, links and navigation behavior require separate source and consumer reconciliation."
       ]
     },
     {
