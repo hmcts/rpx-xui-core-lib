@@ -44,18 +44,19 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@eslint/config-array@npm:0.23.7/minimatch': '11.0.10',
     '@typescript-eslint/typescript-estree@npm:8.72.2/minimatch': '11.0.10',
     'dompurify@npm:^3.3.3': 'npm:dompurify@3.5.1',
-    '@npmcli/package-json@npm:7.0.5/glob': '14.0.7',
-    'cacache@npm:20.0.4/glob': '14.0.7',
+    'ngx-editor@npm:19.0.0-beta.1/prosemirror-history': '1.5.3',
+    '@npmcli/package-json@npm:7.0.5/glob': '14.0.8',
+    'cacache@npm:20.0.4/glob': '14.0.8',
     'ignore-walk@npm:8.0.0/minimatch': '11.0.10',
     '@tufjs/models@npm:4.1.0/minimatch': '11.0.10',
-    'glob@npm:^7.1.3': '14.0.7',
-    'glob@npm:^7.1.4': '14.0.7',
-    'glob@npm:^7.2.3': '14.0.7',
+    'glob@npm:^7.1.3': '14.0.8',
+    'glob@npm:^7.1.4': '14.0.8',
+    'glob@npm:^7.2.3': '14.0.8',
     'glob@npm:14.0.7/minimatch': '11.0.10',
-    '@jest/reporters@npm:30.5.2/glob': '14.0.7',
-    'jest-config@npm:30.5.2/glob': '14.0.7',
-    'jest-runtime@npm:30.5.2/glob': '14.0.7',
-    'test-exclude@npm:7.0.2/glob': '14.0.7',
+    '@jest/reporters@npm:30.5.2/glob': '14.0.8',
+    'jest-config@npm:30.5.2/glob': '14.0.8',
+    'jest-runtime@npm:30.5.2/glob': '14.0.8',
+    'test-exclude@npm:7.0.2/glob': '14.0.8',
     'test-exclude@npm:7.0.2/minimatch': '11.0.10',
     'jest-config@npm:30.5.2/deepmerge': 'npm:@shivammathur/deepmerge@4.3.2',
     'ngx-markdown@npm:20.1.0/katex': '0.19.1',
@@ -76,15 +77,15 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   });
   for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.10');
   assert.equal(require(pacote.resolve('tar/package.json')).version, '8.0.4');
-  assert.equal(packageJson('glob/package.json').version, '14.0.7');
+  assert.equal(packageJson('glob/package.json').version, '14.0.8');
   const cache = createRequire(pacote.resolve('cacache'));
-  assert.equal(cache('glob/package.json').version, '14.0.7');
+  assert.equal(cache('glob/package.json').version, '14.0.8');
   const runScript = createRequire(pacote.resolve('@npmcli/run-script'));
   const scriptPackageJson = createRequire(runScript.resolve('@npmcli/package-json'));
-  assert.equal(scriptPackageJson('glob/package.json').version, '14.0.7');
+  assert.equal(scriptPackageJson('glob/package.json').version, '14.0.8');
   const nodeWorkspace = createRequire(new URL('../projects/core-lib/node/package.json', import.meta.url));
   for (const parent of ['@jest/reporters', 'jest-config', 'jest-runtime', 'test-exclude']) {
-    assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.7');
+    assert.equal(createRequire(nodeWorkspace.resolve(parent))('glob/package.json').version, '14.0.8');
   }
   assert.equal(createRequire(nodeWorkspace.resolve('test-exclude'))('minimatch/package.json').version, '11.0.10');
   const patchedMerge = createRequire(nodeWorkspace.resolve('jest-config'))('deepmerge/package.json');
@@ -95,7 +96,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     createRequire(createRequire(require.resolve('zip-stream/package.json')).resolve('archiver-utils/package.json')),
   ];
   for (const parent of legacyGlobConsumers) {
-    assert.equal(parent('glob/package.json').version, '14.0.7');
+    assert.equal(parent('glob/package.json').version, '14.0.8');
     assert.equal(parent('minimatch/package.json').version, '11.0.10');
   }
 });
@@ -193,7 +194,7 @@ test('cacache verifies and removes only its own indexed and content cache trees'
   await mkdir(sibling);
   await writeFile(join(sibling, 'sentinel'), 'outside cache');
   const cacheRequire = createRequire(pacote.resolve('cacache'));
-  assert.equal(cacheRequire('glob/package.json').version, '14.0.7');
+  assert.equal(cacheRequire('glob/package.json').version, '14.0.8');
   const cacache = pacote('cacache');
   const kept = await cacache.put(cache, 'retained', 'retained content');
   const orphan = await cacache.put(cache, 'removed', 'orphan content');

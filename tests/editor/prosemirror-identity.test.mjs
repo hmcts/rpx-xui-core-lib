@@ -18,6 +18,12 @@ test('editor dependencies resolve the same ProseMirror model as the library', ()
   verify(modelResolutions(rootRequire, ['ngx-editor', 'prosemirror-state', 'prosemirror-commands', 'prosemirror-schema-list']));
 });
 
+test('ngx-editor history and Core toolbar commands share one ProseMirror plugin instance', () => {
+  const rootRequire = createRequire(new URL('../../package.json', import.meta.url));
+  const editorRequire = createRequire(rootRequire.resolve('ngx-editor'));
+  assert.equal(editorRequire.resolve('prosemirror-history'), rootRequire.resolve('prosemirror-history'));
+});
+
 test('packed consumer ProseMirror resolutions match its declared versions', async () => {
   const consumer = JSON.parse(await readFile(new URL('../fixtures/package/package.json', import.meta.url), 'utf8'));
   for (const dependency of prosemirrorPackages) {
