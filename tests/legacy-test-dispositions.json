@@ -245,8 +245,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "A scenario-level Core cross-reference now covers search thresholds and cancellation, service-code filtering, booking inputs, keyboard rules, selection identity and change events. The legacy assertions for exact BOOKING_AND_BASE/CIVIL augmentation and template wiring still need direct reconciliation."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/search-service/search-service.component.spec.ts",
@@ -12962,6 +12962,71 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This maps one active source scenario; the other 51 cases remain unassessed."
+      ]
+    },
+    {
+      "id": "common-search-location-scenario-parity",
+      "family": "common",
+      "contract": "SearchLocation preserves minimum-term lookup behavior, service-code filtering, booking inputs, keyboard validation, selected-location identity and public search events.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "b82bb9ddb0c75037de1dcedc1d254fc57a137c75c4472fdbaed0503c94727f39",
+          "scenarios": [
+            "should emit value from searchTermFormControl when touching the input",
+            "should emit locationTermSearchInputChanged when filteredList$ emits",
+            "should return null and should not call the api when input characters are less then three",
+            "should call getLocationsByServiceCodes as part of the switchMap with the service codes from the form",
+            "should return null and should not call the api when observable searchTerm valueChanges emits",
+            "should filter locations based off string value and propertyNameFilter",
+            "should filter out selected locations",
+            "should not display duplicates based off the propertyNameFilter",
+            "should call get locations with the correct parameters",
+            "should accept letters, spaces, punctuation and navigation keys",
+            "should reject digits, symbols and unsupported navigation keys",
+            "should use keyCode when the keyboard event has no key",
+            "should prevent invalid input but leave valid input actionable",
+            "should set the selected location and emit the exact selected object",
+            "should emit when the location input changes"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "search requires three characters and cancels previous in-flight request" },
+        { "lane": "unit", "id": "service-code filtering excludes selected and duplicate locations" },
+        { "lane": "unit", "id": "reset and booking session inputs retain source behavior" },
+        { "lane": "unit", "id": "constructor uses the supplied location and session instances without copying" },
+        { "lane": "unit", "id": "input change emits both source events with the entered term" },
+        { "lane": "unit", "id": "lookup uses configured arguments and excludes previously selected locations" },
+        { "lane": "unit", "id": "service lookup handles empty search and filters by configured property" },
+        { "lane": "unit", "id": "lookup failure emits null and selection retains object identity" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "keyboard search presents and selects a location", "file": "tests/browser/search-location/search-location.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys", "file": "tests/browser/search-location/search-location.spec.mjs" } }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-location",
+        "@hmcts/rpx-xui-core-lib/reference/locations"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core unit contracts exercise the public component and service collaborators; Chromium contracts prove the actual searchable control, user-level keyboard behavior and selection. This is a scenario-level cross-reference, not a claim of one-to-one count or complete file parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
+        "tests/search-location/search-location.test.mjs",
+        "tests/browser/search-location/search-location.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib SearchLocation maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Direct SearchLocation template input-to-handler wiring remains unproven by an assertion equivalent to the upstream spy tests.",
+        "Core browser tests cover user keyboard behavior, but the legacy keyCode fallback and direct removeInvalidString method contract are not independently asserted.",
+        "The upstream BOOKING_AND_BASE path that adds CIVIL locations and its exact getAllLocations arguments remain unasserted in Core; booking/session input cases cover only the mapped branches.",
+        "This scenario cross-reference does not establish exact parity for every assertion in the source spec, real-consumer integration, backend behavior or human accessibility acceptance."
       ]
     },
     {
