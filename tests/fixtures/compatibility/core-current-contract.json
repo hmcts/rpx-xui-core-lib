@@ -99,7 +99,7 @@
     "ngx-markdown@npm:20.1.0/katex": "0.19.1",
     "mermaid@npm:11.17.2/katex": "0.19.1",
     "exceljs@npm:4.4.0/uuid": "11.1.1",
-    "rimraf@npm:2": "patch:rimraf@npm%3A2.7.1#~/.yarn/patches/rimraf-npm-2.7.1-9a71f3cc37.patch",
+    "exceljs@npm:4.4.0/unzipper": "0.12.5",
     "lmdb": "3.5.12",
     "@lmdb/lmdb-darwin-arm64": "3.5.12",
     "@lmdb/lmdb-darwin-x64": "3.5.12",
