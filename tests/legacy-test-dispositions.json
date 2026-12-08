@@ -209,8 +209,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter-utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core Generic Filter component contracts exercise the source utility boundaries: empty and below-minimum values, truthy selection counts, exact and excessive maxima, and option-key projection that omits falsey or unmatched indexes."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
@@ -9988,6 +9988,49 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/generic-filter/generic-filter.component.spec.ts",
         "tests/browser/generic-filter/generic-filter.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-generic-filter-selection-utilities",
+      "family": "common",
+      "contract": "Generic Filter validators count truthy selected values at minimum and maximum boundaries, and selection projection returns only keys for truthy option indexes.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/generic-filter/generic-filter-utils.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
+          "scenarios": [
+            "accepts a populated value at the minimum",
+            "rejects an empty value and values below the minimum",
+            "counts only truthy selected values",
+            "accepts a populated value at the maximum",
+            "rejects values above the maximum",
+            "returns option keys at truthy value indexes",
+            "omits falsey indexes and ignores values without an option"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "checkbox utility contracts count truthy selections and project only available option keys"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core component test runs the same validator and projection helpers through the public GenericFilterComponent contract, including empty/below-minimum, truthy counts, exact/excessive maximum, falsey indexes, and a truthy value beyond the option list.",
+      "evidence": [
+        "tests/generic-filter/generic-filter.test.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],

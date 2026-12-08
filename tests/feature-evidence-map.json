@@ -4380,6 +4380,7 @@
           "skill groups sort by English alphabetic order regardless of letter case",
           "known person and task values update only declared controls and the task clear sentinel empties task fields",
           "max-selected validation accepts an empty selection and reports only selections above the limit",
+          "checkbox utility contracts count truthy selections and project only available option keys",
           "changing a field clears every value in a dependent checkbox FormArray",
           "template condition checks do not emit form changes that clear the submitted state"
         ],

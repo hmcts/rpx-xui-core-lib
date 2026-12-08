@@ -170,6 +170,34 @@ test('max-selected validation accepts an empty selection and reports only select
   assert.deepEqual(givenErrors.value, [{ name: 'roles', error: 'At most one role' }]);
 });
 
+test('checkbox utility contracts count truthy selections and project only available option keys', () => {
+  const options = [option('IA'), option('CIVIL'), option('SSCS')];
+  const { component } = fixture([
+    makeField('checkbox', 'selected', { options, minSelected: 2, maxSelected: 2 }),
+    makeField('checkbox', 'unbounded', { options }),
+    makeField('checkbox', 'empty', { options }),
+  ]);
+  const selected = component.form.get('selected');
+  selected.setValue([false, false, false]);
+  assert.deepEqual(selected.errors, { minlength: true });
+  selected.setValue([true, false, false]);
+  assert.deepEqual(selected.errors, { minlength: true });
+  selected.setValue([true, false, true]);
+  assert.equal(selected.errors, null);
+  const projected = component['getSelectedValues']({
+    selected: [true, false, true],
+    unbounded: [false, 0, undefined, true],
+    empty: [],
+  }, component.config);
+  assert.deepEqual(projected, [
+    { name: 'selected', value: ['IA', 'SSCS'] },
+    { name: 'unbounded', value: [] },
+    { name: 'empty', value: [] },
+  ]);
+  selected.setValue([true, true, true]);
+  assert.deepEqual(selected.errors, { maxLength: true });
+});
+
 test('changing a field clears every value in a dependent checkbox FormArray', () => {
   const trigger = makeField('radio', 'scope', { changeResetFields: ['roles'] });
   const { component } = fixture([
