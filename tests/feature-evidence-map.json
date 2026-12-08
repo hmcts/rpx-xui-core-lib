@@ -1098,6 +1098,7 @@
       "feature": "Role state, matching and dependency injection (unit contracts)",
       "contracts": {
         "roleUnit": [
+          "role state stores assigned roles and exposes them through the observable",
           "role state suppresses its initial null and emits each assigned array without copying",
           "both bridge directions reuse the chosen state in root and unshadowed child injectors",
           "a child role provider intentionally shadows root state and must be accounted for during cutover",
@@ -1111,6 +1112,7 @@
       "contracts": {
         "roleUnit": [
           "role guard waits for role state before allowing a matching route",
+          "role guard preserves the legacy creation, literal matching and denial contracts",
           "role guard preserves ALL and default ANY matching and redirects denied routes",
           "role guard reuses the RoleMatching enum exported by role-state"
         ],
@@ -1961,6 +1963,7 @@
       "feature": "Task and work-type lookups",
       "contracts": {
         "unit": [
+          "task-name selection preserves the source control and event contract",
           "task-name cancels earlier response when input changes",
           "work-type cancels earlier response when input changes",
           "disabling work-type clears all selected values",
