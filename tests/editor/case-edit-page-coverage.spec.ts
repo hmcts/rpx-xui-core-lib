@@ -453,7 +453,7 @@ describe('Case edit page migrated flow', () => {
     expect(data).toMatchObject({ event_data: { answer: 'yes', previous: 'also-yes' }, event_token: 'token-1', ignore_warning: true, case_reference: 'CASE-1' });
     expect(formValueService.filterCurrentPageFields).toHaveBeenCalledTimes(2);
     expect(validPageListCaseFieldsService.deleteNonValidatedFields).toHaveBeenCalledTimes(2);
-    expect(formValueService.removeUnnecessaryFields).toHaveBeenNthCalledWith(1, expect.any(Object), current.case_fields, true, false, false, current.case_fields);
+    expect(formValueService.removeUnnecessaryFields).toHaveBeenNthCalledWith(1, expect.any(Object), current.case_fields, true, true, false, current.case_fields);
   });
 
   it('handles trigger text and case labels with and without a summary destination', () => {
@@ -884,6 +884,61 @@ describe('Case edit page additional coverage contracts', () => {
     expect(component.caseEdit.error).toBeNull();
   });
 
+  it('omits nested user helper controls from the validation request while retaining declared user fields', () => {
+    const judicialField = { id: 'Judge', field_type: { type: 'JudicialUser' } };
+    const staffField = { id: 'Staff', field_type: { type: 'StaffUser' } };
+    const parentField = {
+      id: 'Parent', field_type: { type: 'Complex', complex_fields: [judicialField, staffField] }
+    };
+    const currentPage = { id: 'details', order: 1, case_fields: [parentField] };
+    const formValueService = new FormValueService(new FieldTypeSanitiser());
+    vi.spyOn(formValueService, 'sanitiseDynamicLists').mockImplementation(() => undefined);
+    const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
+      currentPage,
+      wizard: { pages: [currentPage] },
+      editForm: new FormGroup({ data: new FormGroup({ Parent: new FormGroup({
+        Judge: new FormGroup({ idamId: new FormControl('judge-id') }),
+        Judge_judicialUserControl: new FormControl({ fullName: 'Judge Name' }),
+        Staff: new FormGroup({ idamId: new FormControl('staff-id') }),
+        Staff_staffUserControl: new FormControl({ fullName: 'Staff Name' })
+      }) }) }),
+      eventTrigger: { event_token: 'token-1', case_fields: [parentField] },
+      caseEdit: { ignoreWarning: false, validPageList: [], caseDetails: null },
+      formValueService,
+      validPageListCaseFieldsService: { deleteNonValidatedFields: vi.fn() }
+    }) as CaseEditPageComponent;
+
+    const validationRequest = component.buildCaseEventData() as unknown as { data: Record<string, unknown>; event_data: Record<string, unknown> };
+
+    expect(validationRequest.data).toEqual({
+      Parent: { Judge: { idamId: 'judge-id' }, Staff: { idamId: 'staff-id' } }
+    });
+  });
+
+  it('omits nested JudicialUser helper identity from the saved draft', () => {
+    const saveDraft = vi.fn().mockReturnValue(of({ id: '13' }));
+    const judicialField = { id: 'Judge', field_type: { id: 'JudicialUser', type: 'JudicialUser' } };
+    const parentField = {
+      id: 'Parent', field_type: { id: 'Complex', type: 'Complex', complex_fields: [judicialField] }
+    };
+    const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
+      caseEdit: { saveDraft, ignoreWarning: false },
+      eventTrigger: { event_token: 'draft-token', can_save_draft: true, case_fields: [parentField] },
+      editForm: new FormGroup({ data: new FormGroup({ Parent: new FormGroup({
+        Judge: new FormGroup({ idamId: new FormControl('judge-id'), personalCode: new FormControl('judge-code') }),
+        Judge_judicialUserControl: new FormControl({ fullName: 'Judge Name', email: 'judge@example.test' })
+      }) }) }),
+      formValueService: new FormValueService(new FieldTypeSanitiser())
+    }) as CaseEditPageComponent;
+
+    component['saveDraft']();
+
+    expect(saveDraft).toHaveBeenCalledExactlyOnceWith({
+      data: { Parent: { Judge: { idamId: 'judge-id', personalCode: 'judge-code' } } },
+      event_token: 'draft-token', ignore_warning: false
+    });
+  });
+
   it('serializes draft saves and updates the latest data after the first draft id is returned', async () => {
     const firstSave = new Subject<{ id: string }>();
     const secondSave = new Subject<{ id: string }>();
@@ -892,7 +947,7 @@ describe('Case edit page additional coverage contracts', () => {
     const form = new FormGroup({ data: new FormGroup({ answer }) });
     const eventTrigger = {
       case_id: undefined as string | undefined, event_token: 'draft-token', can_save_draft: true,
-      case_fields: [] as unknown[], show_summary: true, show_event_notes: false
+      case_fields: [{ id: 'answer' }] as unknown[], show_summary: true, show_event_notes: false
     };
     const component = Object.assign(Object.create(CaseEditPageComponent.prototype), {
       caseEdit: { saveDraft, previous: vi.fn().mockResolvedValue(true), ignoreWarning: false, error: null,

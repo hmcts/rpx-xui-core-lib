@@ -704,6 +704,7 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
   private saveDraft() {
     if (this.eventTrigger.can_save_draft) {
       const draftCaseEventData: CaseEventData = this.formValueService.sanitise(this.editForm.value) as CaseEventData;
+      this.formValueService.clearNonCaseFields(draftCaseEventData.data, this.eventTrigger.case_fields);
       draftCaseEventData.event_token = this.eventTrigger.event_token;
       draftCaseEventData.ignore_warning = this.caseEdit.ignoreWarning;
       if (this.saveDraftInFlight) {
@@ -764,7 +765,7 @@ export class CaseEditPageComponent implements OnInit, AfterViewChecked, OnDestro
 
     // Get the CaseEventData for the current page.
     const pageFields: CaseField[] = this.currentPage.case_fields;
-    const pageEventData: CaseEventData = this.getFilteredCaseEventData(pageFields, formValue, true);
+    const pageEventData: CaseEventData = this.getFilteredCaseEventData(pageFields, formValue, true, true);
 
     // Get the CaseEventData for the entire form (all pages).
     const allCaseFields = this.getCaseFieldsFromCurrentAndPreviousPages();
