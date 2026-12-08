@@ -310,13 +310,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-html/tc-display-html.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "61f10061aa7887d5973dd7b70889aea673c83640894631c2f3d991e21167d335",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Core browser evidence constructs the HTML projection and directly asserts projected content remains a child of the public component without an extra wrapper, alongside sanitization. See the HTML projection ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-plain/tc-display-plain.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "93df77471dde5a7a208b34a5bc0088a997c3d73561d2d32ad0f639fb2cccdc6c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "Core browser evidence constructs the plain-text projection and directly asserts supplied child content remains intact without an extra wrapper. See the plain-text projection ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/terms-and-conditions.component.spec.ts",
@@ -13081,6 +13085,64 @@
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
         "tests/terms/terms-confirmation.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib terms capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-terms-html-projection-contract",
+      "family": "common",
+      "contract": "Terms HTML projection preserves supplied child markup without adding a wrapper.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-html/tc-display-html.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "61f10061aa7887d5973dd7b70889aea673c83640894631c2f3d991e21167d335",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should project supplied terms content without adding a wrapper"]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "terms display renders sanitized HTML and excludes unsafe attributes", "file": "tests/browser/terms-display/terms-display.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/terms/display"],
+      "disposition": "redesign",
+      "rationale": "The browser contract renders a direct projected p/strong child under xuilib-tc-display-html and verifies it without an intermediate wrapper; the same journey checks sanitized terms content.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-html/tc-display-html.component.spec.ts",
+        "apps/test-host/terms-display.ts",
+        "tests/browser/terms-display/terms-display.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib terms capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "common-terms-plain-projection-contract",
+      "family": "common",
+      "contract": "Terms plain-text projection preserves supplied child markup without adding a wrapper.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-plain/tc-display-plain.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "93df77471dde5a7a208b34a5bc0088a997c3d73561d2d32ad0f639fb2cccdc6c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should create"]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "terms display treats plain text as text and handles unsupported MIME types", "file": "tests/browser/terms-display/terms-display.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/terms/display"],
+      "disposition": "redesign",
+      "rationale": "The browser contract constructs the plain-text projection and directly verifies a supplied child element remains intact as a direct child, while also checking text terms render as text.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/terms-and-conditions/tc-display/tc-display-plain/tc-display-plain.component.spec.ts",
+        "apps/test-host/terms-display.ts",
+        "tests/browser/terms-display/terms-display.spec.mjs",
         "tests/contracts.json"
       ],
       "owner": { "role": "CommonLib terms capability maintainer and SDET", "acceptance": "pending", "reference": null },

@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test('terms display renders sanitized HTML and excludes unsafe attributes', async ({page}) => {
   await page.goto('/terms-display');
+  const projection = page.locator('xuilib-tc-display-html > p[data-testid="projected-html"]');
+  await expect(projection).toHaveText('Projected terms');
+  await expect(projection.locator('strong')).toHaveText('Projected terms');
   const content = page.locator('xuilib-terms-and-conditions');
   await expect(content.getByText('Synthetic terms', { exact: true })).toBeVisible();
   await expect(content.locator('strong')).toHaveText('Synthetic terms');
@@ -12,6 +15,9 @@ test('terms display renders sanitized HTML and excludes unsafe attributes', asyn
 test('terms display treats plain text as text and handles unsupported MIME types', async ({page}) => {
   await page.goto('/terms-display');
   await page.getByRole('button', {name: 'Plain text'}).click();
+  const projection = page.locator('xuilib-tc-display-plain > p[data-testid="projected-plain"]');
+  await expect(projection).toHaveText('Projected text');
+  await expect(projection.locator('strong')).toHaveText('Projected text');
   const content = page.locator('xuilib-terms-and-conditions');
   await expect(content).toContainText('<strong>Synthetic text</strong>');
   await expect(content.locator('strong')).toHaveCount(0);
