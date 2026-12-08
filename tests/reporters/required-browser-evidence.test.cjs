@@ -301,6 +301,7 @@ commonlib-checkbox|preselected role checkbox follows its FormGroup and preserves
 commonlib-checkbox|checkbox hints remain associated, translate and have no automated accessibility violations
 commonlib-primitives|let directive updates both template variables without recreating its view
 commonlib-primitives|let directive renders false and zero values rather than treating them as conditions
+commonlib-primitives|tabs render no material tabs when the item list is empty
 commonlib-primitives|tabs translate labels and emit the selected index and tab on keyboard navigation
 commonlib-primitives|identity bar translates the supplied name and disappears when the identity is cleared
 commonlib-primitives|GOV.UK table translates its labels, formats date cells once and keeps row links

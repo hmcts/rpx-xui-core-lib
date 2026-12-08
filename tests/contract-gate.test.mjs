@@ -655,6 +655,7 @@ packageIds.push(...["package.gov-controls-browser", "package.gov-controls-types"
 addedBrowserJourneys.push(...[
   'let directive updates both template variables without recreating its view',
   'let directive renders false and zero values rather than treating them as conditions',
+  'tabs render no material tabs when the item list is empty',
   'tabs translate labels and emit the selected index and tab on keyboard navigation',
   'identity bar translates the supplied name and disappears when the identity is cleared',
   'GOV.UK table translates its labels, formats date cells once and keeps row links',

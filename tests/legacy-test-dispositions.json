@@ -302,8 +302,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "66221c8d8e0b5876cb2a87313107ac68f1020acf27046591aa6750a607a338b3",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "The Core browser host covers component creation, one tab per item, the empty-item state and keyboard selection; an editor unit contract verifies the selected MatTabChangeEvent is forwarded by reference. Real consumer wiring and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/tc-confirm/tc-confirm.component.spec.ts",
@@ -13491,6 +13493,61 @@
         "The 55 active source cases still need a stable case-by-case reconciliation; duplicate source titles prevent treating grouped scenarios as a one-to-one count.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
+    },
+    {
+      "id": "common-tab-component-scenario-parity",
+      "family": "common",
+      "contract": "CommonLib TabComponent creates tabs from supplied items, renders none for an empty list and forwards the selected change event unchanged.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "66221c8d8e0b5876cb2a87313107ac68f1020acf27046591aa6750a607a338b3",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "creates the component",
+            "renders one material tab for each supplied item",
+            "renders no material tabs when the item list is empty",
+            "forwards the selected tab change event unchanged"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "tabs render no material tabs when the item list is empty",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "tabs translate labels and emit the selected index and tab on keyboard navigation",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/tabs"],
+      "disposition": "reuse",
+      "rationale": "The four source assertions map to Core's rendered tab host and exact event forwarding test. The two rendered journeys and unit contract distribute coverage by behavior rather than one-to-one file parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/tab/tab.component.spec.ts",
+        "projects/core-lib/ui/tabs/tab.component.ts",
+        "apps/test-host/commonlib-primitives.ts",
+        "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
+        "tests/editor/commonlib-tabs-parity.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib UI maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Real application imports, integration behavior, deployed evidence and human accessibility acceptance remain outstanding."]
     }
   ]
 }

@@ -1922,6 +1922,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "tabs render no material tabs when the item list is empty",
+        "feature": "commonlib-primitives",
+        "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "tabs translate labels and emit the selected index and tab on keyboard navigation",
         "feature": "commonlib-primitives",
         "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
@@ -5984,7 +5990,8 @@
       "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged",
       "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
       "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
-      "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
+      "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
+      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
     ]
   },
   "cookieBannerUnit": {

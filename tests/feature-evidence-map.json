@@ -4837,6 +4837,9 @@
     {
       "feature": "CommonLib UI primitives",
       "contracts": {
+        "editorUnit": [
+          "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+        ],
         "browser": [
           {
             "projectName": "chromium",
@@ -4846,6 +4849,11 @@
           {
             "projectName": "chromium",
             "title": "let directive renders false and zero values rather than treating them as conditions",
+            "feature": "commonlib-primitives"
+          },
+          {
+            "projectName": "chromium",
+            "title": "tabs render no material tabs when the item list is empty",
             "feature": "commonlib-primitives"
           },
           {
