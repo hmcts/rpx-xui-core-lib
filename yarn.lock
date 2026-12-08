@@ -2024,7 +2024,7 @@ __metadata:
     playwright: "npm:1.65.1"
     playwright-core: "npm:1.65.1"
     prosemirror-commands: "npm:1.7.2"
-    prosemirror-history: "npm:1.5.2"
+    prosemirror-history: "npm:1.5.3"
     prosemirror-model: "npm:1.25.13"
     prosemirror-schema-list: "npm:1.6.1"
     prosemirror-state: "npm:1.4.4"
@@ -11634,7 +11634,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prosemirror-history@npm:1.5.2, prosemirror-history@npm:^1.4.1":
+"prosemirror-history@npm:1.5.3":
+  version: 1.5.3
+  resolution: "prosemirror-history@npm:1.5.3"
+  dependencies:
+    prosemirror-state: "npm:^1.2.2"
+    prosemirror-transform: "npm:^1.0.0"
+    prosemirror-view: "npm:^1.31.0"
+    rope-sequence: "npm:^1.3.0"
+  checksum: 10c0/d99c6743def9dd62d23e0bddc243cefd0bd8ff44a82c910df0494e0dd13df3890370981843d471c109b23300341491abc3e20f816f7bfbd67af42c3526a25d8f
+  languageName: node
+  linkType: hard
+
+"prosemirror-history@npm:^1.4.1":
   version: 1.5.2
   resolution: "prosemirror-history@npm:1.5.2"
   dependencies:
