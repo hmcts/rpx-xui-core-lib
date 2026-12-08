@@ -1384,7 +1384,8 @@
           "case sharing removes a pending share by user id only for the requested case",
           "case sharing cancels pending unshare by email and emits the updated state",
           "case sharing requests unshare from every case when case id is omitted",
-          "case sharing undoes a pending share across every case without changing unrelated user decisions"
+          "case sharing undoes a pending share across every case without changing unrelated user decisions",
+          "selected case cannot remove a user with a pending unshare when removal is enabled"
         ],
         "package": [
           "package.case-sharing-state-behavior",
@@ -1853,6 +1854,7 @@
           "find-person preserves empty results and forwards request failures",
           "find-person explicit injection alias shares a service and child override stays distinct",
           "find-person snapshots an assigned-user array before a judicial response",
+          "find-person forwards options and excludes only exact assigned judicial IDs",
           "find-person snapshots role, search term, current user and assigned array for each delayed response",
           "find-person asynchronous mapping dispatches through public overrides",
           "find-person nested response restores outer context and retains public mutations",
@@ -2502,7 +2504,7 @@
           "Editor HTTP error handler contract passes an existing HTTP error through unchanged",
           "Editor HTTP error handler contract does not redirect when authentication recovery is disabled",
           "Editor HTTP error handler contract keeps the legacy default when direct model conversion has no body status",
-          "Editor error summary accessibility associates one heading for each generic or event error branch",
+          "Editor error summary accessibility renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings",
           "Editor error summary accessibility associates one heading for each generic or callback viewer error branch",
           "Case editor submission data contract clears the case flag snapshot after a successful event response",
           "Case editor submission data contract keeps persisted case flags available when a failed submission is retried",
@@ -2931,6 +2933,8 @@
           "Address lookup migration contract uses the postcode lookup and formats returned address lines",
           "Address lookup migration contract preserves RD06 address lines and the Welsh country name",
           "Search request options migration contract preserves nested collection values and omits blank criteria",
+          "Search request options migration contract serializes primitive array case criteria as a bracketed list",
+          "Search request options migration contract returns empty body-observed options when no criteria or view are supplied",
           "Read field filtering migration contract keeps populated fields and labels while filtering empty values",
           "Read field filtering migration contract keeps nested populated data in the general field filter",
           "Read field filtering migration contract reads the selected collection entry without using a neighbouring entry",

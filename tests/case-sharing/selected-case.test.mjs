@@ -79,6 +79,23 @@ test('selected case canCancel allows cancelling a pending unshare', async () => 
   component.ngOnDestroy();
 });
 
+test('selected case cannot remove a user with a pending unshare when removal is enabled', async () => {
+  const state = new CaseSharingStateService();
+  const pendingRemoval = { idamId: 'pending-removal', email: 'pending@example.invalid', firstName: 'Pending', lastName: 'Removal' };
+  state.setCases([{
+    caseId: 'case-one',
+    caseTitle: 'Case',
+    sharedWith: [pendingRemoval],
+    pendingUnshares: [pendingRemoval]
+  }]);
+  const component = new SelectedCaseComponent(state);
+  component.ngOnInit();
+  component.removeUserFromCaseToggleOn = true;
+
+  assert.equal(await firstValueFrom(component.canRemove('case-one', pendingRemoval)), false);
+  component.ngOnDestroy();
+});
+
 test('list forwards selection and confirmation displays pending changes only', () => {
   const state = new CaseSharingStateService();
   const selectedCase = { caseId: 'case-one', caseTitle: 'Case' };

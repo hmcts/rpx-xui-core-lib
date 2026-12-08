@@ -515,8 +515,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
+          "caseInventory": { "active": 13, "skipped": 0 },
+          "rationale": "A Core service contract maps request forwarding, prefix-overlap retention, and exact assigned-ID filtering for one string, one array value, and multiple array values. Eight active source scenarios remain unmapped; see the ledger group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
@@ -2248,8 +2250,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "2b8aa173f6fe8963ba7a06aacd0cc892b9755fad58d793cd1595226119553116",
+          "caseInventory": { "active": 5, "skipped": 2 },
+          "rationale": "All five active source scenarios map to Core contracts for empty defaults, view, metadata, primitive arrays, and collection-row arrays. Both disabled FIXME cases remain skipped and unproven; see the ledger group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/router/router-helper.service.spec.ts",
@@ -2852,11 +2856,13 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/fields/fields.purger.spec.ts",
           "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "sourceSpecSha256": "4f931ae541e81cb424470c80baf11e183ba121c9e7392b3a2ae3efd389fee259",
           "scenarios": [
             "should delete fields of a collection of Document types",
             "should delete fields of a MultiSelectList type",
             "should delete fields of a Document type",
             "should map array values to null, retaining any keys for object values",
+            "should not map array values to null when array is empty",
             "should delete the field of a DynamicList type"
           ]
         }
@@ -4663,6 +4669,71 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The local browser test validates a synthetic Welsh response, not the completeness of production Welsh translations or application adoption."
+      ]
+    },
+    {
+      "id": "node-s2s-token-lifecycle-and-middleware-contracts",
+      "family": "node",
+      "contract": "S2S token generation, cache reuse and expiry, cache deletion, middleware authorization headers, next() forwarding and provider-error forwarding retain their source behavior.",
+      "legacy": [
+        {
+          "path": "src/auth/s2s/s2s.class.spec.ts",
+          "runner": "Jest --env node at Node Lib master ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "2308e598a9398b2a63bcf72e684019d73eddf005576e2ae46b816a93f538140f",
+          "scenarios": [
+            "should generate an S2S token",
+            "should get a cached S2S token",
+            "should generate a new S2S token if the existing one has expired",
+            "should delete the cached S2S token",
+            "should add an S2S token to the request headers and return next()",
+            "should catch any error occurring and call next() with the error"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should generate an S2S token"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should get a cached S2S token"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should generate a new S2S token if the existing one has expired"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should delete the cached S2S token"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should add an S2S token to the request headers and return next()"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should catch any error occurring and call next() with the error"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node"
+      ],
+      "disposition": "redesign",
+      "rationale": "The pinned source assertions map to existing required Core Node server unit contracts for token lifecycle and middleware behavior. The source event-emission case and empty-lease deviation remain in separate mappings; this cross-reference does not claim live provider or consumer integration.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/s2s/s2s.class.spec.ts",
+        "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Live S2S provider interaction, deployed middleware wiring and consumer error-response acceptance require separate evidence."
       ]
     },
     {
@@ -10788,6 +10859,46 @@
       "gaps": []
     },
     {
+      "id": "translation-null-yes-no-input-semantics",
+      "family": "translation",
+      "contract": "The pinned Translation source rejects null outside the string-only Yes/No input contract; Core currently emits an empty string.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+          "runner": "Pinned Translation Jasmine/Karma baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "scenarios": [
+            "rejects null outside the string-only Yes/No input contract"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "The pinned source expects a TypeError and no next value; the required Core contract currently expects an empty string with no HTTP request. Record this semantic divergence for Translation owner decision without changing Core behavior in this PR.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+        "tests/i18n/lib/rpx-translation.service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4",
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Translation owner must decide whether Core's empty-string behavior is an approved redesign or whether the source TypeError contract must be restored."
+      ]
+    },
+    {
       "id": "toolkit-case-notifier-refresh-recovery",
       "family": "toolkit",
       "contract": "Case notifier keeps the selected cached case after a failed refresh and publishes the next successful refresh.",
@@ -13301,6 +13412,7 @@
           "caseInventory": { "active": 23, "skipped": 0 },
           "scenarios": [
             "case removal is cancelled and the existing user remains available",
+            "a user with a pending unshare cannot be removed again",
             "pending additions and removals render their respective status labels",
             "an empty case shows no-user access information and an existing case renders its user row",
             "canCancel permits cancellation for a pending unshare",
@@ -13314,6 +13426,10 @@
         { "lane": "unit", "id": "selected case actions use the same state and forward emitted changes" },
         { "lane": "unit", "id": "selected case canCancel allows cancelling a pending share" },
         { "lane": "unit", "id": "selected case canCancel allows cancelling a pending unshare" },
+        {
+          "lane": "unit",
+          "id": "selected case cannot remove a user with a pending unshare when removal is enabled"
+        },
         { "lane": "unit", "id": "case sharing cancels pending unshare by email and emits the updated state" },
         { "lane": "unit", "id": "case sharing removes a pending share by user id only for the requested case" },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "selected case removal can be cancelled and reflected in confirmation", "file": "tests/browser/selected-cases/selected-cases.spec.mjs" } },
@@ -13329,7 +13445,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Direct unit contracts now verify canCancel for users in both pendingShares and pendingUnshares. The mapping remains scenario-level and does not assert one-to-one file parity.",
+      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Direct unit contracts verify canCancel for users in both pendingShares and pendingUnshares; the pending-unshare removal test proves the guard takes precedence over shared membership with removal enabled. The mapping remains scenario-level and does not assert one-to-one file parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -13345,7 +13461,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Remaining canRemove identity/toggle edge cases, access-summary branches, source template assertions and direct action details are not fully reconciled against source assertions",
+        "Remaining canRemove identity/toggle edge cases, exact per-user canCancel eligibility, access-summary branches, source template assertions and direct action details are not fully reconciled against source assertions",
         "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -13561,6 +13677,106 @@
       "owner": { "role": "CommonLib UI maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": ["Real application imports, integration behavior, deployed evidence and human accessibility acceptance remain outstanding."]
+    },
+    {
+      "id": "common-find-person-exact-assigned-id-filtering",
+      "family": "common",
+      "contract": "FindAPersonService forwards search options and excludes exact assigned judicial IDs while retaining prefix-overlapping IDs.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
+          "caseInventory": { "active": 13, "skipped": 0 },
+          "scenarios": [
+            "find search",
+            "find search should not filter out single partially matching assigned user if passed as a string",
+            "find search should filter out single matching assigned user if passed as a string",
+            "find search should filter out single matching assigned user if passed as an array of strings",
+            "find search should filter out multiple matching assigned users if passed as an array of strings"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "find-person forwards options and excludes only exact assigned judicial IDs"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-person"],
+      "disposition": "reuse",
+      "rationale": "The Core assertion verifies the endpoint and exact searchOptions body, excludes a single exact string ID, excludes one exact array ID and multiple array IDs, and retains a prefix-overlapping ID. It maps only the five named source scenarios.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+        "tests/find-person/find-person.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The construction assertion ('should be Truthy') remains unmapped.",
+        "A single non-matching assigned ID string ('130') remains untested.",
+        "The mixed assigned array ['12','130'] remains untested.",
+        "The mixed assigned array ['12','124'] remains untested.",
+        "The non-matching comma-separated assigned IDs ('130, 131') remain untested.",
+        "Specific caseworker lookup remains unmapped.",
+        "Caseworker-to-person mapping remains unmapped.",
+        "Current-user retention remains unmapped."
+      ]
+    },
+    {
+      "id": "toolkit-search-request-options-primitives",
+      "family": "toolkit",
+      "contract": "RequestOptionsBuilder returns empty body-observed options by default and preserves view, metadata, primitive-array and collection-array criteria.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2b8aa173f6fe8963ba7a06aacd0cc892b9755fad58d793cd1595226119553116",
+          "caseInventory": { "active": 5, "skipped": 2 },
+          "scenarios": [
+            "should not set if no params",
+            "should set view if present",
+            "should set metaCriteria if present",
+            "should set multiple case criteria values as a list for the same field",
+            "should set multiple values from collection case criteria as a list for the same field"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search request options migration contract returns empty body-observed options when no criteria or view are supplied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search request options migration contract serializes primitive array case criteria as a bracketed list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Search request options migration contract preserves nested collection values and omits blank criteria"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/search-data"
+      ],
+      "disposition": "reuse",
+      "rationale": "The three Core tests collectively map the five active source scenarios for default options, view, metadata, primitive arrays and collection-row arrays. The two disabled FIXME cases are not claimed as proven.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
+        "tests/editor/request-options.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit search-data maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The two disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain skipped and unproven.",
+        "Consuming-application request integration and acceptance remain separate."
+      ]
     }
   ]
 }
