@@ -89,8 +89,10 @@
         },
         {
           "path": "e2e/src/lifecycle.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "rationale": "One of ten active journeys has a bounded mapping for keyboard message dismissal and persistence. The remaining lifecycle and multiple-message isolation journeys are not claimed."
         },
         {
           "path": "e2e/src/lookups.negative.spec.ts",
@@ -144,8 +146,10 @@
         },
         {
           "path": "e2e/src/service-contract-a.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "03d3ee2068f359da81d9c583c500a158cb8482f9b7542cbea2885da914c8761b",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "rationale": "Two of seven active service journeys map to existing native session-warning and timeout-notification contracts. Role, storage, analytics, tag-manager and LaunchDarkly journeys remain unmapped."
         },
         {
           "path": "e2e/src/service-contract-b.spec.ts",
@@ -4634,6 +4638,116 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-session-service-event-lifecycle",
+      "family": "common",
+      "contract": "Session warning services preserve visible countdown, keepalive, signout and close-event ordering.",
+      "legacy": [
+        {
+          "path": "e2e/src/service-contract-a.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "03d3ee2068f359da81d9c583c500a158cb8482f9b7542cbea2885da914c8761b",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "service-contract-a role service and guard expose allow, all-role, and redirect outcomes",
+            "service-contract-a session storage persists, removes after read, and clears synthetic state",
+            "service-contract-a session management maps warnings and preserves event order across failure signals",
+            "service-contract-a timeout notifications expose countdown boundaries and close prevents later events",
+            "service-contract-a analytics uses a synthetic gtag and reports unavailable telemetry without throwing",
+            "service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared",
+            "service-contract-a LaunchDarkly exposes defaults, synthetic variation, and change notifications"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "service-contract-a session management maps warnings and preserves event order across failure signals",
+              "coreIds": ["Manage Session emits existing modal, signout and keepalive state values"],
+              "status": "mapped",
+              "note": "The native test drives warning, timeout, keepalive and idle-end events and checks deduplication, emitted order and the 249/250 ms reset boundary."
+            },
+            {
+              "sourceScenario": "service-contract-a timeout notifications expose countdown boundaries and close prevents later events",
+              "coreIds": ["Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources"],
+              "status": "mapped",
+              "note": "The native service contract checks minute-boundary countdowns, keepalive/signout events, duplicate suppression and no events after close."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "Manage Session emits existing modal, signout and keepalive state values" },
+        { "lane": "unit", "id": "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/manage-session", "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"],
+      "disposition": "reuse",
+      "rationale": "Two stateful service journeys have direct native Core mappings. The other service-contract-a assertions are explicitly outside this tranche.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-a.spec.ts",
+        "tests/session/session.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib session-service maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Five of seven source cases remain unmapped: role/guard, session-storage browser persistence, analytics, tag-manager and LaunchDarkly behavior.",
+        "Native Core unit contracts do not establish consumer-level wiring or browser-host acceptance."
+      ]
+    },
+    {
+      "id": "common-lifecycle-message-dismissal",
+      "family": "common",
+      "contract": "Keyboard dismissal stores the selected service message and keeps it hidden after reload.",
+      "legacy": [
+        {
+          "path": "e2e/src/lifecycle.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "scenarios": [
+            "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+            "L1 keyboard dismissal persists only the selected message in the session cookie after reload",
+            "L1 dismissing both service messages leaves no visible banners after reload",
+            "L2 repeated enable retains the feature view and re-enabling after disable recreates it once",
+            "L2 rebinding follows only the new feature key without stale content",
+            "L1 a single wildcard message is eligible without user roles",
+            "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+            "L1 dismissal cookies isolate message sets even when they contain the same message",
+            "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+            "L1 standalone keyboard dismissal emits the complete supplied key exactly once"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "L1 keyboard dismissal persists only the selected message in the session cookie after reload",
+              "coreIds": [
+                "filters messages by role and date, and persists a dismissal",
+                "renders sanitized message and dismisses it with the keyboard across reloads"
+              ],
+              "status": "split-evidence",
+              "note": "The native contract asserts the dismissal cookie value; the existing browser contract verifies keyboard dismissal and persistence after reload. The Core browser fixture has one message, so it does not prove that a second message remains visible."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "filters messages by role and date, and persists a dismissal" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "renders sanitized message and dismisses it with the keyboard across reloads", "feature": "service-messages", "file": "tests/browser/service-messages/service-messages.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/service-messages"],
+      "disposition": "reuse",
+      "rationale": "One keyboard-dismissal journey is split across a native cookie-state assertion and the existing Chromium keyboard/reload contract. It is a partial mapping of the lifecycle source file.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lifecycle.spec.ts",
+        "tests/service-messages/service-messages.test.mjs",
+        "tests/browser/service-messages/service-messages.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib service-message maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Nine of ten source journeys remain unmapped, including multiple-message selection and cookie isolation.",
+        "The Core browser fixture has one message and therefore does not prove that dismissing one leaves a sibling visible.",
+        "Consumer-level keyboard, reload and human accessibility acceptance remain separate."
+      ]
     },
     {
       "id": "common-reference-location-service-controls",
