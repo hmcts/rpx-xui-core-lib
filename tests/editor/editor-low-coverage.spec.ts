@@ -348,6 +348,7 @@ describe('Editor low-coverage behavior contracts', () => {
     const route = { snapshot: { data: { case: { case_id: 'case-1' } }, queryParams: { assignee: 'judge-1', jurisdiction: 'CIVIL', case_type_id: 'GENERAL' } } };
     const caseworker = new TaskAssignedComponent(route as never, judicialworkerService as never, caseworkerService as never);
     caseworker.ngOnInit();
+    expect(caseworkerService.getUserByIdamId).toHaveBeenCalledExactlyOnceWith('judge-1');
     caseworkerResults.next({ firstName: 'Case', lastName: 'Worker' });
     expect(caseworker.assignedUserName).toBe('Case Worker');
     expect(judicialworkerService.getJudicialworkers).not.toHaveBeenCalled();
@@ -357,6 +358,7 @@ describe('Editor low-coverage behavior contracts', () => {
     caseworkerService.getUserByIdamId.mockReturnValue(of(null) as never);
     const judicial = new TaskAssignedComponent(route as never, judicialworkerService as never, caseworkerService as never);
     judicial.ngOnInit();
+    expect(judicialworkerService.getJudicialworkers).toHaveBeenCalledExactlyOnceWith(['judge-1'], 'CIVIL');
     judicialResults.next([{ sidam_id: 'judge-1', full_name: 'Judge One' }]);
     expect(judicial.assignedUserName).toBe('Judge One');
     judicial.ngOnDestroy();
