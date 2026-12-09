@@ -16505,8 +16505,8 @@
               "coreIds": [
                 "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
               ],
-              "status": "partial",
-              "note": "Core verifies Profile identity plus user/default data; the source compares the complete profile, including channels and jurisdictions."
+              "status": "mapped",
+              "note": "Core verifies the complete transformed profile, including user, channels, jurisdictions and default data."
             },
             {
               "sourceScenario": "should make only one API call for repeated get calls",
@@ -16709,7 +16709,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Profile response assertions do not yet compare channels and jurisdictions to the full source profile fixture.",
         "Profile HTTP calls and search configuration behavior are local contract evidence; live IDAM, profile endpoint and reference-data consumer acceptance remain unverified."
       ]
     }

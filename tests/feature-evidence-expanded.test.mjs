@@ -386,3 +386,14 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
   assert.ok(inventory.unit.required.includes(contractId));
 });
+
+test('Toolkit profile server response mapping covers channels and jurisdictions', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-profile-and-staff-search-configuration-parity');
+  const source = group.legacy.find(item => item.path === 'projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts');
+  const mapping = source.caseMappings.find(item => item.sourceScenario === 'should retrieve profile from server');
+
+  assert.equal(mapping.status, 'mapped');
+  assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === 'ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers'));
+  assert.ok(group.gaps.every(gap => !/channels and jurisdictions/i.test(gap)));
+});
