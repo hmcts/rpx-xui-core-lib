@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import { packedLoadingBaseUrl } from './port.mjs';
 export default defineConfig({
-  testDir: '.', testMatch: ['loading.spec.mjs', 'translation.spec.mjs', 'filter.spec.mjs', 'production.spec.mjs'], workers: 1, retries: 0,
+  testDir: '.', testMatch: ['loading.spec.mjs', 'translation.spec.mjs', 'filter.spec.mjs', 'production.spec.mjs', 'validator.spec.mjs'], workers: 1, retries: 0,
   projects: [{ name: 'chromium' }],
   globalSetup: './setup.mjs',
   reporter: [['list'], ['json', { outputFile: process.env.CORE_LOADING_REPORT }]],
