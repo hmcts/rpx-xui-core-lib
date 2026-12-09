@@ -28,6 +28,12 @@ const evidence = signal<CallbackEvidence>({ validationCallbacks: [], submissionC
 let fixture: ComponentFixture<WizardApp> | undefined;
 let holdNextSubmission = false;
 let pendingSubmission: Subject<object> | undefined;
+let syntheticProfileRoles: string[] = [];
+
+interface WizardSubmissionHostOptions {
+  showEventNotes?: boolean;
+  profileRoles?: string[];
+}
 
 function field(id: string, label: string, type: string, value: unknown): CaseField {
   return Object.assign(new CaseField(), {
@@ -44,14 +50,14 @@ function page(id: string, label: string, order: number, fields: CaseField[], con
     parsedShowCondition: ShowCondition.getInstance(condition)
   });
 }
-function eventTrigger(endButtonLabel: string | null): CaseEventTrigger {
+function eventTrigger(endButtonLabel: string | null, showEventNotes: boolean): CaseEventTrigger {
   const note = field('note', 'Unrelated note', 'Text', 'Saved note');
   const showExtra = field('showExtra', 'Show extra details', 'YesOrNo', 'No');
   const extra = field('extra', 'Extra detail', 'Text', '');
   const finalNote = field('finalNote', 'Final note', 'Text', '');
   return Object.assign(new CaseEventTrigger(), {
     id: 'update', name: 'Synthetic wizard event', event_token: 'synthetic-wizard-token',
-    show_summary: true, show_event_notes: false, can_save_draft: false,
+    show_summary: true, show_event_notes: showEventNotes, can_save_draft: false,
     ...(endButtonLabel === null ? {} : { end_button_label: endButtonLabel }),
     case_fields: [note, showExtra, extra, finalNote],
     wizard_pages: [page('details', 'Details', 1, [note, showExtra]),
@@ -103,7 +109,7 @@ const syntheticApi: HttpInterceptorFn = request => {
   if (request.method === 'GET' && request.url === '/synthetic-ccd/internal/profile') {
     return of(new HttpResponse({ status: 200, body: {
       channels: [], jurisdictions: [], user: { idam: {
-        id: 'synthetic-user', email: 'synthetic@example.invalid', forename: 'Synthetic', surname: 'Example', roles: []
+        id: 'synthetic-user', email: 'synthetic@example.invalid', forename: 'Synthetic', surname: 'Example', roles: syntheticProfileRoles
       } }
     } }));
   }
@@ -112,19 +118,23 @@ const syntheticApi: HttpInterceptorFn = request => {
   return throwError(() => new Error('Unexpected API transport request in the synthetic wizard fixture'));
 };
 
-export async function createWizardSubmissionHost(endButtonLabel: string | null = 'Send synthetic event'): Promise<void> {
+export async function createWizardSubmissionHost(
+  endButtonLabel: string | null = 'Send synthetic event',
+  options: WizardSubmissionHostOptions = {}
+): Promise<void> {
   fixture?.destroy();
   fixture?.nativeElement.remove();
   TestBed.resetTestingModule();
   holdNextSubmission = false;
   pendingSubmission = undefined;
+  syntheticProfileRoles = options.profileRoles ?? [];
   evidence.set({ validationCallbacks: [], submissionCallbacks: [], unexpectedRequests: [], routerEvents: [] });
   // Only this isolated synthetic host's known editor keys; do not clear arbitrary storage.
   for (const key of ['eventUrl', 'isPageRefreshed', 'clientContext', 'taskEventCompletionInfo', 'assignNeeded']) sessionStorage.removeItem(key);
   if (!document.querySelector('base')) {
     const base = document.createElement('base'); base.href = '/'; document.head.prepend(base);
   }
-  const trigger = eventTrigger(endButtonLabel);
+  const trigger = eventTrigger(endButtonLabel, options.showEventNotes ?? false);
   await TestBed.configureTestingModule({
     imports: [CommonModule, MatDialogModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CaseEditorModule, SearchFiltersModule, LoadingModule,
       RpxTranslationModule.forRoot({ baseUrl: '/synthetic-translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }),

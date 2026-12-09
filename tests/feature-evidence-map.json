@@ -1182,6 +1182,11 @@
       "feature": "Feature toggle directive lifecycle",
       "contracts": {
         "featureToggleUnit": [
+          "directive subscribes to the supplied feature and keeps initially disabled content out of the view",
+          "directive creates and clears its embedded view as the feature changes",
+          "directive keeps one embedded view for repeated enabled emissions",
+          "directive renders one view for synchronous enabled state and releases the subscription on host destruction",
+          "directive retires every previous subscription during rapid feature changes",
           "directive ignores previous feature emissions after rebinding and releases subscriptions",
           "directive releases the previous feature and clears its view if the next provider throws",
           "directive does not retain previous content when the new observable errors",
@@ -2223,6 +2228,10 @@
           "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id",
           "Case edit task completion boundary contracts clears task and completion context when the completion record is older than one day",
           "Case event lifecycle uses resolved case details when an event starts with no available tasks",
+          "Event-start outcome rendering renders cancelled-task guidance with the selected case return link",
+          "Event-start outcome rendering renders task-conflict guidance with the selected case return link",
+          "Event-start outcome rendering renders an unassigned-task outcome and returns to the case tasks tab",
+          "Event-start outcome rendering renders the other-user assignment after caseworker and judicial lookups",
           "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route",
           "Case event task cancellation clears stored completion context and emits successful continuation",
           "Event completion migration contract round trips literal entity text and Unicode through the client context encoding",
@@ -2282,15 +2291,38 @@
       }
     },
     {
+      "feature": "Case editor: Activity polling request boundaries",
+      "contracts": {
+        "editorUnit": [
+          "Activity polling request contract ignores response entries outside the current case batch",
+          "Activity polling request contract polls again at the configured interval",
+          "Activity polling request contract delivers the terminal polling error after the configured retry delay",
+          "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+        ]
+      }
+    },
+    {
       "feature": "Case editor: activity polling",
       "contracts": {
         "editorUnit": [
           "Activity polling migration contract keeps a later batch alive when a component from an earlier batch is destroyed",
           "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed",
+          "ActivityService migration contract requests activities for the supplied case through the configured URL with session options",
+          "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed",
+          "ActivityService migration contract posts the view activity using the case URL and session options",
+          "ActivityService migration contract posts the edit activity using the case URL and session options",
+          "ActivityService migration contract checks authorization once and enables activity after a successful response",
+          "ActivityService migration contract does not enable activity when the configured URL is empty",
+          "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401",
+          "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403",
+          "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400",
           "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
           "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
           "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover",
-          "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB"
+          "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB",
+          "Activity public rendered parity hides its wrapper when activity is disabled",
+          "Activity public rendered parity renders BANNER states for known and unknown participants",
+          "Activity public rendered parity renders ICON descriptions and image paths for known and unknown participants"
         ],
         "unit": [
           "Activity polling public disposal cancels pending work before its batch is sent",
@@ -3800,6 +3832,9 @@
           "user details checks roles safely for absent and present users",
           "user details emits the original user for suspend and reinvite actions"
         ],
+        "editorUnit": [
+          "UserDetails component migration contract forwards the exact original user once from each rendered action"
+        ],
         "browser": [
           {
             "projectName": "chromium",
@@ -4594,6 +4629,7 @@
           "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
           "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode",
           "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode",
+          "Full-access case viewer rendered contracts renders active activity banners after the initial viewer render and a batched poll response",
           "Editor low-coverage behavior contracts loads case and draft views, announces navigation and filters authorization alerts",
           "Full-access viewer tab navigation branches deep-links to a supplied appended tab and selects its rendered label",
           "Full-access viewer tab navigation branches uses the explicit default-focus tab before the case-type preference",
@@ -6610,6 +6646,11 @@
           {
             "projectName": "chromium",
             "title": "case edit review disables its actions while submission is in progress",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case edit submit renders enabled event notes and submits their values",
             "file": "tests/editor/runner.spec.mjs"
           },
           {

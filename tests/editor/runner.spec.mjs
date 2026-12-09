@@ -1201,12 +1201,14 @@ test.describe('Wizard page browser contract', () => {
     }
   });
 
-  async function open(page, endButtonLabel = 'Send synthetic event') {
+  async function open(page, endButtonLabel = 'Send synthetic event', options = {}) {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.goto('/');
-    await page.evaluate(label => globalThis.createWizardSubmissionHost(label), endButtonLabel);
+    await page.evaluate(({ label, hostOptions }) => globalThis.createWizardSubmissionHost(label, hostOptions), {
+      label: endButtonLabel, hostOptions: options
+    });
     await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
       .toMatch(/\/synthetic-wizard\/details(?:\?|$)/);
     await expect(page.getByRole('heading', { name: 'Details', exact: true })).toBeVisible();
@@ -1283,6 +1285,7 @@ test.describe('Wizard page browser contract', () => {
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
       .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+    await expect(page.locator('#fieldset-event')).toHaveCount(0);
 
     const previous = page.getByRole('button', { name: 'Previous', exact: true });
     const submit = page.getByRole('button', { name: 'Send synthetic event', exact: true });
@@ -1300,6 +1303,38 @@ test.describe('Wizard page browser contract', () => {
 
     await page.evaluate(() => globalThis.completeWizardSubmission());
     await expect.poll(async () => (await page.evaluate(() => globalThis.readWizardSubmissionState())).submissionCallbacks.length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('case edit submit renders enabled event notes and submits their values', async ({ page }) => {
+    const errors = await open(page, 'Send synthetic event', { showEventNotes: true, profileRoles: ['caseworker-divorce'] });
+    await continueTo(page, 'Review details', 'review');
+    await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+      .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+    const eventNotes = page.locator('#fieldset-event');
+    await expect(eventNotes).toBeVisible();
+    const summaryLabel = page.locator('label[for="field-trigger-summary"]');
+    await expect(summaryLabel).toContainText('Event summary (optional)');
+    await expect(summaryLabel).toContainText('A few words describing the purpose of the event.');
+    await expect(page.locator('label[for="field-trigger-description"]')).toHaveText('Event description (optional)');
+
+    const summary = page.getByRole('textbox', { name: /Event summary/ });
+    const description = page.getByRole('textbox', { name: 'Event description (optional)' });
+    await expect(summary).toHaveAttribute('maxlength', '1024');
+    await expect(description).toHaveAttribute('maxlength', '65536');
+    await summary.fill('Renewal hearing');
+    await description.fill('Review the updated evidence before the hearing.');
+    await page.getByRole('button', { name: 'Send synthetic event', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().submissionCallbacks.length)).toBe(1);
+
+    const state = await page.evaluate(() => globalThis.readWizardSubmissionState());
+    expect(state.submissionCallbacks[0].event).toEqual({
+      id: 'update', summary: 'Renewal hearing', description: 'Review the updated evidence before the hearing.'
+    });
+    expect(state.unexpectedRequests).toEqual([]);
     expect(errors).toEqual([]);
   });
 
