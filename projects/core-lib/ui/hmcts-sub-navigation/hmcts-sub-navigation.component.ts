@@ -10,6 +10,7 @@ export interface SubNavigation {
 
 @Component({
   selector: 'xuilib-hmcts-sub-navigation',
+  host: { 'data-xui-core-lib-sub-navigation': '' },
   styleUrls: ['./hmcts-sub-navigation.component.scss'],
   templateUrl: './hmcts-sub-navigation.component.html',
   standalone: false,

@@ -319,7 +319,8 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
     ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
     ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
     ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
-    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }]
+    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }],
+    ['editorDrivers', { projectName: 'chromium', title: 'case edit submit renders enabled event notes and submits their values', file: 'tests/editor/runner.spec.mjs' }]
   ];
 
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
@@ -328,4 +329,32 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   }
   assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
+});
+
+test('Toolkit session storage source cases link to the required Core forwarding contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts';
+  const sourceHash = 'd02bcdde30cb16d82c1e061e3a0e28028a7b328c99a4a0d80271f08d39b1ba5a';
+  const contractId = 'storage forwards set, get, remove and clear with exact values';
+  const scenarios = [
+    'should allow setting the item',
+    'should allow getting the item',
+    'should allow removing the item',
+    'should allow clearing the store'
+  ];
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-session-storage-forwarding');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(record?.scenarios, scenarios);
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), scenarios);
+  assert.ok(source?.caseMappings.every(mapping => mapping.coreId === contractId && mapping.status === 'mapped'));
+  assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
+  assert.ok(inventory.unit.required.includes(contractId));
 });

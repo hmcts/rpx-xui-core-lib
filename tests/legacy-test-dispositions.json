@@ -337,13 +337,23 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b1f8d1b67724136a24c78ae627cc62233e4994b94599421bd591fbc8da5151e4",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "rationale": "All seven pinned source cases map across Core role and direct event contracts, five rendered browser journeys and a rendered Angular contract that clicks both actions and asserts each emits the exact original user once. Real consumer wiring and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
@@ -541,8 +551,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "2e9017d861c09426994f23551050a5e9d2b54df70415a412fabae188c5cba9aa",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "The CommonLib Tag Manager ledger entry cross-references all four pinned source cases against the public Core service using synthetic router, document and window inputs. Consumer wiring remains pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/http-global-interceptors/http-global-interceptor.spec.ts",
@@ -574,13 +586,23 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b64f6f4dd7271a1859ba761f26d1d250dace96cfdc9d98b66aaec534687079bb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "19f1d99600f719ecf66564c679b2580d22577ccef90a501ab6c1036b0a5b7783",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/storage/session-storage/session-storage.service.spec.ts",
@@ -965,8 +987,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/activity/activity.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The public ActivityModule rendered contracts cover disabled output, empty versus active state, known and unknown editor/viewer BANNER output, and ICON descriptions, image paths and combined ordering. The legacy destroy test also calls global stopPolling; Core intentionally assigns cleanup to each polling owner, and its lifecycle contracts prove other owners remain active, so that teardown assertion is recorded as a documented redesign rather than source-equivalent behavior."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-access-utils/index.spec.ts",
@@ -1233,33 +1255,33 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/no-tasks-available/no-tasks-available.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The source asserts the visible no-task heading; Core renders the accessible error summary and the correct tasks-tab link in the Chromium contract."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core tests the rendered assigned-user page and separately verifies caseworker-first and judicial fallback lookup values plus subscription teardown."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned cancelled-task heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned conflict heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "rationale": "Pinned spec SHA-256 ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a (44 lines). Pinned inspection found this component only in its own spec and source file; Toolkit viewer routing does not register task-reassigned, and no consumer route use was found. Core's event-completion reassigned page is a separate flow. Owner disposition is needed before mapping."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned unassigned-task heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/event-guard/event-start.guard.spec.ts",
@@ -2109,13 +2131,11 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
@@ -2293,8 +2313,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d02bcdde30cb16d82c1e061e3a0e28028a7b328c99a4a0d80271f08d39b1ba5a",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should allow setting the item",
+            "should allow getting the item",
+            "should allow removing the item",
+            "should allow clearing the store"
+          ],
+          "rationale": "The four active cases assert direct sessionStorage forwarding for set, get, remove and clear; read-failure and DI behavior are not claimed as Toolkit source cases."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
@@ -2405,6 +2433,56 @@
     }
   },
   "groups": [
+    {
+      "id": "toolkit-activity-service-authorization-and-requests",
+      "family": "toolkit",
+      "contract": "ActivityService builds authenticated GET and POST requests and applies the legacy authorization enablement rule through its public API.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
+          "runner": "Karma/Jasmine",
+          "scenarios": [
+            "should access AppConfig and HttpService for getActivities",
+            "should not throw when session storage contains invalid JSON",
+            "should access AppConfig and HttpService for postActivity",
+            "should verify user authorization once",
+            "should return not enabled when activity url is emty",
+            "should return enabled when activity url is not emty",
+            "should return not enabled when 403",
+            "should return enabled when error different than 403"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "ActivityService migration contract requests activities for the supplied case through the configured URL with session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract posts the view activity using the case URL and session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract posts the edit activity using the case URL and session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract checks authorization once and enables activity after a successful response" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract does not enable activity when the configured URL is empty" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/activity"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core asserts public request URLs, payloads, session headers and credentials, malformed-session handling, one-time authorization, no probe for an empty URL, 401/403 denial, and the source's 400 non-403 allowance. This does not generalize to every non-403 status: the current implementation denies 401. The duplicate-title source case at line 43 is excluded because it replaces the HttpService spy at line 44 after ActivityService was constructed, making the no-call assertion vacuous; the first occurrence at line 30 is mapped.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
+        "tests/editor/activity-service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit Activity service maintainers",
+        "acceptance": "pending"
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The duplicate-title legacy synchronous transport-throw assertion at line 43 is vacuous because it replaces the spy after service construction; this case has no parity claim.",
+        "Only HTTP 400 is asserted as an enabled non-403 failure; 401 is denied by the current service and is explicitly not inferred to follow the source's status-400 case."
+      ]
+    },
     {
       "id": "common-checkbox-required",
       "family": "common",
@@ -6812,6 +6890,13 @@
           "scenarios": [
             "starts the state machine when the event has no tasks"
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/no-tasks-available/no-tasks-available.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 ce1a5334923c8835da5eb505b94848e8faaef4d36883708ee1fe44946fcbe741 (50 lines)",
+          "scenarios": [
+            "should display error message no tasks available"
+          ]
         }
       ],
       "core": [
@@ -6846,6 +6931,61 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Verify the no-task route with a consuming application before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-event-start-outcome-rendering",
+      "family": "toolkit",
+      "contract": "Event-start task outcome components render their pinned error headings, relevant guidance, assigned-user identity, and case tasks destinations.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 eca3af243a798ac9078996150e2da65719203808a841ad6295e56f1d63be8152 (126 lines)",
+          "scenarios": [
+            "should display error message task assigned",
+            "should unsubscribe subscriptions"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 112c5354823cf9c20abdccfc5132778dafe0a070487bd451ee3edc8f6b7a4125 (31 lines)",
+          "scenarios": ["should display error message task cancelled"]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 1b83405043f00daf96e9c95e8465aeae5ee8761bd80540ac71465c5d43e66130 (31 lines)",
+          "scenarios": ["should display error message task conflict"]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 42b0c8601000a4f0b5ef6bf3e0686405a989bd4ad5882b2468869a61dd6360b5 (50 lines)",
+          "scenarios": ["should display error message task unassigned"]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders cancelled-task guidance with the selected case return link" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders task-conflict guidance with the selected case return link" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders an unassigned-task outcome and returns to the case tasks tab" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders the other-user assignment after caseworker and judicial lookups" },
+        { "lane": "editorUnit", "id": "Editor low-coverage behavior contracts resolves assigned user names through caseworker, judicial and fallback paths and cleans subscriptions" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "redesign",
+      "rationale": "Core tests the actual outcome components in Angular fixtures: cancelled, conflict and unassigned headings plus their guidance and tasks links; task-assigned rendering verifies the resolved judicial name. The existing TaskAssigned contract separately verifies caseworker-first and judicial fallback calls and that outstanding subscriptions are released. The pinned TaskReassigned component is excluded: it is not registered by the source viewer routes and no current consumer route was found.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/viewer.routing.ts",
+        "tests/editor/event-outcome-rendering.spec.ts",
+        "tests/editor/editor-low-coverage.spec.ts"
+      ],
+      "owner": { "role": "Toolkit event-start capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic case details and worker responses do not establish consuming-application route, Work Allocation provider or live worker-directory wiring.",
+        "The pinned TaskReassigned component spec remains unassessed pending owner disposition because no viewer route registers that component."
       ]
     },
     {
@@ -7129,6 +7269,60 @@
       ]
     },
     {
+      "id": "toolkit-activity-rendered-presence",
+      "family": "toolkit",
+      "contract": "The public ActivityModule hides disabled activity and renders the expected BANNER and ICON presence descriptions for known and unknown participants.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/activity/activity.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b635ed5d3dc438ba501a2dac57373d9adfb27c484544f7d13b2d8cb33dc5fe35",
+          "caseInventory": { "active": 14, "skipped": 0 },
+          "scenarios": [
+            "should render create when activity is disabled",
+            "should render a case activity banner",
+            "should render single viewer banner",
+            "should render single editor banner",
+            "should render single editor banner FOR Unknown Editors",
+            "should render single editor banner FOR Unknown Viewers",
+            "should render both banners",
+            "should identify when a case has active activity",
+            "should complete the activity subscription and stop polling on destroy",
+            "should render single case VIEWER icon with the proper description",
+            "should render multiple case VIEWER icon with the proper description",
+            "should render single case EDITOR icon with the proper description",
+            "should render multiple case EDITOR icon with the proper description",
+            "should render both VIEWER & EDITOR icons"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Activity public rendered parity hides its wrapper when activity is disabled" },
+        { "lane": "editorUnit", "id": "Activity public rendered parity renders BANNER states for known and unknown participants" },
+        { "lane": "editorUnit", "id": "Activity public rendered parity renders ICON descriptions and image paths for known and unknown participants" },
+        { "lane": "editorUnit", "id": "Activity polling migration contract keeps a later batch alive when a component from an earlier batch is destroyed" },
+        { "lane": "editorUnit", "id": "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed" },
+        { "lane": "editorUnit", "id": "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed" },
+        { "lane": "editorUnit", "id": "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed" },
+        { "lane": "editorUnit", "id": "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover" }
+      ],
+      "entryPoints": [ "@hmcts/rpx-xui-core-lib/case/activity" ],
+      "disposition": "reuse",
+      "rationale": "The new tests render the actual public ActivityModule with controlled synthetic activity and cover visible mode, state, description and asset contracts. Existing polling lifecycle tests cover subscription cleanup and recovery under Core shared-owner semantics. The source assertion that one component destroy stops global polling is intentionally redesigned: stopping one owner must preserve other case and same-case owners.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/activity/activity.component.spec.ts",
+        "tests/editor/activity-view-parity.spec.ts",
+        "tests/editor/activity-polling-lifecycle.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Toolkit Activity and Core activity maintainers", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source global-stop-on-destroy expectation is a deliberate shared-owner redesign and requires codeowner acceptance.",
+        "Rendered component tests use a synthetic host; consumer integration, deployed application behavior and human acceptance remain open."
+      ]
+    },
+    {
       "id": "toolkit-case-file-states",
       "family": "toolkit",
       "contract": "Case-file state journeys surface the service-error page without page errors and render an empty case-file shell when no categories are returned.",
@@ -7186,6 +7380,56 @@
       "gaps": [
         "The Core unit lane does not prove the consumer launcher route, rendered heading or translated error copy.",
         "The Core browser host still needs a deterministic unavailable and empty case-file route before consumer-host acceptance can be claimed."
+      ]
+    },
+    {
+      "id": "toolkit-activity-polling-response-and-timing",
+      "family": "toolkit",
+      "contract": "ActivityPollingService polls at the configured interval, retries before surfacing terminal failure, routes terminal errors to active public subscriptions, and ignores response entries outside the current case batch.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7c37f9d650fd4478646ce009caf1b0470d3a234fe6498f6b49a3b794325e15f2",
+          "caseInventory": { "active": 18, "skipped": 0 },
+          "scenarios": [
+            "should access activityService for pollActivities",
+            "should keep polling at the configured interval",
+            "should retry failed polling requests before surfacing the error",
+            "should route polling errors to pending request subjects",
+            "should ignore returned activities for cases outside the current batch"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Activity polling request contract ignores response entries outside the current case batch" },
+        { "lane": "editorUnit", "id": "Activity polling request contract polls again at the configured interval" },
+        { "lane": "editorUnit", "id": "Activity polling request contract delivers the terminal polling error after the configured retry delay" },
+        { "lane": "editorUnit", "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/activity"
+      ],
+      "disposition": "redesign",
+      "rationale": "The added tests exercise public pollActivities, subscribeToActivity and flushRequests only. They pin the source's 5000ms cadence and 1000ms first retry delay, preserve error identity, and prove batch membership filtering without coupling to private fields.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
+        "tests/editor/activity-polling-request-contract.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit Activity service maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The remaining active source cases for multiple-case batching, view/edit POST forwarding and disabled-state behavior are outside this bounded slice and are not claimed here.",
+        "Source pending-request ownership scenarios are not equated with the Core per-owner redesign; existing lifecycle and disposal contracts remain their separate evidence path.",
+        "The source assertion comparing pendingRequests.get(caseId) directly to one Subject assumes a different value shape than Core's Set of subjects and is not claimed as a parity contract.",
+        "The duplicate-title disabled subscribe test actually asserts runOutsideAngular suppression; its title does not identify that distinct behavior, so it is not mapped as the disabled pollActivities case.",
+        "The source unsubscribe test reads private pollActivitiesSubscription, which is not a current Core public contract and has no direct replacement claim in this slice.",
+        "The clear-pending-timer-after-flush, isEnabled status getters, and remaining source subscription lifecycle cases are not covered by these four tests."
       ]
     },
     {
@@ -8616,7 +8860,7 @@
     {
       "id": "common-feature-toggle-directive-stale-emission",
       "family": "common",
-      "contract": "After the feature input changes, emissions from the previous flag cannot reveal content while the replacement flag is disabled.",
+      "contract": "The directive subscribes to its supplied feature, initially hides disabled content, creates and clears one embedded view as the feature changes, ignores stale emissions after rebinding, retires old subscriptions during rapid changes, and unsubscribes when the host is destroyed.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
@@ -8624,18 +8868,29 @@
           "sourceSpecSha256": "6f17ffc35209c544f488020ab1d3b2ccb0e6ae8a987d428db8735dfe15d33e47",
           "caseInventory": { "active": 7, "skipped": 0 },
           "scenarios": [
-            "ignores the previous feature after rebinding"
+            "subscribes to the supplied feature and keeps disabled content out of the view",
+            "creates and clears the embedded view as the feature changes",
+            "keeps one embedded view for repeated true emissions",
+            "renders one view when the feature is synchronously enabled on subscription",
+            "ignores the previous feature after rebinding",
+            "retires every previous subscription during rapid feature changes",
+            "unsubscribes from feature changes when the host is destroyed"
           ]
         }
       ],
       "core": [
+        { "lane": "featureToggleUnit", "id": "directive subscribes to the supplied feature and keeps initially disabled content out of the view" },
+        { "lane": "featureToggleUnit", "id": "directive creates and clears its embedded view as the feature changes" },
+        { "lane": "featureToggleUnit", "id": "directive keeps one embedded view for repeated enabled emissions" },
+        { "lane": "featureToggleUnit", "id": "directive renders one view for synchronous enabled state and releases the subscription on host destruction" },
+        { "lane": "featureToggleUnit", "id": "directive retires every previous subscription during rapid feature changes" },
         { "lane": "featureToggleUnit", "id": "directive ignores previous feature emissions after rebinding and releases subscriptions" }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive"
       ],
       "disposition": "reuse",
-      "rationale": "Core's directive unsubscribes the previous feature stream when the input changes. The direct test now emits true from that old stream while the replacement remains disabled and proves no content is rendered.",
+      "rationale": "The required Core directive contracts directly assert all seven active CommonLib scenarios: supplied-feature subscription and initial disabled state; true/false/true view lifecycle; repeated-true idempotence; synchronous enabled state; stale-emission protection after rebinding; rapid A-to-B-to-C subscription retirement; and teardown on host destruction. Core also retains provider-error, observable-error and reentrant-teardown safeguards in separate required tests.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
         "tests/feature-toggle/feature-toggle.test.mjs",
@@ -8648,7 +8903,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other six active source cases in the directive spec are not individually mapped here; consumer provider wiring and acceptance remain separate gates."
+        "Consumer provider wiring, migration from consumer-local directives and owner acceptance remain separate gates."
       ]
     },
     {
@@ -10702,6 +10957,43 @@
       },
       "consumerAcceptance": "pending",
       "gaps": ["Synthetic service tests do not prove application analytics configuration or production event delivery."]
+    },
+    {
+      "id": "common-google-tag-manager-routing-and-events",
+      "family": "common",
+      "contract": "Google Tag Manager forwards custom events, the replayed redirected route and title, and virtual page views with metadata.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should be created",
+            "should call gtag with correct params",
+            "init should call router navigation end and gtag with correct config",
+            "should push virtual pageview with correct path, title, and metadata"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/google-tag-manager"],
+      "disposition": "redesign",
+      "rationale": "The public service is constructed directly in the Core contract. With a synthetic CSP nonce, the contract captures exact event and virtual-page payloads, checks a buffered NavigationEnd uses the redirected path, and proves repeated initialization appends one script and does not duplicate navigation events.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
+        "tests/analytics/analytics.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib analytics maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic test does not establish application injector and CSP configuration, or third-party event delivery."]
     },
     {
       "id": "common-find-service-selection-and-form-state",
@@ -14926,7 +15218,15 @@
             "should return true when show summary is null and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
-            "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should show event notes when not set in event trigger and showEventNotes is called",
+            "should show event notes when not defined in event trigger and showEventNotes is called",
+            "should not show event notes when set to false in event trigger and showEventNotes is called",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should hide event notes when set in event trigger and profile is solicitor and showEventNotes is called",
+            "should hide event notes when set in event trigger and is case flag journey and showEventNotes is called",
+            "should hide event notes when not set in event trigger and showEventNotes is called",
+            "should hide event notes when not defined in event trigger and showEventNotes is called",
             "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
             "missing end_button_label renders the default Submit action in the routed editor",
             "must render correct button label",
@@ -15031,13 +15331,25 @@
             "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior shows event notes only for enabled non-solicitor non-flag journeys"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit submit renders enabled event notes and submits their values",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The rendered event-note slice drives the real routed submit component with show_event_notes enabled, verifies the source labels, hint and maxlengths, then submits and checks summary/description callback values; a separate existing browser journey verifies default-false absence. The unit contract covers the event-note boolean, solicitor and case-flag predicate branches. This mapping is scenario-level; no one-to-one case-count parity is claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
         "tests/editor/case-edit-submit-coverage.spec.ts",
@@ -15053,7 +15365,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves partial or unverified evidence for rendered event notes, and exact placeholder helper delegation. Duplicate source titles do not add distinct behavior.",
+        "The 55-case source review leaves partial or unverified evidence for rendered null, undefined, solicitor and case-flag event-note suppression and exact placeholder helper delegation. The suppression conditions are checked at the showEventNotes() unit boundary. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -15202,6 +15514,47 @@
       ]
     },
     {
+      "id": "toolkit-session-storage-forwarding",
+      "family": "toolkit",
+      "contract": "Toolkit SessionStorageService forwards set, get, remove and clear operations to the browser session storage.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d02bcdde30cb16d82c1e061e3a0e28028a7b328c99a4a0d80271f08d39b1ba5a",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should allow setting the item",
+            "should allow getting the item",
+            "should allow removing the item",
+            "should allow clearing the store"
+          ],
+          "caseMappings": [
+            { "sourceScenario": "should allow setting the item", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" },
+            { "sourceScenario": "should allow getting the item", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" },
+            { "sourceScenario": "should allow removing the item", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" },
+            { "sourceScenario": "should allow clearing the store", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "storage forwards set, get, remove and clear with exact values" }
+      ],
+      "entryPoints": [ "@hmcts/rpx-xui-core-lib/browser/session-storage" ],
+      "disposition": "reuse",
+      "rationale": "The required Core unit contract asserts all four operations with exact values. Core's extra remove-after-read option is outside the Toolkit source cases and is not claimed by this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts",
+        "tests/session-storage/session-storage.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Toolkit session and Core browser-storage maintainers", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Current MC task-action code still imports the Toolkit service; this source crosswalk does not establish consumer adoption or acceptance."
+      ]
+    },
+    {
       "id": "toolkit-session-storage-guard-activation",
       "family": "toolkit",
       "contract": "SessionStorageGuard allows absent or valid session data and blocks malformed JSON through the default or injected error route while keeping logged data sanitized.",
@@ -15297,6 +15650,197 @@
       "gaps": [
         "The two disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain skipped and unproven.",
         "Consuming-application request integration and acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-user-details-scenario-parity",
+      "family": "common",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
+          "runner": "Karma",
+          "revision": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "b1f8d1b67724136a24c78ae627cc62233e4994b94599421bd591fbc8da5151e4",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "creates the component",
+            "renders the configured warning title",
+            "shows resend invitation when resendInvite is true",
+            "emits the exact invited user once when resend invitation is clicked",
+            "shows suspend when the suspend action is enabled",
+            "emits the exact suspended user once when suspend is clicked",
+            "checks whether the user has the requested role"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "user details checks roles safely for absent and present users" },
+        { "lane": "unit", "id": "user details emits the original user for suspend and reinvite actions" },
+        { "lane": "editorUnit", "id": "UserDetails component migration contract forwards the exact original user once from each rendered action" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details shows roles and emits a suspend action", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details renders every configured permission and warning", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details shows edit and help links independently", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "pending user hides permissions and emits a reinvite action", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details actions work from the keyboard and pass an axe scan", "file": "tests/browser/user-details/user-details.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/user-details"],
+      "contract": "Rendered suspend and reinvite actions emit the exact original User object once; role and configured presentation behavior remain covered by existing Core tests.",
+      "disposition": "reuse",
+      "rationale": "The seven pinned source cases map to Core role behavior, exact event identity and accessible rendered journeys. The new rendered contract closes the source click-to-output identity path without production changes.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
+        "projects/core-lib/ui/user-details/user-details.component.ts",
+        "projects/core-lib/ui/user-details/user-details.component.html",
+        "tests/organisation/user-details.test.mjs",
+        "tests/editor/user-details-rendered.spec.ts",
+        "tests/browser/user-details/user-details.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib user-management maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Synthetic Core tests do not prove real application imports, backend persistence, deployed journeys or human accessibility acceptance; those remain outstanding."]
+    },
+    {
+      "id": "common-user-list-selection-parity",
+      "family": "common",
+      "contract": "Clicking a user entry invokes selection and emits the selected user; Core renders rows without a route as keyboard-operable buttons.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 2 active and 0 skipped source cases",
+          "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should call onUserClick when the link clicked"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "user list retains the legacy 50-item page and emits the selected user"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "users with a route retain a navigable link and emit selection",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "users without a route can be selected with the keyboard",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/user-list"
+      ],
+      "disposition": "redesign",
+      "rationale": "The source component renders an anchor for all rows, including an empty routerLink. Core renders an anchor for routed users and a button for route-less users, preserving selected-user output while giving the route-less action a keyboard-operable control. The source click test only spies on handler invocation; Core unit/browser assertions add exact output evidence. Page navigation and 50-item bounds are Core coverage beyond assertions in this source spec.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+        "projects/core-lib/ui/user-list/user-list.component.ts",
+        "projects/core-lib/ui/user-list/user-list.component.html",
+        "tests/organisation/user-list.test.mjs",
+        "tests/browser/user-list/user-list.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib user-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The route-less anchor-to-button change is an intentional markup/accessibility redesign; CommonLib owner acceptance and real consumer wiring remain pending. The broader e2e/src/user-management.spec.ts journey remains unassessed."
+      ]
+    },
+    {
+      "id": "common-role-state-and-guard-parity",
+      "family": "common",
+      "contract": "RoleService starts without emitted roles until initialized, then exposes the assigned role array; RoleGuard preserves ANY/ALL matching and redirects when requirements are not met.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 3 active and 0 skipped source cases",
+          "sourceSpecSha256": "19f1d99600f719ecf66564c679b2580d22577ccef90a501ab6c1036b0a5b7783",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "Initializes with roles as null",
+            "Stores the roles that are set",
+            "Gets roles from observable"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 5 active and 0 skipped source cases",
+          "sourceSpecSha256": "b64f6f4dd7271a1859ba761f26d1d250dace96cfdc9d98b66aaec534687079bb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should match a single role",
+            "should match multiple roles",
+            "should fail on a single role",
+            "should fail on multiple roles"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "roleUnit",
+          "id": "role state stores assigned roles and exposes them through the observable"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role state suppresses its initial null and emits each assigned array without copying"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves the legacy creation, literal matching and denial contracts"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves ALL and default ANY matching and redirects denied routes"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/role-state",
+        "@hmcts/rpx-xui-core-lib/ui/role-guard"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core RoleService retains the BehaviorSubject/null/skipWhile contract, and RoleGuard delegates matching to the shared role-state utility while keeping the source ALL/ANY and redirect behavior. The denial test checks exact paths and real UrlTree output using Angular's URL serializer at the Router.parseUrl boundary. Core’s pending-state wait and enum re-export assertions are additional protections, not extra source claims.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
+        "projects/core-lib/ui/role-state/role.service.ts",
+        "projects/core-lib/ui/role-guard/role.guard.ts",
+        "tests/roles/roles.test.mjs",
+        "tests/roles/role-guard.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib role-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
       ]
     }
   ]

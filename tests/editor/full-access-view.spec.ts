@@ -1,4 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -9,10 +10,10 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { MediaViewerModule } from '@hmcts/media-viewer';
 import { CaseFullAccessViewComponent, CaseViewerModule, DraftService } from '@hmcts/rpx-xui-core-lib/case/editor-source';
-import { AbstractAppConfig, CaseField, CaseTab, CaseView, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { AbstractAppConfig, AuthService, CaseField, CaseTab, CaseView, FieldType, HttpErrorService, HttpService, LoadingService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { provideCoreMarkdown } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { ActivityPollingService } from '@hmcts/rpx-xui-core-lib/case/activity';
+import { Activity, ActivityPollingService, ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { AlertService } from '@hmcts/rpx-xui-core-lib/case/feedback';
 import { ErrorNotifierService, NavigationNotifierService } from '@hmcts/rpx-xui-core-lib/case/feedback/state';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
@@ -40,7 +41,7 @@ function details(): CaseView {
     ]
   });
 }
-async function mount(caseDetails = details(), options: { print?: boolean; selector?: boolean } = {}) {
+async function mount(caseDetails = details(), options: { print?: boolean; selector?: boolean; activityEnabled?: boolean } = {}) {
   const errors = new Subject<unknown>();
   const routes = new Subject<NavigationEnd>();
   const navigate = vi.fn().mockResolvedValue(true);
@@ -50,30 +51,58 @@ async function mount(caseDetails = details(), options: { print?: boolean; select
   TestBed.overrideModule(MediaViewerModule, { set: { imports: [], declarations: [], exports: [], providers: [] } });
   await TestBed.configureTestingModule({
     imports: [CaseViewerModule, StoreModule.forRoot({}), EffectsModule.forRoot([])],
-    providers: [provideHttpClient(), provideRouter([]), provideNoopAnimations(), provideCoreMarkdown(), RpxTranslatePipe,
-      { provide: AbstractAppConfig, useValue: { getEventsToHide: () => ['hidden'] } },
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]), provideNoopAnimations(), provideCoreMarkdown(), RpxTranslatePipe,
+      AuthService, HttpService, HttpErrorService, LoadingService,
+      { provide: AbstractAppConfig, useValue: {
+        getEventsToHide: () => ['hidden'],
+        getActivityUrl: () => options.activityEnabled ? '/activity' : '',
+        getActivityBatchCollectionDelayMs: () => 60_000,
+        getActivityMaxRequestPerBatch: () => 30,
+        getActivityNexPollRequestMs: () => 60_000,
+        getActivityRetry: () => 0
+      } },
       { provide: ActivatedRoute, useValue: { snapshot: { data: { case: caseDetails }, params: {}, queryParams: {} } } },
       { provide: Router, useValue: { events: routes, navigate, createUrlTree: (): null => null, serializeUrl: () => '' } },
       { provide: Location, useValue: { path: () => '/cases#Overview', subscribe: () => ({ unsubscribe: (): void => undefined }) } },
-      { provide: RpxTranslationService, useValue: { language$: new BehaviorSubject('en'), language: 'en', getTranslation$: (value: string) => of(value) } },
-      { provide: ActivityPollingService, useValue: { isEnabled: false, subscribeToActivity: () => activity } },
+      { provide: RpxTranslationService, useValue: {
+        language$: new BehaviorSubject('en'), language: 'en',
+        getTranslation$: (value: string) => of(value),
+        getTranslationWithReplacements$: (value: string, replacements: Record<string, string> = {}, literals: Record<string, string> = {}) =>
+          of(value.replace(/%([\w]+)%/g, (_token: string, key: string) => literals[key] ?? replacements[key] ?? `%${key}%`))
+      } },
+      ...(!options.activityEnabled ? [{ provide: ActivityPollingService, useValue: { isEnabled: false, subscribeToActivity: () => activity } }] : []),
       { provide: ErrorNotifierService, useValue: { errorSource: errors, announceError } },
       { provide: AlertService, useValue: { clear: vi.fn() } },
       { provide: DraftService, useValue: { deleteDraft: vi.fn() } },
       { provide: NavigationNotifierService, useValue: { announceNavigation: vi.fn() } },
       { provide: ConvertHrefToRouterService, useValue: { getHrefMarkdownLinkContent: () => of('Default'), callAngularRouter: vi.fn() } },
-      { provide: SessionStorageService, useValue: { removeItem: vi.fn() } },
+      { provide: SessionStorageService, useValue: { getItem: () => options.activityEnabled ? '{}' : null, removeItem: vi.fn() } },
       { provide: LinkedCasesService, useValue: { resetLinkedCaseData: vi.fn() } },
       { provide: CaseFlagStateService, useValue: { resetInitialCaseFlags: vi.fn() } }
     ]
   }).compileComponents();
+  const activityService = options.activityEnabled ? TestBed.inject(ActivityService) : undefined;
+  const http = TestBed.inject(HttpTestingController);
+  if (activityService) {
+    activityService.verifyUserIsAuthorized();
+    http.expectOne('/activity/cases/0/activity').flush([]);
+  }
   fixture = TestBed.createComponent(CaseFullAccessViewComponent);
   fixture.componentRef.setInput('caseDetails', caseDetails);
   fixture.componentRef.setInput('hasPrint', options.print ?? true);
   fixture.componentRef.setInput('hasEventSelector', options.selector ?? true);
   document.body.appendChild(fixture.nativeElement);
   await render();
-  return { view: fixture.componentInstance, root: fixture.nativeElement as HTMLElement, errors, routes, navigate, announceError };
+  return {
+    view: fixture.componentInstance,
+    root: fixture.nativeElement as HTMLElement,
+    errors,
+    routes,
+    navigate,
+    announceError,
+    activityPolling: options.activityEnabled ? TestBed.inject(ActivityPollingService) : undefined,
+    activityHttp: options.activityEnabled ? http : undefined
+  };
 }
 async function render() {
   fixture!.changeDetectorRef.markForCheck();
@@ -83,6 +112,38 @@ async function render() {
 }
 
 describe('Full-access case viewer rendered contracts', () => {
+  it('renders active activity banners after the initial viewer render and a batched poll response', async () => {
+    const caseDetails = details();
+    const { root, activityPolling, activityHttp } = await mount(caseDetails, { activityEnabled: true });
+
+    expect(root.querySelector('ccd-activity .activityComponent')).not.toBeNull();
+    expect(root.querySelector('ccd-activity-banner')).toBeNull();
+
+    const viewActivity = activityHttp!.expectOne(request =>
+      request.url === `/activity/cases/${caseDetails.case_id}/activity` && request.method === 'POST'
+    );
+    expect(viewActivity.request.body).toEqual({ activity: 'view' });
+    viewActivity.flush([]);
+
+    activityPolling!.flushRequests();
+    activityHttp!.expectOne(request =>
+      request.url === `/activity/cases/${caseDetails.case_id}/activity` && request.method === 'GET'
+    ).flush([Object.assign(new Activity(), {
+      caseId: caseDetails.case_id,
+      editors: [{ forename: 'Synthetic', surname: 'Editor' }],
+      viewers: [{ forename: 'Synthetic', surname: 'Viewer' }],
+      unknownEditors: 0,
+      unknownViewers: 0
+    })]);
+    await render();
+
+    expect(Array.from(root.querySelectorAll('ccd-activity-banner')).map(banner => banner.getAttribute('bannerType')))
+      .toEqual(['editor', 'viewer']);
+    expect(root.textContent).toContain('This case is being updated by Synthetic Editor');
+    expect(root.textContent).toContain('Synthetic Viewer is viewing this case');
+    activityHttp!.verify();
+  });
+
   it('sorts and filters tabs using actual case values and renders the selected real field reader', async () => {
     const { view, root } = await mount();
     expect(Array.from(root.querySelectorAll('[role="tab"]')).map(tab => tab.textContent!.trim())).toEqual(['Overview', 'Later']);

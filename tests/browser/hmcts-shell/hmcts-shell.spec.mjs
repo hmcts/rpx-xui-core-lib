@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test('sub-navigation exposes its label, active page, item links and roundel', async ({ page }) => {
   const navigation = page.getByRole('navigation', { name: 'Case tasks' });
+  await expect(page.locator('xuilib-hmcts-sub-navigation')).toHaveAttribute('data-xui-core-lib-sub-navigation', '');
   await expect(navigation.getByRole('link', { name: 'Open cases 3' })).toHaveAttribute('aria-current', 'page');
   await expect(navigation.getByRole('link', { name: 'Closed cases' })).not.toHaveAttribute('aria-current');
   await expect(navigation.getByRole('link', { name: 'Open cases 3' })).toHaveAttribute('href', /\/cases\/open$/);
