@@ -1165,8 +1165,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-event-trigger/case-event-trigger.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
+          "caseInventory": { "active": 16, "skipped": 0 },
+          "rationale": "Three source assertions now have explicit Core mappings for parent-case navigation after submission, validation when case_fields is null, and validation when eventTrigger is null. Other source assertions are cross-referenced in existing Core groups or remain incomplete; this row does not claim full spec parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
@@ -14894,6 +14896,41 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This is scenario-level evidence for one source case; it does not establish complete CaseEdit spec parity, consumer integration or human acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-event-trigger-validation-navigation",
+      "family": "toolkit",
+      "contract": "CaseEventTrigger validates normally when event trigger case fields are null or the trigger is absent, and navigates to the parent case after submission.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-event-trigger/case-event-trigger.component.spec.ts",
+          "runner": "Karma/Jasmine at CCD Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
+          "caseInventory": { "active": 16, "skipped": 0 },
+          "scenarios": [
+            "should navigate to case view upon successful event creation",
+            "should not bypass validation if the eventTrigger has no case fields",
+            "should not bypass validation if the eventTrigger is falsy"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Case event lifecycle navigates to the parent case after a successful event submission" },
+        { "lane": "editorUnit", "id": "Case event lifecycle validates the case when the event trigger has no case fields" },
+        { "lane": "editorUnit", "id": "Case event lifecycle validates the case when the event trigger is absent" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "reuse",
+      "rationale": "The Toolkit checks the parent route after submitting and normal validation for null case_fields or a null trigger. Core invokes the real CaseEventTriggerComponent public methods with controlled dependencies and asserts the exact navigation target and validateCase arguments. The pinned cancel-to-linked-cases test stubs router.url but asserts the same destination/fragment already covered by the existing cancellation test; no distinct mapping is claimed. The legacy global spinner unregister expectation is an owner-isolated cleanup redesign in Core and requires capability-owner acceptance rather than a parity assertion.",
+      "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
+      "owner": { "role": "CCD Toolkit capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Only the three listed source cases are mapped by this group; the remaining active assertions are not established by these tests.",
+        "The legacy spinner test expects global unregisterStoredSpinner behavior; Core preserves independent operation ownership and needs owner review for this redesign.",
+        "The linked-cases scenario's router.url stub is not read by cancel() and duplicates the existing target/fragment assertions, so it remains weak and is not counted as separate parity evidence.",
+        "Current Webapp master imports Toolkit viewerRouting and CaseViewerModule; production Core adoption and human acceptance remain pending."
       ]
     },
     {
