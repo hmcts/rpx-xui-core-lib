@@ -914,8 +914,16 @@
         },
         {
           "path": "playwright_tests/tests/query-management-workflow.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "ef4b954b94b43db8214e336cb2614d9bbaf58da3cc95cc96776752ac6456118d",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "shows a response to internal users and identifies a closed query",
+            "withholds the responder identity from external users",
+            "does not offer follow-up actions to internal users for a closed query",
+            "does not offer follow-up actions to judiciary users"
+          ],
+          "rationale": "All four active source cases are mapped to the Core public query-management wrapper journeys. The Core response status label is 'Responded' rather than the Toolkit mini-app wording 'Evidence received'; see the explicit redesign gap."
         },
         {
           "path": "playwright_tests/tests/query-writer.negative.spec.ts",
@@ -6531,6 +6539,94 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The local component contract does not replace consumer acceptance for query permissions, translation content or application routing."
+      ]
+    },
+    {
+      "id": "toolkit-query-management-workflow-visible-policy",
+      "family": "toolkit",
+      "contract": "The public query-management wrapper renders response details with role-aware responder identity and controls follow-up and closed-thread notices for external, judiciary and internal viewers.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/query-management-workflow.spec.ts",
+          "runner": "Playwright at pinned Toolkit revision 64356ad3",
+          "sourceSpecSha256": "ef4b954b94b43db8214e336cb2614d9bbaf58da3cc95cc96776752ac6456118d",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "shows a response to internal users and identifies a closed query",
+            "withholds the responder identity from external users",
+            "does not offer follow-up actions to internal users for a closed query",
+            "does not offer follow-up actions to judiciary users"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "shows a response to internal users and identifies a closed query",
+              "coreId": "query management preserves internal response details and blocks follow-up for a closed thread",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "withholds the responder identity from external users",
+              "coreId": "query management keeps follow-up available to professional users and withholds responder identity",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "does not offer follow-up actions to internal users for a closed query",
+              "coreId": "query management preserves internal response details and blocks follow-up for a closed thread",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "does not offer follow-up actions to judiciary users",
+              "coreId": "query management hides follow-up from judiciary users",
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management preserves internal response details and blocks follow-up for a closed thread",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management keeps follow-up available to professional users and withholds responder identity",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management hides follow-up from judiciary users",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Render the real public ReadQueryManagementFieldComponent and its actual query list and detail children with synthetic case data. Assert response visibility, responder identity by role, follow-up availability, and the closed-thread warning through user interactions.",
+      "evidence": [
+        "apps/test-host/query-details.ts",
+        "tests/browser/query-details/query-details.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit query-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core renders the responded state as 'Responded' while the Toolkit mini-app test expects 'Evidence received'; this is a presentation redesign and needs owner review before labeling the wording equivalent.",
+        "The local gallery uses synthetic roles, query messages, and CaseNotifier data. Consumer authentication, role provisioning, query API behavior, and deployed application acceptance remain unverified."
       ]
     },
     {

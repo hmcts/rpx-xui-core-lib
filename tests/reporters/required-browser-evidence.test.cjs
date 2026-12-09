@@ -42,6 +42,9 @@ test('malformed and duplicate inventory and absent suite do not yield success', 
 
 const reviewedContracts = `query-details|query details presents the query, response and follow-up as readable tables
 query-details|query details shows the caseworker response name only to HMCTS and judiciary roles
+query-details|query management preserves internal response details and blocks follow-up for a closed thread
+query-details|query management keeps follow-up available to professional users and withholds responder identity
+query-details|query management hides follow-up from judiciary users
 hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix

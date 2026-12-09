@@ -1131,6 +1131,9 @@ unitNames.push(...[
 addedBrowserJourneys.push(
   'query details presents the query, response and follow-up as readable tables',
   'query details shows the caseworker response name only to HMCTS and judiciary roles',
+  'query management preserves internal response details and blocks follow-up for a closed thread',
+  'query management keeps follow-up available to professional users and withholds responder identity',
+  'query management hides follow-up from judiciary users',
   'raising a query trims its content and records the current user',
   'a query subject at the 200-character limit is accepted and emitted unchanged',
   'an oversized query subject is truncated before its collection payload is emitted',
