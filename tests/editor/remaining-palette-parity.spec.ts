@@ -10,6 +10,7 @@ export const registered = true;
 describe('Palette utility migration contracts', () => {
   it.each([
     ['null field', null, false], ['absent context', {}, false], ['empty context', { display_context: '' }, false],
+    ['unknown context', { display_context: 'OTHER' }, false],
     ['optional context', { display_context: 'OPTIONAL' }, false], ['readonly context', { display_context: 'READONLY' }, false],
     ['mandatory context', { display_context: 'MANDATORY' }, true], ['lowercase context', { display_context: 'mandatory' }, true]
   ] as const)('identifies mandatory state for %s through the real field service', (_description, field, expected) => {

@@ -57,6 +57,23 @@ describe('First error pipe validation message contracts', () => {
     pipe.ngOnDestroy();
   });
 
+  it('translates a date-parse error with the supplied field label', () => {
+    const { pipe, translation } = createPipe();
+    const message = 'The date entered is not valid. Please provide a valid date';
+    expect(pipe.transform({ matDatetimePickerParse: true }, 'Hearing date')).toBe(message);
+    expect(translation.getTranslation$).toHaveBeenCalledExactlyOnceWith('Hearing date');
+    expect(translation.getTranslationWithReplacements$).toHaveBeenCalledExactlyOnceWith(message, { FIELDLABEL: 'Hearing date' });
+    pipe.ngOnDestroy();
+  });
+
+  it('uses only the first of two unrecognized validation messages', () => {
+    const { pipe, translation } = createPipe();
+    expect(pipe.transform({ firstRule: 'First message', secondRule: 'Second message' })).toBe('First message');
+    expect(translation.getTranslation$).toHaveBeenCalledExactlyOnceWith('Field');
+    expect(translation.getTranslationWithReplacements$).toHaveBeenCalledExactlyOnceWith('First message', { FIELDLABEL: 'Field' });
+    pipe.ngOnDestroy();
+  });
+
   it('uses the first unrecognized validation message and treats an empty label as the default', () => {
     const { pipe, translation } = createPipe();
     expect(pipe.transform({ customRule: 'Use the allowed format' }, '')).toBe('Use the allowed format');

@@ -1956,8 +1956,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/first-error.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Required Core tests prove the linked assertions. Behavior boundaries are explicit per pinned source case.",
+          "sourceSpecSha256": "48178ee7380b9edb75c7d7fef15b04de332d353a5d720f32698d5bdf6cde05eb",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-compound.pipe.spec.ts",
@@ -1966,8 +1971,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-mandatory.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Required Core tests prove the linked assertions. Behavior boundaries are explicit per pinned source case.",
+          "sourceSpecSha256": "fa148d74f67151f0bf29be1d12406a7012d63e42f6551dc1ef63d84c693b9908",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-read-only-and-not-collection.pipe.spec.ts",
@@ -2093,8 +2103,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-reference/case-reference.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Required Core tests prove the linked assertions. Behavior boundaries are explicit per pinned source case.",
+          "sourceSpecSha256": "22fc505193951cd8b9e70f37f51983e8d806cef7b5ad8cb3ef7396b674b15076",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-title/ccd-case-title.pipe.spec.ts",
@@ -17051,6 +17066,338 @@
       "gaps": [
         "Exact legacy table compound rows, nested StaffUser values, metadata-controlled display and additional collection substitutions are outside the linked assertions.",
         "Application wiring, actual consumer data and release acceptance remain pending."
+      ]
+    },
+    {
+      "id": "toolkit-reference-display-and-validation-pipe-parity",
+      "family": "toolkit",
+      "contract": "Case references preserve links and route text. Field conditions and validation messages retain the expected display behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-reference/case-reference.pipe.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "22fc505193951cd8b9e70f37f51983e8d806cef7b5ad8cb3ef7396b674b15076",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should hyphenate every 4th digit of case reference",
+            "should return DRAFT case reference looks like a draft Id",
+            "should not convert case references that are part of a link, route or path",
+            "should convert case reference prompt but not link in markdown",
+            "should convert all case references within a string"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should hyphenate every 4th digit of case reference",
+              "coreIds": [
+                "Case reference shared identity renders both formatted references and drafts with both modules imported"
+              ],
+              "status": "mapped",
+              "note": "Core formats the case-reference text in the rendered template."
+            },
+            {
+              "sourceScenario": "should return DRAFT case reference looks like a draft Id",
+              "coreIds": [
+                "Case reference shared identity renders both formatted references and drafts with both modules imported"
+              ],
+              "status": "mapped",
+              "note": "A draft identifier renders a DRAFT label."
+            },
+            {
+              "sourceScenario": "should not convert case references that are part of a link, route or path",
+              "coreIds": [
+                "Case reference shared identity formats reference text while preserving route paths and markdown destinations"
+              ],
+              "status": "mapped",
+              "note": "A reference inside a route path keeps its original digits."
+            },
+            {
+              "sourceScenario": "should convert case reference prompt but not link in markdown",
+              "coreIds": [
+                "Case reference shared identity formats reference text while preserving route paths and markdown destinations"
+              ],
+              "status": "mapped",
+              "note": "The displayed Markdown text is formatted while the destination remains unchanged."
+            },
+            {
+              "sourceScenario": "should convert all case references within a string",
+              "coreIds": [
+                "Case reference shared identity formats reference text while preserving route paths and markdown destinations"
+              ],
+              "status": "mapped",
+              "note": "The text includes multiple independent references and each is formatted."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/first-error.pipe.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "48178ee7380b9edb75c7d7fef15b04de332d353a5d720f32698d5bdf6cde05eb",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return empty string when null errors",
+            "should return empty string when empty errors",
+            "should return only error when 1 error",
+            "should return only first error when multiple errors",
+            "should return exact error along with label name when field value is MANDATORY",
+            "should return exact error along with label name when pattern does not match",
+            "should return an unsafe rich text error with the field label",
+            "should return exact error along with label name when field value is below minimum length",
+            "should return exact error along with label name when field value exceeds maximum length",
+            "should return exact error along with label name when field value is not valid date"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return empty string when null errors",
+              "coreIds": [
+                "First error pipe validation message contracts returns an empty message when errors are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Null validation errors produce an empty message."
+            },
+            {
+              "sourceScenario": "should return empty string when empty errors",
+              "coreIds": [
+                "First error pipe validation message contracts returns an empty message when errors are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Empty validation errors produce an empty message."
+            },
+            {
+              "sourceScenario": "should return only error when 1 error",
+              "coreIds": [
+                "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default"
+              ],
+              "status": "partial",
+              "note": "A single custom error returns its own message. The Core test passes an empty label explicitly."
+            },
+            {
+              "sourceScenario": "should return only first error when multiple errors",
+              "coreIds": [
+                "First error pipe validation message contracts uses only the first of two unrecognized validation messages"
+              ],
+              "status": "mapped",
+              "note": "The first custom validation message wins and uses the default field label."
+            },
+            {
+              "sourceScenario": "should return exact error along with label name when field value is MANDATORY",
+              "coreIds": [
+                "First error pipe validation message contracts translates the required error using the supplied field label"
+              ],
+              "status": "mapped",
+              "note": "The required message uses the supplied label."
+            },
+            {
+              "sourceScenario": "should return exact error along with label name when pattern does not match",
+              "coreIds": [
+                "First error pipe validation message contracts translates the pattern error using the supplied field label"
+              ],
+              "status": "mapped",
+              "note": "The pattern error uses the supplied label."
+            },
+            {
+              "sourceScenario": "should return an unsafe rich text error with the field label",
+              "coreIds": [
+                "First error pipe validation message contracts translates the unsafeRichText error using the supplied field label"
+              ],
+              "status": "mapped",
+              "note": "The rich text validation message uses the supplied label."
+            },
+            {
+              "sourceScenario": "should return exact error along with label name when field value is below minimum length",
+              "coreIds": [
+                "First error pipe validation message contracts translates the minlength error using the supplied field label"
+              ],
+              "status": "mapped",
+              "note": "The minimum length message uses the supplied label."
+            },
+            {
+              "sourceScenario": "should return exact error along with label name when field value exceeds maximum length",
+              "coreIds": [
+                "First error pipe validation message contracts translates the maxlength error using the supplied field label"
+              ],
+              "status": "mapped",
+              "note": "The maximum length message uses the supplied label."
+            },
+            {
+              "sourceScenario": "should return exact error along with label name when field value is not valid date",
+              "coreIds": [
+                "First error pipe validation message contracts translates a date-parse error with the supplied field label"
+              ],
+              "status": "mapped",
+              "note": "The date error and explicitly supplied field label reach the translation boundary."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-mandatory.pipe.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "fa148d74f67151f0bf29be1d12406a7012d63e42f6551dc1ef63d84c693b9908",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should identify null field as NOT mandatory",
+            "should identify undefined display_context as NOT mandatory",
+            "should identify unknown display_context value as NOT mandatory",
+            "should identify OPTIONAL display_context field as NOT mandatory",
+            "should identify MANDATORY display_context field as NOT mandatory",
+            "should identify READONLY display_context field as NOT mandatory"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should identify null field as NOT mandatory",
+              "coreIds": [
+                "Palette utility migration contracts identifies mandatory state for null field through the real field service"
+              ],
+              "status": "mapped",
+              "note": "A missing field is not mandatory."
+            },
+            {
+              "sourceScenario": "should identify undefined display_context as NOT mandatory",
+              "coreIds": [
+                "Palette utility migration contracts identifies mandatory state for absent context through the real field service"
+              ],
+              "status": "mapped",
+              "note": "A field without display context is not mandatory."
+            },
+            {
+              "sourceScenario": "should identify unknown display_context value as NOT mandatory",
+              "coreIds": [
+                "Palette utility migration contracts identifies mandatory state for empty context through the real field service"
+              ],
+              "status": "mapped",
+              "note": "The pinned source uses an empty display context despite its test title. Core separately covers an unknown nonempty context."
+            },
+            {
+              "sourceScenario": "should identify OPTIONAL display_context field as NOT mandatory",
+              "coreIds": [
+                "Palette utility migration contracts identifies mandatory state for optional context through the real field service"
+              ],
+              "status": "mapped",
+              "note": "Optional fields are not mandatory."
+            },
+            {
+              "sourceScenario": "should identify MANDATORY display_context field as NOT mandatory",
+              "coreIds": [
+                "Palette utility migration contracts identifies mandatory state for mandatory context through the real field service"
+              ],
+              "status": "mapped",
+              "note": "The source expectation is true despite its test title. Core asserts the same mandatory behavior."
+            },
+            {
+              "sourceScenario": "should identify READONLY display_context field as NOT mandatory",
+              "coreIds": [
+                "Palette utility migration contracts identifies mandatory state for readonly context through the real field service"
+              ],
+              "status": "mapped",
+              "note": "Read-only fields are not mandatory."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case reference shared identity renders both formatted references and drafts with both modules imported"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case reference shared identity formats reference text while preserving route paths and markdown destinations"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts returns an empty message when errors are absent or empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts uses only the first of two unrecognized validation messages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts translates the required error using the supplied field label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts translates the pattern error using the supplied field label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts translates the unsafeRichText error using the supplied field label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts translates the minlength error using the supplied field label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts translates the maxlength error using the supplied field label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "First error pipe validation message contracts translates a date-parse error with the supplied field label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts identifies mandatory state for null field through the real field service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts identifies mandatory state for absent context through the real field service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts identifies mandatory state for empty context through the real field service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts identifies mandatory state for optional context through the real field service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts identifies mandatory state for mandatory context through the real field service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts identifies mandatory state for readonly context through the real field service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Palette utility migration contracts identifies mandatory state for unknown context through the real field service"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/reference",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Native Core tests verify reference formatting, mandatory state and selected validation messages with synthetic values.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-reference/case-reference.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/first-error.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-mandatory.pipe.spec.ts",
+        "tests/editor/case-reference-identity.spec.ts",
+        "tests/editor/first-error-pipe-contracts.spec.ts",
+        "tests/editor/remaining-palette-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case presentation maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer wiring, real translation resources and deployed application acceptance remain pending."
       ]
     }
   ]
