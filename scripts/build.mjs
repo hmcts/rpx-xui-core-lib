@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { copyFile, lstat, mkdir, symlink, realpath, rename, rm, writeFile } from 'node:fs/promises';
-import { existsSync, readdirSync, watch } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const buildReceipt = 'dist/core-build-source.json';
@@ -41,6 +41,7 @@ async function stage() {
 }
 
 if (process.argv.includes('--watch')) {
+  const nodeSourceRoot = 'projects/core-lib/node';
   let ready = false;
   let running = false;
   let pending = false;
@@ -54,7 +55,7 @@ if (process.argv.includes('--watch')) {
       await stage();
       if (!stopping) process.exitCode = 0;
     } catch (error) {
-      if (!existsSync('projects/core-lib/node')) fail(error);
+      if (!existsSync(nodeSourceRoot)) fail(error);
       else {
         console.error(error);
         process.exitCode = 1;
@@ -64,68 +65,57 @@ if (process.argv.includes('--watch')) {
       if (pending && !stopping) void requestStage();
     }
   }
-  const nodeWatchers = new Map();
-  let rootWatchdog;
+  function nodeSourceSnapshot() {
+    if (!existsSync(nodeSourceRoot)) throw new Error('Node library source root was removed');
+    const inputs = [];
+    function visit(directory) {
+      let entries;
+      try {
+        entries = readdirSync(directory, { withFileTypes: true });
+      } catch (error) {
+        if (directory !== nodeSourceRoot && error.code === 'ENOENT') return;
+        throw error;
+      }
+      inputs.push(directory);
+      for (const entry of entries) {
+        const path = join(directory, entry.name);
+        if (entry.isDirectory() && entry.name !== 'node_modules') visit(path);
+        if (!entry.isDirectory() && /\.(?:ts|json)$/.test(entry.name)) {
+          const file = statSync(path, { bigint: true, throwIfNoEntry: false });
+          if (file) inputs.push(JSON.stringify([path, String(file.mtimeNs), String(file.ctimeNs)]));
+        }
+      }
+    }
+    visit(nodeSourceRoot);
+    return JSON.stringify(inputs.sort());
+  }
   let subscription;
-  let parentWatcher;
   function fail(error) {
     console.error(error);
     stopping = true;
-    closeWatchers();
+    clearInterval(nodeWatchdog);
     subscription?.unsubscribe();
     process.exit(1);
   }
-  function watchDirectory(directory) {
-    if (nodeWatchers.has(directory)) return;
-    const watcher = watch(directory, (event, filename) => {
-      if (event === 'rename') {
-        try { refreshWatchers(); } catch (error) { fail(error); return; }
-      }
-      if (!filename || (event === 'rename' && filename !== 'node_modules') || /\.(?:ts|json)$/.test(filename)) void requestStage();
-    });
-    watcher.on('error', fail);
-    nodeWatchers.set(directory, watcher);
-  }
-  function closeWatchers() {
-    parentWatcher?.close();
-    clearInterval(rootWatchdog);
-    for (const watcher of nodeWatchers.values()) watcher.close();
-    nodeWatchers.clear();
-  }
-  function refreshWatchers() {
-    const seen = new Set();
-    function visit(directory) {
-      try {
-        watchDirectory(directory);
-        const entries = readdirSync(directory, { withFileTypes: true });
-        seen.add(directory);
-        for (const entry of entries) {
-          if (entry.isDirectory() && entry.name !== 'node_modules') visit(join(directory, entry.name));
-        }
-      } catch (error) {
-        if (error.code !== 'ENOENT' || directory === 'projects/core-lib/node') throw error;
-      }
+  let previousNodeSnapshot = nodeSourceSnapshot();
+  // Filesystem notifications can omit Node edits and directory changes during compilation.
+  const nodeWatchdog = setInterval(() => {
+    try {
+      const snapshot = nodeSourceSnapshot();
+      if (snapshot === previousNodeSnapshot) return;
+      previousNodeSnapshot = snapshot;
+      void requestStage();
+    } catch (error) {
+      fail(error);
     }
-    visit('projects/core-lib/node');
-    for (const [directory, watcher] of nodeWatchers) {
-      if (!seen.has(directory)) { watcher.close(); nodeWatchers.delete(directory); }
-    }
-  }
-  parentWatcher = watch('projects/core-lib', () => {
-    try { refreshWatchers(); } catch (error) { fail(error); }
-  });
-  parentWatcher.on('error', fail);
-  refreshWatchers();
-  rootWatchdog = setInterval(() => {
-    if (!existsSync('projects/core-lib/node')) fail(new Error('Node library source root was removed'));
   }, 1000);
-  rootWatchdog.unref();
+  nodeWatchdog.unref();
   subscription = packager.watch().subscribe({
     next: () => { ready = true; void requestStage(); },
     error: fail,
   });
   for (const signal of ['SIGINT', 'SIGTERM']) {
-    process.on(signal, () => { stopping = true; closeWatchers(); subscription.unsubscribe(); process.exit(); });
+    process.on(signal, () => { stopping = true; clearInterval(nodeWatchdog); subscription.unsubscribe(); process.exit(); });
   }
 } else {
   // The isolated historical cache build has no Git checkout and is never packaged.

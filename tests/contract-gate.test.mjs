@@ -425,7 +425,14 @@ const i18nNames = [
   "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
   "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
 ];
-i18nNames.push('replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders');
+i18nNames.push(
+  "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+  "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+  "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+  "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+  "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
+  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+);
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",
   "case reference formatting preserves links and handles drafts",
