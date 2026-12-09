@@ -1330,7 +1330,7 @@
       "feature": "Reference data requests and cache",
       "contracts": {
         "refDataUnit": [
-          "reference data HTTP endpoints and encoded service-code parameter match the source",
+          "reference data preserves GET endpoints, populated responses and encoded service-code parameters",
           "reference data shares duplicate codes, retains input order and reuses successful cache",
           "reference data service-code errors return an empty fallback and retry on next use",
           "reference data direct region stream propagates errors and retries on a later subscription",
