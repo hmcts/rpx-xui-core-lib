@@ -49,7 +49,10 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
       hash: 'ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56',
       count: 10,
       groupId: 'common-lifecycle-message-dismissal',
-      mapped: ['L1 keyboard dismissal persists only the selected message in the session cookie after reload']
+      mapped: [
+        'L1 keyboard dismissal persists only the selected message in the session cookie after reload',
+        'L1 dismissing both service messages leaves no visible banners after reload'
+      ]
     },
     {
       path: 'e2e/src/service-contract-a.spec.ts',
@@ -87,8 +90,8 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   }
 
   const messages = ledger.groups.find(item => item.id === 'common-lifecycle-message-dismissal');
-  assert.ok(messages.gaps.some(gap => /sibling visible/.test(gap)));
-  assert.ok(messages.gaps.some(gap => /nine of ten/i.test(gap)));
+  assert.ok(messages.gaps.some(gap => /eight of ten/i.test(gap)));
+  assert.ok(messages.gaps.some(gap => /cookie isolation/.test(gap)));
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.ok(session.gaps.some(gap => /five of seven/i.test(gap)));
   assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));

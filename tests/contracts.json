@@ -483,6 +483,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "keyboard dismissal preserves a sibling service message until it is dismissed too",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "service messages have no automated accessibility violations",
         "feature": "service-messages",
         "file": "tests/browser/service-messages/service-messages.spec.mjs"

@@ -723,7 +723,7 @@ unitNames.push("refresh replaces the previous feature stream");
 unitNames.push("a malformed dismissal cookie does not prevent messages from displaying");
 unitNames.push("filters messages by role and date, and persists a dismissal", "releases the feature subscription when destroyed");
 addedBrowserJourneys.push("a corrupt dismissal cookie does not hide service messages");
-addedBrowserJourneys.push("renders sanitized message and dismisses it with the keyboard across reloads", "service messages have no automated accessibility violations");
+addedBrowserJourneys.push("renders sanitized message and dismisses it with the keyboard across reloads", "keyboard dismissal preserves a sibling service message until it is dismissed too", "service messages have no automated accessibility violations");
 
 packageIds.push('package.selected-case-behavior', 'package.share-case-behavior', 'package.selected-case-graph', 'package.share-case-graph', 'package.json-graph');
 addedBrowserJourneys.push('selected case removal can be cancelled and reflected in confirmation',
