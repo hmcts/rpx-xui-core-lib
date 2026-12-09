@@ -41,6 +41,59 @@ test('CommonLib address source crosswalk maps only observed public journeys and 
   assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
 });
 
+test('CommonLib lifecycle and session event mappings preserve pinned inventories and limits', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    {
+      path: 'e2e/src/lifecycle.spec.ts',
+      hash: 'ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56',
+      count: 10,
+      groupId: 'common-lifecycle-message-dismissal',
+      mapped: ['L1 keyboard dismissal persists only the selected message in the session cookie after reload']
+    },
+    {
+      path: 'e2e/src/service-contract-a.spec.ts',
+      hash: '03d3ee2068f359da81d9c583c500a158cb8482f9b7542cbea2885da914c8761b',
+      count: 7,
+      groupId: 'common-session-service-event-lifecycle',
+      mapped: [
+        'service-contract-a session management maps warnings and preserves event order across failure signals',
+        'service-contract-a timeout notifications expose countdown boundaries and close prevents later events'
+      ]
+    }
+  ];
+
+  for (const source of expected) {
+    const record = ledger.sources.common.testFiles.find(item => item.path === source.path);
+    const group = ledger.groups.find(item => item.id === source.groupId);
+    const legacy = group?.legacy.find(item => item.path === source.path);
+    assert.equal(record?.disposition, 'mapped', source.path);
+    assert.equal(record?.sourceSpecSha256, source.hash, source.path);
+    assert.deepEqual(record?.caseInventory, { active: source.count, skipped: 0 }, source.path);
+    assert.equal(legacy?.sourceSpecSha256, source.hash, source.path);
+    assert.deepEqual(legacy?.caseInventory, { active: source.count, skipped: 0 }, source.path);
+    assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), source.mapped, source.path);
+    for (const mappingCase of legacy.caseMappings) {
+      for (const id of mappingCase.coreIds) {
+        assert.ok(group.core.some(contract => typeof contract.id === 'string' ? contract.id === id : contract.id.title === id), `${source.path}: unmapped Core ID ${id}`);
+      }
+    }
+    for (const contract of group.core) {
+      const registered = inventory[contract.lane].required.some(required => typeof contract.id === 'string'
+        ? required === contract.id
+        : required.projectName === contract.id.projectName && required.title === contract.id.title && required.file === contract.id.file);
+      assert.ok(registered, `${source.path}: unknown Core contract ${contract.lane}`);
+    }
+  }
+
+  const messages = ledger.groups.find(item => item.id === 'common-lifecycle-message-dismissal');
+  assert.ok(messages.gaps.some(gap => /sibling visible/.test(gap)));
+  assert.ok(messages.gaps.some(gap => /nine of ten/i.test(gap)));
+  const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
+  assert.ok(session.gaps.some(gap => /five of seven/i.test(gap)));
+  assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));
+});
+
 test('rendered filter rows show verified counts and the consumer adoption gate', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
