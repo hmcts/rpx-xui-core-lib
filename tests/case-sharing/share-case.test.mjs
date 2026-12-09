@@ -121,10 +121,12 @@ test('user select filters one matching name and clears an empty query', () => {
   const emissions = [];
   const subscription = component.filteredUsers.subscribe(value => emissions.push(value));
 
-  component.control.setValue('neil');
-  assert.deepEqual(emissions, [[users[2]]]);
   component.control.setValue('');
-  assert.deepEqual(emissions, [[users[2]], []]);
+  assert.deepEqual(emissions, [[]]);
+  component.control.setValue('neil');
+  assert.deepEqual(emissions, [[], [users[2]]]);
+  component.control.setValue('');
+  assert.deepEqual(emissions, [[], [users[2]], []]);
 
   subscription.unsubscribe();
   component.ngOnDestroy();
