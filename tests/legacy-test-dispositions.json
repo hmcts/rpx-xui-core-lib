@@ -386,13 +386,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkbox/gov-uk-checkbox.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8d04838751a75f4894ac64a273e5a61dc41b64ac86e0137418459b062f76077d",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both source smoke assertions map to a rendered standalone Core checkbox entry; source pin and exact scenario links are in common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkboxes/gov-uk-checkboxes.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8e0a498f7a23a91f68ba3e386edf56744cd0b29b4df0ef1eb1efc7d1a68d8e1a",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The source only asserts component creation; rendered Core checkbox-group behavior is covered in the registered GOV controls browser contract. See common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-date/gov-uk-date.component.spec.ts",
@@ -438,13 +442,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radio/gov-uk-radio.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "c30cb6cb519f61078a61b2339943631054ffa6c347a954c3a45cc11723ae3c28",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both source smoke assertions map to a rendered standalone Core radio entry and its bound reactive value. See common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radios/gov-uk-radios.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "f751304eef56e6910f92f9dd0309125f0373cc1bc9611bcf32cd7c6452c2c5ae",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "The source's component and `.govuk-radios` wrapper assertions map to registered Core radio group behavior with an exact visible wrapper assertion. See common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-select/gov-uk-select.component.spec.ts",
@@ -3031,6 +3039,61 @@
       "gaps": [
         "Consuming-application acceptance of GOV select behavior remains pending."
       ]
+    },
+    {
+      "id": "common-gov-radio-checkbox-controls",
+      "family": "common",
+      "contract": "The migrated GOV.UK radio and checkbox entries render their native controls and bind user selection to their supplied reactive controls; the radio-group entry renders the GOV.UK radios wrapper.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radio/gov-uk-radio.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "c30cb6cb519f61078a61b2339943631054ffa6c347a954c3a45cc11723ae3c28",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have input element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radios/gov-uk-radios.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "f751304eef56e6910f92f9dd0309125f0373cc1bc9611bcf32cd7c6452c2c5ae",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have input element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkbox/gov-uk-checkbox.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "8d04838751a75f4894ac64a273e5a61dc41b64ac86e0137418459b062f76077d",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have input element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkboxes/gov-uk-checkboxes.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "8e0a498f7a23a91f68ba3e386edf56744cd0b29b4df0ef1eb1efc7d1a68d8e1a",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should create"]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "the standalone GOV.UK radio entry binds the configured radio to its reactive control", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } }
+      ],
+      "scenarioMappings": [
+        { "legacy": "should create", "source": "gov-uk-radio/gov-uk-radio.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "the standalone GOV.UK radio entry binds the configured radio to its reactive control", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should have input element", "source": "gov-uk-radio/gov-uk-radio.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "the standalone GOV.UK radio entry binds the configured radio to its reactive control", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should create", "source": "gov-uk-radios/gov-uk-radios.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should have input element", "source": "gov-uk-radios/gov-uk-radios.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should create", "source": "gov-uk-checkbox/gov-uk-checkbox.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should have input element", "source": "gov-uk-checkbox/gov-uk-checkbox.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should create", "source": "gov-uk-checkboxes/gov-uk-checkboxes.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/gov-checkbox", "@hmcts/rpx-xui-core-lib/ui/gov-checkboxes", "@hmcts/rpx-xui-core-lib/ui/gov-radio", "@hmcts/rpx-xui-core-lib/ui/gov-radios"],
+      "disposition": "redesign",
+      "rationale": "All seven pinned source smoke assertions are linked to real Core rendered assertions. The source suite only checks creation and generic input or wrapper presence; Core additionally proves selection and reactive control updates. The radio wrapper is asserted directly. This establishes synthetic Core gallery coverage only and does not establish application adoption. Core-generated IDs, identity-based native radio names and accessibility associations remain Core behavior; no source-equivalence claim is made for those implementation details.",
+      "evidence": ["https://github.com/hmcts/rpx-xui-common-lib/tree/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components", "tests/browser/gov-controls/gov-controls.spec.mjs", "apps/test-host/gov-controls.ts", "tests/contracts.json", "tests/feature-evidence-map.json"],
+      "owner": { "role": "CommonLib GOV.UK controls maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Consumer application adoption and owner acceptance remain pending."]
     },
     {
       "id": "common-radio-aggregate",
