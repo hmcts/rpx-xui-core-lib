@@ -2279,15 +2279,38 @@
       }
     },
     {
+      "feature": "Case editor: Activity polling request boundaries",
+      "contracts": {
+        "editorUnit": [
+          "Activity polling request contract ignores response entries outside the current case batch",
+          "Activity polling request contract polls again at the configured interval",
+          "Activity polling request contract delivers the terminal polling error after the configured retry delay",
+          "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+        ]
+      }
+    },
+    {
       "feature": "Case editor: activity polling",
       "contracts": {
         "editorUnit": [
           "Activity polling migration contract keeps a later batch alive when a component from an earlier batch is destroyed",
           "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed",
+          "ActivityService migration contract requests activities for the supplied case through the configured URL with session options",
+          "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed",
+          "ActivityService migration contract posts the view activity using the case URL and session options",
+          "ActivityService migration contract posts the edit activity using the case URL and session options",
+          "ActivityService migration contract checks authorization once and enables activity after a successful response",
+          "ActivityService migration contract does not enable activity when the configured URL is empty",
+          "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401",
+          "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403",
+          "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400",
           "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
           "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
           "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover",
-          "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB"
+          "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB",
+          "Activity public rendered parity hides its wrapper when activity is disabled",
+          "Activity public rendered parity renders BANNER states for known and unknown participants",
+          "Activity public rendered parity renders ICON descriptions and image paths for known and unknown participants"
         ],
         "unit": [
           "Activity polling public disposal cancels pending work before its batch is sent",
@@ -4594,6 +4617,7 @@
           "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
           "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode",
           "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode",
+          "Full-access case viewer rendered contracts renders active activity banners after the initial viewer render and a batched poll response",
           "Editor low-coverage behavior contracts loads case and draft views, announces navigation and filters authorization alerts",
           "Full-access viewer tab navigation branches deep-links to a supplied appended tab and selects its rendered label",
           "Full-access viewer tab navigation branches uses the explicit default-focus tab before the case-type preference",
