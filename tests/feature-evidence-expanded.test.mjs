@@ -312,6 +312,26 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    ['toolkit-http-service-method-matrix', 'projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http.service.spec.ts', 28, '507b6ba4044f848ae1f0278e46022a8fb30ae2a9639b94d1ab72f3e3daadca40'],
+    ['toolkit-http-error-service-recovery-crosswalk', 'projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service.spec.ts', 8, 'd85b957bc40115007ed601e3e76267001177025a5013ef966a5618d149cf3274'],
+    ['toolkit-error-notifier-forwarding-crosswalk', 'projects/ccd-case-ui-toolkit/src/lib/shared/services/error/error-notifier.service.spec.ts', 1, '42871b6ec0d0a0daf870bb3e555ad746102bc4f9b94656f0647c1bd805062117']
+  ];
+
+  for (const [id, path, active, sourceSpecSha256] of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const group = ledger.groups.find(item => item.id === id);
+    assert.equal(record?.disposition, 'mapped', `${path}: source inventory disposition`);
+    assert.equal(group?.legacy[0]?.path, path);
+    assert.deepEqual(group?.legacy[0]?.caseInventory, { active, skipped: 0 });
+    assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSpecSha256);
+    assert.ok(group?.core.length, `${id}: Core evidence links`);
+    assert.ok(group?.gaps.length, `${id}: scope limitations remain explicit`);
+  }
+});
+
 test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');

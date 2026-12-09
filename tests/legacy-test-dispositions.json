@@ -2205,8 +2205,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/error/error-notifier.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single source assertion verifies announceError forwards the same error object to errorSource.next. Core's notifier migration contract verifies delivery of the same object through its public observable by a late subscriber; the BehaviorSubject replay difference is recorded as an explicit design gap."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/eventStatusService/event-status.service.spec.ts",
@@ -2239,13 +2239,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The eight source cases are cross-referenced to Core's direct HTTP error conversion/recovery contracts and real draft-delete lifecycle. Core retains additional headerless/status-zero handling; exact source-to-Core assertion parity remains partial as recorded in the group gaps."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The 28 repeated method-level source cases are partially cross-referenced to the synthetic Core request/options/error matrix. The source tests titled sanitise headers only prove custom-header preservation, not filtering or sanitization; exact one-to-one parity remains open."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/journey/multipage-component-state.service.spec.ts",
@@ -12550,6 +12550,121 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Translation owner must decide whether Core's empty-string behavior is an approved redesign or whether the source TypeError contract must be restored."
+      ]
+    },
+    {
+      "id": "toolkit-http-service-method-matrix",
+      "family": "toolkit",
+      "contract": "HttpService forwards synthetic requests, applies default headers and credentials, and routes method errors through shared recovery.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "507b6ba4044f848ae1f0278e46022a8fb30ae2a9639b94d1ab72f3e3daadca40",
+          "caseInventory": { "active": 28, "skipped": 0 },
+          "scenarios": [
+            "GET forwards the URL/options and preserves caller headers.",
+            "GET applies defaults when options or headers are absent.",
+            "GET routes failures through HttpErrorService or the supplied error handler.",
+            "POST, PUT and DELETE forward the URL, body where applicable, and caller options.",
+            "POST, PUT and DELETE apply JSON headers and credentials defaults.",
+            "POST, PUT and DELETE route transport errors through HttpErrorService."
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Toolkit HttpService parity forwards synthetic GET, POST, PUT and DELETE requests with their options and bodies" },
+        { "lane": "editorUnit", "id": "Toolkit HttpService parity applies body observation, credentials and JSON headers to every method when options are absent" },
+        { "lane": "editorUnit", "id": "Toolkit HttpService parity maps GET errors with the supplied handler and honours disabled sign-in recovery" },
+        { "lane": "editorUnit", "id": "Toolkit HttpService parity routes POST failures through the shared handler with the caller redirect choice" },
+        { "lane": "editorUnit", "id": "Toolkit HttpService parity routes PUT failures through the shared handler with its default recovery behavior" },
+        { "lane": "editorUnit", "id": "Toolkit HttpService parity routes DELETE failures through shared recovery and preserves caller-owned loading when requested" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/notifier", "@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "reuse",
+      "rationale": "Core assertions use only constructed responses and a fake HttpClient; every HTTP verb is exercised for forwarding and defaults, and each error path is routed through the shared handler. The matrix is a focused migration proof for the repeated source patterns, not live-service or consumer adoption evidence.",
+      "owner": { "role": "Toolkit source maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The pinned source has 28 active cases; this focused matrix groups repeated method-level assertions and does not claim exact one-to-one assertion parity.",
+        "Source cases titled sanitise headers assert only that a supplied custom header remains; they do not define header filtering or sanitation behavior, so no such contract is claimed.",
+        "All URLs and responses are synthetic. No endpoint, network, authenticated consumer, or deployed runtime was exercised."
+      ]
+    },
+    {
+      "id": "toolkit-http-error-service-recovery-crosswalk",
+      "family": "toolkit",
+      "contract": "HttpErrorService maps transport failures, applies authentication recovery, and retains error state for callers.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d85b957bc40115007ed601e3e76267001177025a5013ef966a5618d149cf3274",
+          "caseInventory": { "active": 8, "skipped": 0 },
+          "scenarios": [
+            "should return default error when no error given",
+            "should convert a valid HttpErrorResponse error into an HttpError",
+            "should handle a valid HttpErrorResponse with charsetInfo",
+            "should convert a non-valid HttpErrorResponse error into an HttpError",
+            "should use message when error is an unknown object with a message property",
+            "should trigger sign-in when IDAM returns HTTP-401 as response",
+            "should not trigger sign-in when IDAM returns HTTP-403 as response",
+            "should empty error when removed"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Editor HTTP error contract maps supplied fields and retains defaults for empty values" },
+        { "lane": "editorUnit", "id": "Editor HTTP error contract uses the response status for forbidden errors" },
+        { "lane": "editorUnit", "id": "Editor HTTP error contract provides the rate-limit message when no body overrides it" },
+        { "lane": "editorUnit", "id": "Editor HTTP error contract preserves varied callback error payloads by reference" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract normalizes a headerless network failure to the legacy service-error status" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract keeps the legacy fallback for an unauthorised absent response without a body status" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract keeps the legacy fallback for an unauthorised text/html response without a body status" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract keeps the legacy fallback for an unauthorised application/json response without a body status" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract keeps an explicit JSON body status and callback references" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract retains forbidden and rate-limit mappings during conversion" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract keeps the legacy default for status zero on a plain error object" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract retains the default status for missing errors and errors without status" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract passes an existing HTTP error through unchanged" },
+        { "lane": "editorUnit", "id": "Editor HTTP error handler contract does not redirect when authentication recovery is disabled" },
+        { "lane": "editorUnit", "id": "Case event lifecycle keeps independent navigation loading through real draft HTTP failures in either operation order" },
+        { "lane": "editorUnit", "id": "Case event lifecycle retains default shared-spinner cleanup and sign-in for existing draft and HTTP delete callers" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/notifier", "@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "redesign",
+      "rationale": "Core already has direct conversion/recovery coverage plus synthetic draft-delete integration that exercises retained errors and authentication/loading behavior. The cases are related evidence, not a claim that each of the eight Toolkit assertions has an exact one-to-one replacement.",
+      "owner": { "role": "Toolkit source maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The direct Core suite does not record an exact source-case counterpart for charset parsing, malformed JSON conversion, a plain-object message payload, or the source's repeated removeError-to-null assertion.",
+        "Core intentionally guards missing Content-Type and preserves response/status-zero information where the pinned source implementation has weaker fallback behavior; these implementation differences are not regressions reproduced in a live consumer."
+      ]
+    },
+    {
+      "id": "toolkit-error-notifier-forwarding-crosswalk",
+      "family": "toolkit",
+      "contract": "ErrorNotifierService forwards the supplied error reference through its observable contract.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/error/error-notifier.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "42871b6ec0d0a0daf870bb3e555ad746102bc4f9b94656f0647c1bd805062117",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should push the error out through the error source"]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Editor notifier migration contract replays the latest error to late subscribers without copying it" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/feedback/state", "@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "redesign",
+      "rationale": "Core's existing assertion announces a synthetic error before subscription and proves the same object is observable to a late subscriber. The source assertion replaces the notifier Subject with a spy and checks next(error); these tests cover closely related forwarding but different subscription timing.",
+      "owner": { "role": "Toolkit source maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source uses Subject while Core deliberately uses BehaviorSubject and replays the last value; source does not specify initial or late-subscriber semantics. Human/API-owner acceptance of that observable behavior remains pending.",
+        "The pinned source assertion is one spy-based forwarding case; this crosswalk does not claim broader notification parity."
       ]
     },
     {
