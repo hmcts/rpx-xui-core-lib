@@ -23,8 +23,14 @@ test('judicial search excludes already selected people and forwards search optio
   assert.deepEqual(calls[0][1], { searchTerm: 'Jud', userRole: PersonRole.JUDICIAL, services: ['TEST'], userIncluded: true, assignedUser: ['already'] });
 });
 test('all-domain search joins both people lists in legacy order', async t => {
-  const { component, judicial, caseworkers } = setup(t); component.domain = PersonRole.ALL;
-  assert.deepEqual(await firstValueFrom(component.filter('all')), [...judicial, ...caseworkers]);
+  const { component, calls, judicial, caseworkers } = setup(t);
+  component.domain = PersonRole.ALL;
+  component.services = 'IA';
+  component.userIncluded = false;
+  component.assignedUser = 'demo-assigned';
+  assert.deepEqual(await firstValueFrom(component.filter('Alex')), [...judicial, ...caseworkers]);
+  const options = { searchTerm: 'Alex', userRole: PersonRole.ALL, services: ['IA'], userIncluded: false, assignedUser: 'demo-assigned' };
+  assert.deepEqual(calls, [['judicial', options], ['caseworkers', options]]);
 });
 for (const role of [PersonRole.ADMIN, PersonRole.CTSC, PersonRole.LEGAL_OPERATIONS]) {
   test(`${role} domain returns caseworkers`, async t => {
