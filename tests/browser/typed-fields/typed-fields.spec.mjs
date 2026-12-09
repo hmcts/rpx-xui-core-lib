@@ -99,9 +99,9 @@ test('typed dynamic choices bind source options and preserve selected option obj
 
   await multi.getByRole('checkbox', { name: 'Two', exact: true }).check();
   await multi.getByRole('checkbox', { name: 'One', exact: true }).uncheck();
-  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [{ code: 'two', label: 'Two' }] });
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())['Dynamic multi']).toEqual([{ code: 'two', label: 'Two' }]);
   await multi.getByRole('checkbox', { name: 'Two', exact: true }).uncheck();
-  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [] });
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())['Dynamic multi']).toEqual([]);
   await radios.getByRole('radio', { name: 'One', exact: true }).check();
   await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic radio': 'one' });
 });
@@ -132,12 +132,12 @@ for (const source of ['formatted', 'explicit']) {
     const initialLabel = source === 'formatted' ? 'One' : 'Two';
 
     await expect(multi.getByRole('checkbox', { name: initialLabel, exact: true })).toBeChecked();
-    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [{ code: initialCode, label: initialLabel }] });
+    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())['Dynamic multi']).toEqual([{ code: initialCode, label: initialLabel }]);
     await one.setChecked(false);
     await two.setChecked(false);
-    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [] });
+    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())['Dynamic multi']).toEqual([]);
     await one.check();
-    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [{ code: 'one', label: 'One' }] });
+    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())['Dynamic multi']).toEqual([{ code: 'one', label: 'One' }]);
     await expect(two).not.toBeChecked();
   });
 }
