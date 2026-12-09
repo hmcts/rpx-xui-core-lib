@@ -2213,10 +2213,21 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
-          "disposition": "unassessed",
+          "disposition": "mapped",
           "sourceSpecSha256": "183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe",
           "caseInventory": { "active": 9, "skipped": 0 },
-          "rationale": "Pinned 9-case suite asserts real GET/PUT URLs and methods, no-request behavior for null endpoint configuration, response bodies and 400/404 HttpError mapping. Current Core reader contracts mock CaseFileViewService or assert provider identity; they do not test this service's HTTP boundary, so this source remains unassessed."
+          "scenarios": [
+            "should be created",
+            "should retrieve the categories and documents for the given case reference",
+            "should return null if categoriesAndDocumentsUrl in appConfig is null",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on GET",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on GET",
+            "should update the document category for the given parameters",
+            "should return null if documentDataUrl in appConfig is null",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on PUT",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on PUT"
+          ],
+          "rationale": "The new Core suite exercises the public CaseFileViewService with HttpClientTestingController and the real Core HttpService/HttpErrorService: configured GET/PUT routes and bodies, no-request null configuration, response bodies, and 400/404 HttpError fields. It does not prove a consuming application's endpoint configuration or deployed backend behavior."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-flag/case-flag-refdata.service.spec.ts",
@@ -7706,6 +7717,66 @@
         "The source's complete-date-only timestamp examples use a separate all-dates-present data fixture; Core's one focused test covers both directions with real dates plus missing-date-at-bottom behavior.",
         "The nine active direct CaseFileViewService GET/PUT and HttpError source cases remain unassessed because no current required Core contract tests that service's HTTP boundary.",
         "Consumer route, translation, document endpoint integration and codeowner acceptance remain pending."
+      ]
+    },
+    {
+      "id": "toolkit-case-file-view-service-http",
+      "family": "toolkit",
+      "contract": "Case file category retrieval and document-category updates preserve configured HTTP routes, request bodies, null-endpoint behavior and mapped client errors.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "scenarios": [
+            "should be created",
+            "should retrieve the categories and documents for the given case reference",
+            "should return null if categoriesAndDocumentsUrl in appConfig is null",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on GET",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on GET",
+            "should update the document category for the given parameters",
+            "should return null if documentDataUrl in appConfig is null",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on PUT",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on PUT"
+          ],
+          "caseMappings": [
+            { "sourceScenario": "should be created", "coreIds": ["CaseFileViewService public migration contract creates the public case file view service"], "status": "mapped", "note": "The required public-entrypoint contract instantiates the Core service through TestBed." },
+            { "sourceScenario": "should retrieve the categories and documents for the given case reference", "coreIds": ["CaseFileViewService public migration contract retrieves categories and documents from the configured case URL"], "status": "mapped", "note": "The test asserts the configured GET URL, method, and returned synthetic response body." },
+            { "sourceScenario": "should return null if categoriesAndDocumentsUrl in appConfig is null", "coreIds": ["CaseFileViewService public migration contract returns null without a request when the category URL is not configured"], "status": "mapped", "note": "The test asserts null output and no request to the previously configured route." },
+            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on GET", "coreIds": ["CaseFileViewService public migration contract maps GET 400 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 400 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." },
+            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on GET", "coreIds": ["CaseFileViewService public migration contract maps GET 404 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 404 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." },
+            { "sourceScenario": "should update the document category for the given parameters", "coreIds": ["CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body"], "status": "mapped", "note": "The test asserts the configured PUT URL, method, exact request body and returned synthetic response body." },
+            { "sourceScenario": "should return null if documentDataUrl in appConfig is null", "coreIds": ["CaseFileViewService public migration contract returns null without a request when the document data URL is not configured"], "status": "mapped", "note": "The test asserts null output and no request to the previously configured route." },
+            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on PUT", "coreIds": ["CaseFileViewService public migration contract maps PUT 400 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 400 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." },
+            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on PUT", "coreIds": ["CaseFileViewService public migration contract maps PUT 404 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 404 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract creates the public case file view service" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract retrieves categories and documents from the configured case URL" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract returns null without a request when the category URL is not configured" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps GET 400 response fields to HttpError" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps GET 404 response fields to HttpError" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract returns null without a request when the document data URL is not configured" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps PUT 400 response fields to HttpError" },
+        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps PUT 404 response fields to HttpError" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields", "@hmcts/rpx-xui-core-lib/case/notifier"],
+      "disposition": "redesign",
+      "rationale": "Core passes this pinned service contract through a synthetic HttpClient boundary using the real public Core service and notifier services. Synthetic endpoint values and responses prove the unit boundary only; consuming application configuration, deployed backends and human acceptance remain separate gates.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
+        "tests/editor/case-file-view-service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CCD Toolkit case-file viewer maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic route and HTTP fixtures do not prove an adopting application configures the correct endpoint values or has backend compatibility.",
+        "Consumer cutover, registry/version/channel readiness, release and codeowner acceptance remain pending."
       ]
     },
     {

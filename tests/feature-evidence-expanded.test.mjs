@@ -359,7 +359,7 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.ok(inventory.unit.required.includes(contractId));
 });
 
-test('Toolkit document lifecycle crosswalk records exact sources and leaves CaseFileViewService HTTP coverage open', () => {
+test('Toolkit document lifecycle crosswalk records exact sources including CaseFileViewService HTTP mapping', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [
     { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts', sha: '0b47b3f1837aad8e5a33f794ea767f82b79fdbab5e8a3a4504c6129c399ce32e', active: 3 },
@@ -391,9 +391,44 @@ test('Toolkit document lifecycle crosswalk records exact sources and leaves Case
 
   const servicePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts';
   const service = ledger.sources.toolkit.testFiles.find(item => item.path === servicePath);
-  assert.equal(service?.disposition, 'unassessed');
+  assert.equal(service?.disposition, 'mapped');
   assert.equal(service?.sourceSpecSha256, '183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe');
   assert.deepEqual(service?.caseInventory, { active: 9, skipped: 0 });
-  assert.ok(service?.rationale.includes('do not test this service\'s HTTP boundary'));
-  assert.ok(!ledger.groups.some(group => group.legacy.some(item => item.path === servicePath)));
+  const serviceGroup = ledger.groups.find(item => item.id === 'toolkit-case-file-view-service-http');
+  const serviceEvidence = serviceGroup?.legacy.find(item => item.path === servicePath);
+  assert.equal(serviceEvidence?.caseMappings?.length, 9);
+  assert.ok(serviceEvidence?.caseMappings?.every(mapping => mapping.status === 'mapped'));
+});
+
+test('Toolkit CaseFileViewService HTTP cases map individually to the public Core boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-file-view-service-http');
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const required = inventory.editorUnit.required;
+  const mappedIds = legacy?.caseMappings?.flatMap(mapping => mapping.coreIds) ?? [];
+  const expectedIds = [
+    'CaseFileViewService public migration contract creates the public case file view service',
+    'CaseFileViewService public migration contract retrieves categories and documents from the configured case URL',
+    'CaseFileViewService public migration contract returns null without a request when the category URL is not configured',
+    'CaseFileViewService public migration contract maps GET 400 response fields to HttpError',
+    'CaseFileViewService public migration contract maps GET 404 response fields to HttpError',
+    'CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body',
+    'CaseFileViewService public migration contract returns null without a request when the document data URL is not configured',
+    'CaseFileViewService public migration contract maps PUT 400 response fields to HttpError',
+    'CaseFileViewService public migration contract maps PUT 404 response fields to HttpError'
+  ];
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, '183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe');
+  assert.deepEqual(source?.caseInventory, { active: 9, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, source?.sourceSpecSha256);
+  assert.deepEqual(legacy?.caseInventory, source?.caseInventory);
+  assert.equal(legacy?.caseMappings?.length, 9);
+  assert.equal(group?.disposition, 'redesign');
+  assert.ok(legacy?.caseMappings?.every(mapping => mapping.status === 'mapped' && mapping.coreIds.length === 1));
+  assert.deepEqual(mappedIds, expectedIds);
+  assert.ok(group?.core.every(contract => required.includes(contract.id)));
+  assert.deepEqual(group?.entryPoints, ['@hmcts/rpx-xui-core-lib/case/read-fields', '@hmcts/rpx-xui-core-lib/case/notifier']);
+  assert.ok(group?.gaps.some(gap => /configures the correct endpoint values/.test(gap)));
 });
