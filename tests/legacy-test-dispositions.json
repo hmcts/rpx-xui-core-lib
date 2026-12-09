@@ -2097,13 +2097,11 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
@@ -2393,6 +2391,56 @@
     }
   },
   "groups": [
+    {
+      "id": "toolkit-activity-service-authorization-and-requests",
+      "family": "toolkit",
+      "contract": "ActivityService builds authenticated GET and POST requests and applies the legacy authorization enablement rule through its public API.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
+          "runner": "Karma/Jasmine",
+          "scenarios": [
+            "should access AppConfig and HttpService for getActivities",
+            "should not throw when session storage contains invalid JSON",
+            "should access AppConfig and HttpService for postActivity",
+            "should verify user authorization once",
+            "should return not enabled when activity url is emty",
+            "should return enabled when activity url is not emty",
+            "should return not enabled when 403",
+            "should return enabled when error different than 403"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "ActivityService migration contract requests activities for the supplied case through the configured URL with session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract posts the view activity using the case URL and session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract posts the edit activity using the case URL and session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract checks authorization once and enables activity after a successful response" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract does not enable activity when the configured URL is empty" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/activity"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core asserts public request URLs, payloads, session headers and credentials, malformed-session handling, one-time authorization, no probe for an empty URL, 401/403 denial, and the source's 400 non-403 allowance. This does not generalize to every non-403 status: the current implementation denies 401. The duplicate-title source case at line 43 is excluded because it replaces the HttpService spy at line 44 after ActivityService was constructed, making the no-call assertion vacuous; the first occurrence at line 30 is mapped.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
+        "tests/editor/activity-service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit Activity service maintainers",
+        "acceptance": "pending"
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The duplicate-title legacy synchronous transport-throw assertion at line 43 is vacuous because it replaces the spy after service construction; this case has no parity claim.",
+        "Only HTTP 400 is asserted as an enabled non-403 failure; 401 is denied by the current service and is explicitly not inferred to follow the source's status-400 case."
+      ]
+    },
     {
       "id": "common-checkbox-required",
       "family": "common",
@@ -7051,6 +7099,56 @@
       "gaps": [
         "The Core unit lane does not prove the consumer launcher route, rendered heading or translated error copy.",
         "The Core browser host still needs a deterministic unavailable and empty case-file route before consumer-host acceptance can be claimed."
+      ]
+    },
+    {
+      "id": "toolkit-activity-polling-response-and-timing",
+      "family": "toolkit",
+      "contract": "ActivityPollingService polls at the configured interval, retries before surfacing terminal failure, routes terminal errors to active public subscriptions, and ignores response entries outside the current case batch.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7c37f9d650fd4478646ce009caf1b0470d3a234fe6498f6b49a3b794325e15f2",
+          "caseInventory": { "active": 18, "skipped": 0 },
+          "scenarios": [
+            "should access activityService for pollActivities",
+            "should keep polling at the configured interval",
+            "should retry failed polling requests before surfacing the error",
+            "should route polling errors to pending request subjects",
+            "should ignore returned activities for cases outside the current batch"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Activity polling request contract ignores response entries outside the current case batch" },
+        { "lane": "editorUnit", "id": "Activity polling request contract polls again at the configured interval" },
+        { "lane": "editorUnit", "id": "Activity polling request contract delivers the terminal polling error after the configured retry delay" },
+        { "lane": "editorUnit", "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/activity"
+      ],
+      "disposition": "redesign",
+      "rationale": "The added tests exercise public pollActivities, subscribeToActivity and flushRequests only. They pin the source's 5000ms cadence and 1000ms first retry delay, preserve error identity, and prove batch membership filtering without coupling to private fields.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
+        "tests/editor/activity-polling-request-contract.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit Activity service maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The remaining active source cases for multiple-case batching, view/edit POST forwarding and disabled-state behavior are outside this bounded slice and are not claimed here.",
+        "Source pending-request ownership scenarios are not equated with the Core per-owner redesign; existing lifecycle and disposal contracts remain their separate evidence path.",
+        "The source assertion comparing pendingRequests.get(caseId) directly to one Subject assumes a different value shape than Core's Set of subjects and is not claimed as a parity contract.",
+        "The duplicate-title disabled subscribe test actually asserts runOutsideAngular suppression; its title does not identify that distinct behavior, so it is not mapped as the disabled pollActivities case.",
+        "The source unsubscribe test reads private pollActivitiesSubscription, which is not a current Core public contract and has no direct replacement claim in this slice.",
+        "The clear-pending-timer-after-flush, isEnabled status getters, and remaining source subscription lifecycle cases are not covered by these four tests."
       ]
     },
     {
