@@ -6,8 +6,8 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
 describe('Activity public rendered parity', () => {
   let fixture: ComponentFixture<ActivityComponent>;
-  let emitActivity: (activity: Activity) => void;
   let enabled: boolean;
+  let initialActivity: Activity;
   let subscribeToActivity: ReturnType<typeof vi.fn>;
 
   const activity = (values: Partial<Activity> = {}): Activity => Object.assign(new Activity(), {
@@ -16,9 +16,9 @@ describe('Activity public rendered parity', () => {
 
   beforeEach(async () => {
     enabled = true;
-    emitActivity = () => undefined;
+    initialActivity = activity();
     subscribeToActivity = vi.fn((_caseId: string, observer: (value: Activity) => void) => {
-      emitActivity = observer;
+      observer(initialActivity);
       return { complete: vi.fn() };
     });
     await TestBed.configureTestingModule({
@@ -43,15 +43,12 @@ describe('Activity public rendered parity', () => {
     TestBed.resetTestingModule();
   });
 
-  function render(mode: DisplayMode): void {
+  function render(mode: DisplayMode, values: Partial<Activity> = {}): void {
+    fixture?.destroy();
+    initialActivity = activity(values);
     fixture = TestBed.createComponent(ActivityComponent);
     fixture.componentInstance.caseId = 'case-activity-1';
     fixture.componentInstance.displayMode = mode;
-    fixture.detectChanges();
-  }
-
-  function update(values: Partial<Activity>): void {
-    emitActivity(activity(values));
     fixture.detectChanges();
   }
 
@@ -66,46 +63,46 @@ describe('Activity public rendered parity', () => {
 
   it('renders BANNER states for known and unknown participants', () => {
     render(DisplayMode.BANNER);
-
     expect(fixture.nativeElement.querySelector('.activityComponent')).not.toBeNull();
     expect(fixture.componentInstance.isActiveCase()).toBeFalsy();
     expect(fixture.nativeElement.querySelectorAll('ccd-activity-banner')).toHaveLength(0);
 
-    update({ viewers: [{ forename: 'Viewer', surname: 'One' }] });
+    render(DisplayMode.BANNER, { viewers: [{ forename: 'Viewer', surname: 'One' }] });
     expect(fixture.componentInstance.isActiveCase()).toBeTruthy();
     expect(Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-banner')).map((node: Element) => node.getAttribute('bannerType'))).toEqual(['viewer']);
     expect(fixture.nativeElement.textContent).toContain('Viewer One is viewing this case');
 
-    update({ editors: [{ forename: 'Editor', surname: 'One' }] });
+    render(DisplayMode.BANNER, { editors: [{ forename: 'Editor', surname: 'One' }] });
     expect(fixture.componentInstance.isActiveCase()).toBeTruthy();
     expect(Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-banner')).map((node: Element) => node.getAttribute('bannerType'))).toEqual(['editor']);
     expect(fixture.nativeElement.textContent).toContain('This case is being updated by Editor One');
 
-    update({ unknownEditors: 1 });
+    render(DisplayMode.BANNER, { unknownEditors: 1 });
     expect(fixture.componentInstance.isActiveCase()).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('This case is being updated by 1 user');
 
-    update({ unknownViewers: 2 });
+    render(DisplayMode.BANNER, { unknownViewers: 2 });
     expect(fixture.componentInstance.isActiveCase()).toBeTruthy();
     expect(fixture.nativeElement.textContent).toContain('2 users are viewing this case');
 
-    update({ editors: [{ forename: 'Editor', surname: 'One' }], viewers: [{ forename: 'Viewer', surname: 'One' }] });
+    render(DisplayMode.BANNER, {
+      editors: [{ forename: 'Editor', surname: 'One' }],
+      viewers: [{ forename: 'Viewer', surname: 'One' }]
+    });
     expect(Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-banner')).map((node: Element) => node.getAttribute('bannerType'))).toEqual(['editor', 'viewer']);
   });
 
   it('renders ICON descriptions and image paths for known and unknown participants', () => {
-    render(DisplayMode.ICON);
-
-    update({ viewers: [{ forename: 'Viewer', surname: 'One' }] });
+    render(DisplayMode.ICON, { viewers: [{ forename: 'Viewer', surname: 'One' }] });
     let images = Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-icon img')) as HTMLImageElement[];
     expect(images.map(image => image.getAttribute('src'))).toEqual(['assets/img/viewer.png']);
     expect(images[0].alt).toBe('Viewer One is viewing this case');
 
-    update({ viewers: [{ forename: 'Viewer', surname: 'One' }, { forename: 'Viewer', surname: 'Two' }] });
+    render(DisplayMode.ICON, { viewers: [{ forename: 'Viewer', surname: 'One' }, { forename: 'Viewer', surname: 'Two' }] });
     images = Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-icon img')) as HTMLImageElement[];
     expect(images[0].alt).toBe('Viewer One and Viewer Two are viewing this case');
 
-    update({ viewers: [
+    render(DisplayMode.ICON, { viewers: [
       { forename: 'Viewer', surname: 'One' },
       { forename: 'Viewer', surname: 'Two' },
       { forename: 'Viewer', surname: 'Three' }
@@ -113,23 +110,26 @@ describe('Activity public rendered parity', () => {
     images = Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-icon img')) as HTMLImageElement[];
     expect(images[0].alt).toBe('Viewer One, Viewer Two and Viewer Three are viewing this case');
 
-    update({ editors: [{ forename: 'Editor', surname: 'One' }] });
+    render(DisplayMode.ICON, { editors: [{ forename: 'Editor', surname: 'One' }] });
     images = Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-icon img')) as HTMLImageElement[];
     expect(images.map(image => image.getAttribute('src'))).toEqual(['assets/img/editor.png']);
     expect(images[0].alt).toBe('This case is being updated by Editor One');
 
-    update({ editors: [{ forename: 'Editor', surname: 'One' }, { forename: 'Editor', surname: 'Two' }] });
+    render(DisplayMode.ICON, { editors: [{ forename: 'Editor', surname: 'One' }, { forename: 'Editor', surname: 'Two' }] });
     images = Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-icon img')) as HTMLImageElement[];
     expect(images[0].alt).toBe('This case is being updated by Editor One and Editor Two');
 
-    update({ editors: [{ forename: 'Editor', surname: 'One' }], viewers: [{ forename: 'Viewer', surname: 'One' }] });
+    render(DisplayMode.ICON, {
+      editors: [{ forename: 'Editor', surname: 'One' }],
+      viewers: [{ forename: 'Viewer', surname: 'One' }]
+    });
     images = Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-icon img')) as HTMLImageElement[];
     expect(images.map(image => image.getAttribute('src'))).toEqual(['assets/img/editor.png', 'assets/img/viewer.png']);
     expect(images.map(image => image.alt)).toEqual([
       'This case is being updated by Editor One', 'Viewer One is viewing this case'
     ]);
 
-    update({ unknownEditors: 2, unknownViewers: 1 });
+    render(DisplayMode.ICON, { unknownEditors: 2, unknownViewers: 1 });
     images = Array.from(fixture.nativeElement.querySelectorAll('ccd-activity-icon img')) as HTMLImageElement[];
     expect(images.map(image => image.alt)).toEqual([
       'This case is being updated by 2 users', '1 user is viewing this case'
