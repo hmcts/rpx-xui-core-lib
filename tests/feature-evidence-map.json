@@ -1172,6 +1172,11 @@
       "feature": "Feature toggle directive lifecycle",
       "contracts": {
         "featureToggleUnit": [
+          "directive subscribes to the supplied feature and keeps initially disabled content out of the view",
+          "directive creates and clears its embedded view as the feature changes",
+          "directive keeps one embedded view for repeated enabled emissions",
+          "directive renders one view for synchronous enabled state and releases the subscription on host destruction",
+          "directive retires every previous subscription during rapid feature changes",
           "directive ignores previous feature emissions after rebinding and releases subscriptions",
           "directive releases the previous feature and clears its view if the next provider throws",
           "directive does not retain previous content when the new observable errors",

@@ -57,6 +57,75 @@ function makeDirective(Directive, feature, views) {
   return new Directive(injector.get(FeatureToggleService), injector.get(ViewContainerRef), injector.get(TemplateRef));
 }
 
+test('directive subscribes to the supplied feature and keeps initially disabled content out of the view', async () => {
+  const { Subject } = await import('rxjs');
+  const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');
+  const stream = new Subject(); const subscribedFeature = [];
+  const views = { length: 0, clear() { this.length = 0; }, createEmbeddedView() { this.length += 1; } };
+  const directive = makeDirective(FeatureToggleDirective, {isEnabled(name) { subscribedFeature.push(name); return stream; }}, views);
+  directive.xuilibFeatureToggle = 'initially-disabled';
+  assert.deepEqual(subscribedFeature, ['initially-disabled']);
+  assert.equal(views.length, 0);
+  directive.ngOnDestroy();
+});
+
+test('directive creates and clears its embedded view as the feature changes', async () => {
+  const { Subject } = await import('rxjs');
+  const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');
+  const stream = new Subject();
+  const views = { length: 0, clear() { this.length = 0; }, createEmbeddedView() { this.length += 1; } };
+  const directive = makeDirective(FeatureToggleDirective, {isEnabled: () => stream}, views);
+  directive.xuilibFeatureToggle = 'switchable';
+  stream.next(true); assert.equal(views.length, 1);
+  stream.next(false); assert.equal(views.length, 0);
+  stream.next(true); assert.equal(views.length, 1);
+  directive.ngOnDestroy();
+});
+
+test('directive keeps one embedded view for repeated enabled emissions', async () => {
+  const { Subject } = await import('rxjs');
+  const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');
+  const stream = new Subject();
+  const views = { length: 0, clear() { this.length = 0; }, createEmbeddedView() { this.length += 1; } };
+  const directive = makeDirective(FeatureToggleDirective, {isEnabled: () => stream}, views);
+  directive.xuilibFeatureToggle = 'enabled';
+  stream.next(true); stream.next(true);
+  assert.equal(views.length, 1);
+  directive.ngOnDestroy();
+});
+
+test('directive renders one view for synchronous enabled state and releases the subscription on host destruction', async () => {
+  const { BehaviorSubject } = await import('rxjs');
+  const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');
+  const stream = new BehaviorSubject(true);
+  const views = { length: 0, clear() { this.length = 0; }, createEmbeddedView() { this.length += 1; } };
+  const directive = makeDirective(FeatureToggleDirective, {isEnabled: () => stream}, views);
+  directive.xuilibFeatureToggle = 'synchronous-enabled';
+  assert.equal(views.length, 1);
+  assert.equal(stream.observers.length, 1);
+  directive.ngOnDestroy();
+  assert.equal(stream.observers.length, 0);
+});
+
+test('directive retires every previous subscription during rapid feature changes', async () => {
+  const { Subject } = await import('rxjs');
+  const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');
+  const first = new Subject(); const second = new Subject(); const final = new Subject();
+  const streams = {first, second, final};
+  const views = { length: 0, clear() { this.length = 0; }, createEmbeddedView() { this.length += 1; } };
+  const directive = makeDirective(FeatureToggleDirective, {isEnabled: name => streams[name]}, views);
+  directive.xuilibFeatureToggle = 'first';
+  directive.xuilibFeatureToggle = 'second';
+  directive.xuilibFeatureToggle = 'final';
+  assert.equal(first.observers.length, 0);
+  assert.equal(second.observers.length, 0);
+  assert.equal(final.observers.length, 1);
+  first.next(true); second.next(true); assert.equal(views.length, 0);
+  final.next(true); assert.equal(views.length, 1);
+  directive.ngOnDestroy();
+  assert.equal(final.observers.length, 0);
+});
+
 test('directive ignores previous feature emissions after rebinding and releases subscriptions', async () => {
   const { Subject } = await import('rxjs');
   const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');

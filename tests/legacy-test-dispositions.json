@@ -8427,7 +8427,7 @@
     {
       "id": "common-feature-toggle-directive-stale-emission",
       "family": "common",
-      "contract": "After the feature input changes, emissions from the previous flag cannot reveal content while the replacement flag is disabled.",
+      "contract": "The directive subscribes to its supplied feature, initially hides disabled content, creates and clears one embedded view as the feature changes, ignores stale emissions after rebinding, retires old subscriptions during rapid changes, and unsubscribes when the host is destroyed.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
@@ -8435,18 +8435,29 @@
           "sourceSpecSha256": "6f17ffc35209c544f488020ab1d3b2ccb0e6ae8a987d428db8735dfe15d33e47",
           "caseInventory": { "active": 7, "skipped": 0 },
           "scenarios": [
-            "ignores the previous feature after rebinding"
+            "subscribes to the supplied feature and keeps disabled content out of the view",
+            "creates and clears the embedded view as the feature changes",
+            "keeps one embedded view for repeated true emissions",
+            "renders one view when the feature is synchronously enabled on subscription",
+            "ignores the previous feature after rebinding",
+            "retires every previous subscription during rapid feature changes",
+            "unsubscribes from feature changes when the host is destroyed"
           ]
         }
       ],
       "core": [
+        { "lane": "featureToggleUnit", "id": "directive subscribes to the supplied feature and keeps initially disabled content out of the view" },
+        { "lane": "featureToggleUnit", "id": "directive creates and clears its embedded view as the feature changes" },
+        { "lane": "featureToggleUnit", "id": "directive keeps one embedded view for repeated enabled emissions" },
+        { "lane": "featureToggleUnit", "id": "directive renders one view for synchronous enabled state and releases the subscription on host destruction" },
+        { "lane": "featureToggleUnit", "id": "directive retires every previous subscription during rapid feature changes" },
         { "lane": "featureToggleUnit", "id": "directive ignores previous feature emissions after rebinding and releases subscriptions" }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive"
       ],
       "disposition": "reuse",
-      "rationale": "Core's directive unsubscribes the previous feature stream when the input changes. The direct test now emits true from that old stream while the replacement remains disabled and proves no content is rendered.",
+      "rationale": "The required Core directive contracts directly assert all seven active CommonLib scenarios: supplied-feature subscription and initial disabled state; true/false/true view lifecycle; repeated-true idempotence; synchronous enabled state; stale-emission protection after rebinding; rapid A-to-B-to-C subscription retirement; and teardown on host destruction. Core also retains provider-error, observable-error and reentrant-teardown safeguards in separate required tests.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
         "tests/feature-toggle/feature-toggle.test.mjs",
@@ -8459,7 +8470,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other six active source cases in the directive spec are not individually mapped here; consumer provider wiring and acceptance remain separate gates."
+        "Consumer provider wiring, migration from consumer-local directives and owner acceptance remain separate gates."
       ]
     },
     {
