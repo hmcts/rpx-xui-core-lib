@@ -123,6 +123,21 @@ test('find-person forwards options and excludes only exact assigned judicial IDs
     calls[0].response.next(response);
     assert.deepEqual(result, expected);
   }
+
+  const { service, calls } = fixture();
+  const allDomainOptions = {
+    searchTerm: 'Alex',
+    userRole: PersonRole.ALL,
+    services: ['IA'],
+    userIncluded: false,
+    assignedUser: 'demo-assigned'
+  };
+  service.find(allDomainOptions).subscribe();
+  service.findCaseworkers(allDomainOptions).subscribe();
+  assert.deepEqual(calls.map(({ url, body }) => ({ url, body })), [
+    { url: '/workallocation/findPerson', body: { searchOptions: allDomainOptions } },
+    { url: '/workallocation/caseworker/getUsersByServiceName', body: { services: ['IA'], term: 'Alex' } }
+  ]);
 });
 
 test('find-person snapshots role, search term, current user and assigned array for each delayed response', () => {

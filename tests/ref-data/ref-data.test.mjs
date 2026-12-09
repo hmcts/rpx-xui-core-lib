@@ -12,14 +12,37 @@ function setup(t) {
  const http=injector.get(HttpTestingController);t.after(()=>{http.verify();injector.destroy()});return {injector,http,access:injector.get(RefDataDataAccessService),service:injector.get(RefDataService)};
 }
 
-test('reference data HTTP endpoints and encoded service-code parameter match the source', async t=>{
- const {http,access}=setup(t);
- /** @type {Array<{stream: import('rxjs').Observable<unknown>, url: string}>} */
- const endpoints = [{stream:access.getServices(),url:'/api/ref-data/services'},{stream:access.getRegions(),url:'/api/ref-data/regions'},{stream:access.getLocations(),url:'/api/ref-data/locations'}];
- for(const {stream,url} of endpoints){
-  const pending=firstValueFrom(stream);const request=http.expectOne(url);assert.equal(request.request.method,'GET');request.flush([]);assert.deepEqual(await pending,[]);
- }
- const pending=firstValueFrom(access.getLocationsByServiceCode('A&B'));const request=http.expectOne('/api/ref-data/locations-by-service-code?service_code=A%26B');assert.equal(request.request.method,'GET');request.flush({court_venues:[]});assert.deepEqual(await pending,{court_venues:[]});
+test('reference data preserves GET endpoints, populated responses and encoded service-code parameters', async t=>{
+  const { http, access } = setup(t);
+  assert.ok(access instanceof RefDataDataAccessService);
+  const services = [{
+    jurisdiction: 'Synthetic jurisdiction',
+    service_id: 1,
+    org_unit: 'Unit',
+    business_area: 'Area',
+    sub_business_area: 'Sub-area',
+    service_code: 'ABC',
+    service_description: 'Example service',
+    service_short_description: 'Example',
+    ccd_service_name: 'CCD service',
+    last_update: '2026-01-01',
+    ccd_case_types: ['Synthetic case'],
+  }];
+  const regions = [{ region_id: '1', description: 'North' }, { region_id: '2', description: 'South' }];
+  /** @type {Array<{stream: import('rxjs').Observable<unknown>, url: string, response: object}>} */
+  const endpoints = [
+    { stream: access.getServices(), url: '/api/ref-data/services', response: services },
+    { stream: access.getRegions(), url: '/api/ref-data/regions', response: regions },
+    { stream: access.getLocations(), url: '/api/ref-data/locations', response: [] },
+    { stream: access.getLocationsByServiceCode('A&B'), url: '/api/ref-data/locations-by-service-code?service_code=A%26B', response: { court_venues: [] } },
+  ];
+  for (const { stream, url, response } of endpoints) {
+    const pending = firstValueFrom(stream);
+    const request = http.expectOne(url);
+    assert.equal(request.request.method, 'GET');
+    request.flush(response);
+    assert.deepEqual(await pending, response);
+  }
 });
 
 test('reference data shares duplicate codes, retains input order and reuses successful cache', async t=>{
