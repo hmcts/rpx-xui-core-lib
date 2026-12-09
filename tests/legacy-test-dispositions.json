@@ -2380,7 +2380,10 @@
         },
         {
           "path": "src/auth/s2s/s2s.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "2308e598a9398b2a63bcf72e684019d73eddf005576e2ae46b816a93f538140f",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "rationale": "All 11 active pinned assertions are cross-referenced across the S2S token lifecycle, event/dispatch, empty-lease and public export surface groups. These source mappings do not certify live S2S provider behavior, deployed middleware wiring or consumer acceptance."
         },
         {
           "path": "src/common/models/xuiNode.class.spec.ts",
@@ -5932,6 +5935,57 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application wiring and external authentication services require separate consumer acceptance."
+      ]
+    },
+    {
+      "id": "node-s2s-public-module-surface",
+      "family": "node",
+      "contract": "Expose the S2SAuth constructor, event list and singleton from the Node auth surface.",
+      "legacy": [
+        {
+          "path": "src/auth/s2s/s2s.class.spec.ts",
+          "runner": "Jest --env node at Node Lib master ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "2308e598a9398b2a63bcf72e684019d73eddf005576e2ae46b816a93f538140f",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "scenarios": [
+            "should be true that S2SAuth is defined",
+            "should expose the expected S2S events",
+            "should export a singleton S2SAuth instance"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should be true that S2SAuth is defined"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should expose the expected S2S events"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts S2SAuth should export a singleton S2SAuth instance"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pinned source smoke cases assert that the S2SAuth constructor, expected event values and singleton are exposed. The existing required Core Node server tests directly assert the same three values. These module-surface checks do not exercise an OTP provider, live S2S endpoint or configured consumer middleware.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/s2s/s2s.class.spec.ts",
+        "projects/core-lib/node/server/auth/s2s/s2s.class.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Live S2S provider behavior, deployed middleware wiring and consumer acceptance remain separate gates."
       ]
     },
     {
