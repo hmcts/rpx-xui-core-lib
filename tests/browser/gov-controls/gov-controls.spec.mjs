@@ -32,6 +32,9 @@ test('the shared label supports the legacy raw and translated label modes', asyn
 
 test('remaining GOV.UK controls update their reactive form values through real browser input', async ({ page }) => {
   await page.goto('/gov-controls');
+  const radios = page.locator('xuilib-gov-uk-radios .govuk-radios');
+  await expect(radios).toBeVisible();
+  await expect(radios).toHaveCount(1);
   await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('Synthetic notes');
   await expect(page.getByTestId('notes-value')).toHaveText('Synthetic notes');
   await page.getByRole('checkbox', { name: 'First choice' }).check();
@@ -39,6 +42,14 @@ test('remaining GOV.UK controls update their reactive form values through real b
   await expect(page.getByTestId('choices-value')).toHaveText('first,second');
   await page.getByRole('checkbox', { name: 'First choice' }).uncheck();
   await expect(page.getByTestId('choices-value')).toHaveText('second');
+  const standaloneCheckbox = page.getByRole('checkbox', { name: 'Standalone choice', exact: true });
+  await expect(standaloneCheckbox).toBeVisible();
+  await expect(standaloneCheckbox).toHaveAttribute('id', 'direct-checkbox');
+  await expect(standaloneCheckbox).toHaveAttribute('name', 'directCheckbox');
+  await expect(standaloneCheckbox).not.toBeChecked();
+  await standaloneCheckbox.check();
+  await expect(standaloneCheckbox).toBeChecked();
+  await expect(page.getByTestId('direct-checkbox-value')).toHaveText('true');
   await page.getByRole('radio', { name: 'Yes', exact: true }).check();
   await page.getByRole('radio', { name: 'No', exact: true }).check();
   await expect(page.getByTestId('radio-value')).toHaveText('no');

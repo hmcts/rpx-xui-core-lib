@@ -15,11 +15,16 @@ function setup(t) {
 }
 
 test('locations POST retains caller URL, request body and response ordering', async t => {
-  const { service, http }=setup(t);const userLocations=[{service:'synthetic',locations:[{epimms_id:'A'}]}];
-  const pending=firstValueFrom(service.getAllLocations('/synthetic/locations','A,B','hearing','a b',userLocations));
-  const request=http.expectOne('/synthetic/locations');assert.equal(request.request.method,'POST');
-  assert.deepEqual(request.request.body,{serviceIds:'A,B',locationType:'hearing',searchTerm:'a b',userLocations});
-  request.flush([{epimms_id:'2'},{epimms_id:'1'}]);assert.deepEqual(await pending,[{epimms_id:'2'},{epimms_id:'1'}]);
+  const { service, http } = setup(t);
+  assert.ok(service instanceof LocationService);
+  const userLocations = [{ serviceCode: 'SSCS', bookable: true, locations: [{ epimms_id: 'A' }] }];
+  const response = [{ epimms_id: '2', site_name: 'Court site' }, { epimms_id: '1' }];
+  const pending = firstValueFrom(service.getAllLocations('/synthetic/locations', 'A,B', 'hearing', 'a b', userLocations));
+  const request = http.expectOne('/synthetic/locations');
+  assert.equal(request.request.method, 'POST');
+  assert.deepEqual(request.request.body, { serviceIds: 'A,B', locationType: 'hearing', searchTerm: 'a b', userLocations });
+  request.flush(response);
+  assert.deepEqual(await pending, response);
 });
 
 test('locations GET preserves source query interpolation and response', async t => {
