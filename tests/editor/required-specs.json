@@ -1875,6 +1875,10 @@
   "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry",
   "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value",
   "Case event lifecycle uses resolved case details when an event starts with no available tasks",
+  "Event-start outcome rendering renders cancelled-task guidance with the selected case return link",
+  "Event-start outcome rendering renders task-conflict guidance with the selected case return link",
+  "Event-start outcome rendering renders an unassigned-task outcome and returns to the case tasks tab",
+  "Event-start outcome rendering renders the other-user assignment after caseworker and judicial lookups",
   "CaseworkerService migration contract looks up a caseworker by IDAM id using the Work Allocation endpoint",
   "CaseworkerService migration contract records and rethrows a failed caseworker lookup",
   "CaseworkerService migration contract posts the requested services and search term when searching staff",
@@ -2412,6 +2416,11 @@
   "Wizard model original assertion parity skips a hidden middle page in both navigation directions",
   "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
   "Event start guard case identity rejects activation when refreshed case details are unavailable",
+  "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+  "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+  "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+  "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+  "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
   "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
   "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections",
   "Case edit task completion boundary contracts does not match when no task is present",
@@ -2430,5 +2439,6 @@
   "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
   "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
   "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
-  "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+  "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
+  "UserDetails component migration contract forwards the exact original user once from each rendered action"
 ]

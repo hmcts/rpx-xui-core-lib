@@ -187,6 +187,34 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   }
 });
 
+test('pinned Translation pipe and service cases link explicitly to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const crosswalks = [
+    { id: 'translation-pipe-source-case-crosswalk', path: 'projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts', count: 10 },
+    { id: 'translation-service-source-case-crosswalk', path: 'projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts', count: 26 },
+  ];
+
+  for (const { id, path, count } of crosswalks) {
+    const group = ledger.groups.find(candidate => candidate.id === id);
+    assert.ok(group, `${id}: explicit source case crosswalk`);
+    const source = group.legacy.find(candidate => candidate.path === path);
+    assert.ok(source, `${id}: pinned source file`);
+    assert.equal(source.scenarios.length, count, `${id}: source case count`);
+    assert.equal(source.caseMappings.length, count, `${id}: one Core mapping per source case`);
+    assert.deepEqual(source.caseMappings.map(mapping => mapping.sourceScenario), source.scenarios, `${id}: mapping covers each source scenario exactly once in order`);
+    assert.equal(new Set(source.caseMappings.map(mapping => mapping.sourceScenario)).size, count, `${id}: source scenarios are unique`);
+    assert.ok(source.caseMappings.every(mapping => inventory.i18nUnit.required.includes(mapping.coreId)), `${id}: every mapped Core contract is required`);
+    assert.deepEqual(new Set(group.core.map(contract => contract.id)), new Set(source.caseMappings.map(mapping => mapping.coreId)), `${id}: group Core inventory matches the case links`);
+  }
+
+  const service = ledger.groups.find(group => group.id === 'translation-service-source-case-crosswalk');
+  const serviceSource = service.legacy[0];
+  const divergences = serviceSource.caseMappings.filter(mapping => mapping.status === 'owner-gated-divergence');
+  assert.deepEqual(divergences.map(mapping => mapping.sourceScenario), ['rejects null outside the string-only Yes/No input contract']);
+  assert.equal(service.disposition, 'redesign');
+  assert.ok(service.gaps.some(gap => gap.includes('Translation owner')));
+});
+
 test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and supporting files', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {
@@ -264,7 +292,8 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
     ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
     ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
     ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
-    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }]
+    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }],
+    ['editorDrivers', { projectName: 'chromium', title: 'case edit submit renders enabled event notes and submits their values', file: 'tests/editor/runner.spec.mjs' }]
   ];
 
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
@@ -273,4 +302,32 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   }
   assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
+});
+
+test('Toolkit session storage source cases link to the required Core forwarding contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts';
+  const sourceHash = 'd02bcdde30cb16d82c1e061e3a0e28028a7b328c99a4a0d80271f08d39b1ba5a';
+  const contractId = 'storage forwards set, get, remove and clear with exact values';
+  const scenarios = [
+    'should allow setting the item',
+    'should allow getting the item',
+    'should allow removing the item',
+    'should allow clearing the store'
+  ];
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-session-storage-forwarding');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(record?.scenarios, scenarios);
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), scenarios);
+  assert.ok(source?.caseMappings.every(mapping => mapping.coreId === contractId && mapping.status === 'mapped'));
+  assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
+  assert.ok(inventory.unit.required.includes(contractId));
 });
