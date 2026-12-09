@@ -65,12 +65,15 @@ test('renders primitive read fields through the Core registry and the TextArea c
   await expect(page.getByTestId('textarea-value').locator('span')).toHaveCSS('white-space', 'pre-wrap');
   await expect(page.getByTestId('textarea-direct-value').locator('span')).toHaveCSS('white-space', 'pre-wrap');
   const readOnlyValues = await page.evaluate(() => globalThis.readReadPrimitivesFormValue());
-  expect(readOnlyValues['number-value']).toBe(42);
-  expect(readOnlyValues['yes-no-value']).toBe(true);
+  expect(readOnlyValues).toMatchObject({
+    'text-value': 'Hello world',
+    'textarea-value': 'First line\nSecond line',
+    'textarea-direct': 'First line\nSecond line',
+    'number-value': 42,
+    'yes-no-value': true,
+    'money-value': 4220
+  });
   expect(await page.evaluate(() => globalThis.readReadPrimitivesYesNoFormatCalls())).toEqual([true]);
-  expect(Object.keys(readOnlyValues)).toEqual(expect.arrayContaining([
-    'text-value', 'textarea-value', 'textarea-direct', 'number-value', 'yes-no-value', 'money-value'
-  ]));
   expect(errors).toEqual([]);
 });
 
