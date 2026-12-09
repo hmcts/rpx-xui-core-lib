@@ -152,3 +152,23 @@ test('Timeout Notifications defaults keepalive, deduplicates countdowns and clos
   assert.equal(context.calls.filter(([name]) => name === 'stop').length, 2);
   assert.equal(context.calls.filter(([name]) => name === 'clearInterrupts').length, 2);
 });
+
+test('Timeout Notifications emits a countdown again after its displayed value changes', () => {
+  const context = idleContext();
+  const service = createServices(context).notifications;
+  const events = [];
+  service.notificationOnChange().subscribe(value => events.push(value));
+  service.initialise({ idleModalDisplayTime: 60_000, totalIdleTime: 900_000 });
+
+  context.idle.onTimeoutWarning.next(62);
+  context.idle.onTimeoutWarning.next(61);
+  context.idle.onTimeoutWarning.next(60);
+  context.idle.onTimeoutWarning.next(60);
+  context.idle.onTimeoutWarning.next(61);
+
+  assert.deepEqual(events, [
+    { eventType: 'countdown', readableCountdown: '2 minutes' },
+    { eventType: 'countdown', readableCountdown: '60 seconds' },
+    { eventType: 'countdown', readableCountdown: '2 minutes' }
+  ]);
+});

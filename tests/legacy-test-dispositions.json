@@ -580,7 +580,7 @@
           "path": "projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "6857ef46fd17cfd37e96fd5a4488a72de8fab9c9118fad17bdf4a3ba1d9557c0",
-          "rationale": "The final-second countdown scenario is mapped to the Core timeout-notifications event contract."
+          "rationale": "All seven active source scenarios are cross-referenced to required Core session-service contracts in common-manage-session-event-controls."
         },
         {
           "path": "src/app/app.component.spec.ts",
@@ -4046,7 +4046,13 @@
           "runner": "Angular CLI Karma/Jasmine library unit suite (pinned source test)",
           "sourceSpecSha256": "6857ef46fd17cfd37e96fd5a4488a72de8fab9c9118fad17bdf4a3ba1d9557c0",
           "scenarios": [
-            "should emit exact countdown payloads at the minute boundary and final second"
+            "should configure idle timing, interrupts and the default keepalive and start watching",
+            "should use a positive custom keepalive interval unchanged",
+            "should emit exact countdown payloads at the minute boundary and final second",
+            "should deduplicate consecutive formatted countdowns and emit a returning value",
+            "should emit exact sign-out and keep-alive payloads",
+            "should watch once more without notifying when reset",
+            "should stop idle, clear interrupts and prevent all later notifications on close"
           ]
         }
       ],
@@ -4058,6 +4064,18 @@
         {
           "lane": "unit",
           "id": "Manage Session emits existing modal, signout and keepalive state values"
+        },
+        {
+          "lane": "unit",
+          "id": "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts"
+        },
+        {
+          "lane": "unit",
+          "id": "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources"
+        },
+        {
+          "lane": "unit",
+          "id": "Timeout Notifications emits a countdown again after its displayed value changes"
         }
       ],
       "entryPoints": [
@@ -4065,7 +4083,7 @@
         "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
       ],
       "disposition": "redesign",
-      "rationale": "The real public service is exercised through its idle subjects. Distinct raw countdowns 61 and 62 must produce one displayed value, and the final one-second warning is emitted as a countdown event. Controlled Node timers require no hidden-modal event at 249 ms and the expected reset at 250 ms. Existing schedule and event ordering stay covered.",
+      "rationale": "All seven pinned TimeoutNotificationsService scenarios map to required Core service tests. Existing configuration coverage proves a positive custom interval, reset adds exactly one watch without events, and the event contract covers default keepalive, exact final-second output, sign-out, keep-alive, deduplication and closure. The added return-value assertion proves a countdown is emitted again after its formatted value changes. Manage Session uses a redesigned public state stream; its timed reset remains covered at 249/250 ms.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
