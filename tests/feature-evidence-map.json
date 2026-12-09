@@ -2260,6 +2260,17 @@
       }
     },
     {
+      "feature": "Case editor: Activity polling request boundaries",
+      "contracts": {
+        "editorUnit": [
+          "Activity polling request contract ignores response entries outside the current case batch",
+          "Activity polling request contract polls again at the configured interval",
+          "Activity polling request contract delivers the terminal polling error after the configured retry delay",
+          "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+        ]
+      }
+    },
+    {
       "feature": "Case editor: activity polling",
       "contracts": {
         "editorUnit": [
