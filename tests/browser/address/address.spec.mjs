@@ -7,11 +7,17 @@ test('address lookup uses the external endpoint and writes the selected public m
     await route.fulfill({ json: { results: [
       { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '10', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA' } },
       { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '11', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA' } },
+      { DPA: { CLASSIFICATION_CODE: 'CM', BUILDING_NUMBER: '12', THOROUGHFARE_NAME: 'DOWNING STREET', POST_TOWN: 'LONDON', POSTCODE: 'SW1A 2AA' } },
     ] } });
   });
   await page.goto('/address');
+  await expect(page.getByRole('link', { name: "I can't enter a UK postcode", exact: true })).toBeVisible();
   await page.getByLabel('Enter a UK postcode').fill('sw1a 2aa');
   await page.getByRole('button', { name: 'Find address' }).click();
+  await expect(page.getByLabel('Select an address')).toContainText('3 addresses found');
+  await expect(page.getByLabel('Select an address').locator('option')).toHaveText([
+    '3 addresses found', '10 Downing Street, London', '11 Downing Street, London', '12 Downing Street, London',
+  ]);
   await expect(page.getByLabel('Select an address')).toContainText('10 Downing Street, London');
   await expect(page.getByLabel('Select an address')).toBeFocused();
   await expect(page.getByTestId('address-selectable')).toHaveText('true');
@@ -27,16 +33,22 @@ test('address lookup uses the external endpoint and writes the selected public m
   expect(requestedUrl).toBe('/external/addresses?postcode=SW1A2AA');
 });
 
-test('blank postcode shows an error without issuing a lookup', async ({ page }) => {
+test('blank postcode blocks lookup and clears its error for valid input', async ({ page }) => {
   const requests = [];
   page.on('request', request => {
     if (new URL(request.url()).pathname === '/external/addresses') requests.push(request.url());
   });
   await page.goto('/address');
+  await page.route('**/external/addresses?postcode=SW1A2AA', route => route.fulfill({ json: { results: [] } }));
   await page.getByRole('button', { name: 'Find address' }).click();
   await expect(page.getByText('Enter a valid postcode')).toBeVisible();
   expect(requests).toEqual([]);
   await expect(page.getByTestId('address-selectable')).toHaveText('false');
+  await page.getByLabel('Enter a UK postcode').fill('SW1A 2AA');
+  await page.getByRole('button', { name: 'Find address' }).click();
+  await expect(page.getByText('Enter a valid postcode')).toBeHidden();
+  await expect(page.getByLabel('Select an address')).toContainText('No address found');
+  expect(requests).toHaveLength(1);
 });
 
 test('address lookup presents the empty state after an unsuccessful request', async ({ page }) => {
@@ -99,17 +111,27 @@ test('an empty lookup is not selectable and emits no address selection', async (
 test('manual international entry updates the form and switches country and postcode fields', async ({ page }) => {
   await page.goto('/address');
   await page.getByRole('link', { name: "I can't enter a UK postcode", exact: true }).click();
+  await expect(page.getByTestId('reset-count')).toHaveText('1');
   await page.getByRole('radio', { name: 'No', exact: true }).check();
+  await expect(page.getByLabel('Address line 3 (Optional)', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('County/ State/ Province (Optional)', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Country', { exact: true })).toBeVisible();
   await page.getByLabel('Building and Street', { exact: true }).fill('20 Example Avenue');
+  await page.getByLabel('Address line 2 (Optional)', { exact: true }).fill('Apartment 4');
   await page.getByLabel('Town or City', { exact: true }).fill('Paris');
+  await page.getByLabel('County/ State/ Province (Optional)', { exact: true }).fill('Ile-de-France');
+  await page.getByLabel('Postcode (Optional)', { exact: true }).fill('75001');
   await page.getByLabel('Country', { exact: true }).fill('France');
   await expect(page.getByLabel('Postcode (Optional)', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('address-value')).toContainText('20 Example Avenue');
-  await expect(page.getByTestId('address-value')).toContainText('Paris');
-  await expect(page.getByTestId('address-value')).toContainText('France');
+  expect(JSON.parse(await page.getByTestId('address-value').innerText())).toEqual({
+    addressLine1: '20 Example Avenue', addressLine2: 'Apartment 4', addressLine3: '',
+    postTown: 'Paris', county: 'Ile-de-France', postCode: '75001', country: 'France',
+  });
 
   await page.getByRole('radio', { name: 'Yes', exact: true }).check();
   await expect(page.getByLabel('Country', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('County (Optional)', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Address line 3 (Optional)', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Postcode', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Building and Street', { exact: true })).toHaveValue('20 Example Avenue');
   await expect(page.getByTestId('selected-count')).toHaveText('0');

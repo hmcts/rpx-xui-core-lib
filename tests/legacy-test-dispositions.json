@@ -352,13 +352,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "db127c4bf814f80ccb7a6a3623896c9f32ddee93ae8875e765dd06560db19fbf",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Partial mapping: the browser journey now checks the UK and international field labels. The internal-only errorsPresent assertion remains unverified."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "rationale": "Partial mapping: the Core public host asserts multi-result option rendering and selection, blank-postcode error recovery, and manual international labels/output. The remaining source cases are not all mapped."
         },
         {
           "path": "projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
@@ -497,8 +501,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/address/address.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "rationale": "Partial mapping: Core's public host verifies selected normalized output from controlled DPA results. The full service-fixture assertions are not represented by this browser journey."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/case-sharing-state/case-sharing-state.service.spec.ts",
@@ -12404,6 +12410,63 @@
       ]
     },
     {
+      "id": "common-address-public-journey-partial",
+      "family": "common",
+      "contract": "The CommonLib public address component renders and selects multiple lookup results, recovers from blank postcode validation, and presents manual UK and international form labels and values.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts",
+          "runner": "Jasmine at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "scenarios": [
+            "should render a default 'summary item' and 3 address options when 3 addresses are returned from AddressesService",
+            "should render an error when postcode is blank",
+            "should clear the error when postcode is not blank",
+            "should set international address fields correctly",
+            "should correctly set details when address actually selected"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts",
+          "runner": "Jasmine at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "db127c4bf814f80ccb7a6a3623896c9f32ddee93ae8875e765dd06560db19fbf",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should render the correct labels"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/address/address.service.spec.ts",
+          "runner": "Jasmine at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "scenarios": [
+            "should return least one addresses from a given postcode",
+            "should return addresses with postcode value",
+            "should return addresses without null or undefined values"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "address lookup uses the external endpoint and writes the selected public model" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "blank postcode blocks lookup and clears its error for valid input" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "manual international entry updates the form and switches country and postcode fields" } },
+        { "lane": "unit", "id": "address models and address option labels keep the CommonLib public field contract" },
+        { "lane": "unit", "id": "postcode parser ignores null and missing source fields without leaking sentinel text" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/address"],
+      "disposition": "redesign",
+      "rationale": "Core exercises the public standalone address component with controlled three-result DPA input, exact option labels and selected form output, blank-error recovery, and visible UK/international labels and values. This is a partial scenario crosswalk over the listed source files. The pinned CommonLib helper enters a valid postcode and clicks Find before asserting the error clears; immediate-on-type clearing was an exploratory stronger check and is not claimed as a source parity gap.",
+      "owner": { "role": "CommonLib address capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source service's exact 20-result fixture count is not asserted by the three-result browser fixture.",
+        "The source service capitalization assertion is defective: its helper returns a function and the test checks that function's truthiness; no legacy capitalization parity is claimed.",
+        "The source write-address-inputs errorsPresent property is internal-only and is not asserted through the public host.",
+        "Each listed source file is only partially mapped; remaining active assertions, line-shifting behavior and full service-fixture behavior are not claimed by this group.",
+        "Synthetic provider responses do not establish live provider behavior, consuming-application integration or production Welsh content."
+      ]
+    },
+    {
       "id": "common-address-browser-journeys",
       "family": "common",
       "contract": "The CommonLib address field validates postcode input, normalizes successful lookups, emits selected values, handles empty and failed results, and supports manual international entry.",
@@ -12433,7 +12496,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "blank postcode shows an error without issuing a lookup"
+            "title": "blank postcode blocks lookup and clears its error for valid input"
           }
         },
         {

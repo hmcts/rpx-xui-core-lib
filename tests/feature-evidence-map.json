@@ -3998,7 +3998,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "blank postcode shows an error without issuing a lookup",
+            "title": "blank postcode blocks lookup and clears its error for valid input",
             "feature": "address"
           },
           {
