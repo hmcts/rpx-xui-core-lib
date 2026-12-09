@@ -738,7 +738,7 @@
         {
           "path": "playwright_tests/tests/case-file-search.positive.spec.ts",
           "disposition": "mapped",
-          "sha256": "7c752d7d0890c1709376523107495b96d5f1ef2c7f8ccd22aea290f940274f4a",
+          "sourceSpecSha256": "7c752d7d0890c1709376523107495b96d5f1ef2c7f8ccd22aea290f940274f4a",
           "caseInventory": { "active": 2, "skipped": 0 },
           "rationale": "The first active source case is mapped to the Core rendered search, no-match, and clear/category-restoration browser contract. The second active sorting case remains uncovered: Core currently renders a blank third matching row after filtering the synthetic three-document fixture, so exact ordered rendered-list parity is not established."
         },
@@ -7466,7 +7466,8 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "case-file search filters document names, shows no matches and restores categories after clearing"
+            "title": "case-file search filters document names, shows no matches and restores categories after clearing",
+            "file": "tests/editor/file-view-read.spec.mjs"
           }
         }
       ],

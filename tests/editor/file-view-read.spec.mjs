@@ -27,6 +27,7 @@ test('case-file search filters document names, shows no matches and restores cat
 
   await search.fill('No matching document');
   await expect(controls.getByText('No results found', { exact: true })).toBeVisible();
+  await expect(controls.getByRole('treeitem')).toHaveCount(0);
   await expect.poll(() => visibleDocumentNames(controls)).toEqual([]);
 
   await search.clear();
