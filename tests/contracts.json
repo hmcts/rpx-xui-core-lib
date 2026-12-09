@@ -2850,6 +2850,11 @@
       "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
       "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty",
       "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace",
+      "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+      "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+      "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+      "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+      "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
       "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
     ]
   },
@@ -6054,6 +6059,11 @@
       "Wizard model original assertion parity skips a hidden middle page in both navigation directions",
       "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
       "Event start guard case identity rejects activation when refreshed case details are unavailable",
+      "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+      "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+      "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+      "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+      "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
       "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
       "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections",
       "Case edit task completion boundary contracts does not match when no task is present",
