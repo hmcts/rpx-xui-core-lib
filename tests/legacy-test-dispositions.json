@@ -2790,6 +2790,13 @@
       "id": "common-gov-basic-controls-source-crosswalk",
       "family": "common",
       "contract": "The five pinned GOV.UK label, textarea, file-upload, table and service specs' active smoke/render assertions map to existing required Core package contracts.",
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/form-label",
+        "@hmcts/rpx-xui-core-lib/ui/gov-file-upload",
+        "@hmcts/rpx-xui-core-lib/ui/gov-uk-table",
+        "@hmcts/rpx-xui-core-lib/ui/gov-textarea",
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
+      ],
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-file-upload/gov-uk-file-upload.component.spec.ts",
@@ -2838,7 +2845,7 @@
         { "lane": "browser", "id": { "projectName": "chromium", "title": "GOV.UK table preserves custom classes and renders data cells when row headers are disabled", "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs" } },
         { "lane": "editorUnit", "id": "CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity" }
       ],
-      "disposition": "mapped",
+      "disposition": "reuse",
       "rationale": "The source coverage is limited: file upload asserts creation and input presence; label asserts creation and h1 present/absent; table asserts creation only; textarea asserts creation and element presence; GovUiService asserts injectable creation. The listed Core contracts exercise those surfaces with rendered user interaction or constructor/root-injection checks. The rendered UI cases use the Core package test host and synthetic fixtures; they do not establish consumer-app adoption or release acceptance.",
       "evidence": ["tests/contracts.json", "tests/feature-evidence-map.json", "tests/browser/gov-controls/gov-controls.spec.mjs", "tests/browser/form-controls/form-controls.spec.mjs", "tests/browser/primitives/primitives.spec.mjs", "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"],
       "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
