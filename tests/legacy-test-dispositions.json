@@ -15842,6 +15842,63 @@
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
       ]
+    },
+
+    {
+      "id": "node-middleware-bootstrap-session-dispatch",
+      "family": "node",
+      "contract": "XuiNode configures middleware in declared order before routing, dispatches configured layers through the importer, and exposes the session middleware exports.",
+      "legacy": [
+        {
+          "path": "src/common/models/xuiNode.class.spec.ts",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; 9 active, 0 skipped in source spec",
+          "sourceSpecSha256": "fea0cb970d75338308e90f237f5cfcce10acd47ed0d0cacdfc67992efc49f8c8",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "xuiNode configure",
+            "applyMiddlewareLayer() should call importMiddleware with the baseDir and middleware",
+            "importMiddleware should return session"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts xuiNode configure waits for middleware setup in order before handling requests"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts applyMiddlewareLayer() should call importMiddleware with the baseDir and middleware"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts importMiddleware should return session"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server",
+        "@hmcts/rpx-xui-core-lib/node/server/session"
+      ],
+      "disposition": "reuse",
+      "rationale": "The legacy configure assertion checks that every configured middleware name is handed to applyMiddleware; the direct Core contract strengthens this with ordered asynchronous setup and confirms routing waits until both configured layers complete. The legacy applyMiddleware assertion is a spy on importMiddleware dispatch, for which the Core contract has the same direct assertion. The session import case checks the public Redis store, file store, and SESSION exports, and Core tests those exports directly. These are local Node unit contracts only; they do not execute an MC, MO, or AO application or establish authenticated provider behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/models/xuiNode.class.spec.ts",
+        "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Node middleware capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Exact MC, MO, and AO app middleware wiring remains a consumer acceptance gate.",
+        "Authentication, S2S provider behavior, deployment configuration, and runtime session persistence are outside this source assertion group."
+      ]
     }
   ]
 }
