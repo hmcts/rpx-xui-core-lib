@@ -4056,7 +4056,7 @@
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This maps one active source case; the other 12 assertions in this spec remain unassessed.",
+      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This maps one active source case; six other source cases remain unassessed.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/find-person/find-person.test.mjs",
@@ -4069,7 +4069,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This maps only the truthiness-only constructor smoke assertion; other behavior in the 13-case source spec and consumer integration remain open."
+        "Six other scenarios in the source service spec remain unassessed; broader consumer integration and acceptance remain open."
       ]
     },
     {
@@ -13730,6 +13730,7 @@
           "scenarios": [
             "find search",
             "find search should not filter out single partially matching assigned user if passed as a string",
+            "find search should not filter out single non-matching assigned user if passed as a string",
             "find search should filter out single matching assigned user if passed as a string",
             "find search should filter out single matching assigned user if passed as an array of strings",
             "find search should filter out multiple matching assigned users if passed as an array of strings"
@@ -13744,7 +13745,7 @@
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-person"],
       "disposition": "reuse",
-      "rationale": "The Core assertion verifies the endpoint and exact searchOptions body, excludes a single exact string ID, excludes one exact array ID and multiple array IDs, and retains a prefix-overlapping ID. It maps only the five named source scenarios.",
+      "rationale": "The Core assertion verifies the endpoint and exact searchOptions body, excludes a single exact string ID, excludes one exact array ID and multiple array IDs, retains a prefix-overlapping ID, and preserves all results for the non-matching assigned ID 130. It maps the six named source scenarios.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/find-person/find-person.test.mjs",
@@ -13753,8 +13754,6 @@
       "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The construction assertion ('should be Truthy') remains unmapped.",
-        "A single non-matching assigned ID string ('130') remains untested.",
         "The mixed assigned array ['12','130'] remains untested.",
         "The mixed assigned array ['12','124'] remains untested.",
         "The non-matching comma-separated assigned IDs ('130, 131') remain untested.",

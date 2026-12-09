@@ -67,6 +67,7 @@ test('find-person forwards options and excludes only exact assigned judicial IDs
     { assignedUser: ['124', '125'], expected: ['12'] },
     { assignedUser: '12', expected: ['124', '125'] },
     { assignedUser: ['12'], expected: ['124', '125'] },
+    { assignedUser: '130', expected: ['12', '124', '125'] },
   ];
 
   for (const { assignedUser, expected } of cases) {
