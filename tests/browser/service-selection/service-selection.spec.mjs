@@ -20,6 +20,23 @@ test('service selection filters mixed case and adds the keyboard-selected servic
   await page.getByRole('link', { name: 'Add service' }).click();
   await expect.poll(() => value(page)).toEqual([{ key: 'civil-enforcement', label: 'Civil enforcement' }]);
   await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['Civil enforcement']);
+  await expect(search).toHaveValue('');
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
+});
+
+test('service selection adds a pointer-selected service and clears the search', async ({ page }) => {
+  await page.goto('/service-selection');
+  const search = page.getByRole('combobox', { name: 'Choose services' });
+  await search.fill('Family');
+  const option = page.getByRole('option', { name: 'Family', exact: true });
+  await expect(option).toBeVisible();
+  await expect(option).toBeEnabled();
+  await option.click();
+  await page.getByRole('link', { name: 'Add service' }).click();
+  await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['Family']);
+  await expect(search).toHaveValue('');
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
 });
 
 test('service selection excludes selected options and restores a removed option', async ({ page }) => {
@@ -33,8 +50,16 @@ test('service selection excludes selected options and restores a removed option'
   await page.getByRole('combobox', { name: 'Choose services' }).press('Escape');
   await page.locator('xuilib-find-service .selection-container a', { hasText: 'Civil damages' }).click();
   await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['Family']);
   await page.getByRole('combobox', { name: 'Choose services' }).fill('Civil');
   await expect(page.getByRole('option')).toHaveText(['Civil damages', 'Civil enforcement']);
+  await choose(page, 'Civil damages');
+  await page.getByRole('link', { name: 'Add service' }).click();
+  await expect.poll(() => value(page)).toEqual([
+    { key: 'family', label: 'Family' }, { key: 'civil-damages', label: 'Civil damages' }
+  ]);
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['Family', 'Civil damages']);
+  await expect(page.getByTestId('services-changes')).toHaveText('4');
 });
 
 test('select all writes concrete unique service keys and a concrete choice replaces all', async ({ page }) => {
@@ -46,17 +71,24 @@ test('select all writes concrete unique service keys and a concrete choice repla
     { key: 'civil-enforcement', label: 'Civil enforcement' },
     { key: 'family', label: 'Family' }
   ]);
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['All services']);
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
   await choose(page, 'Family');
   await page.getByRole('link', { name: 'Add service' }).click();
   await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['Family']);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
 });
 
 test('removing select all empties the form and restores suggestions', async ({ page }) => {
   await page.goto('/service-selection');
   await choose(page, 'All services');
   await page.getByRole('link', { name: 'Add service' }).click();
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['All services']);
   await page.locator('xuilib-find-service .selection-container a').click();
   await expect(page.getByTestId('services-value')).toHaveText('[]');
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveCount(0);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
   await page.getByRole('combobox', { name: 'Choose services' }).fill('Civil');
   await expect(page.getByRole('option')).toHaveText(['Civil damages', 'Civil enforcement']);
 });
@@ -66,8 +98,47 @@ test('single selection replaces the previous value without an Add button', async
   await expect(page.getByRole('link', { name: 'Add service' })).toHaveCount(0);
   await choose(page, 'Family');
   await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
   await choose(page, 'Civil damages');
   await expect.poll(() => value(page)).toEqual([{ key: 'civil-damages', label: 'Civil damages' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
+  await page.getByRole('button', { name: 'Submit services' }).click();
+  await expect(page.getByRole('combobox', { name: 'Choose services' })).toHaveValue('Civil damages');
+  await expect.poll(() => value(page)).toEqual([{ key: 'civil-damages', label: 'Civil damages' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
+});
+
+test('service submission clears unmatched search text and preserves selection without changes', async ({ page }) => {
+  await page.goto('/service-selection');
+  const search = page.getByRole('combobox', { name: 'Choose services' });
+  const submit = page.getByRole('button', { name: 'Submit services' });
+  await search.fill('Unknown');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await submit.click();
+  await expect(search).toHaveValue('');
+  await expect.poll(() => value(page)).toEqual([]);
+  await expect(page.getByTestId('services-changes')).toHaveText('0');
+
+  await choose(page, 'Family');
+  await page.getByRole('link', { name: 'Add service' }).click();
+  await search.fill('Unknown');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await submit.click();
+  await expect(search).toHaveValue('');
+  await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.locator('xuilib-find-service .selection-container a')).toHaveText(['Family']);
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
+});
+
+test('single service selection restores the option displaced by replacement', async ({ page }) => {
+  await page.goto('/service-selection?mode=single');
+  await choose(page, 'Family');
+  await choose(page, 'Civil damages');
+  await expect.poll(() => value(page)).toEqual([{ key: 'civil-damages', label: 'Civil damages' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
+  const search = page.getByRole('combobox', { name: 'Choose services' });
+  await search.fill('Family');
+  await expect(page.getByRole('option')).toHaveText(['Family']);
 });
 
 test('disabled service search cannot be focused and preserves its selection', async ({ page }) => {
@@ -79,6 +150,7 @@ test('disabled service search cannot be focused and preserves its selection', as
   await page.keyboard.press('Tab');
   await expect(search).not.toBeFocused();
   await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
 });
 
 test('explicit disabled false permits service selection', async ({ page }) => {
@@ -88,4 +160,59 @@ test('explicit disabled false permits service selection', async ({ page }) => {
   await choose(page, 'Family');
   await page.getByRole('link', { name: 'Add service' }).click();
   await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
+});
+
+test('single service selection survives disabling and explicit re-enabling', async ({ page }) => {
+  await page.goto('/service-selection?mode=single');
+  await choose(page, 'Family');
+  await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
+  await page.getByRole('button', { name: 'Disable service search' }).click();
+  const search = page.getByRole('combobox', { name: 'Choose services' });
+  await expect(search).toBeDisabled();
+  await expect.poll(() => value(page)).toEqual([{ key: 'family', label: 'Family' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('1');
+
+  await page.getByRole('button', { name: 'Enable service search' }).click();
+  await expect(search).toBeEnabled();
+  await choose(page, 'Civil damages');
+  await expect.poll(() => value(page)).toEqual([{ key: 'civil-damages', label: 'Civil damages' }]);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
+});
+
+test('multiple service selections survive disabling and re-enabling without extra changes', async ({ page }) => {
+  await page.goto('/service-selection');
+  const tags = page.locator('xuilib-find-service .selection-container a');
+  await choose(page, 'Civil damages');
+  await page.getByRole('link', { name: 'Add service' }).click();
+  await choose(page, 'Family');
+  await page.getByRole('link', { name: 'Add service' }).click();
+  await expect(tags).toHaveText(['Civil damages', 'Family']);
+  await expect.poll(() => value(page)).toEqual([
+    { key: 'civil-damages', label: 'Civil damages' }, { key: 'family', label: 'Family' }
+  ]);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
+
+  await page.getByRole('button', { name: 'Disable service search' }).click();
+  await expect(page.getByRole('combobox', { name: 'Choose services' })).toBeDisabled();
+  await expect(tags).toHaveText(['Civil damages', 'Family']);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
+  await page.getByRole('button', { name: 'Enable service search' }).click();
+  await expect(page.getByRole('combobox', { name: 'Choose services' })).toBeEnabled();
+  await expect(tags).toHaveText(['Civil damages', 'Family']);
+  await expect.poll(() => value(page)).toEqual([
+    { key: 'civil-damages', label: 'Civil damages' }, { key: 'family', label: 'Family' }
+  ]);
+  await expect(page.getByTestId('services-changes')).toHaveText('2');
+
+  await choose(page, 'Civil enforcement');
+  await page.getByRole('link', { name: 'Add service' }).click();
+  await expect(tags).toHaveText(['Civil damages', 'Family', 'Civil enforcement']);
+  await expect.poll(() => value(page)).toEqual([
+    { key: 'civil-damages', label: 'Civil damages' },
+    { key: 'family', label: 'Family' },
+    { key: 'civil-enforcement', label: 'Civil enforcement' }
+  ]);
+  await expect(page.getByTestId('services-changes')).toHaveText('3');
 });

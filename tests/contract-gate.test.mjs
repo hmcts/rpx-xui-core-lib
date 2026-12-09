@@ -892,6 +892,11 @@ const filterFeatureContracts = [
       "single selection replaces the previous value without an Add button",
       "disabled service search cannot be focused and preserves its selection",
       "explicit disabled false permits service selection",
+      "service selection adds a pointer-selected service and clears the search",
+      "service submission clears unmatched search text and preserves selection without changes",
+      "single service selection restores the option displaced by replacement",
+      "single service selection survives disabling and explicit re-enabling",
+      "multiple service selections survive disabling and re-enabling without extra changes",
     ],
     package: [
       "package.find-location-graph",

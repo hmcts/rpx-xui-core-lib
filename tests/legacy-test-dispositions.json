@@ -148,8 +148,8 @@
         },
         {
           "path": "e2e/src/service-selection.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "A scenario-level mapping to public FindService browser journeys is recorded below; local synthetic evidence does not establish real consumer acceptance."
         },
         {
           "path": "e2e/src/user-management.spec.ts",
@@ -2399,6 +2399,60 @@
     }
   },
   "groups": [
+    {
+      "id": "common-service-selection-browser-parity",
+      "family": "common",
+      "contract": "FindService supports keyboard and pointer selection, multi-select exclusions and restoration, select-all replacement/removal, single-select replacement and restoration, submission behavior, and disabled/re-enabled state preservation.",
+      "legacy": [
+        {
+          "path": "e2e/src/service-selection.spec.ts",
+          "runner": "Playwright e2e/src via playwright.config.ts at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "02403b3a8163ba08537f3137c9da1470c1ce8d519ad49557dce3eda065bac8fd",
+          "caseInventory": { "active": 12, "skipped": 0 },
+          "scenarios": [
+            "S2.1 mixed case query filters exactly and keyboard selection adds the correct service",
+            "S2.1 pointer selection adds the chosen service and clears the search",
+            "S2.2 excludes selected services and restores removed options without losing the remaining selection",
+            "S2.3 select all contains concrete unique keys and a concrete choice replaces all",
+            "S2.3 remove all empties the real form array and restores suggestions",
+            "S2.4 single selection auto replaces the previous value without an Add button",
+            "service submission clears unmatched search text without changing selected values or emitting changes",
+            "S2.4 single selection replacement restores the displaced option",
+            "S2.4 disabled input cannot be focused and preserves selection",
+            "S2.4 explicit disabled false permits service selection",
+            "EXUI-5359 preserves selection across disable and explicit re-enable",
+            "EXUI-5359 preserves multiple selections across disable and re-enable without extra emissions"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "service selection filters mixed case and adds the keyboard-selected service", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "service selection adds a pointer-selected service and clears the search", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "service selection excludes selected options and restores a removed option", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "select all writes concrete unique service keys and a concrete choice replaces all", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "removing select all empties the form and restores suggestions", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "single selection replaces the previous value without an Add button", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "service submission clears unmatched search text and preserves selection without changes", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "single service selection restores the option displaced by replacement", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "disabled service search cannot be focused and preserves its selection", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "explicit disabled false permits service selection", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "single service selection survives disabling and explicit re-enabling", "file": "tests/browser/service-selection/service-selection.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "multiple service selections survive disabling and re-enabling without extra changes", "file": "tests/browser/service-selection/service-selection.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-service"],
+      "disposition": "reuse",
+      "rationale": "The pinned browser spec's 12 active journeys map to real Core gallery controls backed by the public FindService component. Existing scenarios now assert selection arrays, visible tags, cleared/restored suggestions and change counts; the added journeys cover pointer selection, unmatched submission, displaced single-option restoration and disabled/re-enabled behavior. Core host data and callbacks are synthetic.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-selection.spec.ts",
+        "apps/test-host/service-selection.ts",
+        "tests/browser/service-selection/service-selection.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Synthetic gallery proof does not establish adoption or behavior in a real consuming application; owner acceptance, release and deployed consumer evidence remain pending."]
+    },
     {
       "id": "common-checkbox-required",
       "family": "common",
