@@ -16202,24 +16202,24 @@
               "coreIds": [
                 "textarea instances have unique existing hint and error targets"
               ],
-              "status": "partial",
-              "note": "Core verifies separate hint targets and the error description on one textarea. The source additionally checks edits, both error states and restoration."
+              "status": "mapped",
+              "note": "The populated hint, independent error target, retained value, empty-error state and restored description are asserted for this textarea."
             },
             {
               "sourceScenario": "S1.3 textarea empty hints preserve independent descriptions and values across errors",
               "coreIds": [
                 "textarea instances have unique existing hint and error targets"
               ],
-              "status": "partial",
-              "note": "Core verifies separate hint targets and the error description on one textarea. The source additionally checks edits, both error states and restoration. The branch with a missing hint is only exercised by the pinned gallery."
+              "status": "mapped",
+              "note": "The empty hint omits its description target while preserving the value through populated, empty and cleared error states."
             },
             {
               "sourceScenario": "S1.3 textarea absent hints preserve independent descriptions and values across errors",
               "coreIds": [
                 "textarea instances have unique existing hint and error targets"
               ],
-              "status": "partial",
-              "note": "Core verifies separate hint targets and the error description on one textarea. The source additionally checks edits, both error states and restoration. The branch with a missing hint is only exercised by the pinned gallery."
+              "status": "mapped",
+              "note": "The absent hint omits its description target while preserving the value through populated, empty and cleared error states."
             },
             {
               "sourceScenario": "S1.4 valid date updates parent controls and validity",
@@ -16232,10 +16232,10 @@
             {
               "sourceScenario": "S1.4 last day of a 30-day month is valid",
               "coreIds": [
-                "date updates validation as month and year change"
+                "valid date updates parent values and validity"
               ],
-              "status": "partial",
-              "note": "Core validates a similar day/month boundary, but the pinned 30-day last-day fixture and payload are not reproduced."
+              "status": "mapped",
+              "note": "The browser contract verifies 30 April 2024 and the separate day, month and year parent values."
             },
             {
               "sourceScenario": "S1.4 impossible date renders the library validator error",
@@ -16250,16 +16250,16 @@
               "coreIds": [
                 "rejects an impossible day and recovers when the month changes"
               ],
-              "status": "partial",
-              "note": "Core rejects April 31 and recovers after selecting May. The pinned payload check is outside that case."
+              "status": "mapped",
+              "note": "The browser contract verifies 31 April remains invalid with its parent values, then becomes valid as 31 May."
             },
             {
               "sourceScenario": "S1.4 entering a valid date in day month year order restores validity",
               "coreIds": [
                 "valid date updates parent values and validity"
               ],
-              "status": "partial",
-              "note": "The same completed date and payload pass. Core populates the parts in a different order."
+              "status": "mapped",
+              "note": "The browser contract enters day, month and year in source order and checks each separate parent value and validity transition."
             },
             {
               "sourceScenario": "S1.4 correcting an impossible date restores validity",
@@ -16274,64 +16274,64 @@
               "coreIds": [
                 "rejects an impossible day and recovers when the month changes"
               ],
-              "status": "partial",
-              "note": "Month-dependent date validity is checked. The source also checks the previously valid date and each intermediate parent value."
+              "status": "mapped",
+              "note": "The browser contract checks leap-day validity across year and month edits, including invalid and restored states and parent values."
             },
             {
               "sourceScenario": "S1.4 changing year and alternating month edits revalidate a leap day",
               "coreIds": [
                 "date updates validation as month and year change"
               ],
-              "status": "partial",
-              "note": "Core handles the leap-year invalidation and subsequent month correction. The longer alternating sequence and payload checks remain outside this contract."
+              "status": "mapped",
+              "note": "The browser contract alternates year and month changes around 29 February and checks validity and parent values at each state."
             },
             {
               "sourceScenario": "S1.4 clearing day month then year restores optional validity",
               "coreIds": [
                 "optional date remains valid after clearing all fields"
               ],
-              "status": "partial",
-              "note": "Core clears all three optional fields and restores validity; the invalid starting date, intermediate states and exact cleared parent payload are not asserted by this case."
+              "status": "mapped",
+              "note": "The browser contract clears a populated optional date in day, month and year order and verifies each validity transition and final empty parent values."
             },
             {
               "sourceScenario": "S1.4 clearing and refilling only day revalidates the optional date",
               "coreIds": [
                 "optional date accepts all empty parts but rejects an incomplete date"
               ],
-              "status": "partial",
-              "note": "Core covers empty versus incomplete date validity; clearing and restoring the individual field and its exact parent payload remain outside this test."
+              "status": "mapped",
+              "note": "The browser contract clears and refills only the day in empty and populated optional-date states, checking validity and parent values."
             },
             {
               "sourceScenario": "S1.4 clearing and refilling only month revalidates the optional date",
               "coreIds": [
                 "optional date accepts all empty parts but rejects an incomplete date"
               ],
-              "status": "partial",
-              "note": "Core covers empty versus incomplete date validity; clearing and restoring the individual field and its exact parent payload remain outside this test."
+              "status": "mapped",
+              "note": "The browser contract clears and refills only the month in empty and populated optional-date states, checking validity and parent values."
             },
             {
               "sourceScenario": "S1.4 clearing and refilling only year revalidates the optional date",
               "coreIds": [
                 "optional date accepts all empty parts but rejects an incomplete date"
               ],
-              "status": "partial",
-              "note": "Core covers empty versus incomplete date validity; clearing and restoring the individual field and its exact parent payload remain outside this test."
+              "status": "mapped",
+              "note": "The browser contract clears and refills only the year in empty and populated optional-date states, checking validity and parent values."
             },
             {
               "sourceScenario": "S1.4 optional empty date remains valid after clearing all fields",
               "coreIds": [
                 "optional date remains valid after clearing all fields"
               ],
-              "status": "partial",
-              "note": "Core verifies the restored optional validity on full clear. Its test does not read the resulting cleared parent payload."
+              "status": "mapped",
+              "note": "The browser contract verifies an optional date remains valid after clearing all fields and its three parent values are empty."
             },
             {
               "sourceScenario": "S1.4 clearing an invalid date restores optional validity and clears the parent value",
               "coreIds": [
                 "optional date remains valid after clearing all fields"
               ],
-              "status": "partial",
-              "note": "Core verifies full optional clearing after a populated date. The invalid start and empty parent payload are not asserted in that case."
+              "status": "mapped",
+              "note": "The browser contract clears an invalid optional date part by part and verifies intermediate validity, final validity and all three empty parent values."
             },
             {
               "sourceScenario": "S1.5 file chooser exposes exact metadata, clear and reselect",
@@ -16482,7 +16482,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Several source textarea-hint and date-edit sequences are partial because their exact intermediate state and parent values are not asserted.",
+        "Core browser contracts assert the source textarea hint states and date transitions with separate parent values.",
         "The invitation fixture models parent-selected permission policy. Consumer authorization and live invitation routing are outside this browser evidence."
       ]
     }

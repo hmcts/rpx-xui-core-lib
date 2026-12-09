@@ -5,12 +5,22 @@ test('date updates validation as month and year change', async ({page})=>{
  await page.getByRole('textbox',{name:'Month'}).fill('2');
  await page.getByRole('textbox',{name:'Year'}).fill('2024');
  await expect(page.getByTestId('date-errors')).toHaveText('null');
+ await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())).toEqual({date_day:'29',date_month:'2',date_year:'2024'});
  await page.getByRole('textbox',{name:'Year'}).fill('2023');
  await expect(page.getByTestId('date-errors')).toContainText('dateComponent');
  await expect(page.getByTestId('date-status')).toHaveText('INVALID');
+ await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())).toEqual({date_day:'29',date_month:'2',date_year:'2023'});
  await page.getByRole('textbox',{name:'Month'}).fill('3');
  await expect(page.getByTestId('date-errors')).toHaveText('null');
  await expect(page.getByTestId('date-status')).toHaveText('VALID');
+ await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())).toEqual({date_day:'29',date_month:'3',date_year:'2023'});
+ await page.getByRole('textbox',{name:'Month'}).fill('2');
+ await expect(page.getByTestId('date-errors')).toContainText('dateComponent');
+ await expect(page.getByTestId('date-status')).toHaveText('INVALID');
+ await page.getByRole('textbox',{name:'Year'}).fill('2024');
+ await expect(page.getByTestId('date-errors')).toHaveText('null');
+ await expect(page.getByTestId('date-status')).toHaveText('VALID');
+ await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())).toEqual({date_day:'29',date_month:'2',date_year:'2024'});
 });
 test('select changes the reactive form value', async ({page})=>{
  await page.goto('/gov-date'); const select=page.getByRole('combobox',{name:'Synthetic service'});
@@ -32,10 +42,27 @@ test('fieldset exposes its legend, hint and projected content', async ({page})=>
 
 test('optional date accepts all empty parts but rejects an incomplete date', async ({page})=>{
  await page.goto('/gov-date'); await page.getByRole('button',{name:'Toggle optional'}).click();
- const day=page.getByRole('textbox',{name:'Day'}); await day.fill('1'); await day.clear();
+ const fields = [['Day','date_day','1'],['Month','date_month','2'],['Year','date_year','2024']];
+ for (const [name,key,value] of fields) {
+  const control = page.getByRole('textbox',{name});
+  await control.fill(value);
+  await expect(page.getByTestId('date-errors')).toContainText('dateComponent');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())[key]).toBe(value);
+  await control.clear();
+  await expect(page.getByTestId('date-errors')).toHaveText('null');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())[key]).toBe('');
+ }
+ for (const [name,,value] of fields) await page.getByRole('textbox',{name}).fill(value);
  await expect(page.getByTestId('date-errors')).toHaveText('null');
- await page.getByRole('textbox',{name:'Month'}).fill('2');
- await expect(page.getByTestId('date-errors')).toContainText('dateComponent');
+ for (const [name,key,value] of fields) {
+  const control = page.getByRole('textbox',{name});
+  await control.clear();
+  await expect(page.getByTestId('date-errors')).toContainText('dateComponent');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())[key]).toBe('');
+  await control.fill(value);
+  await expect(page.getByTestId('date-errors')).toHaveText('null');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())[key]).toBe(value);
+ }
 });
 
 test('rejects an impossible day and recovers when the month changes', async ({page})=>{
@@ -44,8 +71,10 @@ test('rejects an impossible day and recovers when the month changes', async ({pa
  await page.getByRole('textbox',{name:'Month'}).fill('4');
  await page.getByRole('textbox',{name:'Year'}).fill('2024');
  await expect(page.getByTestId('date-errors')).toContainText('dateComponent');
+ await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())).toEqual({date_day:'31',date_month:'4',date_year:'2024'});
  await page.getByRole('textbox',{name:'Month'}).fill('5');
  await expect(page.getByTestId('date-errors')).toHaveText('null');
+ await expect.poll(async () => JSON.parse(await page.getByTestId('date-value').innerText())).toEqual({date_day:'31',date_month:'5',date_year:'2024'});
 });
 
 test('date errors describe the correct fieldset without duplicate or missing targets', async ({page})=>{

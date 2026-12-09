@@ -359,7 +359,7 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.ok(inventory.unit.required.includes(contractId));
 });
 
-test('CommonLib form and invitation crosswalk preserves required browser proof and partial source journeys', () => {
+test('CommonLib form and invitation crosswalk covers source journeys and preserves consumer gates', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-form-composition-and-invitation-submission-parity');
   const declared = new Set(group.core.map(({ id }) => id.title));
@@ -377,6 +377,8 @@ test('CommonLib form and invitation crosswalk preserves required browser proof a
       assert.ok(mapping.coreIds.every(id => declared.has(id) && inventory.browser.required.some(item => item.title === id)));
     }
   }
-  assert.equal(group.legacy[1].caseMappings.filter(item => item.status === 'partial').length, 14);
+  assert.equal(group.legacy[1].caseMappings.filter(item => item.status !== 'mapped').length, 0);
+  assert.ok(group.gaps.some(gap => /consumer authorization and live invitation routing/i.test(gap)));
+  assert.ok(group.gaps.every(gap => !/textarea-hint and date-edit sequences are partial/i.test(gap)));
   assert.equal(group.consumerAcceptance, 'pending');
 });
