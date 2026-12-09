@@ -5,6 +5,12 @@
     ],
     "packageRules": [
         {
+            "description": "Keep the historical Dexie version used by the cache upgrade fixture",
+            "matchManagers": ["npm"],
+            "matchDepNames": ["dexie-baseline"],
+            "enabled": false
+        },
+        {
             "matchDatasources": [
                 "npm"
             ],
