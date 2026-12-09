@@ -63,9 +63,8 @@ test('search results gallery emits delegated sort and page changes', async ({ pa
   await expect(result.locator('[data-test="search-result-summary__text"]')).toHaveText('Showing 26 to 49 of 49 results');
 });
 
-test('search results gallery translates every column heading while keeping case values unchanged', async ({ browser, baseURL }) => {
-  const fieldTypes = ['Text', 'Number', 'Date', 'DateTime', 'Complex', 'Label', 'FixedList'];
-  for (const fieldType of fieldTypes) {
+for (const fieldType of ['Text', 'Number', 'Date', 'DateTime', 'Complex', 'Label', 'FixedList']) {
+  test(`search results gallery translates the ${fieldType} heading while keeping case values unchanged`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL });
     const page = await context.newPage();
     const requestedPhrases = [];
@@ -96,5 +95,5 @@ test('search results gallery translates every column heading while keeping case 
     } finally {
       await context.close();
     }
-  }
-});
+  });
+}

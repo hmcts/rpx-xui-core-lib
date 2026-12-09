@@ -2025,7 +2025,43 @@
       },
       {
         "projectName": "chromium",
-        "title": "search results gallery translates every column heading while keeping case values unchanged",
+        "title": "search results gallery translates the Text heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Number heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Date heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the DateTime heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Complex heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Label heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the FixedList heading while keeping case values unchanged",
         "feature": "search-results",
         "file": "tests/browser/search-results/search-results.spec.mjs"
       },
