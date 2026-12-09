@@ -16013,7 +16013,7 @@
             {
               "sourceScenario": "selected case confirmation renders pending access and change link",
               "coreIds": ["case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"],
-              "status": "mapped",
+              "status": "partial",
               "note": "The rendered contract proves pending confirmation rows, but the source change link is not covered by this evidence."
             },
             {
@@ -16031,7 +16031,7 @@
             {
               "sourceScenario": "selected case confirmation component renders its direct pending contract",
               "coreIds": ["case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"],
-              "status": "mapped",
+              "status": "partial",
               "note": "The rendered contract verifies pending confirmation rows; exact source wording and the change link remain unproven."
             }
           ]
