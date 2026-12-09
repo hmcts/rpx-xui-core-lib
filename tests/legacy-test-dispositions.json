@@ -522,8 +522,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core's Google Analytics tests cover service construction and initialization, event forwarding, and NavigationEnd path/title configuration: `Google Analytics initializes one external script and queues the original configuration without inline markup`, `Google Analytics shim queues Arguments objects for initialization, events and navigation`, and `Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init`."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
@@ -577,8 +577,9 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "6857ef46fd17cfd37e96fd5a4488a72de8fab9c9118fad17bdf4a3ba1d9557c0",
+          "rationale": "The final-second countdown scenario is mapped to the Core timeout-notifications event contract."
         },
         {
           "path": "src/app/app.component.spec.ts",
@@ -2968,6 +2969,7 @@
           "runner": "Jest --env node",
           "scenarios": [
             "should return the FIRST matching Session Timeout, if one of a User's Roles matches that Session Timeout's pattern.",
+            "should return the LAST MATCHING Session Timeout, if there are NO User Role's that match the previous reg ex patterns ie.",
             "should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally sets an incorrect default reg ex pattern.",
             "should return the DEFAULT_SESSION_TIMEOUT if there are no User Roles."
           ]
@@ -2987,7 +2989,7 @@
         "@hmcts/rpx-xui-core-lib/node"
       ],
       "disposition": "redesign",
-      "rationale": "The existing tests consolidate configuration precedence and mutation examples. The fallback case now also checks shared-object identity for nonempty roles with empty configuration.",
+      "rationale": "The existing tests consolidate configuration precedence and mutation examples. The Core test covers the source case where earlier role patterns fail but the later wildcard matches, and the fallback case checks shared-object identity for nonempty roles with empty configuration.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/userTimeout.spec.ts",
         "tests/node/userTimeout.spec.ts"
@@ -3442,14 +3444,32 @@
     {
       "id": "node-redis-client-configuration",
       "family": "node",
-      "contract": "Redis store uses requested URL, prefix/TTL and initiates connection, including legacy TLS URL normalization.",
+      "contract": "Redis store normalizes supported connection URLs and credentials, preserves TLS, handles optional TTL, reports client events and connection failures, and maps session-store configuration.",
       "legacy": [
         {
           "path": "src/session/models/redisSessionStore.class.spec.ts",
-          "runner": "Jest --env node; selected OIDC keepAlive cases are xtest upstream",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868",
           "scenarios": [
             "should create and connect the redis client with the redisCloudUrl.",
-            "should normalize legacy tls query URLs to rediss for redis v6."
+            "should normalize legacy tls query URLs to rediss for redis v6.",
+            "should convert username-only URL credentials to password auth.",
+            "should keep rediss URLs unchanged.",
+            "should parse legacy Azure redis connection strings.",
+            "should use provided username from legacy Azure redis connection strings.",
+            "should leave ttl undefined when redisTtl is not configured.",
+            "should leave ttl undefined when redisTtl is invalid.",
+            "should log and emit redis client errors when connect rejects.",
+            "should listen for redisClient on 'ready' event.",
+            "should emit and log when redisClient receives the 'ready' event.",
+            "should listen for redisClient on 'error' event.",
+            "should log and emit when redisClient receives the 'error' event.",
+            "sessionStore configure",
+            "sessionStore getClassStore error",
+            "sessionStore getClassStore",
+            "sessionStore mapSessionOptions",
+            "emitEvent with no subscribers",
+            "emitEvent with subscribers"
           ]
         }
       ],
@@ -3461,13 +3481,81 @@
         {
           "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should normalize legacy tls query URLs to rediss for redis v6."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should convert username-only URL credentials to password auth."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should keep rediss URLs unchanged."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should parse legacy Azure redis connection strings."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should use provided username from legacy Azure redis connection strings."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should leave ttl undefined when redisTtl is not configured."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should leave ttl undefined when redisTtl is invalid."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should log and emit redis client errors when connect rejects."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should listen for redisClient on 'ready' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should emit and log when redisClient receives the 'ready' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should listen for redisClient on 'error' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should log and emit when redisClient receives the 'error' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore configure"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore getClassStore error"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore getClassStore"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore mapSessionOptions"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts emitEvent with no subscribers"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts emitEvent with subscribers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/node/server/session"
       ],
       "disposition": "reuse",
-      "rationale": "Core retains actual mocked createClient URL/connect assertions and resulting RedisStore prefix/TTL; TLS case retains rediss check. This is configuration and adapter evidence, not a reachable Redis/backend persistence test.",
+      "rationale": "Pinned source scenarios map to required Core tests for supported Redis URL/credential formats, optional TTL, client event and error handling, and session-store configuration. These are mocked configuration and adapter contracts, not reachable Redis/backend persistence tests.",
       "evidence": [
         "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts"
       ],
@@ -3936,7 +4024,7 @@
     {
       "id": "common-manage-session-event-controls",
       "family": "common",
-      "contract": "Idle configuration and visible warning/keepalive/signout/reset events preserve the source ordering and displayed countdown policy.",
+      "contract": "Idle configuration and visible warning/keepalive/signout/reset events preserve the source ordering, displayed countdown policy, and final-second warning.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
@@ -3951,6 +4039,14 @@
             "should configure and emit keepalive events through the public stream",
             "should preserve event order across warning, keepalive and timeout notifications"
           ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (pinned source test)",
+          "sourceSpecSha256": "6857ef46fd17cfd37e96fd5a4488a72de8fab9c9118fad17bdf4a3ba1d9557c0",
+          "scenarios": [
+            "should emit exact countdown payloads at the minute boundary and final second"
+          ]
         }
       ],
       "core": [
@@ -3964,12 +4060,14 @@
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/manage-session"
+        "@hmcts/rpx-xui-core-lib/ui/manage-session",
+        "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
       ],
       "disposition": "redesign",
-      "rationale": "The real public service is exercised through its idle subjects. Distinct raw countdowns 61 and 62 must produce one displayed value; controlled Node timers require no hidden-modal event at 249 ms and the expected reset at 250 ms. Existing schedule and event ordering stay covered.",
+      "rationale": "The real public service is exercised through its idle subjects. Distinct raw countdowns 61 and 62 must produce one displayed value, and the final one-second warning is emitted as a countdown event. Controlled Node timers require no hidden-modal event at 249 ms and the expected reset at 250 ms. Existing schedule and event ordering stay covered.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
         "tests/session/session.test.mjs",
         "tests/feature-evidence-map.json"
       ],
@@ -4645,7 +4743,49 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "search results gallery translates every column heading while keeping case values unchanged"
+            "title": "search results gallery translates the Text heading while keeping case values unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Number heading while keeping case values unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Date heading while keeping case values unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "search results gallery translates the DateTime heading while keeping case values unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Complex heading while keeping case values unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Label heading while keeping case values unchanged"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "search results gallery translates the FixedList heading while keeping case values unchanged"
           }
         }
       ],
@@ -9728,6 +9868,50 @@
       "gaps": ["The synthetic browser host does not certify consumer-specific form wiring or application-level option data."]
     },
     {
+      "id": "common-google-analytics-initialization-and-routing",
+      "family": "common",
+      "contract": "Google Analytics initializes once, forwards event calls, and configures the current route path and title.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should be created",
+            "should call gtag with correct params",
+            "init should call router navigation end and gtag with correct config"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Google Analytics initializes one external script and queues the original configuration without inline markup"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics shim queues Arguments objects for initialization, events and navigation"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/google-analytics"],
+      "disposition": "redesign",
+      "rationale": "The Core contracts exercise service construction and initialization, event forwarding, and NavigationEnd path/title configuration. The Core path also verifies CSP nonce handling, URL encoding, injected-window use and repeated-init behavior; live consumer analytics wiring remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
+        "tests/analytics/analytics.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib analytics maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["Synthetic service tests do not prove application analytics configuration or production event delivery."]
+    },
+    {
       "id": "common-find-service-selection-and-form-state",
       "family": "common",
       "contract": "Find-service sorts and selects service options, applies default and single/multi-selection rules, updates its FormArray and preserves submission text and reset behavior.",
@@ -9740,11 +9924,16 @@
             "applies a default option",
             "adds a selected service to the form",
             "honours single versus add-button selection rules",
-            "clears and repopulates the FormArray"
+            "clears and repopulates the FormArray",
+            "does not remove any options if the selected option is not in the form array"
           ]
         }
       ],
       "core": [
+        {
+          "lane": "unit",
+          "id": "FindService leaves the selected services unchanged when the removed option is absent"
+        },
         {
           "lane": "browser",
           "id": {
@@ -9762,7 +9951,7 @@
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-service"],
       "disposition": "redesign",
-      "rationale": "Core covers the source selection and form-state behavior through real browser interactions, including add-button and single-selection modes, disabled state and submitted values. Consumer-specific service data and route integration remain separate.",
+      "rationale": "Core covers source selection through rendered browser interactions and the missing-option removal contract through its focused unit test. Add-button and single-selection modes, disabled state and submitted values are also covered. Consumer-specific service data and route integration remain separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
         "tests/browser/filter-renderers/filter-renderers.spec.mjs"
@@ -13026,6 +13215,46 @@
       ]
     },
     {
+      "id": "toolkit-case-edit-submit-without-after-submit-callback",
+      "family": "toolkit",
+      "contract": "A successful case event response without after_submit_callback_response skips confirmation and emits the submitted case identity and callback status.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should emit submit as after_submit_callback_response is NOT present in response"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract emits a successful event response when the after-submit callback is absent"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "This is a scenario-level cross-reference for the pinned Toolkit success path. The Core contract exercises completion logic with a response that omits after_submit_callback_response and asserts the submitted event; no one-to-one or complete-spec parity is claimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-submit-data.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one source case only; the remaining active case-edit source scenarios require separate assessment."
+      ]
+    },
+    {
       "id": "toolkit-case-edit-event-submission-error",
       "family": "toolkit",
       "contract": "A rejected event submission maps field errors, publishes the failure to callback-error listeners, resets the submitting state, and retains task context for correction and retry.",
@@ -13448,12 +13677,17 @@
             "should navigate to the confirmation page if allowed to continue",
             "should get a list of assigned users, both current and pending",
             "should set an error message if there is at least one case that would become unassigned",
-            "should navigate to the confirmation page if there are no cases that would become unassigned"
+            "should navigate to the confirmation page if there are no cases that would become unassigned",
+            "should onUnselect not display validation errors when more than one case exists after deselecting a case",
+            "should get the list of assigned users on component initialization"
           ]
         }
       ],
       "core": [
         { "lane": "unit", "id": "continue validation reads current state without keeping subscriptions" },
+        { "lane": "unit", "id": "case deselection clears validation and emits the removed case while retaining the others" },
+        { "lane": "unit", "id": "assigned users include current and pending users once per IDAM identity" },
+        { "lane": "unit", "id": "initial assigned users include cases with current shares and ignore pending-only cases" },
         { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
         { "lane": "editorUnit", "id": "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page" }
       ],
@@ -13462,7 +13696,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing-state"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the public ShareCase page with the sharing-state service and tests the invalid unassigned state, add-user selection, pending-share row, no-change validation, and successful confirmation navigation in a rendered host. This is a bounded scenario mapping, not complete source-spec parity.",
+      "rationale": "Core combines the public ShareCase page with the sharing-state service. Direct unit contracts cover multi-case deselection, IDAM-ID deduplication across current and pending users, and initialization from cases with current shares only. Other mapped scenarios cover invalid unassigned state, add-user selection, pending-share rows, no-change validation, and confirmation navigation. This is a bounded mapping, not complete source-spec parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
@@ -13476,7 +13710,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Sixteen active source cases remain unmapped: component creation and static page elements, the empty case list, zero shared cases, Add-button enable/disable states, case deselection validation, initialization and refresh of assigned-user choices, selected/unselected removal behavior, and the remaining user-list transitions.",
+        "Thirteen active source cases remain unmapped: component creation and static page elements, the empty case list, zero shared cases, Add-button enable/disable states, refresh of assigned-user choices, selected/unselected removal behavior, and the remaining user-list transitions.",
         "Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
       ]
     },
@@ -13495,16 +13729,17 @@
             "a user with a pending unshare cannot be removed again",
             "pending additions and removals render their respective status labels",
             "an empty case shows no-user access information and an existing case renders its user row",
+            "canCancel permits cancellation for a pending unshare",
+            "canCancel permits cancellation for a pending share",
             "shared and pending users are combined and sorted by first name",
             "pending and existing users receive distinct generated row IDs"
           ]
         }
       ],
       "core": [
-        {
-          "lane": "unit",
-          "id": "selected case actions use the same state and forward emitted changes"
-        },
+        { "lane": "unit", "id": "selected case actions use the same state and forward emitted changes" },
+        { "lane": "unit", "id": "selected case canCancel allows cancelling a pending share" },
+        { "lane": "unit", "id": "selected case canCancel allows cancelling a pending unshare" },
         {
           "lane": "unit",
           "id": "selected case cannot remove a user with a pending unshare when removal is enabled"
@@ -13524,7 +13759,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. The Core pending-unshare eligibility test strengthens the pinned source case: source uses the removal toggle off and a different pending user, while Core proves the pending-unshare guard takes precedence over shared membership with the toggle on. The mapping is scenario-level and does not assert one-to-one file parity.",
+      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Direct unit contracts verify canCancel for users in both pendingShares and pendingUnshares; the pending-unshare removal test proves the guard takes precedence over shared membership with removal enabled. The mapping remains scenario-level and does not assert one-to-one file parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -13540,7 +13775,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact per-user canCancel eligibility and remaining access-summary branches are not fully reconciled against source assertions",
+        "Remaining canRemove identity/toggle edge cases, exact per-user canCancel eligibility, access-summary branches, source template assertions and direct action details are not fully reconciled against source assertions",
         "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
       ]
     },

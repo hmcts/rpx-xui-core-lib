@@ -171,6 +171,34 @@ describe('Case editor submission data contract', () => {
     expect(editor.getStatus({ callback_response_status: 'CALLBACK_COMPLETED', delete_draft_response_status: 'DELETED' })).toBe('DELETED');
   });
 
+  it('emits a successful event response when the after-submit callback is absent', () => {
+    const submitted = vi.fn();
+    const confirm = vi.fn();
+    const removeCachedCase = vi.fn();
+    const removeItem = vi.fn();
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      submitted: { emit: submitted },
+      confirm,
+      caseNotifier: { removeCachedCase },
+      sessionStorageService: { removeItem }
+    }) as CaseEditComponent;
+    const finishEventCompletionLogic = (editor as unknown as {
+      finishEventCompletionLogic(response: object): void;
+    }).finishEventCompletionLogic.bind(editor);
+    const response = {
+      id: 'case-1', jurisdiction: 'J', case_type: 'T', callback_response_status: 'CALLBACK_HASNOT_COMPLETED'
+    };
+
+    finishEventCompletionLogic(response);
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(submitted).toHaveBeenCalledExactlyOnceWith({
+      caseId: 'case-1', jurisdiction: 'J', caseType: 'T', status: 'CALLBACK_HASNOT_COMPLETED'
+    });
+    expect(removeCachedCase).toHaveBeenCalledOnce();
+    expect(removeItem).toHaveBeenCalledExactlyOnceWith('eventUrl');
+  });
+
   it('clears the case flag snapshot after a successful event response', () => {
     const caseFlagStateService = new CaseFlagStateService();
     caseFlagStateService.initialCaseFlags = { data: { partyFlags: { details: [{ id: 'persisted-1' }] } } };
@@ -306,6 +334,40 @@ describe('Case editor submission data contract', () => {
     expect(editor.submitted.emit).not.toHaveBeenCalled();
     expect(editor.caseNotifier.removeCachedCase).toHaveBeenCalledTimes(1);
     expect(handler.handleError).toHaveBeenCalledExactlyOnceWith(failure);
+  });
+
+  it('emits the submitted event when an accepted callback response has no confirmation data', () => {
+    const response = {
+      id: 'case-1',
+      jurisdiction: 'CIVIL',
+      case_type: 'TEST',
+      callback_response_status: 'CALLBACK_HASNOT_COMPLETED'
+    };
+    const submit = vi.fn().mockReturnValue(of(response));
+    const submitted = { emit: vi.fn() };
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      caseNotifier: { removeCachedCase: vi.fn() },
+      sessionStorageService: { getItem: (): string | null => null, setItem: vi.fn(), removeItem: vi.fn() },
+      loadingService: { register: () => 'token', unregister: vi.fn() },
+      abstractConfig: { logMessage: vi.fn() },
+      submitted,
+      confirm: vi.fn(),
+      generateCaseEventData: () => ({})
+    }) as CaseEditComponent;
+
+    component.onEventCanBeCompleted({
+      eventTrigger: {} as CaseEditComponent['eventTrigger'],
+      eventCanBeCompleted: true,
+      caseDetails: {} as CaseEditComponent['caseDetails'],
+      form: new FormGroup({}),
+      submit
+    });
+
+    expect(submit).toHaveBeenCalledOnce();
+    expect(component.confirm).not.toHaveBeenCalled();
+    expect(submitted.emit).toHaveBeenCalledExactlyOnceWith({
+      caseId: 'case-1', jurisdiction: 'CIVIL', caseType: 'TEST', status: 'CALLBACK_HASNOT_COMPLETED'
+    });
   });
 
 });

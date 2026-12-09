@@ -39,6 +39,66 @@ test('continue validation reads current state without keeping subscriptions', ()
   component.ngOnDestroy();
 });
 
+test('case deselection clears validation and emits the removed case while retaining the others', () => {
+  const state = new CaseSharingStateService();
+  const firstCase = { caseId: 'one', caseTitle: 'First case' };
+  const removedCase = { caseId: 'two', caseTitle: 'Second case' };
+  const component = new ShareCaseComponent(state, /** @type {never} */ ({}));
+  component.shareCases$ = new BehaviorSubject([firstCase, removedCase]);
+  component.ngOnInit();
+  component.validationErrors = [{ id: 'cases', message: 'old error' }];
+  component.shareCaseErrorMessage = undefined;
+  /** @type {import('@hmcts/rpx-xui-core-lib/case/sharing').SharedCase[]} */
+  const unselected = [];
+  component.unselect.subscribe(value => unselected.push(value));
+
+  component.onUnselect(removedCase);
+
+  assert.deepEqual(component.validationErrors, []);
+  assert.equal(component.shareCaseErrorMessage, undefined);
+  assert.deepEqual(unselected, [removedCase]);
+  assert.deepEqual(state.getCases().map(({ caseId, caseTitle }) => ({ caseId, caseTitle })), [firstCase]);
+  component.ngOnDestroy();
+});
+
+test('assigned users include current and pending users once per IDAM identity', () => {
+  const current = { idamId: 'current', firstName: 'Current', lastName: 'User', email: 'current@example.invalid' };
+  const pending = { idamId: 'pending', firstName: 'Pending', lastName: 'User', email: 'pending@example.invalid' };
+  const component = new ShareCaseComponent(new CaseSharingStateService(), /** @type {never} */ ({}));
+
+  component.getAssignedUsers([
+    { caseId: 'one', caseTitle: 'First case', sharedWith: [current], pendingShares: [pending] },
+    {
+      caseId: 'two',
+      caseTitle: 'Second case',
+      sharedWith: [
+        { idamId: 'current', firstName: 'Duplicate', lastName: 'User', email: 'duplicate@example.invalid' },
+        { idamId: 'another-current', firstName: 'Another', lastName: 'Current', email: 'another@example.invalid' }
+      ],
+      pendingShares: [{ idamId: 'pending', firstName: 'Duplicate', lastName: 'User', email: 'duplicate@example.invalid' }]
+    }
+  ]);
+
+  assert.deepEqual(component.assignedUsers.map(user => user.idamId), ['current', 'pending', 'another-current']);
+  assert.equal(component.assignedUsers[0], current);
+});
+
+test('initial assigned users include cases with current shares and ignore pending-only cases', () => {
+  const current = { idamId: 'current', firstName: 'Current', lastName: 'User', email: 'current@example.invalid' };
+  const pendingOnSharedCase = { idamId: 'pending-shared', firstName: 'Pending', lastName: 'Shared', email: 'pending@example.invalid' };
+  const pendingOnly = { idamId: 'pending-only', firstName: 'Pending', lastName: 'Only', email: 'pending-only@example.invalid' };
+  const component = new ShareCaseComponent(new CaseSharingStateService(), /** @type {never} */ ({}));
+  component.shareCases$ = new BehaviorSubject([
+    { caseId: 'one', caseTitle: 'Shared case', sharedWith: [current], pendingShares: [pendingOnSharedCase] },
+    { caseId: 'two', caseTitle: 'Pending-only case', sharedWith: [], pendingShares: [pendingOnly] }
+  ]);
+
+  component.ngOnInit();
+
+  assert.deepEqual(component.assignedUsers.map(user => user.idamId), ['current', 'pending-shared']);
+  component.ngOnDestroy();
+});
+
 test('user selection stops emitting when the component is destroyed', () => {
   const component = new UserSelectComponent();
   const selected = [];
