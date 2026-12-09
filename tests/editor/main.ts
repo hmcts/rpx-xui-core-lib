@@ -16,6 +16,7 @@ import { createErrorSummaryHost, readErrorSummaryRouterUrl } from './error-summa
 import { createMultipleTasksEventStartHost, createNoTasksEventStartHost } from './event-start-host';
 import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
+import { createReadPrimitivesHost, readReadPrimitivesFormValue, readReadPrimitivesYesNoFormatCalls } from './read-primitives-host';
 import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
 import { createFileViewReadHost } from './file-view-read-host';
 import { createWizardSubmissionHost, readWizardSubmissionState, holdWizardSubmission, completeWizardSubmission } from './wizard-submission-host';
@@ -80,6 +81,9 @@ Object.assign(globalThis, {
   createMultipleTasksEventStartHost,
   createStaffUserIdentityHost,
   createReadUserFieldsHost,
+  createReadPrimitivesHost,
+  readReadPrimitivesFormValue,
+  readReadPrimitivesYesNoFormatCalls,
   createCancelledEventCompletionHost,
   readCancelledEventCompletionState,
   createFileViewReadHost,

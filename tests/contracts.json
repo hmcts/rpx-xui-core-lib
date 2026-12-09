@@ -3653,6 +3653,11 @@
         "projectName": "chromium",
         "title": "renders the default Submit label when the event has no custom button label",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders read primitive values and empty boundaries through the Core field registry",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },

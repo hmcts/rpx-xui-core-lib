@@ -1685,8 +1685,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/read-money-gbp-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "e25babc73e916d278bbbfc22d0a53373e32637dd9c9f32275aa098f23297772b",
+          "caseInventory": { "active": 19, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-primitives-money-gbp; both caseField.value and explicit amount input scenarios are rendered."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/write-money-gbp-field.component.spec.ts",
@@ -1705,8 +1707,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/read-number-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "e24dccd02132436d92db619f6d3f785ea3121e01008830297f22bcf1bc83632f",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-primitives-number; rendered values, empty values and form registration are asserted."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/write-number-field.component.spec.ts",
@@ -1885,8 +1889,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "fbb619b574bdb7cceed7cb433ffd8ff3a28e4ee5e744cc4cb5974eca71454792",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-primitives-text-area; rendered values, empty values, pre-wrap styling and form registration are asserted."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/write-text-area-field.component.spec.ts",
@@ -1895,8 +1901,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/read-text-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8e1ef1d53555e75ec0ee61ae0a5848c09ff7f40f3b09cc89a73cfdf8fa1de5dc",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-primitives-text; rendered values, empty values and form registration are asserted."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/write-text-field.component.spec.ts",
@@ -1950,8 +1958,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/read-yes-no-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d35dcdb276d9f216c7a411402b0f316d3886fd33586e1419f25334d3880704de",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-primitives-yes-no; rendered output, real formatter invocation and form registration are asserted."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/write-yes-no-field.component.spec.ts",
@@ -7134,6 +7144,220 @@
         "MC case details currently import CaseViewerModule and PaletteModule from @hmcts/ccd-case-ui-toolkit. Core package-host proof does not demonstrate MC adoption of the Core case viewer or palette.",
         "Both source create assertions are smoke checks only and do not prove rendered consumer behavior."
       ]
+    },
+    {
+      "id": "toolkit-read-primitives-number",
+      "family": "toolkit",
+      "contract": "Number read fields display supplied numeric values, render null and undefined as empty, and register their source value with the supplied form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/read-number-field.component.spec.ts",
+          "runner": "Karma/Jasmine source assertions compared with native Chromium/TestBed through Core FieldReadModule at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e24dccd02132436d92db619f6d3f785ea3121e01008830297f22bcf1bc83632f",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "render provided value as number",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "should register readonly case field value with form group"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
+      "disposition": "reuse",
+      "rationale": "A native Chromium host uses Core FieldReadModule and the real PaletteService registry, asserting rendered output and readonly registration.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/read-number-field.component.spec.ts",
+        "tests/editor/read-primitives-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": { "role": "Toolkit capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["A consuming application route and human acceptance are still required before cutover."]
+    },
+    {
+      "id": "toolkit-read-primitives-money-gbp",
+      "family": "toolkit",
+      "contract": "MoneyGBP read fields format case-field values and explicit amount inputs as GBP, including negative, pence and large values; null, undefined and non-numeric values render empty.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/read-money-gbp-field.component.spec.ts",
+          "runner": "Karma/Jasmine source assertions compared with native Chromium/TestBed through Core FieldReadModule at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e25babc73e916d278bbbfc22d0a53373e32637dd9c9f32275aa098f23297772b",
+          "caseInventory": { "active": 19, "skipped": 0 },
+          "scenarios": [
+            "should render provided value as GBP currency",
+            "should render provided negative value as GBP currency",
+            "should prefix pences with leading 0.",
+            "should prefix negative pences with leading 0.",
+            "should format large number with commas",
+            "should format large negative number with commas",
+            "should render undefined value as empty string",
+            "should render null value as empty string",
+            "should render unsupported values as empty string",
+            "should render provided value as GBP currency",
+            "should render provided negative value as GBP currency",
+            "should prefix pences with leading 0.",
+            "should prefix negative pences with leading 0.",
+            "should format large number with commas",
+            "should format negative large number with commas",
+            "should render undefined value as empty string",
+            "should render null value as empty string",
+            "should render unsupported values as empty string",
+            "should register readonly case field value with form group"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
+      "disposition": "reuse",
+      "rationale": "The browser host verifies every pinned money display boundary through dynamic caseField.value and separately through the component amount input, with the field-value case also registering its readonly control.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/read-money-gbp-field.component.spec.ts",
+        "tests/editor/read-primitives-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": { "role": "Toolkit capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["A consuming application route and human acceptance are still required before cutover."]
+    },
+    {
+      "id": "toolkit-read-primitives-yes-no",
+      "family": "toolkit",
+      "contract": "YesOrNo read fields pass the source value through the real formatter, render its formatted result, and register the readonly value with the supplied form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/read-yes-no-field.component.spec.ts",
+          "runner": "Karma/Jasmine source assertions compared with native Chromium/TestBed through Core FieldReadModule at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d35dcdb276d9f216c7a411402b0f316d3886fd33586e1419f25334d3880704de",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "should set formattedValue based on YesNoService::format method",
+            "should register readonly case field value with form group"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
+      "disposition": "reuse",
+      "rationale": "Core's real YesNoService is called through FieldReadModule; the browser asserts the exact input and call count, the rendered Yes label and the registered readonly control.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/read-yes-no-field.component.spec.ts",
+        "tests/editor/read-primitives-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": { "role": "Toolkit capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["A consuming application route and human acceptance are still required before cutover."]
+    },
+    {
+      "id": "toolkit-read-primitives-text",
+      "family": "toolkit",
+      "contract": "Text read fields display supplied text, render null and undefined as empty, and register their source value with the supplied form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/read-text-field.component.spec.ts",
+          "runner": "Karma/Jasmine source assertions compared with native Chromium/TestBed through Core FieldReadModule at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "8e1ef1d53555e75ec0ee61ae0a5848c09ff7f40f3b09cc89a73cfdf8fa1de5dc",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "render provided value as text",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "should register readonly case field value with form group"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
+      "disposition": "reuse",
+      "rationale": "A native Chromium host uses Core FieldReadModule and the real PaletteService registry, asserting rendered output and readonly registration.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/read-text-field.component.spec.ts",
+        "tests/editor/read-primitives-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": { "role": "Toolkit capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["A consuming application route and human acceptance are still required before cutover."]
+    },
+    {
+      "id": "toolkit-read-primitives-text-area",
+      "family": "toolkit",
+      "contract": "TextArea read fields display supplied text, render null and undefined as empty, preserve line breaks with pre-wrap styling, and register their source value with the supplied form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine source assertions compared with native Chromium/TestBed through Core FieldReadModule at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "fbb619b574bdb7cceed7cb433ffd8ff3a28e4ee5e744cc4cb5974eca71454792",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "scenarios": [
+            "render provided value as text",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "render text using `pre-wrap` styling to render line breaks",
+            "should register readonly case field value with form group"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
+      "disposition": "reuse",
+      "rationale": "A native Chromium host uses Core FieldReadModule and the real PaletteService registry, asserting rendered output, computed pre-wrap styling and readonly registration.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts",
+        "tests/editor/read-primitives-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": { "role": "Toolkit capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["A consuming application route and human acceptance are still required before cutover."]
     },
     {
       "id": "toolkit-case-file-document-actions",

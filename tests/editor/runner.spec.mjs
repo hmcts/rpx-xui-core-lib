@@ -39,6 +39,39 @@ test('renders migrated staff and judicial user fields through the editor registr
   expect(errors).toEqual([]);
 });
 
+test('renders read primitive values and empty boundaries through the Core field registry', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createReadPrimitivesHost());
+
+  for (const [id, expected] of [
+    ['text-value', 'Hello world'], ['text-undefined', ''], ['text-null', ''],
+    ['textarea-value', 'First line\nSecond line'], ['textarea-undefined', ''], ['textarea-null', ''],
+    ['number-value', '42'], ['number-undefined', ''], ['number-null', ''],
+    ['yes-no-value', 'Yes'], ['money-value', '£42.20'], ['money-negative', '-£42.20'],
+    ['money-pence', '£0.20'], ['money-negative-pence', '-£0.20'],
+    ['money-large', '£4,200,000.20'], ['money-large-negative', '-£4,200,000.20'],
+    ['money-undefined', ''], ['money-null', ''], ['money-unsupported', ''],
+    ['money-amount-value', '£42.20'], ['money-amount-negative-value', '-£42.20'], ['money-amount-pence', '£0.20'],
+    ['money-amount-negative', '-£0.20'], ['money-amount-large', '£4,200,000.20'],
+    ['money-amount-large-negative', '-£4,200,000.20'], ['money-amount-undefined', ''],
+    ['money-amount-null', ''], ['money-amount-unsupported', '']
+  ]) {
+    await expect(page.getByTestId(id)).toHaveText(expected);
+  }
+
+  await expect(page.getByTestId('textarea-value').locator('span')).toHaveCSS('white-space', 'pre-wrap');
+  const readOnlyValues = await page.evaluate(() => globalThis.readReadPrimitivesFormValue());
+  expect(readOnlyValues['number-value']).toBe(42);
+  expect(readOnlyValues['yes-no-value']).toBe(true);
+  expect(await page.evaluate(() => globalThis.readReadPrimitivesYesNoFormatCalls())).toEqual([true]);
+  expect(Object.keys(readOnlyValues)).toEqual(expect.arrayContaining([
+    'text-value', 'textarea-value', 'number-value', 'yes-no-value', 'money-value'
+  ]));
+  expect(errors).toEqual([]);
+});
+
 test('empty event task results render the accessible no-task page with the correct tasks link', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

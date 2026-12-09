@@ -6252,6 +6252,17 @@
       }
     },
     {
+      "feature": "Case editor: primitive read fields",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "renders read primitive values and empty boundaries through the Core field registry"
+          }
+        ]
+      }
+    },
+    {
       "feature": "Case editor: shared write journey",
       "contracts": {
         "editorUnit": [

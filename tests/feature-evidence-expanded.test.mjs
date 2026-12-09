@@ -272,6 +272,56 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
   }
 });
 
+test('Toolkit read primitive mappings pin each active upstream assertion and Core browser contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const title = 'renders read primitive values and empty boundaries through the Core field registry';
+  const expected = [
+    ['toolkit-read-primitives-number', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/read-number-field.component.spec.ts', 'e24dccd02132436d92db619f6d3f785ea3121e01008830297f22bcf1bc83632f', 4, [
+      'render provided value as number', 'render undefined value as empty string', 'render null value as empty string',
+      'should register readonly case field value with form group'
+    ]],
+    ['toolkit-read-primitives-money-gbp', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/read-money-gbp-field.component.spec.ts', 'e25babc73e916d278bbbfc22d0a53373e32637dd9c9f32275aa098f23297772b', 19, [
+      'should render provided value as GBP currency', 'should render provided negative value as GBP currency',
+      'should prefix pences with leading 0.', 'should prefix negative pences with leading 0.',
+      'should format large number with commas', 'should format large negative number with commas',
+      'should render undefined value as empty string', 'should render null value as empty string',
+      'should render unsupported values as empty string', 'should render provided value as GBP currency',
+      'should render provided negative value as GBP currency', 'should prefix pences with leading 0.',
+      'should prefix negative pences with leading 0.', 'should format large number with commas',
+      'should format negative large number with commas', 'should render undefined value as empty string',
+      'should render null value as empty string', 'should render unsupported values as empty string',
+      'should register readonly case field value with form group'
+    ]],
+    ['toolkit-read-primitives-yes-no', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/read-yes-no-field.component.spec.ts', 'd35dcdb276d9f216c7a411402b0f316d3886fd33586e1419f25334d3880704de', 2, [
+      'should set formattedValue based on YesNoService::format method', 'should register readonly case field value with form group'
+    ]],
+    ['toolkit-read-primitives-text', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/read-text-field.component.spec.ts', '8e1ef1d53555e75ec0ee61ae0a5848c09ff7f40f3b09cc89a73cfdf8fa1de5dc', 4, [
+      'render provided value as text', 'render undefined value as empty string', 'render null value as empty string',
+      'should register readonly case field value with form group'
+    ]],
+    ['toolkit-read-primitives-text-area', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts', 'fbb619b574bdb7cceed7cb433ffd8ff3a28e4ee5e744cc4cb5974eca71454792', 5, [
+      'render provided value as text', 'render undefined value as empty string', 'render null value as empty string',
+      'render text using `pre-wrap` styling to render line breaks', 'should register readonly case field value with form group'
+    ]]
+  ];
+
+  for (const [id, path, sourceSpecSha256, active, scenarios] of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const group = ledger.groups.find(item => item.id === id);
+    assert.equal(record?.disposition, 'mapped', `${path}: source disposition`);
+    assert.equal(record?.sourceSpecSha256, sourceSpecSha256, `${path}: exact pinned source hash`);
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, `${path}: active and skipped cases`);
+    assert.deepEqual(group?.legacy[0]?.scenarios, scenarios, `${path}: exact scenario crosswalk`);
+    assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSpecSha256, `${path}: behavior group source hash`);
+    assert.deepEqual(group?.legacy[0]?.caseInventory, { active, skipped: 0 }, `${path}: behavior group inventory`);
+    assert.deepEqual(group?.core, [{ lane: 'editorDrivers', id: {
+      projectName: 'chromium', title, file: 'tests/editor/runner.spec.mjs'
+    } }], `${path}: registered native browser proof`);
+    assert.equal(group?.consumerAcceptance, 'pending', `${path}: consumer gate`);
+    assert.ok(group?.gaps.some(gap => /consuming application route and human acceptance/.test(gap)), `${path}: adoption gate`);
+  }
+});
+
 test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
