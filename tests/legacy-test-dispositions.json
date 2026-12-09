@@ -4033,6 +4033,46 @@
       "gaps": []
     },
     {
+      "id": "common-find-person-constructor-smoke",
+      "family": "common",
+      "contract": "FindAPersonService constructs successfully and supports its public search behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+          "runner": "Jasmine via Angular CLI at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
+          "scenarios": [
+            "should be Truthy"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "find-person preserves empty results and forwards request failures"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This maps one active source case; the other 12 assertions in this spec remain unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+        "tests/find-person/find-person.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps only the truthiness-only constructor smoke assertion; other behavior in the 13-case source spec and consumer integration remain open."
+      ]
+    },
+    {
       "id": "translation-pipe-instance-lifecycle",
       "family": "translation",
       "contract": "Each public pipe follows the latest stream, marks for asynchronous changes, releases replaced streams and disposes its own active subscription.",
