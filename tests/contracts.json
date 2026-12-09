@@ -578,6 +578,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "spinner start and stop controls track the mounted component state",
+        "feature": "spinner",
+        "file": "tests/browser/spinner/spinner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "contact details show optional fields and translate labels",
         "feature": "contact",
         "file": "tests/browser/contact/contact.spec.mjs"

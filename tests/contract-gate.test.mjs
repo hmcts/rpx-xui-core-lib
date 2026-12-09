@@ -443,6 +443,7 @@ const i18nJourneys = [
   "case reference formatting preserves links and handles drafts",
   "contact details show optional fields and translate labels",
   "spinner displays default, updated and translated text",
+  "spinner start and stop controls track the mounted component state",
   "a late Welsh response preserves English and is reused after switching back",
   "locale switches reuse persisted translations across English and page reloads",
   "a translation HTTP failure returns the source fallback without caching and retries successfully",

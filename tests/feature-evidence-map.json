@@ -839,6 +839,11 @@
             "projectName": "chromium",
             "title": "spinner displays default, updated and translated text",
             "feature": "spinner"
+          },
+          {
+            "projectName": "chromium",
+            "title": "spinner start and stop controls track the mounted component state",
+            "feature": "spinner"
           }
         ]
       }

@@ -56,8 +56,10 @@
         },
         {
           "path": "e2e/src/app.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "4cef521feee29c0b98e81de814a2115f61540b1c369c9721683a5cefafc5a10a",
+          "caseInventory": { "active": 39, "skipped": 0 },
+          "rationale": "Two loading-spinner visibility lifecycle assertions are mapped to the Core browser contract. The remaining 37 app journeys, including shell/navigation and unrelated component behavior, remain unmapped; see common-loading-spinner-display."
         },
         {
           "path": "e2e/src/case-sharing.spec.ts",
@@ -120,8 +122,10 @@
         },
         {
           "path": "e2e/src/remaining-coverage.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "rationale": "Only the loading-token lifetime assertions inside one combined cookie/loading/case-sharing journey are linked to the existing Core package contract. The other ten journeys and the cookie/case-sharing assertions in that combined case remain unmapped; see common-loading-token-ownership."
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -4308,6 +4312,23 @@
             "should return observable of false when all tokens are unregistered",
             "should return observable of true when multiple tokens are registered, yet one is unregistered"
           ]
+        },
+        {
+          "path": "e2e/src/remaining-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "scenarios": [
+            "cookie, loading and case-sharing state preserve their transitions"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "cookie, loading and case-sharing state preserve their transitions",
+              "coreIds": ["package.loading-state-behavior"],
+              "status": "partial-subscenario",
+              "note": "Maps only the two overlapping registered loading tokens keeping the state active until the final unregister. The combined source case's cookie and case-sharing assertions are not covered by this link, and the Core evidence is a direct installed-package contract rather than a rendered consumer journey."
+            }
+          ]
         }
       ],
       "core": [
@@ -4332,7 +4353,9 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "The source Playwright case also exercises cookie and case-sharing transitions; those assertions are not covered by the loading-only mapping."
+      ]
     },
     {
       "id": "common-loading-spinner-display",
@@ -4347,6 +4370,30 @@
             "should display loading text",
             "should display overriden loading text"
           ]
+        },
+        {
+          "path": "e2e/src/app.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "4cef521feee29c0b98e81de814a2115f61540b1c369c9721683a5cefafc5a10a",
+          "caseInventory": { "active": 39, "skipped": 0 },
+          "scenarios": [
+            "should start and stop the loading spinner",
+            "should switch the spinner control between start and stop states"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should start and stop the loading spinner",
+              "coreIds": ["spinner start and stop controls track the mounted component state"],
+              "status": "mapped",
+              "note": "The browser contract mounts two real Core spinner instances, removes them through the visible host action, then remounts both and checks their configured status text."
+            },
+            {
+              "sourceScenario": "should switch the spinner control between start and stop states",
+              "coreIds": ["spinner start and stop controls track the mounted component state"],
+              "status": "mapped",
+              "note": "The Core gallery exposes only the action matching the current mounted state; the browser contract verifies Hide disappears after removal and Show disappears after remount."
+            }
+          ]
         }
       ],
       "core": [
@@ -4355,6 +4402,13 @@
           "id": {
             "projectName": "chromium",
             "title": "spinner displays default, updated and translated text"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "spinner start and stop controls track the mounted component state"
           }
         }
       ],
@@ -4374,7 +4428,9 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "Only the two loading-spinner lifecycle cases are mapped from e2e/src/app.spec.ts; its other 37 active journeys remain unassessed."
+      ]
     },
     {
       "id": "common-page-wrapper-shell",

@@ -40,6 +40,32 @@ test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journe
   assert.ok(group.gaps.some(gap => /eight of ten/i.test(gap)));
 });
 
+test('CommonLib spinner and loading lifecycle mappings preserve their partial source scope', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const app = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/app.spec.ts');
+  const remaining = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
+  const spinner = ledger.groups.find(item => item.id === 'common-loading-spinner-display');
+  const loading = ledger.groups.find(item => item.id === 'common-loading-token-ownership');
+  const appHash = '4cef521feee29c0b98e81de814a2115f61540b1c369c9721683a5cefafc5a10a';
+  const remainingHash = 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369';
+
+  assert.deepEqual([app?.sourceSpecSha256, app?.caseInventory, app?.disposition], [appHash, { active: 39, skipped: 0 }, 'mapped']);
+  assert.deepEqual([remaining?.sourceSpecSha256, remaining?.caseInventory, remaining?.disposition], [remainingHash, { active: 11, skipped: 0 }, 'mapped']);
+  const spinnerLegacy = spinner?.legacy.find(item => item.path === 'e2e/src/app.spec.ts');
+  assert.deepEqual(spinnerLegacy?.scenarios, [
+    'should start and stop the loading spinner',
+    'should switch the spinner control between start and stop states'
+  ]);
+  assert.ok(spinner?.core.some(item => item.lane === 'browser' && item.id.title === 'spinner start and stop controls track the mounted component state'));
+  assert.ok(spinner?.gaps.some(gap => /other 37 active journeys/i.test(gap)));
+  const loadingLegacy = loading?.legacy.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
+  assert.equal(loadingLegacy?.caseMappings?.[0]?.status, 'partial-subscenario');
+  assert.deepEqual(loadingLegacy?.caseMappings?.[0]?.coreIds, ['package.loading-state-behavior']);
+  assert.match(loadingLegacy?.caseMappings?.[0]?.note ?? '', /cookie and case-sharing assertions are not covered/i);
+  assert.ok(loading?.gaps.some(gap => /cookie and case-sharing transitions/i.test(gap)));
+  assert.ok(inventory.browser.required.some(item => item.title === 'spinner start and stop controls track the mounted component state'));
+});
+
 test('CommonLib address source crosswalk maps only observed public journeys and retains fixture gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');

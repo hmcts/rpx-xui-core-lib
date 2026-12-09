@@ -80,6 +80,7 @@ i18n|local gallery translates through its own synthetic service
 i18n|local gallery demonstrates a synthetic service failure
 i18n|local translation endpoint validates requests
 spinner|spinner displays default, updated and translated text
+spinner|spinner start and stop controls track the mounted component state
 contact|contact details show optional fields and translate labels
 case-reference|case reference formatting preserves links and handles drafts
 contact|contact links are keyboard reachable and remain accessible through data changes
