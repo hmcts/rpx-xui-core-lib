@@ -7168,7 +7168,7 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly",
             "file": "tests/editor/runner.spec.mjs"
           }
         }
@@ -7223,7 +7223,7 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly",
             "file": "tests/editor/runner.spec.mjs"
           }
         }
@@ -7261,7 +7261,7 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly",
             "file": "tests/editor/runner.spec.mjs"
           }
         }
@@ -7301,7 +7301,7 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly",
             "file": "tests/editor/runner.spec.mjs"
           }
         }
@@ -7321,7 +7321,7 @@
     {
       "id": "toolkit-read-primitives-text-area",
       "family": "toolkit",
-      "contract": "TextArea read fields display supplied text, render null and undefined as empty, preserve line breaks with pre-wrap styling, and register their source value with the supplied form group.",
+      "contract": "The TextArea read component displays its pinned Toolkit type Text value, renders null and undefined as empty, preserves line breaks with pre-wrap styling and registers its source value. Core also verifies the separate TextArea registry mapping.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts",
@@ -7342,14 +7342,14 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "renders read primitive values and empty boundaries through the Core field registry",
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly",
             "file": "tests/editor/runner.spec.mjs"
           }
         }
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
       "disposition": "reuse",
-      "rationale": "A native Chromium host uses Core FieldReadModule and the real PaletteService registry, asserting rendered output, computed pre-wrap styling and readonly registration.",
+      "rationale": "Native Chromium asserts the pinned direct component contract with field type Text, and separately checks the Core FieldReadModule TextArea registry mapping, rendered output, computed pre-wrap styling and readonly registration.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts",
         "tests/editor/read-primitives-host.ts",

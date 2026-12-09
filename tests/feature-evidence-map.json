@@ -6257,7 +6257,7 @@
         "editorDrivers": [
           {
             "projectName": "chromium",
-            "title": "renders read primitive values and empty boundaries through the Core field registry"
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly"
           }
         ]
       }

@@ -27,6 +27,8 @@ const moneyTemplateField = (value: unknown) => field('money-template', 'MoneyGBP
     <main>
       <ccd-field-read *ngFor="let caseField of fields" [attr.data-testid]="caseField.id"
         [caseField]="caseField" [formGroup]="formGroup"></ccd-field-read>
+      <ccd-read-text-area-field data-testid="textarea-direct-value"
+        [caseField]="directTextAreaField" [formGroup]="formGroup"></ccd-read-text-area-field>
       <ccd-read-money-gbp-field *ngFor="let amountCase of amountFields"
         [attr.data-testid]="amountCase.id" [caseField]="amountCase.field" [amount]="amountCase.value">
       </ccd-read-money-gbp-field>
@@ -34,6 +36,8 @@ const moneyTemplateField = (value: unknown) => field('money-template', 'MoneyGBP
   `
 })
 class ReadPrimitivesHost {
+  // The pinned Toolkit TextArea component spec supplies type Text directly.
+  readonly directTextAreaField = field('textarea-direct', 'Text', 'First line\nSecond line');
   readonly fields = [
     field('text-value', 'Text', 'Hello world'),
     field('text-undefined', 'Text', undefined),

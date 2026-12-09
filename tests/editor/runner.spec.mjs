@@ -39,7 +39,7 @@ test('renders migrated staff and judicial user fields through the editor registr
   expect(errors).toEqual([]);
 });
 
-test('renders read primitive values and empty boundaries through the Core field registry', async ({ page }) => {
+test('renders primitive read fields through the Core registry and the TextArea component directly', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
@@ -47,6 +47,7 @@ test('renders read primitive values and empty boundaries through the Core field 
 
   for (const [id, expected] of [
     ['text-value', 'Hello world'], ['text-undefined', ''], ['text-null', ''],
+    ['textarea-direct-value', 'First line\nSecond line'],
     ['textarea-value', 'First line\nSecond line'], ['textarea-undefined', ''], ['textarea-null', ''],
     ['number-value', '42'], ['number-undefined', ''], ['number-null', ''],
     ['yes-no-value', 'Yes'], ['money-value', '£42.20'], ['money-negative', '-£42.20'],
@@ -62,12 +63,13 @@ test('renders read primitive values and empty boundaries through the Core field 
   }
 
   await expect(page.getByTestId('textarea-value').locator('span')).toHaveCSS('white-space', 'pre-wrap');
+  await expect(page.getByTestId('textarea-direct-value').locator('span')).toHaveCSS('white-space', 'pre-wrap');
   const readOnlyValues = await page.evaluate(() => globalThis.readReadPrimitivesFormValue());
   expect(readOnlyValues['number-value']).toBe(42);
   expect(readOnlyValues['yes-no-value']).toBe(true);
   expect(await page.evaluate(() => globalThis.readReadPrimitivesYesNoFormatCalls())).toEqual([true]);
   expect(Object.keys(readOnlyValues)).toEqual(expect.arrayContaining([
-    'text-value', 'textarea-value', 'number-value', 'yes-no-value', 'money-value'
+    'text-value', 'textarea-value', 'textarea-direct', 'number-value', 'yes-no-value', 'money-value'
   ]));
   expect(errors).toEqual([]);
 });

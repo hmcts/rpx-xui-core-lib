@@ -274,7 +274,14 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
 
 test('Toolkit read primitive mappings pin each active upstream assertion and Core browser contract', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const title = 'renders read primitive values and empty boundaries through the Core field registry';
+  const host = readFileSync(new URL('./editor/read-primitives-host.ts', import.meta.url), 'utf8');
+  const title = 'renders primitive read fields through the Core registry and the TextArea component directly';
+  assert.match(host, /field\('text-value', 'Text'/, 'Text uses the exact Toolkit field type');
+  assert.match(host, /field\('textarea-direct', 'Text'/, 'TextArea source component receives the exact Toolkit field type');
+  assert.match(host, /field\('textarea-value', 'TextArea'/, 'Core registry TextArea configuration is separately exercised');
+  assert.match(host, /field\('number-value', 'Number'/, 'Number read field uses the exact Toolkit field type');
+  assert.match(host, /field\('yes-no-value', 'YesOrNo'/, 'YesOrNo read field uses the exact Toolkit field type');
+  assert.match(host, /field\('money-value', 'MoneyGBP'/, 'Money read field uses the exact Toolkit field type');
   const expected = [
     ['toolkit-read-primitives-number', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/number/read-number-field.component.spec.ts', 'e24dccd02132436d92db619f6d3f785ea3121e01008830297f22bcf1bc83632f', 4, [
       'render provided value as number', 'render undefined value as empty string', 'render null value as empty string',
