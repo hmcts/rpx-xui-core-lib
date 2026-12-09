@@ -2850,6 +2850,11 @@
       "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
       "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty",
       "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace",
+      "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+      "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+      "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+      "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+      "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
       "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
     ]
   },
@@ -2952,6 +2957,11 @@
       "unconfigured feature service fails explicitly for all operations",
       "both alias directions use one provided feature service across parent and unshadowed child",
       "child provider shadowing creates a distinct feature service",
+      "directive subscribes to the supplied feature and keeps initially disabled content out of the view",
+      "directive creates and clears its embedded view as the feature changes",
+      "directive keeps one embedded view for repeated enabled emissions",
+      "directive renders one view for synchronous enabled state and releases the subscription on host destruction",
+      "directive retires every previous subscription during rapid feature changes",
       "directive ignores previous feature emissions after rebinding and releases subscriptions",
       "directive releases the previous feature and clears its view if the next provider throws",
       "directive does not retain previous content when the new observable errors",
@@ -3286,7 +3296,7 @@
       },
       {
         "projectName": "chromium",
-        "title": "submits the chosen destination folder for the selected document",
+        "title": "moves the selected document to its destination folder after the reader reloads",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
       {
@@ -3642,6 +3652,11 @@
       {
         "projectName": "chromium",
         "title": "case edit review disables its actions while submission is in progress",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case edit submit renders enabled event notes and submits their values",
         "file": "tests/editor/runner.spec.mjs"
       },
       {
@@ -5513,6 +5528,10 @@
       "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry",
       "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value",
       "Case event lifecycle uses resolved case details when an event starts with no available tasks",
+      "Event-start outcome rendering renders cancelled-task guidance with the selected case return link",
+      "Event-start outcome rendering renders task-conflict guidance with the selected case return link",
+      "Event-start outcome rendering renders an unassigned-task outcome and returns to the case tasks tab",
+      "Event-start outcome rendering renders the other-user assignment after caseworker and judicial lookups",
       "CaseworkerService migration contract looks up a caseworker by IDAM id using the Work Allocation endpoint",
       "CaseworkerService migration contract records and rethrows a failed caseworker lookup",
       "CaseworkerService migration contract posts the requested services and search term when searching staff",
@@ -6050,6 +6069,11 @@
       "Wizard model original assertion parity skips a hidden middle page in both navigation directions",
       "Wizard model original assertion parity throws the stable page-not-found error for lookup and navigation",
       "Event start guard case identity rejects activation when refreshed case details are unavailable",
+      "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+      "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+      "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+      "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+      "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
       "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders",
       "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections",
       "Case edit task completion boundary contracts does not match when no task is present",
@@ -6068,7 +6092,8 @@
       "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
       "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
       "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
-      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
+      "UserDetails component migration contract forwards the exact original user once from each rendered action"
     ]
   },
   "cookieBannerUnit": {

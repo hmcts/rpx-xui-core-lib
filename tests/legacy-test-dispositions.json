@@ -337,13 +337,23 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b1f8d1b67724136a24c78ae627cc62233e4994b94599421bd591fbc8da5151e4",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "rationale": "All seven pinned source cases map across Core role and direct event contracts, five rendered browser journeys and a rendered Angular contract that clicks both actions and asserts each emits the exact original user once. Real consumer wiring and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
@@ -568,13 +578,23 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b64f6f4dd7271a1859ba761f26d1d250dace96cfdc9d98b66aaec534687079bb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "19f1d99600f719ecf66564c679b2580d22577ccef90a501ab6c1036b0a5b7783",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/storage/session-storage/session-storage.service.spec.ts",
@@ -623,7 +643,10 @@
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "4cdcbe36ea138d7d37c07662cc97d960786c5b4d8f2132728082f770fbe9b9e9",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "rationale": "All 10 pinned source cases have explicit required-Core contract links in translation-pipe-source-case-crosswalk."
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
@@ -639,7 +662,10 @@
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4",
+          "caseInventory": { "active": 26, "skipped": 0 },
+          "rationale": "All 26 pinned source cases have explicit required-Core contract links in translation-service-source-case-crosswalk; 25 behaviorally match and null Yes/No input remains owner-gated."
         }
       ]
     },
@@ -711,8 +737,8 @@
         },
         {
           "path": "playwright_tests/tests/case-file-viewer.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The pinned download, print-popup and successful category-move/reload journeys map to Core's rendered reader tests, including exact file bytes and post-reload removal from the source folder and appearance in the destination folder. Consumer service integration remains a separate acceptance gate."
         },
         {
           "path": "playwright_tests/tests/case-flags-workflow.spec.ts",
@@ -1221,33 +1247,33 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/no-tasks-available/no-tasks-available.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The source asserts the visible no-task heading; Core renders the accessible error summary and the correct tasks-tab link in the Chromium contract."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core tests the rendered assigned-user page and separately verifies caseworker-first and judicial fallback lookup values plus subscription teardown."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned cancelled-task heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned conflict heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "rationale": "Pinned spec SHA-256 ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a (44 lines). Pinned inspection found this component only in its own spec and source file; Toolkit viewer routing does not register task-reassigned, and no consumer route use was found. Core's event-completion reassigned page is a separate flow. Owner disposition is needed before mapping."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned unassigned-task heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/event-guard/event-start.guard.spec.ts",
@@ -4516,6 +4542,172 @@
       "gaps": []
     },
     {
+      "id": "translation-pipe-source-case-crosswalk",
+      "family": "translation",
+      "contract": "Each pinned public pipe unit scenario is linked to the required Core contract that exercises the corresponding behavior.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
+          "runner": "Pinned Translation Jasmine/Karma baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "4cdcbe36ea138d7d37c07662cc97d960786c5b4d8f2132728082f770fbe9b9e9",
+          "scenarios": [
+            "create an instance",
+            "shows asynchronous updates and releases the previous input stream",
+            "switches replacement arguments and gives replacements precedence over Yes/No",
+            "switches from Yes to No and releases the active stream on destruction",
+            "should return null when called with null or undefined",
+            "should return the same string when called with a string",
+            "should call getTranslation with the string argument when no replacements or yesOrNo are provided",
+            "should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided",
+            "should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"",
+            "should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\""
+          ],
+          "caseMappings": [
+            { "sourceScenario": "create an instance", "coreId": "RpxTranslatePipe create an instance", "status": "mapped" },
+            { "sourceScenario": "shows asynchronous updates and releases the previous input stream", "coreId": "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream", "status": "mapped" },
+            { "sourceScenario": "switches replacement arguments and gives replacements precedence over Yes/No", "coreId": "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No", "status": "mapped" },
+            { "sourceScenario": "switches from Yes to No and releases the active stream on destruction", "coreId": "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction", "status": "mapped" },
+            { "sourceScenario": "should return null when called with null or undefined", "coreId": "RpxTranslatePipe transform should return null when called with null or undefined", "status": "mapped" },
+            { "sourceScenario": "should return the same string when called with a string", "coreId": "RpxTranslatePipe transform should return the same string when called with a string", "status": "mapped" },
+            { "sourceScenario": "should call getTranslation with the string argument when no replacements or yesOrNo are provided", "coreId": "RpxTranslatePipe transform should call getTranslation with the string argument when no replacements or yesOrNo are provided", "status": "mapped" },
+            { "sourceScenario": "should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided", "coreId": "RpxTranslatePipe transform should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided", "status": "mapped" },
+            { "sourceScenario": "should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"", "coreId": "RpxTranslatePipe transform should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"", "status": "mapped" },
+            { "sourceScenario": "should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\"", "coreId": "RpxTranslatePipe transform should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\"", "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe create an instance" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should return null when called with null or undefined" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should return the same string when called with a string" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getTranslation with the string argument when no replacements or yesOrNo are provided" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\"" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/i18n"],
+      "disposition": "reuse",
+      "rationale": "This is a source-case crosswalk for the 10 pinned pipe tests only. It does not establish complete Translation parity or consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
+        "tests/i18n/lib/rpx-translate.pipe.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Translation capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-service-source-case-crosswalk",
+      "family": "translation",
+      "contract": "Each pinned translation service unit scenario is linked to the required Core contract, with the null Yes/No semantic divergence preserved for owner decision.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+          "runner": "Pinned Translation Jasmine/Karma baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4",
+          "scenarios": [
+            "should be created",
+            "should return the default language en as a string",
+            "should normalise repeated spacing before translating a phrase",
+            "should normalise multiple spacing runs before translating a phrase",
+            "should preserve markdown line breaks while normalising horizontal spacing",
+            "should request the normalised phrase when loading a phrase with multiple spaces",
+            "returns the English source without loading translations",
+            "should return false for phrases without alphabetic characters",
+            "should return true for phrases with alphabetic characters",
+            "should return false for phrases containing [Translation in progress]",
+            "should return true for phrases not containing [Translation in progress]",
+            "should return false for placeholder-only phrases",
+            "should return true for phrases containing placeholders with other text",
+            "should return false for null or undefined phrases",
+            "should handle null phrase in normalisePhraseSpacing",
+            "should handle undefined phrase in normalisePhraseSpacing",
+            "should handle empty string in normalisePhraseSpacing",
+            "should handle null phrase in getTranslation$",
+            "should handle undefined phrase in getTranslation$",
+            "should safely get persisted language when cookie not set",
+            "should safely get persisted language when cookie is set",
+            "should handle normalisePhraseSpacing with multiple spaces and null/undefined",
+            "should handle shouldTranslate with various null/undefined edge cases",
+            "rejects null outside the string-only Yes/No input contract",
+            "returns the exact source for an empty replacement map without whitespace",
+            "should handle getTranslationWithReplacements$ with empty replacements"
+          ],
+          "caseMappings": [
+            { "sourceScenario": "should be created", "coreId": "RpxTranslationService should be created", "status": "mapped" },
+            { "sourceScenario": "should return the default language en as a string", "coreId": "RpxTranslationService should return the default language en as a string", "status": "mapped" },
+            { "sourceScenario": "should normalise repeated spacing before translating a phrase", "coreId": "RpxTranslationService should normalise repeated spacing before translating a phrase", "status": "mapped" },
+            { "sourceScenario": "should normalise multiple spacing runs before translating a phrase", "coreId": "RpxTranslationService should normalise multiple spacing runs before translating a phrase", "status": "mapped" },
+            { "sourceScenario": "should preserve markdown line breaks while normalising horizontal spacing", "coreId": "RpxTranslationService should preserve markdown line breaks while normalising horizontal spacing", "status": "mapped" },
+            { "sourceScenario": "should request the normalised phrase when loading a phrase with multiple spaces", "coreId": "RpxTranslationService should request the normalised phrase when loading a phrase with multiple spaces", "status": "mapped" },
+            { "sourceScenario": "returns the English source without loading translations", "coreId": "RpxTranslationService returns English without loading a translation", "status": "mapped" },
+            { "sourceScenario": "should return false for phrases without alphabetic characters", "coreId": "RpxTranslationService shouldTranslate should return false for phrases without alphabetic characters", "status": "mapped" },
+            { "sourceScenario": "should return true for phrases with alphabetic characters", "coreId": "RpxTranslationService shouldTranslate should return true for phrases with alphabetic characters", "status": "mapped" },
+            { "sourceScenario": "should return false for phrases containing [Translation in progress]", "coreId": "RpxTranslationService shouldTranslate should return false for phrases containing [Translation in progress]", "status": "mapped" },
+            { "sourceScenario": "should return true for phrases not containing [Translation in progress]", "coreId": "RpxTranslationService shouldTranslate should return true for phrases not containing [Translation in progress]", "status": "mapped" },
+            { "sourceScenario": "should return false for placeholder-only phrases", "coreId": "RpxTranslationService shouldTranslate should return false for placeholder-only phrases", "status": "mapped" },
+            { "sourceScenario": "should return true for phrases containing placeholders with other text", "coreId": "RpxTranslationService shouldTranslate should return true for phrases containing placeholders with other text", "status": "mapped" },
+            { "sourceScenario": "should return false for null or undefined phrases", "coreId": "RpxTranslationService shouldTranslate should return false for null or undefined phrases", "status": "mapped" },
+            { "sourceScenario": "should handle null phrase in normalisePhraseSpacing", "coreId": "RpxTranslationService Null/Undefined handling should handle null phrase in normalisePhraseSpacing", "status": "mapped" },
+            { "sourceScenario": "should handle undefined phrase in normalisePhraseSpacing", "coreId": "RpxTranslationService Null/Undefined handling should handle undefined phrase in normalisePhraseSpacing", "status": "mapped" },
+            { "sourceScenario": "should handle empty string in normalisePhraseSpacing", "coreId": "RpxTranslationService Null/Undefined handling should handle empty string in normalisePhraseSpacing", "status": "mapped" },
+            { "sourceScenario": "should handle null phrase in getTranslation$", "coreId": "RpxTranslationService Null/Undefined handling should handle null phrase in getTranslation$", "status": "mapped" },
+            { "sourceScenario": "should handle undefined phrase in getTranslation$", "coreId": "RpxTranslationService Null/Undefined handling should handle undefined phrase in getTranslation$", "status": "mapped" },
+            { "sourceScenario": "should safely get persisted language when cookie not set", "coreId": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie not set", "status": "mapped" },
+            { "sourceScenario": "should safely get persisted language when cookie is set", "coreId": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie is set", "status": "mapped" },
+            { "sourceScenario": "should handle normalisePhraseSpacing with multiple spaces and null/undefined", "coreId": "RpxTranslationService Null/Undefined handling should handle normalisePhraseSpacing with multiple spaces and null/undefined", "status": "mapped" },
+            { "sourceScenario": "should handle shouldTranslate with various null/undefined edge cases", "coreId": "RpxTranslationService Null/Undefined handling should handle shouldTranslate with various null/undefined edge cases", "status": "mapped" },
+            { "sourceScenario": "rejects null outside the string-only Yes/No input contract", "coreId": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue", "status": "owner-gated-divergence" },
+            { "sourceScenario": "returns the exact source for an empty replacement map without whitespace", "coreId": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace", "status": "mapped" },
+            { "sourceScenario": "should handle getTranslationWithReplacements$ with empty replacements", "coreId": "RpxTranslationService Null/Undefined handling should handle getTranslationWithReplacements$ with empty replacements", "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "i18nUnit", "id": "RpxTranslationService should be created" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should return the default language en as a string" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should normalise repeated spacing before translating a phrase" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should normalise multiple spacing runs before translating a phrase" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should preserve markdown line breaks while normalising horizontal spacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should request the normalised phrase when loading a phrase with multiple spaces" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService returns English without loading a translation" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for phrases without alphabetic characters" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return true for phrases with alphabetic characters" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for phrases containing [Translation in progress]" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return true for phrases not containing [Translation in progress]" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for placeholder-only phrases" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return true for phrases containing placeholders with other text" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for null or undefined phrases" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle null phrase in normalisePhraseSpacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle undefined phrase in normalisePhraseSpacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle empty string in normalisePhraseSpacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle null phrase in getTranslation$" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle undefined phrase in getTranslation$" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie not set" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie is set" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle normalisePhraseSpacing with multiple spaces and null/undefined" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle shouldTranslate with various null/undefined edge cases" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithReplacements$ with empty replacements" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/i18n"],
+      "disposition": "redesign",
+      "rationale": "The 26-case crosswalk has 25 behavioral matches and one intentional but unresolved null Yes/No mismatch. Core returns an empty string while pinned source expects a TypeError; this batch records the owner decision gate and does not claim full Translation parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+        "tests/i18n/lib/rpx-translation.service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Translation capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Translation owner must accept Core's empty-string redesign or require restoration of the pinned TypeError contract."]
+    },
+    {
       "id": "translation-public-replacement-composition",
       "family": "translation",
       "contract": "Ordinary alphabetic replacement values are translated with static fragments; numeric and explicit-literal values retain their distinct policies.",
@@ -4524,6 +4716,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
+            "translates only static fragments and preserves repeated numeric replacements and spacing",
             "translates alphabetic replacement labels as well as static fragments"
           ]
         }
@@ -6641,6 +6834,13 @@
           "scenarios": [
             "starts the state machine when the event has no tasks"
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/no-tasks-available/no-tasks-available.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 ce1a5334923c8835da5eb505b94848e8faaef4d36883708ee1fe44946fcbe741 (50 lines)",
+          "scenarios": [
+            "should display error message no tasks available"
+          ]
         }
       ],
       "core": [
@@ -6675,6 +6875,61 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Verify the no-task route with a consuming application before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-event-start-outcome-rendering",
+      "family": "toolkit",
+      "contract": "Event-start task outcome components render their pinned error headings, relevant guidance, assigned-user identity, and case tasks destinations.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 eca3af243a798ac9078996150e2da65719203808a841ad6295e56f1d63be8152 (126 lines)",
+          "scenarios": [
+            "should display error message task assigned",
+            "should unsubscribe subscriptions"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 112c5354823cf9c20abdccfc5132778dafe0a070487bd451ee3edc8f6b7a4125 (31 lines)",
+          "scenarios": ["should display error message task cancelled"]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 1b83405043f00daf96e9c95e8465aeae5ee8761bd80540ac71465c5d43e66130 (31 lines)",
+          "scenarios": ["should display error message task conflict"]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 42b0c8601000a4f0b5ef6bf3e0686405a989bd4ad5882b2468869a61dd6360b5 (50 lines)",
+          "scenarios": ["should display error message task unassigned"]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders cancelled-task guidance with the selected case return link" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders task-conflict guidance with the selected case return link" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders an unassigned-task outcome and returns to the case tasks tab" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders the other-user assignment after caseworker and judicial lookups" },
+        { "lane": "editorUnit", "id": "Editor low-coverage behavior contracts resolves assigned user names through caseworker, judicial and fallback paths and cleans subscriptions" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "redesign",
+      "rationale": "Core tests the actual outcome components in Angular fixtures: cancelled, conflict and unassigned headings plus their guidance and tasks links; task-assigned rendering verifies the resolved judicial name. The existing TaskAssigned contract separately verifies caseworker-first and judicial fallback calls and that outstanding subscriptions are released. The pinned TaskReassigned component is excluded: it is not registered by the source viewer routes and no current consumer route was found.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/viewer.routing.ts",
+        "tests/editor/event-outcome-rendering.spec.ts",
+        "tests/editor/editor-low-coverage.spec.ts"
+      ],
+      "owner": { "role": "Toolkit event-start capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic case details and worker responses do not establish consuming-application route, Work Allocation provider or live worker-directory wiring.",
+        "The pinned TaskReassigned component spec remains unassessed pending owner disposition because no viewer route registers that component."
       ]
     },
     {
@@ -6870,6 +7125,15 @@
             "should emit downloadAction on clicking \"Download\" button",
             "should emit printAction on clicking \"Print\" button"
           ]
+        },
+        {
+          "path": "playwright_tests/tests/case-file-viewer.positive.spec.ts",
+          "runner": "Pinned Toolkit Playwright suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; source SHA-256 748365096d6ca76d337d4864ab990eb67e19f77620ba1c984e9857ad0c33b6d9 (83 lines)",
+          "scenarios": [
+            "downloads the selected PDF contents from its action menu",
+            "opens printable document content from its action menu",
+            "refreshes the document tree after a successful category update"
+          ]
         }
       ],
       "core": [
@@ -6913,7 +7177,7 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "submits the chosen destination folder for the selected document"
+            "title": "moves the selected document to its destination folder after the reader reloads"
           }
         },
         {
@@ -6928,12 +7192,13 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "redesign",
-      "rationale": "Core tests the four action outputs and move-dialog payload, then exercises the public reader in Chromium for keyboard activation, authorized move-dialog entry, rendered destination selection and save submission, read-only suppression, exact downloaded bytes and popup readiness. The browser host records the move-service boundary while keeping document services local.",
+      "rationale": "Core maps all three pinned Toolkit browser journeys: exact downloaded filename and bytes; printable popup readiness; and moving a selected document to a new category, reloading the reader, then proving it disappears from the old category and appears in the new one. The Core browser host applies the move to synthetic session-backed service data, while unit and browser contracts cover action outputs, permission gating and keyboard activation.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
         "tests/editor/file-view-read.spec.mjs",
         "tests/editor/file-view-read-host.ts",
-        "tests/editor/file-view-folder-document-actions.spec.ts"
+        "tests/editor/file-view-folder-document-actions.spec.ts",
+        "playwright_tests/tests/case-file-viewer.positive.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-file capability maintainer and SDET",
@@ -6944,7 +7209,7 @@
       "gaps": [
         "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service.",
         "The browser host records the Media Viewer handoff at the WindowService boundary; it does not open a real external Media Viewer or validate consumer route/provider wiring.",
-        "The browser host verifies the selected category and service arguments, not the live document service response, refreshed category list or consuming-application provider wiring."
+        "The browser host applies a successful category update to synthetic session-backed data; it does not verify live document service persistence or consuming-application provider wiring."
       ]
     },
     {
@@ -8435,7 +8700,7 @@
     {
       "id": "common-feature-toggle-directive-stale-emission",
       "family": "common",
-      "contract": "After the feature input changes, emissions from the previous flag cannot reveal content while the replacement flag is disabled.",
+      "contract": "The directive subscribes to its supplied feature, initially hides disabled content, creates and clears one embedded view as the feature changes, ignores stale emissions after rebinding, retires old subscriptions during rapid changes, and unsubscribes when the host is destroyed.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
@@ -8443,18 +8708,29 @@
           "sourceSpecSha256": "6f17ffc35209c544f488020ab1d3b2ccb0e6ae8a987d428db8735dfe15d33e47",
           "caseInventory": { "active": 7, "skipped": 0 },
           "scenarios": [
-            "ignores the previous feature after rebinding"
+            "subscribes to the supplied feature and keeps disabled content out of the view",
+            "creates and clears the embedded view as the feature changes",
+            "keeps one embedded view for repeated true emissions",
+            "renders one view when the feature is synchronously enabled on subscription",
+            "ignores the previous feature after rebinding",
+            "retires every previous subscription during rapid feature changes",
+            "unsubscribes from feature changes when the host is destroyed"
           ]
         }
       ],
       "core": [
+        { "lane": "featureToggleUnit", "id": "directive subscribes to the supplied feature and keeps initially disabled content out of the view" },
+        { "lane": "featureToggleUnit", "id": "directive creates and clears its embedded view as the feature changes" },
+        { "lane": "featureToggleUnit", "id": "directive keeps one embedded view for repeated enabled emissions" },
+        { "lane": "featureToggleUnit", "id": "directive renders one view for synchronous enabled state and releases the subscription on host destruction" },
+        { "lane": "featureToggleUnit", "id": "directive retires every previous subscription during rapid feature changes" },
         { "lane": "featureToggleUnit", "id": "directive ignores previous feature emissions after rebinding and releases subscriptions" }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive"
       ],
       "disposition": "reuse",
-      "rationale": "Core's directive unsubscribes the previous feature stream when the input changes. The direct test now emits true from that old stream while the replacement remains disabled and proves no content is rendered.",
+      "rationale": "The required Core directive contracts directly assert all seven active CommonLib scenarios: supplied-feature subscription and initial disabled state; true/false/true view lifecycle; repeated-true idempotence; synchronous enabled state; stale-emission protection after rebinding; rapid A-to-B-to-C subscription retirement; and teardown on host destruction. Core also retains provider-error, observable-error and reentrant-teardown safeguards in separate required tests.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
         "tests/feature-toggle/feature-toggle.test.mjs",
@@ -8467,7 +8743,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other six active source cases in the directive spec are not individually mapped here; consumer provider wiring and acceptance remain separate gates."
+        "Consumer provider wiring, migration from consumer-local directives and owner acceptance remain separate gates."
       ]
     },
     {
@@ -11275,14 +11551,29 @@
     {
       "id": "translation-placeholder-repeated-and-unknown",
       "family": "translation",
-      "contract": "Replacement substitutes every known placeholder occurrence and leaves unknown placeholders unchanged.",
+      "contract": "Placeholder substitution preserves unknown markers, exact empty-map output and ordered phrase components.",
       "legacy": [
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
           "runner": "Jasmine via ng test at Translation master 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
           "scenarios": [
-            "replaces every occurrence and preserves unknown placeholders"
-          ]
+            "replaces every occurrence and preserves unknown placeholders",
+            "removes a placeholder when its replacement is empty",
+            "leaves the phrase unchanged with no replacement keys",
+            "should replace placeholders with the correct values - example 1",
+            "should replace placeholders with the correct values - example 2",
+            "should replace placeholders with the correct values - example 3",
+            "has no components for empty or whitespace-only input",
+            "trims replacement values and preserves punctuation and separator components",
+            "preserves an unknown placeholder as source text",
+            "omits empty and whitespace-only replacement values",
+            "keeps adjacent and repeated replacement components in source order"
+          ],
+          "sourceSpecSha256": "3c9897fffcab02241260d38137adb83eca573f5bc25d7a5aaca679d4bfc45151",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          }
         }
       ],
       "core": [
@@ -11291,15 +11582,95 @@
           "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
         },
         {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
+        },
+        {
           "lane": "editorUnit",
           "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "reuse",
-      "rationale": "Core tests repeated replacements and unknown tokens in adjacent helper paths, but lacked the exact combined public-helper output asserted upstream. This adds the direct parity assertion without changing runtime behavior.",
+      "rationale": "The native tests preserve the pinned helper's eleven assertions, including exact empty-map and empty-value output, punctuation, unknown markers and ordered components. The same shared spec executes in two Core lanes.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
         "tests/i18n/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
@@ -14593,7 +14964,15 @@
             "should return true when show summary is null and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
-            "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should show event notes when not set in event trigger and showEventNotes is called",
+            "should show event notes when not defined in event trigger and showEventNotes is called",
+            "should not show event notes when set to false in event trigger and showEventNotes is called",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should hide event notes when set in event trigger and profile is solicitor and showEventNotes is called",
+            "should hide event notes when set in event trigger and is case flag journey and showEventNotes is called",
+            "should hide event notes when not set in event trigger and showEventNotes is called",
+            "should hide event notes when not defined in event trigger and showEventNotes is called",
             "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
             "missing end_button_label renders the default Submit action in the routed editor",
             "must render correct button label",
@@ -14698,13 +15077,25 @@
             "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior shows event notes only for enabled non-solicitor non-flag journeys"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit submit renders enabled event notes and submits their values",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The rendered event-note slice drives the real routed submit component with show_event_notes enabled, verifies the source labels, hint and maxlengths, then submits and checks summary/description callback values; a separate existing browser journey verifies default-false absence. The unit contract covers the event-note boolean, solicitor and case-flag predicate branches. This mapping is scenario-level; no one-to-one case-count parity is claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
         "tests/editor/case-edit-submit-coverage.spec.ts",
@@ -14720,7 +15111,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves partial or unverified evidence for rendered event notes, and exact placeholder helper delegation. Duplicate source titles do not add distinct behavior.",
+        "The 55-case source review leaves partial or unverified evidence for rendered null, undefined, solicitor and case-flag event-note suppression and exact placeholder helper delegation. The suppression conditions are checked at the showEventNotes() unit boundary. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -15005,6 +15396,197 @@
       "gaps": [
         "The two disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain skipped and unproven.",
         "Consuming-application request integration and acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-user-details-scenario-parity",
+      "family": "common",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
+          "runner": "Karma",
+          "revision": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "b1f8d1b67724136a24c78ae627cc62233e4994b94599421bd591fbc8da5151e4",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "creates the component",
+            "renders the configured warning title",
+            "shows resend invitation when resendInvite is true",
+            "emits the exact invited user once when resend invitation is clicked",
+            "shows suspend when the suspend action is enabled",
+            "emits the exact suspended user once when suspend is clicked",
+            "checks whether the user has the requested role"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "user details checks roles safely for absent and present users" },
+        { "lane": "unit", "id": "user details emits the original user for suspend and reinvite actions" },
+        { "lane": "editorUnit", "id": "UserDetails component migration contract forwards the exact original user once from each rendered action" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details shows roles and emits a suspend action", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details renders every configured permission and warning", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details shows edit and help links independently", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "pending user hides permissions and emits a reinvite action", "file": "tests/browser/user-details/user-details.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "user details actions work from the keyboard and pass an axe scan", "file": "tests/browser/user-details/user-details.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/user-details"],
+      "contract": "Rendered suspend and reinvite actions emit the exact original User object once; role and configured presentation behavior remain covered by existing Core tests.",
+      "disposition": "reuse",
+      "rationale": "The seven pinned source cases map to Core role behavior, exact event identity and accessible rendered journeys. The new rendered contract closes the source click-to-output identity path without production changes.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-details/user-details.component.spec.ts",
+        "projects/core-lib/ui/user-details/user-details.component.ts",
+        "projects/core-lib/ui/user-details/user-details.component.html",
+        "tests/organisation/user-details.test.mjs",
+        "tests/editor/user-details-rendered.spec.ts",
+        "tests/browser/user-details/user-details.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib user-management maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Synthetic Core tests do not prove real application imports, backend persistence, deployed journeys or human accessibility acceptance; those remain outstanding."]
+    },
+    {
+      "id": "common-user-list-selection-parity",
+      "family": "common",
+      "contract": "Clicking a user entry invokes selection and emits the selected user; Core renders rows without a route as keyboard-operable buttons.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 2 active and 0 skipped source cases",
+          "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should call onUserClick when the link clicked"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "user list retains the legacy 50-item page and emits the selected user"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "users with a route retain a navigable link and emit selection",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "users without a route can be selected with the keyboard",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/user-list"
+      ],
+      "disposition": "redesign",
+      "rationale": "The source component renders an anchor for all rows, including an empty routerLink. Core renders an anchor for routed users and a button for route-less users, preserving selected-user output while giving the route-less action a keyboard-operable control. The source click test only spies on handler invocation; Core unit/browser assertions add exact output evidence. Page navigation and 50-item bounds are Core coverage beyond assertions in this source spec.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+        "projects/core-lib/ui/user-list/user-list.component.ts",
+        "projects/core-lib/ui/user-list/user-list.component.html",
+        "tests/organisation/user-list.test.mjs",
+        "tests/browser/user-list/user-list.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib user-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The route-less anchor-to-button change is an intentional markup/accessibility redesign; CommonLib owner acceptance and real consumer wiring remain pending. The broader e2e/src/user-management.spec.ts journey remains unassessed."
+      ]
+    },
+    {
+      "id": "common-role-state-and-guard-parity",
+      "family": "common",
+      "contract": "RoleService starts without emitted roles until initialized, then exposes the assigned role array; RoleGuard preserves ANY/ALL matching and redirects when requirements are not met.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 3 active and 0 skipped source cases",
+          "sourceSpecSha256": "19f1d99600f719ecf66564c679b2580d22577ccef90a501ab6c1036b0a5b7783",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "Initializes with roles as null",
+            "Stores the roles that are set",
+            "Gets roles from observable"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 5 active and 0 skipped source cases",
+          "sourceSpecSha256": "b64f6f4dd7271a1859ba761f26d1d250dace96cfdc9d98b66aaec534687079bb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should match a single role",
+            "should match multiple roles",
+            "should fail on a single role",
+            "should fail on multiple roles"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "roleUnit",
+          "id": "role state stores assigned roles and exposes them through the observable"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role state suppresses its initial null and emits each assigned array without copying"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves the legacy creation, literal matching and denial contracts"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves ALL and default ANY matching and redirects denied routes"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/role-state",
+        "@hmcts/rpx-xui-core-lib/ui/role-guard"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core RoleService retains the BehaviorSubject/null/skipWhile contract, and RoleGuard delegates matching to the shared role-state utility while keeping the source ALL/ANY and redirect behavior. The denial test checks exact paths and real UrlTree output using Angular's URL serializer at the Router.parseUrl boundary. Core’s pending-state wait and enum re-export assertions are additional protections, not extra source claims.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
+        "projects/core-lib/ui/role-state/role.service.ts",
+        "projects/core-lib/ui/role-guard/role.guard.ts",
+        "tests/roles/roles.test.mjs",
+        "tests/roles/role-guard.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib role-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
       ]
     }
   ]
