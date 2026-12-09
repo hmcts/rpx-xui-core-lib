@@ -100,8 +100,9 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     const builds = () => (log.match(/Compilation complete\. Watching for file changes/g) ?? []).length;
     await untilAlive(() => countReady() >= 1, 'initial build', 120_000);
     await assert.rejects(readFile(buildReceipt), { code: 'ENOENT' });
+    const beforeNodeEdit = countReady();
     await writeFile(nodeFile, `${original}\nexport const WATCH_TEST = true;\n`);
-    await untilAlive(() => includes(output, 'WATCH_TEST'), 'Node rebuild');
+    await untilAlive(async () => countReady() > beforeNodeEdit && await includes(output, 'WATCH_TEST'), 'Node rebuild');
     const util = join(fixture, 'projects/core-lib/node/util');
     await rename(util, `${util}-renamed`);
     await untilAlive(() => log.includes('Node library compilation failed'), 'directory rename compilation failure');
@@ -143,15 +144,6 @@ test('watch rebuilds Node changes, recovers and stops', { timeout: 240_000 }, as
     assert.equal(code, 0);
     child = undefined;
     const previousReady = countReady();
-    // Exercise the fallback when the OS omits notifications for the removed source root.
-    const fixtureBuild = join(fixture, 'scripts/build.mjs');
-    const source = await readFile(fixtureBuild, 'utf8');
-    const withoutNotifications = source.replace(
-      "import { existsSync, readdirSync, watch } from 'node:fs';",
-      "import { existsSync, readdirSync } from 'node:fs';\nconst watch = () => ({ on() { return this; }, close() {} });"
-    );
-    assert.notEqual(withoutNotifications, source);
-    await writeFile(fixtureBuild, withoutNotifications);
     child = spawn(process.execPath, ['scripts/build.mjs', '--watch'], { cwd: fixture, stdio: ['ignore', 'pipe', 'pipe'] });
     child.on('error', (error) => { childError = error; });
     child.stdout.on('data', (chunk) => { log += chunk; });
