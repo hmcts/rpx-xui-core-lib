@@ -4445,6 +4445,26 @@
           {
             "projectName": "chromium",
             "title": "explicit disabled false permits service selection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "service selection adds a pointer-selected service and clears the search"
+          },
+          {
+            "projectName": "chromium",
+            "title": "service submission clears unmatched search text and preserves selection without changes"
+          },
+          {
+            "projectName": "chromium",
+            "title": "single service selection restores the option displaced by replacement"
+          },
+          {
+            "projectName": "chromium",
+            "title": "single service selection survives disabling and explicit re-enabling"
+          },
+          {
+            "projectName": "chromium",
+            "title": "multiple service selections survive disabling and re-enabling without extra changes"
           }
         ],
         "package": [
@@ -6101,6 +6121,10 @@
           {
             "projectName": "chromium",
             "title": "downloads the selected case document with its original filename and bytes"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case-file search filters document names, shows no matches and restores categories after clearing"
           },
           {
             "projectName": "chromium",

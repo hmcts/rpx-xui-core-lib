@@ -2525,6 +2525,36 @@
         "title": "explicit disabled false permits service selection",
         "feature": "filter-renderers",
         "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service selection adds a pointer-selected service and clears the search",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service submission clears unmatched search text and preserves selection without changes",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "single service selection restores the option displaced by replacement",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "single service selection survives disabling and explicit re-enabling",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "multiple service selections survive disabling and re-enabling without extra changes",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
       }
     ]
   },
@@ -3262,6 +3292,11 @@
       {
         "projectName": "chromium",
         "title": "downloads the selected case document with its original filename and bytes",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case-file search filters document names, shows no matches and restores categories after clearing",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
       {
