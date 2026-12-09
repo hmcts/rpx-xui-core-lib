@@ -4661,15 +4661,36 @@
     {
       "id": "node-login-state-persistence-boundary",
       "family": "node",
-      "contract": "Login state is saved before invoking Passport and the configured/no-key branches are exercised truthfully.",
+      "contract": "OAuth2 and OIDC login preserve saved state and forward only single-string login_hint values; the upstream no-sessionKey case is a weak Passport-call smoke check.",
       "legacy": [
         {
           "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
-          "runner": "Jest --env node; original OpenID selected tests disabled with xtest",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; listed cases active (14 active, 0 skipped in source spec)",
+          "sourceSpecSha256": "e261f12d1a4399de225815de4e8a32273166167507d3bb211193eb7b03ecc7d2",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
           "scenarios": [
             "loginHandler with session and sessionKey",
             "loginHandler passes single-string login_hint with generated state",
+            "loginHandler ignores non-string login_hint values",
             "loginHandler with session and no sessionKey"
+          ]
+        },
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; listed cases active (20 active, 29 skipped in source spec)",
+          "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 29
+          },
+          "scenarios": [
+            "OIDC loginHandler",
+            "OIDC loginHandler with session",
+            "OIDC loginHandler passes single-string login_hint with generated state",
+            "OIDC loginHandler ignores non-string login_hint values"
           ]
         }
       ],
@@ -4684,11 +4705,31 @@
         },
         {
           "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth loginHandler ignores non-string login_hint values"
+        },
+        {
+          "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth loginHandler with session and no sessionKey"
         },
         {
           "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth loginHandler waits for session persistence and sends the exact saved state"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler with session"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler passes single-string login_hint with generated state"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler ignores non-string login_hint values"
         },
         {
           "lane": "nodeServerUnit",
@@ -4699,11 +4740,13 @@
         "@hmcts/rpx-xui-core-lib/node/server/auth"
       ],
       "disposition": "redesign",
-      "rationale": "Repair the inherited no-key fixture with a present session and an explicitly absent key. Hold session persistence callbacks to test that Base/OAuth and OpenID wait before invoking Passport and pass the exact saved state. Preserve existing root siblings and the distinct nested-state policies; no save-error policy or backend acceptance is inferred.",
+      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. Core-only safe error handling is additional security coverage, not source-equivalent behavior. Live IdAM and real session-store acceptance remain open.",
       "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/oauth2.class.spec.ts",
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
         "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts",
         "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
-        "projects/core-lib/node/server/auth/models/strategy.class.ts"
+        "tests/contracts.json"
       ],
       "owner": {
         "role": "Node authentication capability maintainer and SDET",
@@ -4722,11 +4765,18 @@
       "legacy": [
         {
           "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
-          "runner": "Jest --env node; original OpenID selected tests disabled with xtest",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; listed cases active (14 active, 0 skipped in source spec)",
+          "sourceSpecSha256": "e261f12d1a4399de225815de4e8a32273166167507d3bb211193eb7b03ecc7d2",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
           "scenarios": [
             "should reject callback when state is missing",
             "should handle INVALID_STATE_ERROR in info",
-            "callbackHandler should not overwrite session state from query state"
+            "should handle MISMATCH_NONCE or MISMATCH_STATE in info",
+            "callbackHandler should not overwrite session state from query state",
+            "should handle no user returned"
           ]
         }
       ],
@@ -4741,7 +4791,15 @@
         },
         {
           "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth should handle MISMATCH_NONCE or MISMATCH_STATE in info"
+        },
+        {
+          "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth callbackHandler should not overwrite session state from query state"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth should handle no user returned"
         }
       ],
       "entryPoints": [
@@ -4750,8 +4808,10 @@
       "disposition": "redesign",
       "rationale": "Exact missing-state test prohibits Passport and requires failure event/expired-link redirect; invalid-state callback test requires redirect; stored-state test requires no save and original state unchanged. No authenticated external provider or full nonce protocol claim.",
       "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/oauth2.class.spec.ts",
         "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts",
-        "projects/core-lib/node/server/auth/models/strategy.class.ts"
+        "projects/core-lib/node/server/auth/models/strategy.class.ts",
+        "tests/contracts.json"
       ],
       "owner": {
         "role": "Node authentication capability maintainer and SDET",
@@ -4760,6 +4820,189 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "node-oauth2-setup-and-request-context",
+      "family": "node",
+      "contract": "OAuth2 public initialization/configuration retain source smoke assertions; callback URL construction and user authorization headers retain directly asserted behavior.",
+      "legacy": [
+        {
+          "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; listed cases active (14 active, 0 skipped in source spec)",
+          "sourceSpecSha256": "e261f12d1a4399de225815de4e8a32273166167507d3bb211193eb7b03ecc7d2",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "it should be defined",
+            "initialiseStrategy",
+            "it should be configurable",
+            "setCallbackURL",
+            "setHeaders should set auth headers"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth it should be defined"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth initialiseStrategy"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth it should be configurable"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth setCallbackURL"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth setHeaders should set auth headers"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "reuse",
+      "rationale": "The two setup checks are mapped only at their weak source assertion level and are not treated as substantive configuration validation. Callback URL and authorization-header effects have matching direct Core assertions.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/oauth2.class.spec.ts",
+        "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Node authentication capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Live application callback and authenticated consumer behavior require separate acceptance."
+      ]
+    },
+    {
+      "id": "node-oidc-active-configuration-and-verification",
+      "family": "node",
+      "contract": "Active pinned OIDC source assertions cover public setup, option mapping/validation, token expiry, verification outcomes, discovery entry points and the pre-initialized authenticate guard.",
+      "legacy": [
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; listed cases active (20 active, 29 skipped in source spec)",
+          "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 29
+          },
+          "scenarios": [
+            "OIDC Auth",
+            "OIDC configure strategy",
+            "OIDC configure serializeUser",
+            "OIDC configure deserializeUser",
+            "OIDC jwTokenExpired",
+            "OIDC configure initializePassport",
+            "OIDC configure initializeSession",
+            "OIDC OptionsMapper",
+            "test validateOptions",
+            "OIDC verifyLogin error Path",
+            "OIDC verifyLogin happy Path with no subscription",
+            "OIDC verifyLogin happy Path with subscription",
+            "OIDC verifyLogin clears session and redirects to access denied when roles do not match",
+            "OIDC discoverIssuer",
+            "OIDC discover",
+            "OIDC authenticate when authenticated but session and client not initialised"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC Auth"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC configure strategy"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC configure serializeUser"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC configure deserializeUser"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC jwTokenExpired"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC configure initializePassport"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC configure initializeSession"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC OptionsMapper"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts test validateOptions"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC verifyLogin error Path"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC verifyLogin happy Path with no subscription"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC verifyLogin happy Path with subscription"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC verifyLogin clears session and redirects to access denied when roles do not match"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC discoverIssuer"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC discover"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC authenticate when authenticated but session and client not initialised"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "reuse",
+      "rationale": "These are the active source cases before the file’s xtest block. Definition/strategy setup stays smoke-level; other claims follow their direct assertions. Core’s extra authenticated-session, callback-isolation, bounded-retry and secret-redaction cases are additional safeguards, not source parity. Mocked unit assertions do not establish live provider discovery or deployment behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Node authentication capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Live OIDC discovery, IdAM, session-store and deployed consumer acceptance remain separate gates."
+      ]
     },
     {
       "id": "node-route-credential-cache-selection",
