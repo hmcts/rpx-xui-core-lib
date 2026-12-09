@@ -104,6 +104,62 @@ test('CommonLib All-domain FindPerson source case maps exact split native reques
   assert.ok(group?.gaps.some(gap => /Consumer integration and human acceptance/.test(gap)));
 });
 
+test('CommonLib negative search and selected-case mappings retain exact source inventories and evidence limits', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    {
+      path: 'e2e/src/search.negative.spec.ts',
+      hash: '21a5089889b4f6d686f78d99d241219599d66ad07abe94be7eab56b5706eecc7',
+      count: 5,
+      groupId: 'common-find-person-negative-search-recovery',
+      mapped: [
+        'FindPerson empty results recover to a new selection',
+        'SearchJudicials does not query or show suggestions below the minimum search length'
+      ]
+    },
+    {
+      path: 'e2e/src/selected-case.spec.ts',
+      hash: '75064a0066a17ae270d146cb62bf7339a4ec35bbf0834a79828eaea047f80a9a',
+      count: 5,
+      groupId: 'common-selected-case-e2e-selection-contract',
+      mapped: [
+        'selected case list exposes no-user state and unselect output',
+        'selected case confirmation renders pending access and change link',
+        'selected case component emits the direct unselect contract',
+        'selected case component emits synchronize output when a user is removed',
+        'selected case confirmation component renders its direct pending contract'
+      ]
+    }
+  ];
+
+  for (const source of expected) {
+    const record = ledger.sources.common.testFiles.find(item => item.path === source.path);
+    const group = ledger.groups.find(item => item.id === source.groupId);
+    const legacy = group?.legacy.find(item => item.path === source.path);
+    assert.equal(record?.disposition, 'mapped', source.path);
+    assert.equal(record?.sourceSpecSha256, source.hash, source.path);
+    assert.deepEqual(record?.caseInventory, { active: source.count, skipped: 0 }, source.path);
+    assert.equal(legacy?.sourceSpecSha256, source.hash, source.path);
+    assert.deepEqual(legacy?.caseInventory, { active: source.count, skipped: 0 }, source.path);
+    assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), source.mapped, source.path);
+    for (const mappingCase of legacy.caseMappings) {
+      for (const id of mappingCase.coreIds) {
+        assert.ok(group.core.some(contract => contract.id === id), `${source.path}: unmapped Core ID ${id}`);
+      }
+    }
+    for (const contract of group.core) {
+      assert.ok(inventory[contract.lane].required.some(required => JSON.stringify(required) === JSON.stringify(contract.id)), `${source.path}: unknown Core contract ${contract.lane}`);
+    }
+  }
+
+  const negative = ledger.groups.find(item => item.id === 'common-find-person-negative-search-recovery');
+  assert.ok(negative.gaps.some(gap => /HTTP 500/.test(gap)));
+  assert.ok(negative.gaps.some(gap => /Three of five/.test(gap)));
+  const selected = ledger.groups.find(item => item.id === 'common-selected-case-e2e-selection-contract');
+  assert.ok(selected.gaps.some(gap => /change link/.test(gap)));
+  assert.ok(selected.gaps.some(gap => /Real consumer routing/.test(gap)));
+});
+
 test('rendered lookup report exposes inherited accessibility and cache limitations', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const gapRow = html.querySelectorAll('tr').find(row => row.querySelector('th')?.text === 'Task-name accessibility and work-type known gap');
