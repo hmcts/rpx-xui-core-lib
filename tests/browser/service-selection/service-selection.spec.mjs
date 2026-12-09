@@ -114,6 +114,7 @@ test('service submission clears unmatched search text and preserves selection wi
   const submit = page.getByRole('button', { name: 'Submit services' });
   await search.fill('Unknown');
   await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(search).toHaveValue('Unknown');
   await submit.click();
   await expect(search).toHaveValue('');
   await expect.poll(() => value(page)).toEqual([]);
@@ -197,6 +198,9 @@ test('multiple service selections survive disabling and re-enabling without extr
   await page.getByRole('button', { name: 'Disable service search' }).click();
   await expect(page.getByRole('combobox', { name: 'Choose services' })).toBeDisabled();
   await expect(tags).toHaveText(['Civil damages', 'Family']);
+  await expect.poll(() => value(page)).toEqual([
+    { key: 'civil-damages', label: 'Civil damages' }, { key: 'family', label: 'Family' }
+  ]);
   await expect(page.getByTestId('services-changes')).toHaveText('2');
   await page.getByRole('button', { name: 'Enable service search' }).click();
   await expect(page.getByRole('combobox', { name: 'Choose services' })).toBeEnabled();
