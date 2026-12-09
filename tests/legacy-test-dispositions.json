@@ -421,8 +421,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-file-upload/gov-uk-file-upload.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d2c7401d2d37e8502e3610990672b6a7b1999cc942226baea7ad286a75bf6b41",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "The source create smoke and input-element assertions map to the required rendered Core contracts `remaining GOV.UK controls update their reactive form values through real browser input` (real file selection reaches the form value) and `file upload supports metadata, clear and reselect`. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-form-group-wrapper/gov-uk-form-group-wrapper.component.spec.ts",
@@ -437,8 +439,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-label/gov-uk-label.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "eb2fa9fd4e03079cef5bcbc03a845210473d5dac8603043ae212d4751c502764",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "rationale": "The source creation smoke and `isPageHeading` true/false cases map to `form label associates the field and retains optional heading variants`; translated and raw non-heading label rendering is also exercised by `heading label and banner use translated messages` and `non-heading label preserves supplied text when language changes`. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radio/gov-uk-radio.component.spec.ts",
@@ -457,13 +461,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-table/gov-uk-table.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "1bf79e06f943de68bb1c6875605cce9407828565619319ed47864ae6a8d49d8b",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The source contains only the component-creation smoke case. The required Core contracts `GOV.UK table translates its labels, formats date cells once and keeps row links` and `GOV.UK table preserves custom classes and renders data cells when row headers are disabled` exercise the rendered table behavior. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-textarea/gov-uk-textarea.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "3f9df2f587439106a4e6f304b5e71b1844018e4a505e7f86b44ef8960c835981",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "The source creation smoke and textarea-element presence case map to `remaining GOV.UK controls update their reactive form values through real browser input`; associated hint/error targets are additionally covered by `textarea instances have unique existing hint and error targets`. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts",
@@ -505,8 +513,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/gov-ui.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "4e72fd4c906901a4c4e3eaf471b357f2f9a27f13a321b703397da47aed005f15",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The source service-creation smoke maps to the required Core unit contract `CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity`. It proves the compatibility token/DI identity in the Core package harness, not consumer-app acceptance."
         },
         {
           "path": "projects/exui-common-lib/src/lib/pipes/capitalize/capitalize.pipe.spec.ts",
@@ -2775,6 +2785,65 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-gov-basic-controls-source-crosswalk",
+      "family": "common",
+      "contract": "The five pinned GOV.UK label, textarea, file-upload, table and service specs' active smoke/render assertions map to existing required Core package contracts.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-file-upload/gov-uk-file-upload.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d2c7401d2d37e8502e3610990672b6a7b1999cc942226baea7ad286a75bf6b41",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have input element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-label/gov-uk-label.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "eb2fa9fd4e03079cef5bcbc03a845210473d5dac8603043ae212d4751c502764",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": ["should create", "should have h1 component when its a page heading", "should have no h1 component when its a page heading is false"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-table/gov-uk-table.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "1bf79e06f943de68bb1c6875605cce9407828565619319ed47864ae6a8d49d8b",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should create"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-textarea/gov-uk-textarea.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "3f9df2f587439106a4e6f304b5e71b1844018e4a505e7f86b44ef8960c835981",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have textarea element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/gov-ui.service.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "4e72fd4c906901a4c4e3eaf471b357f2f9a27f13a321b703397da47aed005f15",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should be created"]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "textarea instances have unique existing hint and error targets", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "file upload supports metadata, clear and reselect", "file": "tests/browser/form-controls/form-controls.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "form label associates the field and retains optional heading variants", "file": "tests/browser/primitives/primitives.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "heading label and banner use translated messages", "file": "tests/browser/primitives/primitives.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "non-heading label preserves supplied text when language changes", "file": "tests/browser/primitives/primitives.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "GOV.UK table translates its labels, formats date cells once and keeps row links", "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "GOV.UK table preserves custom classes and renders data cells when row headers are disabled", "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs" } },
+        { "lane": "editorUnit", "id": "CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity" }
+      ],
+      "disposition": "mapped",
+      "rationale": "The source coverage is limited: file upload asserts creation and input presence; label asserts creation and h1 present/absent; table asserts creation only; textarea asserts creation and element presence; GovUiService asserts injectable creation. The listed Core contracts exercise those surfaces with rendered user interaction or constructor/root-injection checks. The rendered UI cases use the Core package test host and synthetic fixtures; they do not establish consumer-app adoption or release acceptance.",
+      "evidence": ["tests/contracts.json", "tests/feature-evidence-map.json", "tests/browser/gov-controls/gov-controls.spec.mjs", "tests/browser/form-controls/form-controls.spec.mjs", "tests/browser/primitives/primitives.spec.mjs", "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Application-level consumer acceptance and release gates remain pending."]
     },
     {
       "id": "common-gov-fieldset-input-error-rendering",
