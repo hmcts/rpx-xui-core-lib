@@ -6999,6 +6999,56 @@
       ]
     },
     {
+      "id": "toolkit-activity-polling-response-and-timing",
+      "family": "toolkit",
+      "contract": "ActivityPollingService polls at the configured interval, retries before surfacing terminal failure, routes terminal errors to active public subscriptions, and ignores response entries outside the current case batch.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7c37f9d650fd4478646ce009caf1b0470d3a234fe6498f6b49a3b794325e15f2",
+          "caseInventory": { "active": 18, "skipped": 0 },
+          "scenarios": [
+            "should access activityService for pollActivities",
+            "should keep polling at the configured interval",
+            "should retry failed polling requests before surfacing the error",
+            "should route polling errors to pending request subjects",
+            "should ignore returned activities for cases outside the current batch"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Activity polling request contract ignores response entries outside the current case batch" },
+        { "lane": "editorUnit", "id": "Activity polling request contract polls again at the configured interval" },
+        { "lane": "editorUnit", "id": "Activity polling request contract delivers the terminal polling error after the configured retry delay" },
+        { "lane": "editorUnit", "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/activity"
+      ],
+      "disposition": "redesign",
+      "rationale": "The added tests exercise public pollActivities, subscribeToActivity and flushRequests only. They pin the source's 5000ms cadence and 1000ms first retry delay, preserve error identity, and prove batch membership filtering without coupling to private fields.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
+        "tests/editor/activity-polling-request-contract.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit Activity service maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The remaining active source cases for multiple-case batching, view/edit POST forwarding and disabled-state behavior are outside this bounded slice and are not claimed here.",
+        "Source pending-request ownership scenarios are not equated with the Core per-owner redesign; existing lifecycle and disposal contracts remain their separate evidence path.",
+        "The source assertion comparing pendingRequests.get(caseId) directly to one Subject assumes a different value shape than Core's Set of subjects and is not claimed as a parity contract.",
+        "The duplicate-title disabled subscribe test actually asserts runOutsideAngular suppression; its title does not identify that distinct behavior, so it is not mapped as the disabled pollActivities case.",
+        "The source unsubscribe test reads private pollActivitiesSubscription, which is not a current Core public contract and has no direct replacement claim in this slice.",
+        "The clear-pending-timer-after-flush, isEnabled status getters, and remaining source subscription lifecycle cases are not covered by these four tests."
+      ]
+    },
+    {
       "id": "toolkit-case-access-outcome-pages",
       "family": "toolkit",
       "contract": "The specific-access request outcome pages show the correct result and retain the case-specific destination links.",
@@ -14955,56 +15005,6 @@
       "gaps": [
         "The two disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain skipped and unproven.",
         "Consuming-application request integration and acceptance remain separate."
-      ]
-    },
-    {
-      "id": "toolkit-activity-polling-response-and-timing",
-      "family": "toolkit",
-      "contract": "ActivityPollingService polls at the configured interval, retries before surfacing terminal failure, routes terminal errors to active public subscriptions, and ignores response entries outside the current case batch.",
-      "legacy": [
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
-          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "7c37f9d650fd4478646ce009caf1b0470d3a234fe6498f6b49a3b794325e15f2",
-          "caseInventory": { "active": 18, "skipped": 0 },
-          "scenarios": [
-            "should access activityService for pollActivities",
-            "should keep polling at the configured interval",
-            "should retry failed polling requests before surfacing the error",
-            "should route polling errors to pending request subjects",
-            "should ignore returned activities for cases outside the current batch"
-          ]
-        }
-      ],
-      "core": [
-        { "lane": "editorUnit", "id": "Activity polling request contract ignores response entries outside the current case batch" },
-        { "lane": "editorUnit", "id": "Activity polling request contract polls again at the configured interval" },
-        { "lane": "editorUnit", "id": "Activity polling request contract delivers the terminal polling error after the configured retry delay" },
-        { "lane": "editorUnit", "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject" }
-      ],
-      "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/activity"
-      ],
-      "disposition": "redesign",
-      "rationale": "The added tests exercise public pollActivities, subscribeToActivity and flushRequests only. They pin the source's 5000ms cadence and 1000ms first retry delay, preserve error identity, and prove batch membership filtering without coupling to private fields.",
-      "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
-        "tests/editor/activity-polling-request-contract.spec.ts",
-        "tests/contracts.json"
-      ],
-      "owner": {
-        "role": "Toolkit Activity service maintainers",
-        "acceptance": "pending",
-        "reference": null
-      },
-      "consumerAcceptance": "pending",
-      "gaps": [
-        "The remaining active source cases for multiple-case batching, view/edit POST forwarding and disabled-state behavior are outside this bounded slice and are not claimed here.",
-        "Source pending-request ownership scenarios are not equated with the Core per-owner redesign; existing lifecycle and disposal contracts remain their separate evidence path.",
-        "The source assertion comparing pendingRequests.get(caseId) directly to one Subject assumes a different value shape than Core's Set of subjects and is not claimed as a parity contract.",
-        "The duplicate-title disabled subscribe test actually asserts runOutsideAngular suppression; its title does not identify that distinct behavior, so it is not mapped as the disabled pollActivities case.",
-        "The source unsubscribe test reads private pollActivitiesSubscription, which is not a current Core public contract and has no direct replacement claim in this slice.",
-        "The clear-pending-timer-after-flush, isEnabled status getters, and remaining source subscription lifecycle cases are not covered by these four tests."
       ]
     }
   ]
