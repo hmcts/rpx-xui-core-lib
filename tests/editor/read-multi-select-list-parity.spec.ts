@@ -68,6 +68,10 @@ function table(fixture: ComponentFixture<MultiSelectListReadHost>): HTMLTableEle
   return fixture.nativeElement.querySelector('table.multi-select-list-field-table');
 }
 
+function componentHost(fixture: ComponentFixture<MultiSelectListReadHost>): HTMLElement | null {
+  return fixture.nativeElement.querySelector('ccd-read-multi-select-list-field');
+}
+
 describe('Toolkit MultiSelectList readonly renderer parity', () => {
   afterEach(() => {
     for (const fixture of fixtures.splice(0)) {
@@ -88,15 +92,21 @@ describe('Toolkit MultiSelectList readonly renderer parity', () => {
   });
 
   it('ReadMultiSelectListFieldComponent renders nothing for undefined value', async () => {
-    expect(table(await mount(undefined))).toBeNull();
+    const host = componentHost(await mount(undefined));
+    expect(host).not.toBeNull();
+    expect(host?.children).toHaveLength(0);
   });
 
   it('ReadMultiSelectListFieldComponent renders nothing for null value', async () => {
-    expect(table(await mount(null))).toBeNull();
+    const host = componentHost(await mount(null));
+    expect(host).not.toBeNull();
+    expect(host?.children).toHaveLength(0);
   });
 
   it('ReadMultiSelectListFieldComponent renders nothing for an empty array', async () => {
-    expect(table(await mount([]))).toBeNull();
+    const host = componentHost(await mount([]));
+    expect(host).not.toBeNull();
+    expect(host?.children).toHaveLength(0);
   });
 
   it('ReadMultiSelectListFieldComponent registers the readonly selection array in the form group', async () => {
