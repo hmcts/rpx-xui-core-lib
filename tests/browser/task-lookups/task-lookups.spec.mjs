@@ -1,11 +1,8 @@
+import { readJsonOutput } from '../read-json-output.mjs';
 import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/font-diagnostics.mjs';
 import { expect, test } from '@playwright/test';
 
 test.afterEach(finishPageDiagnostics);
-
-async function readJson(locator) {
-  return JSON.parse(await locator.innerText());
-}
 
 test('FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor', async ({ page }) => {
   await page.goto('/task-lookups?parent');
@@ -17,7 +14,7 @@ test('FindWorkType parent adds multiple selections, excludes them from results, 
 
   await page.getByRole('option', { name: 'Review case', exact: true }).click();
   await page.getByRole('link', { name: 'Add work type' }).click();
-  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
+  await expect.poll(() => readJsonOutput(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
 
   await input.fill('Task');
   await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(2);
@@ -25,13 +22,13 @@ test('FindWorkType parent adds multiple selections, excludes them from results, 
   await expect(page.getByRole('option')).toHaveText(['Create task']);
   await page.getByRole('option', { name: 'Create task', exact: true }).click();
   await page.getByRole('link', { name: 'Add work type' }).click();
-  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [
+  await expect.poll(() => readJsonOutput(page.getByTestId('work-form'))).toEqual({ workTypes: [
     { key: 'review', label: 'Review case' }, { key: 'create', label: 'Create task' }
   ] });
 
   await page.getByRole('link', { name: 'Review case' }).click();
   await page.getByRole('button', { name: 'Submit work form' }).click();
-  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'create', label: 'Create task' }] });
+  await expect.poll(() => readJsonOutput(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'create', label: 'Create task' }] });
 });
 
 test('FindWorkType parent clears unmatched draft on submit while retaining committed selection', async ({ page }) => {
@@ -42,7 +39,7 @@ test('FindWorkType parent clears unmatched draft on submit while retaining commi
   await page.evaluate(() => window.lookupHarness.answerWorkChoices(0));
   await page.getByRole('option', { name: 'Review case', exact: true }).click();
   await page.getByRole('link', { name: 'Add work type' }).click();
-  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
+  await expect.poll(() => readJsonOutput(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
 
   await input.fill('Nobody');
   await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(2);
@@ -53,7 +50,7 @@ test('FindWorkType parent clears unmatched draft on submit while retaining commi
   await expect(input).toHaveValue('Nobody');
   await page.getByRole('button', { name: 'Submit work form' }).click();
   await expect(input).toHaveValue('');
-  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
+  await expect.poll(() => readJsonOutput(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
 });
 
 test('FindTaskName parent selects and emits the exact nested task record', async ({ page }) => {
