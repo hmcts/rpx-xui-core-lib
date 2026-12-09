@@ -14,6 +14,33 @@ test('unknown contract fails closed', () => { const m = copy(mapping); Object.va
 test('a newly required contract fails closed until reviewed', () => { const value = copy(inventory); value.unit.required.push('new contract'); assert.throws(() => validateMapping(value, mapping), /Missing/); });
 test('unavailable evidence makes no passing or coverage claim', () => { const html = renderMatrix('unavailable', mapping, {}, inventory); assert.match(html, /not coverage or a complete feature inventory/); assert.match(html, /unclassified/); assert.match(html, /unavailable|incomplete/i); assert.doesNotMatch(html, /required cases passed/); });
 
+test('CommonLib address source crosswalk maps only observed public journeys and retains fixture gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');
+  const expected = [
+    ['projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts', 'cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e', 11],
+    ['projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts', 'db127c4bf814f80ccb7a6a3623896c9f32ddee93ae8875e765dd06560db19fbf', 2],
+    ['projects/exui-common-lib/src/lib/services/address/address.service.spec.ts', 'a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9', 9],
+  ];
+  for (const [path, sha256, active] of expected) {
+    const record = ledger.sources.common.testFiles.find(item => item.path === path);
+    const legacy = group?.legacy.find(item => item.path === path);
+    assert.equal(record?.sourceSpecSha256, sha256, String(path));
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, String(path));
+    assert.equal(record?.disposition, 'mapped', `${path}: partial mapping is explicit`);
+    assert.equal(legacy?.sourceSpecSha256, sha256, String(path));
+    assert.equal(legacy?.caseInventory?.active, active, String(path));
+  }
+  const coreHas = title => group?.core.some(ref => ref.id === title || ref.id.title === title);
+  assert.ok(coreHas('address lookup uses the external endpoint and writes the selected public model'));
+  assert.ok(coreHas('blank postcode shows an error without issuing a lookup'));
+  assert.ok(coreHas('manual international entry updates the form and switches country and postcode fields'));
+  assert.ok(group?.gaps.some(gap => /20-result fixture count/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /capitalization assertion is defective/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /errorsPresent/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
+});
+
 test('rendered filter rows show verified counts and the consumer adoption gate', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
@@ -272,6 +299,66 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
   }
 });
 
+test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-writer-unit-parity');
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(group?.legacy[0]?.path, sourcePath);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 66, skipped: 1 });
+  assert.equal(group?.core.length, 74);
+  assert.ok(group?.gaps.some(gap => /Case-by-case assertion parity .* remains open/.test(gap)));
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+});
+
+test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
+  const expected = [
+    ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
+    ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
+    ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
+    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }],
+    ['editorDrivers', { projectName: 'chromium', title: 'case edit submit renders enabled event notes and submits their values', file: 'tests/editor/runner.spec.mjs' }]
+  ];
+
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
+  for (const [lane, id] of expected) {
+    assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
+  }
+  assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
+});
+
+test('Toolkit session storage source cases link to the required Core forwarding contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts';
+  const sourceHash = 'd02bcdde30cb16d82c1e061e3a0e28028a7b328c99a4a0d80271f08d39b1ba5a';
+  const contractId = 'storage forwards set, get, remove and clear with exact values';
+  const scenarios = [
+    'should allow setting the item',
+    'should allow getting the item',
+    'should allow removing the item',
+    'should allow clearing the store'
+  ];
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-session-storage-forwarding');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(record?.scenarios, scenarios);
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), scenarios);
+  assert.ok(source?.caseMappings.every(mapping => mapping.coreId === contractId && mapping.status === 'mapped'));
+  assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
+  assert.ok(inventory.unit.required.includes(contractId));
+});
+
 test('Toolkit read primitive mappings pin each active upstream assertion and Core browser contract', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const host = readFileSync(new URL('./editor/read-primitives-host.ts', import.meta.url), 'utf8');
@@ -327,37 +414,6 @@ test('Toolkit read primitive mappings pin each active upstream assertion and Cor
     assert.equal(group?.consumerAcceptance, 'pending', `${path}: consumer gate`);
     assert.ok(group?.gaps.some(gap => /consuming application route and human acceptance/.test(gap)), `${path}: adoption gate`);
   }
-});
-
-test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
-  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
-  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
-  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-writer-unit-parity');
-  assert.equal(record?.disposition, 'mapped');
-  assert.equal(group?.legacy[0]?.path, sourcePath);
-  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 66, skipped: 1 });
-  assert.equal(group?.core.length, 74);
-  assert.ok(group?.gaps.some(gap => /Case-by-case assertion parity .* remains open/.test(gap)));
-  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
-});
-
-test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
-  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
-  const expected = [
-    ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
-    ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
-    ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
-    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }]
-  ];
-
-  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });
-  for (const [lane, id] of expected) {
-    assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
-  }
-  assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
 
 test('Toolkit linked-case reader pins its rendered Core Show and Hide workflow', () => {
