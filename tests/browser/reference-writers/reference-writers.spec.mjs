@@ -3,9 +3,9 @@ import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/fo
 
 test.afterEach(finishPageDiagnostics);
 
-async function openWriters(page) {
+async function openWriters(page, path = '/reference-writers') {
   collectPageDiagnostics(page);
-  await page.goto('/reference-writers');
+  await page.goto(path);
   await expect(page.getByRole('heading', { name: 'Reference-backed case writers', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('textbox', { name: 'Unrelated note', exact: true })).toHaveValue('Keep this note');
 }
@@ -61,8 +61,7 @@ test('reference writers submit the replacement staff identity after real Materia
 });
 
 test('reference writers retain a saved judicial identity after focus blur and autocomplete dismissal', async ({ page }) => {
-  collectPageDiagnostics(page);
-  await page.goto('/reference-writers?saved-judicial');
+  await openWriters(page, '/reference-writers?saved-judicial');
   const input = page.getByRole('region', { name: 'Judicial writer', exact: true }).getByRole('combobox', { name: /^Assigned judicial user/ });
   await expect(input).toHaveValue('Judge Taylor (judge@example.invalid)');
   await page.getByRole('textbox', { name: 'Unrelated note', exact: true }).fill('Keep the edited note');
