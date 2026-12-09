@@ -2195,6 +2195,8 @@
           "Event completion migration contract removes only the user task from client context",
           "Case notifier migration contract exports the same injection tokens from both public entry points",
           "Case history event identifier preserves the Toolkit string-typed event API",
+          "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection",
+          "Case history display migration contract renders external-user event names without history links and dashes empty detail fields",
           "Case history event identifier reports and rethrows the original case history failure",
           "Case notifier migration contract shares the existing Core session storage injection token",
           "Case notifier migration contract shares existing Core case detail and draft model identities",

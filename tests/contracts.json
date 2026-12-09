@@ -4156,6 +4156,8 @@
       "Datetime toggle integration focuses the toggle and opens the picker on click",
       "Editor datetime component renders the real editor template and opens the calendar",
       "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider",
+      "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection",
+      "Case history display migration contract renders external-user event names without history links and dashes empty detail fields",
       "Complex field form binding substitutes form values in the raw template",
       "Complex field form binding substitutes form values in the table template",
       "Placeholder migration contract substitutes repeated values while leaving self-references empty",

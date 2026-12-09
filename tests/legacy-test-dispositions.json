@@ -1616,23 +1616,43 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single active wrapper smoke case maps to the rendered Core history display; see the exact scenario mapping in toolkit-case-history-event-log-display. Consumer wiring and acceptance are separate.",
+          "sourceSpecSha256": "4edd11a6524972869ce23b26ca67f553e48fb3445eedb801496ccecb69e9345e",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-details.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both active detail scenarios map to rendered Core assertions for the six-row details table and empty summary/comment fallback; see toolkit-case-history-event-log-display.",
+          "sourceSpecSha256": "aac700fafad1359b63be26910a6fc1737cd1228edc1afcd30a1dc5fa3f06683a",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-table.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Twelve of 15 active table scenarios map to rendered Core assertions; three are partial with specific gaps recorded in toolkit-case-history-event-log-display.",
+          "sourceSpecSha256": "b9e4ade019d5a92061f5d16f4e805d623aa6a99c446f3a50f459f052a1c29a9f",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Three of seven active component scenarios map directly to rendered Core behavior; four remain partial with specific gaps recorded in toolkit-case-history-event-log-display.",
+          "sourceSpecSha256": "7a78e35e6b63d025853baedcb0f5d9be894a8f16caf9122c9f42c2c033d1d61e",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/read-judicial-user-field.component.spec.ts",
@@ -16093,6 +16113,341 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-case-history-event-log-display",
+      "family": "toolkit",
+      "contract": "Case history display renders event rows, selection, significant-item details, role-dependent links and case event details.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "4edd11a6524972869ce23b26ca67f553e48fb3445eedb801496ccecb69e9345e",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render case history component"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render case history component",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection",
+                "Advanced search readers renders real event history through the exported read scope"
+              ],
+              "status": "mapped",
+              "note": "Core renders the public history read scope with real rows and visible details; the pinned wrapper only creates the component."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-details.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "aac700fafad1359b63be26910a6fc1737cd1228edc1afcd30a1dc5fa3f06683a",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a table with the case details",
+            "should render dash if empty summary or comment field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render a table with the case details",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The rendered history module displays all six detail rows for a selected event."
+            },
+            {
+              "sourceScenario": "should render dash if empty summary or comment field",
+              "coreIds": [
+                "Case history display migration contract renders external-user event names without history links and dashes empty detail fields",
+                "Migrated Toolkit component parity renders event details and substitutes a dash for empty summary and comment"
+              ],
+              "status": "mapped",
+              "note": "The public history module renders dashes for empty summary and comment; existing direct component coverage is supplementary."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-table.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b9e4ade019d5a92061f5d16f4e805d623aa6a99c446f3a50f459f052a1c29a9f",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a table with 3 columns",
+            "should render a row for each event",
+            "should highlight the row selected",
+            "should change the selected row when another row is clicked",
+            "should fire onSelect event when another row is clicked",
+            "should set aria-label attribute for non selected row date column",
+            "should fire onSelect event when enter key pressed on non selected date column",
+            "should render hyperlink for each row and link to event id",
+            "should display icon if significant item exist",
+            "should not display icon if significant item does not exist",
+            "should contain the significant item description",
+            "should contain the significant item url",
+            "should default to internal user and not throw",
+            "should emit event if hyperlink clicked",
+            "should not render hyperlink for each row and link to event id"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render a table with 3 columns",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The rendered event table exposes three column headers."
+            },
+            {
+              "sourceScenario": "should render a row for each event",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "Two supplied events produce two table rows."
+            },
+            {
+              "sourceScenario": "should highlight the row selected",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The first event is initially selected and selection moves with user input."
+            },
+            {
+              "sourceScenario": "should change the selected row when another row is clicked",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "Pointer selection changes the visible selected detail."
+            },
+            {
+              "sourceScenario": "should fire onSelect event when another row is clicked",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "partial",
+              "note": "The public path observes the result of pointer selection but does not directly assert the table output payload."
+            },
+            {
+              "sourceScenario": "should set aria-label attribute for non selected row date column",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "partial",
+              "note": "The accessible label is checked, but the complete source timestamp wording is not asserted."
+            },
+            {
+              "sourceScenario": "should fire onSelect event when enter key pressed on non selected date column",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "Enter on the non-selected date cell selects the event and updates details."
+            },
+            {
+              "sourceScenario": "should render hyperlink for each row and link to event id",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "Each internal-user row renders a history link containing its event ID."
+            },
+            {
+              "sourceScenario": "should display icon if significant item exist",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The DOCUMENT significant item renders its document icon."
+            },
+            {
+              "sourceScenario": "should not display icon if significant item does not exist",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The NON-DOCUMENT significant item does not render the document icon."
+            },
+            {
+              "sourceScenario": "should contain the significant item description",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The significant-item tooltip includes its description."
+            },
+            {
+              "sourceScenario": "should contain the significant item url",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The significant-item link uses the supplied document URL."
+            },
+            {
+              "sourceScenario": "should default to internal user and not throw",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "Malformed stored user JSON falls back safely and internal-user links render."
+            },
+            {
+              "sourceScenario": "should emit event if hyperlink clicked",
+              "coreIds": [
+                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+              ],
+              "status": "partial",
+              "note": "Core preserves event ID and URL-provider behavior, but no rendered timeline hyperlink is clicked in this tranche."
+            },
+            {
+              "sourceScenario": "should not render hyperlink for each row and link to event id",
+              "coreIds": [
+                "Case history display migration contract renders external-user event names without history links and dashes empty detail fields"
+              ],
+              "status": "mapped",
+              "note": "External-role rows remain readable and render without navigable history links."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7a78e35e6b63d025853baedcb0f5d9be894a8f16caf9122c9f42c2c033d1d61e",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render an event log table",
+            "should have log table with no historyDetails subscribers",
+            "should select the first event by default",
+            "should emit selected event on selection change",
+            "should render an event log details",
+            "should have log table with one historyDetails subscriber",
+            "should emit event if hyperlink clicked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render an event log table",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The exported history view renders the event table."
+            },
+            {
+              "sourceScenario": "should have log table with no historyDetails subscribers",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "partial",
+              "note": "The fixture checks the public event output has no unrelated subscribers, not the source internal table-output subscriber inspection."
+            },
+            {
+              "sourceScenario": "should select the first event by default",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The first event is initially selected and its details render."
+            },
+            {
+              "sourceScenario": "should emit selected event on selection change",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "partial",
+              "note": "Selection updates public visible output; emitted object identity is not asserted directly."
+            },
+            {
+              "sourceScenario": "should render an event log details",
+              "coreIds": [
+                "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+              ],
+              "status": "mapped",
+              "note": "The event details table renders through the public module."
+            },
+            {
+              "sourceScenario": "should have log table with one historyDetails subscriber",
+              "coreIds": [
+                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+              ],
+              "status": "partial",
+              "note": "The source subscriber-count invariant is not reproduced."
+            },
+            {
+              "sourceScenario": "should emit event if hyperlink clicked",
+              "coreIds": [
+                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+              ],
+              "status": "partial",
+              "note": "Existing identity/navigation tests supplement this; a rendered hyperlink click remains unverified."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case history display migration contract renders external-user event names without history links and dashes empty detail fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Advanced search readers renders real event history through the exported read scope"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated Toolkit component parity renders event details and substitutes a dash for empty summary and comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/history-read",
+        "@hmcts/rpx-xui-core-lib/case/notifier",
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "Two new rendered Core tests exercise selection and role-dependent links with synthetic events and session storage. Existing Core tests supplement detail fallback and event identity. Subscriber counts and rendered timeline-link activation remain partial; this evidence does not establish consumer cutover or deployed application behavior.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-details.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log.component.spec.ts",
+        "tests/editor/history-display-parity.spec.ts",
+        "tests/editor/search-advanced-read.spec.mjs",
+        "tests/editor/legacy-subject-parity-coverage.spec.ts"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case history maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Rendered timeline hyperlink activation and its exact emitted event object are not covered; Core identifier tests only supplement the behavior.",
+        "The complete accessible date-cell label and internal subscriber-count assertions remain partial.",
+        "Real application identity, provider wiring, deployed consumer behavior, release acceptance and owner review remain pending."
       ]
     }
   ]
