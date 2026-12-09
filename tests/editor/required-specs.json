@@ -485,6 +485,9 @@
   "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
   "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
   "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover",
+  "Activity public rendered parity hides its wrapper when activity is disabled",
+  "Activity public rendered parity renders BANNER states for known and unknown participants",
+  "Activity public rendered parity renders ICON descriptions and image paths for known and unknown participants",
   "Case history event identifier reports and rethrows the original case history failure",
   "palette registry provider uses a child PaletteService override for read rendering",
   "palette registry provider uses a child PaletteService override for write rendering",
@@ -2414,8 +2417,5 @@
   "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
   "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
   "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
-  "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
-  "Activity public rendered parity hides its wrapper when activity is disabled",
-  "Activity public rendered parity renders BANNER states for known and unknown participants",
-  "Activity public rendered parity renders ICON descriptions and image paths for known and unknown participants"
+  "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
 ]
