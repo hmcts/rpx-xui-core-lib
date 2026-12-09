@@ -269,6 +269,16 @@ unitNames.push("date input reports mandatory and partial values through the lega
 unitNames.push('date revalidates on month and year changes and stops after destruction');
 unitNames.push('date preserves legacy required and optional empty-value validation');
 unitNames.push(
+  'GovUkDate revalidates leap days across alternating year and month edits',
+  'GovUkDate validates complete entry and keeps partial required dates invalid',
+  'GovUkDate revalidates values seeded before initialization after sibling edits',
+  'GovUkDate direct day corrections revalidate without sibling edits',
+  'GovUkDate optional fields regain validity after clearing day, month and year',
+  'GovUkDate month edits emit parent status and value changes without day value events',
+  'GovUkDate month onlySelf edits remain local until the parent is updated',
+  'GovUkDate year onlySelf edits remain local until the parent is updated'
+);
+unitNames.push(
   'safeJsonParse preserves valid JSON values including primitives',
   'safeJsonParse returns the supplied fallback for missing and invalid input',
   'safeJsonParse logs a safe error name without the malformed input',
