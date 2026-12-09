@@ -378,3 +378,63 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
   assert.ok(inventory.unit.required.includes(contractId));
 });
+
+test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
+  const sourceSha256 = 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763';
+  const sourceScenarios = [
+    'should navigate to next page when next is called and retain hidden simple form fields with retain_hidden_value = true',
+    'should navigate to next page when next is called and clear hidden complex form field',
+    'should navigate to next page when next is called and clear hidden collection form field',
+    'should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true',
+    'should navigate to previous page when previous is called and clear hidden complex form field',
+    'should navigate to previous page when previous is called and clear hidden collection form field'
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-hidden-navigation-purge');
+  const sourceRecord = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+
+  assert.equal(sourceRecord?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(sourceRecord?.caseInventory, { active: 63, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 63, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
+  assert.equal(group?.core.length, sourceScenarios.length);
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+  assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
+});
+
+test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts';
+  const sourceSha256 = '6d8b774bb4099882a7ac745de1d1984f766a8c7b0871100cac1915ccb95488fd';
+  const titles = [
+    'case creation waits for its event trigger before rendering and forwards create and validation callbacks',
+    'case creation updates an existing draft and forwards cancelled and submitted events',
+    'case creation reports trigger failure without rendering or announcing the edit child'
+  ];
+  const sourceScenarios = [
+    'should get event trigger on loading and announce it',
+    'should emit submitted event when submitted emitter is called',
+    'should emit cancelled event when cancelled emitter is called',
+    'should create case with sanitised data when form submitted',
+    'should validate case details with sanitised data when validated',
+    'should create a draft when saveDraft called with sanitised data',
+    'should update draft when saveDraft called with sanitised data for second time',
+    'should alert warning message and never announce event trigger if getting event trigger fails'
+  ];
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-create-lifecycle');
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(record?.caseInventory, { active: 8, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 8, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
+  assert.equal(group?.core.length, titles.length);
+  assert.deepEqual(group?.core.map(item => item.id.title), titles);
+  assert.ok(group?.gaps.some(gap => /complete CaseEdit form internals are not retested/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /consumer migration, backend behavior, release and human acceptance/.test(gap)));
+  assert.ok(group?.core.every(item => inventory.editorDrivers.required.some(required =>
+    required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
+});
