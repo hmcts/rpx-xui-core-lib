@@ -350,6 +350,24 @@
       },
       {
         "projectName": "chromium",
+        "title": "query management preserves internal response details and blocks follow-up for a closed thread",
+        "feature": "query-details",
+        "file": "tests/browser/query-details/query-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query management keeps follow-up available to professional users and withholds responder identity",
+        "feature": "query-details",
+        "file": "tests/browser/query-details/query-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "query management hides follow-up from judiciary users",
+        "feature": "query-details",
+        "file": "tests/browser/query-details/query-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "sub-navigation exposes its label, active page, item links and roundel",
         "feature": "hmcts-shell",
         "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"

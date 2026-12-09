@@ -6002,6 +6002,18 @@
           {
             "projectName": "chromium",
             "title": "query details shows the caseworker response name only to HMCTS and judiciary roles"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management preserves internal response details and blocks follow-up for a closed thread"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management keeps follow-up available to professional users and withholds responder identity"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management hides follow-up from judiciary users"
           }
         ],
         "editorUnit": [

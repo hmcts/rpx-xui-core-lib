@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { Component, importProvidersFrom, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { provideRouter, Router, RouterOutlet, withDisabledInitialNavigation } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import {
   AbstractAppConfig,
+  CaseField,
   CaseNotifier,
   SessionStorageService,
   USER_DETAILS
@@ -85,5 +86,109 @@ export function startQueryDetailsGallery() {
       { provide: AbstractAppConfig, useValue: { getEnableServiceSpecificMultiFollowups: () => ['CIVIL'] } },
       { provide: CaseNotifier, useValue: { caseView } }
     ]
+  });
+}
+
+const wrapperQueryField = Object.assign(new CaseField(), {
+  id: 'QueryManagement',
+  field_type: { id: 'QueryManagement', type: 'ComponentLauncher' },
+  value: {}
+});
+
+function wrapperMessage(id: string, subject: string, name: string, body: string, createdOn: string, options: {
+  parentId?: string;
+  messageType?: string;
+  isClosed?: string;
+  isHmctsStaff?: string;
+} = {}) {
+  return {
+    id,
+    value: {
+      id,
+      subject,
+      name,
+      body,
+      createdOn: new Date(createdOn),
+      createdBy: name,
+      attachments: [],
+      isHearingRelated: 'No',
+      ...options
+    }
+  };
+}
+
+const wrapperQueryCollection = Object.assign(new CaseField(), {
+  id: 'CaseQueriesCollection',
+  field_type: { id: 'CaseQueriesCollection', type: 'Complex' },
+  value: {
+    partyName: 'Applicant Ada',
+    roleOnCase: 'Applicant',
+    caseMessages: [
+      wrapperMessage('evidence-request', 'Evidence request', 'Applicant Ada', 'Please review the evidence', '2026-11-09T12:00:00.000Z'),
+      wrapperMessage('evidence-response', 'Evidence request', 'Caseworker Rowan', 'The response is complete', '2026-11-10T12:00:00.000Z', {
+        parentId: 'evidence-request', messageType: QueryCreateContext.RESPOND, isHmctsStaff: 'Yes'
+      }),
+      wrapperMessage('closed-request', 'Closed evidence request', 'Applicant Ada', 'Please review the closed evidence', '2026-11-09T12:00:00.000Z'),
+      wrapperMessage('closed-response', 'Closed evidence request', 'Caseworker Rowan', 'The closed response is complete', '2026-11-10T12:00:00.000Z', {
+        parentId: 'closed-request', messageType: QueryCreateContext.RESPOND, isHmctsStaff: 'Yes', isClosed: 'Yes'
+      })
+    ]
+  }
+});
+
+const wrapperCaseDetails = {
+  tabs: [{ fields: [wrapperQueryField, wrapperQueryCollection] }]
+};
+const wrapperCaseView = new BehaviorSubject({ case_type: { jurisdiction: { id: 'CIVIL' } } });
+
+@Component({
+  selector: 'core-test-host',
+  imports: [RouterOutlet],
+  template: '<router-outlet />'
+})
+class QueryManagementWrapperRoot {}
+
+@Component({
+  selector: 'core-query-management-wrapper-view',
+  imports: [QueryReadModule],
+  template: `
+    <main>
+      <h1>Query management wrapper test gallery</h1>
+      <p>Fictional local data exercises the public wrapper without contacting a service.</p>
+      <button type="button" (click)="useRoles(['pui-case-manager'])">Use professional user view</button>
+      <button type="button" (click)="useRoles(['civil-judge'])">Use judiciary view</button>
+      <ccd-read-query-management-field [caseField]="queryField" />
+    </main>
+  `
+})
+class QueryManagementWrapperGallery {
+  readonly queryField = wrapperQueryField;
+  private readonly sessionStorage = inject(SessionStorageService);
+
+  useRoles(roles: string[]): void {
+    this.sessionStorage.setItem(USER_DETAILS, JSON.stringify({ roles }));
+  }
+}
+
+export function startQueryManagementGallery() {
+  window.sessionStorage.setItem(USER_DETAILS, JSON.stringify({ roles: ['caseworker'] }));
+  return bootstrapApplication(QueryManagementWrapperRoot, {
+    providers: [
+      provideHttpClient(),
+      provideRouter([{
+        path: 'query-management-wrapper/:cid',
+        component: QueryManagementWrapperGallery,
+        data: { case: { tabs: [{ fields: [wrapperQueryField] }] } }
+      }], withDisabledInitialNavigation()),
+      provideCoreMarkdown(),
+      importProvidersFrom(RpxTranslationModule.forRoot({
+        baseUrl: '/translations', debounceTimeMs: 10, validity: { days: 1 }, testMode: false
+      })),
+      { provide: AbstractAppConfig, useValue: { getEnableServiceSpecificMultiFollowups: () => ['CIVIL'] } },
+      { provide: CaseNotifier, useValue: { caseView: wrapperCaseView, fetchAndRefresh: () => of(wrapperCaseDetails) } }
+    ]
+  }).then(async application => {
+    await application.injector.get(Router).navigateByUrl('/query-management-wrapper/case-123');
+    return application;
   });
 }
