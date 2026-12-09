@@ -362,8 +362,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The stale-feature emission scenario is mapped to a direct Core unit contract. The remaining active cases in this file are not individually mapped, so this is partial source-file coverage."
         },
         {
           "path": "projects/exui-common-lib/src/lib/directives/let/let.directive.spec.ts",
@@ -7857,6 +7857,44 @@
         "Partial capability cross-reference, not a complete upstream scenario inventory.",
         "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
         "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-feature-toggle-directive-stale-emission",
+      "family": "common",
+      "contract": "After the feature input changes, emissions from the previous flag cannot reveal content while the replacement flag is disabled.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
+          "runner": "Karma/Jasmine via ng test exui-common-lib at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "6f17ffc35209c544f488020ab1d3b2ccb0e6ae8a987d428db8735dfe15d33e47",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "ignores the previous feature after rebinding"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "featureToggleUnit", "id": "directive ignores previous feature emissions after rebinding and releases subscriptions" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core's directive unsubscribes the previous feature stream when the input changes. The direct test now emits true from that old stream while the replacement remains disabled and proves no content is rendered.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/directives/feature-toggle/feature-toggle.directive.spec.ts",
+        "tests/feature-toggle/feature-toggle.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib feature-toggle maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other six active source cases in the directive spec are not individually mapped here; consumer provider wiring and acceptance remain separate gates."
       ]
     },
     {
