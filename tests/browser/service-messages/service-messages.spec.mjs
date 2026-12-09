@@ -24,8 +24,8 @@ test('service messages have no automated accessibility violations', async ({ pag
   expect(result.violations).toEqual([]);
 });
 
-test('a corrupt dismissal cookie does not hide service messages', async ({ page, context }) => {
-  await context.addCookies([{ name: 'core-test-hidden', value: '%not-json', url: 'http://127.0.0.1:4307' }]);
+test('a corrupt dismissal cookie does not hide service messages', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: 'core-test-hidden', value: '%not-json', url: baseURL }]);
   await page.goto('/service-messages');
   await expect(page.getByRole('button', { name: 'Hide message' })).toBeVisible();
   await page.getByRole('button', { name: 'Hide message' }).click();
