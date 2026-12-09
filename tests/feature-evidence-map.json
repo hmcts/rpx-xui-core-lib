@@ -2432,6 +2432,7 @@
           "Document control initialization and teardown keeps only the replacement owner active and isolates an upload failure from its pending sibling",
           "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query",
           "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action",
+          "Document control initialization and teardown preserves an existing document after replacement failure and writes a later successful upload",
           "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state",
           "Query confirmation migration contract does not construct a query list when the event response is missing",
           "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access",
@@ -5801,7 +5802,8 @@
           "Address writer real form contracts releases the shared mandatory-error subscription and pending lookup when removed",
           "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling",
           "Address writer real form contracts removes one writer without cancelling another writer sharing the address service",
-          "Address writer real form contracts retains the original two-argument constructor for direct callers"
+          "Address writer real form contracts retains the original two-argument constructor for direct callers",
+          "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
         ],
         "browser": [
           {

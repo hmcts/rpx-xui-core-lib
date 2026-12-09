@@ -695,13 +695,26 @@
         },
         {
           "path": "playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "92348dbb46f9da444be657adf8aa4c0dfbb78006d72d4105eb52c2c58f7c3c70",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "reports a parsed secure-document upload error",
+            "recovers from invalid and empty postcode results with a valid lookup"
+          ],
+          "rationale": "Both active scenarios are crosswalked in toolkit-address-document-lifecycle; the ledger records partial assertion coverage and keeps the missing boundaries explicit."
         },
         {
           "path": "playwright_tests/tests/address-document-lifecycle.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "0a40d39a3f34d174f1727f9e71f716238296ac5c123315aad0f28e786f02f4ce",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": [
+            "dispatches UK and global addresses through the field writer",
+            "shows an existing document, replaces it through the writer and reports upload failure",
+            "binds the secure document hash with its URLs and filename"
+          ],
+          "rationale": "All three active scenarios are crosswalked in toolkit-address-document-lifecycle; the ledger records partial assertion coverage and keeps the missing boundaries explicit."
         },
         {
           "path": "playwright_tests/tests/address-lookup.negative.spec.ts",
@@ -16093,6 +16106,164 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-address-document-lifecycle",
+      "family": "toolkit",
+      "contract": "Toolkit address fields dispatch UK and international values, and document fields preserve or replace saved document values through upload success and failure.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/address-document-lifecycle.positive.spec.ts",
+          "runner": "Playwright Chromium at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "0a40d39a3f34d174f1727f9e71f716238296ac5c123315aad0f28e786f02f4ce",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": [
+            "dispatches UK and global addresses through the field writer",
+            "shows an existing document, replaces it through the writer and reports upload failure",
+            "binds the secure document hash with its URLs and filename"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceLine": 5,
+              "sourceScenario": "dispatches UK and global addresses through the field writer",
+              "status": "partial",
+              "core": [
+                { "lane": "browser", "id": { "projectName": "chromium", "title": "reference writers preserve manual and looked-up address values through the real complex child controls", "feature": "reference-writers", "file": "tests/browser/reference-writers/reference-writers.spec.mjs" } },
+                { "lane": "editorUnit", "id": "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values" },
+                { "lane": "editorUnit", "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address" }
+              ],
+              "coveredAssertions": [
+                "The Core browser writer exercises a rendered AddressUK child through manual entry and postcode lookup, and checks serialized case values.",
+                "The new Core rendered contract dispatches AddressGlobalUK through FieldWriteComponent and serializes AddressLine1, PostTown and Country without a postcode lookup."
+              ],
+              "unprovenAssertions": [
+                "The source combines both address variants in one page journey; Core splits them across the browser and TestBed host.",
+                "The source's exact shared address-document host configuration and route wiring are not reproduced in Core."
+              ]
+            },
+            {
+              "sourceLine": 28,
+              "sourceScenario": "shows an existing document, replaces it through the writer and reports upload failure",
+              "status": "partial",
+              "core": [
+                { "lane": "editorUnit", "id": "Document control initialization and teardown preserves an existing document after replacement failure and writes a later successful upload" },
+                { "lane": "editorUnit", "id": "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document" },
+                { "lane": "editorUnit", "id": "Document upload migration contract reports an unavailable upload service and clears the upload state" },
+                { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "uploads an accepted document and writes its links into the case field", "file": "tests/editor/runner.spec.mjs" } }
+              ],
+              "coveredAssertions": [
+                "The new rendered ComponentFixture test starts with saved URL, binary URL and filename values, injects status 502, proves the saved value and controls remain unchanged, and then proves retry writes the new links and clears the error.",
+                "Existing Core tests cover successful browser upload, 502 error text, and explicit Replace-choice gating as separate contracts."
+              ],
+              "unprovenAssertions": [
+                "The Core reader used by the upload probe is a stub, so the Toolkit-visible initial.pdf and uploaded.pdf filename buttons are not asserted.",
+                "The Toolkit source sets files directly and does not click the Replace confirmation; the UI confirmation itself is covered only by a Core method-level test, not by this source scenario."
+              ]
+            },
+            {
+              "sourceLine": 53,
+              "sourceScenario": "binds the secure document hash with its URLs and filename",
+              "status": "partial",
+              "core": [
+                { "lane": "editorUnit", "id": "Document upload migration contract updates secure document references and clears the upload state" },
+                { "lane": "editorUnit", "id": "Document control initialization and teardown preserves populated optional document values and secure hash control shape" }
+              ],
+              "coveredAssertions": [
+                "Core asserts secure handler binding of document URL, binary URL, filename and hash, and preserves the secure-hash control shape for an existing optional field."
+              ],
+              "unprovenAssertions": [
+                "The pinned scenario observes a secure upload through rendered TestBed DOM and the final case-field JSON; Core's matching assertions call the component handler and inspect form values rather than exercising a browser HTTP request."
+              ]
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
+          "runner": "Playwright Chromium at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "92348dbb46f9da444be657adf8aa4c0dfbb78006d72d4105eb52c2c58f7c3c70",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "reports a parsed secure-document upload error",
+            "recovers from invalid and empty postcode results with a valid lookup"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceLine": 5,
+              "sourceScenario": "reports a parsed secure-document upload error",
+              "status": "partial",
+              "core": [
+                { "lane": "editorUnit", "id": "Document control initialization and teardown renders secure 500 usable embedded JSON and recovers through the next real upload" },
+                { "lane": "editorUnit", "id": "Document control initialization and teardown renders extracted secure error text without interpreting it as markup" }
+              ],
+              "coveredAssertions": [
+                "Core covers secure status-500 JSON message extraction, recovery through a later upload, and text-only rendering of extracted error content."
+              ],
+              "unprovenAssertions": [
+                "The source's exact raw error envelope and literal Secure upload rejected message are not used as a Core fixture; Core validates the same parsing branch with different raw strings."
+              ]
+            },
+            {
+              "sourceLine": 12,
+              "sourceScenario": "recovers from invalid and empty postcode results with a valid lookup",
+              "status": "partial",
+              "core": [
+                { "lane": "editorUnit", "id": "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change" },
+                { "lane": "editorUnit", "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address" },
+                { "lane": "browser", "id": { "projectName": "chromium", "title": "blank postcode shows an error without issuing a lookup", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } },
+                { "lane": "browser", "id": { "projectName": "chromium", "title": "an empty lookup is not selectable and emits no address selection", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } },
+                { "lane": "browser", "id": { "projectName": "chromium", "title": "address lookup recovers after an unavailable service and a later successful lookup", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } },
+                { "lane": "browser", "id": { "projectName": "chromium", "title": "reference writers preserve manual and looked-up address values through the real complex child controls", "feature": "reference-writers", "file": "tests/browser/reference-writers/reference-writers.spec.mjs" } }
+              ],
+              "coveredAssertions": [
+                "Core required coverage checks blank and malformed postcodes, empty-result non-selection, postcode lookup recovery, successful address selection and real AddressUK writer serialization."
+              ],
+              "unprovenAssertions": [
+                "The Core browser address page is the UI address component; the malformed and valid case-writer behaviors use separate editor tests rather than reproducing this exact combined sequence with the Toolkit case field writer.",
+                "The source has no scenario that cancels or aborts an address lookup. Core cancellation and stale-response protections are additional contracts, not source parity claims."
+              ]
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "reference writers preserve manual and looked-up address values through the real complex child controls", "feature": "reference-writers", "file": "tests/browser/reference-writers/reference-writers.spec.mjs" } },
+        { "lane": "editorUnit", "id": "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values" },
+        { "lane": "editorUnit", "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address" },
+        { "lane": "editorUnit", "id": "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change" },
+        { "lane": "editorUnit", "id": "Document control initialization and teardown preserves an existing document after replacement failure and writes a later successful upload" },
+        { "lane": "editorUnit", "id": "Document control initialization and teardown renders secure 500 usable embedded JSON and recovers through the next real upload" },
+        { "lane": "editorUnit", "id": "Document control initialization and teardown renders extracted secure error text without interpreting it as markup" },
+        { "lane": "editorUnit", "id": "Document control initialization and teardown preserves populated optional document values and secure hash control shape" },
+        { "lane": "editorUnit", "id": "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document" },
+        { "lane": "editorUnit", "id": "Document upload migration contract reports an unavailable upload service and clears the upload state" },
+        { "lane": "editorUnit", "id": "Document upload migration contract updates secure document references and clears the upload state" },
+        { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "uploads an accepted document and writes its links into the case field", "file": "tests/editor/runner.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "blank postcode shows an error without issuing a lookup", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "an empty lookup is not selectable and emits no address selection", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "address lookup recovers after an unavailable service and a later successful lookup", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source", "@hmcts/rpx-xui-core-lib/ui/address"],
+      "disposition": "redesign",
+      "rationale": "Five pinned Toolkit Playwright scenarios are reconciled to required Core cases. Two small rendered field-level assertions close the verified gaps for the AddressGlobalUK writer and preserving an existing document across 502 replacement failure and retry. The wider source flow remains partial where the Core tests split a combined journey across required suites or use different fixtures.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/address-document-lifecycle.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
+        "tests/editor/address-writer-controls.spec.ts",
+        "tests/editor/document-control-probe.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "Toolkit address and document-field maintainers and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The five pinned source tests are all active; the source files contain no test.skip or test.fixme cases.",
+        "No delete operation is asserted in either address-document-lifecycle source file. Core's case-file menu/delete or draft-delete tests concern separate reader/editor capabilities and are not mapped as writer-document parity.",
+        "The Toolkit document reader visibly renders the saved filename, while the Core upload probes use a stub reader; initial and replacement filename buttons are not verified by the new test.",
+        "The pinned secure-upload success checks document_hash in browser-visible form output; Core checks secure hash binding at the component handler/form boundary, not through the same end-to-end host.",
+        "Toolkit's fake services emit immediate success/error observables in this fixture; these five scenarios do not assert a pending upload cancellation, a stale request race, or abort cleanup. Core cancellation and out-of-order protections are extra coverage, not parity mappings.",
+        "The exact combined Toolkit page fixture and consumer endpoint/data configuration are not migrated by this group.",
+        "Toolkit owner acceptance and consuming-application integration remain pending."
       ]
     }
   ]

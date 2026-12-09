@@ -358,3 +358,65 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
   assert.ok(inventory.unit.required.includes(contractId));
 });
+
+test('Toolkit address-document lifecycle crosswalk maps all five active cases and records remaining boundaries', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-address-document-lifecycle');
+  const expected = [
+    {
+      path: 'playwright_tests/tests/address-document-lifecycle.positive.spec.ts',
+      hash: '0a40d39a3f34d174f1727f9e71f716238296ac5c123315aad0f28e786f02f4ce',
+      active: 3,
+      scenarios: [
+        'dispatches UK and global addresses through the field writer',
+        'shows an existing document, replaces it through the writer and reports upload failure',
+        'binds the secure document hash with its URLs and filename'
+      ]
+    },
+    {
+      path: 'playwright_tests/tests/address-document-lifecycle.negative.spec.ts',
+      hash: '92348dbb46f9da444be657adf8aa4c0dfbb78006d72d4105eb52c2c58f7c3c70',
+      active: 2,
+      scenarios: [
+        'reports a parsed secure-document upload error',
+        'recovers from invalid and empty postcode results with a valid lookup'
+      ]
+    }
+  ];
+  const contractExists = (lane, id) => {
+    const required = inventory[lane]?.required ?? [];
+    return typeof id === 'string'
+      ? required.includes(id)
+      : required.some(contract => JSON.stringify(contract) === JSON.stringify(id));
+  };
+
+  assert.equal(group?.disposition, 'redesign');
+  for (const sourceCase of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourceCase.path);
+    const source = group?.legacy.find(item => item.path === sourceCase.path);
+    assert.equal(record?.disposition, 'mapped', sourceCase.path);
+    assert.equal(record?.sourceSpecSha256, sourceCase.hash);
+    assert.deepEqual(record?.caseInventory, { active: sourceCase.active, skipped: 0 });
+    assert.deepEqual(record?.scenarios, sourceCase.scenarios);
+    assert.equal(source?.sourceSpecSha256, sourceCase.hash);
+    assert.deepEqual(source?.caseInventory, { active: sourceCase.active, skipped: 0 });
+    assert.deepEqual(source?.scenarios, sourceCase.scenarios);
+    assert.deepEqual(source?.scenarioMappings.map(mapping => mapping.sourceScenario), sourceCase.scenarios);
+  }
+  const mappedCore = new Map();
+  for (const scenario of group.legacy.flatMap(source => source.scenarioMappings)) {
+    assert.equal(scenario.status, 'partial');
+    for (const contract of scenario.core) {
+      assert.ok(contractExists(contract.lane, contract.id));
+      mappedCore.set(`${contract.lane}:${JSON.stringify(contract.id)}`, contract);
+    }
+  }
+  assert.deepEqual(
+    new Set(group.core.map(contract => `${contract.lane}:${JSON.stringify(contract.id)}`)),
+    new Set(mappedCore.keys())
+  );
+  assert.ok(group.gaps.some(gap => /No delete operation is asserted/.test(gap)));
+  assert.ok(group.gaps.some(gap => /do not assert a pending upload cancellation/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
