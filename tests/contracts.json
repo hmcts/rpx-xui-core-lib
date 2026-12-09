@@ -134,10 +134,15 @@
       "SelectedCaseListComponent stops listening to shared state when destroyed",
       "SelectedCaseConfirmComponent stops listening to shared state when destroyed",
       "selected case actions use the same state and forward emitted changes",
+      "selected case canCancel allows cancelling a pending share",
+      "selected case canCancel allows cancelling a pending unshare",
       "list forwards selection and confirmation displays pending changes only",
       "ShareCaseComponent releases the host state subscription",
       "ShareCaseConfirmComponent releases the host state subscription",
       "continue validation reads current state without keeping subscriptions",
+      "case deselection clears validation and emits the removed case while retaining the others",
+      "assigned users include current and pending users once per IDAM identity",
+      "initial assigned users include cases with current shares and ignore pending-only cases",
       "user selection stops emitting when the component is destroyed",
       "sharing supplies a label when the consumer does not provide one",
       "user lookup tolerates a user list that has not loaded yet",
@@ -212,6 +217,7 @@
       "single location selection commits immediately, survives submission and clears on typing",
       "removing Select All clears the service form and emits exactly once after the form and tags update",
       "service defaults, replacement of All and removal use the configured option objects",
+      "FindService leaves the selected services unchanged when the removed option is absent",
       "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
       "search service filters by unselected key and case-insensitive label and emits the configured option",
       "Capitalize lowers the input and capitalizes only the first character",
@@ -2023,7 +2029,43 @@
       },
       {
         "projectName": "chromium",
-        "title": "search results gallery translates every column heading while keeping case values unchanged",
+        "title": "search results gallery translates the Text heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Number heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Date heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the DateTime heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Complex heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Label heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the FixedList heading while keeping case values unchanged",
         "feature": "search-results",
         "file": "tests/browser/search-results/search-results.spec.mjs"
       },
@@ -2897,7 +2939,7 @@
       "unconfigured feature service fails explicitly for all operations",
       "both alias directions use one provided feature service across parent and unshadowed child",
       "child provider shadowing creates a distinct feature service",
-      "directive releases the previous and final feature subscriptions",
+      "directive ignores previous feature emissions after rebinding and releases subscriptions",
       "directive releases the previous feature and clears its view if the next provider throws",
       "directive does not retain previous content when the new observable errors",
       "directive clears enabled content if the active feature stream later errors",
@@ -3862,6 +3904,7 @@
       "Condition parser migration contract evaluates collection paths and dynamic lists",
       "Case editor submission data contract clears empty complex values but retains collections and populated objects",
       "Case editor submission data contract selects callback or draft status according to callback outcome",
+      "Case editor submission data contract emits a successful event response when the after-submit callback is absent",
       "Case editor submission data contract clears the case flag snapshot after a successful event response",
       "Case editor submission data contract keeps persisted case flags available when a failed submission is retried",
       "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts",
@@ -3934,6 +3977,7 @@
       "Case event lifecycle preserves task context and answers after a validation submission failure until a successful retry",
       "Case event lifecycle preserves task context and answers after a warning submission failure until a successful retry",
       "Case event lifecycle preserves task context and answers after a transport submission failure until a successful retry",
+      "Case event lifecycle CaseEdit Toolkit migration parity emits submission when callback confirmation is absent",
       "Case event lifecycle retains the form for manual retry after task preflight failures and submits the case only once",
       "Case event lifecycle continues an optional event with no task when the explicit task disappeared",
       "Case event lifecycle selects the owned task independently of row order and absent identity aliases",
@@ -4117,6 +4161,7 @@
       "Event completion migration contract preserves first-page navigation and the invalid-page alert",
       "Case editor submission data contract reports a failed review-page navigation with the original error",
       "Case editor submission data contract reports failed confirmation navigation without resubmitting an accepted event",
+      "Case editor submission data contract emits the submitted event when an accepted callback response has no confirmation data",
       "Editor error summary accessibility renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings",
       "Editor error summary accessibility associates one heading for each generic or callback viewer error branch",
       "Condition parser migration contract matches multi-select values using the existing code-unit ordering",
@@ -4580,6 +4625,7 @@
       "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available",
       "Case editor submission data contract preserves a retained hidden scalar and restores nested values from the parent original data",
       "Case editor submission data contract runs the existing case-data sanitizers in order and includes the event token and warning choice",
+      "Case editor submission data contract submits a dynamic-list selection with its full option and available options",
       "Case event task cancellation clears stored completion context and emits successful continuation",
       "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route",
       "Case event task reassignment falls back to the matching judicial user when no caseworker is found",
