@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { basename, join } from 'node:path';
-import ts from 'typescript';
+import { join } from 'node:path';
 import { applicationInitial, applicationModules } from './production-graph.mjs';
 
 const coreSource = /hmcts-rpx-xui-core-lib-/;
