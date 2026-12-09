@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { cachedTranslations } from './cache.mjs';
 
-test('local gallery translates through its own synthetic service', async ({ page }) => {
+test('local gallery translates through its own synthetic service', async ({ page, baseURL }) => {
+  const galleryOrigin = new URL(baseURL).origin;
   const external = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).origin !== 'http://127.0.0.1:4307') external.push(request.url());
+    if (new URL(request.url()).origin !== galleryOrigin) external.push(request.url());
   });
   await page.goto('/translation');
   await expect(page.getByText('Local synthetic translation service')).toBeVisible();
@@ -20,10 +21,11 @@ test('local gallery translates through its own synthetic service', async ({ page
   expect(external).toEqual([]);
 });
 
-test('local gallery demonstrates a synthetic service failure', async ({ page }) => {
+test('local gallery demonstrates a synthetic service failure', async ({ page, baseURL }) => {
+  const galleryOrigin = new URL(baseURL).origin;
   const external = [];
   page.on('request', (request) => {
-    if (new URL(request.url()).origin !== 'http://127.0.0.1:4307') external.push(request.url());
+    if (new URL(request.url()).origin !== galleryOrigin) external.push(request.url());
   });
   await page.goto('/translation');
   await page.getByRole('link', { name: 'Try service failure' }).click();

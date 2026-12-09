@@ -11,6 +11,34 @@ import { sourceSnapshot } from '../scripts/evidence-source-snapshot.mjs';
 import { verifyHostIdentity } from './evidence-host/setup.mjs';
 
 const expected = { invocationId: 'synthetic-unique-invocation', sourceSha: 'source', sourceSnapshot: 'snapshot' };
+test('canonical browser configurations isolate gallery and cache host ports', () => {
+  const paths = ['browser', 'cache-upgrade', 'visual'].map(lane => new URL('./' + lane + '/playwright.config.mjs', import.meta.url).href);
+  const probe = [
+    'const [gallery, cache, visual] = await Promise.all(process.argv.slice(1).map(path => import(path).then(module => module.default)));',
+    'console.log(JSON.stringify({',
+    '  gallery: [gallery.use.baseURL, gallery.webServer.url],',
+    '  cache: [cache.use.baseURL, cache.webServer.url, cache.webServer.env?.CORE_HOST_PORT || process.env.CORE_HOST_PORT || "4414"],',
+    '  visual: [visual.use.baseURL, visual.webServer.url, visual.webServer.command.split(" ").at(-1)],',
+    '}));',
+  ].join('\n');
+  for (const { overrides, galleryPort, cachePort } of [
+    { overrides: {}, galleryPort: '4307', cachePort: '4414' },
+    { overrides: { CORE_HOST_PORT: '4537', CORE_CACHE_PORT: '4544' }, galleryPort: '4537', cachePort: '4544' },
+  ]) {
+    const actual = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', probe, ...paths], {
+      env: { ...process.env, CORE_HOST_PORT: '', CORE_CACHE_PORT: '', ...overrides },
+      encoding: 'utf8',
+    }));
+    const gallery = 'http://127.0.0.1:' + galleryPort;
+    const cache = 'http://127.0.0.1:' + cachePort;
+    assert.deepEqual(actual, {
+      gallery: [gallery, gallery],
+      cache: [cache, cache + '/?app=legacy', cachePort],
+      visual: [gallery, gallery, galleryPort],
+    });
+  }
+});
+
 test('requires matching invocation and source from the actual responding host', async t => {
   let current = expected;
   const server = createServer((_request, response) => response.end(JSON.stringify(current)));
