@@ -2384,7 +2384,10 @@
         },
         {
           "path": "src/common/models/xuiNode.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "fea0cb970d75338308e90f237f5cfcce10acd47ed0d0cacdfc67992efc49f8c8",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "rationale": "This group maps four source assertions: singleton export truthiness, auth-module export names, and default-authenticate behavior with authenticated and unauthenticated requests. The existing event/import group maps the unknown-import and proxyEvents assertions. The separate middleware-bootstrap candidate maps configure ordering, importer dispatch and session exports, but is not included in this branch; the full source file remains partially reconciled until that slice is integrated."
         },
         {
           "path": "src/common/util/arrayPatternMatch.spec.ts",
@@ -5929,6 +5932,60 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application wiring and external authentication services require separate consumer acceptance."
+      ]
+    },
+    {
+      "id": "node-xuinode-module-surface-and-default-auth-fallback",
+      "family": "node",
+      "contract": "Keep the exported XuiNode singleton truthy, expose the auth middleware module namespace through the lazy importer, and preserve the no-layer default authenticate responses.",
+      "legacy": [
+        {
+          "path": "src/common/models/xuiNode.class.spec.ts",
+          "runner": "Jest --env node at Node Lib master ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "fea0cb970d75338308e90f237f5cfcce10acd47ed0d0cacdfc67992efc49f8c8",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "scenarios": [
+            "xuiNode isTruthy",
+            "importMiddleware should return auth",
+            "defaultAuthenticate, fake authenticated",
+            "defaultAuthenticate, unauthenticated"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts xuiNode isTruthy" },
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts importMiddleware should return auth" },
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts defaultAuthenticate, fake authenticated" },
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts defaultAuthenticate, unauthenticated" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core's required Node tests directly assert the same four outcomes. The auth import checks namespace exports only; the two fallback-auth cases instantiate XuiNode without configured middleware. In the inspected consumer checkouts, MC/Webapp, MO and AO still depend on @hmcts/rpx-xui-node-lib (versions 2.30.26, 2.30.34 and 2.30.16) and configure its middleware; MO and AO also expose xuiNode.authenticate. Thus these Core unit tests do not certify the configured external OIDC/S2S providers, real session persistence, or consumer adoption.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/models/xuiNode.class.spec.ts",
+        "projects/core-lib/node/server/common/models/xuiNode.class.ts",
+        "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts",
+        "projects/core-lib/node/server/auth/index.ts",
+        "projects/core-lib/node/server/session/index.ts",
+        "rpx-xui-webapp@ffedc9fad762 (local): api/auth/index.ts and api/application.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.26",
+        "rpx-xui-manage-organisations@772e08f997c7 (local): api/auth/index.ts and api/lib/middleware/auth.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.34",
+        "rpx-xui-approve-org@a382870ef813 (local): api/application.ts and api/routes.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.16"
+      ],
+      "owner": {
+        "role": "Node middleware capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The singleton truthiness assertion is a smoke check and proves no additional API contract.",
+        "The auth import test checks exported names only; it does not exercise OIDC, OAuth2, S2S credentials or provider behavior.",
+        "The defaultAuthenticate tests cover only the no-middleware fallback. Actual MC/Webapp, MO and AO integration configures the legacy NodeLib middleware, which remains in those checked-out consumers.",
+        "No Core Node entry import was found in the inspected MC/Webapp, MO or AO source checkouts; consumer adoption is not demonstrated.",
+        "The session export and middleware-bootstrap source mapping is in a separate candidate and is not claimed as merged by this branch.",
+        "Consumer adoption, external authentication/session behavior, and owner acceptance remain open."
       ]
     },
     {
