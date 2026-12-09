@@ -518,7 +518,7 @@
           "disposition": "mapped",
           "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
           "caseInventory": { "active": 13, "skipped": 0 },
-          "rationale": "A Core service contract maps request forwarding, prefix-overlap retention, and exact assigned-ID filtering for one string, one array value, and multiple array values. Eight active source scenarios remain unmapped; see the ledger group."
+          "rationale": "The three FindAPerson ledger entries cross-reference all 13 active source scenarios. They cover construction, judicial search and exact assigned-ID filtering, and caseworker requests, mapping and current-user retention. Consumer integration and owner acceptance remain open."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
@@ -4178,7 +4178,7 @@
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This maps one active source case; three other source cases remain unassessed.",
+      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This row maps the constructor smoke scenario.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/find-person/find-person.test.mjs",
@@ -4191,7 +4191,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Three other scenarios in the source service spec remain unassessed; broader consumer integration and acceptance remain open."
+        "Broader consumer integration and acceptance remain open."
       ]
     },
     {
@@ -14194,6 +14194,52 @@
       "gaps": ["Real application imports, integration behavior, deployed evidence and human accessibility acceptance remain outstanding."]
     },
     {
+      "id": "common-find-person-caseworker-search",
+      "family": "common",
+      "contract": "FindAPersonService forwards specific caseworker requests, maps caseworkers to people, and retains the current user when filtering by role.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
+          "caseInventory": {
+            "active": 13,
+            "skipped": 0
+          },
+          "scenarios": [
+            "find specific caseworkers",
+            "should change caseworkers to people",
+            "should not filter out current user "
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "find-person requests specific caseworkers and preserves role mapping and current-user retention"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "The required unit check verifies the endpoint and request body, full Person shape and order for all roles and the source role-filter cases, plus name filtering and current-user retention across the Legal Operations, CTSC and Admin searches.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+        "tests/find-person/find-person.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Broader consumer integration and acceptance remain open."
+      ]
+    },
+    {
       "id": "common-find-person-exact-assigned-id-filtering",
       "family": "common",
       "contract": "FindAPersonService forwards search options and excludes exact assigned judicial IDs while retaining prefix-overlapping IDs.",
@@ -14233,9 +14279,7 @@
       "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Specific caseworker lookup remains unmapped.",
-        "Caseworker-to-person mapping remains unmapped.",
-        "Current-user retention remains unmapped."
+        "Broader consumer integration and acceptance remain open."
       ]
     },
     {

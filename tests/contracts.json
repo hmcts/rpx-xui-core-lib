@@ -87,6 +87,7 @@
       "selection during an active lookup closes options and cancels its response",
       "find-person overlapping caseworker requests retain their own assigned-user filters",
       "find-person preserves public mapping state and role precedence",
+      "find-person requests specific caseworkers and preserves role mapping and current-user retention",
       "find-person preserves empty results and forwards request failures",
       "find-person explicit injection alias shares a service and child override stays distinct",
       "find-person snapshots an assigned-user array before a judicial response",
