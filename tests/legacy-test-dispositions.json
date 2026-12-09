@@ -2556,6 +2556,14 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "two errors have one unique described-by target",
+            "file": "tests/browser/gov-input/gov-input.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "fieldset exposes its legend, hint and projected content",
             "file": "tests/browser/gov-date/gov-date.spec.mjs"
           }
@@ -2637,6 +2645,14 @@
         }
       ],
       "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "date errors describe the correct fieldset without duplicate or missing targets",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
+        },
         { "lane": "unit", "id": "date preserves legacy required and optional empty-value validation" },
         {
           "lane": "browser",
