@@ -1330,7 +1330,7 @@
       "feature": "Reference data requests and cache",
       "contracts": {
         "refDataUnit": [
-          "reference data HTTP endpoints and encoded service-code parameter match the source",
+          "reference data preserves GET endpoints, populated responses and encoded service-code parameters",
           "reference data shares duplicate codes, retains input order and reuses successful cache",
           "reference data service-code errors return an empty fallback and retry on next use",
           "reference data direct region stream propagates errors and retries on a later subscription",
@@ -3748,7 +3748,9 @@
           "user selection stops emitting when the component is destroyed",
           "sharing supplies a label when the consumer does not provide one",
           "user lookup tolerates a user list that has not loaded yet",
-          "user lookup refreshes the current query when users arrive"
+          "user lookup refreshes the current query when users arrive",
+          "user select displays a full name and email label",
+          "user select filters one matching name and clears an empty query"
         ],
         "browser": [
           {

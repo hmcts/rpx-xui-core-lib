@@ -51,8 +51,13 @@
         },
         {
           "path": "e2e/src/advanced-filter.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "rationale": "Maps the one pinned session-reload and isolation scenario. The other eleven source scenarios have not been reconciled in this slice."
         },
         {
           "path": "e2e/src/app.spec.ts",
@@ -357,8 +362,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b6d7287d201ff5d86d53c634af1891a993d7f472bc650a46ade31e6a93f518e5",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "All four active source assertions map to the Core UserSelect public class: construction and exact display label, one matching user among three choices, and an empty query returning no results. Direct unit and rendered UI evidence are named in common-user-select-component-parity. Consumer adoption and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts",
@@ -386,13 +393,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkbox/gov-uk-checkbox.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8d04838751a75f4894ac64a273e5a61dc41b64ac86e0137418459b062f76077d",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both source smoke assertions map to a rendered standalone Core checkbox entry; source pin and exact scenario links are in common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkboxes/gov-uk-checkboxes.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8e0a498f7a23a91f68ba3e386edf56744cd0b29b4df0ef1eb1efc7d1a68d8e1a",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The source only asserts component creation; rendered Core checkbox-group behavior is covered in the registered GOV controls browser contract. See common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-date/gov-uk-date.component.spec.ts",
@@ -438,13 +449,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radio/gov-uk-radio.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "c30cb6cb519f61078a61b2339943631054ffa6c347a954c3a45cc11723ae3c28",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both source smoke assertions map to a rendered standalone Core radio entry and its bound reactive value. See common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radios/gov-uk-radios.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "f751304eef56e6910f92f9dd0309125f0373cc1bc9611bcf32cd7c6452c2c5ae",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "The source's component and `.govuk-radios` wrapper assertions map to registered Core radio group behavior with an exact visible wrapper assertion. See common-gov-radio-checkbox-controls."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-select/gov-uk-select.component.spec.ts",
@@ -463,8 +478,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "62a23439b801a441ebba6c66afc8b8adb8db360f62510a40fb510dbc42139c20",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "rationale": "Mapped in commonlib-banner-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-error-summary/hmcts-error-summary.component.spec.ts",
@@ -472,13 +489,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "7b1693008f0fa1b5398c873334ea8538874401af259ba6380a7d9a557701a382",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Mapped in commonlib-identity-bar-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Mapped in commonlib-main-wrapper-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-pagination/hmcts-pagination.component.spec.ts",
@@ -486,13 +507,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Mapped in commonlib-primary-navigation-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "3a8a8f70157e4a38aa9375f5042ecc94144096005246571e5250df5b8b4c17e2",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "rationale": "Mapped in commonlib-sub-navigation-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/directives/remove-host.directive.spec.ts",
@@ -570,8 +595,12 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/locations/location.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "fde0b4817a70e8bf8959091059b31ffb8463eebde21b6a986328aa12aaf23662",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
@@ -579,8 +608,12 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d477f62cb52cc5d01ea90ff5404a115bf4cd3330b0c14524c55b1600467b3a41",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data.service.spec.ts",
@@ -3028,6 +3061,61 @@
       "gaps": [
         "Consuming-application acceptance of GOV select behavior remains pending."
       ]
+    },
+    {
+      "id": "common-gov-radio-checkbox-controls",
+      "family": "common",
+      "contract": "The migrated GOV.UK radio and checkbox entries render their native controls and bind user selection to their supplied reactive controls; the radio-group entry renders the GOV.UK radios wrapper.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radio/gov-uk-radio.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "c30cb6cb519f61078a61b2339943631054ffa6c347a954c3a45cc11723ae3c28",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have input element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-radios/gov-uk-radios.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "f751304eef56e6910f92f9dd0309125f0373cc1bc9611bcf32cd7c6452c2c5ae",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have input element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkbox/gov-uk-checkbox.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "8d04838751a75f4894ac64a273e5a61dc41b64ac86e0137418459b062f76077d",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["should create", "should have input element"]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-checkboxes/gov-uk-checkboxes.component.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "8e0a498f7a23a91f68ba3e386edf56744cd0b29b4df0ef1eb1efc7d1a68d8e1a",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should create"]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "the standalone GOV.UK radio entry binds the configured radio to its reactive control", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } }
+      ],
+      "scenarioMappings": [
+        { "legacy": "should create", "source": "gov-uk-radio/gov-uk-radio.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "the standalone GOV.UK radio entry binds the configured radio to its reactive control", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should have input element", "source": "gov-uk-radio/gov-uk-radio.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "the standalone GOV.UK radio entry binds the configured radio to its reactive control", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should create", "source": "gov-uk-radios/gov-uk-radios.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should have input element", "source": "gov-uk-radios/gov-uk-radios.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should create", "source": "gov-uk-checkbox/gov-uk-checkbox.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should have input element", "source": "gov-uk-checkbox/gov-uk-checkbox.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } },
+        { "legacy": "should create", "source": "gov-uk-checkboxes/gov-uk-checkboxes.component.spec.ts", "core": { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/gov-checkbox", "@hmcts/rpx-xui-core-lib/ui/gov-checkboxes", "@hmcts/rpx-xui-core-lib/ui/gov-radio", "@hmcts/rpx-xui-core-lib/ui/gov-radios"],
+      "disposition": "redesign",
+      "rationale": "All seven pinned source smoke assertions are linked to real Core rendered assertions. The source suite only checks creation and generic input or wrapper presence; Core additionally proves selection and reactive control updates. The radio wrapper is asserted directly. This establishes synthetic Core gallery coverage only and does not establish application adoption. Core-generated IDs, identity-based native radio names and accessibility associations remain Core behavior; no source-equivalence claim is made for those implementation details.",
+      "evidence": ["https://github.com/hmcts/rpx-xui-common-lib/tree/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components", "tests/browser/gov-controls/gov-controls.spec.mjs", "apps/test-host/gov-controls.ts", "tests/contracts.json", "tests/feature-evidence-map.json"],
+      "owner": { "role": "CommonLib GOV.UK controls maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Consumer application adoption and owner acceptance remain pending."]
     },
     {
       "id": "common-radio-aggregate",
@@ -10813,6 +10901,277 @@
       ]
     },
     {
+      "id": "commonlib-main-wrapper-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib main-wrapper assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have the govuk-main-wrapper element",
+            "should have the back link when the backlink is available",
+            "should have the title when title value is assigned"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "HMCTS main wrapper translates its shell, projects content, and follows its back link" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "main wrapper preserves content, title, banner, error and action contracts" }
+        },
+        {
+          "lane": "package",
+          "id": "package.hmcts-main-wrapper-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-main-wrapper"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core has rendered coverage for the main shell, content, title and back link; the focused browser assertion verifies the source .govuk-main-wrapper selector. Broader source behavior and consumer acceptance are not claimed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts",
+        "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Component creation is represented through rendered behavior.",
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-primary-navigation-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib primary-navigation assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have the hmcts-primary-navigation element"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "primary navigation is login-gated, labelled, translated and route-aware" }
+        },
+        {
+          "lane": "package",
+          "id": "package.hmcts-primary-navigation-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core browser coverage exercises the primary-navigation element, login visibility, route links and translation; component creation is not claimed as a separate behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
+        "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-sub-navigation-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib sub-navigation assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "3a8a8f70157e4a38aa9375f5042ecc94144096005246571e5250df5b8b4c17e2",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have the hmcts-sub-navigation element",
+            "should display text"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "sub-navigation exposes its label, active page, item links and roundel" }
+        },
+        {
+          "lane": "package",
+          "id": "package.hmcts-sub-navigation-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-sub-navigation"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core browser coverage verifies rendered sub-navigation, its label and item text, active page, links and roundel.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts",
+        "tests/browser/hmcts-shell/hmcts-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-banner-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib banner assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "62a23439b801a441ebba6c66afc8b8adb8db360f62510a40fb510dbc42139c20",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should create banner with css class of its type",
+            "should display title if it exists & have class of its type",
+            "shouldn't display title if it does not exist",
+            "should display message",
+            "should display message in bold if messageBoldText",
+            "should display assistive text in the message container",
+            "should display icon if iconMessage (only display one) & it should match type class",
+            "should display icon if iconMessage and only display one"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "banner renders and removes the configured success message and icon" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "main wrapper preserves content, title, banner, error and action contracts" }
+        },
+        {
+          "lane": "package",
+          "id": "package.commonlib-primitives-types"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/banner"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core rendered coverage verifies icon, message, title text and its type class; the focused test toggles the title away while keeping the banner visible and checks the assistive type text. Both source icon-count cases are retained: one also checks the icon type class, while the count assertion overlaps. They do not establish two distinct count behaviors.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-identity-bar-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib identity-bar assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "7b1693008f0fa1b5398c873334ea8538874401af259ba6380a7d9a557701a382",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should not display identity bar if no content is provided",
+            "should display identity bar if content is provided",
+            "should display name"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "identity bar translates the supplied name and disappears when the identity is cleared" }
+        },
+        {
+          "lane": "package",
+          "id": "package.commonlib-primitives-types"
+        },
+        {
+          "lane": "package",
+          "id": "package.commonlib-primitives-graphs"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-identity-bar"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core browser coverage verifies absence before identity is set, visible identity name, translation and disappearance after identity is cleared.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts",
+        "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
       "id": "common-cookie-banner-consent-and-analytics",
       "family": "common",
       "contract": "Cookie banner accepts or rejects consent, persists the decision for one year, controls optional Dynatrace activation, and remains safe when no browser window is available.",
@@ -15338,6 +15697,43 @@
       "gaps": ["The synthetic host does not establish real consumer wiring, backend persistence or human accessibility acceptance."]
     },
     {
+      "id": "common-user-select-component-parity",
+      "family": "common",
+      "contract": "UserSelect formats a person's first and last name with email and filters a typed first-name query to its matching user, returning no matches for an empty query.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "b6d7287d201ff5d86d53c634af1891a993d7f472bc650a46ade31e6a93f518e5",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "component constructs",
+            "displayValue formats first name, last name and email",
+            "filtering a name query returns exactly the matching user from three choices",
+            "an empty query returns no users"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "user select displays a full name and email label" },
+        { "lane": "unit", "id": "user select filters one matching name and clears an empty query" },
+        { "lane": "editorUnit", "id": "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/share-case"],
+      "disposition": "redesign",
+      "rationale": "The Core unit cases exercise the public UserSelect class with the pinned three-person fixture, assert the exact formatted label, one case-insensitive name match and no results for an empty query. The rendered Angular contract verifies the formatted option label and clearing the visible list. This is component behavior parity only; it does not claim full ShareCase consumer adoption.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
+        "projects/core-lib/case/share-case/user-select.component.ts",
+        "tests/case-sharing/share-case.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib case-sharing maintainers and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Real consumer wiring, data source behavior and owner acceptance remain separate adoption gates."]
+    },
+    {
       "id": "common-share-case-continuation-scenario-parity",
       "family": "common",
       "contract": "ShareCase validates user changes and case assignment state before allowing the user to continue to confirmation.",
@@ -16370,6 +16766,153 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-advanced-filter-session-isolation",
+      "family": "common",
+      "contract": "Persist the selected filter in the current session and restore it on reload. Isolate other keys and new browser sessions.",
+      "legacy": [
+        {
+          "path": "e2e/src/advanced-filter.spec.ts",
+          "runner": "Playwright at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 12 active, 0 skipped",
+          "sourceSpecSha256": "9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "session settings reload while another session or key inherits nothing"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter session persistence restores a changed selection after reload",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter",
+        "@hmcts/rpx-xui-core-lib/ui/filter-state"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core browser gallery exercises actual GenericFilter and FilterService with the browser session store, two config IDs, and a fresh context. It verifies the saved family preference still restores when returning to the primary key.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
+        "apps/test-host/generic-filter.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib GenericFilter maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Eleven other pinned advanced-filter scenarios remain outside this mapping.",
+        "The synthetic configuration does not exercise a deployed consumer or approve a provider cutover."
+      ]
+    },
+    {
+      "id": "common-location-service-http",
+      "family": "common",
+      "contract": "The location service forwards the caller's POST criteria and preserves the exact legacy GET query and the returned records.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/locations/location.service.spec.ts",
+          "runner": "Jasmine at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 3 active, 0 skipped",
+          "sourceSpecSha256": "fde0b4817a70e8bf8959091059b31ffb8463eebde21b6a986328aa12aaf23662",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should POST all location criteria to the supplied URL",
+            "should GET locations with the exact service, type and search query"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "locationUnit",
+          "id": "locations POST retains caller URL, request body and response ordering"
+        },
+        {
+          "lane": "locationUnit",
+          "id": "locations GET preserves source query interpolation and response"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/locations"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core resolves the public service through Angular dependency injection and uses HttpTestingController to assert the request method, exact URL, and non-empty response. Location POST also asserts the service-code and bookable request fields.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/locations/location.service.spec.ts",
+        "tests/locations/location.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib reference data maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "common-ref-data-access-http",
+      "family": "common",
+      "contract": "The reference-data service resolves through Angular DI and returns the service and region records from the exact legacy GET endpoints.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
+          "runner": "Jasmine at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 3 active, 0 skipped",
+          "sourceSpecSha256": "d477f62cb52cc5d01ea90ff5404a115bf4cd3330b0c14524c55b1600467b3a41",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "getServices should return an observable of RefDataHMCTSService[]",
+            "getRegions should return an observable of RefDataRegion[]"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "refDataUnit",
+          "id": "reference data preserves GET endpoints, populated responses and encoded service-code parameters"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/ref-data"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core resolves the public service through Angular dependency injection and uses HttpTestingController to assert the services and regions GET URLs, methods and populated responses. The same Core test also checks location lookup and service-code encoding beyond these three pinned Jasmine cases.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
+        "tests/ref-data/ref-data.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib reference data maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer routing, endpoint availability and consumer acceptance remain open."
       ]
     }
   ]

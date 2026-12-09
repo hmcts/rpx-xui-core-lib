@@ -7,13 +7,19 @@ test('banner renders and removes the configured success message and icon', async
   const banner = page.locator('xuilib-hmcts-banner');
   const successBanner = banner.locator('.hmcts-banner--success');
   await expect(successBanner).toBeVisible();
+  await expect(banner.locator('.hmcts-banner-title--success')).toHaveText('Update');
   await expect(successBanner).toHaveCSS('border-top-width', '5px');
   await expect(successBanner).toHaveCSS('border-top-color', 'rgb(0, 112, 60)');
   await expect(successBanner).toHaveCSS('color', 'rgb(0, 112, 60)');
   await expect(banner.locator('.hmcts-banner__message')).toHaveCSS('font-size', '19px');
   await expect(banner.locator('.hmcts-banner__icon--success')).toBeVisible();
+  await expect(banner.locator('.hmcts-banner__icon--success')).toHaveCount(1);
+  await expect(banner.locator('.hmcts-banner__assistive')).toHaveText('success');
   await expect(banner).toContainText('Saved');
-  await page.getByRole('button', { name: 'Toggle banner' }).click();
+  await page.getByRole('button', { name: 'Toggle banner title' }).click();
+  await expect(banner.locator('.hmcts-banner-title')).toHaveCount(0);
+  await expect(successBanner).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle banner', exact: true }).click();
   await expect(banner.locator('.hmcts-banner')).toHaveCount(0);
 });
 
