@@ -3539,6 +3539,22 @@
           {
             "projectName": "chromium",
             "title": "unlinks only the selected case after requiring a selection to continue"
+          },
+          {
+            "projectName": "chromium",
+            "title": "proposes and removes a linked case with exact case and reason data"
+          },
+          {
+            "projectName": "chromium",
+            "title": "requires a valid reference, a reason and Other comments before proposing a case link"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reports an unavailable case link and recovers after a successful lookup"
+          },
+          {
+            "projectName": "chromium",
+            "title": "rejects self links and duplicate links without changing the proposed case payload"
           }
         ]
       }

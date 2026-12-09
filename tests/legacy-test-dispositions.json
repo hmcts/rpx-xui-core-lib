@@ -846,13 +846,23 @@
         },
         {
           "path": "playwright_tests/tests/linked-case-writer.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The exact pinned scenarios are linked to required Chromium behavior in toolkit-linked-case-writer-workflow. The transport is synthetic.",
+          "sourceSpecSha256": "63f1e156720aa8f48f3f73ae91c4c23768d1adac157f5f1768a74ffbdc0f978b",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/linked-case-writer.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The exact pinned scenarios are linked to required Chromium behavior in toolkit-linked-case-writer-workflow. The transport is synthetic.",
+          "sourceSpecSha256": "c3cf5165e1efe67f4d2c4dbae1fdbe144f50e13bb9811c82751f798ab49aa326",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/tests/linked-cases-workflow.spec.ts",
@@ -16093,6 +16103,176 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-linked-case-writer-workflow",
+      "family": "toolkit",
+      "contract": "Preserve proposed and persisted case-link selection, exact reason payload, correction, removal and failed lookup recovery.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/linked-case-writer.positive.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "c3cf5165e1efe67f4d2c4dbae1fdbe144f50e13bb9811c82751f798ab49aa326",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "proposes a case with an exact reference and reason, then removes it"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "proposes a case with an exact reference and reason, then removes it",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "proposes and removes a linked case with exact case and reason data",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/linked-case-writer.negative.spec.ts",
+          "runner": "Pinned Toolkit Playwright source at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "63f1e156720aa8f48f3f73ae91c4c23768d1adac157f5f1768a74ffbdc0f978b",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "requires a persisted link selection, allows correction and reverses deselection",
+            "rejects invalid references and missing reasons, then accepts correction",
+            "reports an unavailable case lookup and accepts a corrected reference",
+            "rejects self and duplicate links without changing the proposed payload"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "requires a persisted link selection, allows correction and reverses deselection",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "unlinks only the selected case after requiring a selection to continue",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ]
+            },
+            {
+              "sourceScenario": "rejects invalid references and missing reasons, then accepts correction",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "requires a valid reference, a reason and Other comments before proposing a case link",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ]
+            },
+            {
+              "sourceScenario": "reports an unavailable case lookup and accepts a corrected reference",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "reports an unavailable case link and recovers after a successful lookup",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ]
+            },
+            {
+              "sourceScenario": "rejects self and duplicate links without changing the proposed payload",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "rejects self links and duplicate links without changing the proposed case payload",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "proposes and removes a linked case with exact case and reason data",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "unlinks only the selected case after requiring a selection to continue",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "requires a valid reference, a reason and Other comments before proposing a case link",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "reports an unavailable case link and recovers after a successful lookup",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "rejects self links and duplicate links without changing the proposed case payload",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/linked-cases-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Chromium exercises the actual LinkCasesComponent, linked-case state service and reason renderer with in-memory jurisdiction and lookup responses. The unlink host verifies the emitted navigation result before selection, after selection, and after deselection. No CCD case data or live transport is used.",
+      "evidence": [
+        "tests/editor/linked-case-writer-host.ts",
+        "tests/editor/linked-cases-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit linked-case capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The test host substitutes lookup responses and does not run the consuming application, deploy a provider, or write the proposed case link to CCD. Approval and consuming application acceptance remain open."
       ]
     }
   ]

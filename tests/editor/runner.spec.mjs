@@ -114,13 +114,126 @@ test('unlinks only the selected case after requiring a selection to continue', a
   await continueButton.click();
   await expect(page.locator('#unlink-cases-error')).toContainText('Select a case to unlink before continuing');
 
-  await page.getByLabel('Second case 5555-6666-7777-8888').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().event))
+    .toMatchObject({ navigateToNextPage: false });
+
+  const target = page.getByLabel('Second case 5555-6666-7777-8888');
+  await target.check();
   await continueButton.click();
 
   await expect(page.locator('#unlink-cases-error')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().selected)).toEqual(['5555666677778888']);
   await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().cases
     .filter(link => link.unlink).map(link => link.caseReference))).toEqual(['5555666677778888']);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().event))
+    .toMatchObject({ navigateToNextPage: true, errorMessages: [] });
+
+  await target.uncheck();
+  await continueButton.click();
+  await expect(page.locator('#unlink-cases-error')).toContainText('Select a case to unlink before continuing');
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().selected)).toEqual([]);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().event))
+    .toMatchObject({ navigateToNextPage: false });
+});
+
+test('proposes and removes a linked case with exact case and reason data', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  await page.getByRole('textbox', { name: 'Enter case reference' }).fill('2222-3333-4444-5555');
+  await page.getByRole('checkbox', { name: 'Case consolidated' }).check();
+  await page.getByRole('button', { name: 'Propose case link' }).click();
+
+  const row = page.getByRole('row', { name: /Related evidence case/ });
+  await expect(row).toContainText('Case consolidated');
+  const state = await page.evaluate(() => globalThis.readLinkedCaseWriterState());
+  expect(state.lookups).toEqual(['2222333344445555']);
+  expect(state.payload).toEqual([{
+    id: '2222333344445555',
+    value: {
+      CaseReference: '2222333344445555',
+      CaseType: 'TestCase',
+      CreatedDateTime: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}$/),
+      ReasonForLink: [{ value: { Reason: 'CLRC015', OtherDescription: '' } }]
+    }
+  }]);
+  await row.getByRole('button', { name: 'Remove' }).click();
+  await expect(row).toHaveCount(0);
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState().payload)).toEqual([]);
+});
+
+test('requires a valid reference, a reason and Other comments before proposing a case link', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  const reference = page.getByRole('textbox', { name: 'Enter case reference' });
+  const propose = page.getByRole('button', { name: 'Propose case link' });
+
+  await reference.fill('123');
+  await propose.click();
+  await expect(page.locator('.govuk-error-message')).toHaveCount(2);
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({ payload: [], lookups: [] });
+  await reference.fill('2222333344445555');
+  await page.getByRole('checkbox', { name: 'Other', exact: true }).check();
+  await propose.click();
+  await expect(page.locator('#other-description-char-limit-error .govuk-error-message')).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({ payload: [], lookups: [] });
+
+  await page.getByRole('textbox', { name: 'Comments' }).fill('Shared evidence');
+  await propose.click();
+  await expect(page.getByRole('row', { name: /Related evidence case/ })).toContainText('Other - Shared evidence');
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState().payload)).toMatchObject([
+    { value: { CaseReference: '2222333344445555', ReasonForLink: [{ value: { Reason: 'CLRC099', OtherDescription: 'Shared evidence' } }] } }
+  ]);
+});
+
+test('reports an unavailable case link and recovers after a successful lookup', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  const reference = page.getByRole('textbox', { name: 'Enter case reference' });
+  const propose = page.getByRole('button', { name: 'Propose case link' });
+
+  await reference.fill('9999888877776666');
+  await page.getByRole('checkbox', { name: 'Case consolidated' }).check();
+  await propose.click();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({
+    event: { navigateToNextPage: false, errorMessages: [{ fieldId: 'caseNumber' }] },
+    lookups: ['9999888877776666'],
+    payload: []
+  });
+  await reference.fill('2222333344445555');
+  await propose.click();
+  await expect(page.getByRole('row', { name: /Related evidence case/ })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({
+    event: { errorMessages: [] },
+    lookups: ['9999888877776666', '2222333344445555']
+  });
+});
+
+test('rejects self links and duplicate links without changing the proposed case payload', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  const reference = page.getByRole('textbox', { name: 'Enter case reference' });
+  const propose = page.getByRole('button', { name: 'Propose case link' });
+  const reason = page.getByRole('checkbox', { name: 'Case consolidated' });
+  const row = page.getByRole('row', { name: /Related evidence case/ });
+  await reference.fill('1111-2222-3333-4444');
+  await reason.check();
+  await propose.click();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({
+    event: { navigateToNextPage: false, errorMessages: [{ fieldId: 'caseNumber' }] }, payload: [], lookups: []
+  });
+
+  await reference.fill('2222333344445555');
+  await propose.click();
+  await expect(row).toBeVisible();
+  const payload = await page.evaluate(() => globalThis.readLinkedCaseWriterState().payload);
+  await reference.fill('2222-3333-4444-5555');
+  await reason.check();
+  await propose.click();
+  await expect(page.locator('.govuk-error-message')).toBeVisible();
+  await expect(row).toHaveCount(1);
+  const state = await page.evaluate(() => globalThis.readLinkedCaseWriterState());
+  expect(state.payload).toEqual(payload);
+  expect(state.lookups).toEqual(['2222333344445555']);
 });
 
 test('opens the datetime calendar with the keyboard', async ({ page }) => {

@@ -21,6 +21,7 @@ import { createFileViewReadHost } from './file-view-read-host';
 import { createWizardSubmissionHost, readWizardSubmissionState, holdWizardSubmission, completeWizardSubmission } from './wizard-submission-host';
 import { createDocumentViewerHost, destroyDocumentViewerHost, failDocumentViewerCaseView, readDocumentViewerRequestCount, resolveDocumentViewerCaseView } from './document-viewer-host';
 import { createCasePrinterHost } from './case-printer-host';
+import { createLinkedCaseWriterHost, readLinkedCaseWriterState } from './linked-case-writer-host';
 
 @NgModule({ providers: [provideZonelessChangeDetection()] })
 class ZonelessHostTestingModule {}
@@ -32,6 +33,8 @@ getTestBed().initTestEnvironment([BrowserTestingModule, ZonelessHostTestingModul
 });
 
 Object.assign(globalThis, {
+  createLinkedCaseWriterHost,
+  readLinkedCaseWriterState,
   createWizardSubmissionHost,
   readWizardSubmissionState,
   holdWizardSubmission,
