@@ -4132,6 +4132,46 @@
       "gaps": []
     },
     {
+      "id": "common-find-person-constructor-smoke",
+      "family": "common",
+      "contract": "FindAPersonService constructs successfully and supports its public search behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+          "runner": "Jasmine via Angular CLI at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
+          "scenarios": [
+            "should be Truthy"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "find-person preserves empty results and forwards request failures"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This maps one active source case; three other source cases remain unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+        "tests/find-person/find-person.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Three other scenarios in the source service spec remain unassessed; broader consumer integration and acceptance remain open."
+      ]
+    },
+    {
       "id": "translation-pipe-instance-lifecycle",
       "family": "translation",
       "contract": "Each public pipe follows the latest stream, marks for asynchronous changes, releases replaced streams and disposes its own active subscription.",
@@ -14044,9 +14084,13 @@
           "scenarios": [
             "find search",
             "find search should not filter out single partially matching assigned user if passed as a string",
+            "find search should not filter out single non-matching assigned user if passed as a string",
+            "find search should not filter out single partially matching assigned user if passed as an array of strings",
+            "find search should not filter out single partially matching assigned user if passed as an array of strings",
             "find search should filter out single matching assigned user if passed as a string",
             "find search should filter out single matching assigned user if passed as an array of strings",
-            "find search should filter out multiple matching assigned users if passed as an array of strings"
+            "find search should filter out multiple matching assigned users if passed as an array of strings",
+            "find search should not filter out multiple non-matching assigned users if passed as a list of strings"
           ]
         }
       ],
@@ -14058,7 +14102,7 @@
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-person"],
       "disposition": "reuse",
-      "rationale": "The Core assertion verifies the endpoint and exact searchOptions body, excludes a single exact string ID, excludes one exact array ID and multiple array IDs, and retains a prefix-overlapping ID. It maps only the five named source scenarios.",
+      "rationale": "The Core assertion verifies the endpoint and exact searchOptions body, excludes exact scalar and array IDs, retains prefix-overlapping IDs for scalar and mixed arrays, preserves results for non-matching scalar and comma-separated IDs, and filters multiple exact array IDs. The duplicate source title is retained twice because the pinned cases use distinct assigned arrays ['12','130'] and ['12','124'].",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/find-person/find-person.test.mjs",
@@ -14067,11 +14111,6 @@
       "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The construction assertion ('should be Truthy') remains unmapped.",
-        "A single non-matching assigned ID string ('130') remains untested.",
-        "The mixed assigned array ['12','130'] remains untested.",
-        "The mixed assigned array ['12','124'] remains untested.",
-        "The non-matching comma-separated assigned IDs ('130, 131') remain untested.",
         "Specific caseworker lookup remains unmapped.",
         "Caseworker-to-person mapping remains unmapped.",
         "Current-user retention remains unmapped."
