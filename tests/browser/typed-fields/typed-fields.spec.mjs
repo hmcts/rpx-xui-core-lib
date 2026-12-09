@@ -3,9 +3,9 @@ import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/fo
 
 test.afterEach(finishPageDiagnostics);
 
-async function openFields(page) {
+async function openFields(page, query = '') {
   collectPageDiagnostics(page);
-  await page.goto('/typed-fields');
+  await page.goto(`/typed-fields${query}`);
   // The lazy gallery bootstrap continues after document load.
   await expect(page.getByRole('heading', { name: 'Typed case editing', exact: true })).toBeVisible({ timeout: 30_000 });
 }
@@ -80,3 +80,64 @@ test('typed choices distinguish a valid negative answer from missing mandatory s
   await expect(page.getByTestId('typed-validity')).toHaveText('VALID');
   await submission(page, { ...initial, route: 'b', options: ['a'] });
 });
+
+test('typed dynamic choices bind source options and preserve selected option objects', async ({ page }) => {
+  await openFields(page, '?mode=dynamic');
+  const list = page.getByRole('combobox', { name: 'Dynamic list', exact: true });
+  const radios = page.locator('ccd-write-dynamic-radio-list-field');
+  const radio = radios.getByRole('radio', { name: 'Two', exact: true });
+  const multi = page.getByRole('group', { name: 'Dynamic multi', exact: true });
+
+  await list.selectOption({ label: 'Two' });
+  await radio.check();
+  await multi.getByRole('checkbox', { name: 'One', exact: true }).check();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({
+    'Dynamic list': 'two',
+    'Dynamic radio': 'two',
+    'Dynamic multi': [{ code: 'one', label: 'One' }]
+  });
+
+  await multi.getByRole('checkbox', { name: 'Two', exact: true }).check();
+  await multi.getByRole('checkbox', { name: 'One', exact: true }).uncheck();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [{ code: 'two', label: 'Two' }] });
+  await multi.getByRole('checkbox', { name: 'Two', exact: true }).uncheck();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [] });
+  await radios.getByRole('radio', { name: 'One', exact: true }).check();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic radio': 'one' });
+});
+
+test('typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection', async ({ page }) => {
+  await openFields(page, '?mode=dynamic');
+  const list = page.getByRole('combobox', { name: 'Dynamic list', exact: true });
+  await expect(list).toHaveClass(/ng-invalid/);
+
+  await list.selectOption({ label: 'One' });
+  await expect(list).toHaveClass(/ng-valid/);
+  await list.selectOption({ label: '--Select a value--' });
+  await expect(list).toHaveClass(/ng-invalid/);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic list': null });
+
+  await list.selectOption({ label: 'Two' });
+  await expect(list).toHaveClass(/ng-valid/);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic list': 'two' });
+});
+
+for (const source of ['formatted', 'explicit']) {
+  test(`typed dynamic multi-select restores ${source} option data and edits full values`, async ({ page }) => {
+    await openFields(page, `?mode=dynamic&dynamic-multi=${source}`);
+    const multi = page.getByRole('group', { name: 'Dynamic multi', exact: true });
+    const one = multi.getByRole('checkbox', { name: 'One', exact: true });
+    const two = multi.getByRole('checkbox', { name: 'Two', exact: true });
+    const initialCode = source === 'formatted' ? 'one' : 'two';
+    const initialLabel = source === 'formatted' ? 'One' : 'Two';
+
+    await expect(multi.getByRole('checkbox', { name: initialLabel, exact: true })).toBeChecked();
+    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [{ code: initialCode, label: initialLabel }] });
+    await one.setChecked(false);
+    await two.setChecked(false);
+    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [] });
+    await one.check();
+    await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic multi': [{ code: 'one', label: 'One' }] });
+    await expect(two).not.toBeChecked();
+  });
+}

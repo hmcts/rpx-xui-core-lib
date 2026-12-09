@@ -6752,6 +6752,17 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Toolkit dynamic field interactions",
+      "contracts": {
+        "browser": [
+          { "projectName": "chromium", "title": "typed dynamic choices bind source options and preserve selected option objects" },
+          { "projectName": "chromium", "title": "typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection" },
+          { "projectName": "chromium", "title": "typed dynamic multi-select restores formatted option data and edits full values" },
+          { "projectName": "chromium", "title": "typed dynamic multi-select preserves explicit selected values over formatted data" }
+        ]
+      }
     }
   ],
   "suiteGroups": [
