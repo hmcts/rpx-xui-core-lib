@@ -99,6 +99,39 @@ test('initial assigned users include cases with current shares and ignore pendin
   component.ngOnDestroy();
 });
 
+test('user select displays a full name and email label', () => {
+  const user = { idamId: '111111', firstName: 'Geddy', lastName: 'Lee', email: 'g.lee@rush.band' };
+  const component = new UserSelectComponent();
+  component.users = [user];
+  component.ngOnInit();
+
+  assert.equal(component.displayValue(user), 'Geddy Lee - g.lee@rush.band');
+  component.ngOnDestroy();
+});
+
+test('user select filters one matching name and clears an empty query', () => {
+  const users = [
+    { idamId: '111111', firstName: 'Geddy', lastName: 'Lee', email: 'g.lee@rush.band' },
+    { idamId: '222222', firstName: 'Alex', lastName: 'Lifeson', email: 'a.lifeson@rush.band' },
+    { idamId: '333333', firstName: 'Neil', lastName: 'Peart', email: 'n.peart@rush.band' },
+  ];
+  const component = new UserSelectComponent();
+  component.users = users;
+  component.ngOnInit();
+  const emissions = [];
+  const subscription = component.filteredUsers.subscribe(value => emissions.push(value));
+
+  component.control.setValue('');
+  assert.deepEqual(emissions, [[]]);
+  component.control.setValue('neil');
+  assert.deepEqual(emissions, [[], [users[2]]]);
+  component.control.setValue('');
+  assert.deepEqual(emissions, [[], [users[2]], []]);
+
+  subscription.unsubscribe();
+  component.ngOnDestroy();
+});
+
 test('user selection stops emitting when the component is destroyed', () => {
   const component = new UserSelectComponent();
   const selected = [];
