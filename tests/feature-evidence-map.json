@@ -2289,7 +2289,15 @@
           "Activity polling request contract ignores response entries outside the current case batch",
           "Activity polling request contract polls again at the configured interval",
           "Activity polling request contract delivers the terminal polling error after the configured retry delay",
-          "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+          "Activity polling request contract routes a terminal poll error to the active public subscription subject",
+          "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs",
+          "Activity polling request contract batches unique case IDs in insertion order for each public flush",
+          "Activity polling request contract forwards view and edit activity types through the public polling service",
+          "Activity polling request contract does not request activities when polling is disabled",
+          "Activity polling request contract does not post view or edit activities when reporting is disabled",
+          "Activity polling request contract does not enter the Angular zone for a disabled activity subscription",
+          "Activity polling request contract exposes the activity service enabled state",
+          "Activity polling request contract clears the batch collection timer after flushing pending subscriptions"
         ]
       }
     },
