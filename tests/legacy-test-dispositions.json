@@ -545,8 +545,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "2e9017d861c09426994f23551050a5e9d2b54df70415a412fabae188c5cba9aa",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "The CommonLib Tag Manager ledger entry cross-references all four pinned source cases against the public Core service using synthetic router, document and window inputs. Consumer wiring remains pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/http-global-interceptors/http-global-interceptor.spec.ts",
@@ -10797,6 +10799,43 @@
       },
       "consumerAcceptance": "pending",
       "gaps": ["Synthetic service tests do not prove application analytics configuration or production event delivery."]
+    },
+    {
+      "id": "common-google-tag-manager-routing-and-events",
+      "family": "common",
+      "contract": "Google Tag Manager forwards custom events, the replayed redirected route and title, and virtual page views with metadata.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should be created",
+            "should call gtag with correct params",
+            "init should call router navigation end and gtag with correct config",
+            "should push virtual pageview with correct path, title, and metadata"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/google-tag-manager"],
+      "disposition": "redesign",
+      "rationale": "The public service is constructed directly in the Core contract. With a synthetic CSP nonce, the contract captures exact event and virtual-page payloads, checks a buffered NavigationEnd uses the redirected path, and proves repeated initialization appends one script and does not duplicate navigation events.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
+        "tests/analytics/analytics.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib analytics maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["The synthetic test does not establish application injector and CSP configuration, or third-party event delivery."]
     },
     {
       "id": "common-find-service-selection-and-form-state",
