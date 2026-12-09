@@ -1,6 +1,6 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
-import { CaseEventTrigger, CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseEventTrigger, CaseField, CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseEditPageComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-page/case-edit-page.component';
 import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component';
 
@@ -224,6 +224,8 @@ describe('CaseEditSubmitComponent public behavior', () => {
   it('reports read-only summary fields and delegates label and editability checks', () => {
     const { component, eventTrigger } = createComponent();
     component.eventTrigger = Object.assign(eventTrigger, { case_fields: [{ show_summary_content_option: -1 }, { show_summary_content_option: 0 }] });
+    expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(true);
+    component.eventTrigger.case_fields = [Object.assign(new CaseField(), { show_summary_content_option: 3 })];
     expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(true);
     component.eventTrigger.case_fields = [];
     expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(false);

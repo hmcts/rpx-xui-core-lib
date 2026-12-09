@@ -14070,11 +14070,20 @@
           "scenarios": [
             "should not allow changes for READONLY fields",
             "should allow changes for non READONLY fields",
-            "readOnlySummaryFieldsToDisplayExists returns false when no field is configured; the duplicated upstream assertion is consolidated into one Core contract",
+            "should return false when no field exists and readOnlySummaryFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and readOnlySummaryFieldsToDisplayExists is called",
+            "should return false when no field exists and readOnlySummaryFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and readOnlySummaryFieldsToDisplayExists is called",
             "should sort case fields with show_summary_content_option",
             "should disable submit button, previous button and cancel link when isSubmitting is set to true",
             "should enable submit button, previous button and cancel link when isSubmitting is set to false",
-            "checkYourAnswerFieldsToDisplayExists honours false/null show_summary and visible field configuration",
+            "should return TRUE for canShowFieldInCYA when caseField show_summary_change_option is TRUE",
+            "should return FALSE for canShowFieldInCYA when caseField show_summary_change_option is FALSE",
+            "should return false when no field exists and checkYourAnswerFieldsToDisplayExists is called",
+            "should return false when show summary is false and checkYourAnswerFieldsToDisplayExists is called",
+            "should return true when show summary is null and checkYourAnswerFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
             "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
             "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
             "missing end_button_label renders the default Submit action in the routed editor",
@@ -14086,6 +14095,10 @@
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior returns summary visibility from the configured flag and visible page fields"
+        },
         {
           "lane": "editorUnit",
           "id": "CaseEditSubmitComponent public behavior reports read-only summary fields and delegates label and editability checks"
