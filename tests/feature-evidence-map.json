@@ -5897,6 +5897,22 @@
           {
             "projectName": "chromium",
             "title": "collection editing adds and removes simple rows with unique input identities and exact submitted values"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection permissions without create or delete access disable both actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection permissions allow insertion independently and keep saved rows protected"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection permissions allow deletion independently and serialize the empty collection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection editing adds and removes a draft without changing saved or restricted rows"
           }
         ]
       }

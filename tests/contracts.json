@@ -2210,6 +2210,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "collection permissions without create or delete access disable both actions",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "collection permissions allow insertion independently and keep saved rows protected",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "collection permissions allow deletion independently and serialize the empty collection",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "collection editing adds and removes a draft without changing saved or restricted rows",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "typed money editing preserves invalid input and exact pence through correction reset and disabled state",
         "feature": "typed-fields",
         "file": "tests/browser/typed-fields/typed-fields.spec.mjs"

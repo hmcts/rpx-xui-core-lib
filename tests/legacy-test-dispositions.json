@@ -766,13 +766,28 @@
         },
         {
           "path": "playwright_tests/tests/collection-field.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "f2acebf16a9c64b6ae082941e473f547a148d927b1a8a27e5133005da9bfdc25",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": [
+            "disables add and remove controls when collection permissions are absent",
+            "allows insertion while denying deletion independently",
+            "allows deletion while denying insertion independently"
+          ],
+          "rationale": "The three pinned rendered permission cases map to Core browser journeys for no permissions, insert-only and delete-only behavior, including the resulting collection values."
         },
         {
           "path": "playwright_tests/tests/collection-field.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "0efe5b5de3047358c8099d58246bf78b4a7042e8175de1eebb6b89256517b4fd",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "adds a new item and preserves collection identity",
+            "keeps the item when removal is cancelled",
+            "removes the item after confirmation and updates the form value",
+            "edits and removes a new item without changing the retained or restricted collection"
+          ],
+          "rationale": "All four active source journeys map to the Core browser insertion/retention gallery or the existing cancel-confirm collection journey."
         },
         {
           "path": "playwright_tests/tests/date-input.negative.spec.ts",
@@ -1460,8 +1475,11 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/collection-create-checker.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d77aa8b6580b46e15e7bab7992a735778f20781afed0ad9695b961a632bd3ce1",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should be created with all the dependencies"],
+          "rationale": "The single active source test asserts recursive create-ACL propagation to nested collection/complex child display contexts; the Core editor unit contract asserts the same allowed/denied nested behavior."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
@@ -1469,8 +1487,38 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "6dce9746af1e51eccc01da7e7a0e650158f3b72b02bc3fe09adb99c4e1c667d3",
+          "caseInventory": { "active": 26, "skipped": 0 },
+          "scenarios": [
+            "should render a row with a write field for each items",
+            "should pass ID, type and value to child field",
+            "should pass ID prefix without index when simple type",
+            "should pass ID prefix with index when Complex type",
+            "should assign stable unique uid values to collection items",
+            "should add empty item to collection when add button is clicked",
+            "should scroll when item added with top button",
+            "should not scroll when the collection item target cannot be found",
+            "should NOT scroll when item added with bottom button",
+            "should have 1 Remove button per item",
+            "should display removal confirmation dialog when remove button is clicked",
+            "should remove item from collection when remove button is clicked and confirmed",
+            "should keep the surviving item uid stable after a removal",
+            "should NOT remove item from collection when remove button is clicked and declined",
+            "should handle null or undefined values as empty array",
+            "should focus first non-radio control in last collection item",
+            "should focus a non-input form control if it appears first",
+            "should not throw when no collection items exist",
+            "should disable remove buttons when user does not have DELETE right",
+            "should not disable remove buttons for newly added items even when user does not have DELETE right",
+            "should disable add button when user does not have CREATE right",
+            "should render a row with a write field for each items",
+            "should change the displayContext to READONLY when user does not have update right",
+            "should remove item from collection when remove button is clicked and update the index",
+            "should add dynamic item to collection when add button is clicked",
+            "should add dynamic item to collection when add button is clicked"
+          ],
+          "rationale": "Core collection composition, branch, and browser contracts cover rendering, child values, row identity, add/remove, focus, access gating, and confirmed/cancelled removal. This is only a partial source-spec mapping: bottom-add scroll behavior, focus target priority/fallback, empty null/undefined initialization, and update-right READONLY behavior are not all proven by the cited Core assertions."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
@@ -13940,6 +13988,131 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-collection-writer-permissions-and-retention",
+      "family": "toolkit",
+      "contract": "Collection writers preserve independent create and delete permissions, saved-row protection, draft removal, form values and retained sibling data.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/collection-field.negative.spec.ts",
+          "runner": "CCD Toolkit Playwright suite at the pinned source revision",
+          "sourceSpecSha256": "f2acebf16a9c64b6ae082941e473f547a148d927b1a8a27e5133005da9bfdc25",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": [
+            "disables add and remove controls when collection permissions are absent",
+            "allows insertion while denying deletion independently",
+            "allows deletion while denying insertion independently"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/collection-field.positive.spec.ts",
+          "runner": "CCD Toolkit Playwright suite at the pinned source revision",
+          "sourceSpecSha256": "0efe5b5de3047358c8099d58246bf78b4a7042e8175de1eebb6b89256517b4fd",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "adds a new item and preserves collection identity",
+            "keeps the item when removal is cancelled",
+            "removes the item after confirmation and updates the form value",
+            "edits and removes a new item without changing the retained or restricted collection"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/collection-create-checker.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "sourceSpecSha256": "d77aa8b6580b46e15e7bab7992a735778f20781afed0ad9695b961a632bd3ce1",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": [ "should be created with all the dependencies" ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "sourceSpecSha256": "6dce9746af1e51eccc01da7e7a0e650158f3b72b02bc3fe09adb99c4e1c667d3",
+          "caseInventory": { "active": 26, "skipped": 0 },
+          "scenarios": [
+            "should render a row with a write field for each items",
+            "should pass ID, type and value to child field",
+            "should pass ID prefix without index when simple type",
+            "should pass ID prefix with index when Complex type",
+            "should assign stable unique uid values to collection items",
+            "should add empty item to collection when add button is clicked",
+            "should scroll when item added with top button",
+            "should not scroll when the collection item target cannot be found",
+            "should NOT scroll when item added with bottom button",
+            "should have 1 Remove button per item",
+            "should display removal confirmation dialog when remove button is clicked",
+            "should remove item from collection when remove button is clicked and confirmed",
+            "should keep the surviving item uid stable after a removal",
+            "should NOT remove item from collection when remove button is clicked and declined",
+            "should handle null or undefined values as empty array",
+            "should focus first non-radio control in last collection item",
+            "should focus a non-input form control if it appears first",
+            "should not throw when no collection items exist",
+            "should disable remove buttons when user does not have DELETE right",
+            "should not disable remove buttons for newly added items even when user does not have DELETE right",
+            "should disable add button when user does not have CREATE right",
+            "should render a row with a write field for each items",
+            "should change the displayContext to READONLY when user does not have update right",
+            "should remove item from collection when remove button is clicked and update the index",
+            "should add dynamic item to collection when add button is clicked",
+            "should add dynamic item to collection when add button is clicked"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "collection permissions without create or delete access disable both actions", "file": "tests/browser/collection-editor/collection-permissions.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "collection permissions allow insertion independently and keep saved rows protected", "file": "tests/browser/collection-editor/collection-permissions.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "collection permissions allow deletion independently and serialize the empty collection", "file": "tests/browser/collection-editor/collection-permissions.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "collection editing adds and removes a draft without changing saved or restricted rows", "file": "tests/browser/collection-editor/collection-permissions.spec.mjs" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits", "file": "tests/browser/collection-editor/collection-editor.spec.mjs" }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor low-coverage behavior contracts applies create access recursively through complex and collection fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor low-coverage behavior contracts keeps collection creation checks safe for empty and non-container fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts respects existing persisted-row delete affordances while keeping a new row removable"
+        }
+      ],
+      "entryPoints": [ "@hmcts/rpx-xui-core-lib/case/editor-source" ],
+      "disposition": "redesign",
+      "rationale": "Core retains exact rendered permission and form-value evidence in the public collection writer plus focused native nested-create checks. The four new browser journeys are synthetic Core gallery evidence; the pinned writer-component inventory is explicitly partial because several low-level focus, scroll, initialization and update-right assertions are not proven one-to-one.",
+      "evidence": [
+        "playwright_tests/tests/collection-field.positive.spec.ts",
+        "playwright_tests/tests/collection-field.negative.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/collection-create-checker.service.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
+        "tests/browser/collection-editor/collection-permissions.spec.mjs",
+        "tests/editor/collection-composition.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CCD Toolkit capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Core browser gallery proves collection permissions and retained values with synthetic data, not the consuming application's profile and form composition.",
+        "The 26-case Toolkit writer unit file remains partially mapped: bottom-add scroll behavior, focus target priority/fallback, null/undefined initialization, and update-right READONLY behavior are not all proven by the cited Core assertions.",
+        "The full Toolkit native writer test file needs a future case-by-case crosswalk before it can be marked mapped.",
         "The synthetic test host does not replace consumer application integration or release acceptance."
       ]
     },
