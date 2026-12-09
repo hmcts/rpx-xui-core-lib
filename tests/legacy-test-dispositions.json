@@ -13830,6 +13830,9 @@
             "case removal is cancelled and the existing user remains available",
             "a user with a pending unshare cannot be removed again",
             "pending additions and removals render their respective status labels",
+            "a shared user shows has-access information and the access table",
+            "an empty shared-user list shows no-user access information and hides the access table",
+            "all users pending unshare shows no-user access information while keeping the access table",
             "an empty case shows no-user access information and an existing case renders its user row",
             "canCancel permits cancellation for a pending unshare",
             "canCancel permits cancellation for a pending share",
@@ -13839,7 +13842,13 @@
         }
       ],
       "core": [
-        { "lane": "unit", "id": "selected case actions use the same state and forward emitted changes" },
+        {
+          "lane": "unit",
+          "id": "selected case actions use the same state and forward emitted changes"
+        },
+        { "lane": "unit", "id": "selected case shows no-user access information and hides the table for an empty shared-user list" },
+        { "lane": "unit", "id": "selected case shows no-user access information but keeps the table when all users are pending unshare" },
+        { "lane": "unit", "id": "selected case shows has-access information and the table when a shared user remains" },
         { "lane": "unit", "id": "selected case canCancel allows cancelling a pending share" },
         { "lane": "unit", "id": "selected case canCancel allows cancelling a pending unshare" },
         {
@@ -13861,7 +13870,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Direct unit contracts verify canCancel for users in both pendingShares and pendingUnshares; the pending-unshare removal test proves the guard takes precedence over shared membership with removal enabled. The mapping remains scenario-level and does not assert one-to-one file parity.",
+      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Access-summary assertions cover the source-backed shared-user, empty-list and all-pending-unshare branches, including table visibility. Direct unit contracts cover canCancel for pending shares and unshares; the pending-unshare eligibility test strengthens the source case by proving the guard takes precedence over shared membership with removal enabled. This mapping is scenario-level and does not assert one-to-one file parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -13877,7 +13886,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Remaining canRemove identity/toggle edge cases, exact per-user canCancel eligibility, access-summary branches, source template assertions and direct action details are not fully reconciled against source assertions",
+        "Remaining canRemove identity/toggle edge cases, exact per-user canCancel eligibility beyond pending cases, source template assertions and direct action details are not fully reconciled against source assertions",
         "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
       ]
     },
