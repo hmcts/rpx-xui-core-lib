@@ -1699,8 +1699,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/read-multi-select-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "e2375109f149e9e124d47fd3cfbbcd863838f7e3465536a368d1d4c2a5746f3e",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "rationale": "All five active source assertions map to rendered Core ReadMultiSelectListFieldComponent coverage through FieldReadModule and an actual FormGroup. Consumer route/build and release acceptance remain pending."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/write-multi-select-list-field.component.spec.ts",
@@ -13827,6 +13829,46 @@
       "gaps": [
         "The synthetic test host does not replace consumer application integration or release acceptance."
       ]
+    },
+    {
+      "id": "toolkit-multi-select-list-read-renderer",
+      "family": "toolkit",
+      "contract": "ReadMultiSelectListFieldComponent preserves Toolkit ordered fixed-list labels, empty-value rendering and readonly form registration.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/read-multi-select-list-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e2375109f149e9e124d47fd3cfbbcd863838f7e3465536a368d1d4c2a5746f3e",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "scenarios": [
+            "render values as a table with one row and one cell per value",
+            "should NOT render anything when value is undefined",
+            "should NOT render anything when value is null",
+            "should NOT render anything when value is empty array",
+            "should register readonly case field value with form group"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "ReadMultiSelectListFieldComponent renders values in one row and cell per value" },
+        { "lane": "editorUnit", "id": "ReadMultiSelectListFieldComponent renders nothing for undefined value" },
+        { "lane": "editorUnit", "id": "ReadMultiSelectListFieldComponent renders nothing for null value" },
+        { "lane": "editorUnit", "id": "ReadMultiSelectListFieldComponent renders nothing for an empty array" },
+        { "lane": "editorUnit", "id": "ReadMultiSelectListFieldComponent registers the readonly selection array in the form group" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
+      "disposition": "reuse",
+      "rationale": "Core tests the public ReadMultiSelectListFieldComponent through FieldReadModule and a real rendered DOM. It checks ordered fixed-list labels and one cell per row, absent DOM for empty inputs, and the same readonly selection array in the actual FormGroup. This proves behavior-level test parity, not consumer adoption or release acceptance.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/read-multi-select-list-field.component.spec.ts",
+        "tests/editor/read-multi-select-list-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": { "role": "CCD Toolkit capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["A synthetic Core fixture does not prove consuming application routes, adoption, release readiness or human acceptance."]
     },
     {
       "id": "toolkit-form-value",

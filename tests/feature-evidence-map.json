@@ -6210,6 +6210,18 @@
       }
     },
     {
+      "feature": "Toolkit MultiSelectList readonly renderer",
+      "contracts": {
+        "editorUnit": [
+          "ReadMultiSelectListFieldComponent renders values in one row and cell per value",
+          "ReadMultiSelectListFieldComponent renders nothing for undefined value",
+          "ReadMultiSelectListFieldComponent renders nothing for null value",
+          "ReadMultiSelectListFieldComponent renders nothing for an empty array",
+          "ReadMultiSelectListFieldComponent registers the readonly selection array in the form group"
+        ]
+      }
+    },
+    {
       "feature": "Toolkit query management read field",
       "contracts": {
         "editorUnit": [
