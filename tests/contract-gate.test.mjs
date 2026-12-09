@@ -746,6 +746,7 @@ addedBrowserJourneys.push(
   'manual international entry updates the form and switches country and postcode fields',
   'address entry has no automated accessibility violations'
 );
+addedBrowserJourneys.push('invitation submits exact details and two selected permissions once', 'invitation removes an unchecked permission before keyboard submission', 'invitation clears parent validation after correction and retains the name hint');
 addedBrowserJourneys.push('invitation emits submit and displays parent validation', 'invitation emits entered details and selected permissions', 'invitation form supports keyboard selection and passes axe', 'invalid invitation inputs expose their errors accessibly', 'invitation retains and updates a preselected permission', 'invitation maps case manager to the pui-case-manager role alone', 'invitation maps organisation manager to the pui-organisation-manager role alone', 'permission error is announced by the permissions fieldset', 'permissions with an empty error never reference a missing message');
 addedBrowserJourneys.push(
   'case list renders configured columns and selects a case once with the keyboard',

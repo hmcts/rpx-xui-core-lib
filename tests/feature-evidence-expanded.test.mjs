@@ -358,3 +358,25 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
   assert.ok(inventory.unit.required.includes(contractId));
 });
+
+test('CommonLib form and invitation crosswalk preserves required browser proof and partial source journeys', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-form-composition-and-invitation-submission-parity');
+  const declared = new Set(group.core.map(({ id }) => id.title));
+
+  assert.deepEqual(group.legacy.map(item => item.caseInventory), [
+    { active: 3, skipped: 0 }, { active: 20, skipped: 0 }
+  ]);
+  for (const source of group.legacy) {
+    const row = ledger.sources.common.testFiles.find(item => item.path === source.path);
+    assert.equal(row.sourceSpecSha256, source.sourceSpecSha256);
+    assert.deepEqual(row.caseInventory, source.caseInventory);
+    assert.equal(source.caseMappings.length, source.caseInventory.active);
+    for (const mapping of source.caseMappings) {
+      assert.ok(mapping.coreIds.length > 0);
+      assert.ok(mapping.coreIds.every(id => declared.has(id) && inventory.browser.required.some(item => item.title === id)));
+    }
+  }
+  assert.equal(group.legacy[1].caseMappings.filter(item => item.status === 'partial').length, 14);
+  assert.equal(group.consumerAcceptance, 'pending');
+});

@@ -79,13 +79,23 @@
         },
         {
           "path": "e2e/src/form-controls.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core Chromium evidence is linked per pinned source case. Reduced input/state sequences are recorded as partial.",
+          "sourceSpecSha256": "1b3560a5928b15abaa0dcfff3f3efdd238851b747fa7deb42a56598f6b77d362",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 0
+          }
         },
         {
           "path": "e2e/src/invitation.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core Chromium evidence is linked per pinned source case. Reduced input/state sequences are recorded as partial.",
+          "sourceSpecSha256": "6081b57c1aaecc5d104d0e4cbab9348b3708333f23bc0c98ae42a41bb2376c29",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "e2e/src/lifecycle.spec.ts",
@@ -16093,6 +16103,387 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-form-composition-and-invitation-submission-parity",
+      "family": "common",
+      "contract": "Shared form controls preserve parent values, validation and accessible feedback. Invitation submits the exact details and permission changes.",
+      "legacy": [
+        {
+          "path": "e2e/src/invitation.spec.ts",
+          "runner": "Playwright at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "6081b57c1aaecc5d104d0e4cbab9348b3708333f23bc0c98ae42a41bb2376c29",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "S1.1 submits exact details and selected and unselected permissions once",
+            "S1.1 unchecking a permission removes it from the submitted form",
+            "S1.2 renders parent validation errors and clears them on corrected submission"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "S1.1 submits exact details and selected and unselected permissions once",
+              "coreIds": [
+                "invitation submits exact details and two selected permissions once"
+              ],
+              "status": "mapped",
+              "note": "Exact emitted details, selected and unselected flags, validity, and one submit event are verified."
+            },
+            {
+              "sourceScenario": "S1.1 unchecking a permission removes it from the submitted form",
+              "coreIds": [
+                "invitation removes an unchecked permission before keyboard submission"
+              ],
+              "status": "mapped",
+              "note": "A checked permission is cleared before keyboard submission. The output includes exactly the remaining role and preserved form data."
+            },
+            {
+              "sourceScenario": "S1.2 renders parent validation errors and clears them on corrected submission",
+              "coreIds": [
+                "invitation clears parent validation after correction and retains the name hint"
+              ],
+              "status": "mapped",
+              "note": "Invalid and corrected states, validation messages/descriptions, surviving name hint, exact parent payload and two submissions are verified. The synthetic host opts into the source fixture\u2019s optional-permissions behavior."
+            }
+          ]
+        },
+        {
+          "path": "e2e/src/form-controls.spec.ts",
+          "runner": "Playwright at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "1b3560a5928b15abaa0dcfff3f3efdd238851b747fa7deb42a56598f6b77d362",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 0
+          },
+          "scenarios": [
+            "S1.3 select and keyboard textarea editing update only their own controls",
+            "S1.3 supplied select and textarea errors render and clear",
+            "S1.3 textarea configured hints preserve independent descriptions and values across errors",
+            "S1.3 textarea empty hints preserve independent descriptions and values across errors",
+            "S1.3 textarea absent hints preserve independent descriptions and values across errors",
+            "S1.4 valid date updates parent controls and validity",
+            "S1.4 last day of a 30-day month is valid",
+            "S1.4 impossible date renders the library validator error",
+            "S1.4 day beyond a 30-day month remains invalid with the submitted values",
+            "S1.4 entering a valid date in day month year order restores validity",
+            "S1.4 correcting an impossible date restores validity",
+            "S1.4 changing month revalidates a previously valid day",
+            "S1.4 changing year and alternating month edits revalidate a leap day",
+            "S1.4 clearing day month then year restores optional validity",
+            "S1.4 clearing and refilling only day revalidates the optional date",
+            "S1.4 clearing and refilling only month revalidates the optional date",
+            "S1.4 clearing and refilling only year revalidates the optional date",
+            "S1.4 optional empty date remains valid after clearing all fields",
+            "S1.4 clearing an invalid date restores optional validity and clears the parent value",
+            "S1.5 file chooser exposes exact metadata, clear and reselect"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "S1.3 select and keyboard textarea editing update only their own controls",
+              "coreIds": [
+                "form controls keep select and keyboard textarea edits isolated"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the same isolated priority/textarea edits, untouched values and exact parent payload."
+            },
+            {
+              "sourceScenario": "S1.3 supplied select and textarea errors render and clear",
+              "coreIds": [
+                "supplied control errors render and clear"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the same select and textarea messages and removes both after clearing."
+            },
+            {
+              "sourceScenario": "S1.3 textarea configured hints preserve independent descriptions and values across errors",
+              "coreIds": [
+                "textarea instances have unique existing hint and error targets"
+              ],
+              "status": "partial",
+              "note": "Core verifies separate hint targets and the error description on one textarea. The source additionally checks edits, both error states and restoration."
+            },
+            {
+              "sourceScenario": "S1.3 textarea empty hints preserve independent descriptions and values across errors",
+              "coreIds": [
+                "textarea instances have unique existing hint and error targets"
+              ],
+              "status": "partial",
+              "note": "Core verifies separate hint targets and the error description on one textarea. The source additionally checks edits, both error states and restoration. The branch with a missing hint is only exercised by the pinned gallery."
+            },
+            {
+              "sourceScenario": "S1.3 textarea absent hints preserve independent descriptions and values across errors",
+              "coreIds": [
+                "textarea instances have unique existing hint and error targets"
+              ],
+              "status": "partial",
+              "note": "Core verifies separate hint targets and the error description on one textarea. The source additionally checks edits, both error states and restoration. The branch with a missing hint is only exercised by the pinned gallery."
+            },
+            {
+              "sourceScenario": "S1.4 valid date updates parent controls and validity",
+              "coreIds": [
+                "valid date updates parent values and validity"
+              ],
+              "status": "mapped",
+              "note": "The host-observed fields and valid leap-day result match the pinned date."
+            },
+            {
+              "sourceScenario": "S1.4 last day of a 30-day month is valid",
+              "coreIds": [
+                "date updates validation as month and year change"
+              ],
+              "status": "partial",
+              "note": "Core validates a similar day/month boundary, but the pinned 30-day last-day fixture and payload are not reproduced."
+            },
+            {
+              "sourceScenario": "S1.4 impossible date renders the library validator error",
+              "coreIds": [
+                "impossible date exposes the library validation message"
+              ],
+              "status": "mapped",
+              "note": "Core rejects the same impossible day and shows the same error."
+            },
+            {
+              "sourceScenario": "S1.4 day beyond a 30-day month remains invalid with the submitted values",
+              "coreIds": [
+                "rejects an impossible day and recovers when the month changes"
+              ],
+              "status": "partial",
+              "note": "Core rejects April 31 and recovers after selecting May. The pinned payload check is outside that case."
+            },
+            {
+              "sourceScenario": "S1.4 entering a valid date in day month year order restores validity",
+              "coreIds": [
+                "valid date updates parent values and validity"
+              ],
+              "status": "partial",
+              "note": "The same completed date and payload pass. Core populates the parts in a different order."
+            },
+            {
+              "sourceScenario": "S1.4 correcting an impossible date restores validity",
+              "coreIds": [
+                "correcting an impossible date restores validity"
+              ],
+              "status": "mapped",
+              "note": "Core invalidates February 31, accepts its correction to February 29 and removes the displayed error."
+            },
+            {
+              "sourceScenario": "S1.4 changing month revalidates a previously valid day",
+              "coreIds": [
+                "rejects an impossible day and recovers when the month changes"
+              ],
+              "status": "partial",
+              "note": "Month-dependent date validity is checked. The source also checks the previously valid date and each intermediate parent value."
+            },
+            {
+              "sourceScenario": "S1.4 changing year and alternating month edits revalidate a leap day",
+              "coreIds": [
+                "date updates validation as month and year change"
+              ],
+              "status": "partial",
+              "note": "Core handles the leap-year invalidation and subsequent month correction. The longer alternating sequence and payload checks remain outside this contract."
+            },
+            {
+              "sourceScenario": "S1.4 clearing day month then year restores optional validity",
+              "coreIds": [
+                "optional date remains valid after clearing all fields"
+              ],
+              "status": "partial",
+              "note": "Core clears all three optional fields and restores validity; the invalid starting date, intermediate states and exact cleared parent payload are not asserted by this case."
+            },
+            {
+              "sourceScenario": "S1.4 clearing and refilling only day revalidates the optional date",
+              "coreIds": [
+                "optional date accepts all empty parts but rejects an incomplete date"
+              ],
+              "status": "partial",
+              "note": "Core covers empty versus incomplete date validity; clearing and restoring the individual field and its exact parent payload remain outside this test."
+            },
+            {
+              "sourceScenario": "S1.4 clearing and refilling only month revalidates the optional date",
+              "coreIds": [
+                "optional date accepts all empty parts but rejects an incomplete date"
+              ],
+              "status": "partial",
+              "note": "Core covers empty versus incomplete date validity; clearing and restoring the individual field and its exact parent payload remain outside this test."
+            },
+            {
+              "sourceScenario": "S1.4 clearing and refilling only year revalidates the optional date",
+              "coreIds": [
+                "optional date accepts all empty parts but rejects an incomplete date"
+              ],
+              "status": "partial",
+              "note": "Core covers empty versus incomplete date validity; clearing and restoring the individual field and its exact parent payload remain outside this test."
+            },
+            {
+              "sourceScenario": "S1.4 optional empty date remains valid after clearing all fields",
+              "coreIds": [
+                "optional date remains valid after clearing all fields"
+              ],
+              "status": "partial",
+              "note": "Core verifies the restored optional validity on full clear. Its test does not read the resulting cleared parent payload."
+            },
+            {
+              "sourceScenario": "S1.4 clearing an invalid date restores optional validity and clears the parent value",
+              "coreIds": [
+                "optional date remains valid after clearing all fields"
+              ],
+              "status": "partial",
+              "note": "Core verifies full optional clearing after a populated date. The invalid start and empty parent payload are not asserted in that case."
+            },
+            {
+              "sourceScenario": "S1.5 file chooser exposes exact metadata, clear and reselect",
+              "coreIds": [
+                "file upload supports metadata, clear and reselect"
+              ],
+              "status": "mapped",
+              "note": "Core checks the exact first file metadata, clears it and verifies replacement metadata."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation submits exact details and two selected permissions once",
+            "feature": "invitation"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation removes an unchecked permission before keyboard submission",
+            "feature": "invitation"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation clears parent validation after correction and retains the name hint",
+            "feature": "invitation"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "form controls keep select and keyboard textarea edits isolated",
+            "feature": "form-controls"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "supplied control errors render and clear",
+            "feature": "form-controls"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "textarea instances have unique existing hint and error targets",
+            "feature": "gov-controls"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "valid date updates parent values and validity",
+            "feature": "form-controls"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "date updates validation as month and year change",
+            "feature": "gov-date-select"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "impossible date exposes the library validation message",
+            "feature": "form-controls"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "rejects an impossible day and recovers when the month changes",
+            "feature": "gov-date-select"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "correcting an impossible date restores validity",
+            "feature": "form-controls"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "optional date remains valid after clearing all fields",
+            "feature": "form-controls"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "optional date accepts all empty parts but rejects an incomplete date",
+            "feature": "gov-date-select"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "file upload supports metadata, clear and reselect",
+            "feature": "form-controls"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/invitation",
+        "@hmcts/rpx-xui-core-lib/ui/gov-date",
+        "@hmcts/rpx-xui-core-lib/ui/gov-textarea",
+        "@hmcts/rpx-xui-core-lib/ui/gov-select",
+        "@hmcts/rpx-xui-core-lib/ui/gov-file-upload"
+      ],
+      "disposition": "reuse",
+      "rationale": "Required Core Chromium journeys use host-owned reactive forms, synthetic records and a case-specific optional-permission fixture.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/invitation.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/form-controls.spec.ts",
+        "tests/browser/invitation/invitation.spec.mjs",
+        "tests/browser/form-controls/form-controls.spec.mjs",
+        "tests/browser/gov-controls/gov-controls.spec.mjs",
+        "tests/browser/gov-date/gov-date.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib forms maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Several source textarea-hint and date-edit sequences are partial because their exact intermediate state and parent values are not asserted.",
+        "The invitation fixture models parent-selected permission policy. Consumer authorization and live invitation routing are outside this browser evidence."
       ]
     }
   ]

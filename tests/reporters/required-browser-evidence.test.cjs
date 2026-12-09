@@ -235,6 +235,9 @@ invitation|invalid invitation inputs expose their errors accessibly
 invitation|invitation retains and updates a preselected permission
 invitation|invitation maps case manager to the pui-case-manager role alone
 invitation|invitation maps organisation manager to the pui-organisation-manager role alone
+invitation|invitation submits exact details and two selected permissions once
+invitation|invitation removes an unchecked permission before keyboard submission
+invitation|invitation clears parent validation after correction and retains the name hint
 invitation|permission error is announced by the permissions fieldset
 invitation|permissions with an empty error never reference a missing message
 page-wrapper|page wrapper renders its translated shell and projected content
