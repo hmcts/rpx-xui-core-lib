@@ -737,8 +737,8 @@
         },
         {
           "path": "playwright_tests/tests/case-file-viewer.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The pinned download, print-popup and successful category-move/reload journeys map to Core's rendered reader tests, including exact file bytes and post-reload removal from the source folder and appearance in the destination folder. Consumer service integration remains a separate acceptance gate."
         },
         {
           "path": "playwright_tests/tests/case-flags-workflow.spec.ts",
@@ -1247,33 +1247,33 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/no-tasks-available/no-tasks-available.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The source asserts the visible no-task heading; Core renders the accessible error summary and the correct tasks-tab link in the Chromium contract."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core tests the rendered assigned-user page and separately verifies caseworker-first and judicial fallback lookup values plus subscription teardown."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned cancelled-task heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned conflict heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-reassigned/task-reassigned.component.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "rationale": "Pinned spec SHA-256 ffed5224d64a8635a1ac2fee589c8f4fcd8bfb2589c53846073e43f852ffff7a (44 lines). Pinned inspection found this component only in its own spec and source file; Toolkit viewer routing does not register task-reassigned, and no consumer route use was found. Core's event-completion reassigned page is a separate flow. Owner disposition is needed before mapping."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core renders the pinned unassigned-task heading and guidance with the selected case tasks return link."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/event-guard/event-start.guard.spec.ts",
@@ -6826,6 +6826,13 @@
           "scenarios": [
             "starts the state machine when the event has no tasks"
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/no-tasks-available/no-tasks-available.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 ce1a5334923c8835da5eb505b94848e8faaef4d36883708ee1fe44946fcbe741 (50 lines)",
+          "scenarios": [
+            "should display error message no tasks available"
+          ]
         }
       ],
       "core": [
@@ -6860,6 +6867,61 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Verify the no-task route with a consuming application before cutover."
+      ]
+    },
+    {
+      "id": "toolkit-event-start-outcome-rendering",
+      "family": "toolkit",
+      "contract": "Event-start task outcome components render their pinned error headings, relevant guidance, assigned-user identity, and case tasks destinations.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 eca3af243a798ac9078996150e2da65719203808a841ad6295e56f1d63be8152 (126 lines)",
+          "scenarios": [
+            "should display error message task assigned",
+            "should unsubscribe subscriptions"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 112c5354823cf9c20abdccfc5132778dafe0a070487bd451ee3edc8f6b7a4125 (31 lines)",
+          "scenarios": ["should display error message task cancelled"]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 1b83405043f00daf96e9c95e8465aeae5ee8761bd80540ac71465c5d43e66130 (31 lines)",
+          "scenarios": ["should display error message task conflict"]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
+          "runner": "Pinned Toolkit Jasmine/Karma component spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 42b0c8601000a4f0b5ef6bf3e0686405a989bd4ad5882b2468869a61dd6360b5 (50 lines)",
+          "scenarios": ["should display error message task unassigned"]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders cancelled-task guidance with the selected case return link" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders task-conflict guidance with the selected case return link" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders an unassigned-task outcome and returns to the case tasks tab" },
+        { "lane": "editorUnit", "id": "Event-start outcome rendering renders the other-user assignment after caseworker and judicial lookups" },
+        { "lane": "editorUnit", "id": "Editor low-coverage behavior contracts resolves assigned user names through caseworker, judicial and fallback paths and cleans subscriptions" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "redesign",
+      "rationale": "Core tests the actual outcome components in Angular fixtures: cancelled, conflict and unassigned headings plus their guidance and tasks links; task-assigned rendering verifies the resolved judicial name. The existing TaskAssigned contract separately verifies caseworker-first and judicial fallback calls and that outstanding subscriptions are released. The pinned TaskReassigned component is excluded: it is not registered by the source viewer routes and no current consumer route was found.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-assigned/task-assigned.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-cancelled/task-cancelled.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-conflict/task-conflict.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/task-unassigned/task-unassigned.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/viewer.routing.ts",
+        "tests/editor/event-outcome-rendering.spec.ts",
+        "tests/editor/editor-low-coverage.spec.ts"
+      ],
+      "owner": { "role": "Toolkit event-start capability maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic case details and worker responses do not establish consuming-application route, Work Allocation provider or live worker-directory wiring.",
+        "The pinned TaskReassigned component spec remains unassessed pending owner disposition because no viewer route registers that component."
       ]
     },
     {
@@ -7055,6 +7117,15 @@
             "should emit downloadAction on clicking \"Download\" button",
             "should emit printAction on clicking \"Print\" button"
           ]
+        },
+        {
+          "path": "playwright_tests/tests/case-file-viewer.positive.spec.ts",
+          "runner": "Pinned Toolkit Playwright suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; source SHA-256 748365096d6ca76d337d4864ab990eb67e19f77620ba1c984e9857ad0c33b6d9 (83 lines)",
+          "scenarios": [
+            "downloads the selected PDF contents from its action menu",
+            "opens printable document content from its action menu",
+            "refreshes the document tree after a successful category update"
+          ]
         }
       ],
       "core": [
@@ -7098,7 +7169,7 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "submits the chosen destination folder for the selected document"
+            "title": "moves the selected document to its destination folder after the reader reloads"
           }
         },
         {
@@ -7113,12 +7184,13 @@
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "redesign",
-      "rationale": "Core tests the four action outputs and move-dialog payload, then exercises the public reader in Chromium for keyboard activation, authorized move-dialog entry, rendered destination selection and save submission, read-only suppression, exact downloaded bytes and popup readiness. The browser host records the move-service boundary while keeping document services local.",
+      "rationale": "Core maps all three pinned Toolkit browser journeys: exact downloaded filename and bytes; printable popup readiness; and moving a selected document to a new category, reloading the reader, then proving it disappears from the old category and appears in the new one. The Core browser host applies the move to synthetic session-backed service data, while unit and browser contracts cover action outputs, permission gating and keyboard activation.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
         "tests/editor/file-view-read.spec.mjs",
         "tests/editor/file-view-read-host.ts",
-        "tests/editor/file-view-folder-document-actions.spec.ts"
+        "tests/editor/file-view-folder-document-actions.spec.ts",
+        "playwright_tests/tests/case-file-viewer.positive.spec.ts"
       ],
       "owner": {
         "role": "Toolkit case-file capability maintainer and SDET",
@@ -7129,7 +7201,7 @@
       "gaps": [
         "The print popup uses a local HTML response routed to the synthetic PDF URL; this verifies popup load and print invocation, not browser PDF rendering or the external document service.",
         "The browser host records the Media Viewer handoff at the WindowService boundary; it does not open a real external Media Viewer or validate consumer route/provider wiring.",
-        "The browser host verifies the selected category and service arguments, not the live document service response, refreshed category list or consuming-application provider wiring."
+        "The browser host applies a successful category update to synthetic session-backed data; it does not verify live document service persistence or consuming-application provider wiring."
       ]
     },
     {
@@ -14873,7 +14945,15 @@
             "should return true when show summary is null and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
-            "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should show event notes when not set in event trigger and showEventNotes is called",
+            "should show event notes when not defined in event trigger and showEventNotes is called",
+            "should not show event notes when set to false in event trigger and showEventNotes is called",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should hide event notes when set in event trigger and profile is solicitor and showEventNotes is called",
+            "should hide event notes when set in event trigger and is case flag journey and showEventNotes is called",
+            "should hide event notes when not set in event trigger and showEventNotes is called",
+            "should hide event notes when not defined in event trigger and showEventNotes is called",
             "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
             "missing end_button_label renders the default Submit action in the routed editor",
             "must render correct button label",
@@ -14978,13 +15058,25 @@
             "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior shows event notes only for enabled non-solicitor non-flag journeys"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit submit renders enabled event notes and submits their values",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The rendered event-note slice drives the real routed submit component with show_event_notes enabled, verifies the source labels, hint and maxlengths, then submits and checks summary/description callback values; a separate existing browser journey verifies default-false absence. The unit contract covers the event-note boolean, solicitor and case-flag predicate branches. This mapping is scenario-level; no one-to-one case-count parity is claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
         "tests/editor/case-edit-submit-coverage.spec.ts",
@@ -15000,7 +15092,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves partial or unverified evidence for rendered event notes, and exact placeholder helper delegation. Duplicate source titles do not add distinct behavior.",
+        "The 55-case source review leaves partial or unverified evidence for rendered null, undefined, solicitor and case-flag event-note suppression and exact placeholder helper delegation. The suppression conditions are checked at the showEventNotes() unit boundary. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
