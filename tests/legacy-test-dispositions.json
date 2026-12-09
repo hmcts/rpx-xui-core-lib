@@ -4522,6 +4522,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
+            "translates only static fragments and preserves repeated numeric replacements and spacing",
             "translates alphabetic replacement labels as well as static fragments"
           ]
         }
@@ -11273,14 +11274,29 @@
     {
       "id": "translation-placeholder-repeated-and-unknown",
       "family": "translation",
-      "contract": "Replacement substitutes every known placeholder occurrence and leaves unknown placeholders unchanged.",
+      "contract": "Placeholder substitution preserves unknown markers, exact empty-map output and ordered phrase components.",
       "legacy": [
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
           "runner": "Jasmine via ng test at Translation master 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
           "scenarios": [
-            "replaces every occurrence and preserves unknown placeholders"
-          ]
+            "replaces every occurrence and preserves unknown placeholders",
+            "removes a placeholder when its replacement is empty",
+            "leaves the phrase unchanged with no replacement keys",
+            "should replace placeholders with the correct values - example 1",
+            "should replace placeholders with the correct values - example 2",
+            "should replace placeholders with the correct values - example 3",
+            "has no components for empty or whitespace-only input",
+            "trims replacement values and preserves punctuation and separator components",
+            "preserves an unknown placeholder as source text",
+            "omits empty and whitespace-only replacement values",
+            "keeps adjacent and repeated replacement components in source order"
+          ],
+          "sourceSpecSha256": "3c9897fffcab02241260d38137adb83eca573f5bc25d7a5aaca679d4bfc45151",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          }
         }
       ],
       "core": [
@@ -11289,15 +11305,95 @@
           "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
         },
         {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
+        },
+        {
           "lane": "editorUnit",
           "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "reuse",
-      "rationale": "Core tests repeated replacements and unknown tokens in adjacent helper paths, but lacked the exact combined public-helper output asserted upstream. This adds the direct parity assertion without changing runtime behavior.",
+      "rationale": "The native tests preserve the pinned helper's eleven assertions, including exact empty-map and empty-value output, punctuation, unknown markers and ordered components. The same shared spec executes in two Core lanes.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
         "tests/i18n/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
