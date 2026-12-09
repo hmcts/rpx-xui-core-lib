@@ -264,7 +264,8 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
     ['editorUnit', 'CaseEditSubmitComponent public behavior detects unresolved placeholder text only when a string contains a placeholder'],
     ['editorUnit', 'Case edit submit review and completion contract does not duplicate a flag already present in the current submission'],
     ['editorUnit', 'Case edit submit review and completion contract leaves current flag details unchanged when the initial snapshot has no details'],
-    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }]
+    ['editorDrivers', { projectName: 'chromium', title: 'renders the default Submit label when the event has no custom button label', file: 'tests/editor/runner.spec.mjs' }],
+    ['editorDrivers', { projectName: 'chromium', title: 'case edit submit renders enabled event notes and submits their values', file: 'tests/editor/runner.spec.mjs' }]
   ];
 
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 55, skipped: 0 });

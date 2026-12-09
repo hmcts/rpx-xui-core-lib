@@ -14707,14 +14707,6 @@
           "lane": "editorDrivers",
           "id": {
             "projectName": "chromium",
-            "title": "case edit review disables its actions while submission is in progress",
-            "file": "tests/editor/runner.spec.mjs"
-          }
-        },
-        {
-          "lane": "editorDrivers",
-          "id": {
-            "projectName": "chromium",
             "title": "case edit submit renders enabled event notes and submits their values",
             "file": "tests/editor/runner.spec.mjs"
           }
@@ -14740,7 +14732,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Toolkit event-note DOM suppression for null, undefined, solicitor and case-flag conditions is not separately rendered in Core; those branches are checked at the showEventNotes() unit boundary. Exact placeholder helper delegation remains unmapped. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
+        "The 55-case source review leaves partial or unverified evidence for rendered null, undefined, solicitor and case-flag event-note suppression and exact placeholder helper delegation. The suppression conditions are checked at the showEventNotes() unit boundary. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
