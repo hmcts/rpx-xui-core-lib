@@ -633,23 +633,48 @@
       "testFiles": [
         {
           "path": "playwright_tests/accessibility/translation-demo.a11y.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "ee3e1b27d29350faa6c42ee67729ea1776c37413e6fe5006b8a55a70595af638",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/smoke/translation-demo.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "b202baf1981c3f6f1ba11a6caa3b07282955025ac63115c1d006da21931d5f37",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          }
         },
         {
           "path": "playwright_tests/smoke/translation-language.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "11ea635acfbf62212868e246988481b360052330aef48b7e0254e95e82ad65c8",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "39cbe08512e06de559cfa15c84d1fa7e6fa7b04a7b7569bb81ce3c390372232e",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "3c9897fffcab02241260d38137adb83eca573f5bc25d7a5aaca679d4bfc45151",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
@@ -660,15 +685,30 @@
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "f345d189ccf505512cd827596918d0af3208e047b33f2f58421a6c55f82199fc",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "9bf494f528043a9542304965b491a5cb55bfb9263c56e90fc58375741ba47689",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "9065ddc94f77bb2f0f5a7693ac8e5622097cc73a7bc4f5c1bbbc17494948c20d",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
@@ -16093,6 +16133,787 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "translation-native-and-browser-source-crosswalk",
+      "family": "translation",
+      "contract": "Reconcile the pinned Translation helper, public API, request and browser source cases to exact Core test IDs.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/match-case/match-case.helper.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "39cbe08512e06de559cfa15c84d1fa7e6fa7b04a7b7569bb81ce3c390372232e",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the second string with the same case as the first string if the first character is uppercase",
+            "should return the second string in lowercase if the first character is lowercase",
+            "should return the second string as is if either string is empty"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "should return the second string with the same case as the first string if the first character is uppercase",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "matchCase should return the second string with the same case as the first string if the first character is uppercase"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should return the second string in lowercase if the first character is lowercase",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "matchCase should return the second string in lowercase if the first character is lowercase"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should return the second string as is if either string is empty",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "matchCase should return the second string as is if either string is empty"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "3c9897fffcab02241260d38137adb83eca573f5bc25d7a5aaca679d4bfc45151",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "replaces every occurrence and preserves unknown placeholders",
+            "removes a placeholder when its replacement is empty",
+            "leaves the phrase unchanged with no replacement keys",
+            "should replace placeholders with the correct values - example 1",
+            "should replace placeholders with the correct values - example 2",
+            "should replace placeholders with the correct values - example 3",
+            "has no components for empty or whitespace-only input",
+            "trims replacement values and preserves punctuation and separator components",
+            "preserves an unknown placeholder as source text",
+            "omits empty and whitespace-only replacement values",
+            "keeps adjacent and repeated replacement components in source order"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "replaces every occurrence and preserves unknown placeholders",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "removes a placeholder when its replacement is empty",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "leaves the phrase unchanged with no replacement keys",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should replace placeholders with the correct values - example 1",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should replace placeholders with the correct values - example 2",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should replace placeholders with the correct values - example 3",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "has no components for empty or whitespace-only input",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "trims replacement values and preserves punctuation and separator components",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "preserves an unknown placeholder as source text",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "omits empty and whitespace-only replacement values",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "keeps adjacent and repeated replacement components in source order",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "9bf494f528043a9542304965b491a5cb55bfb9263c56e90fc58375741ba47689",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "translates only static fragments and preserves repeated numeric replacements and spacing",
+            "translates alphabetic replacement labels as well as static fragments",
+            "selects Yes/No metadata and matches each input’s initial letter case from one request",
+            "restores original Yes/No inputs after a successful response without answer metadata"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "translates only static fragments and preserves repeated numeric replacements and spacing",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "translates alphabetic replacement labels as well as static fragments",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "selects Yes/No metadata and matches each input’s initial letter case from one request",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "restores original Yes/No inputs after a successful response without answer metadata",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "f345d189ccf505512cd827596918d0af3208e047b33f2f58421a6c55f82199fc",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "retires a pending cache lookup on English selection and can reuse Welsh cache later",
+            "caches a late Welsh response without overwriting English",
+            "does not replace English with a stale failed-request fallback",
+            "returns English for phrases matching inherited Object property names"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "retires a pending cache lookup on English selection and can reuse Welsh cache later",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService language changes retires a pending cache lookup on English selection and can reuse Welsh cache later"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "caches a late Welsh response without overwriting English",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService language changes caches a late Welsh response without overwriting English"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "does not replace English with a stale failed-request fallback",
+              "status": "redesign",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService language changes does not replace English with a stale failed-request fallback"
+                }
+              ],
+              "boundary": "Both avoid replacing English with a late failed response. The source writes the Welsh fallback to IndexedDB and Core intentionally keeps failed fallbacks out of persistent storage. Carry the existing owner decision."
+            },
+            {
+              "sourceScenario": "returns English for phrases matching inherited Object property names",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService language changes returns English for phrases matching inherited Object property names"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.requests.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "9065ddc94f77bb2f0f5a7693ac8e5622097cc73a7bc4f5c1bbbc17494948c20d",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
+            "shares an in-flight request with a late subscriber and normalized alias",
+            "uses source fallback in production mode and allows a subsequent phrase to translate"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "batches distinct phrases and deduplicates repeated subscriptions and normalized aliases",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "shares an in-flight request with a late subscriber and normalized alias",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
+                },
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService overlapping batches keeps a queued second batch after an in-flight success"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "uses source fallback in production mode and allows a subsequent phrase to translate",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "i18nUnit",
+                  "id": "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/smoke/translation-demo.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "b202baf1981c3f6f1ba11a6caa3b07282955025ac63115c1d006da21931d5f37",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "S1 renders English by default",
+            "S2 switches to Welsh via the translation API",
+            "S3 restores Welsh from cookie and cache after reload, then returns to English",
+            "S4 falls back to test-mode text when the translation API fails",
+            "switches both languages with the keyboard after the language control is replaced",
+            "restores the Welsh cookie through the API when the browser cache is empty",
+            "refreshes an expired Welsh cache entry instead of rendering its stale translation"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "S1 renders English by default",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "defaults to English and switches to Welsh with one translation request",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/translation.spec.mjs"
+                  }
+                }
+              ]
+            },
+            {
+              "sourceScenario": "S2 switches to Welsh via the translation API",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "defaults to English and switches to Welsh with one translation request",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/translation.spec.mjs"
+                  }
+                }
+              ]
+            },
+            {
+              "sourceScenario": "S3 restores Welsh from cookie and cache after reload, then returns to English",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "locale switches reuse persisted translations across English and page reloads",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/translation.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "Core verifies persisted Welsh, real IndexedDB content and one request across reload. Its diagnostic page is distinct from the legacy demo."
+            },
+            {
+              "sourceScenario": "S4 falls back to test-mode text when the translation API fails",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "Core checks the test-mode fallback on HTTP 503 and that no fallback is cached. The pinned fixture returns 500 and checks its cookie."
+            },
+            {
+              "sourceScenario": "switches both languages with the keyboard after the language control is replaced",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "switches English and Welsh with the keyboard after replacing the language control",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "The real browser exercises replacement and keyboard operation on the Core diagnostic page. The pinned source keyboard matrix and app-owned language control remain distinct."
+            },
+            {
+              "sourceScenario": "restores the Welsh cookie through the API when the browser cache is empty",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                }
+              ]
+            },
+            {
+              "sourceScenario": "refreshes an expired Welsh cache entry instead of rendering its stale translation",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "cacheBrowser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "aligned: core replaces an expired cache row written by published legacy",
+                    "file": "tests/cache-upgrade/cache.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "The Core cache-cohort host exercises the real IndexedDB refresh for an expired published legacy row. The pinned legacy demo host is different."
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/smoke/translation-language.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "11ea635acfbf62212868e246988481b360052330aef48b7e0254e95e82ad65c8",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "keeps English selected after a delayed Welsh response (200)",
+            "keeps English selected after a delayed Welsh response (500)"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "keeps English selected after a delayed Welsh response (200)",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "a late Welsh response preserves English and is reused after switching back",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/translation.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "Core verifies the late success, English isolation, cached Welsh reuse and one request. The pinned demo checks unexpected console and page errors separately."
+            },
+            {
+              "sourceScenario": "keeps English selected after a delayed Welsh response (500)",
+              "status": "redesign",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "Both preserve English while the delayed failure arrives. Core intentionally leaves IndexedDB empty and the pinned test-mode demo stores and reuses its failed fallback. Carry the existing owner decision."
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/accessibility/translation-demo.a11y.spec.ts",
+          "runner": "Pinned Translation source at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "ee3e1b27d29350faa6c42ee67729ea1776c37413e6fe5006b8a55a70595af638",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "A1 English default state",
+            "A2 Welsh state via the faked translation API"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "A1 English default state",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "has no Axe violations in English and translated Welsh states",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "The Core gallery runs Axe on the English state. The source reports advisory findings for its own application."
+            },
+            {
+              "sourceScenario": "A2 Welsh state via the faked translation API",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "has no Axe violations in English and translated Welsh states",
+                    "feature": "i18n",
+                    "file": "tests/browser/i18n/parity.spec.mjs"
+                  }
+                }
+              ],
+              "boundary": "The Core gallery checks the translated phrase lang and Axe. Adoption still requires application-owned document language and assistive-technology acceptance."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "i18nUnit",
+          "id": "matchCase should return the second string with the same case as the first string if the first character is uppercase"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "matchCase should return the second string in lowercase if the first character is lowercase"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "matchCase should return the second string as is if either string is empty"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition translates only static fragments and preserves repeated numeric replacements and spacing"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition translates alphabetic replacement labels as well as static fragments"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition selects Yes/No metadata and matches each input’s initial letter case from one request"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService public API composition restores original Yes/No inputs after a successful response without answer metadata"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes retires a pending cache lookup on English selection and can reuse Welsh cache later"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes caches a late Welsh response without overwriting English"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes does not replace English with a stale failed-request fallback"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService language changes returns English for phrases matching inherited Object property names"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle batches distinct phrases and deduplicates repeated subscriptions and normalized aliases"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService overlapping batches keeps a queued second batch after an in-flight success"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "RpxTranslationService request lifecycle uses source fallback in production mode and allows a subsequent phrase to translate"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "defaults to English and switches to Welsh with one translation request",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/translation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "locale switches reuse persisted translations across English and page reloads",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/translation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "switches English and Welsh with the keyboard after replacing the language control",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
+        },
+        {
+          "lane": "cacheBrowser",
+          "id": {
+            "projectName": "chromium",
+            "title": "aligned: core replaces an expired cache row written by published legacy",
+            "file": "tests/cache-upgrade/cache.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "a late Welsh response preserves English and is reused after switching back",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/translation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "has no Axe violations in English and translated Welsh states",
+            "feature": "i18n",
+            "file": "tests/browser/i18n/parity.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "redesign",
+      "rationale": "The required tests cover Core helper contracts, request lifetime, cookie and IndexedDB behavior, rendered language changes and keyboard operation. The default-and-switch browser test checks the one Welsh request, both language controls, the persisted values and unchanged literal text.",
+      "evidence": [
+        "tests/browser/i18n/translation.spec.mjs",
+        "tests/browser/i18n/parity.spec.mjs",
+        "tests/cache-upgrade/cache.spec.mjs",
+        "tests/i18n/lib"
+      ],
+      "owner": {
+        "role": "Translation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The group uses controlled Core, installed cache-cohort and browser fixtures. Approving the canonical Translation provider and endpoint, launched app document language, real consumer integration and assistive-technology acceptance remains external.",
+        "Earlier pinned service and pipe case crosswalks continue to own null Yes/No input semantics. This group preserves the separate failed-fallback persistence decision."
       ]
     }
   ]

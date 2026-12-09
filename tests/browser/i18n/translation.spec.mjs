@@ -2,6 +2,47 @@ import { test, expect } from '@playwright/test';
 import { cachedTranslations } from './cache.mjs';
 import { holdWelshTranslation } from './translation-api.mjs';
 
+test('defaults to English and switches to Welsh with one translation request', async ({ page, context }) => {
+  const held = await holdWelshTranslation(page);
+  const preference = async () => (await context.cookies()).find(cookie => cookie.name === 'exui-preferred-language')?.value;
+  const language = page.getByTestId('language');
+  const phrase = page.getByTestId('translation');
+  const cymraeg = page.getByRole('button', { name: 'Cymraeg' });
+  const english = page.getByRole('button', { name: 'English' });
+  const literal = page.getByText('Untranslated text', { exact: true });
+
+  try {
+    await page.goto('/translation');
+    await expect(page.getByRole('heading', { name: 'Translation diagnostic pilot' })).toBeVisible();
+    await expect(language).toHaveText('en');
+    await expect(phrase).toHaveText('Hello world');
+    await expect(phrase).toHaveAttribute('lang', 'en');
+    await expect(literal).toBeVisible();
+    await expect(cymraeg).toBeVisible();
+    await expect(english).toHaveCount(0);
+    await expect.poll(preference).toBe('en');
+    expect(held.requests).toEqual([]);
+
+    await cymraeg.click();
+    await expect(language).toHaveText('cy');
+    await expect(phrase).toHaveText('Hello world [Translation in progress]');
+    await expect(phrase).toHaveAttribute('lang', 'en');
+    await expect.poll(() => held.requests).toEqual([{ phrases: ['Hello world'] }]);
+
+    held.release();
+    await expect(phrase).toHaveText('Helo byd');
+    await expect(phrase).toHaveAttribute('lang', 'cy');
+    await expect(literal).toBeVisible();
+    await expect(english).toBeVisible();
+    await expect(cymraeg).toHaveCount(0);
+    await expect.poll(preference).toBe('cy');
+    expect(held.requests).toEqual([{ phrases: ['Hello world'] }]);
+  } finally {
+    held.release();
+    await page.unrouteAll({ behavior: 'wait' });
+  }
+});
+
 test('locale switches reuse persisted translations across English and page reloads', async ({ page, context }) => {
   const requests = [];
   await page.route('**/translations/cy', async (route) => {

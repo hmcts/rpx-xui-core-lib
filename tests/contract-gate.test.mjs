@@ -444,6 +444,7 @@ const i18nJourneys = [
   "contact details show optional fields and translate labels",
   "spinner displays default, updated and translated text",
   "a late Welsh response preserves English and is reused after switching back",
+  "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
   "a translation HTTP failure returns the source fallback without caching and retries successfully",
   "a malformed Welsh response falls back without caching and retries successfully",
