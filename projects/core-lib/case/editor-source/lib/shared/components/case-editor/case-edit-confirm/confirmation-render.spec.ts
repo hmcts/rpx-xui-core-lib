@@ -4,7 +4,9 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { CaseEditComponent, CaseEditConfirmComponent } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { CaseEditComponent } from '../case-edit/case-edit.component';
+import { CaseEditConfirmComponent } from './case-edit-confirm.component';
+import { MarkdownComponentModule } from '../../palette/markdown/markdown-component.module';
 
 @Pipe({ name: 'rpxTranslate', standalone: false })
 class TranslateStub implements PipeTransform { transform(value: string): string { return value; } }
@@ -16,6 +18,34 @@ class ReferenceStub implements PipeTransform { transform(value: string): string 
 class MarkdownStub { @Input() content: unknown; }
 
 describe('case confirmation rendering', () => {
+  it('renders the configured confirmation header and Markdown body', async () => {
+    TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, MarkdownComponentModule],
+      declarations: [CaseEditConfirmComponent, TranslateStub],
+      providers: [
+        { provide: CaseEditComponent, useValue: {
+          eventTrigger: { name: 'Test', case_fields: [] },
+          form: new FormGroup({}),
+          submitted: new EventEmitter(),
+          confirmation: {
+            getCaseId: () => '123',
+            getStatus: () => 'complete',
+            getHeader: () => 'Your case was submitted',
+            getBody: () => 'The **case** was submitted.'
+          }
+        } },
+        { provide: Router, useValue: {} }
+      ]
+    });
+    const fixture = TestBed.createComponent(CaseEditConfirmComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#confirmation-header')?.textContent).toContain('Your case was submitted');
+    expect(fixture.nativeElement.querySelector('#confirmation-body strong')?.textContent).toBe('case');
+  });
+
   it('binds its form and submits through the rendered button', () => {
     const submitted = new EventEmitter();
     const emit = vi.spyOn(submitted, 'emit').mockImplementation(() => undefined);

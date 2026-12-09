@@ -958,8 +958,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The configured confirmation header and Markdown-body rendering scenarios are mapped to one Core editor-unit contract; the other seven active source cases remain unassessed."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-generic-errors/case-edit-generic-errors.component.spec.ts",
@@ -13527,6 +13527,53 @@
         "Direct SearchLocation template input-to-handler wiring remains unproven by an assertion equivalent to the upstream spy tests.",
         "The pinned legacy keyboard rules reject digits and several keys and exercise keyCode fallback; Core intentionally allows digits in its rendered browser contract, so the difference requires CommonLib owner acceptance before parity can be claimed.",
         "This scenario cross-reference does not establish exact parity for every assertion in the source spec, real-consumer integration, backend behavior or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-confirm-content-rendering",
+      "family": "toolkit",
+      "contract": "Configured case-edit confirmation content renders its header and Markdown body.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "sourceSpecSha256": "ab260d0fa4184a6a4259ab86f59425ef439cab69db60352c3baaa3144013472b",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a confirmation-header",
+            "should render an confirmation-body"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "case confirmation rendering renders the configured confirmation header and Markdown body"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core renders the configured header in #confirmation-header and the body through the real MarkdownComponentModule; the test verifies Markdown emphasis in the rendered output. These are two source scenarios covered by one Core contract, not a one-to-one case count.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.component.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-confirm/confirmation-render.spec.ts",
+        "projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.html",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other seven active cases in this source spec remain unassessed.",
+        "This local Core contract does not establish consumer integration, translation configuration or human acceptance."
       ]
     },
     {

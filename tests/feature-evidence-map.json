@@ -2893,6 +2893,7 @@
           "ReadCollectionFieldComponent with display_context_parameter render as a table with one row and one cell to be passed down the chain",
           "case confirmation form uses a form group and forwards the confirmation when submitted",
           "case confirmation rendering binds its form and submits through the rendered button",
+          "case confirmation rendering renders the configured confirmation header and Markdown body",
           "field control references attaches the original field and component to the same control",
           "field control references maps a nested complex field without changing its values",
           "FormatTranslatorService migration contract translates date tokens and preserves literal handling",
