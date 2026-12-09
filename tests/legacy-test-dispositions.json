@@ -643,7 +643,10 @@
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "4cdcbe36ea138d7d37c07662cc97d960786c5b4d8f2132728082f770fbe9b9e9",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "rationale": "All 10 pinned source cases have explicit required-Core contract links in translation-pipe-source-case-crosswalk."
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
@@ -659,7 +662,10 @@
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4",
+          "caseInventory": { "active": 26, "skipped": 0 },
+          "rationale": "All 26 pinned source cases have explicit required-Core contract links in translation-service-source-case-crosswalk; 25 behaviorally match and null Yes/No input remains owner-gated."
         }
       ]
     },
@@ -4528,6 +4534,172 @@
       "gaps": []
     },
     {
+      "id": "translation-pipe-source-case-crosswalk",
+      "family": "translation",
+      "contract": "Each pinned public pipe unit scenario is linked to the required Core contract that exercises the corresponding behavior.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
+          "runner": "Pinned Translation Jasmine/Karma baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "4cdcbe36ea138d7d37c07662cc97d960786c5b4d8f2132728082f770fbe9b9e9",
+          "scenarios": [
+            "create an instance",
+            "shows asynchronous updates and releases the previous input stream",
+            "switches replacement arguments and gives replacements precedence over Yes/No",
+            "switches from Yes to No and releases the active stream on destruction",
+            "should return null when called with null or undefined",
+            "should return the same string when called with a string",
+            "should call getTranslation with the string argument when no replacements or yesOrNo are provided",
+            "should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided",
+            "should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"",
+            "should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\""
+          ],
+          "caseMappings": [
+            { "sourceScenario": "create an instance", "coreId": "RpxTranslatePipe create an instance", "status": "mapped" },
+            { "sourceScenario": "shows asynchronous updates and releases the previous input stream", "coreId": "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream", "status": "mapped" },
+            { "sourceScenario": "switches replacement arguments and gives replacements precedence over Yes/No", "coreId": "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No", "status": "mapped" },
+            { "sourceScenario": "switches from Yes to No and releases the active stream on destruction", "coreId": "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction", "status": "mapped" },
+            { "sourceScenario": "should return null when called with null or undefined", "coreId": "RpxTranslatePipe transform should return null when called with null or undefined", "status": "mapped" },
+            { "sourceScenario": "should return the same string when called with a string", "coreId": "RpxTranslatePipe transform should return the same string when called with a string", "status": "mapped" },
+            { "sourceScenario": "should call getTranslation with the string argument when no replacements or yesOrNo are provided", "coreId": "RpxTranslatePipe transform should call getTranslation with the string argument when no replacements or yesOrNo are provided", "status": "mapped" },
+            { "sourceScenario": "should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided", "coreId": "RpxTranslatePipe transform should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided", "status": "mapped" },
+            { "sourceScenario": "should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"", "coreId": "RpxTranslatePipe transform should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"", "status": "mapped" },
+            { "sourceScenario": "should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\"", "coreId": "RpxTranslatePipe transform should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\"", "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe create an instance" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform shows asynchronous updates and releases the previous input stream" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform switches replacement arguments and gives replacements precedence over Yes/No" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform switches from Yes to No and releases the active stream on destruction" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should return null when called with null or undefined" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should return the same string when called with a string" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getTranslation with the string argument when no replacements or yesOrNo are provided" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getTranslationWithReplacements with the string and replacements arguments when replacements are provided" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getYesTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"yes\"" },
+        { "lane": "i18nUnit", "id": "RpxTranslatePipe transform should call getNoTranslationReplacement with the string and yesOrNo argument when yesOrNo is \"no\"" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/i18n"],
+      "disposition": "reuse",
+      "rationale": "This is a source-case crosswalk for the 10 pinned pipe tests only. It does not establish complete Translation parity or consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
+        "tests/i18n/lib/rpx-translate.pipe.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Translation capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
+      "id": "translation-service-source-case-crosswalk",
+      "family": "translation",
+      "contract": "Each pinned translation service unit scenario is linked to the required Core contract, with the null Yes/No semantic divergence preserved for owner decision.",
+      "legacy": [
+        {
+          "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+          "runner": "Pinned Translation Jasmine/Karma baseline at 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+          "sourceSpecSha256": "eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4",
+          "scenarios": [
+            "should be created",
+            "should return the default language en as a string",
+            "should normalise repeated spacing before translating a phrase",
+            "should normalise multiple spacing runs before translating a phrase",
+            "should preserve markdown line breaks while normalising horizontal spacing",
+            "should request the normalised phrase when loading a phrase with multiple spaces",
+            "returns the English source without loading translations",
+            "should return false for phrases without alphabetic characters",
+            "should return true for phrases with alphabetic characters",
+            "should return false for phrases containing [Translation in progress]",
+            "should return true for phrases not containing [Translation in progress]",
+            "should return false for placeholder-only phrases",
+            "should return true for phrases containing placeholders with other text",
+            "should return false for null or undefined phrases",
+            "should handle null phrase in normalisePhraseSpacing",
+            "should handle undefined phrase in normalisePhraseSpacing",
+            "should handle empty string in normalisePhraseSpacing",
+            "should handle null phrase in getTranslation$",
+            "should handle undefined phrase in getTranslation$",
+            "should safely get persisted language when cookie not set",
+            "should safely get persisted language when cookie is set",
+            "should handle normalisePhraseSpacing with multiple spaces and null/undefined",
+            "should handle shouldTranslate with various null/undefined edge cases",
+            "rejects null outside the string-only Yes/No input contract",
+            "returns the exact source for an empty replacement map without whitespace",
+            "should handle getTranslationWithReplacements$ with empty replacements"
+          ],
+          "caseMappings": [
+            { "sourceScenario": "should be created", "coreId": "RpxTranslationService should be created", "status": "mapped" },
+            { "sourceScenario": "should return the default language en as a string", "coreId": "RpxTranslationService should return the default language en as a string", "status": "mapped" },
+            { "sourceScenario": "should normalise repeated spacing before translating a phrase", "coreId": "RpxTranslationService should normalise repeated spacing before translating a phrase", "status": "mapped" },
+            { "sourceScenario": "should normalise multiple spacing runs before translating a phrase", "coreId": "RpxTranslationService should normalise multiple spacing runs before translating a phrase", "status": "mapped" },
+            { "sourceScenario": "should preserve markdown line breaks while normalising horizontal spacing", "coreId": "RpxTranslationService should preserve markdown line breaks while normalising horizontal spacing", "status": "mapped" },
+            { "sourceScenario": "should request the normalised phrase when loading a phrase with multiple spaces", "coreId": "RpxTranslationService should request the normalised phrase when loading a phrase with multiple spaces", "status": "mapped" },
+            { "sourceScenario": "returns the English source without loading translations", "coreId": "RpxTranslationService returns English without loading a translation", "status": "mapped" },
+            { "sourceScenario": "should return false for phrases without alphabetic characters", "coreId": "RpxTranslationService shouldTranslate should return false for phrases without alphabetic characters", "status": "mapped" },
+            { "sourceScenario": "should return true for phrases with alphabetic characters", "coreId": "RpxTranslationService shouldTranslate should return true for phrases with alphabetic characters", "status": "mapped" },
+            { "sourceScenario": "should return false for phrases containing [Translation in progress]", "coreId": "RpxTranslationService shouldTranslate should return false for phrases containing [Translation in progress]", "status": "mapped" },
+            { "sourceScenario": "should return true for phrases not containing [Translation in progress]", "coreId": "RpxTranslationService shouldTranslate should return true for phrases not containing [Translation in progress]", "status": "mapped" },
+            { "sourceScenario": "should return false for placeholder-only phrases", "coreId": "RpxTranslationService shouldTranslate should return false for placeholder-only phrases", "status": "mapped" },
+            { "sourceScenario": "should return true for phrases containing placeholders with other text", "coreId": "RpxTranslationService shouldTranslate should return true for phrases containing placeholders with other text", "status": "mapped" },
+            { "sourceScenario": "should return false for null or undefined phrases", "coreId": "RpxTranslationService shouldTranslate should return false for null or undefined phrases", "status": "mapped" },
+            { "sourceScenario": "should handle null phrase in normalisePhraseSpacing", "coreId": "RpxTranslationService Null/Undefined handling should handle null phrase in normalisePhraseSpacing", "status": "mapped" },
+            { "sourceScenario": "should handle undefined phrase in normalisePhraseSpacing", "coreId": "RpxTranslationService Null/Undefined handling should handle undefined phrase in normalisePhraseSpacing", "status": "mapped" },
+            { "sourceScenario": "should handle empty string in normalisePhraseSpacing", "coreId": "RpxTranslationService Null/Undefined handling should handle empty string in normalisePhraseSpacing", "status": "mapped" },
+            { "sourceScenario": "should handle null phrase in getTranslation$", "coreId": "RpxTranslationService Null/Undefined handling should handle null phrase in getTranslation$", "status": "mapped" },
+            { "sourceScenario": "should handle undefined phrase in getTranslation$", "coreId": "RpxTranslationService Null/Undefined handling should handle undefined phrase in getTranslation$", "status": "mapped" },
+            { "sourceScenario": "should safely get persisted language when cookie not set", "coreId": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie not set", "status": "mapped" },
+            { "sourceScenario": "should safely get persisted language when cookie is set", "coreId": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie is set", "status": "mapped" },
+            { "sourceScenario": "should handle normalisePhraseSpacing with multiple spaces and null/undefined", "coreId": "RpxTranslationService Null/Undefined handling should handle normalisePhraseSpacing with multiple spaces and null/undefined", "status": "mapped" },
+            { "sourceScenario": "should handle shouldTranslate with various null/undefined edge cases", "coreId": "RpxTranslationService Null/Undefined handling should handle shouldTranslate with various null/undefined edge cases", "status": "mapped" },
+            { "sourceScenario": "rejects null outside the string-only Yes/No input contract", "coreId": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue", "status": "owner-gated-divergence" },
+            { "sourceScenario": "returns the exact source for an empty replacement map without whitespace", "coreId": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace", "status": "mapped" },
+            { "sourceScenario": "should handle getTranslationWithReplacements$ with empty replacements", "coreId": "RpxTranslationService Null/Undefined handling should handle getTranslationWithReplacements$ with empty replacements", "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "i18nUnit", "id": "RpxTranslationService should be created" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should return the default language en as a string" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should normalise repeated spacing before translating a phrase" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should normalise multiple spacing runs before translating a phrase" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should preserve markdown line breaks while normalising horizontal spacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService should request the normalised phrase when loading a phrase with multiple spaces" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService returns English without loading a translation" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for phrases without alphabetic characters" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return true for phrases with alphabetic characters" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for phrases containing [Translation in progress]" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return true for phrases not containing [Translation in progress]" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for placeholder-only phrases" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return true for phrases containing placeholders with other text" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService shouldTranslate should return false for null or undefined phrases" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle null phrase in normalisePhraseSpacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle undefined phrase in normalisePhraseSpacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle empty string in normalisePhraseSpacing" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle null phrase in getTranslation$" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle undefined phrase in getTranslation$" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie not set" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should safely get persisted language when cookie is set" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle normalisePhraseSpacing with multiple spaces and null/undefined" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle shouldTranslate with various null/undefined edge cases" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithYesOrNo$ with null yesOrNoValue" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace" },
+        { "lane": "i18nUnit", "id": "RpxTranslationService Null/Undefined handling should handle getTranslationWithReplacements$ with empty replacements" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/i18n"],
+      "disposition": "redesign",
+      "rationale": "The 26-case crosswalk has 25 behavioral matches and one intentional but unresolved null Yes/No mismatch. Core returns an empty string while pinned source expects a TypeError; this batch records the owner decision gate and does not claim full Translation parity.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
+        "tests/i18n/lib/rpx-translation.service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Translation capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Translation owner must accept Core's empty-string redesign or require restoration of the pinned TypeError contract."]
+    },
+    {
       "id": "translation-public-replacement-composition",
       "family": "translation",
       "contract": "Ordinary alphabetic replacement values are translated with static fragments; numeric and explicit-literal values retain their distinct policies.",
@@ -4536,6 +4708,7 @@
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.public-api.spec.ts",
           "runner": "Angular CLI Karma/Jasmine library unit suite (source runner; not executed in this discovery)",
           "scenarios": [
+            "translates only static fragments and preserves repeated numeric replacements and spacing",
             "translates alphabetic replacement labels as well as static fragments"
           ]
         }
@@ -11287,14 +11460,29 @@
     {
       "id": "translation-placeholder-repeated-and-unknown",
       "family": "translation",
-      "contract": "Replacement substitutes every known placeholder occurrence and leaves unknown placeholders unchanged.",
+      "contract": "Placeholder substitution preserves unknown markers, exact empty-map output and ordered phrase components.",
       "legacy": [
         {
           "path": "projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
           "runner": "Jasmine via ng test at Translation master 674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
           "scenarios": [
-            "replaces every occurrence and preserves unknown placeholders"
-          ]
+            "replaces every occurrence and preserves unknown placeholders",
+            "removes a placeholder when its replacement is empty",
+            "leaves the phrase unchanged with no replacement keys",
+            "should replace placeholders with the correct values - example 1",
+            "should replace placeholders with the correct values - example 2",
+            "should replace placeholders with the correct values - example 3",
+            "has no components for empty or whitespace-only input",
+            "trims replacement values and preserves punctuation and separator components",
+            "preserves an unknown placeholder as source text",
+            "omits empty and whitespace-only replacement values",
+            "keeps adjacent and repeated replacement components in source order"
+          ],
+          "sourceSpecSha256": "3c9897fffcab02241260d38137adb83eca573f5bc25d7a5aaca679d4bfc45151",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          }
         }
       ],
       "core": [
@@ -11303,15 +11491,95 @@
           "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
         },
         {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+        },
+        {
+          "lane": "i18nUnit",
+          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
+        },
+        {
           "lane": "editorUnit",
           "id": "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders treats replacement values as literal text without recursive substitution"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 1"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 2"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "replacePlaceholders should replace placeholders with the correct values - example 3"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "reuse",
-      "rationale": "Core tests repeated replacements and unknown tokens in adjacent helper paths, but lacked the exact combined public-helper output asserted upstream. This adds the direct parity assertion without changing runtime behavior.",
+      "rationale": "The native tests preserve the pinned helper's eleven assertions, including exact empty-map and empty-value output, punctuation, unknown markers and ordered components. The same shared spec executes in two Core lanes.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/projects/rpx-xui-translation/src/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
         "tests/i18n/lib/helpers/replace-placeholders/replace-placeholders.helper.spec.ts",
