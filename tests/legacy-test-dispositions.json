@@ -15737,7 +15737,7 @@
         }
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/case/linked-cases-read"],
-      "disposition": "mapped",
+      "disposition": "redesign",
       "rationale": "The rendered Core component is exercised with synthetic case and linked-case service responses; the test asserts outgoing content, default incoming-table absence, Show reveal and Hide suppression.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/linked-cases-workflow.spec.ts",
