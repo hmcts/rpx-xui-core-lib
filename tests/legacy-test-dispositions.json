@@ -3451,6 +3451,7 @@
           "path": "src/session/models/redisSessionStore.class.spec.ts",
           "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
           "sourceSpecSha256": "0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868",
+          "caseInventory": { "active": 19, "skipped": 0 },
           "scenarios": [
             "should create and connect the redis client with the redisCloudUrl.",
             "should normalize legacy tls query URLs to rediss for redis v6.",
@@ -3555,9 +3556,10 @@
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/node/server/session"
       ],
-      "disposition": "reuse",
-      "rationale": "Pinned source scenarios map to required Core tests for supported Redis URL/credential formats, optional TTL, client event and error handling, and session-store configuration. These are mocked configuration and adapter contracts, not reachable Redis/backend persistence tests.",
+      "disposition": "redesign",
+      "rationale": "Pinned source scenarios map to required Core tests for supported Redis URL/credential formats, optional TTL, client events and session-store configuration. Core deliberately redacts Redis errors to a safe message and error class and omits logging the client object; error events still carry the original error. This is a privacy-preserving contract difference from the pinned Node Lib logger assertions, not exact assertion parity. These are mocked adapter contracts, not reachable Redis/backend persistence tests.",
       "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/session/models/redisSessionStore.class.spec.ts",
         "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts"
       ],
       "owner": {
@@ -3566,7 +3568,10 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": []
+      "gaps": [
+        "The pinned source expects raw Error objects in logger.error and logs the Redis client object; Core intentionally logs only the error class/message and asserts the synthetic password and client object are absent. Node capability owner acceptance of this privacy-preserving redesign remains pending.",
+        "No live Redis connectivity, persistence, failover or consumer deployment test is represented by these mocked source/Core suites."
+      ]
     },
     {
       "id": "node-file-store-factory",
