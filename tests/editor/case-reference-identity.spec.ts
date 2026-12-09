@@ -28,10 +28,11 @@ describe('Case reference shared identity', () => {
     const fixture = TestBed.createComponent(ReferenceHost);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('1234-5678-9012-3456');
-    fixture.componentInstance.reference = 'DRAFT123';
+    const renderedReference = () => (fixture.nativeElement as HTMLElement).textContent?.trim();
+    expect(renderedReference()).toBe('1234-5678-9012-3456');
+    fixture.componentInstance.reference = 'DRAFT123456789';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('DRAFT');
+    expect(renderedReference()).toBe('DRAFT');
   });
 });
