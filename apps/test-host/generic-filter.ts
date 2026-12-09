@@ -178,10 +178,12 @@ class GenericFilterGallery {
     const staff = this.mode === 'staff';
     const validation = this.mode === 'validation';
     const advanced = this.mode === 'advanced';
-    const feature = new URLSearchParams(window.location.search).get('feature') ?? 'default';
+    const query = new URLSearchParams(window.location.search);
+    const feature = query.get('feature') ?? 'default';
     const checkbox = this.mode === 'checkbox';
     const multipleServices = this.mode === 'services';
-    const id = `core-generic-filter-${this.mode}-${feature}`;
+    const keySuffix = advanced && query.get('key') === 'alternate' ? '-alternate' : '';
+    const id = `core-generic-filter-${this.mode}-${feature}${keySuffix}`;
     const defaults: Record<string, unknown[]> = {};
     if (advanced && feature === 'choices') {
       defaults.categories = ['civil'];
@@ -205,7 +207,7 @@ class GenericFilterGallery {
         field('find-service', 'primary-service', 'Primary service', { options: [serviceA], enableAddButton: true }),
         field('find-service', 'secondary-service', 'Secondary service', { options: [serviceB], enableAddButton: true }),
       ] : staff ? staffFields() : validation ? validationFields() : workFields(checkbox),
-      persistence: advanced ? (new URLSearchParams(window.location.search).get('persistence') as FilterConfig['persistence'] ?? 'local')
+      persistence: advanced ? (query.get('persistence') as FilterConfig['persistence'] ?? 'local')
         : staff ? 'session' : validation ? 'memory' : 'local',
       applyButtonText: staff ? 'Search' : 'Apply', cancelButtonText: 'Reset to default',
       cancelSetting: setting(id, defaults), showCancelFilterButton: !staff,
@@ -216,7 +218,6 @@ class GenericFilterGallery {
       : advanced && feature === 'choices' ? { categories: ['civil'] }
         : validation ? { name: ['Seed name'], email: ['seed@example.com'] } : defaults);
     if (this.config.persistence === 'local') {
-      const query = new URLSearchParams(window.location.search);
       if (this.mode === 'identity') {
         window.sessionStorage.removeItem('userDetails');
         window.localStorage.setItem(id, JSON.stringify({
