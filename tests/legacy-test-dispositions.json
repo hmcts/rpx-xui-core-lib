@@ -1583,10 +1583,20 @@
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/write-email-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Every active writer assertion is mapped in toolkit-scalar-writer-palette-source-parity; no source case is left unassessed.",
+          "sourceSpecSha256": "cad8793c03d46692d65371bf8d5d493e949328e70661d5b62f758632c716a897",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render text input element linked to formControl"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/fixed-list/fixed-list.pipe.spec.ts",
@@ -1716,10 +1726,23 @@
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/write-money-gbp-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Every active writer assertion is mapped in toolkit-scalar-writer-palette-source-parity; no source case is left unassessed.",
+          "sourceSpecSha256": "0a755c75427ebdfa1ff996f46362ad9c7f0e753c273d63831be79e1c215a9a23",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render `ccd-money-gbp-input`",
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render `ccd-money-gbp-input`"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/multi-select-list/read-multi-select-list-field.component.spec.ts",
@@ -1790,10 +1813,20 @@
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/write-phone-uk-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Every active writer assertion is mapped in toolkit-scalar-writer-palette-source-parity; no source case is left unassessed.",
+          "sourceSpecSha256": "2ece58ef724cf4b1b2f8478702ba4fa223b2e95baaa08062945e3051746531bd",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render text input element linked to formControl"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/close-query/close-query.component.spec.ts",
@@ -1914,20 +1947,43 @@
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/write-text-area-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Every active writer assertion is mapped in toolkit-scalar-writer-palette-source-parity; no source case is left unassessed.",
+          "sourceSpecSha256": "b8da203172092110d32aa870f649b3d01dfe014d19b5fbc9a487eb597c10347c",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render text input element linked to formControl"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/read-text-field.component.spec.ts",
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/write-text-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Every active writer assertion is mapped in toolkit-scalar-writer-palette-source-parity; no source case is left unassessed.",
+          "sourceSpecSha256": "18be94747f80e6410152dcf0fb340283a1beef6f3125fb413f14e6ce7eab4312",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render label when caseField is not hidden",
+            "should not render label when caseField is hidden",
+            "should render input with type \"text\" when caseField is not hidden",
+            "should render input with type \"hidden\" when caseField is hidden"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/dash.pipe.spec.ts",
@@ -1979,10 +2035,20 @@
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/write-yes-no-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Every active writer assertion is mapped in toolkit-scalar-writer-palette-source-parity; no source case is left unassessed.",
+          "sourceSpecSha256": "058cd3498682a19f55310ebdf48781a8c96cbc37e83988916acc9de1843f80d2",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with formatted provided value",
+            "should render radio input element linked to formControl"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/yes-no.service.spec.ts",
@@ -16094,6 +16160,398 @@
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
       ]
+    },
+    {
+      "id": "toolkit-scalar-writer-palette-source-parity",
+      "family": "toolkit",
+      "contract": "MoneyGBP, Text, TextArea, Email, PhoneUK and YesNo writer controls initialize from saved fields, render the expected control type, and bind edits to their owning form.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/write-money-gbp-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "0a755c75427ebdfa1ff996f46362ad9c7f0e753c273d63831be79e1c215a9a23",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render `ccd-money-gbp-input`",
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render `ccd-money-gbp-input`"
+          ],
+          "caseMappings": [
+            {
+              "sourceLine": 65,
+              "sourceTitle": "should add a formControl linked to the field ID to the formGroup",
+              "sourceContext": "VALUE='23'",
+              "assertion": "The empty parent group gains the field-ID control.",
+              "status": "mapped",
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreId": "Money and Number real writer contracts restores supported pence and decimal strings through the actual accessor without rewriting the stored model"
+            },
+            {
+              "sourceLine": 69,
+              "sourceTitle": "should initialise formControl with provided value",
+              "sourceContext": "VALUE='23'",
+              "assertion": "The new control initializes with the supplied field value.",
+              "status": "mapped",
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreId": "Money and Number real writer contracts restores supported pence and decimal strings through the actual accessor without rewriting the stored model"
+            },
+            {
+              "sourceLine": 73,
+              "sourceTitle": "should render `ccd-money-gbp-input`",
+              "sourceContext": "VALUE='23'",
+              "assertion": "The real MoneyGBP input component is rendered.",
+              "status": "mapped",
+              "sourceScenario": "should render `ccd-money-gbp-input`",
+              "coreId": "Money and Number real writer contracts restores supported pence and decimal strings through the actual accessor without rewriting the stored model"
+            },
+            {
+              "sourceLine": 132,
+              "sourceTitle": "should add a formControl linked to the field ID to the formGroup",
+              "sourceContext": "VALUE='-2500'",
+              "assertion": "The empty parent group gains the field-ID control for a negative saved value.",
+              "status": "mapped",
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreId": "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor"
+            },
+            {
+              "sourceLine": 136,
+              "sourceTitle": "should initialise formControl with provided value",
+              "sourceContext": "VALUE='-2500'",
+              "assertion": "The new control initializes with the negative supplied value.",
+              "status": "mapped",
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreId": "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor"
+            },
+            {
+              "sourceLine": 140,
+              "sourceTitle": "should render `ccd-money-gbp-input`",
+              "sourceContext": "VALUE='-2500'",
+              "assertion": "The real MoneyGBP input component is rendered for a negative saved value.",
+              "status": "mapped",
+              "sourceScenario": "should render `ccd-money-gbp-input`",
+              "coreId": "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/write-text-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "18be94747f80e6410152dcf0fb340283a1beef6f3125fb413f14e6ce7eab4312",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render label when caseField is not hidden",
+            "should not render label when caseField is hidden",
+            "should render input with type \"text\" when caseField is not hidden",
+            "should render input with type \"hidden\" when caseField is hidden"
+          ],
+          "caseMappings": [
+            {
+              "sourceLine": 72,
+              "sourceTitle": "should add a formControl linked to the field ID to the formGroup",
+              "sourceContext": "VALUE='Hello world'",
+              "assertion": "The empty parent group gains the field-ID control.",
+              "status": "mapped",
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreId": "Toolkit simple writer palette source parity Text registers a new control with the saved field value"
+            },
+            {
+              "sourceLine": 76,
+              "sourceTitle": "should initialise formControl with provided value",
+              "sourceContext": "VALUE='Hello world'",
+              "assertion": "The new text control initializes with the supplied value.",
+              "status": "mapped",
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreId": "Toolkit simple writer palette source parity Text registers a new control with the saved field value"
+            },
+            {
+              "sourceLine": 80,
+              "sourceTitle": "should render label when caseField is not hidden",
+              "sourceContext": "caseField.hidden=false",
+              "assertion": "Visible text fields render a label.",
+              "status": "mapped",
+              "sourceScenario": "should render label when caseField is not hidden",
+              "coreId": "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible"
+            },
+            {
+              "sourceLine": 88,
+              "sourceTitle": "should not render label when caseField is hidden",
+              "sourceContext": "caseField.hidden=true",
+              "assertion": "Hidden text fields omit the label.",
+              "status": "mapped",
+              "sourceScenario": "should not render label when caseField is hidden",
+              "coreId": "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden"
+            },
+            {
+              "sourceLine": 96,
+              "sourceTitle": "should render input with type \"text\" when caseField is not hidden",
+              "sourceContext": "caseField.hidden=false",
+              "assertion": "Visible text fields use a text input.",
+              "status": "mapped",
+              "sourceScenario": "should render input with type \"text\" when caseField is not hidden",
+              "coreId": "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible"
+            },
+            {
+              "sourceLine": 104,
+              "sourceTitle": "should render input with type \"hidden\" when caseField is hidden",
+              "sourceContext": "caseField.hidden=true",
+              "assertion": "Hidden text fields use a hidden input.",
+              "status": "mapped",
+              "sourceScenario": "should render input with type \"hidden\" when caseField is hidden",
+              "coreId": "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/write-text-area-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b8da203172092110d32aa870f649b3d01dfe014d19b5fbc9a487eb597c10347c",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render text input element linked to formControl"
+          ],
+          "caseMappings": [
+            {
+              "sourceLine": 71,
+              "sourceTitle": "should add a formControl linked to the field ID to the formGroup",
+              "sourceContext": "VALUE='TextArea saved value'",
+              "assertion": "The empty parent group gains the field-ID control.",
+              "status": "mapped",
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreId": "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
+            },
+            {
+              "sourceLine": 75,
+              "sourceTitle": "should initialise formControl with provided value",
+              "sourceContext": "VALUE='TextArea saved value'",
+              "assertion": "The new textarea control initializes with the supplied value.",
+              "status": "mapped",
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreId": "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
+            },
+            {
+              "sourceLine": 79,
+              "sourceTitle": "should render text input element linked to formControl",
+              "sourceContext": "VALUE='TextArea saved value'",
+              "assertion": "The rendered textarea is bound to the writer control.",
+              "status": "mapped",
+              "sourceScenario": "should render text input element linked to formControl",
+              "coreId": "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/write-email-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "cad8793c03d46692d65371bf8d5d493e949328e70661d5b62f758632c716a897",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render text input element linked to formControl"
+          ],
+          "caseMappings": [
+            {
+              "sourceLine": 72,
+              "sourceTitle": "should add a formControl linked to the field ID to the formGroup",
+              "sourceContext": "VALUE='ccd@hmcts.net'",
+              "assertion": "The empty parent group gains the field-ID control.",
+              "status": "mapped",
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreId": "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control"
+            },
+            {
+              "sourceLine": 76,
+              "sourceTitle": "should initialise formControl with provided value",
+              "sourceContext": "VALUE='ccd@hmcts.net'",
+              "assertion": "The new email control initializes with the supplied value.",
+              "status": "mapped",
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreId": "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control"
+            },
+            {
+              "sourceLine": 80,
+              "sourceTitle": "should render text input element linked to formControl",
+              "sourceContext": "VALUE='ccd@hmcts.net'",
+              "assertion": "The rendered input is type email and bound to the writer control.",
+              "status": "mapped",
+              "sourceScenario": "should render text input element linked to formControl",
+              "coreId": "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/write-phone-uk-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2ece58ef724cf4b1b2f8478702ba4fa223b2e95baaa08062945e3051746531bd",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with provided value",
+            "should render text input element linked to formControl"
+          ],
+          "caseMappings": [
+            {
+              "sourceLine": 72,
+              "sourceTitle": "should add a formControl linked to the field ID to the formGroup",
+              "sourceContext": "VALUE='07123456789'",
+              "assertion": "The empty parent group gains the field-ID control.",
+              "status": "mapped",
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreId": "PhoneUK migration contracts registers a phone control linked to the field ID and initializes its saved value"
+            },
+            {
+              "sourceLine": 76,
+              "sourceTitle": "should initialise formControl with provided value",
+              "sourceContext": "VALUE='07123456789'",
+              "assertion": "The new phone control initializes with the supplied value.",
+              "status": "mapped",
+              "sourceScenario": "should initialise formControl with provided value",
+              "coreId": "PhoneUK migration contracts registers a phone control linked to the field ID and initializes its saved value"
+            },
+            {
+              "sourceLine": 80,
+              "sourceTitle": "should render text input element linked to formControl",
+              "sourceContext": "VALUE='07123456789'",
+              "assertion": "The rendered input is type tel and bound to the writer control.",
+              "status": "mapped",
+              "sourceScenario": "should render text input element linked to formControl",
+              "coreId": "PhoneUK migration contracts renders an accessible telephone input with the saved value, hint and stable prefixed ID"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/write-yes-no-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "058cd3498682a19f55310ebdf48781a8c96cbc37e83988916acc9de1843f80d2",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should add a formControl linked to the field ID to the formGroup",
+            "should initialise formControl with formatted provided value",
+            "should render radio input element linked to formControl"
+          ],
+          "caseMappings": [
+            {
+              "sourceLine": 82,
+              "sourceTitle": "should add a formControl linked to the field ID to the formGroup",
+              "sourceContext": "VALUE='yes'",
+              "assertion": "The empty parent group gains the field-ID control.",
+              "status": "mapped",
+              "sourceScenario": "should add a formControl linked to the field ID to the formGroup",
+              "coreId": "Fixed-choice writer editing contracts normalizes a required false answer to a selected valid No without dropping the submitted negative answer"
+            },
+            {
+              "sourceLine": 86,
+              "sourceTitle": "should initialise formControl with formatted provided value",
+              "sourceContext": "VALUE='yes'",
+              "assertion": "The real Yes/No service formats the saved answer before it is registered.",
+              "status": "mapped",
+              "sourceScenario": "should initialise formControl with formatted provided value",
+              "coreId": "Fixed-choice writer editing contracts retains case-insensitive yes and no string normalization through the actual palette and form"
+            },
+            {
+              "sourceLine": 91,
+              "sourceTitle": "should render radio input element linked to formControl",
+              "sourceContext": "VALUE='yes'",
+              "assertion": "The rendered radio uses the writer control; its input type is radio.",
+              "status": "mapped",
+              "sourceScenario": "should render radio input element linked to formControl",
+              "coreId": "Fixed-choice writer editing contracts normalizes a required false answer to a selected valid No without dropping the submitted negative answer"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts restores supported pence and decimal strings through the actual accessor without rewriting the stored model"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit simple writer palette source parity Text registers a new control with the saved field value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts registers a phone control linked to the field ID and initializes its saved value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "PhoneUK migration contracts renders an accessible telephone input with the saved value, hint and stable prefixed ID"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed-choice writer editing contracts normalizes a required false answer to a selected valid No without dropping the submitted negative answer"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Fixed-choice writer editing contracts retains case-insensitive yes and no string normalization through the actual palette and form"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier",
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/i18n"
+      ],
+      "disposition": "reuse",
+      "rationale": "All 24 active Toolkit writer scenarios were compared at the pinned source revision and mapped assertion-by-assertion. Core already had broader direct MoneyGBP, PhoneUK and YesNo coverage; missing negative MoneyGBP initialization, Text visibility, TextArea registration/binding, Email registration/binding, and explicit YesNo radio binding are now asserted with real components. Core uses its real YesNo service rather than copying the Toolkit spy setup; normalized output is the behavior contract.",
+      "evidence": [
+        "tests/editor/money-number-writers.spec.ts",
+        "tests/editor/writer-palette-source-parity.spec.ts",
+        "tests/editor/phone-uk-parity.spec.ts",
+        "tests/editor/fixed-choice-writers.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit and Core library codeowners",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": []
     }
-  ]
+]
 }

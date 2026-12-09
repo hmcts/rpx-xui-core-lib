@@ -3187,7 +3187,12 @@
           "Migrated Toolkit component parity renders the selected organisation through the table reader",
           "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields",
           "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group",
-          "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix"
+          "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix",
+          "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control",
+          "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden",
+          "Toolkit simple writer palette source parity Text registers a new control with the saved field value",
+          "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible",
+          "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
         ]
       }
     },
@@ -5915,7 +5920,8 @@
           "Money and Number real writer contracts uses the existing money control and its current value rather than replacing it with metadata",
           "Money and Number real writer contracts edits and validates the real Number text input without rounding or rewriting valid strings",
           "Money and Number real writer contracts keeps a required Number empty until a valid zero string is entered",
-          "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling"
+          "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling",
+          "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor"
         ],
         "browser": [
           {
