@@ -284,6 +284,9 @@ describe('CaseEditSubmitComponent public behavior', () => {
     expect(component.hasPrevious()).toBe(false);
     component.previous();
     expect(navigateToPage).not.toHaveBeenCalled();
+
+    component.navigateToPage('somePage');
+    expect(navigateToPage).toHaveBeenCalledExactlyOnceWith('somePage');
   });
 
   it('selects the matching case-links field and restores only the original references on cancel', () => {
