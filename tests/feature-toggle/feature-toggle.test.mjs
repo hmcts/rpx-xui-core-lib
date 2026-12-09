@@ -57,7 +57,7 @@ function makeDirective(Directive, feature, views) {
   return new Directive(injector.get(FeatureToggleService), injector.get(ViewContainerRef), injector.get(TemplateRef));
 }
 
-test('directive releases the previous and final feature subscriptions', async () => {
+test('directive ignores previous feature emissions after rebinding and releases subscriptions', async () => {
   const { Subject } = await import('rxjs');
   const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');
   const a = new Subject(); const b = new Subject();
@@ -67,6 +67,7 @@ test('directive releases the previous and final feature subscriptions', async ()
   assert.equal(a.observers.length, 1); a.next(true); a.next(true); assert.equal(views.length, 1);
   directive.xuilibFeatureToggle = 'b';
   assert.equal(a.observers.length, 0); assert.equal(b.observers.length, 1); assert.equal(views.length, 0);
+  a.next(true); assert.equal(views.length, 0);
   b.next(true); a.next(false); assert.equal(views.length, 1);
   directive.ngOnDestroy(); assert.equal(b.observers.length, 0);
 });

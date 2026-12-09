@@ -2897,7 +2897,7 @@
       "unconfigured feature service fails explicitly for all operations",
       "both alias directions use one provided feature service across parent and unshadowed child",
       "child provider shadowing creates a distinct feature service",
-      "directive releases the previous and final feature subscriptions",
+      "directive ignores previous feature emissions after rebinding and releases subscriptions",
       "directive releases the previous feature and clears its view if the next provider throws",
       "directive does not retain previous content when the new observable errors",
       "directive clears enabled content if the active feature stream later errors",
