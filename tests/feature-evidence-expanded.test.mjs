@@ -359,3 +359,26 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
+
+test('Toolkit linked-case reader pins its rendered Core Show and Hide workflow', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'playwright_tests/tests/linked-cases-workflow.spec.ts';
+  const sourceHash = '970043ff52ac80c8b61af824fad2127572544bf9758997aa9ee0c7c73e7787a6';
+  const sourceScenario = 'renders linked-to cases and reveals linked-from cases on request';
+  const title = 'linked-case reader renders outgoing cases and reveals incoming cases on request';
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-linked-case-reader-rendered');
+
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 1, skipped: 0 });
+  assert.deepEqual(record?.scenarios, [sourceScenario]);
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(group?.legacy[0]?.scenarios, [sourceScenario]);
+  assert.deepEqual(group?.core, [{
+    lane: 'editorDrivers',
+    id: { projectName: 'chromium', title, file: 'tests/editor/runner.spec.mjs' }
+  }]);
+  assert.ok(group?.gaps.some(gap => /Synthetic responses/.test(gap)));
+  assert.ok(inventory.editorDrivers.required.some(item => item.projectName === 'chromium' && item.title === title));
+});
