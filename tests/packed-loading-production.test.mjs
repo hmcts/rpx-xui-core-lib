@@ -128,7 +128,7 @@ test('tiny validator application graph requires only the Forms validator in init
   writeFileSync(join(directory, 'shared.js'), 'let valid=1;export{valid};');
   const statsPath = join(directory, 'stats.json');
   const stats = { outputs: {
-    'main.js': { entryPoint: 'loading-host/validator-main.ts', inputs: {} },
+    'main.js': { entryPoint: 'loading-host/validator-main.ts', inputs: { 'loading-host/validator-main.ts': { bytesInOutput: 3 } } },
     'shared.js': { inputs: { [owners.validation]: { bytesInOutput: 9 } } },
   } };
   writeFileSync(statsPath, JSON.stringify(stats));
@@ -142,16 +142,23 @@ test('tiny validator application graph requires only the Forms validator in init
   assert.throws(() => inspectTinyValidatorApplicationGraph(directory, statsPath), /unrelated Core entries/);
 });
 
-test('tiny validator application graph rejects emitted JavaScript without builder stats', t => {
+test('tiny validator application graph requires positive builder stats for every emitted JavaScript chunk', t => {
   const directory = mkdtempSync(join(tmpdir(), 'tiny-validator-application-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   writeFileSync(join(directory, 'main.js'), 'export const valid=1;');
   writeFileSync(join(directory, 'unreported.js'), 'export const unreported=1;');
   const statsPath = join(directory, 'stats.json');
-  writeFileSync(statsPath, JSON.stringify({ outputs: {
-    'main.js': { entryPoint: 'loading-host/validator-main.ts', inputs: { [owners.validation]: { bytesInOutput: 9 } } },
-  } }));
-  assert.throws(() => inspectTinyValidatorApplicationGraph(directory, statsPath), /Missing builder module evidence for emitted chunk: unreported\.js/);
+  const main = { 'main.js': { entryPoint: 'loading-host/validator-main.ts', inputs: { [owners.validation]: { bytesInOutput: 9 } } } };
+  writeFileSync(statsPath, JSON.stringify({ outputs: main }));
+  assert.throws(() => inspectTinyValidatorApplicationGraph(directory, statsPath), /Missing positive builder module evidence for emitted chunk: unreported\.js/);
+  const noPositiveEvidenceStats = [
+    { ...main, 'unreported.js': { inputs: {} } },
+    { ...main, 'unreported.js': { inputs: { [owners.session]: { bytesInOutput: 0 } } } },
+  ];
+  for (const outputs of noPositiveEvidenceStats) {
+    writeFileSync(statsPath, JSON.stringify({ outputs }));
+    assert.throws(() => inspectTinyValidatorApplicationGraph(directory, statsPath), /Missing positive builder module evidence for emitted chunk: unreported\.js/);
+  }
 });
 
 test('production graph rejects missing stats, emitted chunks and source maps', t => {
