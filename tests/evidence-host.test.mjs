@@ -21,9 +21,9 @@ test('canonical browser configurations isolate gallery and cache host ports', ()
     '  visual: [visual.use.baseURL, visual.webServer.url, visual.webServer.command.split(" ").at(-1)],',
     '}));',
   ].join('\n');
-  for (const [overrides, galleryPort, cachePort] of [
-    [{}, '4307', '4414'],
-    [{ CORE_HOST_PORT: '4537', CORE_CACHE_PORT: '4544' }, '4537', '4544'],
+  for (const { overrides, galleryPort, cachePort } of [
+    { overrides: {}, galleryPort: '4307', cachePort: '4414' },
+    { overrides: { CORE_HOST_PORT: '4537', CORE_CACHE_PORT: '4544' }, galleryPort: '4537', cachePort: '4544' },
   ]) {
     const actual = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', probe, ...paths], {
       env: { ...process.env, CORE_HOST_PORT: '', CORE_CACHE_PORT: '', ...overrides },
