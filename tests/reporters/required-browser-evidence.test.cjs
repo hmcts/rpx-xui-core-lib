@@ -404,7 +404,12 @@ filter-renderers|select all writes concrete unique service keys and a concrete c
 filter-renderers|removing select all empties the form and restores suggestions
 filter-renderers|single selection replaces the previous value without an Add button
 filter-renderers|disabled service search cannot be focused and preserves its selection
-filter-renderers|explicit disabled false permits service selection`.split('\n').map(row => {
+filter-renderers|explicit disabled false permits service selection
+filter-renderers|service selection adds a pointer-selected service and clears the search
+filter-renderers|service submission clears unmatched search text and preserves selection without changes
+filter-renderers|single service selection restores the option displaced by replacement
+filter-renderers|single service selection survives disabling and explicit re-enabling
+filter-renderers|multiple service selections survive disabling and re-enabling without extra changes`.split('\n').map(row => {
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
