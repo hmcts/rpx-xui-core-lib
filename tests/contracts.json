@@ -4582,6 +4582,8 @@
       "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status",
       "Case edit navigation and completion contract routes back only when a previous visible page exists",
       "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled",
+      "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled",
+      "Case edit navigation and completion contract directly submits on a terminal page when event notes are null and summary is disabled",
       "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry",
       "Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case",
       "Case edit task completion delivery contract assigns and completes a matching task when reassignment is required",

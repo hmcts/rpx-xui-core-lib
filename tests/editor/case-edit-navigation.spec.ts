@@ -137,6 +137,47 @@ describe('Case edit navigation and completion contract', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('routes to the terminal submit page without direct submission when event notes are enabled', async () => {
+    const submitForm = vi.fn();
+    const navigate = vi.fn().mockResolvedValue(true);
+    const route = {};
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      router: { url: '/cases/CASE-9/edit', navigate }, route,
+      sessionStorageService: { getItem: vi.fn(() => 'existing-url'), setItem: vi.fn() },
+      fieldsPurger: { clearHiddenFields: vi.fn() }, wizard: { nextPage: vi.fn(() => null) },
+      eventTrigger: { show_summary: false, show_event_notes: true }, form: new FormGroup({}),
+      fieldsUtils: { buildCanShowPredicate: vi.fn(() => 'visible') }, navigationOrigin: 'viewDraft',
+      registrarService: { reset: vi.fn() }, submitForm, submit: vi.fn(), caseDetails: { case_id: 'CASE-9' }
+    }) as CaseEditComponent;
+
+    await component.next('last');
+
+    expect(submitForm).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['submit'], {
+      queryParams: { origin: 'viewDraft' }, relativeTo: route
+    });
+  });
+
+  it('submits on a terminal page when event notes are null and summary is disabled', async () => {
+    const submitForm = vi.fn();
+    const navigate = vi.fn();
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      router: { url: '/cases/CASE-9/edit', navigate },
+      sessionStorageService: { getItem: vi.fn(() => 'existing-url'), setItem: vi.fn() },
+      fieldsPurger: { clearHiddenFields: vi.fn() }, wizard: { nextPage: vi.fn(() => null) },
+      eventTrigger: { show_summary: false, show_event_notes: null }, form: new FormGroup({}),
+      fieldsUtils: { buildCanShowPredicate: vi.fn(() => 'visible') },
+      submitForm, submit: vi.fn(), caseDetails: { case_id: 'CASE-9' }
+    }) as CaseEditComponent;
+
+    await component.next('last');
+
+    expect(submitForm).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      eventTrigger: component.eventTrigger, form: component.form, submit: component.submit, caseDetails: component.caseDetails
+    }));
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('returns the configured callback status before falling back to draft deletion status', () => {
     const component = Object.create(CaseEditComponent.prototype) as CaseEditComponent;
 
