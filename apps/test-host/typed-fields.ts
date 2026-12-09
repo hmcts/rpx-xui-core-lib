@@ -51,17 +51,21 @@ function dynamicMultiField(): CaseField {
       <button type="submit">Show submission</button>
     </form>
     <h2>Form validity</h2><p data-testid="typed-validity">{{ form.status }}</p>
-    <h2>Live field values</h2><pre data-testid="typed-values">{{ form.getRawValue() | json }}</pre>
+    <h2 *ngIf="dynamicMode">Live field values</h2><pre *ngIf="dynamicMode" data-testid="typed-values">{{ form.getRawValue() | json }}</pre>
     <h2>Submission payload</h2><pre data-testid="typed-submission">{{ submission | json }}</pre>
   </main>`
 })
 class TypedFieldsGallery {
+  readonly dynamicMode = new URLSearchParams(globalThis.location.search).get('mode') === 'dynamic';
+  readonly dynamicFields = this.dynamicMode ? [
+    dynamicField('Dynamic list', 'Dynamic list', 'DynamicList', null),
+    dynamicField('Dynamic radio', 'Dynamic radio', 'DynamicRadioList', null),
+    dynamicMultiField()
+  ] : [];
   readonly editable = [field('amount', 'Amount', 'MoneyGBP', '1230'), field('quantity', 'Quantity', 'Number', '2'),
     field('decision', 'Decision', 'YesOrNo', false), field('route', 'Route', 'FixedRadioList', 'a'),
     field('neighbour', 'Neighbour route', 'FixedRadioList', 'a'), field('options', 'Required options', 'MultiSelectList', []),
-    dynamicField('Dynamic list', 'Dynamic list', 'DynamicList', null),
-    dynamicField('Dynamic radio', 'Dynamic radio', 'DynamicRadioList', null),
-    dynamicMultiField()];
+    ...this.dynamicFields];
   readonly fields = [...this.editable, field('safe', 'Unrelated note', 'Text', 'Keep this note', false)];
   readonly form = new FormGroup<Record<string, AbstractControl>>({ safe: new FormControl('Keep this note') });
   submission: object | null = null;
