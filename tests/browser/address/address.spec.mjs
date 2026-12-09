@@ -33,7 +33,7 @@ test('address lookup uses the external endpoint and writes the selected public m
   expect(requestedUrl).toBe('/external/addresses?postcode=SW1A2AA');
 });
 
-test('blank postcode blocks lookup and clears its error for valid input', async ({ page }) => {
+test('blank postcode shows an error without issuing a lookup', async ({ page }) => {
   const requests = [];
   page.on('request', request => {
     if (new URL(request.url()).pathname === '/external/addresses') requests.push(request.url());

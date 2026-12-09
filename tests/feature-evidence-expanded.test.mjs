@@ -33,7 +33,7 @@ test('CommonLib address source crosswalk maps only observed public journeys and 
   }
   const coreHas = title => group?.core.some(ref => ref.id === title || ref.id.title === title);
   assert.ok(coreHas('address lookup uses the external endpoint and writes the selected public model'));
-  assert.ok(coreHas('blank postcode blocks lookup and clears its error for valid input'));
+  assert.ok(coreHas('blank postcode shows an error without issuing a lookup'));
   assert.ok(coreHas('manual international entry updates the form and switches country and postcode fields'));
   assert.ok(group?.gaps.some(gap => /20-result fixture count/.test(gap)));
   assert.ok(group?.gaps.some(gap => /capitalization assertion is defective/.test(gap)));

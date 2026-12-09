@@ -12448,7 +12448,7 @@
       ],
       "core": [
         { "lane": "browser", "id": { "projectName": "chromium", "title": "address lookup uses the external endpoint and writes the selected public model" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "blank postcode blocks lookup and clears its error for valid input" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "blank postcode shows an error without issuing a lookup" } },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "manual international entry updates the form and switches country and postcode fields" } },
         { "lane": "unit", "id": "address models and address option labels keep the CommonLib public field contract" },
         { "lane": "unit", "id": "postcode parser ignores null and missing source fields without leaking sentinel text" }
@@ -12496,7 +12496,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "blank postcode blocks lookup and clears its error for valid input"
+            "title": "blank postcode shows an error without issuing a lookup"
           }
         },
         {
