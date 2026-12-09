@@ -3291,7 +3291,7 @@
       },
       {
         "projectName": "chromium",
-        "title": "submits the chosen destination folder for the selected document",
+        "title": "moves the selected document to its destination folder after the reader reloads",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
       {
@@ -3647,6 +3647,11 @@
       {
         "projectName": "chromium",
         "title": "case edit review disables its actions while submission is in progress",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case edit submit renders enabled event notes and submits their values",
         "file": "tests/editor/runner.spec.mjs"
       },
       {
