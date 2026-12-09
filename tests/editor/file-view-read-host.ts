@@ -168,7 +168,7 @@ export async function createFileViewReadHost(): Promise<void> {
       } },
       { provide: CaseNotifier, useValue: { cachedCaseView: { case_type: { jurisdiction: { id: 'PUBLIC' } } } } },
       { provide: AbstractAppConfig, useValue: { getIcpJurisdictions: (): string[] => [] } },
-      { provide: FormatTranslatorService, useValue: { showOnlyDates: (value: string) => value, removeTime: (value: string) => value } },
+      { provide: FormatTranslatorService, useClass: FormatTranslatorService },
       { provide: RpxTranslationService, useValue: { language: 'en', language$: of('en'), getTranslation$: (value: string) => of(value) } }
     ]
   }).compileComponents();

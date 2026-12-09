@@ -38,6 +38,30 @@ test('case-file search filters document names, shows no matches and restores cat
   await expect(controls.getByRole('button', { name: 'Ale encyclopedia.pdf', exact: true })).toBeVisible();
 });
 
+test('case-file search preserves filtered documents in both alphabetical sort directions', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/?file-view-read&case-file-search-parity');
+  await expect(page.getByRole('heading', { name: 'Case file' })).toBeVisible();
+  const controls = page.locator('ccd-case-file-view-field');
+  const search = controls.getByRole('searchbox', { name: 'Search by document name' });
+  await search.fill('encyclopedia');
+
+  const sortButton = controls.locator('ccd-case-file-view-folder-sort button');
+  await sortButton.click();
+  await page.getByRole('menuitem', { name: 'A to Z ascending' }).click();
+  await expect.poll(() => visibleDocumentNames(controls)).toEqual([
+    'Ale encyclopedia.pdf', 'Lager encyclopedia.pdf', 'Stout encyclopedia.pdf'
+  ]);
+
+  await sortButton.click();
+  await page.getByRole('menuitem', { name: 'Z to A descending' }).click();
+  await expect.poll(() => visibleDocumentNames(controls)).toEqual([
+    'Stout encyclopedia.pdf', 'Lager encyclopedia.pdf', 'Ale encyclopedia.pdf'
+  ]);
+  expect(pageErrors).toEqual([]);
+});
+
 test('downloads the selected case document with its original filename and bytes', async ({ page }) => {
   const pdf = await readFile(new URL('./fixtures/lager.pdf', import.meta.url));
   await openDocumentActions(page, 'Lager encyclopedia\\.pdf');

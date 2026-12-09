@@ -3302,6 +3302,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "case-file search preserves filtered documents in both alphabetical sort directions",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "hides Change folder for a read-only document",
         "file": "tests/editor/file-view-read.spec.mjs"
       },

@@ -740,7 +740,7 @@
           "disposition": "mapped",
           "sourceSpecSha256": "7c752d7d0890c1709376523107495b96d5f1ef2c7f8ccd22aea290f940274f4a",
           "caseInventory": { "active": 2, "skipped": 0 },
-          "rationale": "The first active source case is mapped to the Core rendered search, no-match, and clear/category-restoration browser contract. The second active sorting case remains uncovered: Core currently renders a blank third matching row after filtering the synthetic three-document fixture, so exact ordered rendered-list parity is not established."
+          "rationale": "Both pinned source cases now map to rendered Core browser evidence for document-name search/category restoration and exact ascending/descending ordering of the same filtered document set. The earlier blank-row capture was caused by the test host's incomplete FormatTranslatorService stub, not a demonstrated production tree defect."
         },
         {
           "path": "playwright_tests/tests/case-file-states.spec.ts",
@@ -7514,13 +7514,14 @@
     {
       "id": "toolkit-case-file-search-restoration",
       "family": "toolkit",
-      "contract": "Case File Viewer search finds a matching document, presents an empty no-match state, and restores the category tree when search is cleared.",
+      "contract": "Case File Viewer filters by document name, restores categories after clearing, and presents the same matching documents in alphabetical ascending and descending order.",
       "legacy": [
         {
           "path": "playwright_tests/tests/case-file-search.positive.spec.ts",
           "runner": "Pinned Toolkit Playwright source at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; SHA-256 7c752d7d0890c1709376523107495b96d5f1ef2c7f8ccd22aea290f940274f4a; 2 active, 0 skipped cases",
           "scenarios": [
-            "Case File Viewer search and ordering finds a named document and restores the category tree when cleared"
+            "Case File Viewer search and ordering finds a named document and restores the category tree when cleared",
+            "Case File Viewer search and ordering orders the same filtered documents in both directions without losing matches"
           ]
         }
       ],
@@ -7532,13 +7533,21 @@
             "title": "case-file search filters document names, shows no matches and restores categories after clearing",
             "file": "tests/editor/file-view-read.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case-file search preserves filtered documents in both alphabetical sort directions",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/file-view-read"
       ],
       "disposition": "redesign",
-      "rationale": "Core exercises the public FileViewReadModule through the real rendered document tree. The browser host supplies synthetic categories and documents, so this proves Core DOM behavior but does not prove consumer service/provider integration. Only the first of the two active Toolkit cases is mapped; ordering in both directions remains a separate open gap because the exact rendered-list assertion currently exposes a blank third filtered row in Core.",
+      "rationale": "Core exercises the public FileViewReadModule with a synthetic three-document folder. The focused browser contract verifies search, no-match output, category restoration and the exact rendered names in both alphabetical directions. The initial blank-row failure was traced to the gallery test host's FormatTranslatorService stub omitting the real translate() method; CcdDatePipe threw while rendering. The host now provides the actual FormatTranslatorService, and unchanged production Core passes both source journeys.",
       "evidence": [
         "tests/editor/file-view-read.spec.mjs",
         "tests/editor/file-view-read-host.ts",
@@ -7551,7 +7560,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The pinned alphabetical ascending and descending rendered-order journey is not mapped; Core's filtered browser tree exposes one blank document row despite the synthetic service data and component state containing its filename."
+        "The gallery uses synthetic categories and documents and does not establish deployed consuming-application wiring, external document-service behavior or human acceptance."
       ]
     },
     {
