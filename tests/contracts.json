@@ -3291,7 +3291,7 @@
       },
       {
         "projectName": "chromium",
-        "title": "submits the chosen destination folder for the selected document",
+        "title": "moves the selected document to its destination folder after the reader reloads",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
       {
