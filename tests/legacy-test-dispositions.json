@@ -94,8 +94,10 @@
         },
         {
           "path": "e2e/src/lifecycle.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "rationale": "One of ten active journeys has a bounded mapping for keyboard message dismissal and persistence. The remaining lifecycle and multiple-message isolation journeys are not claimed."
         },
         {
           "path": "e2e/src/lookups.negative.spec.ts",
@@ -128,23 +130,31 @@
         },
         {
           "path": "e2e/src/search.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "21a5089889b4f6d686f78d99d241219599d66ad07abe94be7eab56b5706eecc7",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "rationale": "Two of five negative-search journeys have limited native mappings: successful empty-result recovery and the minimum-term no-request rule. Validation presentation, pointer selection and HTTP 500 semantics remain unproven."
         },
         {
           "path": "e2e/src/search.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "13dcedf8228fdd8fc2c29845c9fde509d55f9dade3be731df13aaca893d39d62",
+          "caseInventory": { "active": 8, "skipped": 0 },
+          "rationale": "One of eight active source cases is mapped: the All-domain search forwards both request option sets and concatenates judicial results before caseworker results. The remaining seven source cases are not claimed by this crosswalk."
         },
         {
           "path": "e2e/src/selected-case.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "75064a0066a17ae270d146cb62bf7339a4ec35bbf0834a79828eaea047f80a9a",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "rationale": "All five source journeys map to existing Core selection, pending-access and unselect contracts. These synthetic gallery/native proofs do not establish real consumer navigation or persistence."
         },
         {
           "path": "e2e/src/service-contract-a.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "03d3ee2068f359da81d9c583c500a158cb8482f9b7542cbea2885da914c8761b",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "rationale": "Two of seven active service journeys map to existing native session-warning and timeout-notification contracts. Role, storage, analytics, tag-manager and LaunchDarkly journeys remain unmapped."
         },
         {
           "path": "e2e/src/service-contract-b.spec.ts",
@@ -4723,6 +4733,124 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-session-service-event-lifecycle",
+      "family": "common",
+      "contract": "Session warning services preserve visible countdown, keepalive, signout and close-event ordering.",
+      "legacy": [
+        {
+          "path": "e2e/src/service-contract-a.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "03d3ee2068f359da81d9c583c500a158cb8482f9b7542cbea2885da914c8761b",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "service-contract-a role service and guard expose allow, all-role, and redirect outcomes",
+            "service-contract-a session storage persists, removes after read, and clears synthetic state",
+            "service-contract-a session management maps warnings and preserves event order across failure signals",
+            "service-contract-a timeout notifications expose countdown boundaries and close prevents later events",
+            "service-contract-a analytics uses a synthetic gtag and reports unavailable telemetry without throwing",
+            "service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared",
+            "service-contract-a LaunchDarkly exposes defaults, synthetic variation, and change notifications"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "service-contract-a session management maps warnings and preserves event order across failure signals",
+              "coreIds": ["Manage Session emits existing modal, signout and keepalive state values"],
+              "status": "mapped",
+              "note": "The native test drives warning, timeout, keepalive and idle-end events and checks deduplication, emitted order and the 249/250 ms reset boundary."
+            },
+            {
+              "sourceScenario": "service-contract-a timeout notifications expose countdown boundaries and close prevents later events",
+              "coreIds": ["Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources"],
+              "status": "mapped",
+              "note": "The native service contract checks minute-boundary countdowns, keepalive/signout events, duplicate suppression and no events after close."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "Manage Session emits existing modal, signout and keepalive state values" },
+        { "lane": "unit", "id": "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/manage-session", "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"],
+      "disposition": "reuse",
+      "rationale": "Two stateful service journeys have direct native Core mappings. The other service-contract-a assertions are explicitly outside this tranche.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-a.spec.ts",
+        "tests/session/session.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib session-service maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Five of seven source cases remain unmapped: role/guard, session-storage browser persistence, analytics, tag-manager and LaunchDarkly behavior.",
+        "Native Core unit contracts do not establish consumer-level wiring or browser-host acceptance."
+      ]
+    },
+    {
+      "id": "common-lifecycle-message-dismissal",
+      "family": "common",
+      "contract": "Keyboard dismissal stores the selected service message and keeps it hidden after reload.",
+      "legacy": [
+        {
+          "path": "e2e/src/lifecycle.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "scenarios": [
+            "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+            "L1 keyboard dismissal persists only the selected message in the session cookie after reload",
+            "L1 dismissing both service messages leaves no visible banners after reload",
+            "L2 repeated enable retains the feature view and re-enabling after disable recreates it once",
+            "L2 rebinding follows only the new feature key without stale content",
+            "L1 a single wildcard message is eligible without user roles",
+            "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+            "L1 dismissal cookies isolate message sets even when they contain the same message",
+            "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+            "L1 standalone keyboard dismissal emits the complete supplied key exactly once"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "L1 keyboard dismissal persists only the selected message in the session cookie after reload",
+              "coreIds": [
+                "filters messages by role and date, and persists a dismissal",
+                "renders sanitized message and dismisses it with the keyboard across reloads"
+              ],
+              "status": "split-evidence",
+              "note": "The native contract asserts the exact dismissal cookie value; the existing browser contracts verify keyboard dismissal, sibling retention, and persistence through reload."
+            },
+            {
+              "sourceScenario": "L1 dismissing both service messages leaves no visible banners after reload",
+              "coreIds": [
+                "keyboard dismissal preserves a sibling service message until it is dismissed too"
+              ],
+              "status": "mapped",
+              "note": "The focused browser contract proves both notices are independently dismissed, the exact ordered cookie value contains both messages, and reload keeps both hidden."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "filters messages by role and date, and persists a dismissal" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "renders sanitized message and dismisses it with the keyboard across reloads", "feature": "service-messages", "file": "tests/browser/service-messages/service-messages.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "keyboard dismissal preserves a sibling service message until it is dismissed too", "feature": "service-messages", "file": "tests/browser/service-messages/service-messages.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/service-messages"],
+      "disposition": "reuse",
+      "rationale": "Keyboard dismissal is split across the native cookie-state assertion and two Chromium journeys covering selected-message persistence and sibling dismissal. This remains a partial mapping of the lifecycle source file.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lifecycle.spec.ts",
+        "tests/service-messages/service-messages.test.mjs",
+        "tests/browser/service-messages/service-messages.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib service-message maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Eight of ten source journeys remain unmapped, including dismissal-cookie isolation across message sets.",
+        "Consumer-level keyboard, reload and human accessibility acceptance remain separate."
+      ]
     },
     {
       "id": "common-reference-location-service-controls",
@@ -16364,6 +16492,180 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Broader consumer integration and acceptance remain open."
+      ]
+    },
+    {
+      "id": "common-find-person-all-domain-search",
+      "family": "common",
+      "contract": "FindPerson All-domain search forwards the exact judicial and caseworker request options and concatenates results in source order.",
+      "legacy": [
+        {
+          "path": "e2e/src/search.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "13dcedf8228fdd8fc2c29845c9fde509d55f9dade3be731df13aaca893d39d62",
+          "caseInventory": { "active": 8, "skipped": 0 },
+          "scenarios": ["person — All maps both exact requests and combines the consumer domains"],
+          "caseMappings": [
+            {
+              "sourceScenario": "person — All maps both exact requests and combines the consumer domains",
+              "coreIds": [
+                "all-domain search joins both people lists in legacy order",
+                "find-person forwards options and excludes only exact assigned judicial IDs"
+              ],
+              "status": "split-evidence",
+              "note": "The component contract checks both exact option objects and result order; the service contract checks each public endpoint and request body. This maps one source journey only and does not claim browser or consumer integration parity."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "all-domain search joins both people lists in legacy order" },
+        { "lane": "unit", "id": "find-person forwards options and excludes only exact assigned judicial IDs" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-person"],
+      "disposition": "reuse",
+      "rationale": "Two native unit contracts split the source assertion: FindPersonComponent proves the All-domain option objects and concatenation order, while FindAPersonService proves the exact judicial and caseworker endpoint payloads.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
+        "tests/find-person-component/contracts.test.mjs",
+        "tests/find-person/find-person.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other seven active cases in search.spec.ts remain unmapped.",
+        "Consumer integration and human acceptance remain outstanding."
+      ]
+    },
+    {
+      "id": "common-find-person-negative-search-recovery",
+      "family": "common",
+      "contract": "FindPerson clears prior results after an empty lookup and resumes searching; SearchJudicials rejects queries below its minimum length.",
+      "legacy": [
+        {
+          "path": "e2e/src/search.negative.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "21a5089889b4f6d686f78d99d241219599d66ad07abe94be7eab56b5706eecc7",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "scenarios": [
+            "FindPerson renders parent validation after an empty search without selecting a person",
+            "FindPerson empty results recover to a new selection",
+            "SearchJudicials selects the visible result with a pointer action and records the exact model",
+            "FindPerson HTTP 500 replaces stale results with the empty contract",
+            "SearchJudicials does not query or show suggestions below the minimum search length"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "FindPerson empty results recover to a new selection",
+              "coreIds": ["an empty lookup clears previous results and a later input still works"],
+              "status": "mapped",
+              "note": "The native component contract proves a successful empty response clears old options and a later successful response restores options. It does not assert rendered validation or selection emission."
+            },
+            {
+              "sourceScenario": "SearchJudicials does not query or show suggestions below the minimum search length",
+              "coreIds": ["judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people"],
+              "status": "mapped",
+              "note": "The native contract verifies the short-term guard issues no search request and displays no results; it does not claim consumer endpoint coverage."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "an empty lookup clears previous results and a later input still works" },
+        { "lane": "unit", "id": "judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-person", "@hmcts/rpx-xui-core-lib/ui/search-judicials"],
+      "disposition": "reuse",
+      "rationale": "The Core native tests exercise the successful-empty-result transition and the no-request short-query guard. Only two source cases are mapped; the remaining source interactions need distinct evidence.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.negative.spec.ts",
+        "tests/find-person-component/stale.test.mjs",
+        "tests/hearing-lookups/search-judicials.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Parent validation presentation and pointer-based selection are not established by these native tests.",
+        "The Core request-failure test is not an HTTP 500 response contract; HTTP status handling and rendered stale-result replacement remain unproven.",
+        "Three of five source cases remain unmapped; real consumer integration and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "common-selected-case-e2e-selection-contract",
+      "family": "common",
+      "contract": "Selected-case list and confirmation expose no-user, pending-access, unselect and synchronization behavior.",
+      "legacy": [
+        {
+          "path": "e2e/src/selected-case.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "75064a0066a17ae270d146cb62bf7339a4ec35bbf0834a79828eaea047f80a9a",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "scenarios": [
+            "selected case list exposes no-user state and unselect output",
+            "selected case confirmation renders pending access and change link",
+            "selected case component emits the direct unselect contract",
+            "selected case component emits synchronize output when a user is removed",
+            "selected case confirmation component renders its direct pending contract"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "selected case list exposes no-user state and unselect output",
+              "coreIds": [
+                "selected case shows no-user access information and hides the table for an empty shared-user list",
+                "list forwards selection and confirmation displays pending changes only"
+              ],
+              "status": "split-evidence",
+              "note": "The native contracts separately check no-user/table visibility and the list unselect output. They do not establish a browser-level journey."
+            },
+            {
+              "sourceScenario": "selected case confirmation renders pending access and change link",
+              "coreIds": ["case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"],
+              "status": "partial",
+              "note": "The rendered contract proves pending confirmation rows, but the source change link is not covered by this evidence."
+            },
+            {
+              "sourceScenario": "selected case component emits the direct unselect contract",
+              "coreIds": ["list forwards selection and confirmation displays pending changes only"],
+              "status": "mapped",
+              "note": "The native contract invokes unselect and asserts the exact emitted case object."
+            },
+            {
+              "sourceScenario": "selected case component emits synchronize output when a user is removed",
+              "coreIds": ["selected case actions use the same state and forward emitted changes"],
+              "status": "mapped",
+              "note": "The native contract removes a user and asserts the updated shared state emitted through synchronization."
+            },
+            {
+              "sourceScenario": "selected case confirmation component renders its direct pending contract",
+              "coreIds": ["case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"],
+              "status": "partial",
+              "note": "The rendered contract verifies pending confirmation rows; exact source wording and the change link remain unproven."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "selected case shows no-user access information and hides the table for an empty shared-user list" },
+        { "lane": "unit", "id": "list forwards selection and confirmation displays pending changes only" },
+        { "lane": "unit", "id": "selected case actions use the same state and forward emitted changes" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/selected-case"],
+      "disposition": "redesign",
+      "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation and emitted outputs. Exact change-link wording remains outside the evidence.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/selected-case.spec.ts",
+        "tests/case-sharing/selected-case.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib case-sharing maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source change link and exact rendered wording are not covered by the mapped native/editor contracts.",
+        "Real consumer routing, persistence and human acceptance remain unverified."
       ]
     },
     {

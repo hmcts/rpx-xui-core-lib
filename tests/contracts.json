@@ -90,6 +90,7 @@
       "destroy cancels a pending lookup",
       "latest lookup displays the new options and emits the cleared selection after debounce",
       "a failed lookup clears results and a later input still works",
+      "an empty lookup clears previous results and a later input still works",
       "selection emits a person and sets display text without starting another search",
       "selection during pending debounce cancels search and emits only the selected person",
       "selection during an active lookup closes options and cancels its response",
@@ -479,6 +480,12 @@
       {
         "projectName": "chromium",
         "title": "renders sanitized message and dismisses it with the keyboard across reloads",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "keyboard dismissal preserves a sibling service message until it is dismissed too",
         "feature": "service-messages",
         "file": "tests/browser/service-messages/service-messages.spec.mjs"
       },
