@@ -568,8 +568,12 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/locations/location.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "fde0b4817a70e8bf8959091059b31ffb8463eebde21b6a986328aa12aaf23662",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
@@ -577,8 +581,12 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d477f62cb52cc5d01ea90ff5404a115bf4cd3330b0c14524c55b1600467b3a41",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data.service.spec.ts",
@@ -15841,6 +15849,102 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-location-service-http",
+      "family": "common",
+      "contract": "The location service forwards the caller's POST criteria and preserves the exact legacy GET query and the returned records.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/locations/location.service.spec.ts",
+          "runner": "Jasmine at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 3 active, 0 skipped",
+          "sourceSpecSha256": "fde0b4817a70e8bf8959091059b31ffb8463eebde21b6a986328aa12aaf23662",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should POST all location criteria to the supplied URL",
+            "should GET locations with the exact service, type and search query"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "locationUnit",
+          "id": "locations POST retains caller URL, request body and response ordering"
+        },
+        {
+          "lane": "locationUnit",
+          "id": "locations GET preserves source query interpolation and response"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/locations"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core resolves the public service through Angular dependency injection and uses HttpTestingController to assert the request method, exact URL, and non-empty response. Location POST also asserts the service-code and bookable request fields.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/locations/location.service.spec.ts",
+        "tests/locations/location.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib reference data maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "common-ref-data-access-http",
+      "family": "common",
+      "contract": "The reference-data service resolves through Angular DI and returns the service and region records from the exact legacy GET endpoints.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
+          "runner": "Jasmine at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 3 active, 0 skipped",
+          "sourceSpecSha256": "d477f62cb52cc5d01ea90ff5404a115bf4cd3330b0c14524c55b1600467b3a41",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "getServices should return an observable of RefDataHMCTSService[]",
+            "getRegions should return an observable of RefDataRegion[]"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "refDataUnit",
+          "id": "reference data preserves GET endpoints, populated responses and encoded service-code parameters"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/reference/ref-data"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core resolves the public service through Angular dependency injection and uses HttpTestingController to assert the services and regions GET URLs, methods and populated responses. The same Core test also checks location lookup and service-code encoding beyond these three pinned Jasmine cases.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/ref-data/ref-data-data-access/ref-data-data-access.service.spec.ts",
+        "tests/ref-data/ref-data.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib reference data maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer routing, endpoint availability and consumer acceptance remain open."
       ]
     }
   ]
