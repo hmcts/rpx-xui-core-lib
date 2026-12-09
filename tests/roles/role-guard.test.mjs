@@ -2,6 +2,7 @@ import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { firstValueFrom } from 'rxjs';
+import { DefaultUrlSerializer, UrlTree } from '@angular/router';
 import { RoleGuard, RoleMatching } from '@hmcts/rpx-xui-core-lib/ui/role-guard';
 import { RoleMatching as StateRoleMatching, RoleService } from '@hmcts/rpx-xui-core-lib/ui/role-state';
 
@@ -9,10 +10,11 @@ const route = data => /** @type {import('@angular/router').ActivatedRouteSnapsho
 
 test('role guard preserves the legacy creation, literal matching and denial contracts', async () => {
   const roles = new RoleService();
+  const serializer = new DefaultUrlSerializer();
   const redirects = [];
   const router = /** @type {import('@angular/router').Router} */ (/** @type {unknown} */ ({ parseUrl: path => {
     redirects.push(path);
-    return { path };
+    return serializer.parse(path);
   } }));
   const guard = new RoleGuard(roles, router);
 
@@ -20,8 +22,16 @@ test('role guard preserves the legacy creation, literal matching and denial cont
   roles.roles = ['role_a', 'role_b'];
   assert.equal(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ANY, needsRole: ['role_a'] }))), true);
   assert.equal(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ALL, needsRole: ['role_a', 'role_b'] }))), true);
-  assert.deepEqual(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ANY, needsRole: ['role_c'], noRoleMatchRedirect: '/denied' }))), { path: '/denied' });
-  assert.deepEqual(await firstValueFrom(guard.canActivate(route({ roleMatching: RoleMatching.ALL, needsRole: ['role_c', 'role_b'], noRoleMatchRedirect: '/denied-many' }))), { path: '/denied-many' });
+  const deniedAny = await firstValueFrom(guard.canActivate(route({
+    roleMatching: RoleMatching.ANY, needsRole: ['role_c'], noRoleMatchRedirect: '/denied'
+  })));
+  assert.ok(deniedAny instanceof UrlTree);
+  assert.equal(serializer.serialize(deniedAny), '/denied');
+  const deniedAll = await firstValueFrom(guard.canActivate(route({
+    roleMatching: RoleMatching.ALL, needsRole: ['role_c', 'role_b'], noRoleMatchRedirect: '/denied-many'
+  })));
+  assert.ok(deniedAll instanceof UrlTree);
+  assert.equal(serializer.serialize(deniedAll), '/denied-many');
   assert.deepEqual(redirects, ['/denied', '/denied-many']);
 });
 

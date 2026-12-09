@@ -15149,7 +15149,7 @@
         "@hmcts/rpx-xui-core-lib/ui/role-guard"
       ],
       "disposition": "reuse",
-      "rationale": "The Core RoleService retains the BehaviorSubject/null/skipWhile contract, and RoleGuard delegates matching to the shared role-state utility while keeping the source ALL/ANY and redirect behavior. The source tests map to these required unit contracts. Core’s pending-state wait and enum re-export assertions are additional protections, not extra source claims.",
+      "rationale": "The Core RoleService retains the BehaviorSubject/null/skipWhile contract, and RoleGuard delegates matching to the shared role-state utility while keeping the source ALL/ANY and redirect behavior. The denial test checks exact paths and real UrlTree output using Angular's URL serializer at the Router.parseUrl boundary. Core’s pending-state wait and enum re-export assertions are additional protections, not extra source claims.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
