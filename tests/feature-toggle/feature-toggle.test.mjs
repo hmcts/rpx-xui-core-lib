@@ -58,15 +58,17 @@ function makeDirective(Directive, feature, views) {
 }
 
 test('directive subscribes to the supplied feature and keeps initially disabled content out of the view', async () => {
-  const { Subject } = await import('rxjs');
+  const { BehaviorSubject } = await import('rxjs');
   const { FeatureToggleDirective } = await import('@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive');
-  const stream = new Subject(); const subscribedFeature = [];
+  const stream = new BehaviorSubject(false); const subscribedFeature = [];
   const views = { length: 0, clear() { this.length = 0; }, createEmbeddedView() { this.length += 1; } };
   const directive = makeDirective(FeatureToggleDirective, {isEnabled(name) { subscribedFeature.push(name); return stream; }}, views);
   directive.xuilibFeatureToggle = 'initially-disabled';
   assert.deepEqual(subscribedFeature, ['initially-disabled']);
+  assert.equal(stream.observers.length, 1);
   assert.equal(views.length, 0);
   directive.ngOnDestroy();
+  assert.equal(stream.observers.length, 0);
 });
 
 test('directive creates and clears its embedded view as the feature changes', async () => {
