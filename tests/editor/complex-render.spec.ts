@@ -4,6 +4,8 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { PaletteContext } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { BehaviorSubject } from 'rxjs';
 import { RpxTranslatePipe, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { ReadComplexFieldRawComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/complex/read-complex-field-raw.component';
@@ -20,11 +22,22 @@ class FieldStub { @Input() caseField: unknown; @Input() context: unknown; @Input
 @Pipe({ name: 'ccdIsCompound', standalone: false }) class CompoundStub implements PipeTransform { transform() { return false; } }
 @Pipe({ name: 'rpxTranslate', standalone: false }) class TranslationStub implements PipeTransform { transform(value: string) { return value; } }
 
+function configureComplexFieldTest() {
+  const language$ = new BehaviorSubject('en');
+  return TestBed.configureTestingModule({
+    imports: [CommonModule, ReactiveFormsModule],
+    declarations: [ReadComplexFieldRawComponent, ReadComplexFieldTableComponent, LabelSubstitutorDirective,
+      FieldStub, ReadFieldsFilterPipe, CompoundStub, TranslationStub],
+    providers: [FieldsUtils, PlaceholderService,
+      { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } },
+      { provide: RpxTranslationService, useValue: { language$, language: 'en' } }]
+  }).compileComponents();
+}
+
 describe('Complex field form binding', () => {
   for (const [label, component] of [['raw', ReadComplexFieldRawComponent], ['table', ReadComplexFieldTableComponent]] as const) {
     it(`substitutes form values in the ${label} template`, async () => {
-      const language$ = new BehaviorSubject('en');
-      await TestBed.configureTestingModule({ imports: [CommonModule, ReactiveFormsModule], declarations: [ReadComplexFieldRawComponent, ReadComplexFieldTableComponent, LabelSubstitutorDirective, FieldStub, ReadFieldsFilterPipe, CompoundStub, TranslationStub], providers: [FieldsUtils, PlaceholderService, { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } }, { provide: RpxTranslationService, useValue: { language$, language: 'en' } }] }).compileComponents();
+      await configureComplexFieldTest();
       const fixture = TestBed.createComponent(component);
       const field = Object.assign(new CaseField(), { id: 'child', label: 'Hello ${name}', field_type: { id: 'Text', type: 'Text' }, value: 'value' });
       fixture.componentInstance.caseField = Object.assign(new CaseField(), { id: 'parent', label: 'Parent', field_type: { id: 'Complex', type: 'Complex', complex_fields: [field] }, value: { child: 'value' } });
@@ -35,9 +48,41 @@ describe('Complex field form binding', () => {
     });
   }
 
+  it('renders ordered raw field labels and values and omits empty fields', async () => {
+    await configureComplexFieldTest();
+    const fixture = TestBed.createComponent(ReadComplexFieldRawComponent);
+    const child = (id: string, label: string, value: string | null) => Object.assign(new CaseField(), {
+      id, label, value, field_type: { id: 'Text', type: 'Text' }
+    });
+    const root = new FormGroup({ data: new FormGroup({}) });
+    fixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    fixture.componentRef.setInput('context', PaletteContext.CHECK_YOUR_ANSWER);
+    fixture.componentRef.setInput('caseField', Object.assign(new CaseField(), {
+      id: 'parent',
+      label: 'Parent',
+      value: { last: 'Example' },
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [
+        child('first', 'First name', 'Ada'), child('empty', 'Empty', ''), child('last', 'Last name', null)
+      ] }
+    }));
+    fixture.detectChanges();
+
+    const list = (fixture.nativeElement as HTMLElement).querySelector('dl');
+    expect(list).not.toBeNull();
+    expect(Array.from(list!.querySelectorAll('dt'), label => label.textContent?.trim())).toEqual(['First name', 'Last name']);
+    expect(list!.querySelectorAll('dd')).toHaveLength(2);
+    expect(fixture.debugElement.queryAll(By.directive(FieldStub)).map(element => {
+      const rendered = element.componentInstance as FieldStub;
+      const field = rendered.caseField as CaseField;
+      return [field.id, field.value, rendered.context];
+    })).toEqual([
+      ['first', 'Ada', PaletteContext.CHECK_YOUR_ANSWER],
+      ['last', 'Example', PaletteContext.CHECK_YOUR_ANSWER]
+    ]);
+  });
+
   it('keeps the original raw label intact when expansion exceeds the text limit', async () => {
-    const language$ = new BehaviorSubject('en');
-    await TestBed.configureTestingModule({ imports: [CommonModule, ReactiveFormsModule], declarations: [ReadComplexFieldRawComponent, ReadComplexFieldTableComponent, LabelSubstitutorDirective, FieldStub, ReadFieldsFilterPipe, CompoundStub, TranslationStub], providers: [FieldsUtils, PlaceholderService, { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } }, { provide: RpxTranslationService, useValue: { language$, language: 'en' } }] }).compileComponents();
+    await configureComplexFieldTest();
 
     const fixture = TestBed.createComponent(ReadComplexFieldRawComponent);
     const label = 'Hello ${name} ${detail}';

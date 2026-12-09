@@ -1478,13 +1478,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-raw.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "sourceSpecSha256": "05198fbc370fcfaeb770f56f32dd32d09ae1cdc873a89277746db1ddeac17c12",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-table.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "sourceSpecSha256": "e645f9995bb20ca9a6d0df29a812331b25bc38e20fcb82965fb00bad0f2e576f",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field.component.spec.ts",
@@ -2034,8 +2044,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/services/placeholder.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "sourceSpecSha256": "7ee2e487c38cd4a41817dcc3359b6409e75c6b54e6d65e859024c5e6ce521339",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/welsh-translated-markdown/welsh-translated-markdown.directive.spec.ts",
@@ -2083,8 +2098,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-title/ccd-case-title.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "sourceSpecSha256": "3416414b5a27062f0943d1c701097c7985a921024d5aa266ba6385f1467ee379",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-collection-table-value-case-fields.pipe.spec.ts",
@@ -2093,8 +2113,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-cyapage-label-filter.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "sourceSpecSha256": "2534bf1309481e57fc14b44f950956c68ecd7753d76f1e2b61369314cb836217",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-page-fields.pipe.spec.ts",
@@ -2103,8 +2128,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "sourceSpecSha256": "e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67",
+          "caseInventory": {
+            "active": 23,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-tab-fields.pipe.spec.ts",
@@ -2113,8 +2143,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/fields-filter.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Linked behaviors are recorded per source assertion. Remaining input shapes and rendered branches are explicit.",
+          "sourceSpecSha256": "62ba60e3d75dd22774cadc47bcf82d2de2f4fa5ef249739e8bd51d553845d91f",
+          "caseInventory": {
+            "active": 19,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/generic/enum-display-description/enum-display-description.pipe.spec.ts",
@@ -16093,6 +16128,929 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-complex-field-render-and-filter-parity",
+      "family": "toolkit",
+      "contract": "Raw complex fields preserve order, labels, value origins and empty-field handling. Shared filters preserve meaningful falsy values.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/services/placeholder.service.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7ee2e487c38cd4a41817dcc3359b6409e75c6b54e6d65e859024c5e6ce521339",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should not substitute if no page form fields",
+            "should not substitute if stringToResolve is null",
+            "should substitute with empty value if page form field is matched and has null value",
+            "should substitute with empty value if page form field is matched and has empty value",
+            "should substitute with value if page form field is matched and has value",
+            "should substitute with multiple values multiple times if page form field is matched and has value",
+            "should only substitute with the values that are matched from page form fields",
+            "should not substitute fields ids with special characters but _",
+            "should not substitute nested fields",
+            "should not substitute if value of a field to substitute refers itself",
+            "should not substitute if placeholder is missing characters",
+            "should substitute fields with multi select values",
+            "should substitute complex nested field with simple type leaf value",
+            "should substitute if complex nested field refers existent field",
+            "should iterate collection items when resolving placeholders referring to collection items (source line 148)",
+            "should iterate collection items when resolving placeholders referring to collection items with null values (source line 168)",
+            "should not resolve placeholders that do not point to a leaf value (source line 188)",
+            "should substitute fields with text collection values",
+            "should substitute fields with number collection values",
+            "should not substitute fields with complex collection values",
+            "should not substitute fields with collection of collection values",
+            "should iterate collection items when resolving placeholders referring to collection items (source line 247)",
+            "should iterate collection items when resolving placeholders referring to collection items with null values (source line 264)",
+            "should not resolve placeholders that do not point to a leaf value (source line 281)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should not substitute if no page form fields",
+              "coreIds": [
+                "Placeholder migration contract preserves null input and treats missing fields as empty"
+              ],
+              "status": "mapped",
+              "note": "A missing input key resolves to an empty substitution."
+            },
+            {
+              "sourceScenario": "should not substitute if stringToResolve is null",
+              "coreIds": [
+                "Placeholder migration contract preserves null input and treats missing fields as empty"
+              ],
+              "status": "mapped",
+              "note": "The null template is returned unchanged."
+            },
+            {
+              "sourceScenario": "should substitute with empty value if page form field is matched and has null value",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should substitute with empty value if page form field is matched and has empty value",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should substitute with value if page form field is matched and has value",
+              "coreIds": [
+                "Placeholder migration contract substitutes repeated values while leaving self-references empty"
+              ],
+              "status": "mapped",
+              "note": "Core substitutes defined text and numeric placeholders."
+            },
+            {
+              "sourceScenario": "should substitute with multiple values multiple times if page form field is matched and has value",
+              "coreIds": [
+                "Placeholder migration contract substitutes repeated values while leaving self-references empty"
+              ],
+              "status": "mapped",
+              "note": "Core uses the same value for repeated placeholders."
+            },
+            {
+              "sourceScenario": "should only substitute with the values that are matched from page form fields",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should not substitute fields ids with special characters but _",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should not substitute nested fields",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should not substitute if value of a field to substitute refers itself",
+              "coreIds": [
+                "Placeholder migration contract substitutes repeated values while leaving self-references empty"
+              ],
+              "status": "mapped",
+              "note": "A self-reference produces an empty replacement."
+            },
+            {
+              "sourceScenario": "should not substitute if placeholder is missing characters",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should substitute fields with multi select values",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should substitute complex nested field with simple type leaf value",
+              "coreIds": [
+                "Placeholder migration contract allows one finite dotted lookup on a wide form"
+              ],
+              "status": "partial",
+              "note": "A dotted scalar resolves from a nested form value. The pinned complex fixture has a different depth and path."
+            },
+            {
+              "sourceScenario": "should substitute if complex nested field refers existent field",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items (source line 148)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items with null values (source line 168)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should not resolve placeholders that do not point to a leaf value (source line 188)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should substitute fields with text collection values",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should substitute fields with number collection values",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should not substitute fields with complex collection values",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should not substitute fields with collection of collection values",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items (source line 247)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items with null values (source line 264)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should not resolve placeholders that do not point to a leaf value (source line 281)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e263ba672c51f49d977a15d952ea4f833370833d1888d72b64fb162c83942c67",
+          "caseInventory": {
+            "active": 23,
+            "skipped": 0
+          },
+          "scenarios": [
+            "filters out null Text fields when keepEmpty is false",
+            "retains null Text fields when keepEmpty is true",
+            "retains null CasePaymentHistoryViewer fields when keepEmpty is true",
+            "retains null CasePaymentHistoryViewer fields even when keepEmpty is false",
+            "retains Label fields with a label when keepEmpty is true",
+            "retains Label fields without a label when keepEmpty is true",
+            "filters out Label fields without a label when keepEmpty is false",
+            "hides the parent if children are not defined",
+            "should evaluate showcondition and set the hidden property of field to false when value doesn't match within complex field",
+            "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field",
+            "should return blank array if we sent null as input parameters",
+            "should return blank array if we sent blank array for complex field type",
+            "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field even Formgroup passed",
+            "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field even Formgroup passed with idPrefix passed as empty string",
+            "should evaluate showcondition and set the hidden property of field to false when value match within complex field even Formgroup passed with idPrefix passed as empty string",
+            "should use the collection item parent value when it is available",
+            "should merge collection item parent value with current complex values for show conditions",
+            "should fall back to the complex values when the collection item parent value is blank",
+            "should walk ancestors and return undefined when there is no collection ancestor",
+            "should fall back to the complex values when the collection item lookup returns empty object",
+            "should evaluate showcondition and set the hidden property of field to false when value match with MetaData field",
+            "should evaluate showcondition and set the hidden property of field to true when value doesn't match with MetaData field",
+            "should remove dynamic list field if its value is null"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "filters out null Text fields when keepEmpty is false",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe rejects missing complex input and can retain empty child fields"
+              ],
+              "status": "mapped",
+              "note": "The public read pipe excludes a null text child when keepEmpty is false."
+            },
+            {
+              "sourceScenario": "retains null Text fields when keepEmpty is true",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe rejects missing complex input and can retain empty child fields"
+              ],
+              "status": "mapped",
+              "note": "The public read pipe retains the null child ID when keepEmpty is true."
+            },
+            {
+              "sourceScenario": "retains null CasePaymentHistoryViewer fields when keepEmpty is true",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "retains null CasePaymentHistoryViewer fields even when keepEmpty is false",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe hydrates parent values and retains labels and always-null fields"
+              ],
+              "status": "mapped",
+              "note": "The null CasePaymentHistoryViewer is retained with default keepEmpty."
+            },
+            {
+              "sourceScenario": "retains Label fields with a label when keepEmpty is true",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe hydrates parent values and retains labels and always-null fields"
+              ],
+              "status": "partial",
+              "note": "Core retains a labelled heading with the default filter. The explicitly true flag is not isolated here."
+            },
+            {
+              "sourceScenario": "retains Label fields without a label when keepEmpty is true",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "filters out Label fields without a label when keepEmpty is false",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "hides the parent if children are not defined",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should evaluate showcondition and set the hidden property of field to false when value doesn't match within complex field",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates show conditions and marks hidden display fields"
+              ],
+              "status": "mapped",
+              "note": "A match leaves the field visible in public read output."
+            },
+            {
+              "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates show conditions and marks hidden display fields"
+              ],
+              "status": "mapped",
+              "note": "A mismatch marks the field hidden in public read output."
+            },
+            {
+              "sourceScenario": "should return blank array if we sent null as input parameters",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe rejects missing complex input and can retain empty child fields"
+              ],
+              "status": "mapped",
+              "note": "Null input returns the empty array."
+            },
+            {
+              "sourceScenario": "should return blank array if we sent blank array for complex field type",
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe rejects missing complex input and can retain empty child fields"
+              ],
+              "status": "partial",
+              "note": "Core rejects missing complex metadata. This assertion does not supply a literal empty complex field list."
+            },
+            {
+              "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field even Formgroup passed",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field even Formgroup passed with idPrefix passed as empty string",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should evaluate showcondition and set the hidden property of field to false when value match within complex field even Formgroup passed with idPrefix passed as empty string",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should use the collection item parent value when it is available",
+              "coreIds": [
+                "Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition"
+              ],
+              "status": "partial",
+              "note": "Core resolves a prefixed condition using the enclosing collection row. The exact standalone parent-value fixture is not repeated."
+            },
+            {
+              "sourceScenario": "should merge collection item parent value with current complex values for show conditions",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should fall back to the complex values when the collection item parent value is blank",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should walk ancestors and return undefined when there is no collection ancestor",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should fall back to the complex values when the collection item lookup returns empty object",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should evaluate showcondition and set the hidden property of field to false when value match with MetaData field",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match with MetaData field",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should remove dynamic list field if its value is null",
+              "coreIds": [
+                "Read field filtering migration contract recognises selected dynamic-list values while filtering an empty dynamic list"
+              ],
+              "status": "partial",
+              "note": "Core omits an empty dynamic-list selection. The legacy case also uses form and metadata context."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/fields-filter.pipe.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "62ba60e3d75dd22774cadc47bcf82d2de2f4fa5ef249739e8bd51d553845d91f",
+          "caseInventory": {
+            "active": 19,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should handle null or undefined fields",
+            "should return fields with embedded value as is",
+            "should filter out fields with embedded value empty",
+            "should filter out fields with embedded value `undefined`",
+            "should filter out fields with embedded value `null`",
+            "should NOT filter out fields with embedded value `false`",
+            "should NOT filter out fields with embedded value `0`",
+            "should return fields with external value as fields with embedded value",
+            "should filter out fields with external value empty",
+            "should filter out fields with external value `undefined`",
+            "should filter out fields with external value `null`",
+            "should NOT filter out fields with external value `0`",
+            "should NOT filter out fields with external value `false`",
+            "should NOT filter out Complex, even though Complex value itself is undefined but children have values",
+            "should filter out Complex without fields",
+            "should filter out Complex when ALL children have empty values",
+            "should NOT filter out Complex which has a great-grand-child with value",
+            "should deal with Array based values",
+            "should not filter out fields with embedded value empty"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should handle null or undefined fields",
+              "coreIds": [
+                "Editor field utility branch contracts returns no fields for an invalid parent or absent child metadata"
+              ],
+              "status": "partial",
+              "note": "Null or missing metadata yields the empty array. Explicit undefined input is not asserted."
+            },
+            {
+              "sourceScenario": "should return fields with embedded value as is",
+              "coreIds": [
+                "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+              ],
+              "status": "partial",
+              "note": "Embedded field IDs and values retain order. Core assertion does not compare the entire model object."
+            },
+            {
+              "sourceScenario": "should filter out fields with embedded value empty",
+              "coreIds": [
+                "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe retains embedded false and zero and discards null, undefined and empty text while preserving order."
+            },
+            {
+              "sourceScenario": "should filter out fields with embedded value `undefined`",
+              "coreIds": [
+                "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe retains embedded false and zero and discards null, undefined and empty text while preserving order."
+            },
+            {
+              "sourceScenario": "should filter out fields with embedded value `null`",
+              "coreIds": [
+                "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe retains embedded false and zero and discards null, undefined and empty text while preserving order."
+            },
+            {
+              "sourceScenario": "should NOT filter out fields with embedded value `false`",
+              "coreIds": [
+                "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe retains embedded false and zero and discards null, undefined and empty text while preserving order."
+            },
+            {
+              "sourceScenario": "should NOT filter out fields with embedded value `0`",
+              "coreIds": [
+                "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe retains embedded false and zero and discards null, undefined and empty text while preserving order."
+            },
+            {
+              "sourceScenario": "should return fields with external value as fields with embedded value",
+              "coreIds": [
+                "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
+              ],
+              "status": "partial",
+              "note": "Externally owned values hydrate the correct output IDs. Entire legacy model object equality is not asserted."
+            },
+            {
+              "sourceScenario": "should filter out fields with external value empty",
+              "coreIds": [
+                "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe hydrates external values, keeps false and zero and excludes empty, absent and null values."
+            },
+            {
+              "sourceScenario": "should filter out fields with external value `undefined`",
+              "coreIds": [
+                "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe hydrates external values, keeps false and zero and excludes empty, absent and null values."
+            },
+            {
+              "sourceScenario": "should filter out fields with external value `null`",
+              "coreIds": [
+                "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe hydrates external values, keeps false and zero and excludes empty, absent and null values."
+            },
+            {
+              "sourceScenario": "should NOT filter out fields with external value `0`",
+              "coreIds": [
+                "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe hydrates external values, keeps false and zero and excludes empty, absent and null values."
+            },
+            {
+              "sourceScenario": "should NOT filter out fields with external value `false`",
+              "coreIds": [
+                "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
+              ],
+              "status": "mapped",
+              "note": "The Core pipe hydrates external values, keeps false and zero and excludes empty, absent and null values."
+            },
+            {
+              "sourceScenario": "should NOT filter out Complex, even though Complex value itself is undefined but children have values",
+              "coreIds": [
+                "Read field filtering migration contract keeps nested populated data in the general field filter"
+              ],
+              "status": "partial",
+              "note": "The populated complex is retained with a nested child value. This uses parent-owned nested input."
+            },
+            {
+              "sourceScenario": "should filter out Complex without fields",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should filter out Complex when ALL children have empty values",
+              "coreIds": [
+                "Editor field utility branch contracts drops a complex field when all descendants are empty and retains it when a child has a value"
+              ],
+              "status": "mapped",
+              "note": "An empty nested descendant removes the whole complex field."
+            },
+            {
+              "sourceScenario": "should NOT filter out Complex which has a great-grand-child with value",
+              "coreIds": [
+                "Editor field utility branch contracts drops a complex field when all descendants are empty and retains it when a child has a value"
+              ],
+              "status": "partial",
+              "note": "Core retains a populated nested child. Great-grandchild depth is not reproduced by this check."
+            },
+            {
+              "sourceScenario": "should deal with Array based values",
+              "coreIds": [
+                "Read field filtering migration contract reads the selected collection entry without using a neighbouring entry"
+              ],
+              "status": "partial",
+              "note": "Core reads the requested array entry and excludes the neighbour. The source has a deeper nested fixture."
+            },
+            {
+              "sourceScenario": "should not filter out fields with embedded value empty",
+              "coreIds": [
+                "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+              ],
+              "status": "mapped",
+              "note": "The explicitly enabled keepEmpty flag retains the empty embedded field."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-table.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e645f9995bb20ca9a6d0df29a812331b25bc38e20fcb82965fb00bad0f2e576f",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a panel with a header for the complex type",
+            "should render a table with a row containing 2 columns for each simple type (source line 191)",
+            "should render the legal adviser label alongside a nested StaffUser value",
+            "should render a table with a row containing 1 column for each compound type",
+            "should NOT render fields with empty value (source line 281)",
+            "should only render title when no fields",
+            "should pass context down to child fields",
+            "should interpolate child field labels from top-level form values",
+            "should set the dummy path for child fields correctly",
+            "should show child fields based on show conditions",
+            "should render a table with a row containing 2 columns for each simple type (source line 614)",
+            "should NOT render fields with empty value (source line 652)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render a panel with a header for the complex type",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should render a table with a row containing 2 columns for each simple type (source line 191)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should render the legal adviser label alongside a nested StaffUser value",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should render a table with a row containing 1 column for each compound type",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should NOT render fields with empty value (source line 281)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should only render title when no fields",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should pass context down to child fields",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should interpolate child field labels from top-level form values",
+              "coreIds": [
+                "Complex field form binding substitutes form values in the table template"
+              ],
+              "status": "partial",
+              "note": "Core resolves the table label from the top-level form. The pinned case uses a dotted nested path and checks an exact row header."
+            },
+            {
+              "sourceScenario": "should set the dummy path for child fields correctly",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should show child fields based on show conditions",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should render a table with a row containing 2 columns for each simple type (source line 614)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            },
+            {
+              "sourceScenario": "should NOT render fields with empty value (source line 652)",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-raw.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "05198fbc370fcfaeb770f56f32dd32d09ae1cdc873a89277746db1ddeac17c12",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a list",
+            "should render one list item per child field",
+            "should render one field read component per child field (source line 157)",
+            "should render one field read component per child field (source line 166)",
+            "should render one field read component per child field (source line 175)",
+            "should omit child fields with empty values (source line 240)",
+            "should render one field read component per child field (source line 307)",
+            "should omit child fields with empty values (source line 392)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render a list",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "mapped",
+              "note": "The Core raw template renders a description list."
+            },
+            {
+              "sourceScenario": "should render one list item per child field",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "mapped",
+              "note": "There is one description entry for each populated child."
+            },
+            {
+              "sourceScenario": "should render one field read component per child field (source line 157)",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "mapped",
+              "note": "Core renders the ordered labels and child readers for both embedded and parent-owned values, with Check Your Answer context."
+            },
+            {
+              "sourceScenario": "should render one field read component per child field (source line 166)",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "mapped",
+              "note": "Core renders the ordered labels and child readers for both embedded and parent-owned values, with Check Your Answer context."
+            },
+            {
+              "sourceScenario": "should render one field read component per child field (source line 175)",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "mapped",
+              "note": "Core renders the ordered labels and child readers for both embedded and parent-owned values, with Check Your Answer context."
+            },
+            {
+              "sourceScenario": "should omit child fields with empty values (source line 240)",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "partial",
+              "note": "The Core check removes an empty embedded child in a fixture with mixed value origins."
+            },
+            {
+              "sourceScenario": "should render one field read component per child field (source line 307)",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "partial",
+              "note": "The Core check shows a correctly hydrated parent-owned value with a separate embedded sibling."
+            },
+            {
+              "sourceScenario": "should omit child fields with empty values (source line 392)",
+              "coreIds": [
+                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+              ],
+              "status": "partial",
+              "note": "The Core check omits an empty raw child and keeps both siblings. The exact entirely parent-owned empty fixture is outstanding."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-title/ccd-case-title.pipe.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "3416414b5a27062f0943d1c701097c7985a921024d5aa266ba6385f1467ee379",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should replace field interpolation and return actual value (source line 62)",
+            "should replace field interpolation and return actual value (source line 67)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should replace field interpolation and return actual value (source line 62)",
+              "coreIds": [
+                "Case title migration contract resolves disabled form values and falls back to case fields"
+              ],
+              "status": "partial",
+              "note": "Core resolves stored case fields when no form value exists. The source reference prefix and last-name template are not compared."
+            },
+            {
+              "sourceScenario": "should replace field interpolation and return actual value (source line 67)",
+              "coreIds": [
+                "Case title migration contract resolves disabled form values and falls back to case fields"
+              ],
+              "status": "partial",
+              "note": "Core resolves stored case fields when no form value exists. The source reference prefix and first-name template are not compared."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-cyapage-label-filter.pipe.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2534bf1309481e57fc14b44f950956c68ecd7753d76f1e2b61369314cb836217",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should filter out all the complex labels",
+            "should not filter out the label"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should filter out all the complex labels",
+              "coreIds": [
+                "CYA label filtering removes label fields from complex values and nested collections"
+              ],
+              "status": "partial",
+              "note": "Core removes a nested complex label and preserves the text sibling. The pinned input also mixes top-level labels."
+            },
+            {
+              "sourceScenario": "should not filter out the label",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "This source assertion has no verified matching Core behavior in this batch."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract preserves null input and treats missing fields as empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes repeated values while leaving self-references empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract allows one finite dotted lookup on a wide form"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe rejects missing complex input and can retain empty child fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe hydrates parent values and retains labels and always-null fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe evaluates show conditions and marks hidden display fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract recognises selected dynamic-list values while filtering an empty dynamic list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor field utility branch contracts returns no fields for an invalid parent or absent child metadata"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract keeps embedded false and zero while discarding empty field values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract hydrates external false and zero without overwriting embedded values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract keeps nested populated data in the general field filter"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor field utility branch contracts drops a complex field when all descendants are empty and retains it when a child has a value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract reads the selected collection entry without using a neighbouring entry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding substitutes form values in the table template"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case title migration contract resolves disabled form values and falls back to case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CYA label filtering removes label fields from complex values and nested collections"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core native tests use real read components and filter pipes with synthetic case fields. Source assertions without matching executable evidence remain explicit.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/services/placeholder.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-read-fields-filter.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/fields-filter.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-raw.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/case-title/ccd-case-title.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/pipes/complex/ccd-cyapage-label-filter.pipe.spec.ts",
+        "tests/editor/complex-render.spec.ts",
+        "tests/editor/read-fields-filter.spec.ts",
+        "tests/editor/field-utility-branch-contracts.spec.ts",
+        "tests/editor/cya-label-filter-coverage.spec.ts"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case reader maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Exact legacy table compound rows, nested StaffUser values, metadata-controlled display and additional collection substitutions are outside the linked assertions.",
+        "Application wiring, actual consumer data and release acceptance remain pending."
       ]
     }
   ]

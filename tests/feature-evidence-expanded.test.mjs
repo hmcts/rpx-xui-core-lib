@@ -358,3 +358,28 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
   assert.ok(inventory.unit.required.includes(contractId));
 });
+
+test('Toolkit complex field crosswalk retains all pinned assertions and links only required tests', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-complex-field-render-and-filter-parity');
+  const registered = new Set(inventory.editorUnit.required);
+  const linked = new Set(group.core.map(item => item.id));
+  assert.equal(group.legacy.length, 7);
+  const counts = { mapped: 0, partial: 0, unmapped: 0 };
+
+  for (const source of group.legacy) {
+    const row = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
+    assert.equal(row.sourceSpecSha256, source.sourceSpecSha256);
+    assert.deepEqual(row.caseInventory, source.caseInventory);
+    assert.equal(source.caseMappings.length, source.caseInventory.active);
+    assert.deepEqual(source.scenarios, source.caseMappings.map(item => item.sourceScenario));
+    for (const item of source.caseMappings) {
+      assert.ok(Object.hasOwn(counts, item.status));
+      counts[item.status]++;
+      assert.equal(item.coreIds.length === 0, item.status === 'unmapped');
+      assert.ok(item.coreIds.every(id => linked.has(id) && registered.has(id)), item.sourceScenario);
+    }
+  }
+  assert.deepEqual(counts, { mapped: 28, partial: 18, unmapped: 44 });
+  assert.equal(group.consumerAcceptance, 'pending');
+});
