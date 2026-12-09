@@ -11,6 +11,7 @@ function selectedServiceIds(options: FilterConfigOption[], values: readonly unkn
 
 @Component({
   selector: 'xuilib-find-location',
+  host: { 'data-xui-core-lib-find-location': '' },
   templateUrl: './find-location.component.html',
   styleUrls: ['./find-location.component.scss'],
   standalone: false
