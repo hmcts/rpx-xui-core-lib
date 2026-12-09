@@ -91,7 +91,7 @@
     "@vitest/coverage-v8": "patch:@vitest/coverage-v8@npm%3A4.1.12#~/.yarn/patches/@vitest-coverage-v8-npm-4.1.12-fe18fa6a56.patch",
     "class-transformer": "0.5.1",
     "dexie": "4.4.7",
-    "dexie-baseline": "npm:dexie@4.4.7",
+    "dexie-baseline": "npm:dexie@4.4.4",
     "esbuild": "0.28.2",
     "eslint": "10.16.0",
     "govuk-frontend": "5.13.0",
