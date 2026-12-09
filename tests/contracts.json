@@ -3651,6 +3651,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "case edit submit renders enabled event notes and submits their values",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the default Submit label when the event has no custom button label",
         "file": "tests/editor/runner.spec.mjs"
       }

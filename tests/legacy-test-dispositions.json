@@ -14863,7 +14863,15 @@
             "should return true when show summary is null and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
             "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
-            "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should show event notes when not set in event trigger and showEventNotes is called",
+            "should show event notes when not defined in event trigger and showEventNotes is called",
+            "should not show event notes when set to false in event trigger and showEventNotes is called",
+            "should show event notes when set in event trigger and showEventNotes is called",
+            "should hide event notes when set in event trigger and profile is solicitor and showEventNotes is called",
+            "should hide event notes when set in event trigger and is case flag journey and showEventNotes is called",
+            "should hide event notes when not set in event trigger and showEventNotes is called",
+            "should hide event notes when not defined in event trigger and showEventNotes is called",
             "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
             "missing end_button_label renders the default Submit action in the routed editor",
             "must render correct button label",
@@ -14968,13 +14976,25 @@
             "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior shows event notes only for enabled non-solicitor non-flag journeys"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit submit renders enabled event notes and submits their values",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The rendered event-note slice drives the real routed submit component with show_event_notes enabled, verifies the source labels, hint and maxlengths, then submits and checks summary/description callback values; a separate existing browser journey verifies default-false absence. The unit contract covers the event-note boolean, solicitor and case-flag predicate branches. This mapping is scenario-level; no one-to-one case-count parity is claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
         "tests/editor/case-edit-submit-coverage.spec.ts",
@@ -14990,7 +15010,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves partial or unverified evidence for rendered event notes, and exact placeholder helper delegation. Duplicate source titles do not add distinct behavior.",
+        "The 55-case source review leaves partial or unverified evidence for rendered null, undefined, solicitor and case-flag event-note suppression and exact placeholder helper delegation. The suppression conditions are checked at the showEventNotes() unit boundary. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
