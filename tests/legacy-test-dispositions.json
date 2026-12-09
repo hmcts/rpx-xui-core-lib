@@ -518,8 +518,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/filter/filter.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9238b0b7624473924a7c39ae0cb637f3ae6baad5fd2cdfc0a0496005eddc413c",
+          "caseInventory": { "active": 16, "skipped": 0 },
+          "rationale": "All 16 active assertions in the pinned spec are mapped to required Core FilterService tests in common-filter-service-source-parity. This records library-level behavior coverage only; the MC My Work filter-to-query round trip and owner acceptance remain open."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
@@ -11418,6 +11420,80 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-filter-service-source-parity",
+      "family": "common",
+      "contract": "FilterService restores and persists local settings only for the current owner hash, falls back to session when owner identity is unavailable, keeps session data scoped to the session, and notifies subscribers when state is cleared.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/filter/filter.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "9238b0b7624473924a7c39ae0cb637f3ae6baad5fd2cdfc0a0496005eddc413c",
+          "caseInventory": { "active": 16, "skipped": 0 },
+          "scenarios": [
+            "persists local filters with a hash and without a raw user ID",
+            "restores local filters in a new instance for the same user",
+            "restores local filters in another tab with the same owner reference",
+            "prefers the owned local filter over a colliding legacy session filter",
+            "removes the colliding session entry when a local filter is saved",
+            "ignores another user local filter after signing out and signing in",
+            "ignores cached owned filters when the current user changes",
+            "rejects and removes legacy local filters containing a raw ID",
+            "rejects local filters without ownership metadata",
+            "does not accept local filters when no current owner reference is available",
+            "uses session persistence when the backend has not supplied an owner reference",
+            "allows a second user to save their own selections without inheriting the first user selections",
+            "preserves session settings when a colliding local filter belongs to another user",
+            "persists session settings and removes any colliding local filter",
+            "does not restore session filters after session storage is cleared",
+            "clears local, session and cached filters and notifies subscribers"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "local persistence replaces stale ownership and strips the raw ID from a copy" },
+        { "lane": "unit", "id": "a fresh service restores matching local ownership across tabs" },
+        { "lane": "unit", "id": "a matching local setting takes precedence over stale session data" },
+        { "lane": "unit", "id": "a mismatched local owner is removed and the session setting survives" },
+        { "lane": "unit", "id": "cached local settings become unavailable when the owner changes" },
+        { "lane": "unit", "id": "a second user can save their own filter after rejecting the first owner" },
+        { "lane": "unit", "id": "local restore removes raw-ID records but keeps unowned filters unavailable" },
+        { "lane": "unit", "id": "an owned local selection survives an unavailable owner and restores once identity arrives" },
+        { "lane": "unit", "id": "local writes fall back to session without a supplied owner hash" },
+        { "lane": "unit", "id": "session writes remove colliding local data and survive only during that session" },
+        { "lane": "unit", "id": "streams replay restored state, publish changes per ID and emit null on clear" }
+      ],
+      "scenarioMappings": [
+        { "legacy": "persists local filters with a hash and without a raw user ID", "core": { "lane": "unit", "id": "local persistence replaces stale ownership and strips the raw ID from a copy" } },
+        { "legacy": "restores local filters in a new instance for the same user", "core": { "lane": "unit", "id": "a fresh service restores matching local ownership across tabs" } },
+        { "legacy": "restores local filters in another tab with the same owner reference", "core": { "lane": "unit", "id": "a fresh service restores matching local ownership across tabs" } },
+        { "legacy": "prefers the owned local filter over a colliding legacy session filter", "core": { "lane": "unit", "id": "a matching local setting takes precedence over stale session data" } },
+        { "legacy": "removes the colliding session entry when a local filter is saved", "core": { "lane": "unit", "id": "local persistence replaces stale ownership and strips the raw ID from a copy" } },
+        { "legacy": "ignores another user local filter after signing out and signing in", "core": { "lane": "unit", "id": "a second user can save their own filter after rejecting the first owner" } },
+        { "legacy": "ignores cached owned filters when the current user changes", "core": { "lane": "unit", "id": "cached local settings become unavailable when the owner changes" } },
+        { "legacy": "rejects and removes legacy local filters containing a raw ID", "core": { "lane": "unit", "id": "local restore removes raw-ID records but keeps unowned filters unavailable" } },
+        { "legacy": "rejects local filters without ownership metadata", "core": { "lane": "unit", "id": "local restore removes raw-ID records but keeps unowned filters unavailable" } },
+        { "legacy": "does not accept local filters when no current owner reference is available", "core": { "lane": "unit", "id": "an owned local selection survives an unavailable owner and restores once identity arrives" } },
+        { "legacy": "uses session persistence when the backend has not supplied an owner reference", "core": { "lane": "unit", "id": "local writes fall back to session without a supplied owner hash" } },
+        { "legacy": "allows a second user to save their own selections without inheriting the first user selections", "core": { "lane": "unit", "id": "a second user can save their own filter after rejecting the first owner" } },
+        { "legacy": "preserves session settings when a colliding local filter belongs to another user", "core": { "lane": "unit", "id": "a mismatched local owner is removed and the session setting survives" } },
+        { "legacy": "persists session settings and removes any colliding local filter", "core": { "lane": "unit", "id": "session writes remove colliding local data and survive only during that session" } },
+        { "legacy": "does not restore session filters after session storage is cleared", "core": { "lane": "unit", "id": "session writes remove colliding local data and survive only during that session" } },
+        { "legacy": "clears local, session and cached filters and notifies subscribers", "core": { "lane": "unit", "id": "streams replay restored state, publish changes per ID and emit null on clear" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/filter-state"],
+      "disposition": "reuse",
+      "rationale": "The scenarioMappings pair each of the 16 pinned active source assertions with an existing required Core assertion. Core strengthens the unavailable-owner case by also checking restoration after identity arrives, rejects raw-ID legacy records, and preserves inaccessible unowned local data rather than exposing it. Core additionally tests malformed storage, ID/UID lookup, initial/error state, and stream refresh after user details load; these are Core-only safeguards, not source-equivalent claims. This establishes library-level coverage only. The MC My Work filter-to-query consumer round trip, including owner-hash delivery and visible result/query effects, still requires consumer validation.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/filter/filter.service.spec.ts",
+        "tests/filter-state/filter-state.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["MC My Work consumer test that edits a filter, verifies session persistence and stream propagation into the work/task query inputs, and verifies reset/clear updates the query."]
     },
     {
       "id": "common-generic-filter-selection-utilities",
