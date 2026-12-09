@@ -16898,7 +16898,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "redesign",
-      "rationale": "The required tests cover Core helper contracts, request lifetime, cookie and IndexedDB behavior, rendered language changes and keyboard operation. The default-and-switch browser test checks the one Welsh request, both language controls, the persisted values and unchanged literal text.",
+      "rationale": "The required tests cover Core helper contracts, request lifetime, cookie and IndexedDB behavior, rendered language changes and keyboard operation. The default-and-switch browser test checks the one Welsh request, both language controls, the language preference cookie and unchanged literal text.",
       "evidence": [
         "tests/browser/i18n/translation.spec.mjs",
         "tests/browser/i18n/parity.spec.mjs",
