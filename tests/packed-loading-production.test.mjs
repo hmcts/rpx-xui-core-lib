@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspectLoadingGraph } from './packed-loading/graph.mjs';
-import { productionAuditArgs, verifyProductionBrowserOutcomes } from './packed-loading/production.mjs';
+import { inspectTinyValidatorApplicationGraph } from './packed-loading/tiny-validator-graph.mjs';
+import { productionAuditArgs, verifyProductionBrowserOutcomes, verifyTinyValidatorBrowserOutcome } from './packed-loading/production.mjs';
 
 test('production package audit excludes development-only build tooling', () => {
   assert.deepEqual(productionAuditArgs('yarn.cjs'), [
@@ -23,6 +24,15 @@ test('production browser admission requires both exact passing cases once from i
     [outcomes[0], { ...outcomes[1], passed: false }], [outcomes[0], { ...outcomes[1], id: 'unlisted' }],
     [outcomes[0], { ...outcomes[1], file: 'tests/packed-loading/filter.spec.mjs' }]]) {
     assert.throws(() => verifyProductionBrowserOutcomes(invalid));
+  }
+});
+
+test('tiny validator browser gate requires its single Chromium contract from the registered source', () => {
+  const title = 'tiny installed validator updates form validity without loading another script';
+  const outcome = { id: JSON.stringify(['chromium', title]), file: 'tests/packed-loading/validator.spec.mjs', passed: true };
+  assert.doesNotThrow(() => verifyTinyValidatorBrowserOutcome([outcome]));
+  for (const invalid of [[], [outcome, outcome], [{ ...outcome, passed: false }], [{ ...outcome, file: 'tests/packed-loading/production.spec.mjs' }]]) {
+    assert.throws(() => verifyTinyValidatorBrowserOutcome(invalid));
   }
 });
 
@@ -73,6 +83,22 @@ test('production application fixture keeps its physical builder and keeps strict
   }
 });
 
+test('tiny validator is a separate strict application-builder target without new builder dependencies', () => {
+  const config = JSON.parse(readFileSync(new URL('./fixtures/packed-loading/angular.json', import.meta.url), 'utf8'));
+  const actual = config.projects['loading-host'].architect['production-tiny-validator'];
+  assert.ok(actual, 'Missing production-tiny-validator target');
+  assert.equal(actual.builder, '@angular/build:application');
+  assert.equal(actual.options.browser, 'loading-host/validator-main.ts');
+  assert.equal(actual.options.aot, true);
+  assert.equal(actual.options.optimization, true);
+  assert.deepEqual(actual.options.index, { input: 'loading-host/validator-index.html', output: 'index.html' });
+  const types = JSON.parse(readFileSync(new URL('./fixtures/packed-loading/tsconfig.validator.json', import.meta.url), 'utf8'));
+  const packageJson = JSON.parse(readFileSync(new URL('./fixtures/packed-loading/production-package.json', import.meta.url), 'utf8'));
+  assert.deepEqual(types.files, ['validator-main.ts']);
+  assert.equal(packageJson.devDependencies['@angular-devkit/build-angular'], undefined);
+  assert.equal(packageJson.devDependencies['@angular/build'], '20.3.43');
+});
+
 test('production application graph binds real minified tokens and follows static shared imports', t => {
   const { directory, emit } = fixture(t);
   emit('main-a.js', 'import"./shared.js";import("./date.js");import("./session.js");', ['host.ts']);
@@ -93,6 +119,27 @@ test('production application graph rejects actual date code in a transitive init
   const { directory, emit } = fixture(t);
   emit('main-a.js', 'import"./date.js";export const v=1;', [owners.validation]);
   assert.throws(() => inspectLoadingGraph(directory, { builder: 'application' }), /Date entry must not/);
+});
+
+test('tiny validator application graph requires only the Forms validator in initial chunks', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'tiny-validator-application-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  writeFileSync(join(directory, 'main.js'), 'import "./shared.js";');
+  writeFileSync(join(directory, 'shared.js'), 'let valid=1;export{valid};');
+  const statsPath = join(directory, 'stats.json');
+  const stats = { outputs: {
+    'main.js': { entryPoint: 'loading-host/validator-main.ts', inputs: {} },
+    'shared.js': { inputs: { [owners.validation]: { bytesInOutput: 9 } } },
+  } };
+  writeFileSync(statsPath, JSON.stringify(stats));
+  const graph = inspectTinyValidatorApplicationGraph(directory, statsPath);
+  assert.deepEqual(graph.initial, ['main.js', 'shared.js']);
+  assert.deepEqual(graph.coreModules, [owners.validation]);
+  assert.deepEqual(graph.initialCoreFiles, ['shared.js']);
+  stats.outputs['lazy.js'] = { inputs: { [owners.session]: { bytesInOutput: 5 } } };
+  writeFileSync(join(directory, 'lazy.js'), 'export const session=1;');
+  writeFileSync(statsPath, JSON.stringify(stats));
+  assert.throws(() => inspectTinyValidatorApplicationGraph(directory, statsPath), /unrelated Core entries/);
 });
 
 test('production graph rejects missing stats, emitted chunks and source maps', t => {

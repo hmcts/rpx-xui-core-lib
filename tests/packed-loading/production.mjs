@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { cp, lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { inspectLoadingGraph } from './graph.mjs';
+import { inspectTinyValidatorApplicationGraph } from './tiny-validator-graph.mjs';
 import { browserOutcomes } from '../../scripts/check-contracts.mjs';
 
 const titles = [
@@ -24,6 +25,14 @@ export function verifyProductionBrowserOutcomes(outcomes) {
     'Both production browser contracts must run exactly once');
   assert.ok(outcomes.every(outcome => outcome.passed), 'Production loading cannot be skipped, retried or failed');
   assert.ok(outcomes.every(outcome => outcome.file === sourceFile), `Production loading evidence must come from ${sourceFile}`);
+}
+
+const tinyValidatorTitle = 'tiny installed validator updates form validity without loading another script';
+
+export function verifyTinyValidatorBrowserOutcome(outcomes) {
+  assert.deepEqual(outcomes.map(outcome => outcome.id), [JSON.stringify(['chromium', tinyValidatorTitle])], 'Tiny validator browser contract must run exactly once');
+  assert.equal(outcomes[0].file, 'tests/packed-loading/validator.spec.mjs', 'Tiny validator evidence must come from its registered fixture test');
+  assert.equal(outcomes[0].passed, true, 'Tiny validator browser proof cannot be skipped, retried or failed');
 }
 
 export async function verifyProductionLoading({ root, scratch, candidate, evidence, identity, packageSha256, env, run, check, availableLocalPort }) {
@@ -110,5 +119,29 @@ export async function verifyProductionLoading({ root, scratch, candidate, eviden
     const restoredGraph = inspectLoadingGraph(directory, options);
     await verifyBrowser(restoredGraph, '-restored');
     await writeFile(join(evidence, name + '-eager-fault.json'), JSON.stringify({ ...identity, packageSha256, builder, compiledMutation: true, detected: true, restoredGraphPassed: true, restoredBrowserPassed: true, reason: 'Date entry must not be in the initial static graph' }) + '\n');
+  });
+
+  await check('package.production-loading-tiny-validator-application', async () => {
+    const target = 'production-tiny-validator';
+    const output = join(consumer, target);
+    const directory = join(output, 'browser');
+    const graph = inspectTinyValidatorApplicationGraph;
+    await run(target + '-build', [cli, 'run', 'loading-host:' + target], consumer, 0, 10 * 60_000);
+    const result = graph(directory, join(output, 'stats.json'));
+    await writeFile(join(evidence, target + '-graph.json'), JSON.stringify({ ...identity, packageSha256, fixtureProfile: 'tiny-validator', ...result }) + '\n');
+
+    env.CORE_LOADING_HOST = directory;
+    env.CORE_LOADING_ID = randomUUID();
+    env.CORE_LOADING_PORT = await availableLocalPort();
+    env.CORE_LOADING_REPORT = join(evidence, target + '-browser.json');
+    env.CORE_LOADING_OUTPUT = join(evidence, target + '-browser');
+    env.CORE_PRODUCTION_BUILDER = builder;
+    try {
+      await run(target + '-browser', [join(root, 'node_modules/@playwright/test/cli.js'), 'test', '-c', join(root, 'tests/packed-loading/playwright.config.mjs'), 'validator.spec.mjs'], root);
+      const outcomes = browserOutcomes(JSON.parse(await readFile(env.CORE_LOADING_REPORT, 'utf8')), 'packedLoading');
+      verifyTinyValidatorBrowserOutcome(outcomes);
+    } finally {
+      for (const key of ['CORE_LOADING_HOST', 'CORE_LOADING_ID', 'CORE_LOADING_PORT', 'CORE_LOADING_REPORT', 'CORE_LOADING_OUTPUT', 'CORE_PRODUCTION_BUILDER']) delete env[key];
+    }
   });
 }
