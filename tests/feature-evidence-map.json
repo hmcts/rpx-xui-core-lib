@@ -2986,6 +2986,7 @@
           "palette registry provider uses a child PaletteService override for write rendering",
           "Case editor submission data contract reports a failed review-page navigation with the original error",
           "Case editor submission data contract reports failed confirmation navigation without resubmitting an accepted event",
+          "Case editor submission data contract emits the submitted event when an accepted callback response has no confirmation data",
           "Condition parser migration contract matches multi-select values using the existing code-unit ordering",
           "Submission visibility contracts omits hidden writable controls while retaining readonly, retained and visible sibling values",
           "Submission visibility contracts clears a hidden later page using current form values instead of stale event values",
@@ -4312,6 +4313,7 @@
           "single location selection commits immediately, survives submission and clears on typing",
           "removing Select All clears the service form and emits exactly once after the form and tags update",
           "service defaults, replacement of All and removal use the configured option objects",
+          "FindService leaves the selected services unchanged when the removed option is absent",
           "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
           "search service filters by unselected key and case-insensitive label and emits the configured option"
         ],
@@ -5222,7 +5224,37 @@
           },
           {
             "projectName": "chromium",
-            "title": "search results gallery translates every column heading while keeping case values unchanged",
+            "title": "search results gallery translates the Text heading while keeping case values unchanged",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Number heading while keeping case values unchanged",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Date heading while keeping case values unchanged",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery translates the DateTime heading while keeping case values unchanged",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Complex heading while keeping case values unchanged",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery translates the Label heading while keeping case values unchanged",
+            "feature": "search-results"
+          },
+          {
+            "projectName": "chromium",
+            "title": "search results gallery translates the FixedList heading while keeping case values unchanged",
             "feature": "search-results"
           }
         ]

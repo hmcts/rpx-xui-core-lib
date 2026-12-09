@@ -317,7 +317,13 @@ workbasket-filters|Workbasket filters disables dependent controls when no case t
 search-results|search results gallery renders synthetic cases and selects only shareable cases
 search-results|search results gallery sorts locally and changes pages
 search-results|search results gallery emits delegated sort and page changes
-search-results|search results gallery translates every column heading while keeping case values unchanged
+search-results|search results gallery translates the Text heading while keeping case values unchanged
+search-results|search results gallery translates the Number heading while keeping case values unchanged
+search-results|search results gallery translates the Date heading while keeping case values unchanged
+search-results|search results gallery translates the DateTime heading while keeping case values unchanged
+search-results|search results gallery translates the Complex heading while keeping case values unchanged
+search-results|search results gallery translates the Label heading while keeping case values unchanged
+search-results|search results gallery translates the FixedList heading while keeping case values unchanged
 create-case-filters|Create Case gallery loads real definitions and resets ineligible selections
 create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
 search-filters|Case Search gallery applies list choices and clears stored filters on Reset
