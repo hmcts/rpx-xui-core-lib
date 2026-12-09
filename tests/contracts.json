@@ -6068,7 +6068,10 @@
       "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
       "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
       "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
-      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
+      "Activity public rendered parity hides its wrapper when activity is disabled",
+      "Activity public rendered parity renders BANNER states for known and unknown participants",
+      "Activity public rendered parity renders ICON descriptions and image paths for known and unknown participants"
     ]
   },
   "cookieBannerUnit": {

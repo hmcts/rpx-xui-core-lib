@@ -2268,7 +2268,10 @@
           "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
           "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
           "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover",
-          "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB"
+          "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB",
+          "Activity public rendered parity hides its wrapper when activity is disabled",
+          "Activity public rendered parity renders BANNER states for known and unknown participants",
+          "Activity public rendered parity renders ICON descriptions and image paths for known and unknown participants"
         ],
         "unit": [
           "Activity polling public disposal cancels pending work before its batch is sent",
