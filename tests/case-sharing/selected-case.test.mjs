@@ -77,6 +77,35 @@ test('selected case cannot remove a user with a pending unshare when removal is 
   component.ngOnDestroy();
 });
 
+test('selected case shows no-user access information and hides the table for an empty shared-user list', () => {
+  const component = new SelectedCaseComponent(new CaseSharingStateService());
+  component.sharedCase = { caseId: 'case-one', caseTitle: 'Case', sharedWith: [] };
+
+  assert.equal(component.showNoUsersAccessInfo(), true);
+  assert.equal(component.showUserHasAccessInfo(), false);
+  assert.equal(component.showUserAccessTable(), false);
+});
+
+test('selected case shows no-user access information but keeps the table when all users are pending unshare', () => {
+  const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
+  const component = new SelectedCaseComponent(new CaseSharingStateService());
+  component.sharedCase = { caseId: 'case-one', caseTitle: 'Case', sharedWith: [user], pendingUnshares: [user] };
+
+  assert.equal(component.showNoUsersAccessInfo(), true);
+  assert.equal(component.showUserHasAccessInfo(), false);
+  assert.equal(component.showUserAccessTable(), true);
+});
+
+test('selected case shows has-access information and the table when a shared user remains', () => {
+  const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
+  const component = new SelectedCaseComponent(new CaseSharingStateService());
+  component.sharedCase = { caseId: 'case-one', caseTitle: 'Case', sharedWith: [user] };
+
+  assert.equal(component.showNoUsersAccessInfo(), false);
+  assert.equal(component.showUserHasAccessInfo(), true);
+  assert.equal(component.showUserAccessTable(), true);
+});
+
 test('list forwards selection and confirmation displays pending changes only', () => {
   const state = new CaseSharingStateService();
   const selectedCase = { caseId: 'case-one', caseTitle: 'Case' };
