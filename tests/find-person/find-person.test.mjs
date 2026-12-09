@@ -62,15 +62,19 @@ test('find-person snapshots an assigned-user array before a judicial response', 
 
 test('find-person forwards options and excludes only exact assigned judicial IDs', () => {
   const judges = [{ id: '12' }, { id: '124' }, { id: '125' }];
+  const prefixOverlaps = [{ id: '123' }, { id: '124' }, { id: '125' }, { id: '126' }];
   const cases = [
     { assignedUser: '124', expected: ['12', '125'] },
     { assignedUser: ['124', '125'], expected: ['12'] },
     { assignedUser: '12', expected: ['124', '125'] },
     { assignedUser: ['12'], expected: ['124', '125'] },
     { assignedUser: '130', expected: ['12', '124', '125'] },
+    { assignedUser: ['12', '130'], response: prefixOverlaps, expected: ['123', '124', '125', '126'] },
+    { assignedUser: ['12', '124'], response: prefixOverlaps, expected: ['123', '125', '126'] },
+    { assignedUser: '130, 131', response: prefixOverlaps, expected: ['123', '124', '125', '126'] },
   ];
 
-  for (const { assignedUser, expected } of cases) {
+  for (const { assignedUser, expected, response = judges } of cases) {
     const { service, calls } = fixture();
     const searchOptions = { ...options(assignedUser), searchTerm: 'synthetic', userRole: PersonRole.JUDICIAL, userIncluded: false };
     let result;
@@ -79,7 +83,7 @@ test('find-person forwards options and excludes only exact assigned judicial IDs
 
     assert.equal(calls[0].url, '/workallocation/findPerson');
     assert.deepEqual(calls[0].body, { searchOptions });
-    calls[0].response.next(judges);
+    calls[0].response.next(response);
     assert.deepEqual(result, expected);
   }
 });
