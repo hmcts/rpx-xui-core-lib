@@ -463,8 +463,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "62a23439b801a441ebba6c66afc8b8adb8db360f62510a40fb510dbc42139c20",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "rationale": "Mapped in commonlib-banner-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-error-summary/hmcts-error-summary.component.spec.ts",
@@ -472,13 +474,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "7b1693008f0fa1b5398c873334ea8538874401af259ba6380a7d9a557701a382",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Mapped in commonlib-identity-bar-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Mapped in commonlib-main-wrapper-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-pagination/hmcts-pagination.component.spec.ts",
@@ -486,13 +492,17 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Mapped in commonlib-primary-navigation-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "3a8a8f70157e4a38aa9375f5042ecc94144096005246571e5250df5b8b4c17e2",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "rationale": "Mapped in commonlib-sub-navigation-shell; exact scenario crosswalk and residual gaps are recorded in that behavior group."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/directives/remove-host.directive.spec.ts",
@@ -10625,6 +10635,277 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The browser host uses the Core entry point and does not certify an adopting application's actual translation or route configuration."
+      ]
+    },
+    {
+      "id": "commonlib-main-wrapper-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib main-wrapper assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have the govuk-main-wrapper element",
+            "should have the back link when the backlink is available",
+            "should have the title when title value is assigned"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "HMCTS main wrapper translates its shell, projects content, and follows its back link" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "main wrapper preserves content, title, banner, error and action contracts" }
+        },
+        {
+          "lane": "package",
+          "id": "package.hmcts-main-wrapper-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-main-wrapper"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core has rendered coverage for the main shell, content, title and back link; the focused browser assertion verifies the source .govuk-main-wrapper selector. Broader source behavior and consumer acceptance are not claimed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts",
+        "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Component creation is represented through rendered behavior.",
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-primary-navigation-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib primary-navigation assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have the hmcts-primary-navigation element"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "primary navigation is login-gated, labelled, translated and route-aware" }
+        },
+        {
+          "lane": "package",
+          "id": "package.hmcts-primary-navigation-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core browser coverage exercises the primary-navigation element, login visibility, route links and translation; component creation is not claimed as a separate behavior.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts",
+        "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-sub-navigation-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib sub-navigation assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "3a8a8f70157e4a38aa9375f5042ecc94144096005246571e5250df5b8b4c17e2",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have the hmcts-sub-navigation element",
+            "should display text"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "sub-navigation exposes its label, active page, item links and roundel" }
+        },
+        {
+          "lane": "package",
+          "id": "package.hmcts-sub-navigation-graph"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-sub-navigation"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core browser coverage verifies rendered sub-navigation, its label and item text, active page, links and roundel.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts",
+        "tests/browser/hmcts-shell/hmcts-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-banner-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib banner assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "62a23439b801a441ebba6c66afc8b8adb8db360f62510a40fb510dbc42139c20",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should create banner with css class of its type",
+            "should display title if it exists & have class of its type",
+            "shouldn't display title if it does not exist",
+            "should display message",
+            "should display message in bold if messageBoldText",
+            "should display assistive text in the message container",
+            "should display icon if iconMessage (only display one) & it should match type class",
+            "should display icon if iconMessage and only display one"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "banner renders and removes the configured success message and icon" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "main wrapper preserves content, title, banner, error and action contracts" }
+        },
+        {
+          "lane": "package",
+          "id": "package.commonlib-primitives-types"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/banner"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core rendered coverage verifies icon, message, title text and its type class; the focused test toggles the title away while keeping the banner visible and checks the assistive type text. Both source icon-count cases are retained: one also checks the icon type class, while the count assertion overlaps. They do not establish two distinct count behaviors.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/browser/commonlib-shell/commonlib-shell.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
+      ]
+    },
+    {
+      "id": "commonlib-identity-bar-shell",
+      "family": "common",
+      "contract": "Pinned CommonLib identity-bar assertions cross-reference Core public behavior.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts",
+          "runner": "Karma/Jasmine at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "7b1693008f0fa1b5398c873334ea8538874401af259ba6380a7d9a557701a382",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should not display identity bar if no content is provided",
+            "should display identity bar if content is provided",
+            "should display name"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "identity bar translates the supplied name and disappears when the identity is cleared" }
+        },
+        {
+          "lane": "package",
+          "id": "package.commonlib-primitives-types"
+        },
+        {
+          "lane": "package",
+          "id": "package.commonlib-primitives-graphs"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-identity-bar"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core browser coverage verifies absence before identity is set, visible identity name, translation and disappearance after identity is cleared.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts",
+        "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real consumer acceptance remains pending."
       ]
     },
     {

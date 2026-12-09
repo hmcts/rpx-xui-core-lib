@@ -145,6 +145,29 @@ test('legacy behavior dispositions reference real Core contracts and retain pend
   assert.deepEqual([...families].sort(), Object.keys(ledger.sources).sort());
 });
 
+test('CommonLib GOV.UK shell source specs have exact partial mappings without claiming duplicate cases as new behavior', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = new Map([
+    ['commonlib-main-wrapper-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts', '5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d', 4]],
+    ['commonlib-primary-navigation-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', '941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', 2]],
+    ['commonlib-sub-navigation-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts', '3a8a8f70157e4a38aa9375f5042ecc94144096005246571e5250df5b8b4c17e2', 3]],
+    ['commonlib-banner-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts', '62a23439b801a441ebba6c66afc8b8adb8db360f62510a40fb510dbc42139c20', 9]],
+    ['commonlib-identity-bar-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts', '7b1693008f0fa1b5398c873334ea8538874401af259ba6380a7d9a557701a382', 4]],
+  ]);
+  const groups = new Map(ledger.groups.map(group => [group.id, group]));
+  for (const [id, [path, hash, active]] of expected) {
+    const group = groups.get(id);
+    assert.ok(group, `Missing mapped source group ${id}`);
+    assert.ok(group.legacy.some(source => source.path === path && source.sourceSpecSha256 === hash && source.caseInventory.active === active && source.caseInventory.skipped === 0 && source.scenarios.length === active), id);
+    assert.equal(group.owner.acceptance, 'pending', id);
+    assert.equal(group.consumerAcceptance, 'pending', id);
+    assert.ok(group.core.length, `${id} must reference an existing Core contract`);
+  }
+  const banner = groups.get('commonlib-banner-shell');
+  assert.match(banner.rationale, /count assertion overlaps/i);
+  assert.match(banner.rationale, /do not establish two distinct count behaviors/i);
+});
+
 test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expectedFiles = [
