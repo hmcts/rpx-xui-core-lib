@@ -128,8 +128,10 @@
         },
         {
           "path": "e2e/src/search.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "13dcedf8228fdd8fc2c29845c9fde509d55f9dade3be731df13aaca893d39d62",
+          "caseInventory": { "active": 8, "skipped": 0 },
+          "rationale": "One of eight active source cases is mapped: the All-domain search forwards both request option sets and concatenates judicial results before caseworker results. The remaining seven source cases are not claimed by this crosswalk."
         },
         {
           "path": "e2e/src/selected-case.spec.ts",
@@ -15763,6 +15765,50 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Broader consumer integration and acceptance remain open."
+      ]
+    },
+    {
+      "id": "common-find-person-all-domain-search",
+      "family": "common",
+      "contract": "FindPerson All-domain search forwards the exact judicial and caseworker request options and concatenates results in source order.",
+      "legacy": [
+        {
+          "path": "e2e/src/search.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "13dcedf8228fdd8fc2c29845c9fde509d55f9dade3be731df13aaca893d39d62",
+          "caseInventory": { "active": 8, "skipped": 0 },
+          "scenarios": ["person — All maps both exact requests and combines the consumer domains"],
+          "caseMappings": [
+            {
+              "sourceScenario": "person — All maps both exact requests and combines the consumer domains",
+              "coreIds": [
+                "all-domain search joins both people lists in legacy order",
+                "find-person forwards options and excludes only exact assigned judicial IDs"
+              ],
+              "status": "split-evidence",
+              "note": "The component contract checks both exact option objects and result order; the service contract checks each public endpoint and request body. This maps one source journey only and does not claim browser or consumer integration parity."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "all-domain search joins both people lists in legacy order" },
+        { "lane": "unit", "id": "find-person forwards options and excludes only exact assigned judicial IDs" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-person"],
+      "disposition": "reuse",
+      "rationale": "Two native unit contracts split the source assertion: FindPersonComponent proves the All-domain option objects and concatenation order, while FindAPersonService proves the exact judicial and caseworker endpoint payloads.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
+        "tests/find-person-component/contracts.test.mjs",
+        "tests/find-person/find-person.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other seven active cases in search.spec.ts and the five active cases in search.negative.spec.ts remain unmapped.",
+        "Consumer integration and human acceptance remain outstanding."
       ]
     },
     {

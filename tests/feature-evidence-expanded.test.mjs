@@ -79,6 +79,31 @@ test('rendered feature report separates inherited find-person gaps from passing 
   assert.match(html.text, /Hint and error DOM IDs are scoped to the component's effective ID, so external references require cutover verification/);
 });
 
+test('CommonLib All-domain FindPerson source case maps exact split native request and result contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'e2e/src/search.spec.ts';
+  const sourceHash = '13dcedf8228fdd8fc2c29845c9fde509d55f9dade3be731df13aaca893d39d62';
+  const record = ledger.sources.common.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'common-find-person-all-domain-search');
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 8, skipped: 0 });
+  assert.match(record?.rationale ?? '', /One of eight active source cases/);
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 8, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseMappings[0], {
+    sourceScenario: 'person — All maps both exact requests and combines the consumer domains',
+    coreIds: [
+      'all-domain search joins both people lists in legacy order',
+      'find-person forwards options and excludes only exact assigned judicial IDs'
+    ],
+    status: 'split-evidence',
+    note: 'The component contract checks both exact option objects and result order; the service contract checks each public endpoint and request body. This maps one source journey only and does not claim browser or consumer integration parity.'
+  });
+  assert.ok(group?.gaps.some(gap => /other seven active cases/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Consumer integration and human acceptance/.test(gap)));
+});
+
 test('rendered lookup report exposes inherited accessibility and cache limitations', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const gapRow = html.querySelectorAll('tr').find(row => row.querySelector('th')?.text === 'Task-name accessibility and work-type known gap');
