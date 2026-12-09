@@ -1606,8 +1606,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/read-judicial-user-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "f72b71b401cce3dbccdf824146bf7752296a0f0a9cdaebf5361752357da054ec",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-user-display; see the exact scenario links and remaining coverage/adoption gaps."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/write-judicial-user-field.component.spec.ts",
@@ -1871,8 +1873,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "1ed0c954935754471eeab20eb7c4f72c7e04523ce8a80ac8fc5546b9648750cb",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-user-display; see the exact scenario links and remaining coverage/adoption gaps."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
@@ -7011,6 +7015,125 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-read-user-display",
+      "family": "toolkit",
+      "contract": "Read-only judicial and staff identity fields render identity data through the public Core read-fields palette and resolve staff display-name fallbacks.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/read-judicial-user-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "f72b71b401cce3dbccdf824146bf7752296a0f0a9cdaebf5361752357da054ec",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create (smoke only)",
+            "should fetch and set judicial user",
+            "should unsubscribe"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "1ed0c954935754471eeab20eb7c4f72c7e04523ce8a80ac8fc5546b9648750cb",
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create (smoke only)",
+            "should render the caseworker display name",
+            "should render the judicial user display name when caseworker is not found",
+            "should fall back to the judicial user when the caseworker request fails",
+            "should use knownAs when judicial user fullName is not available",
+            "should render nothing when there is no persisted value",
+            "should not call the services when idamId is not present"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields shows the caseworker name and clears the loading state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields falls back to judicial full name when the staff lookup misses"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields uses known-as when a judicial full name is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields does not request a staff identity when the saved value has no idam id"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields renders the first judicial match with its email address"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields unsubscribes from an in-flight judicial lookup when destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields clears the spinner when neither identity service can resolve a staff user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields keeps the staff name empty when the judicial fallback has no result"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields renders nothing when the judicial lookup returns no matches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields does not request a judicial identity when no personal code exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields renders nothing when the judicial lookup response is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "The public FieldReadModule host exercises both reader components. The judicial rendered case verifies the first service match and email; its destruction case verifies teardown. Staff cases verify the caseworker name, miss fallback, knownAs fallback after request failure and no-ID guard, with extra terminal and empty-response cases. Source create cases are construction smoke only. Evidence is synthetic Core package rendering, not consumer adoption.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/read-judicial-user-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
+        "tests/editor/read-user-fields.spec.ts",
+        "tests/editor/read-user-fields-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit read-fields capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source staff-request-error case renders judicial fullName. Core separately covers fullName on a staff lookup miss and knownAs after a request error; no test combines request error with judicial fullName.",
+        "The source empty-persisted-value case passes value null; Core covers a saved empty object without idamId, not the distinct null shape.",
+        "The source no-idamId case asserts neither service is called. Core asserts the caseworker service is not called, but not the jurisdiction-service call count.",
+        "MC case details currently import CaseViewerModule and PaletteModule from @hmcts/ccd-case-ui-toolkit. Core package-host proof does not demonstrate MC adoption of the Core case viewer or palette.",
+        "Both source create assertions are smoke checks only and do not prove rendered consumer behavior."
+      ]
     },
     {
       "id": "toolkit-case-file-document-actions",
