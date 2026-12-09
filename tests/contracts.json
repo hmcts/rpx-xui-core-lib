@@ -90,6 +90,7 @@
       "destroy cancels a pending lookup",
       "latest lookup displays the new options and emits the cleared selection after debounce",
       "a failed lookup clears results and a later input still works",
+      "an empty lookup clears previous results and a later input still works",
       "selection emits a person and sets display text without starting another search",
       "selection during pending debounce cancels search and emits only the selected person",
       "selection during an active lookup closes options and cancels its response",
@@ -159,6 +160,8 @@
       "sharing supplies a label when the consumer does not provide one",
       "user lookup tolerates a user list that has not loaded yet",
       "user lookup refreshes the current query when users arrive",
+      "user select displays a full name and email label",
+      "user select filters one matching name and clears an empty query",
       "user details checks roles safely for absent and present users",
       "user details emits the original user for suspend and reinvite actions",
       "user list retains the legacy 50-item page and emits the selected user",
@@ -477,6 +480,12 @@
       {
         "projectName": "chromium",
         "title": "renders sanitized message and dismisses it with the keyboard across reloads",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "keyboard dismissal preserves a sibling service message until it is dismissed too",
         "feature": "service-messages",
         "file": "tests/browser/service-messages/service-messages.spec.mjs"
       },
@@ -2942,7 +2951,7 @@
   "refDataUnit": {
     "report": "test-results/ref-data.tap",
     "required": [
-      "reference data HTTP endpoints and encoded service-code parameter match the source",
+      "reference data preserves GET endpoints, populated responses and encoded service-code parameters",
       "reference data shares duplicate codes, retains input order and reuses successful cache",
       "reference data service-code errors return an empty fallback and retry on next use",
       "reference data direct region stream propagates errors and retries on a later subscription",
@@ -3297,16 +3306,6 @@
       },
       {
         "projectName": "chromium",
-        "title": "case-file search filters document names, shows no matches and restores categories after clearing",
-        "file": "tests/editor/file-view-read.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "case-file search preserves filtered documents in both alphabetical sort directions",
-        "file": "tests/editor/file-view-read.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
         "title": "hides Change folder for a read-only document",
         "file": "tests/editor/file-view-read.spec.mjs"
       },
@@ -3498,11 +3497,6 @@
       {
         "projectName": "chromium",
         "title": "linked-case browser retries both failed lookups without changing the route",
-        "file": "tests/editor/runner.spec.mjs"
-      },
-      {
-        "projectName": "chromium",
-        "title": "linked-case reader renders outgoing cases and reveals incoming cases on request",
         "file": "tests/editor/runner.spec.mjs"
       },
       {
@@ -3708,6 +3702,36 @@
       {
         "projectName": "chromium",
         "title": "renders the default Submit label when the event has no custom button label",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case creation waits for its event trigger before rendering and forwards create and validation callbacks",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case creation updates an existing draft and forwards cancelled and submitted events",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case creation reports trigger failure without rendering or announcing the edit child",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case-file search filters document names, shows no matches and restores categories after clearing",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case-file search preserves filtered documents in both alphabetical sort directions",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "linked-case reader renders outgoing cases and reveals incoming cases on request",
         "file": "tests/editor/runner.spec.mjs"
       },
       {
@@ -4164,6 +4188,12 @@
       "Editor form events adds and removes a selected checkbox value",
       "Editor form events emits money as pence and preserves invalid input for validation",
       "Editor HTTP error contract maps supplied fields and retains defaults for empty values",
+      "Toolkit HttpService parity forwards synthetic GET, POST, PUT and DELETE requests with their options and bodies",
+      "Toolkit HttpService parity applies body observation, credentials and JSON headers to every method when options are absent",
+      "Toolkit HttpService parity maps GET errors with the supplied handler and honours disabled sign-in recovery",
+      "Toolkit HttpService parity routes POST failures through the shared handler with the caller redirect choice",
+      "Toolkit HttpService parity routes PUT failures through the shared handler with its default recovery behavior",
+      "Toolkit HttpService parity routes DELETE failures through shared recovery and preserves caller-owned loading when requested",
       "Editor HTTP error contract uses the response status for forbidden errors",
       "Editor HTTP error contract provides the rate-limit message when no body overrides it",
       "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists",
@@ -4665,7 +4695,15 @@
       "Case edit navigation and completion contract returns the configured callback status before falling back to draft deletion status",
       "Case edit navigation and completion contract routes back only when a previous visible page exists",
       "Case edit navigation and completion contract submits on a terminal page when summary and event notes are both disabled",
+      "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled",
+      "Case edit navigation and completion contract submits on a terminal page when event notes are null and summary is disabled",
       "Case edit navigation and completion contract uses the wizard first page or submit fallback for direct entry",
+      "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Next",
+      "CaseEdit navigation with real hidden-field purging clears hidden Complex descendants while keeping the flagged parent on Next",
+      "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Next",
+      "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Back",
+      "CaseEdit navigation with real hidden-field purging clears hidden Complex descendants while keeping the flagged parent on Back",
+      "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back",
       "Case edit task completion delivery contract skips completion and clears context when the session task belongs to a different case",
       "Case edit task completion delivery contract assigns and completes a matching task when reassignment is required",
       "Case edit task completion delivery contract completes a matching task directly when reassignment is not required",

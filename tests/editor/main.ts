@@ -17,6 +17,7 @@ import { createMultipleTasksEventStartHost, createNoTasksEventStartHost } from '
 import { createStaffUserIdentityHost } from './user-identity-host';
 import { createReadUserFieldsHost } from './read-user-fields-host';
 import { createReadPrimitivesHost, readReadPrimitivesFormValue, readReadPrimitivesYesNoFormatCalls } from './read-primitives-host';
+import { createCaseCreateHost, readCaseCreateState, resolveCaseCreateTrigger } from './case-create-lifecycle-host';
 import { createCancelledEventCompletionHost, readCancelledEventCompletionState } from './cancelled-task-host';
 import { createFileViewReadHost } from './file-view-read-host';
 import { createWizardSubmissionHost, readWizardSubmissionState, holdWizardSubmission, completeWizardSubmission } from './wizard-submission-host';
@@ -84,6 +85,9 @@ Object.assign(globalThis, {
   createReadPrimitivesHost,
   readReadPrimitivesFormValue,
   readReadPrimitivesYesNoFormatCalls,
+  createCaseCreateHost,
+  readCaseCreateState,
+  resolveCaseCreateTrigger,
   createCancelledEventCompletionHost,
   readCancelledEventCompletionState,
   createFileViewReadHost,
