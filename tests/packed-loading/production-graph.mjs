@@ -43,9 +43,9 @@ function retainedSources(file, code, payload) {
   return { retained, unmappedTokens };
 }
 
-function applicationInitial(stats, code) {
+export function applicationInitial(stats, code, entryPointSuffix = '/production-main.ts') {
   assert.ok(stats.outputs && typeof stats.outputs === 'object', 'Missing application output stats');
-  const entries = Object.entries(stats.outputs).filter(([, output]) => output.entryPoint?.endsWith('/production-main.ts'));
+  const entries = Object.entries(stats.outputs).filter(([, output]) => output.entryPoint?.endsWith(entryPointSuffix));
   assert.equal(entries.length, 1, 'Expected one production application entry');
   const initial = new Set();
   const visit = file => {
@@ -61,7 +61,7 @@ function applicationInitial(stats, code) {
   return initial;
 }
 
-function applicationModules(stats) {
+export function applicationModules(stats) {
   const modules = new Map();
   for (const [file, output] of Object.entries(stats.outputs ?? {})) {
     if (!file.endsWith('.js')) continue;

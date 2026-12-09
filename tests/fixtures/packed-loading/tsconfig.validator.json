@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.production.json",
+  "files": ["validator-main.ts"]
+}

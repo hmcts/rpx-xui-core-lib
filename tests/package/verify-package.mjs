@@ -236,14 +236,16 @@ try {
   current = 'package.setup';
   const packageFiles = await run('pack', [yarn, 'pack', '--out', candidate], staged);
   assert.doesNotMatch(packageFiles, /node\/node_modules/);
+  const producerAngularVersion = JSON.parse(await readFile(join(root, 'node_modules/@angular/core/package.json'), 'utf8')).version;
+  const producerTypescriptVersion = JSON.parse(await readFile(join(root, 'node_modules/typescript/package.json'), 'utf8')).version;
   report.package = {
     sha256: createHash('sha256').update(await readFile(candidate)).digest('hex'),
     ...currentIdentity(root),
     sourceSnapshot: builtSnapshot,
     node: process.versions.node,
     yarn: '4.19.0',
-    angular: '20.3.35',
-    typescript: '5.9.3',
+    angular: producerAngularVersion,
+    typescript: producerTypescriptVersion,
   };
   await cp(candidate, join(evidence, 'candidate.tgz'));
   for (const entry of commonlibControlLicences) {
