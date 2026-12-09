@@ -2276,7 +2276,7 @@
           "ActivityService migration contract does not enable activity when the configured URL is empty",
           "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401",
           "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403",
-          "ActivityService migration contract keeps activity enabled when authorization fails with a non-403 status",
+          "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400",
           "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB"
         ],
         "unit": [

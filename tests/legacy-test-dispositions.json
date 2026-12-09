@@ -2421,13 +2421,13 @@
         { "lane": "editorUnit", "id": "ActivityService migration contract does not enable activity when the configured URL is empty" },
         { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401" },
         { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity enabled when authorization fails with a non-403 status" }
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400" }
       ],
       "entryPoints": [
-        "projects/core-lib/case/activity/lib/shared/services/activity/activity.service.ts"
+        "@hmcts/rpx-xui-core-lib/case/activity"
       ],
       "disposition": "redesign",
-      "rationale": "Core asserts public request URLs, payloads, session headers and credentials, malformed-session handling, one-time authorization, empty-URL disablement, 401/403 denial and non-403 allowance. The duplicate-title source case at line 43 is excluded because it replaces the HttpService spy at line 44 after ActivityService was constructed, making the no-call assertion vacuous; the first occurrence at line 30 is mapped.",
+      "rationale": "Core asserts public request URLs, payloads, session headers and credentials, malformed-session handling, one-time authorization, no probe for an empty URL, 401/403 denial, and the source's 400 non-403 allowance. This does not generalize to every non-403 status: the current implementation denies 401. The duplicate-title source case at line 43 is excluded because it replaces the HttpService spy at line 44 after ActivityService was constructed, making the no-call assertion vacuous; the first occurrence at line 30 is mapped.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
         "tests/editor/activity-service.spec.ts"
@@ -2438,7 +2438,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The duplicate-title legacy synchronous transport-throw assertion at line 43 is vacuous because it replaces the spy after service construction; this case has no parity claim."
+        "The duplicate-title legacy synchronous transport-throw assertion at line 43 is vacuous because it replaces the spy after service construction; this case has no parity claim.",
+        "Only HTTP 400 is asserted as an enabled non-403 failure; 401 is denied by the current service and is explicitly not inferred to follow the source's status-400 case."
       ]
     },
     {

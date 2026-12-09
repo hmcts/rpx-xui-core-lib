@@ -1,9 +1,9 @@
 import { HttpHeaders } from '@angular/common/http';
 import { firstValueFrom, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ActivityService } from '../../projects/core-lib/case/activity/lib/shared/services/activity/activity.service';
+import { ActivityService } from '@hmcts/rpx-xui-core-lib/case/activity';
 import { USER_DETAILS } from '../../projects/core-lib/case/notifier/lib/shared/utils';
-import { StructuredLoggerService } from '../../projects/core-lib/case/logging/structured-logger.service';
+import { StructuredLoggerService } from '@hmcts/rpx-xui-core-lib/case/logging';
 
 export const registered = true;
 
@@ -90,10 +90,11 @@ describe('ActivityService migration contract', () => {
   });
 
   it('does not enable activity when the configured URL is empty', () => {
-    const { service } = createService({ url: '' });
+    const { service, http } = createService({ url: '' });
 
     service.verifyUserIsAuthorized();
 
+    expect(http.get).not.toHaveBeenCalled();
     expect(service.isEnabled).toBeFalsy();
   });
 
@@ -106,7 +107,7 @@ describe('ActivityService migration contract', () => {
     expect(service.isEnabled).toBe(false);
   });
 
-  it('keeps activity enabled when authorization fails with a non-403 status', () => {
+  it('keeps activity enabled when authorization returns HTTP 400', () => {
     const { service, http } = createService();
     http.get.mockReturnValue(throwError(() => ({ status: 400 })));
 
