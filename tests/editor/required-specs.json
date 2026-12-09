@@ -977,6 +977,7 @@
   "Case editor submission data contract clears persisted case data after confirmation and leaves flag submission fields available",
   "Case editor submission data contract preserves a retained hidden scalar and restores nested values from the parent original data",
   "Case editor submission data contract runs the existing case-data sanitizers in order and includes the event token and warning choice",
+  "Case editor submission data contract submits a dynamic-list selection with its full option and available options",
   "Case event task cancellation clears stored completion context and emits successful continuation",
   "Case event task cancellation displays the cancelled-task guidance and returns Cancel to its task route",
   "Case event task reassignment falls back to the matching judicial user when no caseworker is found",

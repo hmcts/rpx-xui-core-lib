@@ -5,6 +5,7 @@ import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-sou
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
 import { CaseFlagStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case-flag-state.service';
 import { CaseField } from '../../projects/core-lib/case/notifier/lib/shared/domain/definition/case-field.model';
+import { FieldTypeSanitiser, FormValueService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 export const registered = true;
 
@@ -92,6 +93,52 @@ describe('Case editor submission data contract', () => {
     expect(formValueService.removeCaseFieldsOfType).toHaveBeenCalledExactlyOnceWith(result.data, [], ['FlagLauncher', 'ComponentLauncher']);
     expect(validPageListCaseFieldsService.deleteNonValidatedFields).toHaveBeenCalledExactlyOnceWith([], result.data, [], false, form.controls.data.value);
     expect(formValueService.removeUnnecessaryFields).toHaveBeenCalledOnce();
+  });
+
+  it('submits a dynamic-list selection with its full option and available options', () => {
+    const field = Object.assign(new CaseField(), {
+      id: 'submitCountyCourtSelection',
+      label: 'Court',
+      field_type: { id: 'DynamicList', type: 'DynamicList' },
+      display_context: 'OPTIONAL',
+      list_items: [
+        { code: '41047:', label: 'Wolverhampton Combined Court Centre - Pipers Row, Wolverhampton - WV1 3LQ' },
+        { code: '827534:', label: 'Aberystwyth Justice Centre - Trefechan - SY23 1AS' }
+      ]
+    }) as CaseField;
+    const formValueService = new FormValueService(new FieldTypeSanitiser());
+    const form = new FormGroup({
+      data: new FormGroup({ submitCountyCourtSelection: new FormControl('41047:') }),
+      event: new FormGroup({ id: new FormControl('TEST_TRIGGER') })
+    });
+    const eventTrigger = { case_fields: [field], event_token: 'token-1' };
+    const submit = vi.fn(() => of({ id: 'case-1' }));
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      formValueService,
+      validPageListCaseFieldsService: {
+        deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => [field])
+      },
+      validPageList: [], isCaseFlagSubmission: false, ignoreWarning: false, confirmation: null,
+      sessionStorageService: { getItem: vi.fn(() => null), setItem: vi.fn(), removeItem: vi.fn() },
+      loadingService: { register: vi.fn(() => 'spinner'), unregister: vi.fn() },
+      abstractConfig: { logMessage: vi.fn() },
+      postCompleteTaskIfRequired: vi.fn(() => of(true)),
+      finishEventCompletionLogic: vi.fn()
+    }) as CaseEditComponent;
+
+    editor.submitForm({ eventTrigger: eventTrigger as never, form, caseDetails: null as never, submit });
+
+    expect(submit).toHaveBeenCalledExactlyOnceWith({
+      data: {
+        submitCountyCourtSelection: {
+          value: field.list_items[0],
+          list_items: field.list_items
+        }
+      },
+      event: { id: 'TEST_TRIGGER' },
+      event_token: 'token-1',
+      ignore_warning: false
+    });
   });
 
   it('clears persisted case data after confirmation and leaves flag submission fields available', () => {

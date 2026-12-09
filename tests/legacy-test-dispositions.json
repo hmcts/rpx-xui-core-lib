@@ -987,7 +987,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Twelve active scenarios across task matching, rejected submission and rejected completion are cross-referenced to Core tests. The remaining 51 active cases in this spec are still unassessed; this file-level status means partial reference, not complete suite parity."
+          "rationale": "Thirteen active scenarios across task matching, rejected submission, rejected completion and dynamic-list submission are cross-referenced to Core tests. The remaining 50 active cases in this spec are still unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -13048,7 +13048,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "This is a scenario-level cross-reference for the upstream rejected-submission case. The Core test also verifies task context retention; exact complete-suite parity remains open, with 51 other active source cases still unassessed.",
+      "rationale": "This is a scenario-level cross-reference for the upstream rejected-submission case. The Core test also verifies task context retention; exact complete-suite parity remains open, with 50 other active source cases still unassessed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
@@ -13062,7 +13062,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This maps one source case; 51 other active cases in the spec remain unassessed."
+        "This maps one source case; 50 other active cases in the spec remain unassessed."
       ]
     },
     {
@@ -13088,7 +13088,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The Core test verifies the Tasks-tab route and that the submit callback is not called. This is a scenario-level cross-reference; the other 51 active source cases remain unassessed.",
+      "rationale": "The Core test verifies the Tasks-tab route and that the submit callback is not called. This is a scenario-level cross-reference; the other 50 active source cases remain unassessed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
@@ -13102,7 +13102,47 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "This maps one active source scenario; the other 51 cases remain unassessed."
+        "This maps one active source scenario; the other 50 cases remain unassessed."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-dynamic-list-submission",
+      "family": "toolkit",
+      "contract": "CaseEdit submission converts a selected dynamic-list code to its full option and retains the complete available option list.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should submit dynamic list fields with full dynamic list data"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract submits a dynamic-list selection with its full option and available options"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core contract executes CaseEdit event-data generation with the real FormValueService and FieldTypeSanitiser, proving the selected code becomes its full option object and the full list_items array reaches the submission payload. This cross-references one source scenario only; other source cases remain unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-submit-data.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This is scenario-level evidence for one source case; it does not establish complete CaseEdit spec parity, consumer integration or human acceptance."
       ]
     },
     {
