@@ -2268,6 +2268,15 @@
           "Activity polling migration contract clears the batch collection timer when the last pending component is destroyed",
           "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed",
           "Activity polling migration contract removes a terminally failed batch and allows a later subscription to recover",
+          "ActivityService migration contract requests activities for the supplied case through the configured URL with session options",
+          "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed",
+          "ActivityService migration contract posts the view activity using the case URL and session options",
+          "ActivityService migration contract posts the edit activity using the case URL and session options",
+          "ActivityService migration contract checks authorization once and enables activity after a successful response",
+          "ActivityService migration contract does not enable activity when the configured URL is empty",
+          "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401",
+          "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403",
+          "ActivityService migration contract keeps activity enabled when authorization fails with a non-403 status",
           "activity translation privacy keeps caseworker names in rendered Welsh activity text but out of translation requests and IndexedDB"
         ],
         "unit": [

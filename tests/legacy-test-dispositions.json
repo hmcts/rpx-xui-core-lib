@@ -2102,8 +2102,7 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped"
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/addresses/addresses.service.spec.ts",
@@ -2393,6 +2392,55 @@
     }
   },
   "groups": [
+    {
+      "id": "toolkit-activity-service-authorization-and-requests",
+      "family": "toolkit",
+      "contract": "ActivityService builds authenticated GET and POST requests and applies the legacy authorization enablement rule through its public API.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
+          "runner": "Karma/Jasmine",
+          "scenarios": [
+            "should access AppConfig and HttpService for getActivities",
+            "should not throw when session storage contains invalid JSON",
+            "should access AppConfig and HttpService for postActivity",
+            "should verify user authorization once",
+            "should return not enabled when activity url is emty",
+            "should return enabled when activity url is not emty",
+            "should return not enabled when 403",
+            "should return enabled when error different than 403"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "ActivityService migration contract requests activities for the supplied case through the configured URL with session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract posts the view activity using the case URL and session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract posts the edit activity using the case URL and session options" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract checks authorization once and enables activity after a successful response" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract does not enable activity when the configured URL is empty" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403" },
+        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity enabled when authorization fails with a non-403 status" }
+      ],
+      "entryPoints": [
+        "projects/core-lib/case/activity/lib/shared/services/activity/activity.service.ts"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core asserts public request URLs, payloads, session headers and credentials, malformed-session handling, one-time authorization, empty-URL disablement, 401/403 denial and non-403 allowance. The duplicate-title source case at line 43 is excluded because it replaces the HttpService spy at line 44 after ActivityService was constructed, making the no-call assertion vacuous; the first occurrence at line 30 is mapped.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.service.spec.ts",
+        "tests/editor/activity-service.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit Activity service maintainers",
+        "acceptance": "pending"
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The duplicate-title legacy synchronous transport-throw assertion at line 43 is vacuous because it replaces the spy after service construction; this case has no parity claim."
+      ]
+    },
     {
       "id": "common-checkbox-required",
       "family": "common",
