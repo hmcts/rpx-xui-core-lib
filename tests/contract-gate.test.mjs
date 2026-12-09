@@ -1043,7 +1043,8 @@ unitNames.push(...[
   "Manage Session retains the calculated idle schedule and interrupt contract",
   "Manage Session emits existing modal, signout and keepalive state values",
   "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
-  "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources"
+  "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",
+  "Timeout Notifications emits a countdown again after its displayed value changes"
 ]);
 addedBrowserJourneys.push(...[
   "generic pagination disables next after the final result page",

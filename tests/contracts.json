@@ -263,6 +263,7 @@
       "Manage Session emits existing modal, signout and keepalive state values",
       "Timeout Notifications converts milliseconds and retains its idle, keepalive and event contracts",
       "Timeout Notifications defaults keepalive, deduplicates countdowns and closes all sources",
+      "Timeout Notifications emits a countdown again after its displayed value changes",
       "main wrapper shows a back action for a route or subscribed event and emits the event",
       "primary navigation preserves the logged-in visibility input",
       "Activity polling public disposal cancels pending work before its batch is sent",
