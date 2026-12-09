@@ -14,6 +14,33 @@ test('unknown contract fails closed', () => { const m = copy(mapping); Object.va
 test('a newly required contract fails closed until reviewed', () => { const value = copy(inventory); value.unit.required.push('new contract'); assert.throws(() => validateMapping(value, mapping), /Missing/); });
 test('unavailable evidence makes no passing or coverage claim', () => { const html = renderMatrix('unavailable', mapping, {}, inventory); assert.match(html, /not coverage or a complete feature inventory/); assert.match(html, /unclassified/); assert.match(html, /unavailable|incomplete/i); assert.doesNotMatch(html, /required cases passed/); });
 
+test('CommonLib address source crosswalk maps only observed public journeys and retains fixture gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');
+  const expected = [
+    ['projects/exui-common-lib/src/lib/components/write-address/write-address.component.spec.ts', 'cc4818707669545514b0ffad38a0a60b407386039232a5f2eb75904769e51c8e', 11],
+    ['projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts', 'db127c4bf814f80ccb7a6a3623896c9f32ddee93ae8875e765dd06560db19fbf', 2],
+    ['projects/exui-common-lib/src/lib/services/address/address.service.spec.ts', 'a47660f8808a8fe5cc5d1ff951fbbb3482a55f53754e92a72782c9bf47f02fa9', 9],
+  ];
+  for (const [path, sha256, active] of expected) {
+    const record = ledger.sources.common.testFiles.find(item => item.path === path);
+    const legacy = group?.legacy.find(item => item.path === path);
+    assert.equal(record?.sourceSpecSha256, sha256, String(path));
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, String(path));
+    assert.equal(record?.disposition, 'mapped', `${path}: partial mapping is explicit`);
+    assert.equal(legacy?.sourceSpecSha256, sha256, String(path));
+    assert.equal(legacy?.caseInventory?.active, active, String(path));
+  }
+  const coreHas = title => group?.core.some(ref => ref.id === title || ref.id.title === title);
+  assert.ok(coreHas('address lookup uses the external endpoint and writes the selected public model'));
+  assert.ok(coreHas('blank postcode shows an error without issuing a lookup'));
+  assert.ok(coreHas('manual international entry updates the form and switches country and postcode fields'));
+  assert.ok(group?.gaps.some(gap => /20-result fixture count/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /capitalization assertion is defective/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /errorsPresent/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
+});
+
 test('rendered filter rows show verified counts and the consumer adoption gate', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
