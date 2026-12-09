@@ -484,8 +484,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/pipes/capitalize/capitalize.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both active source inputs ('First Name' and 'fiRst Name') are asserted by the required Core Capitalize pipe contract."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/address/address.service.spec.ts",
@@ -2278,8 +2278,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All four active source outcomes are cross-referenced to required Core editor-unit contracts, including malformed JSON with both default and injected logging/routes."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/focus.service.spec.ts",
@@ -10525,6 +10525,40 @@
       "gaps": []
     },
     {
+      "id": "common-capitalize-pipe-inputs",
+      "family": "common",
+      "contract": "CapitalizePipe converts both title-cased and mixed-case names to a lowercase string with only the first character capitalized.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/pipes/capitalize/capitalize.pipe.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (pinned source spec; not executed in this discovery)",
+          "sourceSpecSha256": "30d60d6352589f8f7a7e09a2a5fadb1c928d5407d651c8c87574cea0f85359e0",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "transforms First Name to First name",
+            "transforms fiRst Name to First name"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Capitalize lowers the input and capitalizes only the first character"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/capitalize"],
+      "disposition": "reuse",
+      "rationale": "The required Core pipe test asserts both exact pinned source inputs and outputs; adjacent mixed-case, empty and leading-space behavior remains covered by the same test.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/pipes/capitalize/capitalize.pipe.spec.ts",
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
       "id": "common-let-directive-context-aliases",
       "family": "common",
       "contract": "LetDirective exposes its value through both template context aliases and updates both aliases when its input changes.",
@@ -14203,6 +14237,50 @@
         "Caseworker-to-person mapping remains unmapped.",
         "Current-user retention remains unmapped."
       ]
+    },
+    {
+      "id": "toolkit-session-storage-guard-activation",
+      "family": "toolkit",
+      "contract": "SessionStorageGuard allows absent or valid session data and blocks malformed JSON through the default or injected error route while keeping logged data sanitized.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7ec35c342979cf558475f8411724410d964ca0030e91ecb7ce114978372654d3",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should allow activation when no userDetails are present",
+            "should allow activation when userDetails contains valid JSON",
+            "should log via injected logger and navigate to custom route on invalid JSON",
+            "should log to console and navigate to default route on invalid JSON without logger"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard allows navigation when user details are absent or valid JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard redirects malformed user details without logging the stored value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard uses the configured error route and logger for malformed JSON"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/session-guard"],
+      "disposition": "redesign",
+      "rationale": "Core tests cover both allowed states, malformed JSON with default and injected error routes/logging, and compatibility entry identity. Core deliberately logs sanitized error metadata instead of exposing the stored session payload; a separate JSON-null rejection contract is also retained.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+        "tests/editor/session-storage-guard.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Toolkit session and Core security capability maintainers", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending."]
     },
     {
       "id": "toolkit-search-request-options-primitives",

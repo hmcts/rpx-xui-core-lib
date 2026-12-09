@@ -530,6 +530,7 @@
   "SessionStorageGuard allows navigation when user details are absent or valid JSON",
   "SessionStorageGuard redirects malformed user details without logging the stored value",
   "SessionStorageGuard uses the configured error route and logger for JSON null",
+  "SessionStorageGuard uses the configured error route and logger for malformed JSON",
   "SessionStorageGuard reuses the same guard class through its editor compatibility entry",
   "Toolkit shell entry identity keeps existing editor module imports identical to the selective Core entries",
   "Editor Header profile integration keeps the editor cleanup tokens bound to its existing service instances",

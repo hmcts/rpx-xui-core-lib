@@ -41,6 +41,17 @@ describe('SessionStorageGuard', () => {
     expect(errorLogger).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid userDetails in session storage' }));
   });
 
+  it('uses the configured error route and logger for malformed JSON', () => {
+    const storage = { getItem: vi.fn().mockReturnValue('{bad-json') };
+    const router = { navigate: vi.fn() };
+    const errorLogger = vi.fn();
+    const guard = new SessionStorageGuard(storage as never, router as never, '/signed-out', errorLogger);
+
+    expect(guard.canActivate()).toBe(false);
+    expect(router.navigate).toHaveBeenCalledWith(['/signed-out']);
+    expect(errorLogger).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid userDetails in session storage' }));
+  });
+
   it('reuses the same guard class through its editor compatibility entry', () => {
     expect(EditorSessionStorageGuard).toBe(SessionStorageGuard);
   });
