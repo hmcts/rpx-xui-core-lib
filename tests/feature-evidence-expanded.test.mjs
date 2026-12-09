@@ -187,6 +187,34 @@ test('the pinned Translation test-file inventory is mapped to Core scenarios', (
   }
 });
 
+test('pinned Translation pipe and service cases link explicitly to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const crosswalks = [
+    { id: 'translation-pipe-source-case-crosswalk', path: 'projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts', count: 10 },
+    { id: 'translation-service-source-case-crosswalk', path: 'projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts', count: 26 },
+  ];
+
+  for (const { id, path, count } of crosswalks) {
+    const group = ledger.groups.find(candidate => candidate.id === id);
+    assert.ok(group, `${id}: explicit source case crosswalk`);
+    const source = group.legacy.find(candidate => candidate.path === path);
+    assert.ok(source, `${id}: pinned source file`);
+    assert.equal(source.scenarios.length, count, `${id}: source case count`);
+    assert.equal(source.caseMappings.length, count, `${id}: one Core mapping per source case`);
+    assert.deepEqual(source.caseMappings.map(mapping => mapping.sourceScenario), source.scenarios, `${id}: mapping covers each source scenario exactly once in order`);
+    assert.equal(new Set(source.caseMappings.map(mapping => mapping.sourceScenario)).size, count, `${id}: source scenarios are unique`);
+    assert.ok(source.caseMappings.every(mapping => inventory.i18nUnit.required.includes(mapping.coreId)), `${id}: every mapped Core contract is required`);
+    assert.deepEqual(new Set(group.core.map(contract => contract.id)), new Set(source.caseMappings.map(mapping => mapping.coreId)), `${id}: group Core inventory matches the case links`);
+  }
+
+  const service = ledger.groups.find(group => group.id === 'translation-service-source-case-crosswalk');
+  const serviceSource = service.legacy[0];
+  const divergences = serviceSource.caseMappings.filter(mapping => mapping.status === 'owner-gated-divergence');
+  assert.deepEqual(divergences.map(mapping => mapping.sourceScenario), ['rejects null outside the string-only Yes/No input contract']);
+  assert.equal(service.disposition, 'redesign');
+  assert.ok(service.gaps.some(gap => gap.includes('Translation owner')));
+});
+
 test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and supporting files', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {

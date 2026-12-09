@@ -510,6 +510,11 @@
           "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
           "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty",
           "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace",
+          "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+          "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+          "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+          "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+          "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
           "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
         ],
         "editorUnit": [
@@ -623,6 +628,11 @@
           "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
           "replacePlaceholders preserves an exactly spaced source phrase when the replacement map is empty",
           "RpxTranslationService Null/Undefined handling returns the exact source for an empty replacement map without whitespace",
+          "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+          "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+          "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+          "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+          "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
           "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
         ],
         "browser": [
