@@ -302,3 +302,28 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
+
+test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
+  const sourceSha256 = 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763';
+  const sourceScenarios = [
+    'should navigate to next page when next is called and retain hidden simple form fields with retain_hidden_value = true',
+    'should navigate to next page when next is called and clear hidden complex form field',
+    'should navigate to next page when next is called and clear hidden collection form field',
+    'should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true',
+    'should navigate to previous page when previous is called and clear hidden complex form field',
+    'should navigate to previous page when previous is called and clear hidden collection form field'
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-hidden-navigation-purge');
+  const sourceRecord = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+
+  assert.equal(sourceRecord?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(sourceRecord?.caseInventory, { active: 63, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 63, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
+  assert.equal(group?.core.length, sourceScenarios.length);
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+  assert.ok(group?.gaps.some(gap => /other 43 active assertions/.test(gap)));
+});

@@ -2418,5 +2418,11 @@
   "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
   "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
   "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
-  "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+  "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
+  "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Next",
+  "CaseEdit navigation with real hidden-field purging purges hidden Complex fields while retaining only flagged descendants on Next",
+  "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Next",
+  "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Back",
+  "CaseEdit navigation with real hidden-field purging purges hidden Complex fields while retaining only flagged descendants on Back",
+  "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back"
 ]

@@ -1003,7 +1003,9 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Thirteen active scenarios across task matching, rejected submission, rejected completion and dynamic-list submission are cross-referenced to Core tests. The remaining 50 active cases in this spec are still unassessed; this file-level status means partial reference, not complete suite parity."
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": { "active": 63, "skipped": 0 },
+          "rationale": "Twenty active scenarios across task matching, submission outcomes, dynamic-list submission, and hidden-field navigation are cross-referenced to Core tests. The remaining 43 active cases are unassessed; this file-level status means partial reference, not complete suite parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
@@ -14327,6 +14329,55 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This maps one additional source scenario; other active CaseEdit assertions and consumer integration remain to be assessed."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-hidden-navigation-purge",
+      "family": "toolkit",
+      "contract": "Next and Back navigation apply the real hidden-page purge to form state: non-retained hidden fields are removed, retain_hidden_value values survive, and retained Complex or Collection parents clear only non-retained descendants.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": { "active": 63, "skipped": 0 },
+          "scenarios": [
+            "should navigate to next page when next is called and retain hidden simple form fields with retain_hidden_value = true",
+            "should navigate to next page when next is called and clear hidden complex form field",
+            "should navigate to next page when next is called and clear hidden collection form field",
+            "should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true",
+            "should navigate to previous page when previous is called and clear hidden complex form field",
+            "should navigate to previous page when previous is called and clear hidden collection form field"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Next" },
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex fields while retaining only flagged descendants on Next" },
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Next" },
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Back" },
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex fields while retaining only flagged descendants on Back" },
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The native Core contract invokes CaseEditComponent.next or previous with a real Wizard, FieldsUtils and FieldsPurger, then asserts the mutated FormGroup data and selected route. It cross-references only the six named source scenarios; this is method-level evidence, not a rendered Manage Cases journey.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/editor/submission-visibility-probe.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The other 43 active assertions in the pinned CaseEdit spec remain unassessed; consumer application integration, release and human acceptance remain separate gates."
       ]
     },
     {
