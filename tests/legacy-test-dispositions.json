@@ -89,8 +89,10 @@
         },
         {
           "path": "e2e/src/lifecycle.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "rationale": "Two feature-toggle lifecycle assertions are linked to Core unit and browser evidence; eight other source journeys remain unmapped. See common-feature-toggle-render-lifecycle."
         },
         {
           "path": "e2e/src/lookups.negative.spec.ts",
@@ -9082,6 +9084,64 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Consumer provider wiring, migration from consumer-local directives and owner acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "common-feature-toggle-render-lifecycle",
+      "family": "common",
+      "contract": "Repeated enabled emissions retain the mounted feature view and its local state, disabling removes it, re-enabling creates a fresh view, and rebinding follows only the new feature key.",
+      "legacy": [
+        {
+          "path": "e2e/src/lifecycle.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "scenarios": [
+            "L2 repeated enable retains the feature view and re-enabling after disable recreates it once",
+            "L2 rebinding follows only the new feature key without stale content"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "L2 repeated enable retains the feature view and re-enabling after disable recreates it once",
+              "coreIds": [
+                "directive keeps one embedded view for repeated enabled emissions",
+                "feature directive retains view state on repeated enable and recreates the view after disable"
+              ],
+              "status": "split-evidence",
+              "note": "The native contract checks one view across repeated true emissions; the browser contract checks local child state persists on that view and resets only after the view is removed and remounted."
+            },
+            {
+              "sourceScenario": "L2 rebinding follows only the new feature key without stale content",
+              "coreIds": [
+                "directive ignores previous feature emissions after rebinding and releases subscriptions",
+                "feature directive switches subscriptions and clears stale content while waiting"
+              ],
+              "status": "split-evidence",
+              "note": "The native contract verifies subscription retirement and stale emissions; the browser contract additionally emits the old key after rebinding and checks it cannot activate the new view."
+            }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "featureToggleUnit", "id": "directive keeps one embedded view for repeated enabled emissions" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "feature directive retains view state on repeated enable and recreates the view after disable", "feature": "feature-toggle-directive", "file": "tests/browser/feature-toggle/feature-toggle.spec.mjs" } },
+        { "lane": "featureToggleUnit", "id": "directive ignores previous feature emissions after rebinding and releases subscriptions" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "feature directive switches subscriptions and clears stale content while waiting", "feature": "feature-toggle-directive", "file": "tests/browser/feature-toggle/feature-toggle.spec.mjs" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/feature-toggle-directive"],
+      "disposition": "reuse",
+      "rationale": "Two L2 feature-toggle journeys are cross-referenced across exact native and browser contracts. Other lifecycle source scenarios remain outside this group.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lifecycle.spec.ts",
+        "tests/feature-toggle/feature-toggle.test.mjs",
+        "tests/browser/feature-toggle/feature-toggle.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib feature-toggle maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Eight of ten source journeys remain unmapped, including service-message behavior, role/date filtering, cookie isolation and standalone-message output.",
+        "Consumer provider wiring and human acceptance remain separate gates."
       ]
     },
     {

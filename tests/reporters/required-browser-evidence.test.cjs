@@ -109,6 +109,7 @@ cookie|cookie reads and prefix deletion preserve the legacy boundaries in a brow
 window|window provider injects the real browser global without copying it
 session-storage|session storage isolates independent tabs and supports remove-after-read
 feature-toggle-directive|feature directive shows at most one view and removes it when disabled
+feature-toggle-directive|feature directive retains view state on repeated enable and recreates the view after disable
 feature-toggle-directive|feature directive switches subscriptions and clears stale content while waiting
 feature-toggle-directive|feature directive unsubscribes on removal and subscribes again on remount
 feature-toggle-guard|feature guard allows a web route and redirects it when its flag is disabled

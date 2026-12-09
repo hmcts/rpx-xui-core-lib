@@ -14,6 +14,32 @@ test('unknown contract fails closed', () => { const m = copy(mapping); Object.va
 test('a newly required contract fails closed until reviewed', () => { const value = copy(inventory); value.unit.required.push('new contract'); assert.throws(() => validateMapping(value, mapping), /Missing/); });
 test('unavailable evidence makes no passing or coverage claim', () => { const html = renderMatrix('unavailable', mapping, {}, inventory); assert.match(html, /not coverage or a complete feature inventory/); assert.match(html, /unclassified/); assert.match(html, /unavailable|incomplete/i); assert.doesNotMatch(html, /required cases passed/); });
 
+test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journeys', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const source = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
+  const group = ledger.groups.find(item => item.id === 'common-feature-toggle-render-lifecycle');
+  const legacy = group?.legacy.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
+  const expectedHash = 'ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56';
+  const mappedScenarios = [
+    'L2 repeated enable retains the feature view and re-enabling after disable recreates it once',
+    'L2 rebinding follows only the new feature key without stale content'
+  ];
+
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, expectedHash);
+  assert.deepEqual(source?.caseInventory, { active: 10, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, expectedHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 10, skipped: 0 });
+  assert.deepEqual(legacy?.scenarios, mappedScenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), mappedScenarios);
+  for (const id of [
+    'directive keeps one embedded view for repeated enabled emissions',
+    'directive ignores previous feature emissions after rebinding and releases subscriptions'
+  ]) assert.ok(inventory.featureToggleUnit.required.includes(id), `missing native contract: ${id}`);
+  assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === 'feature directive retains view state on repeated enable and recreates the view after disable'));
+  assert.ok(group.gaps.some(gap => /eight of ten/i.test(gap)));
+});
+
 test('CommonLib address source crosswalk maps only observed public journeys and retains fixture gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');

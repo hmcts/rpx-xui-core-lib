@@ -752,6 +752,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "feature directive retains view state on repeated enable and recreates the view after disable",
+        "feature": "feature-toggle-directive",
+        "file": "tests/browser/feature-toggle/feature-toggle.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "feature directive switches subscriptions and clears stale content while waiting",
         "feature": "feature-toggle-directive",
         "file": "tests/browser/feature-toggle/feature-toggle.spec.mjs"
