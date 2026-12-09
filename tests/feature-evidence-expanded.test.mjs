@@ -41,6 +41,48 @@ test('CommonLib address source crosswalk maps only observed public journeys and 
   assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
 });
 
+test('CommonLib user-management e2e crosswalk retains exact cases and owner-gates redesign gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-user-management-e2e-parity');
+  const path = 'e2e/src/user-management.spec.ts';
+  const record = ledger.sources.common.testFiles.find(item => item.path === path);
+  const legacy = group?.legacy.find(item => item.path === path);
+  const sourceHash = '4b35d28eff0d1e802ecccf733c374401716ed780edb7a3e55cff37f176323485';
+  const sourceScenarios = [
+    'user list pages to the fifty-first user with exact bounds',
+    'selecting a user emits its exact record and navigates to its demo route',
+    'selecting the first user updates the detail view and emits the selected record',
+    'details show only granted permissions and respect action visibility inputs',
+    'pending invitation explains resend restrictions and hides permissions',
+    'repeated native suspend actions emit only the newly selected user in order',
+    'recreated suspend action emits the current user once on Space',
+    'repeated native reinvite actions emit once each without suspending a user',
+    'suspend emits the exact user once on click',
+    'reinvite emits the exact user once on click',
+    'suspend emits the exact user once on Enter',
+    'reinvite emits the exact user once on Enter',
+    'suspend emits the exact user once on Space',
+    'reinvite emits the exact user once on Space'
+  ];
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 14, skipped: 0 });
+  assert.deepEqual(record?.scenarios, sourceScenarios);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 14, skipped: 0 });
+  assert.deepEqual(legacy?.scenarios, sourceScenarios);
+  assert.equal(group?.disposition, 'redesign');
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /51st user and navigating/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /permission\/action-visibility/.test(gap)));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'user list pages to the fifty-first user with exact bounds'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'pending invitation explains resend restrictions and hides permissions'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native suspend actions emit only the newly selected user in order'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'recreated suspend action emits the current user once on Space'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native reinvite actions emit once each without suspending a user'));
+});
+
 test('rendered filter rows show verified counts and the consumer adoption gate', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);

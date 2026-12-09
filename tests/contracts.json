@@ -1346,6 +1346,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "pending invitation explains resend restrictions and hides permissions",
+        "feature": "user-details",
+        "file": "tests/browser/user-details/user-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "repeated native suspend actions emit only the newly selected user in order",
+        "feature": "user-details",
+        "file": "tests/browser/user-details/user-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "recreated suspend action emits the current user once on Space",
+        "feature": "user-details",
+        "file": "tests/browser/user-details/user-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "repeated native reinvite actions emit once each without suspending a user",
+        "feature": "user-details",
+        "file": "tests/browser/user-details/user-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "user details actions work from the keyboard and pass an axe scan",
         "feature": "user-details",
         "file": "tests/browser/user-details/user-details.spec.mjs"
@@ -1365,6 +1389,12 @@
       {
         "projectName": "chromium",
         "title": "user list pages through users and emits the chosen user",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "user list pages to the fifty-first user with exact bounds",
         "feature": "user-list",
         "file": "tests/browser/user-list/user-list.spec.mjs"
       },

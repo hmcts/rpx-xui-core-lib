@@ -208,10 +208,15 @@ user-details|user details shows roles and emits a suspend action
 user-details|user details renders every configured permission and warning
 user-details|user details shows edit and help links independently
 user-details|pending user hides permissions and emits a reinvite action
+user-details|pending invitation explains resend restrictions and hides permissions
+user-details|repeated native suspend actions emit only the newly selected user in order
+user-details|recreated suspend action emits the current user once on Space
+user-details|repeated native reinvite actions emit once each without suspending a user
 user-details|user details actions work from the keyboard and pass an axe scan
 user-list|users without a route can be selected with the keyboard
 user-list|users with a route retain a navigable link and emit selection
 user-list|user list pages through users and emits the chosen user
+user-list|user list pages to the fifty-first user with exact bounds
 user-list|pagination can be operated with the keyboard
 user-list|user list and pagination have no automated accessibility violations
 pagination|CCD pagination shows the Toolkit labels and moves pages with the keyboard

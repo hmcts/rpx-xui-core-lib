@@ -44,6 +44,31 @@ test('pagination can be operated with the keyboard', async ({ page }) => {
   await expect(page.getByText('Synthetic User 55', { exact: true })).toBeVisible();
 });
 
+test('user list pages to the fifty-first user with exact bounds', async ({ page }) => {
+  await page.goto('/user-list?count=51');
+  const pagination = page.getByRole('navigation', { name: 'Pagination navigation' });
+
+  await expect(page.locator('tbody tr')).toHaveCount(50);
+  await expect(pagination.locator('.hmcts-pagination__results')).toHaveText('Showing 1 to 50 of 51 results');
+  await expect(pagination.getByRole('button', { name: /Previous/ })).toHaveCount(0);
+
+  await pagination.getByRole('button', { name: /Next/ }).click();
+  await expect(page.getByTestId('page')).toHaveText('2');
+  await expect(page.getByTestId('page-events')).toHaveText('[2]');
+  await expect(page.getByText('Synthetic User 51', { exact: true })).toBeVisible();
+  await expect(page.getByText('Synthetic User 1', { exact: true })).toHaveCount(0);
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(pagination.locator('.hmcts-pagination__results')).toHaveText('Showing 51 to 51 of 51 results');
+  await expect(pagination.getByRole('button', { name: /Next/ })).toHaveCount(0);
+
+  await pagination.getByRole('button', { name: /Previous/ }).click();
+  await expect(page.getByTestId('page')).toHaveText('1');
+  await expect(page.getByTestId('page-events')).toHaveText('[2,1]');
+  await expect(page.getByText('Synthetic User 1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Synthetic User 51', { exact: true })).toHaveCount(0);
+  await expect(pagination.locator('.hmcts-pagination__results')).toHaveText('Showing 1 to 50 of 51 results');
+});
+
 test('user list and pagination have no automated accessibility violations', async ({ page }) => {
   await page.goto('/user-list');
   const pagination = page.getByRole('navigation', { name: 'Pagination navigation' });
