@@ -122,14 +122,15 @@ test('typed mandatory dynamic dropdown stays invalid at its placeholder and reco
   await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())).toMatchObject({ 'Dynamic list': 'two' });
 });
 
-for (const source of ['formatted', 'explicit']) {
-  test(`typed dynamic multi-select restores ${source} option data and edits full values`, async ({ page }) => {
+for (const [source, title, initialCode, initialLabel] of [
+  ['formatted', 'typed dynamic multi-select restores formatted option data and edits full values', 'one', 'One'],
+  ['explicit', 'typed dynamic multi-select preserves explicit selected values over formatted data', 'two', 'Two']
+]) {
+  test(title, async ({ page }) => {
     await openFields(page, `?mode=dynamic&dynamic-multi=${source}`);
     const multi = page.getByRole('group', { name: 'Dynamic multi', exact: true });
     const one = multi.getByRole('checkbox', { name: 'One', exact: true });
     const two = multi.getByRole('checkbox', { name: 'Two', exact: true });
-    const initialCode = source === 'formatted' ? 'one' : 'two';
-    const initialLabel = source === 'formatted' ? 'One' : 'Two';
 
     await expect(multi.getByRole('checkbox', { name: initialLabel, exact: true })).toBeChecked();
     await expect.poll(async () => JSON.parse(await page.getByTestId('typed-values').innerText())['Dynamic multi']).toEqual([{ code: initialCode, label: initialLabel }]);
