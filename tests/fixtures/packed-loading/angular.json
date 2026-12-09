@@ -39,6 +39,28 @@
             "browser": "loading-host/production-main.ts",
             "outputPath": "production-application"
           }
+        },
+        "production-tiny-validator": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "loading-host/validator-main.ts",
+            "index": { "input": "loading-host/validator-index.html", "output": "index.html" },
+            "tsConfig": "loading-host/tsconfig.validator.json",
+            "outputPath": "production-tiny-validator",
+            "sourceMap": {
+              "scripts": true,
+              "styles": false,
+              "vendor": false,
+              "hidden": true
+            },
+            "aot": true,
+            "optimization": true,
+            "outputHashing": "all",
+            "statsJson": true,
+            "polyfills": [],
+            "styles": [],
+            "assets": []
+          }
         }
       }
     }
