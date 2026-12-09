@@ -94,13 +94,17 @@
         },
         {
           "path": "e2e/src/lookups.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "rationale": "Scenario crosswalk records the split Core evidence and remaining UI gaps; this source file is not claimed as fully behavior-equivalent."
         },
         {
           "path": "e2e/src/lookups.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "rationale": "Scenario crosswalk records the split Core evidence and remaining UI gaps; source request assertions are not attributed to transport-only coverage."
         },
         {
           "path": "e2e/src/primitives.spec.ts",
@@ -8874,6 +8878,113 @@
         "Partial capability cross-reference, not a complete upstream scenario inventory.",
         "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
         "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-lookup-browser-e2e-crosswalk",
+      "family": "common",
+      "contract": "CommonLib location, venue, work-type and task-name browser journeys map to Core's public component, native contract and browser evidence without treating transport tests as rendered lookup proof.",
+      "legacy": [
+        {
+          "path": "e2e/src/lookups.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e; SHA-256 c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de; 11 active, 0 skipped cases",
+          "sourceSpecSha256": "c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de",
+          "caseInventory": { "active": 11, "skipped": 0 },
+          "scenarios": [
+            "location single — maps the exact request, supports keyboard selection and updates the parent value",
+            "location multi — adds two, excludes selected values, removes one and applies the survivor",
+            "venue — sends the exact GET, supports pointer selection and updates control and emitted output",
+            "work type single — maps the exact POST, supports keyboard selection and updates the parent value",
+            "work type multi — adds two, excludes selected values, removes one and applies the survivor",
+            "task name — maps the exact POST, filters client-side, supports pointer selection and emits the nested record",
+            "location single — new typing clears the old record and replacement is the sole submitted value",
+            "work type single — new typing clears the old record and replacement is the sole submitted value",
+            "location — native digit keys are rejected while letters and Enter select the exact location",
+            "work type — native digit keys are rejected while letters and Enter select the exact work type",
+            "location — cached lookup deduplicates matching site names and reuses one service request"
+          ],
+          "caseMappings": [
+            { "sourceScenario": "location single — maps the exact request, supports keyboard selection and updates the parent value", "coreIds": ["keyboard search presents and selects a location", "lookup uses configured arguments and excludes previously selected locations"], "status": "split-evidence", "note": "Browser evidence proves rendered keyboard selection and parent output; the native contract proves configured lookup arguments. The browser host does not assert the live request body." },
+            { "sourceScenario": "location multi — adds two, excludes selected values, removes one and applies the survivor", "coreIds": ["Work Allocation lookup uses scalar and positional codes with booking context, then clears every location", "location selection commits via Add, removes by ID without a search event and resets on submission"], "status": "split-evidence", "note": "The current Work Allocation gallery proves real public-component selection/reset composition; native evidence covers Add/remove state. It does not claim the source demo's exact endpoint response." },
+            { "sourceScenario": "venue — sends the exact GET, supports pointer selection and updates control and emitted output", "coreIds": ["venue lookup supports keyboard selection and unique labelled instances", "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues", "venue selection keeps the source object and emits the exact source events"], "status": "split-evidence", "note": "Rendered selection and unit request/source-object contracts are separate evidence; the browser test does not assert the source GET query string." },
+            { "sourceScenario": "work type single — maps the exact POST, supports keyboard selection and updates the parent value", "coreIds": ["SearchWorkType waits for the minimum term and prevents numeric input", "task HTTP failure does not write cache and work types use exact request", "work-type parent single selection and submit respect subscription lifecycle"], "status": "split-evidence", "note": "The browser exercises standalone SearchWorkType, while native tests cover TaskService transport and FindWorkType parent state separately." },
+            { "sourceScenario": "work type multi — adds two, excludes selected values, removes one and applies the survivor", "coreIds": ["FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor"], "status": "mapped", "note": "The browser case mounts the public FindWorkType parent and checks exact FormArray contents through add, exclusion, removal and submit." },
+            { "sourceScenario": "task name — maps the exact POST, filters client-side, supports pointer selection and emits the nested record", "coreIds": ["FindTaskName parent selects and emits the exact nested task record", "task service sends and caches through the Angular HTTP testing backend", "task-name preserves null event and selected task object contract"], "status": "split-evidence", "note": "The browser case proves service selection, client filtering, pointer selection and exact nested output at the public parent component; TaskService HTTP is separately tested with Angular's HTTP testing backend." },
+            { "sourceScenario": "location single — new typing clears the old record and replacement is the sole submitted value", "coreIds": ["single location selection commits immediately, survives submission and clears on typing"], "status": "mapped" },
+            { "sourceScenario": "work type single — new typing clears the old record and replacement is the sole submitted value", "coreIds": ["work-type parent single selection and submit respect subscription lifecycle"], "status": "split-evidence", "note": "Native parent coverage checks replacement and submission state; this source case has no equivalent rendered single-parent browser journey." },
+            { "sourceScenario": "location — native digit keys are rejected while letters and Enter select the exact location", "coreIds": ["location search accepts punctuation, digits and Welsh characters and supports editing keys"], "status": "owner-gated-divergence", "note": "Core intentionally accepts numeric location text for postcode searches, unlike the pinned source key guard. This is a behavior difference, not parity; CommonLib owner acceptance remains pending." },
+            { "sourceScenario": "work type — native digit keys are rejected while letters and Enter select the exact work type", "coreIds": ["SearchWorkType waits for the minimum term and prevents numeric input"], "status": "mapped" },
+            { "sourceScenario": "location — cached lookup deduplicates matching site names and reuses one service request", "coreIds": ["service-code filtering excludes selected and duplicate locations", "reference data shares one in-flight HTTP request across concurrent consumers"], "status": "partial", "note": "Core has separate duplicate-filter and shared-request unit contracts; no rendered location journey proves this exact cache/deduplication sequence." }
+          ]
+        },
+        {
+          "path": "e2e/src/lookups.negative.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e; SHA-256 f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7; 9 active, 0 skipped cases",
+          "sourceSpecSha256": "f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "scenarios": [
+            "location empty results recover to a new keyboard selection",
+            "location HTTP 500 clears stale results without exposing stale options",
+            "venue filters selected, duplicate and nameless records, then recovers from empty results",
+            "work type empty results recover to a new keyboard selection",
+            "task name reuses the session cache without a second request",
+            "task name empty client-filtered results recover to a new pointer selection",
+            "task name renders parent validation after an empty search without selecting a task",
+            "location multi — submission clears unmatched search text while preserving committed values",
+            "work type multi — submission clears unmatched search text while preserving committed values"
+          ],
+          "caseMappings": [
+            { "sourceScenario": "location empty results recover to a new keyboard selection", "coreIds": ["service lookup handles empty search and filters by configured property", "keyboard search presents and selects a location"], "status": "partial", "note": "Core verifies empty lookup filtering and successful rendered keyboard selection separately; an empty-to-success rendered recovery journey is not mapped." },
+            { "sourceScenario": "location HTTP 500 clears stale results without exposing stale options", "coreIds": ["lookup failure emits null and selection retains object identity"], "status": "partial", "note": "Native service failure is covered, but the gallery has no browser-level HTTP 500/stale-options contract for SearchLocation." },
+            { "sourceScenario": "venue filters selected, duplicate and nameless records, then recovers from empty results", "coreIds": ["duplicate exact venue names stay visible without auto-selecting either venue", "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues", "venue request failures use the legacy empty state and later searches recover"], "status": "partial", "note": "Duplicate/selected filtering and unit recovery are covered; the rendered case does not include a nameless venue followed by empty-result recovery." },
+            { "sourceScenario": "work type empty results recover to a new keyboard selection", "coreIds": ["work-type default lookup reports error and recovers"], "status": "partial", "note": "The browser covers request-error recovery, not the source's empty-success-to-new-selection path through the parent component." },
+            { "sourceScenario": "task name reuses the session cache without a second request", "coreIds": ["task names cache is scoped by service and cache hits do not call HTTP"], "status": "split-evidence", "note": "TaskService cache behavior is native unit evidence, not a browser page-reload assertion through FindTaskName." },
+            { "sourceScenario": "task name empty client-filtered results recover to a new pointer selection", "coreIds": ["FindTaskName parent selects and emits the exact nested task record"], "status": "mapped", "note": "The added browser case filters a non-empty response to no results, then searches again and selects the matching nested record by pointer." },
+            { "sourceScenario": "task name renders parent validation after an empty search without selecting a task", "coreIds": ["task-name exposes the existing submitted control invalid state", "FindTaskName parent selects and emits the exact nested task record"], "status": "partial", "note": "The related browser contracts prove submitted invalid state and no-result recovery separately; they do not assert this exact parent-validation transition after empty client filtering." },
+            { "sourceScenario": "location multi — submission clears unmatched search text while preserving committed values", "coreIds": ["Work Allocation lookup uses scalar and positional codes with booking context, then clears every location", "location selection commits via Add, removes by ID without a search event and resets on submission"], "status": "partial", "note": "Current browser and native contracts cover selection and reset, but not clearing an unmatched draft while preserving a committed multi-value selection in one rendered journey." },
+            { "sourceScenario": "work type multi — submission clears unmatched search text while preserving committed values", "coreIds": ["FindWorkType parent clears unmatched draft on submit while retaining committed selection"], "status": "mapped", "note": "The browser case follows the source's Escape dismissal before submit, then asserts the unmatched input clears and the committed FormArray value remains. A first candidate omitted Escape and its preserved red trace showed the active autocomplete overlay intercepting the submit button; that run did not reproduce the pinned interaction." }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "keyboard search presents and selects a location", "feature": "search-location", "file": "tests/browser/search-location/search-location.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys", "feature": "search-location", "file": "tests/browser/search-location/search-location.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location", "feature": "filter-renderers", "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "venue lookup supports keyboard selection and unique labelled instances", "feature": "hearing-lookups", "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "duplicate exact venue names stay visible without auto-selecting either venue", "feature": "hearing-lookups", "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "SearchWorkType waits for the minimum term and prevents numeric input", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "work-type default lookup reports error and recovers", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "task-name exposes the existing submitted control invalid state", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-name-accessibility.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "FindWorkType parent clears unmatched draft on submit while retaining committed selection", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "FindTaskName parent selects and emits the exact nested task record", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
+        { "lane": "unit", "id": "lookup uses configured arguments and excludes previously selected locations" },
+        { "lane": "unit", "id": "location selection commits via Add, removes by ID without a search event and resets on submission" },
+        { "lane": "unit", "id": "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues" },
+        { "lane": "unit", "id": "venue selection keeps the source object and emits the exact source events" },
+        { "lane": "unit", "id": "task HTTP failure does not write cache and work types use exact request" },
+        { "lane": "unit", "id": "work-type parent single selection and submit respect subscription lifecycle" },
+        { "lane": "unit", "id": "task service sends and caches through the Angular HTTP testing backend" },
+        { "lane": "unit", "id": "task-name preserves null event and selected task object contract" },
+        { "lane": "unit", "id": "single location selection commits immediately, survives submission and clears on typing" },
+        { "lane": "unit", "id": "service-code filtering excludes selected and duplicate locations" },
+        { "lane": "unit", "id": "service lookup handles empty search and filters by configured property" },
+        { "lane": "unit", "id": "lookup failure emits null and selection retains object identity" },
+        { "lane": "unit", "id": "venue request failures use the legacy empty state and later searches recover" },
+        { "lane": "unit", "id": "task names cache is scoped by service and cache hits do not call HTTP" },
+        { "lane": "refDataUnit", "id": "reference data shares one in-flight HTTP request across concurrent consumers" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/search-location", "@hmcts/rpx-xui-core-lib/ui/find-work-type", "@hmcts/rpx-xui-core-lib/ui/find-task-name", "@hmcts/rpx-xui-core-lib/ui/search-venue"],
+      "disposition": "redesign",
+      "rationale": "The source browser scenarios are mapped one-by-one to the exact Core test IDs where evidence exists. The new parent-component journeys close the WorkType multi-select and TaskName nested-output browser gaps. Native transport tests remain credited only for HTTP/service contracts; they are not described as browser-level endpoint proof.",
+      "evidence": ["https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lookups.spec.ts", "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lookups.negative.spec.ts", "tests/browser/task-lookups/task-lookups.spec.mjs", "tests/browser/search-location/search-location.spec.mjs", "tests/browser/hearing-lookups/hearing-lookups.spec.mjs", "tests/browser/filter-renderers/filter-renderers.spec.mjs", "tests/task-lookups/stale.test.mjs", "tests/task-data/task-data.test.mjs", "tests/search-location/search-location.test.mjs", "tests/hearing-lookups/search-venue.test.mjs", "tests/ref-data/ref-data.test.mjs"],
+      "owner": { "role": "CommonLib lookup capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core accepts numeric SearchLocation input for postcode searches, unlike the pinned CommonLib key guard; owner acceptance for this intentional behavior difference is pending.",
+        "Rendered UI coverage remains incomplete for the source location empty-to-success recovery and HTTP 500 stale-result clearing, venue nameless-result plus empty recovery, and work-type empty-success recovery journeys.",
+        "The rendered lookup tests use synthetic component providers; TaskService/ReferenceData transport tests use separate service-level evidence and do not establish a live endpoint, package install, or consuming-application request path.",
+        "Consumer imports, application route/form integration, backend behavior and human accessibility acceptance remain separate gates."
       ]
     },
     {

@@ -11,15 +11,23 @@ import { FindWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/find-work-type';
 
 const tasks: Subject<unknown[]>[] = [];
 const workTypes: Subject<unknown[]>[] = [];
-declare global { interface Window { lookupHarness: { counts(): number[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string): void; failWork(index: number): void } } }
+const taskServices: string[] = [];
+declare global { interface Window { lookupHarness: { counts(): number[]; taskServices(): string[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; answerTaskRecord(index: number): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string): void; answerWorkChoices(index: number): void; emptyWork(index: number): void; failWork(index: number): void } } }
 window.lookupHarness = {
   counts: () => [tasks.length, workTypes.length],
+  taskServices: () => [...taskServices],
   taskOptions: () => [],
   answerTask: (index, label) => tasks[index].next([{ task_type: { task_type_name: label } }]),
+  answerTaskRecord: index => tasks[index].next([
+    { task_type: { task_type_id: 'review-hearing-bundle', task_type_name: 'Review Hearing bundle' } },
+    { task_type: { task_type_id: 'create-order', task_type_name: 'Create order' } }
+  ]),
   emptyTask: index => tasks[index].next([]),
   malformedTask: index => tasks[index].next([{ taskId: 1, taskName: 'Flat' }]),
   failTask: index => tasks[index].error(new Error('synthetic lookup failure')),
   answerWork: (index, label) => workTypes[index].next([{ key: label, label }]),
+  answerWorkChoices: index => workTypes[index].next([{ key: 'review', label: 'Review case' }, { key: 'create', label: 'Create task' }]),
+  emptyWork: index => workTypes[index].next([]),
   failWork: index => workTypes[index].error(new Error('synthetic lookup failure'))
 };
 @Component({
@@ -53,6 +61,7 @@ window.lookupHarness = {
       <exui-search-work-type [form]="workForm" [field]="field"></exui-search-work-type>
     }
     <p data-testid="task-selected">{{ taskSelected }}</p>
+    <output data-testid="task-selected-record">{{ taskSelectedRecord }}</output>
   </main>`
 })
 class TaskLookupsGallery implements AfterViewInit {
@@ -77,6 +86,7 @@ class TaskLookupsGallery implements AfterViewInit {
   workDisabled = new URLSearchParams(window.location.search).has('disabled');
   showTask = true;
   taskSelected = '';
+  taskSelectedRecord = '';
   constructor(public translations: RpxTranslationService) { if (this.retained) this.taskForm.addControl('findTaskNameControl', new FormControl('Retained', Validators.required)); }
   requireTaskName() {
     const control = this.taskForm.get('findTaskNameControl');
@@ -84,13 +94,16 @@ class TaskLookupsGallery implements AfterViewInit {
     control?.updateValueAndValidity();
   }
   ngAfterViewInit() { window.lookupHarness.taskOptions = () => this.taskPicker?.filteredOptions ?? []; }
-  selectTask(value: { task_type?: { task_type_name: string } } | string) { this.taskSelected = typeof value === 'string' ? value : value?.task_type?.task_type_name ?? ''; }
+  selectTask(value: { task_type?: { task_type_name: string } } | string) {
+    this.taskSelected = typeof value === 'string' ? value : value?.task_type?.task_type_name ?? '';
+    this.taskSelectedRecord = JSON.stringify(value);
+  }
 }
 export function startTaskLookupsGallery() {
   return bootstrapApplication(TaskLookupsGallery, { providers: [
     importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })),
     { provide: TaskService, useValue: {
-      getTaskName() { const subject = new Subject<unknown[]>(); tasks.push(subject); return subject; },
+      getTaskName(service: string) { taskServices.push(service); const subject = new Subject<unknown[]>(); tasks.push(subject); return subject; },
       getTaskNameUncached() { const subject = new Subject<unknown[]>(); tasks.push(subject); return subject; },
       searchWorkTypes() { const subject = new Subject<unknown[]>(); workTypes.push(subject); return subject; }
     } }

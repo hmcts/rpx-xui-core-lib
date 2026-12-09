@@ -3,6 +3,80 @@ import { expect, test } from '@playwright/test';
 
 test.afterEach(finishPageDiagnostics);
 
+async function readJson(locator) {
+  return JSON.parse(await locator.innerText());
+}
+
+test('FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor', async ({ page }) => {
+  await page.goto('/task-lookups?parent');
+  const input = page.locator('#inputWorkTypeSearch');
+  await input.fill('Task');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(1);
+  await page.evaluate(() => window.lookupHarness.answerWorkChoices(0));
+  await expect(page.getByRole('option')).toHaveText(['Review case', 'Create task']);
+
+  await page.getByRole('option', { name: 'Review case', exact: true }).click();
+  await page.getByRole('link', { name: 'Add work type' }).click();
+  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
+
+  await input.fill('Task');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(2);
+  await page.evaluate(() => window.lookupHarness.answerWorkChoices(1));
+  await expect(page.getByRole('option')).toHaveText(['Create task']);
+  await page.getByRole('option', { name: 'Create task', exact: true }).click();
+  await page.getByRole('link', { name: 'Add work type' }).click();
+  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [
+    { key: 'review', label: 'Review case' }, { key: 'create', label: 'Create task' }
+  ] });
+
+  await page.getByRole('link', { name: 'Review case' }).click();
+  await page.getByRole('button', { name: 'Submit work form' }).click();
+  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'create', label: 'Create task' }] });
+});
+
+test('FindWorkType parent clears unmatched draft on submit while retaining committed selection', async ({ page }) => {
+  await page.goto('/task-lookups?parent');
+  const input = page.locator('#inputWorkTypeSearch');
+  await input.fill('Task');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(1);
+  await page.evaluate(() => window.lookupHarness.answerWorkChoices(0));
+  await page.getByRole('option', { name: 'Review case', exact: true }).click();
+  await page.getByRole('link', { name: 'Add work type' }).click();
+  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
+
+  await input.fill('Nobody');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(2);
+  await page.evaluate(() => window.lookupHarness.emptyWork(1));
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+  await input.press('Escape');
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeHidden();
+  await expect(input).toHaveValue('Nobody');
+  await page.getByRole('button', { name: 'Submit work form' }).click();
+  await expect(input).toHaveValue('');
+  await expect.poll(() => readJson(page.getByTestId('work-form'))).toEqual({ workTypes: [{ key: 'review', label: 'Review case' }] });
+});
+
+test('FindTaskName parent selects and emits the exact nested task record', async ({ page }) => {
+  await page.goto('/task-lookups');
+  const input = page.locator('#inputSelectTaskName');
+  await input.fill('unknown');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.taskServices())).toEqual(['IA']);
+  await page.evaluate(() => window.lookupHarness.answerTaskRecord(0));
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+
+  await input.fill('hearing');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(2);
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.taskServices())).toEqual(['IA', 'IA']);
+  await page.evaluate(() => window.lookupHarness.answerTaskRecord(1));
+  await expect(page.getByRole('option')).toHaveText(['Review Hearing bundle']);
+  await expect(page.getByRole('option', { name: 'Review Hearing bundle', exact: true })).toBeVisible();
+  await page.getByRole('option', { name: 'Review Hearing bundle', exact: true }).click();
+  const expected = { task_type: { task_type_id: 'review-hearing-bundle', task_type_name: 'Review Hearing bundle' } };
+  await expect(page.getByTestId('task-selected-record')).toHaveText(JSON.stringify(expected));
+  await expect(input).toHaveValue('Review Hearing bundle');
+});
+
 test('task-name lookup rejects an old response after input changes', async ({ page }) => {
   await page.goto('/task-lookups');
   const input = page.locator('#inputSelectTaskName');
