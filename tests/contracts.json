@@ -159,6 +159,8 @@
       "sharing supplies a label when the consumer does not provide one",
       "user lookup tolerates a user list that has not loaded yet",
       "user lookup refreshes the current query when users arrive",
+      "user select displays a full name and email label",
+      "user select filters one matching name and clears an empty query",
       "user details checks roles safely for absent and present users",
       "user details emits the original user for suspend and reinvite actions",
       "user list retains the legacy 50-item page and emits the selected user",
