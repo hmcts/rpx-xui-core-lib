@@ -1,13 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-async function openCollectionPermissions(page, mode = '') {
-  await page.goto(`/collection-permissions${mode ? `?collection-permissions=${mode}` : ''}`);
-  await expect(page.getByRole('heading', { name: 'Collection permission test gallery', exact: true })).toBeVisible();
-}
-
-async function collectionValues(page) {
-  return JSON.parse(await page.getByTestId('collection-values').innerText());
-}
+import { collectionValues, openCollectionPermissions } from './collection-permissions-gallery.mjs';
 
 test('collection permissions without create or delete access disable both actions', async ({ page }) => {
   await openCollectionPermissions(page);
