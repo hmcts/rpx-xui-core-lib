@@ -963,6 +963,23 @@ test('linked-case browser retries both failed lookups without changing the route
   expect(page.url()).toBe(route);
 });
 
+test('linked-case reader renders outgoing cases and reveals incoming cases on request', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCasesHost('success'));
+
+  await expect(page.getByText('This case is linked to')).toBeVisible();
+  await expect(page.locator('table[aria-label="table to display cases linked TO"]'))
+    .toContainText('Linked case');
+  const incomingCases = page.locator('table[aria-label="table to display cases linked from"]');
+  await expect(incomingCases).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Show' }).click();
+  await expect(incomingCases).toContainText('Incoming linked case');
+
+  await page.getByRole('button', { name: 'Hide' }).click();
+  await expect(incomingCases).toHaveCount(0);
+});
+
 test('linked-case before-you-start error returns to the case links tab', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createLinkedCasesBackHost('before-you-start'));

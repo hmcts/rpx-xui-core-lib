@@ -3456,6 +3456,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "linked-case reader renders outgoing cases and reveals incoming cases on request",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "linked-case empty state returns to the case links tab",
         "file": "tests/editor/runner.spec.mjs"
       },

@@ -53,7 +53,7 @@ let unlinkJourneyService: {
   getCaseName: (response: { case_id: string }) => string;
 };
 
-export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
+export async function createLinkedCasesHost(scenario: 'to' | 'from' | 'both' | 'success') {
   TestBed.resetTestingModule();
   navigation = [];
   linkedCaseRequests = { to: 0, from: 0, refreshes: 0 };
@@ -70,7 +70,7 @@ export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
   const refreshRequests = new Subject<void>();
   const linkedCases = {
     caseDetails: { case_type: 'civil', case_id: 'CASE-123' },
-    serverJurisdictionError: failing === 'both',
+    serverJurisdictionError: scenario === 'both',
     isServerReasonCodeError: false,
     refreshRequests: refreshRequests.asObservable(),
     requestRefresh: () => { linkedCaseRequests.refreshes += 1; refreshRequests.next(); },
@@ -80,7 +80,7 @@ export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
   const casesService = {
     getCaseViewV2: () => {
       linkedCaseRequests.to += 1;
-      return failing === 'to' || failing === 'both'
+      return scenario === 'to' || scenario === 'both'
         ? throwError(() => new Error('linked-to unavailable'))
         : of({
           case_id: 'CASE-456',
@@ -90,9 +90,12 @@ export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
     },
     getLinkedCases: () => {
       linkedCaseRequests.from += 1;
-      return failing === 'from' || failing === 'both'
+      return scenario === 'from' || scenario === 'both'
         ? throwError(() => new Error('linked-from unavailable'))
-        : of({ linkedCases: [] });
+        : of({ linkedCases: scenario === 'success' ? [{
+          ccdCaseType: 'civil', state: 'Open', ccdJurisdiction: 'family',
+          caseNameHmctsInternal: 'Incoming linked case', caseReference: 'CASE-789'
+        }] : [] });
     }
   };
 
@@ -113,7 +116,7 @@ export async function createLinkedCasesHost(failing: 'to' | 'from' | 'both') {
       { provide: CasesService, useValue: casesService },
       { provide: AbstractAppConfig, useValue: { getRDCommonDataApiUrl: () => '/refdata' } },
       { provide: CommonDataService, useValue: {
-        getRefData: () => failing === 'both'
+        getRefData: () => scenario === 'both'
           ? throwError(() => new Error('reason codes unavailable'))
           : of({ list_of_values: [] })
       } }
