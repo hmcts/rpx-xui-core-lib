@@ -13597,12 +13597,17 @@
             "should navigate to the confirmation page if allowed to continue",
             "should get a list of assigned users, both current and pending",
             "should set an error message if there is at least one case that would become unassigned",
-            "should navigate to the confirmation page if there are no cases that would become unassigned"
+            "should navigate to the confirmation page if there are no cases that would become unassigned",
+            "should onUnselect not display validation errors when more than one case exists after deselecting a case",
+            "should get the list of assigned users on component initialization"
           ]
         }
       ],
       "core": [
         { "lane": "unit", "id": "continue validation reads current state without keeping subscriptions" },
+        { "lane": "unit", "id": "case deselection clears validation and emits the removed case while retaining the others" },
+        { "lane": "unit", "id": "assigned users include current and pending users once per IDAM identity" },
+        { "lane": "unit", "id": "initial assigned users include cases with current shares and ignore pending-only cases" },
         { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
         { "lane": "editorUnit", "id": "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page" }
       ],
@@ -13611,7 +13616,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing-state"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the public ShareCase page with the sharing-state service and tests the invalid unassigned state, add-user selection, pending-share row, no-change validation, and successful confirmation navigation in a rendered host. This is a bounded scenario mapping, not complete source-spec parity.",
+      "rationale": "Core combines the public ShareCase page with the sharing-state service. Direct unit contracts cover multi-case deselection, IDAM-ID deduplication across current and pending users, and initialization from cases with current shares only. Other mapped scenarios cover invalid unassigned state, add-user selection, pending-share rows, no-change validation, and confirmation navigation. This is a bounded mapping, not complete source-spec parity.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
@@ -13625,7 +13630,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Sixteen active source cases remain unmapped: component creation and static page elements, the empty case list, zero shared cases, Add-button enable/disable states, case deselection validation, initialization and refresh of assigned-user choices, selected/unselected removal behavior, and the remaining user-list transitions.",
+        "Thirteen active source cases remain unmapped: component creation and static page elements, the empty case list, zero shared cases, Add-button enable/disable states, refresh of assigned-user choices, selected/unselected removal behavior, and the remaining user-list transitions.",
         "Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
       ]
     },
