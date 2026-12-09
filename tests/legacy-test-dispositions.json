@@ -16227,7 +16227,7 @@
         { "legacy": "advanced filter — grouped skills are sorted and filtered by the selected service", "core": { "lane": "browser", "id": "advanced filter grouped skills are restricted to the selected service" }, "coverage": "partial; Core checks filtering and selected value but not initial group ordering" },
         { "legacy": "advanced filter — nested selected skill survives adding a service and reloading", "core": { "lane": "browser", "id": "advanced filter nested skills retain selected identity when a service is added" } },
         { "legacy": "advanced filter — memory settings update the current host and expire on reload", "core": { "lane": "browser", "id": "advanced filter memory persistence does not survive a reload" } },
-        { "legacy": "advanced filter — explicit cancel restores configured text defaults after applying different values", "core": { "lane": "browser", "id": "advanced filter cancel restores defaults and clear removes persisted state" } }
+        { "legacy": "advanced filter — explicit cancel restores configured text defaults after applying different values", "core": { "lane": "browser", "id": "advanced filter cancel restores defaults and clear removes persisted state" }, "coverage": "Core emits the configured default fields and reset marker with the current ownerHash for local-storage privacy; source does not assert ownerHash in this scenario." }
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/generic-filter", "@hmcts/rpx-xui-core-lib/ui/filter-state"],
       "disposition": "reuse",
@@ -16242,7 +16242,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The session source scenario's alternate key and independent context checks are assigned to #269 and are not in this branch.",
-        "Source requires correction after max-selection validation, exact grouped option order, valid text/email values after reload, and configured text defaults on cancel; the current Core contracts do not assert all those source details.",
+        "Source requires correction after max-selection validation, exact grouped option order, and valid text/email values after reload; the current Core contracts do not assert all those source details.",
         "This covers local gallery rendering only; CommonLib/Core token identity, MC query parameter wiring and application acceptance remain separate gates."
       ]
     }

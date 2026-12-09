@@ -153,6 +153,7 @@ test('advanced filter cancel restores defaults and clear removes persisted state
       { name: 'name', value: ['Default reviewer'] },
       { name: 'email', value: ['default@example.test'] },
     ],
+    ownerHash: 'a'.repeat(64),
     reset: true,
   });
   await page.reload();
