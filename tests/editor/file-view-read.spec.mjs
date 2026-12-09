@@ -69,7 +69,7 @@ test('opens the move-folder dialog from an authorized document menu', async ({ p
   await expect(dialog.getByRole('heading', { name: 'Move File' })).toBeVisible();
 });
 
-test('submits the chosen destination folder for the selected document', async ({ page }) => {
+test('moves the selected document to its destination folder after the reader reloads', async ({ page }) => {
   await openDocumentActions(page, 'Lager encyclopedia\\.pdf');
   await page.getByText('Change folder', { exact: true }).click();
 
@@ -77,7 +77,10 @@ test('submits the chosen destination folder for the selected document', async ({
   await expect(dialog.locator('.folder')).toHaveCount(2);
   await dialog.getByText('Wines', { exact: true }).click();
   await expect(dialog.locator('input#wines')).toBeChecked();
+  const reload = page.waitForEvent('framenavigated', frame => frame === page.mainFrame());
   await dialog.getByRole('button', { name: 'Save' }).click();
+  await reload;
+  await page.waitForLoadState('load');
 
   await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem('core-file-view-moves') ?? '[]')))
     .toEqual([{
@@ -86,6 +89,14 @@ test('submits the chosen destination folder for the selected document', async ({
       attributePath: 'caseDocuments.Lager encyclopedia.pdf',
       newCategory: 'wines'
     }]);
+
+  const controls = page.locator('ccd-case-file-view-field');
+  await expect(controls.getByLabel('Beers folder, 2 documents')).toBeVisible();
+  await controls.getByLabel('Beers folder, 2 documents').click();
+  await expect(controls.getByLabel('Lager encyclopedia.pdf', { exact: true })).toHaveCount(0);
+  await expect(controls.getByLabel('Wines folder, 6 documents')).toBeVisible();
+  await controls.getByLabel('Wines folder, 6 documents').click();
+  await expect(controls.getByLabel('Lager encyclopedia.pdf', { exact: true })).toBeVisible();
 });
 
 test('hides Change folder for a read-only document', async ({ page }) => {
