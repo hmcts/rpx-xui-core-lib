@@ -5645,6 +5645,10 @@
       ],
       "core": [
         {
+          "lane": "editorUnit",
+          "id": "Date container public composition dispatches an ordinary Date to the real native writer and preserves edited parent controls and submission"
+        },
+        {
           "lane": "browser",
           "id": { "projectName": "chromium", "title": "Toolkit date input preserves its initial ISO value and binds an edited ISO date" }
         },
@@ -5670,7 +5674,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-date"
       ],
       "disposition": "redesign",
-      "rationale": "The five active pinned Toolkit browser cases map to native Core Date and the real configured DateTime container with matching ISO output and validation transitions. Core intentionally describes the configured DateTime format through aria-describedby and does not copy Toolkit's aria-label; the Core browser contract verifies that accessible-description design. This evidence is limited to the synthetic Core host.",
+      "rationale": "The five active pinned Toolkit browser cases map to native Core Date and the real configured DateTime container with matching ISO output and validation transitions. Core intentionally describes the configured DateTime format through aria-describedby and does not copy Toolkit's aria-label; the Core browser contract verifies that accessible-description design. The Date browser test mounts the public input primitive. The native editor test verifies Date container dispatch to that writer and retention of the edited value on submission. The browser evidence uses the synthetic Core host.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-input.positive.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-input.negative.spec.ts",
