@@ -3448,6 +3448,7 @@
           "path": "src/session/models/redisSessionStore.class.spec.ts",
           "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
           "sourceSpecSha256": "0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868",
+          "caseInventory": { "active": 19, "skipped": 0 },
           "scenarios": [
             "should create and connect the redis client with the redisCloudUrl.",
             "should normalize legacy tls query URLs to rediss for redis v6.",
