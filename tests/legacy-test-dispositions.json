@@ -51,8 +51,13 @@
         },
         {
           "path": "e2e/src/advanced-filter.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "rationale": "Maps the one pinned session-reload and isolation scenario. The other eleven source scenarios have not been reconciled in this slice."
         },
         {
           "path": "e2e/src/app.spec.ts",
@@ -15841,6 +15846,57 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-advanced-filter-session-isolation",
+      "family": "common",
+      "contract": "Persist the selected filter in the current session and restore it on reload. Isolate other keys and new browser sessions.",
+      "legacy": [
+        {
+          "path": "e2e/src/advanced-filter.spec.ts",
+          "runner": "Playwright at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 12 active, 0 skipped",
+          "sourceSpecSha256": "9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "session settings reload while another session or key inherits nothing"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "advanced filter session persistence restores a changed selection after reload",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter",
+        "@hmcts/rpx-xui-core-lib/ui/filter-state"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core browser gallery exercises actual GenericFilter and FilterService with the browser session store, two config IDs, and a fresh context. It verifies the saved family preference still restores when returning to the primary key.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
+        "apps/test-host/generic-filter.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib GenericFilter maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Eleven other pinned advanced-filter scenarios remain outside this mapping.",
+        "The synthetic configuration does not exercise a deployed consumer or approve a provider cutover."
       ]
     }
   ]
