@@ -382,8 +382,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-date/gov-uk-date.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "aaa99d82a6f8f8d79839d85b08c917ad34c5502aa5524c94f73bc84258ceb697",
+          "caseInventory": { "active": 23, "skipped": 0 },
+          "rationale": "Core lifecycle assertions map the pinned D5, D6, D7, D9 and D10 cases. The other 18 active cases remain unmapped in this bounded group and are listed explicitly below."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-error-message/gov-uk-error-message.component.spec.ts",
@@ -2495,6 +2497,71 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-gov-date-validation-lifecycle",
+      "family": "common",
+      "contract": "GovUkDate revalidates direct day edits, restores optional validity after clearing the date, emits parent state without false day changes, and respects onlySelf parent-update semantics.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-date/gov-uk-date.component.spec.ts",
+          "runner": "Jasmine TestBed spec at the pinned CommonLib revision",
+          "sourceSpecSha256": "aaa99d82a6f8f8d79839d85b08c917ad34c5502aa5524c94f73bc84258ceb697",
+          "caseInventory": { "active": 23, "skipped": 0 },
+          "scenarios": [
+            "EXUI-5357 D1 invalidates and restores the parent after editing only the month",
+            "EXUI-5357 D2 revalidates leap days across alternating year and month edits",
+            "EXUI-5357 D3 validates normal day month year entry and keeps partial required dates invalid",
+            "EXUI-5357 D4 revalidates a date seeded before initialization after sibling edits",
+            "EXUI-5357 D5 validates direct day corrections without a sibling edit",
+            "EXUI-5357 D6 restores optional validity when clearing day month then year",
+            "EXUI-5357 D7 emits parent status changes without false unchanged-day value events",
+            "EXUI-5357 D8 stops invoking the day validator after the fixture is destroyed",
+            "EXUI-5357 D9 keeps month-onlySelf edits local until the parent is explicitly updated",
+            "EXUI-5357 D10 keeps year-onlySelf edits local until the parent is explicitly updated"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "date revalidates on month and year changes and stops after destruction" },
+        { "lane": "unit", "id": "GovUkDate revalidates leap days across alternating year and month edits" },
+        { "lane": "unit", "id": "GovUkDate validates complete entry and keeps partial required dates invalid" },
+        { "lane": "unit", "id": "GovUkDate revalidates values seeded before initialization after sibling edits" },
+        { "lane": "unit", "id": "GovUkDate direct day corrections revalidate without sibling edits" },
+        { "lane": "unit", "id": "GovUkDate optional fields regain validity after clearing day, month and year" },
+        { "lane": "unit", "id": "GovUkDate month edits emit parent status and value changes without day value events" },
+        { "lane": "unit", "id": "GovUkDate month onlySelf edits remain local until the parent is updated" },
+        { "lane": "unit", "id": "GovUkDate year onlySelf edits remain local until the parent is updated" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/gov-date"],
+      "disposition": "redesign",
+      "rationale": "All ten pinned EXUI-5357 lifecycle cases are mapped. D1 and D7 share the month-transition assertion, which also verifies exact parent status/value emissions and restored raw values. D8 maps to the existing teardown lifecycle test, now instrumented to verify the validator is called twice before destruction and never afterward. The remaining 13 active cases are explicitly unmapped here; no full parity claim is made for the complete 23-case source spec.",
+      "evidence": [
+        "tests/gov-date/lifecycle.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib GOV.UK controls maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Unmapped source assertion: should create",
+        "Unmapped source assertion: should have input for day, month and year elements",
+        "Unmapped source assertion: should set the label and hint text correctly",
+        "Unmapped source assertion: should pass validation for a valid date",
+        "Unmapped source assertion: should not pass validation for an invalid date",
+        "Unmapped source assertion: should not pass validation for an invalid date with decimal place",
+        "Unmapped source assertion: should fail validation if the day is blank (empty string)",
+        "Unmapped source assertion: should fail validation if the month is blank (null)",
+        "Unmapped source assertion: should fail validation if the year is blank (null)",
+        "Unmapped source assertion: should pass validation if the date is optional and day, month, and year are all empty (month is undefined)",
+        "Unmapped source assertion: should pass validation if the date is optional and day, month, and year are all empty (month is null)",
+        "Unmapped source assertion: should pass validation if the date is optional and day, month, and year are all empty (month is empty string)",
+        "Unmapped source assertion: should fail validation if the date is optional but day, month, or year are not empty"
+      ]
     },
     {
       "id": "common-radio-aggregate",
