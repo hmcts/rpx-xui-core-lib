@@ -282,6 +282,29 @@ test('legacy behavior dispositions reference real Core contracts and retain pend
   assert.deepEqual([...families].sort(), Object.keys(ledger.sources).sort());
 });
 
+test('CommonLib GOV.UK shell source specs have exact partial mappings without claiming duplicate cases as new behavior', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = new Map([
+    ['commonlib-main-wrapper-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-main-wrapper/hmcts-main-wrapper.component.spec.ts', '5c15b3e1c4b5b92c997809be0ed8aee99deb557964da8682a6324334c2d6735d', 4]],
+    ['commonlib-primary-navigation-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-primary-navigation/hmcts-primary-navigation.component.spec.ts', '941f78ca14b4833efd028187cbfb29fd8c7082d19748e0093e829dd988e0b904', 2]],
+    ['commonlib-sub-navigation-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-sub-navigation/hmcts-sub-navigation.component.spec.ts', '3a8a8f70157e4a38aa9375f5042ecc94144096005246571e5250df5b8b4c17e2', 3]],
+    ['commonlib-banner-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-banner/hmcts-banner.component.spec.ts', '62a23439b801a441ebba6c66afc8b8adb8db360f62510a40fb510dbc42139c20', 9]],
+    ['commonlib-identity-bar-shell', ['projects/exui-common-lib/src/lib/gov-ui/components/hmcts-identity-bar/hmcts-identity-bar.component.spec.ts', '7b1693008f0fa1b5398c873334ea8538874401af259ba6380a7d9a557701a382', 4]],
+  ]);
+  const groups = new Map(ledger.groups.map(group => [group.id, group]));
+  for (const [id, [path, hash, active]] of expected) {
+    const group = groups.get(id);
+    assert.ok(group, `Missing mapped source group ${id}`);
+    assert.ok(group.legacy.some(source => source.path === path && source.sourceSpecSha256 === hash && source.caseInventory.active === active && source.caseInventory.skipped === 0 && source.scenarios.length === active), id);
+    assert.equal(group.owner.acceptance, 'pending', id);
+    assert.equal(group.consumerAcceptance, 'pending', id);
+    assert.ok(group.core.length, `${id} must reference an existing Core contract`);
+  }
+  const banner = groups.get('commonlib-banner-shell');
+  assert.match(banner.rationale, /count assertion overlaps/i);
+  assert.match(banner.rationale, /do not establish two distinct count behaviors/i);
+});
+
 test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expectedFiles = [
@@ -449,6 +472,26 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    ['toolkit-http-service-method-matrix', 'projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http.service.spec.ts', 28, '507b6ba4044f848ae1f0278e46022a8fb30ae2a9639b94d1ab72f3e3daadca40'],
+    ['toolkit-http-error-service-recovery-crosswalk', 'projects/ccd-case-ui-toolkit/src/lib/shared/services/http/http-error.service.spec.ts', 8, 'd85b957bc40115007ed601e3e76267001177025a5013ef966a5618d149cf3274'],
+    ['toolkit-error-notifier-forwarding-crosswalk', 'projects/ccd-case-ui-toolkit/src/lib/shared/services/error/error-notifier.service.spec.ts', 1, '42871b6ec0d0a0daf870bb3e555ad746102bc4f9b94656f0647c1bd805062117']
+  ];
+
+  for (const [id, path, active, sourceSpecSha256] of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const group = ledger.groups.find(item => item.id === id);
+    assert.equal(record?.disposition, 'mapped', `${path}: source inventory disposition`);
+    assert.equal(group?.legacy[0]?.path, path);
+    assert.deepEqual(group?.legacy[0]?.caseInventory, { active, skipped: 0 });
+    assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSpecSha256);
+    assert.ok(group?.core.length, `${id}: Core evidence links`);
+    assert.ok(group?.gaps.length, `${id}: scope limitations remain explicit`);
+  }
+});
+
 test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
@@ -494,4 +537,64 @@ test('Toolkit session storage source cases link to the required Core forwarding 
   assert.ok(source?.caseMappings.every(mapping => mapping.coreId === contractId && mapping.status === 'mapped'));
   assert.deepEqual(group?.core, [{ lane: 'unit', id: contractId }]);
   assert.ok(inventory.unit.required.includes(contractId));
+});
+
+test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
+  const sourceSha256 = 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763';
+  const sourceScenarios = [
+    'should navigate to next page when next is called and retain hidden simple form fields with retain_hidden_value = true',
+    'should navigate to next page when next is called and clear hidden complex form field',
+    'should navigate to next page when next is called and clear hidden collection form field',
+    'should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true',
+    'should navigate to previous page when previous is called and clear hidden complex form field',
+    'should navigate to previous page when previous is called and clear hidden collection form field'
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-hidden-navigation-purge');
+  const sourceRecord = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+
+  assert.equal(sourceRecord?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(sourceRecord?.caseInventory, { active: 63, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 63, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
+  assert.equal(group?.core.length, sourceScenarios.length);
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+  assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
+});
+
+test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts';
+  const sourceSha256 = '6d8b774bb4099882a7ac745de1d1984f766a8c7b0871100cac1915ccb95488fd';
+  const titles = [
+    'case creation waits for its event trigger before rendering and forwards create and validation callbacks',
+    'case creation updates an existing draft and forwards cancelled and submitted events',
+    'case creation reports trigger failure without rendering or announcing the edit child'
+  ];
+  const sourceScenarios = [
+    'should get event trigger on loading and announce it',
+    'should emit submitted event when submitted emitter is called',
+    'should emit cancelled event when cancelled emitter is called',
+    'should create case with sanitised data when form submitted',
+    'should validate case details with sanitised data when validated',
+    'should create a draft when saveDraft called with sanitised data',
+    'should update draft when saveDraft called with sanitised data for second time',
+    'should alert warning message and never announce event trigger if getting event trigger fails'
+  ];
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-create-lifecycle');
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(record?.caseInventory, { active: 8, skipped: 0 });
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 8, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSha256);
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
+  assert.equal(group?.core.length, titles.length);
+  assert.deepEqual(group?.core.map(item => item.id.title), titles);
+  assert.ok(group?.gaps.some(gap => /complete CaseEdit form internals are not retested/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /consumer migration, backend behavior, release and human acceptance/.test(gap)));
+  assert.ok(group?.core.every(item => inventory.editorDrivers.required.some(required =>
+    required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
 });

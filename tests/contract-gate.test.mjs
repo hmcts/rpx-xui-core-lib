@@ -194,7 +194,7 @@ unitNames.push(
 );
 const addedLaneNames = {
   "refDataUnit": [
-    "reference data HTTP endpoints and encoded service-code parameter match the source",
+    "reference data preserves GET endpoints, populated responses and encoded service-code parameters",
     "reference data shares duplicate codes, retains input order and reuses successful cache",
     "reference data service-code errors return an empty fallback and retry on next use",
     "reference data direct region stream propagates errors and retries on a later subscription",
@@ -1118,7 +1118,9 @@ unitNames.push(...[
   "Activity polling public disposal closes before reentrant transport teardown",
   "Activity polling public disposal releases ownership even when transport teardown throws",
   "Activity polling public disposal keeps complete cleanup single-use before later unsubscribe",
-  "Activity polling public disposal keeps error cleanup single-use before later unsubscribe"
+  "Activity polling public disposal keeps error cleanup single-use before later unsubscribe",
+  "user select displays a full name and email label",
+  "user select filters one matching name and clears an empty query"
 ]);
 
 addedBrowserJourneys.push(

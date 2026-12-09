@@ -61,6 +61,7 @@ test('route Back remains a link and still emits its event', async ({ page }) => 
 
 test('main wrapper preserves content, title, banner, error and action contracts', async ({ page }) => {
   const wrapper = page.locator('xuilib-hmcts-main-wrapper').first();
+  await expect(wrapper.locator('.govuk-main-wrapper')).toBeVisible();
   await expect(wrapper.getByRole('heading', { level: 1, name: 'Case list' })).toBeVisible();
   await expect(wrapper.getByText('Projected organisation page')).toBeVisible();
 
