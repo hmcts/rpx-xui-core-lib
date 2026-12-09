@@ -14416,7 +14416,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other 43 active assertions in the pinned CaseEdit spec remain unassessed; consumer application integration, release and human acceptance remain separate gates."
+        "The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open."
       ]
     },
     {
