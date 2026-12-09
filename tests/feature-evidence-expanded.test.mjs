@@ -312,6 +312,32 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit collection writer maps permission journeys and leaves native-only gaps explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-collection-writer-permissions-and-retention');
+  const expected = [
+    ['playwright_tests/tests/collection-field.negative.spec.ts', 'f2acebf16a9c64b6ae082941e473f547a148d927b1a8a27e5133005da9bfdc25', 3],
+    ['playwright_tests/tests/collection-field.positive.spec.ts', '0efe5b5de3047358c8099d58246bf78b4a7042e8175de1eebb6b89256517b4fd', 4],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/collection-create-checker.service.spec.ts', 'd77aa8b6580b46e15e7bab7992a735778f20781afed0ad9695b961a632bd3ce1', 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts', '6dce9746af1e51eccc01da7e7a0e650158f3b72b02bc3fe09adb99c4e1c667d3', 26]
+  ];
+  for (const [path, hash, active] of expected) {
+    const sourcePath = String(path);
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group?.legacy.find(item => item.path === path);
+    assert.equal(record?.sourceSpecSha256, hash, sourcePath);
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, sourcePath);
+    assert.equal(source?.sourceSpecSha256, hash, sourcePath);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, sourcePath);
+  }
+  assert.equal(ledger.sources.toolkit.testFiles.find(item => item.path === expected[3][0])?.disposition, 'mapped');
+  assert.ok(group?.gaps.some(gap => /bottom-add scroll/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /focus target priority/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /null\/undefined initialization/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /update-right READONLY/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
+});
+
 test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');

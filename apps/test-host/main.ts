@@ -27,6 +27,7 @@ class ValidationGallery {
 const galleries: Array<{ matches: (path: string) => boolean; start: () => Promise<unknown> }> = [
   { matches: path => path === '/typed-fields', start: () => import('./typed-fields').then(({ startTypedFieldsGallery }) => startTypedFieldsGallery()) },
   { matches: path => path === '/collection-editor', start: () => import('./collection-editor').then(({ startCollectionEditorGallery }) => startCollectionEditorGallery()) },
+  { matches: path => path === '/collection-permissions', start: () => import('./collection-permissions').then(({ startCollectionPermissionsGallery }) => startCollectionPermissionsGallery()) },
   { matches: path => path === '/reference-writers', start: () => import('./reference-writers').then(({ startReferenceWritersGallery }) => startReferenceWritersGallery()) },
   { matches: path => path === '/service-messages', start: () => import('./service-messages').then(({ startServiceMessagesGallery }) => startServiceMessagesGallery()) },
   { matches: path => path === '/commonlib-primitives', start: () => import('./commonlib-primitives').then(({ startCommonLibPrimitivesGallery }) => startCommonLibPrimitivesGallery()) },
