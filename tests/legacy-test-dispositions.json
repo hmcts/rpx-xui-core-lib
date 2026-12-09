@@ -14353,10 +14353,10 @@
       ],
       "core": [
         { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Next" },
-        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex fields while retaining only flagged descendants on Next" },
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging clears hidden Complex descendants while keeping the flagged parent on Next" },
         { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Next" },
         { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden simple fields and retains the flagged value on Back" },
-        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex fields while retaining only flagged descendants on Back" },
+        { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging clears hidden Complex descendants while keeping the flagged parent on Back" },
         { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back" }
       ],
       "entryPoints": [

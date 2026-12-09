@@ -551,7 +551,7 @@ describe('CaseEdit navigation with real hidden-field purging', () => {
     await navigateWithRealHiddenFieldPurger('next', 'simple');
   });
 
-  it('purges hidden Complex fields while retaining only flagged descendants on Next', async () => {
+  it('clears hidden Complex descendants while keeping the flagged parent on Next', async () => {
     await navigateWithRealHiddenFieldPurger('next', 'complex');
   });
 
@@ -563,7 +563,7 @@ describe('CaseEdit navigation with real hidden-field purging', () => {
     await navigateWithRealHiddenFieldPurger('previous', 'simple');
   });
 
-  it('purges hidden Complex fields while retaining only flagged descendants on Back', async () => {
+  it('clears hidden Complex descendants while keeping the flagged parent on Back', async () => {
     await navigateWithRealHiddenFieldPurger('previous', 'complex');
   });
 
