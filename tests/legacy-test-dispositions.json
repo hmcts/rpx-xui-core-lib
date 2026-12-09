@@ -14423,7 +14423,7 @@
       ],
       "core": [
         { "lane": "editorUnit", "id": "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled" },
-        { "lane": "editorUnit", "id": "Case edit navigation and completion contract directly submits on a terminal page when event notes are null and summary is disabled" }
+        { "lane": "editorUnit", "id": "Case edit navigation and completion contract submits on a terminal page when event notes are null and summary is disabled" }
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
       "disposition": "reuse",
