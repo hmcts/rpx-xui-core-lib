@@ -434,8 +434,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-select/gov-uk-select.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All four pinned select spec scenarios map to the Core gov-select browser contract: the accessible select renders, its configured options and labels render, and choosing an option updates the reactive form. Error-message association is additionally covered by the shared GOV date/select browser scenario. Consumer acceptance remains pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-table/gov-uk-table.component.spec.ts",
@@ -2697,6 +2697,61 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "App-level coverage and consumer acceptance remain pending."
+      ]
+    },
+    {
+      "id": "common-gov-select-rendered-contract",
+      "family": "common",
+      "contract": "The GOV select renders its configured select and option labels and updates its reactive form value when a user selects an option.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-select/gov-uk-select.component.spec.ts",
+          "runner": "Jasmine TestBed spec at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "c84c6750911c42d7ce46fdcaa098ba77b0aee29fd073df5ed7fc6849e675494f",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should create",
+            "should have select element",
+            "should have option element",
+            "should have content of the option item label element"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "select changes the reactive form value",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "empty date and select messages never reference absent error elements",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/gov-select"],
+      "disposition": "redesign",
+      "rationale": "Core exposes the select through its current gov-select entry point and exercises it in the shared /gov-date host. The browser scenario verifies the accessible combobox, exact configured option labels and selected reactive-form value; the empty-message scenario checks the select does not retain a dangling error description. This maps the pinned four-case source spec without claiming identical Angular component shape.",
+      "evidence": [
+        "tests/browser/gov-date/gov-date.spec.mjs",
+        "apps/test-host/gov-date.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib GOV.UK controls maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consuming-application acceptance of GOV select behavior remains pending."
       ]
     },
     {
