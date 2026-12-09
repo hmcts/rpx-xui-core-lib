@@ -2191,8 +2191,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/definitions/definitions.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Three source cases exercise definition GET URL and case-type/jurisdiction values. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/document-management/document-management.service.spec.ts",
@@ -2200,8 +2200,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/draft/draft.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Eight source cases exercise create, update, view, delete and error reporting for each operation. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/error/error-notifier.service.spec.ts",
@@ -2254,8 +2254,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/jurisdiction/jurisdiction.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both source cases exercise exact PRD POST endpoints and request bodies. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
@@ -2289,8 +2289,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Five source cases exercise profile request and value, replay, shared in-flight request and cache clearing. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
@@ -2343,8 +2343,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/workbasket/workbasket-input-filter.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both source cases exercise case-type workbasket inputs, URL and response values. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/test/mock-field-label.pipe.spec.ts",
@@ -16093,6 +16093,158 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-case-service-request-and-state",
+      "family": "toolkit",
+      "contract": "Case definitions and judicial lookups use the host HTTP chain; draft operations, profile cache and workbasket fields preserve source request and response behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/definitions/definitions.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "50b8a54a85cbdb2173d6bb10ca75985060c0d2c6f0239f5856ddaedcdb3100a8",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "gets case types by jurisdiction and access",
+            "returns the case types from the service response",
+            "returns the jurisdiction list from the service response"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/draft/draft.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "46b32526d4879759898ccda3ee0f53ca25d6b1890f9c87b2565166d105872a24",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "create returns the draft and sends the expected request",
+            "create publishes and rethrows the failure",
+            "update normalises the draft ID and returns the draft",
+            "update publishes and rethrows the failure",
+            "view returns the case and sends the expected request",
+            "view publishes and rethrows the failure",
+            "delete sends the expected request",
+            "delete publishes and rethrows the failure"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/jurisdiction/jurisdiction.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "23bac57c6ebcf343a426cf459a099be09c45395c0e103677b076dae86f026867",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "searches for judicial users using a search term and service code",
+            "searches for judicial users using personal codes"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "e99ae0cf61e1b18d5cddba7ba97b9edb548d6cbb371f288e883fef1880764e14",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "gets the server profile with the requested URL and headers",
+            "returns the server profile",
+            "replays the result without a second request",
+            "shares an in-flight request between subscribers",
+            "clears cache and makes a fresh request"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/workbasket/workbasket-input-filter.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "e5af023999a8132c274036679ba7cdc25c69dd51c106167f8d3306b42bc73a05",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "gets workbasket inputs from the selected case type",
+            "returns mapped workbasket input records"
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/definitions",
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake uses the host HTTP chain for both read-access jurisdictions and the requested case types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake posts the judicial-user name and service code through the host HTTP chain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake posts judicial-user personal codes in source order through the host HTTP chain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity creates a draft with the expected endpoint, body, and media type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity updates a draft with its normalized identifier and update media type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity reads and deletes using the normalized draft identifier and operation media types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity records and rethrows the original error for each draft operation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WorkbasketInputFilterService Toolkit parity requests the selected case type using the legacy URL and media type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WorkbasketInputFilterService Toolkit parity maps response labels and optional display context onto the field values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WorkbasketInputFilterService Toolkit parity rejects an older response after a newer jurisdiction or case type request starts"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The native Core tests cover 20 active pinned cases. Draft errors are tested for all four operations, profile checks cover shared in-flight and replay behavior, and judicial lookup proves exact routing and request bodies through Angular HTTP with a host interceptor. Workbasket proof includes response projection and stale request rejection.",
+      "owner": {
+        "role": "Toolkit case-service maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Native tests use synthetic responses. Actual CCD and PRD requests and consumer deployment remain open."
       ]
     }
   ]

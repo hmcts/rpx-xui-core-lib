@@ -147,6 +147,33 @@ describe('Case filter intake', () => {
     await expect(caseTypes).resolves.toEqual([open]);
   });
 
+  it('posts the judicial-user name and service code through the host HTTP chain', async () => {
+    const service = TestBed.inject(JurisdictionService);
+    const response = [{ personalCode: 'JU-101', fullName: 'Synthetic Judge' }];
+    const users = firstValueFrom(service.searchJudicialUsers('Example', 'TEST-SERVICE'));
+
+    const request = http.expectOne('api/prd/judicial/getJudicialUsersSearch');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.headers.get('X-Definition-Host')).toBe('fixture');
+    expect(request.request.body).toEqual({ searchString: 'Example', serviceCode: 'TEST-SERVICE' });
+    request.flush(response);
+    await expect(users).resolves.toEqual(response);
+  });
+
+  it('posts judicial-user personal codes in source order through the host HTTP chain', async () => {
+    const service = TestBed.inject(JurisdictionService);
+    const codes = ['JU-102', 'JU-101'];
+    const response = [{ personalCode: 'JU-102' }, { personalCode: 'JU-101' }];
+    const users = firstValueFrom(service.searchJudicialUsersByPersonalCodes(codes));
+
+    const request = http.expectOne('api/prd/judicial/searchJudicialUserByPersonalCodes');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.headers.get('X-Definition-Host')).toBe('fixture');
+    expect(request.request.body).toEqual({ personal_code: codes });
+    request.flush(response);
+    await expect(users).resolves.toEqual(response);
+  });
+
   it('propagates a definition transport error through the host HTTP handler', async () => {
     const fixture = renderIntake();
     const intake = fixture.debugElement.query(By.directive(CreateCaseFiltersComponent));
