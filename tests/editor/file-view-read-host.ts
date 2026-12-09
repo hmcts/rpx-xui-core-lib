@@ -96,6 +96,31 @@ function persistDocuments(data: CategoriesAndDocuments): void {
   sessionStorage.setItem(DOCUMENTS_KEY, JSON.stringify(data));
 }
 
+function applyDocumentMove(attributePath: string, newCategory: string): void {
+  const data = readDocuments();
+  const flatten = (categories: CaseFileViewCategory[]): CaseFileViewCategory[] => categories.flatMap(item => [
+    item,
+    ...flatten(item.sub_categories ?? [])
+  ]);
+  const categories = flatten(data.categories ?? []);
+  const source = categories.find(item => item.documents?.some(document => document.attribute_path === attributePath));
+  const destination = categories.find(item => item.category_id === newCategory);
+  if (!source || !destination) {
+    throw new Error(`Cannot move case document ${attributePath} to category ${newCategory}`);
+  }
+
+  const documentIndex = source.documents.findIndex(document => document.attribute_path === attributePath);
+  if (documentIndex < 0) {
+    throw new Error(`Cannot find case document ${attributePath} in its source category`);
+  }
+  const [document] = source.documents.splice(documentIndex, 1);
+  if (!document) {
+    throw new Error(`Cannot remove case document ${attributePath} from its source category`);
+  }
+  destination.documents = [...(destination.documents ?? []), document];
+  persistDocuments(data);
+}
+
 export async function createFileViewReadHost(): Promise<void> {
   TestBed.resetTestingModule();
   const windowActions: FileViewWindowAction[] = [];
@@ -114,6 +139,7 @@ export async function createFileViewReadHost(): Promise<void> {
       const moves = JSON.parse(sessionStorage.getItem(DOCUMENT_MOVES_KEY) ?? '[]');
       moves.push({ caseId, caseVersion, attributePath, newCategory });
       sessionStorage.setItem(DOCUMENT_MOVES_KEY, JSON.stringify(moves));
+      applyDocumentMove(attributePath, newCategory);
       return of(true);
     }
   };
