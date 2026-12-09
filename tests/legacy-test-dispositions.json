@@ -93,8 +93,8 @@
           "path": "e2e/src/lifecycle.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
-          "caseInventory": { "active": 10, "skipped": 0 },
-          "rationale": "Two feature-toggle lifecycle assertions are linked to Core unit and browser evidence; eight other source journeys remain unmapped. See common-feature-toggle-render-lifecycle."
+          "caseInventory": { "active": 17, "skipped": 0 },
+          "rationale": "Two feature-toggle lifecycle assertions are linked to Core unit and browser evidence; fifteen other source journeys remain unmapped. See common-feature-toggle-render-lifecycle."
         },
         {
           "path": "e2e/src/lookups.negative.spec.ts",
@@ -9151,7 +9151,7 @@
           "path": "e2e/src/lifecycle.spec.ts",
           "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
-          "caseInventory": { "active": 10, "skipped": 0 },
+          "caseInventory": { "active": 17, "skipped": 0 },
           "scenarios": [
             "L2 repeated enable retains the feature view and re-enabling after disable recreates it once",
             "L2 rebinding follows only the new feature key without stale content"
@@ -9196,7 +9196,7 @@
       "owner": { "role": "CommonLib feature-toggle maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Eight of ten source journeys remain unmapped, including service-message behavior, role/date filtering, cookie isolation and standalone-message output.",
+        "Fifteen of seventeen source journeys remain unmapped, including service-message behavior, role/date filtering, cookie isolation and standalone-message output.",
         "Consumer provider wiring and human acceptance remain separate gates."
       ]
     },

@@ -27,9 +27,9 @@ test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journe
 
   assert.equal(source?.disposition, 'mapped');
   assert.equal(source?.sourceSpecSha256, expectedHash);
-  assert.deepEqual(source?.caseInventory, { active: 10, skipped: 0 });
+  assert.deepEqual(source?.caseInventory, { active: 17, skipped: 0 });
   assert.equal(legacy?.sourceSpecSha256, expectedHash);
-  assert.deepEqual(legacy?.caseInventory, { active: 10, skipped: 0 });
+  assert.deepEqual(legacy?.caseInventory, { active: 17, skipped: 0 });
   assert.deepEqual(legacy?.scenarios, mappedScenarios);
   assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), mappedScenarios);
   for (const id of [
@@ -37,7 +37,7 @@ test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journe
     'directive ignores previous feature emissions after rebinding and releases subscriptions'
   ]) assert.ok(inventory.featureToggleUnit.required.includes(id), `missing native contract: ${id}`);
   assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === 'feature directive retains view state on repeated enable and recreates the view after disable'));
-  assert.ok(group.gaps.some(gap => /eight of ten/i.test(gap)));
+  assert.ok(group.gaps.some(gap => /fifteen of seventeen/i.test(gap)));
 });
 
 test('CommonLib spinner and loading lifecycle mappings preserve their partial source scope', () => {
