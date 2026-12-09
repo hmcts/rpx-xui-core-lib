@@ -2387,7 +2387,7 @@
           "disposition": "mapped",
           "sourceSpecSha256": "fea0cb970d75338308e90f237f5cfcce10acd47ed0d0cacdfc67992efc49f8c8",
           "caseInventory": { "active": 9, "skipped": 0 },
-          "rationale": "This group maps four source assertions: singleton export truthiness, auth-module export names, and default-authenticate behavior with authenticated and unauthenticated requests. The existing event/import group maps the unknown-import and proxyEvents assertions. The separate middleware-bootstrap candidate maps configure ordering, importer dispatch and session exports, but is not included in this branch; the full source file remains partially reconciled until that slice is integrated."
+          "rationale": "The 9 active assertions are cross-referenced across three scoped groups: this group maps singleton export truthiness, auth-module export names, and default-authenticate behavior with authenticated and unauthenticated requests; the event/import group maps unknown middleware rejection and proxyEvents; the companion middleware-bootstrap slice maps configure ordering, importer dispatch and session exports. This scenario-level crosswalk does not certify external provider behavior, deployed middleware, or consumer acceptance."
         },
         {
           "path": "src/common/util/arrayPatternMatch.spec.ts",
@@ -5962,16 +5962,16 @@
         "@hmcts/rpx-xui-core-lib/node/server"
       ],
       "disposition": "reuse",
-      "rationale": "Core's required Node tests directly assert the same four outcomes. The auth import checks namespace exports only; the two fallback-auth cases instantiate XuiNode without configured middleware. In the inspected consumer checkouts, MC/Webapp, MO and AO still depend on @hmcts/rpx-xui-node-lib (versions 2.30.26, 2.30.34 and 2.30.16) and configure its middleware; MO and AO also expose xuiNode.authenticate. Thus these Core unit tests do not certify the configured external OIDC/S2S providers, real session persistence, or consumer adoption.",
+      "rationale": "Core's required Node tests directly assert the same four outcomes. The auth import checks namespace exports only; the two fallback-auth cases instantiate XuiNode without configured middleware. At the SSH-verified current master pins for MC/Webapp (2e6ce84d01204f058a7bc4d79ef732005519f147), MO (110265f6990611372540217d382852277cbcbe83) and AO (1bac2fcf2675a45eb58214c7fd1e85a1bae2c37e), all three declare and lock @hmcts/rpx-xui-node-lib 2.30.36 and configure its middleware; MO and AO also expose xuiNode.authenticate. None declares or imports the Core Node entry at those pins. Thus these Core unit tests do not certify the configured external OIDC/S2S providers, real session persistence, or consumer adoption.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/models/xuiNode.class.spec.ts",
         "projects/core-lib/node/server/common/models/xuiNode.class.ts",
         "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts",
         "projects/core-lib/node/server/auth/index.ts",
         "projects/core-lib/node/server/session/index.ts",
-        "rpx-xui-webapp@ffedc9fad762 (local): api/auth/index.ts and api/application.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.26",
-        "rpx-xui-manage-organisations@772e08f997c7 (local): api/auth/index.ts and api/lib/middleware/auth.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.34",
-        "rpx-xui-approve-org@a382870ef813 (local): api/application.ts and api/routes.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.16"
+        "rpx-xui-webapp@2e6ce84d01204f058a7bc4d79ef732005519f147 (SSH-verified master): package.json, yarn.lock, api/auth/index.ts, api/application.ts",
+        "rpx-xui-manage-organisations@110265f6990611372540217d382852277cbcbe83 (SSH-verified master): package.json, yarn.lock, api/auth/index.ts, api/lib/middleware/auth.ts, api/application.ts",
+        "rpx-xui-approve-org@1bac2fcf2675a45eb58214c7fd1e85a1bae2c37e (SSH-verified master): package.json, yarn.lock, api/application.ts, api/routes.ts, api/auth/index.ts"
       ],
       "owner": {
         "role": "Node middleware capability maintainer and SDET",
