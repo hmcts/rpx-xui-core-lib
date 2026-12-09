@@ -51,8 +51,10 @@
         },
         {
           "path": "e2e/src/advanced-filter.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511",
+          "caseInventory": { "active": 12, "skipped": 0 },
+          "rationale": "Scenario-level mappings are recorded in common-advanced-filter-rendered-parity. Two source cases now have direct visibility and persisted-value contracts. The source session-isolation case remains assigned to the separate #269 GenericFilter session change; this branch does not duplicate that work."
         },
         {
           "path": "e2e/src/app.spec.ts",
@@ -16171,6 +16173,77 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-advanced-filter-rendered-parity",
+      "family": "common",
+      "contract": "Advanced Filter conditional field visibility, validation, persistence, selection, grouping, and reset behavior are mapped to required Core browser contracts.",
+      "legacy": [
+        {
+          "path": "e2e/src/advanced-filter.spec.ts",
+          "runner": "Playwright browser suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source tests inventoried, not executed in this task)",
+          "sourceSpecSha256": "9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511",
+          "caseInventory": { "active": 12, "skipped": 0 },
+          "scenarios": [
+            "conditional detail is shown only while its controlling radio enables it",
+            "conditional detail persists with its controlling value after submission",
+            "session settings reload while another session or key inherits nothing",
+            "advanced filter — conditional requiredness emits an error and blocks persistence until corrected or hidden",
+            "advanced filter — local settings reload for the same owner hash and reject another owner in the same context",
+            "advanced filter — select all persists its aggregate key and deselection leaves only the selected category",
+            "advanced filter — exceeding one selected category displays an error and blocks persistence until corrected",
+            "advanced filter — required text and email reject empty and malformed values before persisting valid input",
+            "advanced filter — grouped skills are sorted and filtered by the selected service",
+            "advanced filter — nested selected skill survives adding a service and reloading",
+            "advanced filter — memory settings update the current host and expire on reload",
+            "advanced filter — explicit cancel restores configured text defaults after applying different values"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter conditional detail follows its controlling radio visibility", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter conditional submission persists its controlling value with the detail", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter conditional detail becomes required only when enabled", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter session persistence restores a changed selection after reload", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter local persistence is isolated when the owner changes", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter select-all persists concrete keys and supports deselection", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter maximum selection reports a field error and does not persist invalid values", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter required text and email reject invalid input before saving valid values", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter grouped skills are restricted to the selected service", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter nested skills retain selected identity when a service is added", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter memory persistence does not survive a reload", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "advanced filter cancel restores defaults and clear removes persisted state", "file": "tests/browser/generic-filter/advanced-filter.spec.mjs" } }
+      ],
+      "scenarioMappings": [
+        { "legacy": "conditional detail is shown only while its controlling radio enables it", "core": { "lane": "browser", "id": "advanced filter conditional detail follows its controlling radio visibility" } },
+        { "legacy": "conditional detail persists with its controlling value after submission", "core": { "lane": "browser", "id": "advanced filter conditional submission persists its controlling value with the detail" } },
+        { "legacy": "session settings reload while another session or key inherits nothing", "core": { "lane": "browser", "id": "advanced filter session persistence restores a changed selection after reload" }, "coverage": "partial; alternate session key and independent browser context are covered by the separate #269 change, not this branch" },
+        { "legacy": "advanced filter — conditional requiredness emits an error and blocks persistence until corrected or hidden", "core": { "lane": "browser", "id": "advanced filter conditional detail becomes required only when enabled" } },
+        { "legacy": "advanced filter — local settings reload for the same owner hash and reject another owner in the same context", "core": { "lane": "browser", "id": "advanced filter local persistence is isolated when the owner changes" }, "coverage": "partial; Core checks owner separation but does not compare source localStorage payload shape" },
+        { "legacy": "advanced filter — select all persists its aggregate key and deselection leaves only the selected category", "core": { "lane": "browser", "id": "advanced filter select-all persists concrete keys and supports deselection" } },
+        { "legacy": "advanced filter — exceeding one selected category displays an error and blocks persistence until corrected", "core": { "lane": "browser", "id": "advanced filter maximum selection reports a field error and does not persist invalid values" }, "coverage": "partial; correction after error is not asserted by the current Core contract" },
+        { "legacy": "advanced filter — required text and email reject empty and malformed values before persisting valid input", "core": { "lane": "browser", "id": "advanced filter required text and email reject invalid input before saving valid values" }, "coverage": "partial; source reloads and checks the valid values after persistence" },
+        { "legacy": "advanced filter — grouped skills are sorted and filtered by the selected service", "core": { "lane": "browser", "id": "advanced filter grouped skills are restricted to the selected service" }, "coverage": "partial; Core checks filtering and selected value but not initial group ordering" },
+        { "legacy": "advanced filter — nested selected skill survives adding a service and reloading", "core": { "lane": "browser", "id": "advanced filter nested skills retain selected identity when a service is added" } },
+        { "legacy": "advanced filter — memory settings update the current host and expire on reload", "core": { "lane": "browser", "id": "advanced filter memory persistence does not survive a reload" } },
+        { "legacy": "advanced filter — explicit cancel restores configured text defaults after applying different values", "core": { "lane": "browser", "id": "advanced filter cancel restores defaults and clear removes persisted state" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/generic-filter", "@hmcts/rpx-xui-core-lib/ui/filter-state"],
+      "disposition": "reuse",
+      "rationale": "This is behavior cross-reference evidence, not a count-based parity claim. The two conditional-field behaviors had no direct required browser contract and are added here. Session isolation is deliberately left to #269. Several other source scenarios remain partial as stated in scenarioMappings; they are not described as exact assertions.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The session source scenario's alternate key and independent context checks are assigned to #269 and are not in this branch.",
+        "Source requires correction after max-selection validation, exact grouped option order, valid text/email values after reload, and configured text defaults on cancel; the current Core contracts do not assert all those source details.",
+        "This covers local gallery rendering only; CommonLib/Core token identity, MC query parameter wiring and application acceptance remain separate gates."
       ]
     }
   ]

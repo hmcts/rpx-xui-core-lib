@@ -1724,6 +1724,18 @@
       },
       {
         "projectName": "chromium",
+        "title": "advanced filter conditional detail follows its controlling radio visibility",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "advanced filter conditional submission persists its controlling value with the detail",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "advanced filter grouped skills are restricted to the selected service",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
