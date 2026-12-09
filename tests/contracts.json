@@ -134,6 +134,8 @@
       "SelectedCaseListComponent stops listening to shared state when destroyed",
       "SelectedCaseConfirmComponent stops listening to shared state when destroyed",
       "selected case actions use the same state and forward emitted changes",
+      "selected case canCancel allows cancelling a pending share",
+      "selected case canCancel allows cancelling a pending unshare",
       "list forwards selection and confirmation displays pending changes only",
       "ShareCaseComponent releases the host state subscription",
       "ShareCaseConfirmComponent releases the host state subscription",
@@ -212,6 +214,7 @@
       "single location selection commits immediately, survives submission and clears on typing",
       "removing Select All clears the service form and emits exactly once after the form and tags update",
       "service defaults, replacement of All and removal use the configured option objects",
+      "FindService leaves the selected services unchanged when the removed option is absent",
       "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
       "search service filters by unselected key and case-insensitive label and emits the configured option",
       "Capitalize lowers the input and capitalizes only the first character",
@@ -2023,7 +2026,43 @@
       },
       {
         "projectName": "chromium",
-        "title": "search results gallery translates every column heading while keeping case values unchanged",
+        "title": "search results gallery translates the Text heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Number heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Date heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the DateTime heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Complex heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the Label heading while keeping case values unchanged",
+        "feature": "search-results",
+        "file": "tests/browser/search-results/search-results.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "search results gallery translates the FixedList heading while keeping case values unchanged",
         "feature": "search-results",
         "file": "tests/browser/search-results/search-results.spec.mjs"
       },
@@ -4115,6 +4154,7 @@
       "Event completion migration contract preserves first-page navigation and the invalid-page alert",
       "Case editor submission data contract reports a failed review-page navigation with the original error",
       "Case editor submission data contract reports failed confirmation navigation without resubmitting an accepted event",
+      "Case editor submission data contract emits the submitted event when an accepted callback response has no confirmation data",
       "Editor error summary accessibility renders generic and detailed event errors while suppressing the generic fallback for callback errors or warnings",
       "Editor error summary accessibility associates one heading for each generic or callback viewer error branch",
       "Condition parser migration contract matches multi-select values using the existing code-unit ordering",
