@@ -15,6 +15,7 @@ export function inspectTinyValidatorApplicationGraph(directory, statsPath = join
   const stats = JSON.parse(readFileSync(statsPath, 'utf8'));
   const initial = applicationInitial(stats, code, '/validator-main.ts');
   const outputs = applicationModules(stats);
+  for (const file of files) assert.ok(outputs.has(file), `Missing builder module evidence for emitted chunk: ${file}`);
   const moduleSources = new Map([...outputs].filter(([file]) => code.has(file)));
   assert.ok(moduleSources.size > 0, 'Missing tiny validator builder module evidence');
   const retained = [...moduleSources.values()].flatMap(sources => [...sources]);

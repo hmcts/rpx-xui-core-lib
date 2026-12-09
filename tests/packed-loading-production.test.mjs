@@ -142,6 +142,18 @@ test('tiny validator application graph requires only the Forms validator in init
   assert.throws(() => inspectTinyValidatorApplicationGraph(directory, statsPath), /unrelated Core entries/);
 });
 
+test('tiny validator application graph rejects emitted JavaScript without builder stats', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'tiny-validator-application-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  writeFileSync(join(directory, 'main.js'), 'export const valid=1;');
+  writeFileSync(join(directory, 'unreported.js'), 'export const unreported=1;');
+  const statsPath = join(directory, 'stats.json');
+  writeFileSync(statsPath, JSON.stringify({ outputs: {
+    'main.js': { entryPoint: 'loading-host/validator-main.ts', inputs: { [owners.validation]: { bytesInOutput: 9 } } },
+  } }));
+  assert.throws(() => inspectTinyValidatorApplicationGraph(directory, statsPath), /Missing builder module evidence for emitted chunk: unreported\.js/);
+});
+
 test('production graph rejects missing stats, emitted chunks and source maps', t => {
   const { directory } = fixture(t);
   const stats = join(directory, 'stats.json');
