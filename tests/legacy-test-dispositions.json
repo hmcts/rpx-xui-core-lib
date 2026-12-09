@@ -1393,8 +1393,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; source-to-Core mapping is assertion-level and partial in toolkit-case-flag-selection-native-crosswalk.",
+          "sourceSpecSha256": "be9f1590cec9c11130af07ca9f0fd87e66058f531c1058f7996bf9bfb8ac8da2",
+          "caseInventory": {
+            "active": 23,
+            "skipped": 1
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-location/select-flag-location.component.spec.ts",
@@ -1403,8 +1408,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; source-to-Core mapping is assertion-level and partial in toolkit-case-flag-selection-native-crosswalk.",
+          "sourceSpecSha256": "94acff45f75400affb40ebb2beb3b32bc6bcea8011ab65f4ca039b9665bdd7c8",
+          "caseInventory": {
+            "active": 39,
+            "skipped": 2
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts",
@@ -1442,8 +1452,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; source-to-Core mapping is assertion-level and partial in toolkit-case-flag-selection-native-crosswalk.",
+          "sourceSpecSha256": "e756afb8b6a45dbd14e0b931786a919f88cb408ec6db45eee19118fdba671968",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts",
@@ -16879,6 +16894,639 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Partial formatted case/party/child variants are recorded per source case. Synthetic translation and target-application acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-selection-native-crosswalk",
+      "family": "toolkit",
+      "contract": "Pinned Toolkit flag-type, interpreter and priority native tests have only partial assertion-level counterparts in required Core editor-unit tests.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "94acff45f75400affb40ebb2beb3b32bc6bcea8011ab65f4ca039b9665bdd7c8",
+          "caseInventory": {
+            "active": 39,
+            "skipped": 2
+          },
+          "scenarios": [
+            "should create component",
+            "should set selected flag type if radio button selected for \"Other\"",
+            "should set selected flag type if radio button selected but not for \"Other\"",
+            "should not display \"Other\" flag type if user is external",
+            "should emit to parent if the validation succeeds and a parent flag type is selected",
+            "should emit to parent if the validation succeeds and a non-parent flag type is selected",
+            "should emit \"flag comments optional\" event to parent if comments for the selected flag type are optional",
+            "should not emit \"flag comments optional\" event to parent if an intermediate (non-child) flag type is selected",
+            "should not emit \"flag comments optional\" event to parent if comments for the selected flag type are mandatory",
+            "should fail validation if no flag type is selected",
+            "should fail if a flag type with children is selected and then no option is selected on next screen",
+            "should fail validation if \"Other\" flag type selected and description not entered",
+            "should fail validation if \"Other\" flag type selected and description entered is more than 80 characters",
+            "should load the list of child flag types and reset current selection if selected flag type is a parent",
+            "should retrieve the list of flag types for the specified HMCTS Service ID",
+            "should retrieve the list of flag types for the specified case type ID",
+            "should retrieve the list of flag types for the specified jurisdiction if lookup by case type ID failed",
+            "should retrieve the list of party-level flag types if selected flags location is of type \"Party\"",
+            "should retrieve the list of case-level flag types if selected flags location is of type \"Case\"",
+            "should set an error condition if an error occurs retrieving the list of flag types",
+            "should unsubscribe from any Observables when the component is destroyed",
+            "should subscribe to the valueChanges of flagTypeControlName controland on new value it should clear descriptionControl value,clear languageSearchTerm, clear manualLanguageEntry and empty cachedPath",
+            "should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh",
+            "should set flag selection title using the stored English value for a flag name if none is available in Welsh",
+            "should not change flag selection title if the user changes flag type selection but does not click \"Next\"",
+            "should change flag selection title if the user has previously selected a flag type and changes the page language",
+            "should not display flag visibility checkbox for support request (external user)",
+            "should not display flag visibility checkbox for case-level flag",
+            "should display flag visibility checkbox for party-level flag if Case Flags v2.1 is enabled",
+            "should not display flag visibility checkbox for party-level flag if Case Flags v2.1 is not enabled",
+            "should set the correct FormControl value when the flag visibility checkbox is checked",
+            "should call super next method when errorMessages length is 0",
+            "should not call super next method when errorMessages length is not 0",
+            "should call super.previous when subJourneyIndex is less than or equal to 0",
+            "should not call super.previous when subJourneyIndex is greater than 0",
+            "should handle previous flag type selection correctly when path > 1",
+            "should handle previous flag type selection correctly when path == 1",
+            "should set the flagTypes property correctly",
+            "should set the cachedFlagType property correctly"
+          ],
+          "skippedScenarios": [
+            "should emit to parent with a list of values if a flag type that has a list of values is selected",
+            "should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "be9f1590cec9c11130af07ca9f0fd87e66058f531c1058f7996bf9bfb8ac8da2",
+          "caseInventory": {
+            "active": 23,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should create component",
+            "should show \"Enter the language\" text input if \"Enter the language manually\" checkbox is checked",
+            "should show three languages in the selection panel if \"fre\" (for French) is typed in the language search box",
+            "should show \"No results found\" if \"ffr\" is typed in the language search box and the page language selection is English",
+            "should show three languages if \"ffr\" is typed in the language search box and the page language selection is Welsh",
+            "should show \"No results found\" if \"fre\" is typed in the language search box and the page language selection is Welsh",
+            "should show one language in the selection panel if \"eng\" (for English) is typed in the language search box",
+            "should show the English value for a language if there is no Welsh value and the page language selection is Welsh",
+            "should show \"No results found\" in the selection panel if \"ger\" (for German) is typed in the language search box",
+            "should not show the language selection panel if fewer than three characters are typed in the language search box",
+            "should show an error message on clicking \"Next\" if no language has been selected",
+            "should show an error message on clicking \"Next\" if \"Enter the language manually\" is checked and no language is entered",
+            "should show an error message if \"Enter the language manually\" is checked and language entry exceeds 80-character limit",
+            "should not show an error message if \"Enter the language manually\" is checked and language entry equals 80-character limit",
+            "should show an error message if both a language has been selected and a language has been entered manually",
+            "should clear the value for the manual language entry FormControl if \"Enter the language manually\" is unchecked",
+            "should show the page title (i.e. flag type name) using the stored Welsh value if the selected language is Welsh",
+            "should show the page title using the stored English value if the selected language is Welsh but no Welsh value exists",
+            "should show the page title using the stored Welsh value if the selected language is English but no English value exists",
+            "should switch between English and Welsh displays of the page title when the page language selection is changed",
+            "should call onNext method when next is called",
+            "should call super next method when errorMessages length is 0",
+            "should not call super next method when errorMessages length is not 0"
+          ],
+          "skippedScenarios": [
+            "should show the correct page title and hint text depending on whether the flag type is sign language or not"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "e756afb8b6a45dbd14e0b931786a919f88cb408ec6db45eee19118fdba671968",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should place active PVP flags first within a single party",
+            "should place the only active PVP party before non-PVP parties",
+            "should keep stable order among multiple active PVP parties and among non-PVP parties",
+            "should not prioritise inactive PVP flags within a party",
+            "should prioritise parties with active PVP over parties with only inactive PVP",
+            "should keep single-party no-flags scenario unchanged",
+            "should keep multi-party no-flags scenarios unchanged",
+            "should order non-active-PVP flags by creation date descending within a party",
+            "should keep party ordering unchanged while sorting each party by creation date",
+            "should place active PVP first and then sort remaining flags by creation date descending",
+            "should treat PF0021 as the only PVP source-of-truth flagCode and active status as the priority condition",
+            "should return false for unsupported field types in hasActivePvpFlagInCaseFields",
+            "should find an active PF0021 flag in nested complex fields in hasActivePvpFlagInCaseFields",
+            "should detect active PF0021 in details not wrapped in value objects in hasActivePvpFlagInCaseFields"
+          ],
+          "skippedScenarios": []
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract filters Other from external flag types and restores the root path on Previous"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract emits the flag-type validation contract when no flag type is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts distinguishes a missing external support type from a missing child option"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract loads children for a selected parent and emits its current subjourney state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract handles the back button for the start page and the flag-type subjourney boundary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manual language entry re-entry restores the checked toggle and input value when the language page is recreated"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter selection requires an option even when the search text matches exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter selection keeps manual entry separate from search text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract puts active PVP flags first and sorts all remaining flags newest first"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract prioritises parties with active PVP flags and retains their original flag list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract recognises only the configured PVP code and active status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract finds direct flags fields and excludes flag launchers and empty fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract recurses into nested complex values and safely rejects empty or malformed complex data"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/flags-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Cross-reference of three Toolkit native specs pinned at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a: select flag type 39 active/2 skipped; search language interpreter 23 active/1 skipped; PVP priority 14 active/0 skipped. Exact source case names are recorded, with only matches to existing required Core contracts marked mapped. No additional Core product/tests are added.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+        "tests/editor/case-flag-component-coverage-slice.spec.ts",
+        "tests/editor/flag-write.spec.ts",
+        "tests/editor/flag-wizard.spec.ts",
+        "tests/editor/flag-language-manual-state.spec.ts",
+        "tests/editor/case-flag-priority.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-flag capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "SelectFlagType: unmapped active source cases cover radio rendering/selection and output events, comments-optional behavior, party-level lookup, visibility checkbox conditions/value, bilingual title updates and remaining parent/leaf navigation branches. Two upstream cases remain skipped: list-of-values emission and cached-title-on-next.",
+        "SearchLanguageInterpreter: current Core tests do not prove source search-result counts/order for English/Welsh queries, no-results behavior, three-character threshold, manual-language 80-character boundary, all title/fallback variants or sign-language-specific title/hint. The one disabled title/hint source case remains skipped. Manual-entry UI/state is represented only partially by mapped writer-level tests.",
+        "PVP priority: current Core tests cover code/status detection, active-flag prioritisation, direct/nested/collection field discovery and basic party prioritisation. They do not prove stable ordering among multiple active or non-active parties, unchanged ordering for single/multi-party no-flag inputs, or all per-party stable-sort cases.",
+        "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
+      ],
+      "sourceCaseCrosswalk": [
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should create component",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set selected flag type if radio button selected for \"Other\"",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set selected flag type if radio button selected but not for \"Other\"",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not display \"Other\" flag type if user is external",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract filters Other from external flag types and restores the root path on Previous"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should emit to parent if the validation succeeds and a parent flag type is selected",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should emit to parent if the validation succeeds and a non-parent flag type is selected",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should emit \"flag comments optional\" event to parent if comments for the selected flag type are optional",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not emit \"flag comments optional\" event to parent if an intermediate (non-child) flag type is selected",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not emit \"flag comments optional\" event to parent if comments for the selected flag type are mandatory",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should fail validation if no flag type is selected",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract emits the flag-type validation contract when no flag type is selected"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should fail if a flag type with children is selected and then no option is selected on next screen",
+          "status": "mapped",
+          "coreId": "Case flag type selection contracts distinguishes a missing external support type from a missing child option"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should fail validation if \"Other\" flag type selected and description not entered",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should fail validation if \"Other\" flag type selected and description entered is more than 80 characters",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should load the list of child flag types and reset current selection if selected flag type is a parent",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract loads children for a selected parent and emits its current subjourney state"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should retrieve the list of flag types for the specified HMCTS Service ID",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should retrieve the list of flag types for the specified case type ID",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should retrieve the list of flag types for the specified jurisdiction if lookup by case type ID failed",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should retrieve the list of party-level flag types if selected flags location is of type \"Party\"",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should retrieve the list of case-level flag types if selected flags location is of type \"Case\"",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set an error condition if an error occurs retrieving the list of flag types",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should unsubscribe from any Observables when the component is destroyed",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should subscribe to the valueChanges of flagTypeControlName controland on new value it should clear descriptionControl value,clear languageSearchTerm, clear manualLanguageEntry and empty cachedPath",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set flag selection title using the stored English value for a flag name if none is available in Welsh",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not change flag selection title if the user changes flag type selection but does not click \"Next\"",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should change flag selection title if the user has previously selected a flag type and changes the page language",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not display flag visibility checkbox for support request (external user)",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not display flag visibility checkbox for case-level flag",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should display flag visibility checkbox for party-level flag if Case Flags v2.1 is enabled",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not display flag visibility checkbox for party-level flag if Case Flags v2.1 is not enabled",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set the correct FormControl value when the flag visibility checkbox is checked",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should call super next method when errorMessages length is 0",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not call super next method when errorMessages length is not 0",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should call super.previous when subJourneyIndex is less than or equal to 0",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should not call super.previous when subJourneyIndex is greater than 0",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should handle previous flag type selection correctly when path > 1",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should handle previous flag type selection correctly when path == 1",
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract handles the back button for the start page and the flag-type subjourney boundary"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set the flagTypes property correctly",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should set the cachedFlagType property correctly",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should create component",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show \"Enter the language\" text input if \"Enter the language manually\" checkbox is checked",
+          "status": "mapped",
+          "coreId": "Manual language entry re-entry restores the checked toggle and input value when the language page is recreated"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show three languages in the selection panel if \"fre\" (for French) is typed in the language search box",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show \"No results found\" if \"ffr\" is typed in the language search box and the page language selection is English",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show three languages if \"ffr\" is typed in the language search box and the page language selection is Welsh",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show \"No results found\" if \"fre\" is typed in the language search box and the page language selection is Welsh",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show one language in the selection panel if \"eng\" (for English) is typed in the language search box",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show the English value for a language if there is no Welsh value and the page language selection is Welsh",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show \"No results found\" in the selection panel if \"ger\" (for German) is typed in the language search box",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should not show the language selection panel if fewer than three characters are typed in the language search box",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show an error message on clicking \"Next\" if no language has been selected",
+          "status": "mapped",
+          "coreId": "Case flag interpreter selection requires an option even when the search text matches exactly"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show an error message on clicking \"Next\" if \"Enter the language manually\" is checked and no language is entered",
+          "status": "mapped",
+          "coreId": "Case flag interpreter selection keeps manual entry separate from search text"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show an error message if \"Enter the language manually\" is checked and language entry exceeds 80-character limit",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should not show an error message if \"Enter the language manually\" is checked and language entry equals 80-character limit",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show an error message if both a language has been selected and a language has been entered manually",
+          "status": "mapped",
+          "coreId": "Case flag interpreter selection keeps manual entry separate from search text"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should clear the value for the manual language entry FormControl if \"Enter the language manually\" is unchecked",
+          "status": "mapped",
+          "coreId": "Manual language entry re-entry restores the checked toggle and input value when the language page is recreated"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show the page title (i.e. flag type name) using the stored Welsh value if the selected language is Welsh",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show the page title using the stored English value if the selected language is Welsh but no Welsh value exists",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show the page title using the stored Welsh value if the selected language is English but no English value exists",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should switch between English and Welsh displays of the page title when the page language selection is changed",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should call onNext method when next is called",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should call super next method when errorMessages length is 0",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should not call super next method when errorMessages length is not 0",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should place active PVP flags first within a single party",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract puts active PVP flags first and sorts all remaining flags newest first"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should place the only active PVP party before non-PVP parties",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract prioritises parties with active PVP flags and retains their original flag list"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should keep stable order among multiple active PVP parties and among non-PVP parties",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should not prioritise inactive PVP flags within a party",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract puts active PVP flags first and sorts all remaining flags newest first"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should prioritise parties with active PVP over parties with only inactive PVP",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract prioritises parties with active PVP flags and retains their original flag list"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should keep single-party no-flags scenario unchanged",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should keep multi-party no-flags scenarios unchanged",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should order non-active-PVP flags by creation date descending within a party",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract puts active PVP flags first and sorts all remaining flags newest first"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should keep party ordering unchanged while sorting each party by creation date",
+          "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should place active PVP first and then sort remaining flags by creation date descending",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract puts active PVP flags first and sorts all remaining flags newest first"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should treat PF0021 as the only PVP source-of-truth flagCode and active status as the priority condition",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract recognises only the configured PVP code and active status"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should return false for unsupported field types in hasActivePvpFlagInCaseFields",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract finds direct flags fields and excludes flag launchers and empty fields"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should find an active PF0021 flag in nested complex fields in hasActivePvpFlagInCaseFields",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract recurses into nested complex values and safely rejects empty or malformed complex data"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
+          "sourceScenario": "should detect active PF0021 in details not wrapped in value objects in hasActivePvpFlagInCaseFields",
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract finds direct flags fields and excludes flag launchers and empty fields"
+        }
       ]
     }
   ]
