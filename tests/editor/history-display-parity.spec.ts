@@ -97,10 +97,14 @@ describe('Case history display migration contract', () => {
     secondDateCell.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
     expect(rows[1].classList.contains('EventLogTable-Selected')).toBe(true);
+    expect(eventLog.selected).toBe(historyEvents[1]);
+    const keyboardDetails = Array.from(fixture.nativeElement.querySelectorAll('table.EventLogDetails tbody tr')) as HTMLTableRowElement[];
+    expect(keyboardDetails.slice(4).map(row => row.querySelector('td')?.textContent?.trim())).toEqual(['Owner changed', 'Assigned to the triage team']);
 
     rows[0].click();
     fixture.detectChanges();
     expect(rows[0].classList.contains('EventLogTable-Selected')).toBe(true);
+    expect(eventLog.selected).toBe(historyEvents[0]);
 
     const detailRows = Array.from(fixture.nativeElement.querySelectorAll('table.EventLogDetails tbody tr')) as HTMLTableRowElement[];
     expect(detailRows).toHaveLength(6);
