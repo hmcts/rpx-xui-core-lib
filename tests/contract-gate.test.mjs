@@ -194,7 +194,7 @@ unitNames.push(
 );
 const addedLaneNames = {
   "refDataUnit": [
-    "reference data HTTP endpoints and encoded service-code parameter match the source",
+    "reference data preserves GET endpoints, populated responses and encoded service-code parameters",
     "reference data shares duplicate codes, retains input order and reuses successful cache",
     "reference data service-code errors return an empty fallback and retry on next use",
     "reference data direct region stream propagates errors and retries on a later subscription",
@@ -662,7 +662,7 @@ unitNames.push('checkbox list maps preselection to actual options and removes un
 addedBrowserJourneys.push('checkbox list instances keep labels and selections independent', 'checkbox list supports keyboard selection and select-all transitions');
 packageIds.push('package.checkbox-list-graph');
 
-unitNames.push("judicial search excludes already selected people and forwards search options", "all-domain search joins both people lists in legacy order", "Admin domain returns caseworkers", "CTSC domain returns caseworkers", "Legal Ops domain returns caseworkers", "unknown domain and short term return empty results", "display names and field-change event preserve the component contract", "new input \"bob\" immediately cancels stale lookup", "new input \"\" immediately cancels stale lookup", "new input \"bo\" immediately cancels stale lookup", "destroy cancels a pending lookup", "latest lookup displays the new options and emits the cleared selection after debounce", "a failed lookup clears results and a later input still works", "selection emits a person and sets display text without starting another search", "selection during pending debounce cancels search and emits only the selected person", "selection during an active lookup closes options and cancels its response", "find-person overlapping caseworker requests retain their own assigned-user filters", "find-person preserves public mapping state and role precedence", "find-person requests specific caseworkers and preserves role mapping and current-user retention", "find-person preserves empty results and forwards request failures", "find-person explicit injection alias shares a service and child override stays distinct", "find-person snapshots an assigned-user array before a judicial response", "find-person forwards options and excludes only exact assigned judicial IDs", "find-person snapshots role, search term, current user and assigned array for each delayed response", "find-person retains prior user ID if session details are absent", "find-person asynchronous mapping dispatches through public overrides", "find-person nested response restores outer context and retains public mutations", "find-person exception unwinds request context before a direct mapping call", "find-person synchronous responses leave public mapping state intact", "find-person repeated cold subscriptions retain their request snapshot", "judicial search forwards its request and response");
+unitNames.push("judicial search excludes already selected people and forwards search options", "all-domain search joins both people lists in legacy order", "Admin domain returns caseworkers", "CTSC domain returns caseworkers", "Legal Ops domain returns caseworkers", "unknown domain and short term return empty results", "display names and field-change event preserve the component contract", "new input \"bob\" immediately cancels stale lookup", "new input \"\" immediately cancels stale lookup", "new input \"bo\" immediately cancels stale lookup", "destroy cancels a pending lookup", "latest lookup displays the new options and emits the cleared selection after debounce", "a failed lookup clears results and a later input still works", "an empty lookup clears previous results and a later input still works", "selection emits a person and sets display text without starting another search", "selection during pending debounce cancels search and emits only the selected person", "selection during an active lookup closes options and cancels its response", "find-person overlapping caseworker requests retain their own assigned-user filters", "find-person preserves public mapping state and role precedence", "find-person requests specific caseworkers and preserves role mapping and current-user retention", "find-person preserves empty results and forwards request failures", "find-person explicit injection alias shares a service and child override stays distinct", "find-person snapshots an assigned-user array before a judicial response", "find-person forwards options and excludes only exact assigned judicial IDs", "find-person snapshots role, search term, current user and assigned array for each delayed response", "find-person retains prior user ID if session details are absent", "find-person asynchronous mapping dispatches through public overrides", "find-person nested response restores outer context and retains public mutations", "find-person exception unwinds request context before a direct mapping call", "find-person synchronous responses leave public mapping state intact", "find-person repeated cold subscriptions retain their request snapshot", "judicial search forwards its request and response");
 addedBrowserJourneys.push("new input suppresses stale response and keyboard selection keeps latest person", "a default lookup and explicitly identified instances keep input and description ids unique");
 packageIds.push("package.find-person-behavior", "package.find-person-graph");
 
@@ -724,7 +724,7 @@ unitNames.push("refresh replaces the previous feature stream");
 unitNames.push("a malformed dismissal cookie does not prevent messages from displaying");
 unitNames.push("filters messages by role and date, and persists a dismissal", "releases the feature subscription when destroyed");
 addedBrowserJourneys.push("a corrupt dismissal cookie does not hide service messages");
-addedBrowserJourneys.push("renders sanitized message and dismisses it with the keyboard across reloads", "service messages have no automated accessibility violations");
+addedBrowserJourneys.push("renders sanitized message and dismisses it with the keyboard across reloads", "keyboard dismissal preserves a sibling service message until it is dismissed too", "service messages have no automated accessibility violations");
 
 packageIds.push('package.selected-case-behavior', 'package.share-case-behavior', 'package.selected-case-graph', 'package.share-case-graph', 'package.json-graph');
 addedBrowserJourneys.push('selected case removal can be cancelled and reflected in confirmation',
@@ -1119,7 +1119,9 @@ unitNames.push(...[
   "Activity polling public disposal closes before reentrant transport teardown",
   "Activity polling public disposal releases ownership even when transport teardown throws",
   "Activity polling public disposal keeps complete cleanup single-use before later unsubscribe",
-  "Activity polling public disposal keeps error cleanup single-use before later unsubscribe"
+  "Activity polling public disposal keeps error cleanup single-use before later unsubscribe",
+  "user select displays a full name and email label",
+  "user select filters one matching name and clears an empty query"
 ]);
 
 addedBrowserJourneys.push(
