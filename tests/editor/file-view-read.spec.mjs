@@ -90,13 +90,21 @@ test('moves the selected document to its destination folder after the reader rel
       newCategory: 'wines'
     }]);
 
-  const controls = page.locator('ccd-case-file-view-field');
-  await expect(controls.getByLabel('Beers folder, 2 documents')).toBeVisible();
-  await controls.getByLabel('Beers folder, 2 documents').click();
-  await expect(controls.getByLabel('Lager encyclopedia.pdf', { exact: true })).toHaveCount(0);
-  await expect(controls.getByLabel('Wines folder, 6 documents')).toBeVisible();
-  await controls.getByLabel('Wines folder, 6 documents').click();
-  await expect(controls.getByLabel('Lager encyclopedia.pdf', { exact: true })).toBeVisible();
+  const controls = page.getByRole('tree', { name: 'Case documents' });
+  const beersToggle = page.getByRole('button', { name: 'Beers folder, 2 documents', exact: true });
+  const winesToggle = page.getByRole('button', { name: 'Wines folder, 6 documents', exact: true });
+  const beersFolder = controls.getByRole('treeitem').filter({ has: beersToggle });
+  const winesFolder = controls.getByRole('treeitem').filter({ has: winesToggle });
+  const movedDocument = { name: 'Lager encyclopedia.pdf', exact: true };
+
+  await beersToggle.click();
+  await expect(beersToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(beersFolder.getByRole('button', { name: 'Ale guide.pdf', exact: true })).toBeVisible();
+  await expect(beersFolder.getByRole('button', movedDocument)).toHaveCount(0);
+
+  await winesToggle.click();
+  await expect(winesToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(winesFolder.getByRole('button', movedDocument)).toBeVisible();
 });
 
 test('hides Change folder for a read-only document', async ({ page }) => {
