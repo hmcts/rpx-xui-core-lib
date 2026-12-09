@@ -71,6 +71,7 @@ describe('Case edit submit review and completion contract', () => {
 
     component.ngOnInit();
     expect(component.triggerText).toBe('Complete Current answer (CASE-42)');
+    expect(component.metadataFieldsObject).toMatchObject({ '[CASE_TYPE]': 'DIVORCE' });
     expect(component.allFieldsValues['[CASE_TYPE]']).toBe('DIVORCE');
     const displayedAnswer = component.summaryCaseField(storedAnswer);
     expect(displayedAnswer).not.toBe(storedAnswer);
@@ -160,22 +161,31 @@ describe('Case edit submit review and completion contract', () => {
   });
 
   it('does not duplicate a flag already present in the current submission', () => {
-    const currentDetails = [{ id: 'existing' }];
-    const field = Object.assign(textField('flags', ''), {
-      _value: { details: currentDetails }, formatted_value: { details: currentDetails }
-    });
-    const data = new FormGroup({ flags: new FormControl({ details: [{ id: 'existing' }] }) });
-    const { component, eventTrigger, flags } = createReview(data, [field]);
-    component.ngOnInit();
-    component['caseEdit'].isCaseFlagSubmission = true;
-    flags.initialCaseFlags = { data: { flags: { details: [{ id: 'existing' }] } } } as never;
+    const existing = [{ id: 'existing' }];
+    const prior = [{ id: 'flag1' }, { id: 'flag2' }];
+    const cases = [
+      { fieldDetails: existing, formattedDetails: existing, snapshotDetails: existing },
+      { fieldDetails: [], formattedDetails: [{ id: 'flag1' }], snapshotDetails: prior }
+    ];
 
-    component.checkExistingDataInSubmission();
+    for (const { fieldDetails, formattedDetails, snapshotDetails } of cases) {
+      const field = Object.assign(textField('flags', ''), {
+        _value: { details: structuredClone(fieldDetails) },
+        formatted_value: { details: structuredClone(formattedDetails) }
+      });
+      const data = new FormGroup({ flags: new FormControl({ details: structuredClone(snapshotDetails) }) });
+      const { component, eventTrigger, flags } = createReview(data, [field]);
+      component.ngOnInit();
+      component['caseEdit'].isCaseFlagSubmission = true;
+      flags.initialCaseFlags = { data: { flags: { details: structuredClone(snapshotDetails) } } };
 
-    expect(field._value.details).toEqual([{ id: 'existing' }]);
-    expect(field.formatted_value.details).toBe(field._value.details);
-    expect(eventTrigger.case_fields[0].formatted_value?.details).toEqual([{ id: 'existing' }]);
-    component.ngOnDestroy();
+      component.checkExistingDataInSubmission();
+
+      expect(field._value.details).toEqual(snapshotDetails);
+      expect(field.formatted_value.details).toBe(field._value.details);
+      expect(eventTrigger.case_fields[0].formatted_value?.details).toEqual(snapshotDetails);
+      component.ngOnDestroy();
+    }
   });
 
   it('leaves current flag details unchanged when the initial snapshot has no details', () => {
@@ -195,6 +205,11 @@ describe('Case edit submit review and completion contract', () => {
     expect(field._value.details).toBe(currentDetails);
     expect(eventTrigger.case_fields[0].formatted_value?.details).toBe(currentDetails);
     expect(data.getRawValue().flags.details).toBe(formDetails);
+
+    data.controls.flags.setValue({ details: undefined });
+    component.checkExistingDataInSubmission();
+    expect(eventTrigger.case_fields[0].formatted_value?.details).toEqual([{ id: 'current' }]);
+    expect(data.getRawValue().flags.details).toBeUndefined();
     component.ngOnDestroy();
   });
 
