@@ -14315,7 +14315,7 @@
     {
       "id": "toolkit-case-edit-submit-action-state",
       "family": "toolkit",
-      "contract": "Case edit review preserves summary ordering and read-only rules, and prevents duplicate navigation or submission while an event request is in flight.",
+      "contract": "Case edit review preserves summary ordering and read-only rules, preserves draft discard outcomes, and prevents duplicate navigation or submission while an event request is in flight.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
@@ -14328,22 +14328,90 @@
           "scenarios": [
             "should not allow changes for READONLY fields",
             "should allow changes for non READONLY fields",
-            "readOnlySummaryFieldsToDisplayExists returns false when no field is configured; the duplicated upstream assertion is consolidated into one Core contract",
+            "should return false when no field exists and readOnlySummaryFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and readOnlySummaryFieldsToDisplayExists is called",
+            "should return false when no field exists and readOnlySummaryFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and readOnlySummaryFieldsToDisplayExists is called",
             "should sort case fields with show_summary_content_option",
             "should disable submit button, previous button and cancel link when isSubmitting is set to true",
             "should enable submit button, previous button and cancel link when isSubmitting is set to false",
-            "checkYourAnswerFieldsToDisplayExists honours false/null show_summary and visible field configuration",
+            "should return TRUE for canShowFieldInCYA when caseField show_summary_change_option is TRUE",
+            "should return FALSE for canShowFieldInCYA when caseField show_summary_change_option is FALSE",
+            "should return false when no field exists and checkYourAnswerFieldsToDisplayExists is called",
+            "should return false when show summary is false and checkYourAnswerFieldsToDisplayExists is called",
+            "should return true when show summary is null and checkYourAnswerFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
+            "should return true when no Fields to Display exists and checkYourAnswerFieldsToDisplayExists is called",
             "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
             "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
             "missing end_button_label renders the default Submit action in the routed editor",
-            "metadata fields retain their values in the review submission context",
+            "must render correct button label",
+            "should display the \"Previous\" button if submission is not for a Case Flag",
+            "should emit RESUMED_FORM_DISCARD on create event if cancel triggered and originated from view case",
+            "should emit NEW_FORM_DISCARD on create event if cancel triggered and originated from create case",
+            "should have metadata Fields along with other fields",
+            "should show valid title on the page",
             "unresolved placeholder detection distinguishes placeholder strings from ordinary and non-string values",
-            "existing flags are not duplicated when the current submission already contains them",
-            "an absent initial flag snapshot preserves current flag details"
+            "should add missing flags to formatted_value.details",
+            "should not add flags if they already exist in formatted_value.details",
+            "should not modify details if priorFlags is undefined",
+            "should delegate navigateToPage calls to caseEditComponent",
+            "should return lastPageShown",
+            "should return lastPageShown and set the fieldStateToNavigate",
+            "should return lastPageShown and set cameFromFinalStep if in linkedCaseSubmission",
+            "should reset the linkedCasesService values on cancel",
+            "should remove any unsubmitted data on cancel",
+            "should filter out null ids from details",
+            "should return \"Cancel\" text label for cancel button when save and resume disabled",
+            "should return \"Return to case list\" text label for cancel button when save and resume enabled",
+            "should call caseEdits submitForm",
+            "should call caseEdits onEventCanBeCompleted",
+            "should call caseFieldServices isLabel",
+            "should update triggerText and caseEdits ignoreWarning"
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior navigates back to the last visible wizard page and records the active journey state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior selects the matching case-links field and restores only the original references on cancel"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior copies an existing case flag into a resubmission without retaining null identifiers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior submits the current event, form and case details after valid summary fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract forwards both task completion decisions with the current form and keeps the callback warning state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case edit submit review and completion contract uses current disabled answers ahead of stored data in review labels and stops receiving profiles after destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior uses case details for fields and title, with safe empty title and cancel labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior cancels a saved draft with the resumed-form discard status and resets flag state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior cancels a new saved form with the new-form discard status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior returns summary visibility from the configured flag and visible page fields"
+        },
         {
           "lane": "editorUnit",
           "id": "CaseEditSubmitComponent public behavior reports read-only summary fields and delegates label and editability checks"
@@ -14385,7 +14453,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and button labels. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and preservation, button labels, visible review navigation, and draft discard outcomes. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
         "tests/editor/case-edit-submit-coverage.spec.ts",
@@ -14401,7 +14469,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55 active source cases still need a stable case-by-case reconciliation; duplicate source titles prevent treating grouped scenarios as a one-to-one count.",
+        "The 55-case source review leaves partial or unverified evidence for rendered event notes, and exact placeholder helper delegation. Duplicate source titles do not add distinct behavior.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
