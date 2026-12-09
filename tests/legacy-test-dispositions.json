@@ -577,8 +577,9 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "6857ef46fd17cfd37e96fd5a4488a72de8fab9c9118fad17bdf4a3ba1d9557c0",
+          "rationale": "The final-second countdown scenario is mapped to the Core timeout-notifications event contract."
         },
         {
           "path": "src/app/app.component.spec.ts",
@@ -3443,14 +3444,32 @@
     {
       "id": "node-redis-client-configuration",
       "family": "node",
-      "contract": "Redis store uses requested URL, prefix/TTL and initiates connection, including legacy TLS URL normalization.",
+      "contract": "Redis store normalizes supported connection URLs and credentials, preserves TLS, handles optional TTL, reports client events and connection failures, and maps session-store configuration.",
       "legacy": [
         {
           "path": "src/session/models/redisSessionStore.class.spec.ts",
-          "runner": "Jest --env node; selected OIDC keepAlive cases are xtest upstream",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868",
           "scenarios": [
             "should create and connect the redis client with the redisCloudUrl.",
-            "should normalize legacy tls query URLs to rediss for redis v6."
+            "should normalize legacy tls query URLs to rediss for redis v6.",
+            "should convert username-only URL credentials to password auth.",
+            "should keep rediss URLs unchanged.",
+            "should parse legacy Azure redis connection strings.",
+            "should use provided username from legacy Azure redis connection strings.",
+            "should leave ttl undefined when redisTtl is not configured.",
+            "should leave ttl undefined when redisTtl is invalid.",
+            "should log and emit redis client errors when connect rejects.",
+            "should listen for redisClient on 'ready' event.",
+            "should emit and log when redisClient receives the 'ready' event.",
+            "should listen for redisClient on 'error' event.",
+            "should log and emit when redisClient receives the 'error' event.",
+            "sessionStore configure",
+            "sessionStore getClassStore error",
+            "sessionStore getClassStore",
+            "sessionStore mapSessionOptions",
+            "emitEvent with no subscribers",
+            "emitEvent with subscribers"
           ]
         }
       ],
@@ -3462,13 +3481,81 @@
         {
           "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should normalize legacy tls query URLs to rediss for redis v6."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should convert username-only URL credentials to password auth."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should keep rediss URLs unchanged."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should parse legacy Azure redis connection strings."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should use provided username from legacy Azure redis connection strings."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should leave ttl undefined when redisTtl is not configured."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should leave ttl undefined when redisTtl is invalid."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() should log and emit redis client errors when connect rejects."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should listen for redisClient on 'ready' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should emit and log when redisClient receives the 'ready' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should listen for redisClient on 'error' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts getStore() Redis client event listeners should log and emit when redisClient receives the 'error' event."
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore configure"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore getClassStore error"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore getClassStore"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts sessionStore mapSessionOptions"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts emitEvent with no subscribers"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts emitEvent with subscribers"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/node/server/session"
       ],
       "disposition": "reuse",
-      "rationale": "Core retains actual mocked createClient URL/connect assertions and resulting RedisStore prefix/TTL; TLS case retains rediss check. This is configuration and adapter evidence, not a reachable Redis/backend persistence test.",
+      "rationale": "Pinned source scenarios map to required Core tests for supported Redis URL/credential formats, optional TTL, client event and error handling, and session-store configuration. These are mocked configuration and adapter contracts, not reachable Redis/backend persistence tests.",
       "evidence": [
         "projects/core-lib/node/server/session/models/redisSessionStore.class.spec.ts"
       ],
@@ -3937,7 +4024,7 @@
     {
       "id": "common-manage-session-event-controls",
       "family": "common",
-      "contract": "Idle configuration and visible warning/keepalive/signout/reset events preserve the source ordering and displayed countdown policy.",
+      "contract": "Idle configuration and visible warning/keepalive/signout/reset events preserve the source ordering, displayed countdown policy, and final-second warning.",
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
@@ -3952,6 +4039,14 @@
             "should configure and emit keepalive events through the public stream",
             "should preserve event order across warning, keepalive and timeout notifications"
           ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (pinned source test)",
+          "sourceSpecSha256": "6857ef46fd17cfd37e96fd5a4488a72de8fab9c9118fad17bdf4a3ba1d9557c0",
+          "scenarios": [
+            "should emit exact countdown payloads at the minute boundary and final second"
+          ]
         }
       ],
       "core": [
@@ -3965,12 +4060,14 @@
         }
       ],
       "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/manage-session"
+        "@hmcts/rpx-xui-core-lib/ui/manage-session",
+        "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
       ],
       "disposition": "redesign",
-      "rationale": "The real public service is exercised through its idle subjects. Distinct raw countdowns 61 and 62 must produce one displayed value; controlled Node timers require no hidden-modal event at 249 ms and the expected reset at 250 ms. Existing schedule and event ordering stay covered.",
+      "rationale": "The real public service is exercised through its idle subjects. Distinct raw countdowns 61 and 62 must produce one displayed value, and the final one-second warning is emitted as a countdown event. Controlled Node timers require no hidden-modal event at 249 ms and the expected reset at 250 ms. Existing schedule and event ordering stay covered.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/manage-session/manage-session.services.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/timeout-notifications/timeout-notifications.service.spec.ts",
         "tests/session/session.test.mjs",
         "tests/feature-evidence-map.json"
       ],
@@ -13115,6 +13212,46 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This group cross-references 10 of the 63 active cases; it does not claim coverage of the other scenarios."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-submit-without-after-submit-callback",
+      "family": "toolkit",
+      "contract": "A successful case event response without after_submit_callback_response skips confirmation and emits the submitted case identity and callback status.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib",
+          "scenarios": [
+            "should emit submit as after_submit_callback_response is NOT present in response"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract emits a successful event response when the after-submit callback is absent"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "This is a scenario-level cross-reference for the pinned Toolkit success path. The Core contract exercises completion logic with a response that omits after_submit_callback_response and asserts the submitted event; no one-to-one or complete-spec parity is claimed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-submit-data.spec.ts",
+        "tests/contracts.json"
+      ],
+      "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+      "owner": {
+        "role": "CCD Toolkit case-editor maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "This maps one source case only; the remaining active case-edit source scenarios require separate assessment."
       ]
     },
     {

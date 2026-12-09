@@ -3898,6 +3898,7 @@
       "Condition parser migration contract evaluates collection paths and dynamic lists",
       "Case editor submission data contract clears empty complex values but retains collections and populated objects",
       "Case editor submission data contract selects callback or draft status according to callback outcome",
+      "Case editor submission data contract emits a successful event response when the after-submit callback is absent",
       "Case editor submission data contract clears the case flag snapshot after a successful event response",
       "Case editor submission data contract keeps persisted case flags available when a failed submission is retried",
       "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts",
