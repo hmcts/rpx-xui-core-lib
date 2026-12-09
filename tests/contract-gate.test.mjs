@@ -851,6 +851,7 @@ const filterFeatureContracts = [
       "single location selection commits immediately, survives submission and clears on typing",
       "removing Select All clears the service form and emits exactly once after the form and tags update",
       "service defaults, replacement of All and removal use the configured option objects",
+      "FindService leaves the selected services unchanged when the removed option is absent",
       "service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy",
       "search service filters by unselected key and case-insensitive label and emits the configured option",
     ],

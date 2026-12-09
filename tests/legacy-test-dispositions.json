@@ -522,8 +522,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core's Google Analytics tests cover service construction and initialization, event forwarding, and NavigationEnd path/title configuration: `Google Analytics initializes one external script and queues the original configuration without inline markup`, `Google Analytics shim queues Arguments objects for initialization, events and navigation`, and `Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init`."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-tag-manager/google-tag-manager.service.spec.ts",
@@ -2968,6 +2968,7 @@
           "runner": "Jest --env node",
           "scenarios": [
             "should return the FIRST matching Session Timeout, if one of a User's Roles matches that Session Timeout's pattern.",
+            "should return the LAST MATCHING Session Timeout, if there are NO User Role's that match the previous reg ex patterns ie.",
             "should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally sets an incorrect default reg ex pattern.",
             "should return the DEFAULT_SESSION_TIMEOUT if there are no User Roles."
           ]
@@ -2987,7 +2988,7 @@
         "@hmcts/rpx-xui-core-lib/node"
       ],
       "disposition": "redesign",
-      "rationale": "The existing tests consolidate configuration precedence and mutation examples. The fallback case now also checks shared-object identity for nonempty roles with empty configuration.",
+      "rationale": "The existing tests consolidate configuration precedence and mutation examples. The Core test covers the source case where earlier role patterns fail but the later wildcard matches, and the fallback case checks shared-object identity for nonempty roles with empty configuration.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/userTimeout.spec.ts",
         "tests/node/userTimeout.spec.ts"
@@ -9770,6 +9771,50 @@
       "gaps": ["The synthetic browser host does not certify consumer-specific form wiring or application-level option data."]
     },
     {
+      "id": "common-google-analytics-initialization-and-routing",
+      "family": "common",
+      "contract": "Google Analytics initializes once, forwards event calls, and configures the current route path and title.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should be created",
+            "should call gtag with correct params",
+            "init should call router navigation end and gtag with correct config"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Google Analytics initializes one external script and queues the original configuration without inline markup"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics shim queues Arguments objects for initialization, events and navigation"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/google-analytics"],
+      "disposition": "redesign",
+      "rationale": "The Core contracts exercise service construction and initialization, event forwarding, and NavigationEnd path/title configuration. The Core path also verifies CSP nonce handling, URL encoding, injected-window use and repeated-init behavior; live consumer analytics wiring remains separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
+        "tests/analytics/analytics.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib analytics maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["Synthetic service tests do not prove application analytics configuration or production event delivery."]
+    },
+    {
       "id": "common-find-service-selection-and-form-state",
       "family": "common",
       "contract": "Find-service sorts and selects service options, applies default and single/multi-selection rules, updates its FormArray and preserves submission text and reset behavior.",
@@ -9782,11 +9827,16 @@
             "applies a default option",
             "adds a selected service to the form",
             "honours single versus add-button selection rules",
-            "clears and repopulates the FormArray"
+            "clears and repopulates the FormArray",
+            "does not remove any options if the selected option is not in the form array"
           ]
         }
       ],
       "core": [
+        {
+          "lane": "unit",
+          "id": "FindService leaves the selected services unchanged when the removed option is absent"
+        },
         {
           "lane": "browser",
           "id": {
@@ -9804,7 +9854,7 @@
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/find-service"],
       "disposition": "redesign",
-      "rationale": "Core covers the source selection and form-state behavior through real browser interactions, including add-button and single-selection modes, disabled state and submitted values. Consumer-specific service data and route integration remain separate.",
+      "rationale": "Core covers source selection through rendered browser interactions and the missing-option removal contract through its focused unit test. Add-button and single-selection modes, disabled state and submitted values are also covered. Consumer-specific service data and route integration remain separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/find-service/find-service.component.spec.ts",
         "tests/browser/filter-renderers/filter-renderers.spec.mjs"
