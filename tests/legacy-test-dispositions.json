@@ -13532,7 +13532,7 @@
     {
       "id": "toolkit-case-edit-confirm-content-rendering",
       "family": "toolkit",
-      "contract": "Configured case-edit confirmation content renders its header and Markdown body.",
+      "contract": "Case edit confirmation preserves rendered content, case details, submission, and fallback behavior.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.component.spec.ts",
@@ -13544,21 +13544,40 @@
           },
           "scenarios": [
             "should render a confirmation-header",
-            "should render an confirmation-body"
+            "should render an confirmation-body",
+            "should show valid title on the page",
+            "should return case fields count",
+            "should call NOT route when confirmation provided",
+            "should get case id",
+            "should emit submit",
+            "should call route when no confirmation provided",
+            "should NOT get case id"
           ]
         }
       ],
       "core": [
         {
           "lane": "editorUnit",
-          "id": "case confirmation rendering renders the configured confirmation header and Markdown body"
+          "id": "case confirmation rendering renders confirmation content and preserves case details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case confirmation form reads the configured title from case details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case confirmation form uses a form group and forwards the confirmation when submitted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case confirmation form returns to the case list when confirmation is missing and the case ID is unavailable"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "Core renders the configured header in #confirmation-header and the body through the real MarkdownComponentModule; the test verifies Markdown emphasis in the rendered output. These are two source scenarios covered by one Core contract, not a one-to-one case count.",
+      "rationale": "All nine active source cases map to four required Core contracts. The rendered contract verifies header and Markdown body, case ID, three case fields and no navigation when confirmation is present. Separate contracts verify configured title, form submission payload and missing-confirmation navigation with an empty case ID.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.component.spec.ts",
         "projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-confirm/confirmation-render.spec.ts",
@@ -13572,8 +13591,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other seven active cases in this source spec remain unassessed.",
-        "This local Core contract does not establish consumer integration, translation configuration or human acceptance."
+        "Local Core contracts do not establish real-consumer integration, translation configuration or human acceptance."
       ]
     },
     {

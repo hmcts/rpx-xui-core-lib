@@ -18,15 +18,18 @@ class ReferenceStub implements PipeTransform { transform(value: string): string 
 class MarkdownStub { @Input() content: unknown; }
 
 describe('case confirmation rendering', () => {
-  it('renders the configured confirmation header and Markdown body', async () => {
+  it('renders confirmation content and preserves case details', async () => {
+    const caseFields = [{ id: 'one' }, { id: 'two' }, { id: 'three' }];
+    const navigate = vi.fn();
     TestBed.configureTestingModule({
       imports: [CommonModule, ReactiveFormsModule, MarkdownComponentModule],
-      declarations: [CaseEditConfirmComponent, TranslateStub],
+      declarations: [CaseEditConfirmComponent, TranslateStub, ReferenceStub],
       providers: [
         { provide: CaseEditComponent, useValue: {
           eventTrigger: { name: 'Test', case_fields: [] },
           form: new FormGroup({}),
           submitted: new EventEmitter(),
+          caseDetails: { case_id: '123', tabs: [{ fields: caseFields }], metadataFields: [] },
           confirmation: {
             getCaseId: () => '123',
             getStatus: () => 'complete',
@@ -34,7 +37,7 @@ describe('case confirmation rendering', () => {
             getBody: () => 'The **case** was submitted.'
           }
         } },
-        { provide: Router, useValue: {} }
+        { provide: Router, useValue: { navigate } }
       ]
     });
     const fixture = TestBed.createComponent(CaseEditConfirmComponent);
@@ -44,6 +47,9 @@ describe('case confirmation rendering', () => {
 
     expect(fixture.nativeElement.querySelector('#confirmation-header')?.textContent).toContain('Your case was submitted');
     expect(fixture.nativeElement.querySelector('#confirmation-body strong')?.textContent).toBe('case');
+    expect(fixture.componentInstance.getCaseId()).toBe('123');
+    expect(fixture.componentInstance.caseFields).toHaveLength(3);
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it('binds its form and submits through the rendered button', () => {
