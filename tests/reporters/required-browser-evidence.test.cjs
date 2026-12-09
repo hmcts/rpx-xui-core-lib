@@ -266,6 +266,8 @@ advanced-filter|advanced filter select-all persists concrete keys and supports d
 advanced-filter|advanced filter maximum selection reports a field error and does not persist invalid values
 advanced-filter|advanced filter required text and email reject invalid input before saving valid values
 advanced-filter|advanced filter conditional detail becomes required only when enabled
+advanced-filter|advanced filter conditional detail follows its controlling radio visibility
+advanced-filter|advanced filter conditional submission persists its controlling value with the detail
 advanced-filter|advanced filter grouped skills are restricted to the selected service
 advanced-filter|advanced filter nested skills retain selected identity when a service is added
 advanced-filter|advanced filter session persistence restores a changed selection after reload

@@ -41,6 +41,29 @@ test('CommonLib address source crosswalk maps only observed public journeys and 
   assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
 });
 
+test('CommonLib Advanced Filter source cases map to exact required browser IDs with session work kept separate', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const source = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/advanced-filter.spec.ts');
+  const group = ledger.groups.find(item => item.id === 'common-advanced-filter-rendered-parity');
+  const sourceScenarios = group?.legacy[0].scenarios ?? [];
+  const mappings = group?.scenarioMappings ?? [];
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, '9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511');
+  assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
+  assert.equal(sourceScenarios.length, 12);
+  assert.deepEqual(mappings.map(item => item.legacy), sourceScenarios);
+  assert.ok(mappings.some(item => item.legacy === 'conditional detail is shown only while its controlling radio enables it'
+    && item.core.id === 'advanced filter conditional detail follows its controlling radio visibility'));
+  assert.ok(mappings.some(item => item.legacy === 'conditional detail persists with its controlling value after submission'
+    && item.core.id === 'advanced filter conditional submission persists its controlling value with the detail'));
+  const session = mappings.find(item => item.legacy === 'session settings reload while another session or key inherits nothing');
+  assert.match(session?.coverage ?? '', /partial.*#269/);
+  assert.ok(group?.gaps.some(gap => /alternate key and independent context.*#269/.test(gap)));
+  for (const mapping of mappings) {
+    assert.ok(inventory.browser.required.some(item => item.title === mapping.core.id), mapping.legacy);
+  }
+});
+
 test('rendered filter rows show verified counts and the consumer adoption gate', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);

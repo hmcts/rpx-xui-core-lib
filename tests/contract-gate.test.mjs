@@ -1189,6 +1189,8 @@ addedBrowserJourneys.push(
   'advanced filter maximum selection reports a field error and does not persist invalid values',
   'advanced filter required text and email reject invalid input before saving valid values',
   'advanced filter conditional detail becomes required only when enabled',
+  'advanced filter conditional detail follows its controlling radio visibility',
+  'advanced filter conditional submission persists its controlling value with the detail',
   'advanced filter grouped skills are restricted to the selected service',
   'advanced filter nested skills retain selected identity when a service is added',
   'advanced filter session persistence restores a changed selection after reload',
