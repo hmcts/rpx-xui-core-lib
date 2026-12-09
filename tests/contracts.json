@@ -3931,6 +3931,7 @@
       "Case event lifecycle preserves task context and answers after a validation submission failure until a successful retry",
       "Case event lifecycle preserves task context and answers after a warning submission failure until a successful retry",
       "Case event lifecycle preserves task context and answers after a transport submission failure until a successful retry",
+      "Case event lifecycle CaseEdit Toolkit migration parity emits submission when callback confirmation is absent",
       "Case event lifecycle retains the form for manual retry after task preflight failures and submits the case only once",
       "Case event lifecycle continues an optional event with no task when the explicit task disappeared",
       "Case event lifecycle selects the owned task independently of row order and absent identity aliases",
