@@ -242,6 +242,58 @@ test('pinned Translation pipe and service cases link explicitly to required Core
   assert.ok(service.gaps.some(gap => gap.includes('Translation owner')));
 });
 
+test('Toolkit Activity polling source cases map to required public Core contracts with redesign gaps explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-activity-polling-response-and-timing');
+  const source = group?.legacy.find(item => item.path === 'projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts');
+  const expectedScenarios = [
+    'should access activityService for pollActivities',
+    'should keep polling at the configured interval',
+    'should retry failed polling requests before surfacing the error',
+    'should route polling errors to pending request subjects',
+    'should ignore returned activities for cases outside the current batch',
+    'should not remove a newer pending request when an old subject completes',
+    'should remove a pending completed subject before subscribing to the same case again',
+    'should access activityService for subscribe',
+    'should access activityService to post view activities',
+    'should not access activityService to post view activities if disabled',
+    'should access activityService to post edit activities',
+    'should not access activityService to post edit activities if disabled',
+    'should not access activityService for pollActivities when disabled',
+    'should not access activityService for pollActivities when disabled',
+    'should clear pending requests and timer after flushRequests is called',
+    'should return is enabled when activity service is enabled',
+    'should return is disabled when activity service is disabled',
+    'should unsubscribe'
+  ];
+
+  assert.equal(group?.disposition, 'redesign');
+  assert.equal(source?.sourceSpecSha256, '7c37f9d650fd4478646ce009caf1b0470d3a234fe6498f6b49a3b794325e15f2');
+  assert.deepEqual(source?.caseInventory, { active: 18, skipped: 0 });
+  assert.deepEqual(source?.scenarios, expectedScenarios);
+  assert.deepEqual(source?.scenarioMappings.map(item => item.sourceScenario), expectedScenarios);
+  assert.equal(source?.scenarioMappings[12].sourceAssertion, 'pollActivities does not call getActivities while disabled');
+  assert.equal(source?.scenarioMappings[13].sourceAssertion, 'disabled subscribeToActivity does not call runOutsideAngular');
+
+  const required = new Map([
+    ['editorUnit', inventory.editorUnit.required],
+    ['unit', inventory.unit.required]
+  ]);
+  for (const mapping of source?.scenarioMappings ?? []) {
+    assert.ok(mapping.core.length > 0, `${mapping.sourceScenario}: has explicit Core disposition`);
+    for (const contract of mapping.core) {
+      assert.ok(required.get(contract.lane)?.includes(contract.id), `${mapping.sourceScenario}: ${contract.id} is required`);
+      assert.ok(group?.core.some(candidate => candidate.lane === contract.lane && candidate.id === contract.id), `${mapping.sourceScenario}: ${contract.id} appears in the group inventory`);
+    }
+  }
+  assert.ok(group?.gaps.some(gap => gap.includes('per-owner redesign')));
+  assert.ok(group?.gaps.some(gap => gap.includes('private pollActivitiesSubscription')));
+
+  const rendered = ledger.groups.find(item => item.id === 'toolkit-activity-rendered-presence');
+  assert.equal(rendered?.legacy[0]?.caseInventory?.active, 14);
+  assert.equal(rendered?.legacy[0]?.caseInventory?.skipped, 0);
+});
+
 test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and supporting files', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = {

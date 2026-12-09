@@ -7575,7 +7575,40 @@
             "should keep polling at the configured interval",
             "should retry failed polling requests before surfacing the error",
             "should route polling errors to pending request subjects",
-            "should ignore returned activities for cases outside the current batch"
+            "should ignore returned activities for cases outside the current batch",
+            "should not remove a newer pending request when an old subject completes",
+            "should remove a pending completed subject before subscribing to the same case again",
+            "should access activityService for subscribe",
+            "should access activityService to post view activities",
+            "should not access activityService to post view activities if disabled",
+            "should access activityService to post edit activities",
+            "should not access activityService to post edit activities if disabled",
+            "should not access activityService for pollActivities when disabled",
+            "should not access activityService for pollActivities when disabled",
+            "should clear pending requests and timer after flushRequests is called",
+            "should return is enabled when activity service is enabled",
+            "should return is disabled when activity service is disabled",
+            "should unsubscribe"
+          ],
+          "scenarioMappings": [
+            { "sourceScenario": "should access activityService for pollActivities", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs" }] },
+            { "sourceScenario": "should keep polling at the configured interval", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract polls again at the configured interval" }] },
+            { "sourceScenario": "should retry failed polling requests before surfacing the error", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract delivers the terminal polling error after the configured retry delay" }] },
+            { "sourceScenario": "should route polling errors to pending request subjects", "status": "partial", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject" }] },
+            { "sourceScenario": "should ignore returned activities for cases outside the current batch", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract ignores response entries outside the current case batch" }] },
+            { "sourceScenario": "should not remove a newer pending request when an old subject completes", "status": "redesign", "core": [{ "lane": "editorUnit", "id": "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed" }, { "lane": "unit", "id": "Activity polling public disposal preserves another row for the same case" }] },
+            { "sourceScenario": "should remove a pending completed subject before subscribing to the same case again", "status": "partial", "core": [{ "lane": "editorUnit", "id": "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed" }] },
+            { "sourceScenario": "should access activityService for subscribe", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract batches unique case IDs in insertion order for each public flush" }] },
+            { "sourceScenario": "should access activityService to post view activities", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract forwards view and edit activity types through the public polling service" }] },
+            { "sourceScenario": "should not access activityService to post view activities if disabled", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract does not post view or edit activities when reporting is disabled" }] },
+            { "sourceScenario": "should access activityService to post edit activities", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract forwards view and edit activity types through the public polling service" }] },
+            { "sourceScenario": "should not access activityService to post edit activities if disabled", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract does not post view or edit activities when reporting is disabled" }] },
+            { "sourceScenario": "should not access activityService for pollActivities when disabled", "sourceAssertion": "pollActivities does not call getActivities while disabled", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract does not request activities when polling is disabled" }] },
+            { "sourceScenario": "should not access activityService for pollActivities when disabled", "sourceAssertion": "disabled subscribeToActivity does not call runOutsideAngular", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract does not enter the Angular zone for a disabled activity subscription" }] },
+            { "sourceScenario": "should clear pending requests and timer after flushRequests is called", "status": "partial", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract clears the batch collection timer after flushing pending subscriptions" }] },
+            { "sourceScenario": "should return is enabled when activity service is enabled", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract exposes the activity service enabled state" }] },
+            { "sourceScenario": "should return is disabled when activity service is disabled", "status": "mapped", "core": [{ "lane": "editorUnit", "id": "Activity polling request contract exposes the activity service enabled state" }] },
+            { "sourceScenario": "should unsubscribe", "status": "redesign", "core": [{ "lane": "unit", "id": "Activity polling public disposal cancels the last active poll without emitting completion" }] }
           ]
         }
       ],
@@ -7583,13 +7616,25 @@
         { "lane": "editorUnit", "id": "Activity polling request contract ignores response entries outside the current case batch" },
         { "lane": "editorUnit", "id": "Activity polling request contract polls again at the configured interval" },
         { "lane": "editorUnit", "id": "Activity polling request contract delivers the terminal polling error after the configured retry delay" },
-        { "lane": "editorUnit", "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject" }
+        { "lane": "editorUnit", "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject" },
+        { "lane": "editorUnit", "id": "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs" },
+        { "lane": "editorUnit", "id": "Activity polling request contract batches unique case IDs in insertion order for each public flush" },
+        { "lane": "editorUnit", "id": "Activity polling request contract forwards view and edit activity types through the public polling service" },
+        { "lane": "editorUnit", "id": "Activity polling request contract does not request activities when polling is disabled" },
+        { "lane": "editorUnit", "id": "Activity polling request contract does not post view or edit activities when reporting is disabled" },
+        { "lane": "editorUnit", "id": "Activity polling request contract does not enter the Angular zone for a disabled activity subscription" },
+        { "lane": "editorUnit", "id": "Activity polling request contract exposes the activity service enabled state" },
+        { "lane": "editorUnit", "id": "Activity polling request contract clears the batch collection timer after flushing pending subscriptions" },
+        { "lane": "editorUnit", "id": "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed" },
+        { "lane": "editorUnit", "id": "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed" },
+        { "lane": "unit", "id": "Activity polling public disposal preserves another row for the same case" },
+        { "lane": "unit", "id": "Activity polling public disposal cancels the last active poll without emitting completion" }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/activity"
       ],
       "disposition": "redesign",
-      "rationale": "The added tests exercise public pollActivities, subscribeToActivity and flushRequests only. They pin the source's 5000ms cadence and 1000ms first retry delay, preserve error identity, and prove batch membership filtering without coupling to private fields.",
+      "rationale": "The Core required tests cover ActivityPollingService through public poll, subscribe, flush, postViewActivity, postEditActivity and isEnabled behavior. They exercise insertion-order batching, disabled policy, view/edit delegation, the source polling cadence/retry, terminal error delivery and batch membership without coupling to private fields. The neighbouring ActivityComponent source already maps all 14 active rendered cases to actual Core ActivityModule BANNER/ICON tests in toolkit-activity-rendered-presence.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
         "tests/editor/activity-polling-request-contract.spec.ts",
@@ -7602,12 +7647,11 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining active source cases for multiple-case batching, view/edit POST forwarding and disabled-state behavior are outside this bounded slice and are not claimed here.",
         "Source pending-request ownership scenarios are not equated with the Core per-owner redesign; existing lifecycle and disposal contracts remain their separate evidence path.",
         "The source assertion comparing pendingRequests.get(caseId) directly to one Subject assumes a different value shape than Core's Set of subjects and is not claimed as a parity contract.",
-        "The duplicate-title disabled subscribe test actually asserts runOutsideAngular suppression; its title does not identify that distinct behavior, so it is not mapped as the disabled pollActivities case.",
-        "The source unsubscribe test reads private pollActivitiesSubscription, which is not a current Core public contract and has no direct replacement claim in this slice.",
-        "The clear-pending-timer-after-flush, isEnabled status getters, and remaining source subscription lifecycle cases are not covered by these four tests."
+        "The pinned source contains two tests with the same disabled title; the second actually asserts runOutsideAngular suppression and is recorded separately by its assertion, not by the duplicate title.",
+        "The clear-pending timer assertion is checked by proving the public flush prevents a second timer-driven flush; Core does not expose private pendingRequests or currentTimeoutHandle for direct inspection.",
+        "The source unsubscribe test reads private pollActivitiesSubscription; Core uses separate active batches and owner disposers, so public cancellation/disposal tests provide the redesign evidence instead of a private-field equivalence claim."
       ]
     },
     {
