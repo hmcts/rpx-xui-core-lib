@@ -5462,6 +5462,10 @@
           "Editor notifier migration contract replays the latest navigation to late subscribers without copying it",
           "Editor alert migration contract updates warning translations asynchronously and releases them on clear",
           "Editor alert migration contract updates success translations asynchronously and releases them on clear",
+          "Editor alert migration contract publishes hot error alerts on their own stream and clears it",
+          "Editor alert migration contract publishes hot warning alerts on their own stream and clears it",
+          "Editor alert migration contract publishes hot success alerts on their own stream and clears it",
+          "Editor alert migration contract honors route-specific preservation and only clears on an unpreserved navigation start",
           "Editor alert migration contract releases router and translation subscriptions when the alert owner is destroyed"
         ]
       }

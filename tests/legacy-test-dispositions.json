@@ -2146,8 +2146,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/alert/alert.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned alert stream, navigation and banner service cases are recorded in the Toolkit case feedback source group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/auth/auth.service.spec.ts",
@@ -2156,8 +2156,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/banners/banners.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned alert stream, navigation and banner service cases are recorded in the Toolkit case feedback source group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/case-field.service.spec.ts",
@@ -16236,7 +16236,7 @@
         }
       ],
       "disposition": "reuse",
-      "rationale": "The native Core tests cover 20 active pinned cases. Draft errors are tested for all four operations, profile checks cover shared in-flight and replay behavior, and judicial lookup proves exact routing and request bodies through Angular HTTP with a host interceptor. Workbasket proof includes response projection and stale request rejection.",
+      "rationale": "The native Core tests cover 20 active pinned cases. Draft errors are tested for all four operations, profile checks cover shared in-flight and replay behavior, and judicial lookup proves exact routing and request bodies through Angular HTTP with a test-configured interceptor. Workbasket proof includes response projection and stale request rejection.",
       "owner": {
         "role": "Toolkit case-service maintainer and SDET",
         "acceptance": "pending",
@@ -16245,6 +16245,94 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Native tests use synthetic responses. Actual CCD and PRD requests and consumer deployment remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-feedback-source-behavior",
+      "family": "toolkit",
+      "contract": "Public case feedback preserves hot translated status streams, route-scoped clearing, and banner response access.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/alert/alert.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "3efbf2984bea7219fe76d35f9ec30b41acac2d2f453677681d589335c0be6b7d",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 0
+          },
+          "scenarios": [
+            "exposes observable error, warning and success streams",
+            "publishes an error through its own stream",
+            "publishes a success through its own stream",
+            "publishes a warning through its own stream",
+            "clears the error stream with a null value",
+            "clears the success stream with a null value",
+            "clears the warning stream with a null value",
+            "clears when navigation starts without preservation",
+            "keeps the alert when navigation starts with preservation",
+            "resets preservation after allowing one navigation",
+            "does not clear on navigation end",
+            "late error subscribers see new alerts only",
+            "late error subscribers do not replay an alert with replacements",
+            "late warning subscribers see new alerts only",
+            "late warning subscribers do not replay an alert with replacements",
+            "late success subscribers see new alerts only",
+            "late success subscribers do not replay an alert with replacements",
+            "preserves message text only while preservation is enabled",
+            "checks route fragments including the inverted result for disabled preservation",
+            "sets preservation explicitly or based on matching route fragments"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/banners/banners.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "c27d71fef967682f57ece87adbeb4c9e742fa99bb9e4145279ce0a20c9620f70",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "uses the configured banners request URL",
+            "returns the banner list from the response"
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/feedback",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract publishes hot error alerts on their own stream and clears it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract publishes hot warning alerts on their own stream and clears it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract publishes hot success alerts on their own stream and clears it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract honors route-specific preservation and only clears on an unpreserved navigation start"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "BannersService migrated HTTP contracts retains repeated jurisdiction ids and CCD media headers and unwraps the returned banners"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The 20 pinned AlertService cases are exercised across the real public streams with plain and replacement translations, hot subscription timing, null clearing, and real navigation events. The two pinned BannersService cases share Core's configured URL and exact returned-array assertion. Core additionally checks repeated query parameters and request media headers.",
+      "owner": {
+        "role": "Toolkit case feedback maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The native tests use controlled router events, translations and banner HTTP; live consumer configuration and release acceptance remain open."
       ]
     }
   ]
