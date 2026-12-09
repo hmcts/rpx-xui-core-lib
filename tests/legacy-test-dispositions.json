@@ -709,13 +709,17 @@
         },
         {
           "path": "playwright_tests/tests/advanced-fields.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8933f6e4f0b461fd5a2eba7017b62f91faacd643bccd1d8fb8607e4a5c660e67",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The one mandatory DynamicList placeholder, selection, invalidation and recovery scenario is mapped to the Core rendered dynamic dropdown contract."
         },
         {
           "path": "playwright_tests/tests/advanced-fields.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "16d88048192b6dd2d4f58167cd1ea49bf2634414593e5e0673582dbcfaca05cd",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Partial mapping: dynamic-list and dynamic-radio selection/value assertions plus both formatted and explicit DynamicMultiSelectList edit journeys are covered. The mixed postcode scenario maps only its dynamic-control assertions here; its scalar Postcode assertions and the separate rich-text source scenario are not covered by this group."
         },
         {
           "path": "playwright_tests/tests/callback-error.negative.spec.ts",
@@ -16093,6 +16097,74 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-advanced-dynamic-field-interactions",
+      "family": "toolkit",
+      "contract": "The public Core case-field writer renders dynamic option lists, binds radio and dropdown selections, retains option objects in dynamic multi-select values, restores formatted or explicit selections, and validates a required dynamic dropdown through clearing and recovery.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/advanced-fields.positive.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "16d88048192b6dd2d4f58167cd1ea49bf2634414593e5e0673582dbcfaca05cd",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "binds postcode and dynamic list controls (only the DynamicList, DynamicRadioList and DynamicMultiSelectList assertions are mapped here)",
+            "preserves formatted dynamic multi-select values through editing",
+            "preserves explicit dynamic multi-select values through editing"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/advanced-fields.negative.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "8933f6e4f0b461fd5a2eba7017b62f91faacd643bccd1d8fb8607e4a5c660e67",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["keeps the mandatory dynamic list invalid until selected"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "typed dynamic choices bind source options and preserve selected option objects" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "typed dynamic multi-select restores formatted option data and edits full values" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "typed dynamic multi-select preserves explicit selected values over formatted data" }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract submits a dynamic-list selection with its full option and available options"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "reuse",
+      "rationale": "The browser contracts drive the actual public ccd-field-write components using source list_items and inspect the live form values, including full {code,label} objects for DynamicMultiSelectList. The mandatory dropdown test checks its own control validity and placeholder recovery. The existing CaseEdit unit contract separately proves DynamicList code-to-option payload serialization; it is included as complementary Core evidence, not as a claim that the Advanced Fields Playwright test exercises submitForm.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/advanced-fields.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/advanced-fields.negative.spec.ts",
+        "tests/browser/typed-fields/typed-fields.spec.mjs",
+        "apps/test-host/typed-fields.ts",
+        "tests/editor/case-submit-data.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit field capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Postcode assertions and separate RichTextArea scenario in advanced-fields.positive.spec.ts are outside this mapping. The Core host does not claim a Postcode or rich-text parity result from these dynamic-control tests.",
+        "Consumer field-definition integration and Toolkit owner acceptance remain pending."
       ]
     }
   ]

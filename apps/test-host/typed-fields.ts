@@ -19,6 +19,22 @@ function field(id: string, label: string, type: string, value: unknown, mandator
         ? { fixed_list_items: [{ code: 'a', label: 'Alpha' }, { code: 'b', label: 'Beta' }] } : {}) } });
 }
 
+const dynamicOptions = [{ code: 'one', label: 'One' }, { code: 'two', label: 'Two' }];
+
+function dynamicField(id: string, label: string, type: string, value: unknown, listItems = dynamicOptions): CaseField {
+  return Object.assign(new CaseField(), { id, label, value, list_items: listItems,
+    display_context: 'MANDATORY', field_type: { id: type, type } });
+}
+
+function dynamicMultiField(): CaseField {
+  const source = new URLSearchParams(globalThis.location.search).get('dynamic-multi');
+  const field = dynamicField('Dynamic multi', 'Dynamic multi', 'DynamicMultiSelectList', null);
+  field.list_items = [];
+  field.value = source === 'explicit' ? [dynamicOptions[1]] : null;
+  field.formatted_value = { list_items: dynamicOptions, value: [dynamicOptions[0]] };
+  return field;
+}
+
 @Component({
   selector: 'core-test-host', standalone: false,
   template: `<main>
@@ -35,13 +51,17 @@ function field(id: string, label: string, type: string, value: unknown, mandator
       <button type="submit">Show submission</button>
     </form>
     <h2>Form validity</h2><p data-testid="typed-validity">{{ form.status }}</p>
+    <h2>Live field values</h2><pre data-testid="typed-values">{{ form.getRawValue() | json }}</pre>
     <h2>Submission payload</h2><pre data-testid="typed-submission">{{ submission | json }}</pre>
   </main>`
 })
 class TypedFieldsGallery {
   readonly editable = [field('amount', 'Amount', 'MoneyGBP', '1230'), field('quantity', 'Quantity', 'Number', '2'),
     field('decision', 'Decision', 'YesOrNo', false), field('route', 'Route', 'FixedRadioList', 'a'),
-    field('neighbour', 'Neighbour route', 'FixedRadioList', 'a'), field('options', 'Required options', 'MultiSelectList', [])];
+    field('neighbour', 'Neighbour route', 'FixedRadioList', 'a'), field('options', 'Required options', 'MultiSelectList', []),
+    dynamicField('Dynamic list', 'Dynamic list', 'DynamicList', null),
+    dynamicField('Dynamic radio', 'Dynamic radio', 'DynamicRadioList', null),
+    dynamicMultiField()];
   readonly fields = [...this.editable, field('safe', 'Unrelated note', 'Text', 'Keep this note', false)];
   readonly form = new FormGroup<Record<string, AbstractControl>>({ safe: new FormControl('Keep this note') });
   submission: object | null = null;

@@ -347,6 +347,10 @@ collection-editor|collection editing cancels then confirms middle removal withou
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+typed-fields|typed dynamic choices bind source options and preserve selected option objects
+typed-fields|typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection
+typed-fields|typed dynamic multi-select restores formatted option data and edits full values
+typed-fields|typed dynamic multi-select preserves explicit selected values over formatted data
 form-controls|form controls keep select and keyboard textarea edits isolated
 form-controls|supplied control errors render and clear
 form-controls|valid date updates parent values and validity

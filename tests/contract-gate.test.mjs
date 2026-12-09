@@ -505,6 +505,12 @@ const addedBrowserJourneys = [
   "role guard ALL mode requires every configured role"
 ];
 addedBrowserJourneys.push(
+  'typed dynamic choices bind source options and preserve selected option objects',
+  'typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection',
+  'typed dynamic multi-select restores formatted option data and edits full values',
+  'typed dynamic multi-select preserves explicit selected values over formatted data',
+);
+addedBrowserJourneys.push(
   'cookie consent banner has a translated accessible name and a working details link',
   'cookie details route loads directly in the cookie banner gallery',
   'accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent',

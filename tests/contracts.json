@@ -2222,6 +2222,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "typed dynamic choices bind source options and preserve selected option objects",
+        "feature": "typed-fields",
+        "file": "tests/browser/typed-fields/typed-fields.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection",
+        "feature": "typed-fields",
+        "file": "tests/browser/typed-fields/typed-fields.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "typed dynamic multi-select restores formatted option data and edits full values",
+        "feature": "typed-fields",
+        "file": "tests/browser/typed-fields/typed-fields.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "typed dynamic multi-select preserves explicit selected values over formatted data",
+        "feature": "typed-fields",
+        "file": "tests/browser/typed-fields/typed-fields.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "query qualification requires a choice and renders the selected detail",
         "feature": "query-qualification",
         "file": "tests/browser/query-qualification/query-qualification.spec.mjs"
