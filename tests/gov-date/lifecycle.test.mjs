@@ -56,24 +56,31 @@ test('date revalidates on month and year changes and stops after destruction', (
 
 test('date preserves legacy required and optional empty-value validation', () => {
   const cases = [
-    { day: '', month: '1', year: '2021', optional: false, valid: false },
-    { day: '1', month: null, year: '2021', optional: false, valid: false },
-    { day: '1', month: '1', year: null, optional: false, valid: false },
+    { day: '01', month: '01', year: '2021', optional: false, valid: true },
+    { day: '01', month: '13', year: '2021', optional: false, valid: false },
     { day: '1.', month: '13', year: '2021', optional: false, valid: false },
-    { day: '', month: '', year: '', optional: true, valid: true },
-    { day: null, month: null, year: '', optional: true, valid: true },
+    { day: '', month: '01', year: '2021', optional: false, valid: false },
+    { day: '01', month: null, year: '2021', optional: false, valid: false },
+    { day: '01', month: '01', year: null, optional: false, valid: false },
     { day: null, month: undefined, year: '', optional: true, valid: true },
+    { day: '', month: null, year: '', optional: true, valid: true },
+    { day: '', month: '', year: '', optional: true, valid: true },
     { day: null, month: undefined, year: '2021', optional: true, valid: false }
   ];
   for (const { day, month, year, optional, valid } of cases) {
-    const component = new GovUkDateComponent();
-    component.config = { id: 'date' };
-    component.isOptional = optional;
-    component.formGroup = new FormGroup({ date_day: new FormControl(day), date_month: new FormControl(month), date_year: new FormControl(year) });
-    component.ngOnInit();
-    component.formGroup.controls.date_day.updateValueAndValidity();
-    assert.equal(component.formGroup.valid, valid, JSON.stringify({ day, month, year, optional }));
-    component.ngOnDestroy();
+    const initial = optional ? { optional } : { day: '01', month: '01', year: '2021' };
+    const { component, form, day: dayControl, month: monthControl, year: yearControl } = createDate(initial);
+    try {
+      assert.equal(form.status, 'VALID');
+      dayControl.setValue(day);
+      monthControl.setValue(month);
+      yearControl.setValue(year);
+      const input = JSON.stringify({ day, month, year, optional });
+      assert.equal(form.status, valid ? 'VALID' : 'INVALID', input);
+      assert.deepEqual(dayControl.errors, valid ? null : { dateComponent: true }, input);
+    } finally {
+      component.ngOnDestroy();
+    }
   }
 });
 

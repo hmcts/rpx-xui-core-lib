@@ -385,17 +385,21 @@
           "disposition": "mapped",
           "sourceSpecSha256": "aaa99d82a6f8f8d79839d85b08c917ad34c5502aa5524c94f73bc84258ceb697",
           "caseInventory": { "active": 23, "skipped": 0 },
-          "rationale": "Core lifecycle assertions map the pinned D5, D6, D7, D9 and D10 cases. The other 18 active cases remain unmapped in this bounded group and are listed explicitly below."
+          "rationale": "The Core lifecycle and rendered browser tests map all 23 pinned source scenarios, including all ten EXUI-5357 transitions. Consumer acceptance remains pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-error-message/gov-uk-error-message.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "0ddf6b1d8430170f79467ac16fac1329daff0989f6fbd13f67dc36e22a294f95",
+          "caseInventory": {"active": 3, "skipped": 0},
+          "rationale": "Every pinned source assertion is covered by the rendered Core GOV.UK control contracts in the grouped cross-reference."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-fieldset/gov-uk-fieldset.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "0a154146065aa895d3c578854cb4fdf242ddda044ace27917c78f8005be95df2",
+          "caseInventory": {"active": 3, "skipped": 0},
+          "rationale": "Every pinned source assertion is covered by the rendered Core GOV.UK control contracts in the grouped cross-reference."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-file-upload/gov-uk-file-upload.component.spec.ts",
@@ -408,8 +412,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-input/gov-uk-input.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "bb7b57c225911d18135d145f3dc4c2f13949f5b05c7a7b9dcf23587b39f58744",
+          "caseInventory": {"active": 2, "skipped": 0},
+          "rationale": "Every pinned source assertion is covered by the rendered Core GOV.UK control contracts in the grouped cross-reference."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-label/gov-uk-label.component.spec.ts",
@@ -2499,6 +2505,101 @@
       "gaps": []
     },
     {
+      "id": "common-gov-fieldset-input-error-rendering",
+      "family": "common",
+      "contract": "The GOV.UK fieldset toggles its heading, the configured input renders, and supplied error messages remain visible even when the invalid flag is false.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-fieldset/gov-uk-fieldset.component.spec.ts",
+          "runner": "Jasmine TestBed spec at the pinned CommonLib revision",
+          "sourceSpecSha256": "0a154146065aa895d3c578854cb4fdf242ddda044ace27917c78f8005be95df2",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have h1 component when its a page heading",
+            "should have no h1 component when its a page heading is false"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-error-message/gov-uk-error-message.component.spec.ts",
+          "runner": "Jasmine TestBed spec at the pinned CommonLib revision",
+          "sourceSpecSha256": "0ddf6b1d8430170f79467ac16fac1329daff0989f6fbd13f67dc36e22a294f95",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have the error element",
+            "should have the error messages"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-input/gov-uk-input.component.spec.ts",
+          "runner": "Jasmine TestBed spec at the pinned CommonLib revision",
+          "sourceSpecSha256": "bb7b57c225911d18135d145f3dc4c2f13949f5b05c7a7b9dcf23587b39f58744",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have input element"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "fieldset exposes its legend, hint and projected content",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "both validation messages contribute to the accessible description",
+            "file": "tests/browser/gov-input/gov-input.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK input connects its label and hint and updates the reactive form",
+            "file": "tests/browser/gov-input/gov-input.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/gov-date",
+        "@hmcts/rpx-xui-core-lib/ui/gov-input"
+      ],
+      "disposition": "redesign",
+      "rationale": "The rendered fieldset test checks the heading in both states. The real input test renders and edits the control. The error test renders both supplied messages with isInvalid false and preserves one unique described-by target when the field is invalid. Core intentionally exposes one error target instead of repeating the legacy ID on each message.",
+      "evidence": [
+        "tests/browser/gov-date/gov-date.spec.mjs",
+        "tests/browser/gov-input/gov-input.spec.mjs",
+        "apps/test-host/gov-input.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib GOV.UK controls maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer acceptance of the unique error description target remains pending."
+      ]
+    },
+    {
       "id": "common-gov-date-validation-lifecycle",
       "family": "common",
       "contract": "GovUkDate revalidates direct day edits, restores optional validity after clearing the date, emits parent state without false day changes, and respects onlySelf parent-update semantics.",
@@ -2509,6 +2610,19 @@
           "sourceSpecSha256": "aaa99d82a6f8f8d79839d85b08c917ad34c5502aa5524c94f73bc84258ceb697",
           "caseInventory": { "active": 23, "skipped": 0 },
           "scenarios": [
+            "should create",
+            "should have input for day, month and year elements",
+            "should set the label and hint text correctly",
+            "should pass validation for a valid date",
+            "should not pass validation for an invalid date",
+            "should not pass validation for an invalid date with decimal place",
+            "should fail validation if the day is blank (empty string)",
+            "should fail validation if the month is blank (null)",
+            "should fail validation if the year is blank (null)",
+            "should pass validation if the date is optional and day, month, and year are all empty (month is undefined)",
+            "should pass validation if the date is optional and day, month, and year are all empty (month is null)",
+            "should pass validation if the date is optional and day, month, and year are all empty (month is empty string)",
+            "should fail validation if the date is optional but day, month, or year are not empty",
             "EXUI-5357 D1 invalidates and restores the parent after editing only the month",
             "EXUI-5357 D2 revalidates leap days across alternating year and month edits",
             "EXUI-5357 D3 validates normal day month year entry and keeps partial required dates invalid",
@@ -2523,6 +2637,23 @@
         }
       ],
       "core": [
+        { "lane": "unit", "id": "date preserves legacy required and optional empty-value validation" },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "date updates validation as month and year change",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "empty date and select messages never reference absent error elements",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
+        },
         { "lane": "unit", "id": "date revalidates on month and year changes and stops after destruction" },
         { "lane": "unit", "id": "GovUkDate revalidates leap days across alternating year and month edits" },
         { "lane": "unit", "id": "GovUkDate validates complete entry and keeps partial required dates invalid" },
@@ -2535,9 +2666,10 @@
       ],
       "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/gov-date"],
       "disposition": "redesign",
-      "rationale": "All ten pinned EXUI-5357 lifecycle cases are mapped. D1 and D7 share the month-transition assertion, which also verifies exact parent status/value emissions and restored raw values. D8 maps to the existing teardown lifecycle test, now instrumented to verify the validator is called twice before destruction and never afterward. The remaining 13 active cases are explicitly unmapped here; no full parity claim is made for the complete 23-case source spec.",
+      "rationale": "The required and optional validation test follows the pinned field values, checks parent status and verifies errors on the day control. The browser tests render the three date controls and assert the fieldset name and hint. D1 and D7 share the month-transition assertion with exact emitted and raw values. The teardown test checks the validator is called twice before destruction and never afterward.",
       "evidence": [
         "tests/gov-date/lifecycle.test.mjs",
+        "tests/browser/gov-date/gov-date.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -2548,19 +2680,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Unmapped source assertion: should create",
-        "Unmapped source assertion: should have input for day, month and year elements",
-        "Unmapped source assertion: should set the label and hint text correctly",
-        "Unmapped source assertion: should pass validation for a valid date",
-        "Unmapped source assertion: should not pass validation for an invalid date",
-        "Unmapped source assertion: should not pass validation for an invalid date with decimal place",
-        "Unmapped source assertion: should fail validation if the day is blank (empty string)",
-        "Unmapped source assertion: should fail validation if the month is blank (null)",
-        "Unmapped source assertion: should fail validation if the year is blank (null)",
-        "Unmapped source assertion: should pass validation if the date is optional and day, month, and year are all empty (month is undefined)",
-        "Unmapped source assertion: should pass validation if the date is optional and day, month, and year are all empty (month is null)",
-        "Unmapped source assertion: should pass validation if the date is optional and day, month, and year are all empty (month is empty string)",
-        "Unmapped source assertion: should fail validation if the date is optional but day, month, or year are not empty"
+        "App-level coverage and consumer acceptance remain pending."
       ]
     },
     {
