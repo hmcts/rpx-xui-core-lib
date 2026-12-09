@@ -1920,8 +1920,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/dash.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All four active direct-transform assertions map to existing Core DashPipe required outcomes for empty, null, undefined, and defined text values."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/date.pipe.spec.ts",
@@ -15754,6 +15754,43 @@
       "gaps": [
         "Synthetic responses prove the public Core field interaction but do not prove the webapp route resolver, authentication or live linked-case API integration."
       ]
+    },
+    {
+      "id": "toolkit-palette-dash-pipe",
+      "family": "toolkit",
+      "contract": "DashPipe returns a dash for empty, null and undefined values and preserves defined values.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/dash.pipe.spec.ts",
+          "runner": "Karma/Jasmine at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "47eaf214b32cd9b27fdbd5c91ff7f991bac78b7375f85ad5ddd1ab044a289dae",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should produce dash if empty field",
+            "should produce dash if null field",
+            "should produce dash if undefined field",
+            "should return original value if defined"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Palette utility migration contracts formats the dash fallback for empty string" },
+        { "lane": "editorUnit", "id": "Palette utility migration contracts formats the dash fallback for null" },
+        { "lane": "editorUnit", "id": "Palette utility migration contracts formats the dash fallback for undefined" },
+        { "lane": "editorUnit", "id": "Palette utility migration contracts formats the dash fallback for text" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields"],
+      "disposition": "reuse",
+      "rationale": "Core's registered native test calls the public DashPipe transform for the same four value classes and expected outputs. It adds whitespace preservation as an extra Core assertion; this mapping claims only the four active source scenarios and direct pipe behavior.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/dash.pipe.spec.ts",
+        "tests/editor/remaining-palette-parity.spec.ts",
+        "tests/editor/required-specs.json",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Toolkit palette and Core read-fields maintainers", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["This direct pipe mapping does not prove rendered palette behavior or consuming-application adoption."]
     }
   ]
 }
