@@ -15,7 +15,8 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
     <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
     <button type="button" (click)="heading = !heading">Toggle label heading</button>
     <button type="button" (click)="showBanner = !showBanner">Toggle banner</button>
-    <xuilib-hmcts-banner [message]="showBanner ? 'Saved' : ''" type="success" title="Update" [showMessageIcon]="true" [messageBoldText]="true" />
+    <button type="button" (click)="showBannerTitle = !showBannerTitle">Toggle banner title</button>
+    <xuilib-hmcts-banner [message]="showBanner ? 'Saved' : ''" type="success" [title]="showBannerTitle ? 'Update' : ''" [showMessageIcon]="true" [messageBoldText]="true" />
     <xuilib-gov-label [config]="{label:'Case name', name:'caseName', id:'caseName', isPageHeading:heading, classes:'govuk-label--m', optional:'yes'}" />
     <input id="caseName" />
     <xuilib-gov-uk-fieldset [config]="{legend:'Shared choices', id:'shared-choices', isPageHeading:false, classes:'govuk-fieldset__legend--m'}">
@@ -35,6 +36,7 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
 class PrimitivesGallery {
   heading = true;
   showBanner = true;
+  showBannerTitle = true;
   inputGroup = new FormGroup({ name: new FormControl('') });
   inputConfig = { id: 'input-label', name: 'name', label: 'Synthetic name', isPageHeading: false, type: 'text' };
   wrappedOptionsConfig = { id: 'wrapped-options', key: 'wrapped-options', legend: 'Wrapped options', hint: 'The wrapper owns this hint.', isPageHeading: false };

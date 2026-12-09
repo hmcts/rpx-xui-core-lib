@@ -13,8 +13,14 @@ import { ServiceMessagesModule } from '@hmcts/rpx-xui-core-lib/ui/service-messag
 class ServiceMessagesGallery { readonly roles = ['caseworker']; }
 
 export function startServiceMessagesGallery() {
+  const messages = new URLSearchParams(window.location.search).has('multi')
+    ? [
+      { index: 1, roles: 'caseworker', message_en: 'Primary maintenance notice', message_cy: '' },
+      { index: 2, roles: 'caseworker', message_en: 'Sibling service notice', message_cy: '' }
+    ]
+    : [{ index: 1, roles: 'caseworker', message_en: 'Service notice <strong>available</strong><img src="x" alt="" onerror="window.serviceMessageExecuted=true">', message_cy: '' }];
   return bootstrapApplication(ServiceMessagesGallery, { providers: [
-    { provide: FeatureToggleService, useValue: { getValue: () => of([{ index: 1, roles: 'caseworker', message_en: 'Service notice <strong>available</strong><img src="x" alt="" onerror="window.serviceMessageExecuted=true">', message_cy: '' }]) } },
+    { provide: FeatureToggleService, useValue: { getValue: () => of(messages) } },
     importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }))
   ] });
 }

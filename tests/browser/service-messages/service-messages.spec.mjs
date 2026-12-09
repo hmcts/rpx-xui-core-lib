@@ -16,6 +16,40 @@ test('renders sanitized message and dismisses it with the keyboard across reload
   await expect(message).toHaveCount(0);
 });
 
+test('keyboard dismissal preserves a sibling service message until it is dismissed too', async ({ page, context }) => {
+  await page.goto('/service-messages?multi');
+  const messages = page.locator('xuilib-service-message');
+  const first = messages.filter({ hasText: 'Primary maintenance notice' });
+  const sibling = messages.filter({ hasText: 'Sibling service notice' });
+  await expect(messages).toHaveCount(2);
+  await expect(first).toBeVisible();
+  await expect(sibling).toBeVisible();
+
+  const firstDismiss = first.getByRole('button', { name: 'Hide message' });
+  await firstDismiss.focus();
+  await expect(firstDismiss).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(first).toHaveCount(0);
+  await expect(sibling).toBeVisible();
+
+  const dismissedCookie = () => context.cookies().then(cookies => cookies.find(cookie => cookie.name === 'core-test-hidden'));
+  await expect.poll(async () => (await dismissedCookie())?.value)
+    .toBe(encodeURIComponent(JSON.stringify(['Primary maintenance notice'])));
+  const firstDismissal = await dismissedCookie();
+  expect(firstDismissal).toMatchObject({ path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' });
+
+  await page.reload();
+  await expect(first).toHaveCount(0);
+  await expect(sibling).toBeVisible();
+  await sibling.getByRole('button', { name: 'Hide message' }).click();
+  await expect(messages).toHaveCount(0);
+  await expect.poll(async () => (await dismissedCookie())?.value)
+    .toBe(encodeURIComponent(JSON.stringify(['Primary maintenance notice', 'Sibling service notice'])));
+
+  await page.reload();
+  await expect(messages).toHaveCount(0);
+});
+
 test('service messages have no automated accessibility violations', async ({ page }) => {
   await page.goto('/service-messages');
   await expect(page.getByRole('button', { name: 'Hide message' })).toBeVisible();

@@ -1,6 +1,9 @@
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { CaseEventTrigger, CaseField, FieldType, FieldsUtils, ShowCondition, WizardPage, WizardPageField } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { FieldsPurger } from '../../projects/core-lib/case/editor-source/lib/shared/services/fields/fields.purger';
+import { Wizard } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/wizard.model';
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
 
 export const registered = true;
@@ -125,6 +128,47 @@ describe('Case edit navigation and completion contract', () => {
       sessionStorageService: { getItem: vi.fn(() => 'existing-url'), setItem: vi.fn() },
       fieldsPurger: { clearHiddenFields: vi.fn() }, wizard: { nextPage: vi.fn(() => null) },
       eventTrigger: { show_summary: false, show_event_notes: false }, form: new FormGroup({}),
+      fieldsUtils: { buildCanShowPredicate: vi.fn(() => 'visible') },
+      submitForm, submit: vi.fn(), caseDetails: { case_id: 'CASE-9' }
+    }) as CaseEditComponent;
+
+    await component.next('last');
+
+    expect(submitForm).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      eventTrigger: component.eventTrigger, form: component.form, submit: component.submit, caseDetails: component.caseDetails
+    }));
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('routes to the terminal submit page without direct submission when event notes are enabled', async () => {
+    const submitForm = vi.fn();
+    const navigate = vi.fn().mockResolvedValue(true);
+    const route = {};
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      router: { url: '/cases/CASE-9/edit', navigate }, route,
+      sessionStorageService: { getItem: vi.fn(() => 'existing-url'), setItem: vi.fn() },
+      fieldsPurger: { clearHiddenFields: vi.fn() }, wizard: { nextPage: vi.fn(() => null) },
+      eventTrigger: { show_summary: false, show_event_notes: true }, form: new FormGroup({}),
+      fieldsUtils: { buildCanShowPredicate: vi.fn(() => 'visible') }, navigationOrigin: 'viewDraft',
+      registrarService: { reset: vi.fn() }, submitForm, submit: vi.fn(), caseDetails: { case_id: 'CASE-9' }
+    }) as CaseEditComponent;
+
+    await component.next('last');
+
+    expect(submitForm).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['submit'], {
+      queryParams: { origin: 'viewDraft' }, relativeTo: route
+    });
+  });
+
+  it('submits on a terminal page when event notes are null and summary is disabled', async () => {
+    const submitForm = vi.fn();
+    const navigate = vi.fn();
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      router: { url: '/cases/CASE-9/edit', navigate },
+      sessionStorageService: { getItem: vi.fn(() => 'existing-url'), setItem: vi.fn() },
+      fieldsPurger: { clearHiddenFields: vi.fn() }, wizard: { nextPage: vi.fn(() => null) },
+      eventTrigger: { show_summary: false, show_event_notes: null }, form: new FormGroup({}),
       fieldsUtils: { buildCanShowPredicate: vi.fn(() => 'visible') },
       submitForm, submit: vi.fn(), caseDetails: { case_id: 'CASE-9' }
     }) as CaseEditComponent;
@@ -426,5 +470,145 @@ describe('Case edit task completion delivery contract', () => {
     expect(loadingService.unregister).toHaveBeenCalledExactlyOnceWith('submission');
     expect(sessionStorageService.removeItem).not.toHaveBeenCalledWith(CaseEditComponent.CLIENT_CONTEXT);
     expect(sessionStorageService.removeItem).not.toHaveBeenCalledWith(CaseEditComponent.TASK_EVENT_COMPLETION_INFO);
+  });
+});
+
+type HiddenFieldShape = 'simple' | 'complex' | 'collection';
+type NavigationDirection = 'next' | 'previous';
+
+function caseField(id: string, type = 'Text', retainHiddenValue = false): CaseField {
+  return Object.assign(new CaseField(), {
+    id,
+    label: id,
+    display_context: 'READONLY',
+    retain_hidden_value: retainHiddenValue,
+    field_type: Object.assign(new FieldType(), { id: type, type, complex_fields: [] })
+  });
+}
+
+function wizardPage(id: string, order: number, fields: CaseField[] = [], showCondition?: string): WizardPage {
+  return Object.assign(new WizardPage(), {
+    id,
+    order,
+    case_fields: fields,
+    wizard_page_fields: fields.map(field => Object.assign(new WizardPageField(), { case_field_id: field.id })),
+    show_condition: showCondition,
+    parsedShowCondition: ShowCondition.getInstance(showCondition)
+  });
+}
+
+function hiddenFieldScenario(shape: HiddenFieldShape): { fields: CaseField[]; form: FormGroup; expected: object } {
+  if (shape === 'simple') {
+    const lastName = caseField('PersonLastName');
+    const address = caseField('Address', 'Text', true);
+    return {
+      fields: [lastName, address],
+      form: new FormGroup({ data: new FormGroup({ PersonFirstName: new FormControl('Other'), PersonLastName: new FormControl('Smith'), Address: new FormControl('Some street') }) }),
+      expected: { PersonFirstName: 'Other', Address: 'Some street' }
+    };
+  }
+
+  if (shape === 'complex') {
+    const middleName = caseField('PersonMiddleName');
+    const lastName = caseField('PersonLastName', 'Complex', true);
+    lastName.field_type.complex_fields = [middleName];
+    const addressLine = caseField('AddressLine1');
+    const address = caseField('Address', 'Complex');
+    address.field_type.complex_fields = [addressLine];
+    return {
+      fields: [lastName, address],
+      form: new FormGroup({ data: new FormGroup({
+        PersonFirstName: new FormControl('Other'),
+        PersonLastName: new FormGroup({ PersonMiddleName: new FormControl('John') }),
+        Address: new FormGroup({ AddressLine1: new FormControl('Street') })
+      }) }),
+      expected: { PersonFirstName: 'Other', PersonLastName: { PersonMiddleName: null } }
+    };
+  }
+
+  const middleName = caseField('PersonMiddleName');
+  const lastName = caseField('PersonLastNameCollection', 'Collection', true);
+  lastName.field_type.collection_field_type = Object.assign(new FieldType(), {
+    id: 'PersonName', type: 'Complex', complex_fields: [middleName]
+  });
+  const addressLine = caseField('AddressLine1');
+  const address = caseField('AddressCollection', 'Collection');
+  address.field_type.collection_field_type = Object.assign(new FieldType(), {
+    id: 'AddressDetails', type: 'Complex', complex_fields: [addressLine]
+  });
+  return {
+    fields: [lastName, address],
+    form: new FormGroup({ data: new FormGroup({
+      PersonFirstName: new FormControl('Other'),
+      PersonLastNameCollection: new FormArray([new FormGroup({ id: new FormControl('row-1'), value: new FormGroup({ PersonMiddleName: new FormControl('John') }) })]),
+      AddressCollection: new FormArray([new FormGroup({ id: new FormControl('row-2'), value: new FormGroup({ AddressLine1: new FormControl('Street') }) })])
+    }) }),
+    expected: { PersonFirstName: 'Other', PersonLastNameCollection: [{ id: 'row-1', value: { PersonMiddleName: null } }] }
+  };
+}
+
+async function navigateWithRealHiddenFieldPurger(direction: NavigationDirection, shape: HiddenFieldShape): Promise<void> {
+  const scenario = hiddenFieldScenario(shape);
+  const firstName = caseField('PersonFirstName');
+  const currentPage = wizardPage('current', direction === 'next' ? 1 : 3, [firstName]);
+  const hiddenPage = wizardPage('conditional', 2, scenario.fields, 'PersonFirstName="John"');
+  const surroundingPage = wizardPage(direction === 'next' ? 'next-visible' : 'previous-visible', direction === 'next' ? 3 : 1);
+  const pages = direction === 'next'
+    ? [currentPage, hiddenPage, surroundingPage]
+    : [surroundingPage, hiddenPage, currentPage];
+  const wizard = new Wizard(pages);
+  const eventTrigger = Object.assign(new CaseEventTrigger(), {
+    case_fields: [firstName, ...scenario.fields],
+    show_summary: true
+  });
+  const route = {};
+  const navigate = vi.fn().mockResolvedValue(true);
+  const router = { url: '/cases/CASE-8/event/Update', navigate };
+  const fieldsUtils = new FieldsUtils();
+  const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+    wizard,
+    eventTrigger,
+    form: scenario.form,
+    fieldsUtils,
+    fieldsPurger: new FieldsPurger(fieldsUtils),
+    registrarService: { reset: vi.fn() },
+    router,
+    route,
+    navigationOrigin: 'worklist',
+    sessionStorageService: { getItem: vi.fn(() => null), setItem: vi.fn() }
+  }) as CaseEditComponent;
+
+  await component[direction]('current');
+
+  expect(scenario.form.getRawValue()).toEqual({ data: scenario.expected });
+  expect(navigate).toHaveBeenCalledExactlyOnceWith(
+    [direction === 'next' ? 'next-visible' : 'previous-visible'],
+    { queryParams: { origin: 'worklist' }, relativeTo: route }
+  );
+}
+
+describe('CaseEdit navigation with real hidden-field purging', () => {
+  it('purges hidden simple fields and retains the flagged value on Next', async () => {
+    await navigateWithRealHiddenFieldPurger('next', 'simple');
+  });
+
+  it('clears hidden Complex descendants while keeping the flagged parent on Next', async () => {
+    await navigateWithRealHiddenFieldPurger('next', 'complex');
+  });
+
+  it('purges hidden Complex Collection fields while retaining row identity on Next', async () => {
+    await navigateWithRealHiddenFieldPurger('next', 'collection');
+  });
+
+  it('purges hidden simple fields and retains the flagged value on Back', async () => {
+    await navigateWithRealHiddenFieldPurger('previous', 'simple');
+  });
+
+  it('clears hidden Complex descendants while keeping the flagged parent on Back', async () => {
+    await navigateWithRealHiddenFieldPurger('previous', 'complex');
+  });
+
+  it('purges hidden Complex Collection fields while retaining row identity on Back', async () => {
+    await navigateWithRealHiddenFieldPurger('previous', 'collection');
   });
 });
