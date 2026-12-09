@@ -2525,6 +2525,36 @@
         "title": "explicit disabled false permits service selection",
         "feature": "filter-renderers",
         "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service selection adds a pointer-selected service and clears the search",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service submission clears unmatched search text and preserves selection without changes",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "single service selection restores the option displaced by replacement",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "single service selection survives disabling and explicit re-enabling",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "multiple service selections survive disabling and re-enabling without extra changes",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
       }
     ]
   },
@@ -2596,6 +2626,7 @@
       "package.production-loading-admission",
       "package.production-loading-application",
       "package.production-loading-application-eager-fault",
+      "package.production-loading-tiny-validator-application",
       "package.runtime-services-selective-entries",
       "package.launch-darkly-selective-entry",
       "package.search-location-graph",

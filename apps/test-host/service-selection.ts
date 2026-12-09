@@ -2,6 +2,7 @@ import { JsonPipe } from '@angular/common';
 import { Component, importProvidersFrom } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { Subject } from 'rxjs';
 import { FindServiceModule } from '@hmcts/rpx-xui-core-lib/ui/find-service';
 import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
 import { type FilterConfigOption, type FilterFieldConfig } from '@hmcts/rpx-xui-core-lib/ui/search-location';
@@ -19,9 +20,14 @@ const serviceOptions: FilterConfigOption[] = [
   template: `
     <main>
       <h1>Service selection</h1>
-      <xuilib-find-service [field]="field" [form]="form" serviceTitle="Choose services"
-        [disabled]="disabled" (serviceFieldChanged)="changes = changes + 1"></xuilib-find-service>
-      <button type="button" (click)="disabled = true">Disable service search</button>
+      <form (submit)="submit($event)">
+        <xuilib-find-service [field]="field" [form]="form" serviceTitle="Choose services"
+          [disabled]="disabled" [formSubmissionEvent$]="formSubmissionEvent$"
+          (serviceFieldChanged)="changes = changes + 1"></xuilib-find-service>
+        <button type="button" (click)="disabled = true">Disable service search</button>
+        <button type="button" (click)="enableServiceSearch()">Enable service search</button>
+        <button type="submit">Submit services</button>
+      </form>
       <pre data-testid="services-value">{{ form.get('services')?.value | json }}</pre>
       <output data-testid="services-changes">{{ changes }}</output>
     </main>
@@ -29,6 +35,7 @@ const serviceOptions: FilterConfigOption[] = [
 })
 class ServiceSelectionGallery {
   readonly form = new FormGroup({ services: new FormArray([]) });
+  readonly formSubmissionEvent$ = new Subject<void>();
   readonly field: FilterFieldConfig;
   disabled: boolean | null;
   changes = 0;
@@ -41,6 +48,15 @@ class ServiceSelectionGallery {
       enableAddButton: !single, options: serviceOptions.map(option => ({ ...option })),
     };
     this.disabled = params.get('disabled') === 'false' ? false : null;
+  }
+
+  submit(event: SubmitEvent): void {
+    event.preventDefault();
+    this.formSubmissionEvent$.next();
+  }
+
+  enableServiceSearch(): void {
+    this.disabled = false;
   }
 }
 
