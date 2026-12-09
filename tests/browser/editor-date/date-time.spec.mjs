@@ -17,9 +17,7 @@ test('Toolkit date-time field renders its mandatory value and propagates the edi
 test('Toolkit date-time field exposes its configured format in the accessible description', async ({ page }) => {
   await page.goto('/editor-date-time');
   const dateTime = page.locator('#test-date-time input');
-  const descriptionId = await dateTime.getAttribute('aria-describedby');
-  expect(descriptionId).toBeTruthy();
-  await expect(page.locator(`#${descriptionId}`)).toContainText('DD-MM-YYYY HH:mm');
+  await expect(dateTime).toHaveAccessibleDescription(/DD-MM-YYYY HH:mm/);
   await expect(dateTime).not.toHaveAttribute('aria-label', /DD-MM-YYYY HH:mm/i);
 });
 

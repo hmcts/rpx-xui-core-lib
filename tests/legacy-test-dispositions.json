@@ -5678,7 +5678,7 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": ["Consumer-host integration, calendar/timezone interactions, locale acceptance and toolkit replacement approval are not proven by this synthetic browser host."]
+      "gaps": ["Consumer-host integration, calendar/timezone interactions, locale acceptance and toolkit replacement approval are not proven by this synthetic browser host. The pinned launcher-mini-apps route/absence assertion is synthetic-host-specific and remains outside this Date/DateTime behavior mapping."]
     },
     {
       "id": "toolkit-readonly-table-projection",
