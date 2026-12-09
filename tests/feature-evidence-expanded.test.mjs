@@ -325,7 +325,7 @@ test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger
   assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
   assert.equal(group?.core.length, sourceScenarios.length);
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
-  assert.ok(group?.gaps.some(gap => /other 43 active assertions/.test(gap)));
+  assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
 });
 
 test('Toolkit case creation pins all active source scenarios to the rendered Core lifecycle boundary', () => {
