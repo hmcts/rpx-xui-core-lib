@@ -2440,5 +2440,11 @@
   "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
   "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
   "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
-  "UserDetails component migration contract forwards the exact original user once from each rendered action"
+  "UserDetails component migration contract forwards the exact original user once from each rendered action",
+  "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor",
+  "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control",
+  "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden",
+  "Toolkit simple writer palette source parity Text registers a new control with the saved field value",
+  "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible",
+  "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
 ]
