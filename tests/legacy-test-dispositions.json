@@ -1373,8 +1373,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Exact headings and link actions, three rendered summary scenarios, and explicitly partial row combinations are cross-referenced under Toolkit case flag summary presentation."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
@@ -1417,23 +1417,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Core native flag-field tests preserve both language names and English Other description fallback."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/language-interpreter-display.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "English and Welsh interpreter display and missing Welsh text map to one native test."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/manage-case-flags-label-display.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The existing case-flag label contracts cover observable English/Welsh names, descriptions and comments. Exact legacy formatted cases are individually marked partial."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both languages, full title formatting and fallback are registered Core native contracts."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
@@ -16093,6 +16093,792 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-summary-presentation",
+      "family": "toolkit",
+      "contract": "The public case flag summary renders role-appropriate localized rows and emits the correct Change actions.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "f24ad8c1ae30467bda70db5ca3e7d3a4cf1fbb871ecf2299a2c2544384cba9f3",
+          "caseInventory": {
+            "active": 39,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
+            "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
+            "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
+            "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
+            "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
+            "should display the flag comments in the summary, as part of the Manage Case Flags journey with v2.1 enabled",
+            "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
+            "should display the status-change reason in Welsh mode for the Manage Case Flags v2.1 journey",
+            "should display summary details for Welsh",
+            "should not display summary details for Welsh if the flag is being updated by an external user",
+            "should use the stored Welsh values for flag name and sub-type value if the selected language is Welsh",
+            "should return correct flag type header text for \"CREATE\" display context parameter",
+            "should return correct flag type header text for \"CREATE,EXTERNAL\" display context parameter",
+            "should return correct flag type header text for \"CREATE,VERSION2.1\" display context parameter",
+            "should return correct flag type header text for \"UPDATE\" display context parameter",
+            "should return correct flag type header text for \"UPDATE,EXTERNAL\" display context parameter",
+            "should return correct flag type header text for \"UPDATE,VERSION2.1\" display context parameter",
+            "should return correct flag type header text for empty display context parameter",
+            "should return correct add update flag header text for \"CREATE\" display context parameter",
+            "should return correct add update flag header text for \"CREATE,EXTERNAL\" display context parameter",
+            "should return correct add update flag header text for \"CREATE,VERSION2.1\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE,EXTERNAL\" display context parameter",
+            "should return correct add update flag header text for \"UPDATE,VERSION2.1\" display context parameter",
+            "should return correct add update flag header text for empty display context parameter",
+            "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is external",
+            "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is not external",
+            "should display a \"Change\" link for flag status as part of Create Case Flag v2.1 journey for an internal user",
+            "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is external",
+            "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is not external",
+            "should display a \"Change\" link for flag status as part of Manage Case Flags v2.1 journey for an internal user",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v2.1 journey",
+            "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v2.1 journey"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Renders and interacts with the public summary module."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
+              "coreIds": [
+                "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "partial",
+              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+            },
+            {
+              "sourceScenario": "should display the flag update comments in the summary, as part of the Manage Case Flags journey for an external user",
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "mapped",
+              "note": "External manage renders the exact update-comment row values."
+            },
+            {
+              "sourceScenario": "should display the flag comments in the summary, as part of the Manage Case Flags journey with v2.1 enabled",
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Core directly checks reason/status and internal comment rows elsewhere; this exact complete v2.1 row set is not asserted together."
+            },
+            {
+              "sourceScenario": "should not display an empty status-change reason row for the Manage Case Flags v2.1 journey",
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
+              ],
+              "status": "mapped",
+              "note": "Confirms absent empty reason and exactly four remaining rows."
+            },
+            {
+              "sourceScenario": "should display the status-change reason in Welsh mode for the Manage Case Flags v2.1 journey",
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
+              ],
+              "status": "mapped",
+              "note": "Confirms a configured Welsh reason label, same reason data, and status."
+            },
+            {
+              "sourceScenario": "should display summary details for Welsh",
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "mapped",
+              "note": "Internal rows retain Welsh description/comment under the source language setting."
+            },
+            {
+              "sourceScenario": "should not display summary details for Welsh if the flag is being updated by an external user",
+              "coreIds": [
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "mapped",
+              "note": "External summary omits Welsh detail rows and shows the update comment."
+            },
+            {
+              "sourceScenario": "should use the stored Welsh values for flag name and sub-type value if the selected language is Welsh",
+              "coreIds": [
+                "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+                "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+              ],
+              "status": "partial",
+              "note": "Checks the Welsh name/subtype together and the dedicated Welsh description in a related context rather than all three in the source context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE,EXTERNAL\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"CREATE,VERSION2.1\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE,EXTERNAL\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for \"UPDATE,VERSION2.1\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct flag type header text for empty display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE,EXTERNAL\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"CREATE,VERSION2.1\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE,EXTERNAL\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for \"UPDATE,VERSION2.1\" display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should return correct add update flag header text for empty display context parameter",
+              "coreIds": [
+                "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+              ],
+              "status": "mapped",
+              "note": "Checks the exact context-specific heading, including the empty context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is external",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Create Case Flag journey, if the user is not external",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should display a \"Change\" link for flag status as part of Create Case Flag v2.1 journey for an internal user",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is external",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should not display a \"Change\" link for flag status as part of Manage Case Flags journey, if the user is not external",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should display a \"Change\" link for flag status as part of Manage Case Flags v2.1 journey for an internal user",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Checks the status-row link availability in the corresponding real rendered context."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v1 journey",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Real link clicks check the complete emitted sequence."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v1 journey",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Core checks actual pinned template behavior. The second link emits FLAG_UPDATE; the source's cumulative spy check could match the first link's FLAG_MANAGE_CASE_FLAGS."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Create Case Flag v2.1 journey",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Real link clicks check the complete emitted sequence, including bilingual fields and status."
+            },
+            {
+              "sourceScenario": "should emit the correct CaseFlagFieldState values when \"Change\" links are clicked as part of Manage Case Flags v2.1 journey",
+              "coreIds": [
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+              ],
+              "status": "mapped",
+              "note": "Core checks actual pinned template behavior, including FLAG_UPDATE from the second link despite the source's cumulative spy check."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/flags-read"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract selects summary headers and display modes for every supported flag context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The 39 pinned cases are reconciled individually where existing native and rendered Core contracts prove the behavior. Partial row combinations stay visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
+      "owner": {
+        "role": "Toolkit case flags maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Exact unmatched summary-row combinations are marked partial; real consumer host, translation provider and deployed acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-flag-localized-labels",
+      "family": "toolkit",
+      "contract": "Flag label, title and interpreter pipes preserve supported bilingual values and language fallback.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/manage-case-flags-label-display.pipe.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "d1733e37e6ce5fd3869b42cd4a93dcb550769da4748fe6eb680d6f1425c57991",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should get correct party name",
+            "should get correct party name when page language is set to Welsh",
+            "should get correct flag name",
+            "should get correct flag name when page language is set to Welsh",
+            "should get party role on case",
+            "should get flag comment",
+            "should get flag comment when page language is set to Welsh",
+            "should return the English formatted string for the case-level flag details",
+            "should return the English formatted string for the party-level flag details",
+            "should return the English formatted string for the party-level flag details with child flags",
+            "should return the English formatted string for the flag details of flag type \"Other\" with party role on case",
+            "should return the Welsh formatted string for the case-level flag details",
+            "should return the Welsh formatted string for the party-level flag details",
+            "should return the Welsh formatted string for the party-level flag details with child flags",
+            "should return the Welsh formatted string for the flag details of flag type \"Other\" with party role on case"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should get correct party name",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context"
+              ],
+              "status": "mapped",
+              "note": "Checks language-specific party or case-level naming."
+            },
+            {
+              "sourceScenario": "should get correct party name when page language is set to Welsh",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context"
+              ],
+              "status": "partial",
+              "note": "Checks Welsh case-level label; the full source set of party aliases is not asserted."
+            },
+            {
+              "sourceScenario": "should get correct flag name",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "mapped",
+              "note": "Checks path-based flag names and source fallbacks."
+            },
+            {
+              "sourceScenario": "should get correct flag name when page language is set to Welsh",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "mapped",
+              "note": "Checks Welsh name and subtype fallback."
+            },
+            {
+              "sourceScenario": "should get party role on case",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context"
+              ],
+              "status": "mapped",
+              "note": "Checks the role suffix and absent-role omission."
+            },
+            {
+              "sourceScenario": "should get flag comment",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks",
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span"
+              ],
+              "status": "mapped",
+              "note": "Checks English rendered comments and counterpart fallback."
+            },
+            {
+              "sourceScenario": "should get flag comment when page language is set to Welsh",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment"
+              ],
+              "status": "mapped",
+              "note": "Checks Welsh comments and English fallback."
+            },
+            {
+              "sourceScenario": "should return the English formatted string for the case-level flag details",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            },
+            {
+              "sourceScenario": "should return the English formatted string for the party-level flag details",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            },
+            {
+              "sourceScenario": "should return the English formatted string for the party-level flag details with child flags",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            },
+            {
+              "sourceScenario": "should return the English formatted string for the flag details of flag type \"Other\" with party role on case",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            },
+            {
+              "sourceScenario": "should return the Welsh formatted string for the case-level flag details",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            },
+            {
+              "sourceScenario": "should return the Welsh formatted string for the party-level flag details",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            },
+            {
+              "sourceScenario": "should return the Welsh formatted string for the party-level flag details with child flags",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            },
+            {
+              "sourceScenario": "should return the Welsh formatted string for the flag details of flag type \"Other\" with party role on case",
+              "coreIds": [
+                "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
+                "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
+                "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+              ],
+              "status": "partial",
+              "note": "Composed native HTML output is replaced by real rendered literal text. The exact legacy case/party/child/Other combination for this assertion is not separately claimed."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "da70becf94ef1eeea613486a03a72f3856d575180bbeae4743fd470c5655c815",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should get correct flag name",
+            "should get correct flag name when page language is set to Welsh",
+            "should get flag comment",
+            "should get flag comment when page language is set to Welsh",
+            "should return the English formatted string for the flag details",
+            "should return the Welsh formatted string for the flag details"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should get correct flag name",
+              "coreIds": [
+                "Flag display migration contract formats flag names and descriptions with bilingual subtype and Other fallbacks"
+              ],
+              "status": "mapped",
+              "note": "Checks English names and subtypes."
+            },
+            {
+              "sourceScenario": "should get correct flag name when page language is set to Welsh",
+              "coreIds": [
+                "Flag display migration contract formats flag names and descriptions with bilingual subtype and Other fallbacks",
+                "Flag display migration contract reuses a cached translated title stream and returns null for primitive values"
+              ],
+              "status": "mapped",
+              "note": "Checks Welsh names/subtypes and English fallback."
+            },
+            {
+              "sourceScenario": "should get flag comment",
+              "coreIds": [
+                "Flag display migration contract formats flag names and descriptions with bilingual subtype and Other fallbacks"
+              ],
+              "status": "mapped",
+              "note": "Checks English comment formatting."
+            },
+            {
+              "sourceScenario": "should get flag comment when page language is set to Welsh",
+              "coreIds": [
+                "Flag display migration contract reuses a cached translated title stream and returns null for primitive values"
+              ],
+              "status": "mapped",
+              "note": "Checks Welsh output and English fallback when Welsh comment is absent."
+            },
+            {
+              "sourceScenario": "should return the English formatted string for the flag details",
+              "coreIds": [
+                "Flag display migration contract reuses a cached translated title stream and returns null for primitive values"
+              ],
+              "status": "mapped",
+              "note": "Checks exact combined English output."
+            },
+            {
+              "sourceScenario": "should return the Welsh formatted string for the flag details",
+              "coreIds": [
+                "Flag display migration contract reuses a cached translated title stream and returns null for primitive values"
+              ],
+              "status": "mapped",
+              "note": "Checks exact combined Welsh output."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/language-interpreter-display.pipe.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "e52c75e5975ba1f4c9fabc88121c76158f5ed1b2482ab0184f9a41311c886af3",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the English name for the language",
+            "should return the Welsh name for the language",
+            "should return the English name for the language if there is no Welsh counterpart"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the English name for the language",
+              "coreIds": [
+                "Flag display migration contract shows interpreter language in the selected language with fallback"
+              ],
+              "status": "mapped",
+              "note": "Checks the selected interpreter language or its fallback."
+            },
+            {
+              "sourceScenario": "should return the Welsh name for the language",
+              "coreIds": [
+                "Flag display migration contract shows interpreter language in the selected language with fallback"
+              ],
+              "status": "mapped",
+              "note": "Checks the selected interpreter language or its fallback."
+            },
+            {
+              "sourceScenario": "should return the English name for the language if there is no Welsh counterpart",
+              "coreIds": [
+                "Flag display migration contract shows interpreter language in the selected language with fallback"
+              ],
+              "status": "mapped",
+              "note": "Checks the selected interpreter language or its fallback."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "7cdde13d59e09c4a1fecb2ca261ea395f5736d5ae0dc73755297c6422a447660",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the English name for the flag type",
+            "should return the Welsh name for the flag type",
+            "should return the English \"other description\" for the flag details if there is no Welsh counterpart"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the English name for the flag type",
+              "coreIds": [
+                "Flag display migration contract switches languages and falls back when a translation is absent"
+              ],
+              "status": "mapped",
+              "note": "Checks bilingual flag field display and the relevant missing-Welsh fallback."
+            },
+            {
+              "sourceScenario": "should return the Welsh name for the flag type",
+              "coreIds": [
+                "Flag display migration contract switches languages and falls back when a translation is absent"
+              ],
+              "status": "mapped",
+              "note": "Checks bilingual flag field display and the relevant missing-Welsh fallback."
+            },
+            {
+              "sourceScenario": "should return the English \"other description\" for the flag details if there is no Welsh counterpart",
+              "coreIds": [
+                "Flag display migration contract switches languages and falls back when a translation is absent"
+              ],
+              "status": "mapped",
+              "note": "Checks bilingual flag field display and the relevant missing-Welsh fallback."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/flags-read",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract formats flag names and descriptions with bilingual subtype and Other fallbacks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract reuses a cached translated title stream and returns null for primitive values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract shows interpreter language in the selected language with fallback"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Flag display migration contract switches languages and falls back when a translation is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection preserves English and Welsh flag name, description and comment fallbacks"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Manage case flags labels and keyboard selection selects party names and case roles from the language-specific context"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The 27 pinned cases are mapped scenario by scenario. Core uses real rendered literal label evidence when available and preserves the distinction from legacy HTML composition.",
+      "owner": {
+        "role": "Toolkit case flags maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial formatted case/party/child variants are recorded per source case. Synthetic translation and target-application acceptance remain open."
       ]
     }
   ]
