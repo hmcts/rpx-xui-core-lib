@@ -67,14 +67,14 @@ function category(id: string, name: string, order: number, documents: CaseFileVi
   });
 }
 
-function initialDocuments(): CategoriesAndDocuments {
+function initialDocuments(caseFileSearchParity = false): CategoriesAndDocuments {
   return Object.assign(new CategoriesAndDocuments(), {
     case_version: 7,
     categories: [
       category('beers', 'Beers', 1, [
         makeDocument('Lager encyclopedia.pdf', '/fixtures/lager.pdf', '2026-11-03T12:00:00.000Z'),
-        makeDocument('Ale guide.pdf', '/fixtures/ale.pdf', '2026-11-02T12:00:00.000Z'),
-        makeDocument('Stout notes.pdf', '/fixtures/stout.pdf', '2026-11-01T12:00:00.000Z')
+        makeDocument(caseFileSearchParity ? 'Ale encyclopedia.pdf' : 'Ale guide.pdf', '/fixtures/ale.pdf', '2026-11-02T12:00:00.000Z'),
+        makeDocument(caseFileSearchParity ? 'Stout encyclopedia.pdf' : 'Stout notes.pdf', '/fixtures/stout.pdf', '2026-11-01T12:00:00.000Z')
       ]),
       category('wines', 'Wines', 2, [
         makeDocument('Red wine guide.pdf', '/fixtures/red-wine.pdf', '2026-10-28T12:00:00.000Z'),
@@ -126,7 +126,7 @@ export async function createFileViewReadHost(): Promise<void> {
   const windowActions: FileViewWindowAction[] = [];
   Object.assign(window, { __coreFileViewWindowActions: windowActions });
   if (!sessionStorage.getItem(DOCUMENTS_KEY)) {
-    persistDocuments(initialDocuments());
+    persistDocuments(initialDocuments(new URLSearchParams(location.search).has('case-file-search-parity')));
   }
   sessionStorage.setItem('userDetails', JSON.stringify({ roles: ['caseworker'] }));
 
