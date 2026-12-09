@@ -36,6 +36,43 @@ test('find-person preserves public mapping state and role precedence', () => {
   assert.deepEqual(service.searchInCaseworkers(workers, options('ignored')).map(person => person.id), ['b']);
 });
 
+test('find-person requests specific caseworkers and preserves role mapping and current-user retention', () => {
+  const { service, calls } = fixture(JSON.stringify({ uid: '126' }));
+  const workers = [
+    { idamId: '123', firstName: 'Test', lastName: 'One', email: 'one@example.test', roleCategories: [RoleCategory.LEGAL_OPERATIONS] },
+    { idamId: '124', firstName: 'Test', lastName: 'Two', email: 'two@example.test', roleCategories: [RoleCategory.LEGAL_OPERATIONS, RoleCategory.ADMIN] },
+    { idamId: '125', firstName: 'Test', lastName: 'Three', email: 'three@example.test', roleCategories: [RoleCategory.CTSC] },
+    { idamId: '126', firstName: 'Test', lastName: 'Four', email: 'four@example.test', roleCategories: [RoleCategory.ADMIN] }
+  ];
+  const expected = [
+    { id: '123', name: 'Test One', email: 'one@example.test', domain: PersonRole.LEGAL_OPERATIONS },
+    { id: '124', name: 'Test Two', email: 'two@example.test', domain: PersonRole.ADMIN },
+    { id: '125', name: 'Test Three', email: 'three@example.test', domain: PersonRole.CTSC },
+    { id: '126', name: 'Test Four', email: 'four@example.test', domain: PersonRole.ADMIN }
+  ];
+  const mappingWorkers = workers.map((worker, index) => ({
+    ...worker,
+    roleCategories: [index === 3 ? RoleCategory.ADMIN : RoleCategory.LEGAL_OPERATIONS]
+  }));
+  const mapped = expected.map((person, index) => ({
+    ...person,
+    domain: index === 3 ? PersonRole.ADMIN : PersonRole.LEGAL_OPERATIONS
+  }));
+  assert.deepEqual(service.mapCaseworkers(mappingWorkers, RoleCategory.ALL), mapped);
+  assert.deepEqual(service.mapCaseworkers(mappingWorkers, RoleCategory.LEGAL_OPERATIONS), mapped.slice(0, 3));
+  assert.deepEqual(service.mapCaseworkers(mappingWorkers, RoleCategory.ADMIN), mapped.slice(3));
+
+  const request = { searchTerm: 'term', services: ['IA'], userRole: PersonRole.LEGAL_OPERATIONS };
+  service.findCaseworkers(request).subscribe();
+  assert.equal(calls[0].url, '/workallocation/caseworker/getUsersByServiceName');
+  assert.deepEqual(calls[0].body, { services: ['IA'], term: 'term' });
+
+  assert.deepEqual(service.searchInCaseworkers(workers, { ...request, searchTerm: 'four', userRole: PersonRole.ADMIN }), [expected[3]]);
+  assert.deepEqual(service.searchInCaseworkers(workers, { ...request, searchTerm: 'test' }), [expected[0], expected[1], expected[3]]);
+  assert.deepEqual(service.searchInCaseworkers(workers, { ...request, searchTerm: 'test', userRole: PersonRole.CTSC }), [expected[2], expected[3]]);
+  assert.deepEqual(service.searchInCaseworkers(workers, { ...request, searchTerm: 'test', userRole: PersonRole.ADMIN }), [expected[1], expected[3]]);
+});
+
 test('find-person preserves empty results and forwards request failures', () => {
   const { service, calls } = fixture(); let result; service.findCaseworkers(options([])).subscribe(value => result = value);
   calls[0].response.next(null); assert.deepEqual(result, []);

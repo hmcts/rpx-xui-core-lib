@@ -39,6 +39,8 @@ function fixture(fields, config = {}, seed = null, cached = null) {
 
 test('Capitalize lowers the input and capitalizes only the first character', () => {
   const pipe = new CapitalizePipe();
+  assert.equal(pipe.transform('First Name'), 'First name');
+  assert.equal(pipe.transform('fiRst Name'), 'First name');
   assert.equal(pipe.transform('sERVICE tYPES'), 'Service types');
   assert.equal(pipe.transform(''), '');
   assert.equal(pipe.transform(' TWO WORDS'), ' two words');

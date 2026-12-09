@@ -1851,6 +1851,7 @@
           "selection emits a person and sets display text without starting another search",
           "find-person overlapping caseworker requests retain their own assigned-user filters",
           "find-person preserves public mapping state and role precedence",
+          "find-person requests specific caseworkers and preserves role mapping and current-user retention",
           "find-person preserves empty results and forwards request failures",
           "find-person explicit injection alias shares a service and child override stays distinct",
           "find-person snapshots an assigned-user array before a judicial response",
@@ -4530,6 +4531,7 @@
           "SessionStorageGuard allows navigation when user details are absent or valid JSON",
           "SessionStorageGuard redirects malformed user details without logging the stored value",
           "SessionStorageGuard uses the configured error route and logger for JSON null",
+          "SessionStorageGuard uses the configured error route and logger for malformed JSON",
           "SessionStorageGuard reuses the same guard class through its editor compatibility entry"
         ],
         "package": [

@@ -484,8 +484,8 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/pipes/capitalize/capitalize.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both active source inputs ('First Name' and 'fiRst Name') are asserted by the required Core Capitalize pipe contract."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/address/address.service.spec.ts",
@@ -518,7 +518,7 @@
           "disposition": "mapped",
           "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
           "caseInventory": { "active": 13, "skipped": 0 },
-          "rationale": "A Core service contract maps request forwarding, prefix-overlap retention, and exact assigned-ID filtering for one string, one array value, and multiple array values. Eight active source scenarios remain unmapped; see the ledger group."
+          "rationale": "The three FindAPerson ledger entries cross-reference all 13 active source scenarios. They cover construction, judicial search and exact assigned-ID filtering, and caseworker requests, mapping and current-user retention. Consumer integration and owner acceptance remain open."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/google-analytics/google-analytics.service.spec.ts",
@@ -2278,8 +2278,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All four active source outcomes are cross-referenced to required Core editor-unit contracts, including malformed JSON with both default and injected logging/routes."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/window/focus.service.spec.ts",
@@ -4178,7 +4178,7 @@
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This maps one active source case; three other source cases remain unassessed.",
+      "rationale": "The Core contract constructs FindAPersonService and exercises its request and failure behavior, subsuming the source spec's truthiness-only constructor smoke assertion. This row maps the constructor smoke scenario.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
         "tests/find-person/find-person.test.mjs",
@@ -4191,7 +4191,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Three other scenarios in the source service spec remain unassessed; broader consumer integration and acceptance remain open."
+        "Broader consumer integration and acceptance remain open."
       ]
     },
     {
@@ -10525,6 +10525,40 @@
       "gaps": []
     },
     {
+      "id": "common-capitalize-pipe-inputs",
+      "family": "common",
+      "contract": "CapitalizePipe converts both title-cased and mixed-case names to a lowercase string with only the first character capitalized.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/pipes/capitalize/capitalize.pipe.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite (pinned source spec; not executed in this discovery)",
+          "sourceSpecSha256": "30d60d6352589f8f7a7e09a2a5fadb1c928d5407d651c8c87574cea0f85359e0",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "transforms First Name to First name",
+            "transforms fiRst Name to First name"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "Capitalize lowers the input and capitalizes only the first character"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/capitalize"],
+      "disposition": "reuse",
+      "rationale": "The required Core pipe test asserts both exact pinned source inputs and outputs; adjacent mixed-case, empty and leading-space behavior remains covered by the same test.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/pipes/capitalize/capitalize.pipe.spec.ts",
+        "tests/generic-filter/generic-filter.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": []
+    },
+    {
       "id": "common-let-directive-context-aliases",
       "family": "common",
       "contract": "LetDirective exposes its value through both template context aliases and updates both aliases when its input changes.",
@@ -14169,6 +14203,52 @@
       "gaps": ["Real application imports, integration behavior, deployed evidence and human accessibility acceptance remain outstanding."]
     },
     {
+      "id": "common-find-person-caseworker-search",
+      "family": "common",
+      "contract": "FindAPersonService forwards specific caseworker requests, maps caseworkers to people, and retains the current user when filtering by role.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "e1e364854f38db878753a933a7718a451493e0fae5733adbd526d6ff770a0473",
+          "caseInventory": {
+            "active": 13,
+            "skipped": 0
+          },
+          "scenarios": [
+            "find specific caseworkers",
+            "should change caseworkers to people",
+            "should not filter out current user "
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "find-person requests specific caseworkers and preserves role mapping and current-user retention"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-person"
+      ],
+      "disposition": "reuse",
+      "rationale": "The required unit check verifies the endpoint and request body, full Person shape and order for all roles and the source role-filter cases, plus name filtering and current-user retention across the Legal Operations, CTSC and Admin searches.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
+        "tests/find-person/find-person.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Broader consumer integration and acceptance remain open."
+      ]
+    },
+    {
       "id": "common-find-person-exact-assigned-id-filtering",
       "family": "common",
       "contract": "FindAPersonService forwards search options and excludes exact assigned judicial IDs while retaining prefix-overlapping IDs.",
@@ -14208,10 +14288,52 @@
       "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Specific caseworker lookup remains unmapped.",
-        "Caseworker-to-person mapping remains unmapped.",
-        "Current-user retention remains unmapped."
+        "Broader consumer integration and acceptance remain open."
       ]
+    },
+    {
+      "id": "toolkit-session-storage-guard-activation",
+      "family": "toolkit",
+      "contract": "SessionStorageGuard allows absent or valid session data and blocks malformed JSON through the default or injected error route while keeping logged data sanitized.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7ec35c342979cf558475f8411724410d964ca0030e91ecb7ce114978372654d3",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should allow activation when no userDetails are present",
+            "should allow activation when userDetails contains valid JSON",
+            "should log via injected logger and navigate to custom route on invalid JSON",
+            "should log to console and navigate to default route on invalid JSON without logger"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard allows navigation when user details are absent or valid JSON"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard redirects malformed user details without logging the stored value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SessionStorageGuard uses the configured error route and logger for malformed JSON"
+        }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/session-guard"],
+      "disposition": "redesign",
+      "rationale": "Core tests cover both allowed states, malformed JSON with default and injected error routes/logging, and compatibility entry identity. Core deliberately logs sanitized error metadata instead of exposing the stored session payload; a separate JSON-null rejection contract is also retained.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
+        "tests/editor/session-storage-guard.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Toolkit session and Core security capability maintainers", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Core's sanitized structured logging is intentionally safer than the source logger behavior; owner acceptance remains pending."]
     },
     {
       "id": "toolkit-search-request-options-primitives",
