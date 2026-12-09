@@ -347,8 +347,13 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
@@ -573,13 +578,23 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b64f6f4dd7271a1859ba761f26d1d250dace96cfdc9d98b66aaec534687079bb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "19f1d99600f719ecf66564c679b2580d22577ccef90a501ab6c1036b0a5b7783",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/storage/session-storage/session-storage.service.spec.ts",
@@ -15010,6 +15025,149 @@
       "owner": { "role": "CommonLib user-management maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": ["Synthetic Core tests do not prove real application imports, backend persistence, deployed journeys or human accessibility acceptance; those remain outstanding."]
+    },
+    {
+      "id": "common-user-list-selection-parity",
+      "family": "common",
+      "contract": "Clicking a user entry invokes selection and emits the selected user; Core renders rows without a route as keyboard-operable buttons.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 2 active and 0 skipped source cases",
+          "sourceSpecSha256": "5f14b787edbddff4708cda0aee9ba3cb0e33393a7c12718120e1c9ef6beb6846",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should call onUserClick when the link clicked"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "user list retains the legacy 50-item page and emits the selected user"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "users with a route retain a navigable link and emit selection",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "users without a route can be selected with the keyboard",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/user-list"
+      ],
+      "disposition": "redesign",
+      "rationale": "The source component renders an anchor for all rows, including an empty routerLink. Core renders an anchor for routed users and a button for route-less users, preserving selected-user output while giving the route-less action a keyboard-operable control. The source click test only spies on handler invocation; Core unit/browser assertions add exact output evidence. Page navigation and 50-item bounds are Core coverage beyond assertions in this source spec.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
+        "projects/core-lib/ui/user-list/user-list.component.ts",
+        "projects/core-lib/ui/user-list/user-list.component.html",
+        "tests/organisation/user-list.test.mjs",
+        "tests/browser/user-list/user-list.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib user-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The route-less anchor-to-button change is an intentional markup/accessibility redesign; CommonLib owner acceptance and real consumer wiring remain pending. The broader e2e/src/user-management.spec.ts journey remains unassessed."
+      ]
+    },
+    {
+      "id": "common-role-state-and-guard-parity",
+      "family": "common",
+      "contract": "RoleService starts without emitted roles until initialized, then exposes the assigned role array; RoleGuard preserves ANY/ALL matching and redirects when requirements are not met.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 3 active and 0 skipped source cases",
+          "sourceSpecSha256": "19f1d99600f719ecf66564c679b2580d22577ccef90a501ab6c1036b0a5b7783",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "Initializes with roles as null",
+            "Stores the roles that are set",
+            "Gets roles from observable"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
+          "runner": "Karma/Jasmine via Angular CLI at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e; 5 active and 0 skipped source cases",
+          "sourceSpecSha256": "b64f6f4dd7271a1859ba761f26d1d250dace96cfdc9d98b66aaec534687079bb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should match a single role",
+            "should match multiple roles",
+            "should fail on a single role",
+            "should fail on multiple roles"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "roleUnit",
+          "id": "role state stores assigned roles and exposes them through the observable"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role state suppresses its initial null and emits each assigned array without copying"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves the legacy creation, literal matching and denial contracts"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves ALL and default ANY matching and redirects denied routes"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/role-state",
+        "@hmcts/rpx-xui-core-lib/ui/role-guard"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core RoleService retains the BehaviorSubject/null/skipWhile contract, and RoleGuard delegates matching to the shared role-state utility while keeping the source ALL/ANY and redirect behavior. The source tests map to these required unit contracts. Core’s pending-state wait and enum re-export assertions are additional protections, not extra source claims.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.service.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/role-guard/role.guard.spec.ts",
+        "projects/core-lib/ui/role-state/role.service.ts",
+        "projects/core-lib/ui/role-guard/role.guard.ts",
+        "tests/roles/roles.test.mjs",
+        "tests/roles/role-guard.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib role-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
     }
   ]
 }
