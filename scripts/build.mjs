@@ -87,7 +87,8 @@ if (process.argv.includes('--watch')) {
       }
     }
     visit(nodeSourceRoot);
-    return JSON.stringify(inputs.sort());
+    inputs.sort((left, right) => left < right ? -1 : Number(left > right));
+    return JSON.stringify(inputs);
   }
   let subscription;
   function fail(error) {
