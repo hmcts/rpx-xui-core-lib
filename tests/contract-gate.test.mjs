@@ -236,6 +236,11 @@ const addedLaneNames = {
     "unconfigured feature service fails explicitly for all operations",
     "both alias directions use one provided feature service across parent and unshadowed child",
     "child provider shadowing creates a distinct feature service",
+    "directive subscribes to the supplied feature and keeps initially disabled content out of the view",
+    "directive creates and clears its embedded view as the feature changes",
+    "directive keeps one embedded view for repeated enabled emissions",
+    "directive renders one view for synchronous enabled state and releases the subscription on host destruction",
+    "directive retires every previous subscription during rapid feature changes",
     "directive ignores previous feature emissions after rebinding and releases subscriptions",
     "directive releases the previous feature and clears its view if the next provider throws",
     "directive does not retain previous content when the new observable errors",
@@ -425,7 +430,14 @@ const i18nNames = [
   "RpxTranslationService public API composition preserves adjacent repeated replacements in their original order",
   "RpxTranslationService request lifecycle shares an already-dispatched request with a late exact-phrase subscriber",
 ];
-i18nNames.push('replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders');
+i18nNames.push(
+  "splitPhraseIntoComponents boundaries has no components for empty or whitespace-only input",
+  "splitPhraseIntoComponents boundaries trims replacement values and preserves punctuation and separator components",
+  "splitPhraseIntoComponents boundaries preserves an unknown placeholder as source text",
+  "splitPhraseIntoComponents boundaries omits empty and whitespace-only replacement values",
+  "splitPhraseIntoComponents boundaries keeps adjacent and repeated replacement components in source order",
+  "replacePlaceholders replaces repeated known placeholders and preserves unknown placeholders"
+);
 const i18nJourneys = [
   "contact links are keyboard reachable and remain accessible through data changes",
   "case reference formatting preserves links and handles drafts",
