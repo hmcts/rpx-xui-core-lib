@@ -2063,13 +2063,17 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8ec07869989e3fbf897300ee1635d4e9a409f78630e6531eb0ad57939aa3eda4",
+          "caseInventory": { "active": 12, "skipped": 0 },
+          "rationale": "All 12 active role-predicate scenarios are mapped to two required Core contracts; see the profile and staff-search configuration group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user-search-configuration.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "72fc9bf045391e164a093f1986ffaa1379b9d6cf8dc1060fc9405256ce247459",
+          "caseInventory": { "active": 26, "skipped": 0 },
+          "rationale": "All seven accepted and 19 rejected parser scenarios map one-to-one to required Core tests; see the profile and staff-search configuration group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
@@ -2284,13 +2288,17 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "26b2870df7ee271ad0e48860fd7a8d9343198111bdf7cf94a254cbff0d8f7452",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The active resolution and notification assertion is covered by the stronger Core ordering contract; see the profile and staff-search configuration group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "e99ae0cf61e1b18d5cddba7ba97b9edb548d6cbb371f288e883fef1880764e14",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "rationale": "All five active endpoint, transformation, sharing, in-flight and cache-clear scenarios map to three required Core contracts; see the profile and staff-search configuration group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
@@ -16093,6 +16101,616 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application provider wiring, route configuration and owner/consumer acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-profile-and-staff-search-configuration-parity",
+      "family": "toolkit",
+      "contract": "Profile role classification, retrieval and resolution retain Toolkit behavior; staff search configuration preserves accepted categories, source selection and rejection rules.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 12 active and 0 skipped source cases",
+          "sourceSpecSha256": "8ec07869989e3fbf897300ee1635d4e9a409f78630e6531eb0ad57939aa3eda4",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "isSolicitor returns true when a solicitor role exists",
+            "isSolicitor returns false when no solicitor role exists",
+            "isSolicitor returns false when roles is empty",
+            "isSolicitor returns false when there is no roles property",
+            "isSolicitor returns false when there is no idam property",
+            "isSolicitor returns false when there is no user",
+            "isCourtAdmin returns true when a courtadmin role exists",
+            "isCourtAdmin returns false when no courtadmin role exists",
+            "isCourtAdmin returns false when roles is empty",
+            "isCourtAdmin returns false when there is no roles property",
+            "isCourtAdmin returns false when there is no idam property",
+            "isCourtAdmin returns false when there is no user"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "isSolicitor returns true when a solicitor role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when no solicitor role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when roles is empty",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when there is no roles property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when there is no idam property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when there is no user",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns true when a courtadmin role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when no courtadmin role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when roles is empty",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when there is no roles property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when there is no idam property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when there is no user",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user-search-configuration.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 26 active and 0 skipped source cases",
+          "sourceSpecSha256": "72fc9bf045391e164a093f1986ffaa1379b9d6cf8dc1060fc9405256ce247459",
+          "caseInventory": {
+            "active": 26,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should select the staff cache for one staff category",
+            "should trim and select multiple staff cache categories",
+            "should support the hyphenated LEGAL-OPS alias",
+            "should ignore region tokens (region filtering not supported in this version)",
+            "should de-duplicate categories while preserving their order, ignoring region tokens",
+            "should select only the judicial source for CATEGORY-JUDICIAL",
+            "should select both staff and judicial sources for mixed categories",
+            "should reject invalid configuration undefined",
+            "should reject invalid configuration ''",
+            "should reject invalid configuration ' '",
+            "should reject invalid configuration 'CATEGORY-ADMIN'",
+            "should reject invalid configuration '#ARGUMENT()'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN'",
+            "should reject invalid configuration '#ARGUMENT(,CATEGORY-ADMIN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,,CATEGORY-CTSC)'",
+            "should reject invalid configuration '#ARGUMENT(REGION-1235)'",
+            "should reject invalid configuration '#ARGUMENT(REGION-)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-)'",
+            "should reject invalid configuration '#ARGUMENT(ADMIN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ALL)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-PROFESSIONAL)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-CITIZEN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-admin)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-UNKNOWN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,CATEGORY-UNKNOWN)'"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should select the staff cache for one staff category",
+              "coreIds": [
+                "Staff-user search configuration parity parses a single staff category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should trim and select multiple staff cache categories",
+              "coreIds": [
+                "Staff-user search configuration parity parses trimmed multiple staff categories"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should support the hyphenated LEGAL-OPS alias",
+              "coreIds": [
+                "Staff-user search configuration parity parses the LEGAL-OPS alias"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should ignore region tokens (region filtering not supported in this version)",
+              "coreIds": [
+                "Staff-user search configuration parity parses an ignored region token"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should de-duplicate categories while preserving their order, ignoring region tokens",
+              "coreIds": [
+                "Staff-user search configuration parity parses deduplicated categories in their original order"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should select only the judicial source for CATEGORY-JUDICIAL",
+              "coreIds": [
+                "Staff-user search configuration parity parses a judicial category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should select both staff and judicial sources for mixed categories",
+              "coreIds": [
+                "Staff-user search configuration parity parses mixed staff and judicial categories"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration undefined",
+              "coreIds": [
+                "Staff-user search configuration parity rejects missing input"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration ''",
+              "coreIds": [
+                "Staff-user search configuration parity rejects empty input"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration ' '",
+              "coreIds": [
+                "Staff-user search configuration parity rejects whitespace-only input"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration 'CATEGORY-ADMIN'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects missing argument wrapper"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT()'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects empty argument wrapper"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects missing closing parenthesis"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(,CATEGORY-ADMIN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a leading empty category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a trailing empty category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,,CATEGORY-CTSC)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects an empty category between values"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(REGION-1235)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a region-only configuration"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(REGION-)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a region token without a value"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a category token without a value"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(ADMIN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects an unprefixed role category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ALL)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects the unsupported ALL category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-PROFESSIONAL)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects the unsupported PROFESSIONAL category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-CITIZEN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects the unsupported CITIZEN category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-admin)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a lower-case category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-UNKNOWN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects an unknown category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,CATEGORY-UNKNOWN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a mixed known and unknown category list"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 5 active and 0 skipped source cases",
+          "sourceSpecSha256": "e99ae0cf61e1b18d5cddba7ba97b9edb548d6cbb371f288e883fef1880764e14",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should use HttpService::get with correct url",
+            "should retrieve profile from server",
+            "should make only one API call for repeated get calls",
+            "should share an in-flight API call between subscribers",
+            "should make a fresh API call after clearing the cache"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should use HttpService::get with correct url",
+              "coreIds": [
+                "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            },
+            {
+              "sourceScenario": "should retrieve profile from server",
+              "coreIds": [
+                "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+              ],
+              "status": "partial",
+              "note": "Core verifies Profile identity plus user/default data; the source compares the complete profile, including channels and jurisdictions."
+            },
+            {
+              "sourceScenario": "should make only one API call for repeated get calls",
+              "coreIds": [
+                "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            },
+            {
+              "sourceScenario": "should share an in-flight API call between subscribers",
+              "coreIds": [
+                "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            },
+            {
+              "sourceScenario": "should make a fresh API call after clearing the cache",
+              "coreIds": [
+                "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 1 active and 0 skipped source case",
+          "sourceSpecSha256": "26b2870df7ee271ad0e48860fd7a8d9343198111bdf7cf94a254cbff0d8f7452",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the cached service observable and announce the profile"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the cached service observable and announce the profile",
+              "coreIds": [
+                "Profile resolver and notifier lifecycle announces the same resolved profile before delivering it to the route subscriber"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same resolved profile and announcement, including notification-before-route delivery order."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses a single staff category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses trimmed multiple staff categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses the LEGAL-OPS alias"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses an ignored region token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses deduplicated categories in their original order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses a judicial category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses mixed staff and judicial categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects missing input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects empty input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects whitespace-only input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects missing argument wrapper"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects empty argument wrapper"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects missing closing parenthesis"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a leading empty category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a trailing empty category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects an empty category between values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a region-only configuration"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a region token without a value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a category token without a value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects an unprefixed role category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects the unsupported ALL category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects the unsupported PROFESSIONAL category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects the unsupported CITIZEN category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a lower-case category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects an unknown category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a mixed known and unknown category list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Profile resolver and notifier lifecycle announces the same resolved profile before delivering it to the route subscriber"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The source role predicates, profile HTTP/cache behavior, resolver notification and staff-category parser map to required Core assertions. Parser cases are individually registered; this crosswalk is partial source reconciliation, not consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user-search-configuration.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts",
+        "tests/editor/profile-role-contracts.spec.ts",
+        "tests/editor/staff-user-search-configuration-parity.spec.ts",
+        "tests/editor/profile-service-parity.spec.ts",
+        "tests/editor/profile-resolution-lifecycle.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit profile and staff-search maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Profile response assertions do not yet compare channels and jurisdictions to the full source profile fixture.",
+        "Profile HTTP calls and search configuration behavior are local contract evidence; live IDAM, profile endpoint and reference-data consumer acceptance remain unverified."
       ]
     }
   ]

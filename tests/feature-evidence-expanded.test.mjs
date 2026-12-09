@@ -89,6 +89,34 @@ test('rendered lookup report exposes inherited accessibility and cache limitatio
   assert.match(html.text, /Real consumer dependency injection, Welsh error copy and assistive-technology acceptance remain unverified/);
 });
 
+test('Toolkit profile and staff-search configuration crosswalk maps the pinned source suites', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-profile-and-staff-search-configuration-parity');
+  assert.ok(group, 'profile and staff-search source cases need an explicit disposition');
+  const expected = [
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts', hash: '8ec07869989e3fbf897300ee1635d4e9a409f78630e6531eb0ad57939aa3eda4', active: 12 },
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user-search-configuration.spec.ts', hash: '72fc9bf045391e164a093f1986ffaa1379b9d6cf8dc1060fc9405256ce247459', active: 26 },
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts', hash: 'e99ae0cf61e1b18d5cddba7ba97b9edb548d6cbb371f288e883fef1880764e14', active: 5 },
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts', hash: '26b2870df7ee271ad0e48860fd7a8d9343198111bdf7cf94a254cbff0d8f7452', active: 1 }
+  ];
+  for (const { path, hash, active } of expected) {
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const legacy = group.legacy.find(item => item.path === path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.disposition, 'mapped', path);
+    assert.equal(legacy?.sourceSpecSha256, hash, path);
+    assert.equal(legacy?.caseMappings?.length, active, path);
+  }
+  const required = new Set(inventory.editorUnit.required);
+  for (const mapping of group.legacy.flatMap(source => source.caseMappings)) {
+    assert.ok(mapping.coreIds.length > 0, mapping.sourceScenario);
+    assert.ok(mapping.coreIds.every(id => required.has(id)), mapping.sourceScenario);
+  }
+  const configuration = group.legacy.find(source => source.path === expected[1].path);
+  assert.equal(configuration.caseMappings.filter(mapping => mapping.status === 'mapped').length, 26);
+});
+
 test('all migrated Node server cases have named feature groups', () => {
   assert.equal(inventory.nodeServerUnit.required.length, 252);
   assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 10);
