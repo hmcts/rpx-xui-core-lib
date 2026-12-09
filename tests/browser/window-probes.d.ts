@@ -7,7 +7,20 @@ declare global {
     whenTranslationStable?: () => Promise<void>;
     genericFilterFixture: () => { form: Record<string, unknown>; submitted: boolean };
     workbasketFiltersFixture: () => { applied: WorkbasketApplyEvent | null; resets: number };
-    lookupHarness: { counts(): number[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string): void; failWork(index: number): void };
+    lookupHarness: {
+      counts(): number[];
+      taskServices(): string[];
+      taskOptions(): unknown[];
+      answerTask(index: number, label: string): void;
+      answerTaskRecord(index: number): void;
+      emptyTask(index: number): void;
+      malformedTask(index: number): void;
+      failTask(index: number): void;
+      answerWork(index: number, label: string): void;
+      answerWorkChoices(index: number): void;
+      emptyWork(index: number): void;
+      failWork(index: number): void;
+    };
     reuseProbe: { requestCount(): number };
     personHarness: { count(): number; answer(index: number, people: import('@hmcts/rpx-xui-core-lib/ui/find-person').Person[]): void };
     cookieProbe: CookieService;
