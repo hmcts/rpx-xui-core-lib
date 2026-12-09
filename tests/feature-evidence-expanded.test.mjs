@@ -271,6 +271,6 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   for (const [lane, id] of expected) {
     assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
   }
-  assert.ok(group?.gaps.some(gap => /55 active source cases still need a stable case-by-case reconciliation/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });

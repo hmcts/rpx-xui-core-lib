@@ -1,6 +1,6 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
-import { CaseEventTrigger, CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseEventTrigger, CaseField, CaseView } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseEditPageComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-page/case-edit-page.component';
 import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component';
 
@@ -117,13 +117,15 @@ describe('CaseEditSubmitComponent public behavior', () => {
   });
 
   it('cancels a new saved form with the new-form discard status', () => {
-    const { component, caseEdit } = createComponent({ canSaveDraft: true, origin: 'createCase' });
+    for (const origin of ['createCase', '']) {
+      const { component, caseEdit } = createComponent({ canSaveDraft: true, origin });
 
-    component.cancel();
+      component.cancel();
 
-    expect(caseEdit.cancelled.emit).toHaveBeenCalledExactlyOnceWith({
-      status: CaseEditPageComponent.NEW_FORM_DISCARD
-    });
+      expect(caseEdit.cancelled.emit).toHaveBeenCalledExactlyOnceWith({
+        status: CaseEditPageComponent.NEW_FORM_DISCARD
+      });
+    }
   });
 
   it('emits a plain cancel event when draft saving is disabled', () => {
@@ -225,6 +227,8 @@ describe('CaseEditSubmitComponent public behavior', () => {
     const { component, eventTrigger } = createComponent();
     component.eventTrigger = Object.assign(eventTrigger, { case_fields: [{ show_summary_content_option: -1 }, { show_summary_content_option: 0 }] });
     expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(true);
+    component.eventTrigger.case_fields = [Object.assign(new CaseField(), { show_summary_content_option: 3 })];
+    expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(true);
     component.eventTrigger.case_fields = [];
     expect(component.readOnlySummaryFieldsToDisplayExists()).toBe(false);
     const field = {} as never;
@@ -280,6 +284,9 @@ describe('CaseEditSubmitComponent public behavior', () => {
     expect(component.hasPrevious()).toBe(false);
     component.previous();
     expect(navigateToPage).not.toHaveBeenCalled();
+
+    component.navigateToPage('somePage');
+    expect(navigateToPage).toHaveBeenCalledExactlyOnceWith('somePage');
   });
 
   it('selects the matching case-links field and restores only the original references on cancel', () => {

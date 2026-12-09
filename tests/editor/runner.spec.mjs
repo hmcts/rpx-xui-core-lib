@@ -1208,6 +1208,7 @@ test.describe('Wizard page browser contract', () => {
     const previous = page.getByRole('button', { name: 'Previous', exact: true });
     const submit = page.getByRole('button', { name: 'Send synthetic event', exact: true });
     const cancel = page.getByRole('link', { name: 'Cancel', exact: true });
+    await expect(previous).toBeVisible();
     await expect(previous).toBeEnabled();
     await expect(submit).toBeEnabled();
     await expect(cancel).not.toHaveClass(/disabled/);

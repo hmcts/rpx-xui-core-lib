@@ -27,6 +27,13 @@ test('both validation messages contribute to the accessible description', async 
  await page.goto('/gov-input'); await page.getByRole('button',{name:'Show two errors'}).click();
  const input=page.getByRole('textbox',{name:'Synthetic name'});
  await expect(input).toHaveAccessibleDescription(/Synthetic hint.*Synthetic error.*Second error/);
+
+ await page.getByRole('button', { name: 'Show supplied messages' }).click();
+ await expect(input).toHaveAttribute('aria-invalid', 'false');
+ const messages = page.locator('#synthetic-name-error');
+ await expect(messages).toBeVisible();
+ await expect(messages).toContainText('Synthetic error');
+ await expect(messages).toContainText('Second error');
 });
 
 test('invalid input without messages does not reference a missing error', async ({page}) => {
