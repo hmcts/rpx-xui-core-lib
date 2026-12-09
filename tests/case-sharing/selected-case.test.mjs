@@ -59,6 +59,26 @@ test('selected case actions use the same state and forward emitted changes', asy
   list.ngOnDestroy();
 });
 
+test('selected case canCancel allows cancelling a pending share', async () => {
+  const state = new CaseSharingStateService();
+  const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
+  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', pendingShares: [user] }]);
+  const component = new SelectedCaseComponent(state);
+  component.ngOnInit();
+  assert.equal(await firstValueFrom(component.canCancel('case-one', user)), true);
+  component.ngOnDestroy();
+});
+
+test('selected case canCancel allows cancelling a pending unshare', async () => {
+  const state = new CaseSharingStateService();
+  const user = { idamId: 'one', email: 'one@example.invalid', firstName: 'One', lastName: 'User' };
+  state.setCases([{ caseId: 'case-one', caseTitle: 'Case', pendingUnshares: [user] }]);
+  const component = new SelectedCaseComponent(state);
+  component.ngOnInit();
+  assert.equal(await firstValueFrom(component.canCancel('case-one', user)), true);
+  component.ngOnDestroy();
+});
+
 test('selected case cannot remove a user with a pending unshare when removal is enabled', async () => {
   const state = new CaseSharingStateService();
   const pendingRemoval = { idamId: 'pending-removal', email: 'pending@example.invalid', firstName: 'Pending', lastName: 'Removal' };
@@ -73,7 +93,6 @@ test('selected case cannot remove a user with a pending unshare when removal is 
   component.removeUserFromCaseToggleOn = true;
 
   assert.equal(await firstValueFrom(component.canRemove('case-one', pendingRemoval)), false);
-
   component.ngOnDestroy();
 });
 

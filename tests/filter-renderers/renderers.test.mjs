@@ -165,6 +165,15 @@ test('service defaults, replacement of All and removal use the configured option
   assert.equal(changes, 2);
 });
 
+test('FindService leaves the selected services unchanged when the removed option is absent', () => {
+  const { component, selectedServices } = setupService();
+  selectedServices.push([new FormControl(alpha), new FormControl(beta)]);
+
+  component.removeOption({ key: 'missing', label: 'Missing service' });
+
+  assert.deepEqual(selectedServices.value, [alpha, beta]);
+});
+
 test('service submission clears a draft term, keeps an immediate single selection and unsubscribes on destroy', () => {
   const draft = setupService();
   draft.component.ngOnInit();
