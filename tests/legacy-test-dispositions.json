@@ -969,8 +969,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All eight active source assertions map to native Chromium checks of the real Core CaseCreateComponent; the child remains a test probe, matching the pinned Toolkit spec mock seam.",
+          "sourceSpecSha256": "6d8b774bb4099882a7ac745de1d1984f766a8c7b0871100cac1915ccb95488fd",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-confirm/case-edit-confirm.component.spec.ts",
@@ -15285,6 +15290,78 @@
       "gaps": [
         "The two disabled FIXME cases ('should set caseCriteria if present' and 'should set all params if present') remain skipped and unproven.",
         "Consuming-application request integration and acceptance remain separate."
+      ]
+    },
+    {
+      "id": "toolkit-case-create-lifecycle",
+      "family": "toolkit",
+      "contract": "Case creation loads and announces the event trigger before rendering the edit child, forwards create and validation callbacks with the source payloads, creates or updates drafts using the trigger case ID, forwards completion outputs, and alerts without announcing when trigger loading fails.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "6d8b774bb4099882a7ac745de1d1984f766a8c7b0871100cac1915ccb95488fd",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should get event trigger on loading and announce it",
+            "should emit submitted event when submitted emitter is called",
+            "should emit cancelled event when cancelled emitter is called",
+            "should create case with sanitised data when form submitted",
+            "should validate case details with sanitised data when validated",
+            "should create a draft when saveDraft called with sanitised data",
+            "should update draft when saveDraft called with sanitised data for second time",
+            "should alert warning message and never announce event trigger if getting event trigger fails"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case creation waits for its event trigger before rendering and forwards create and validation callbacks",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case creation updates an existing draft and forwards cancelled and submitted events",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case creation reports trigger failure without rendering or announcing the edit child",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "A native Chromium TestBed host initializes Core CaseCreateComponent, holds then resolves or rejects CasesService.getEventTrigger, and renders the ccd-case-edit boundary probe only after resolution. User-level buttons exercise the passed create, validation and draft callbacks and the parent output bindings. Core runtime behavior matches the pinned component; this slice adds parity evidence only.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts",
+        "tests/editor/case-create-lifecycle-host.ts",
+        "tests/editor/runner.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit case-editor maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The child editor is a deterministic probe, as in the pinned Toolkit unit spec; the complete CaseEdit form internals are not retested here.",
+        "The MC create-case route still imports Toolkit and keeps ccdCaseCreate behind its feature toggle; consumer migration, backend behavior, release and human acceptance remain separate gates."
       ]
     }
   ]

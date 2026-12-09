@@ -2265,6 +2265,18 @@
           {
             "projectName": "chromium",
             "title": "cancelled event completion renders its guidance and clears the task context on Continue"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case creation waits for its event trigger before rendering and forwards create and validation callbacks"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case creation updates an existing draft and forwards cancelled and submitted events"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case creation reports trigger failure without rendering or announcing the edit child"
           }
         ]
       }

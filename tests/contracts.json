@@ -3653,6 +3653,21 @@
         "projectName": "chromium",
         "title": "renders the default Submit label when the event has no custom button label",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case creation waits for its event trigger before rendering and forwards create and validation callbacks",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case creation updates an existing draft and forwards cancelled and submitted events",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case creation reports trigger failure without rendering or announcing the edit child",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },

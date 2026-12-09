@@ -39,6 +39,85 @@ test('renders migrated staff and judicial user fields through the editor registr
   expect(errors).toEqual([]);
 });
 
+test('case creation waits for its event trigger before rendering and forwards create and validation callbacks', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseCreateHost('pending'));
+
+  await expect(page.getByTestId('case-edit-child')).toHaveCount(0);
+  expect(await page.evaluate(() => globalThis.readCaseCreateState().getEventTriggerCalls))
+    .toEqual([['ComplexTestType', 'TEST_TRIGGER']]);
+
+  await page.evaluate(() => globalThis.resolveCaseCreateTrigger());
+  expect(await page.evaluate(() => globalThis.readCaseCreateState().announcedTriggers))
+    .toEqual([{ id: 'TEST_TRIGGER', case_id: null, can_save_draft: true }]);
+  await expect(page.getByTestId('case-edit-child')).toBeVisible();
+  await expect(page.getByTestId('case-edit-trigger-id')).toHaveText('TEST_TRIGGER');
+
+  await page.getByRole('button', { name: 'Create case' }).click();
+  await page.getByRole('button', { name: 'Validate case' }).click();
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  const state = await page.evaluate(() => globalThis.readCaseCreateState());
+  expect(state.createCalls).toEqual([{
+    caseType: 'ComplexTestType', data: {
+      data: { PersonLastName: 'Khaleesi' },
+      event: { id: null, summary: 'Some summary', description: 'Some description' },
+      event_token: 'test-token', ignore_warning: false
+    }, hasDraftId: true, draftId: null
+  }]);
+  expect(state.validateCalls).toEqual([{
+    caseType: 'ComplexTestType', pageId: 'pageId', data: {
+      data: { PersonLastName: 'Khaleesi' },
+      event: { id: null, summary: 'Some summary', description: 'Some description' },
+      event_token: 'test-token', ignore_warning: false
+    }
+  }]);
+  expect(state.draftCalls).toEqual([{
+    caseType: 'ComplexTestType', draftId: null, draftIdWasUndefined: true, data: {
+      data: { PersonLastName: 'Khaleesi' },
+      event: { id: null, summary: 'Some summary', description: 'Some description' },
+      event_token: 'test-token', ignore_warning: false
+    }
+  }]);
+});
+
+test('case creation updates an existing draft and forwards cancelled and submitted events', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseCreateHost('existing'));
+
+  expect(await page.evaluate(() => globalThis.readCaseCreateState().announcedTriggers))
+    .toEqual([{ id: 'TEST_TRIGGER', case_id: 'DRAFT12345', can_save_draft: true }]);
+  await expect(page.getByTestId('case-edit-child')).toBeVisible();
+  await expect(page.getByTestId('case-edit-trigger-id')).toHaveText('TEST_TRIGGER');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByRole('button', { name: 'Cancel case' }).click();
+  await page.getByRole('button', { name: 'Submit case' }).click();
+
+  const state = await page.evaluate(() => globalThis.readCaseCreateState());
+  expect(state.draftCalls).toEqual([{
+    caseType: 'ComplexTestType', draftId: 'DRAFT12345', draftIdWasUndefined: false, data: {
+      data: { PersonLastName: 'Khaleesi' },
+      event: { id: null, summary: 'Some summary', description: 'Some description' },
+      event_token: 'test-token', ignore_warning: false
+    }
+  }]);
+  expect(state.cancelled).toEqual([{ id: 'cancelled' }]);
+  expect(state.submitted).toEqual([{ id: 'submitted' }]);
+});
+
+test('case creation reports trigger failure without rendering or announcing the edit child', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createCaseCreateHost('failure'));
+
+  await expect(page.getByTestId('case-edit-child')).toHaveCount(0);
+  const state = await page.evaluate(() => globalThis.readCaseCreateState());
+  expect(state.getEventTriggerCalls).toEqual([['ComplexTestType', 'TEST_TRIGGER']]);
+  expect(state.alerts).toEqual([{ phrase: 'ERROR!' }]);
+  expect(state.announcedTriggers).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test('empty event task results render the accessible no-task page with the correct tasks link', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
