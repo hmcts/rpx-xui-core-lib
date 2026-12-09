@@ -43,6 +43,31 @@ class TaskCheckHost {
 }
 
 describe('Case event lifecycle', () => {
+  it('CaseEdit Toolkit migration parity emits submission when callback confirmation is absent', () => {
+    const response = { id: 'id', callback_response_status: 'CALLBACK_HASNOT_COMPLETED' };
+    const session = storage();
+    const submitted = vi.fn();
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      sessionStorageService: session, caseDetails, eventTrigger: { name: 'Edit' }, abstractConfig: config,
+      loadingService: new LoadingService(), caseNotifier: { removeCachedCase: vi.fn() },
+      submitted: { emit: submitted }, generateCaseEventData: () => ({ data: {} })
+    }) as CaseEditComponent;
+    const confirm = vi.spyOn(editor, 'confirm');
+
+    editor.onEventCanBeCompleted({
+      eventTrigger: editor.eventTrigger,
+      eventCanBeCompleted: true,
+      caseDetails: editor.caseDetails,
+      form: new FormGroup({ data: new FormGroup({}) }),
+      submit: vi.fn(() => of(response))
+    } as Parameters<CaseEditComponent['onEventCanBeCompleted']>[0]);
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(submitted).toHaveBeenCalledExactlyOnceWith({
+      caseId: 'id', jurisdiction: undefined, caseType: undefined, status: 'CALLBACK_HASNOT_COMPLETED'
+    });
+  });
+
   it.each(['validation', 'warning', 'transport'])('preserves task context and answers after a %s submission failure until a successful retry', kind => {
     const session = storage();
     const context = JSON.stringify({ client_context: { language: 'cy', user_task: { task_data: owned, complete_task: true } } });
