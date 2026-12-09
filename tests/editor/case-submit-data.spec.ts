@@ -5,6 +5,7 @@ import { CaseEditSubmitComponent } from '../../projects/core-lib/case/editor-sou
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
 import { CaseFlagStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/case-flag-state.service';
 import { CaseField } from '../../projects/core-lib/case/notifier/lib/shared/domain/definition/case-field.model';
+import { FieldTypeSanitiser, FormValueService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 
 export const registered = true;
 
@@ -94,6 +95,52 @@ describe('Case editor submission data contract', () => {
     expect(formValueService.removeUnnecessaryFields).toHaveBeenCalledOnce();
   });
 
+  it('submits a dynamic-list selection with its full option and available options', () => {
+    const field = Object.assign(new CaseField(), {
+      id: 'submitCountyCourtSelection',
+      label: 'Court',
+      field_type: { id: 'DynamicList', type: 'DynamicList' },
+      display_context: 'OPTIONAL',
+      list_items: [
+        { code: '41047:', label: 'Wolverhampton Combined Court Centre - Pipers Row, Wolverhampton - WV1 3LQ' },
+        { code: '827534:', label: 'Aberystwyth Justice Centre - Trefechan - SY23 1AS' }
+      ]
+    }) as CaseField;
+    const formValueService = new FormValueService(new FieldTypeSanitiser());
+    const form = new FormGroup({
+      data: new FormGroup({ submitCountyCourtSelection: new FormControl('41047:') }),
+      event: new FormGroup({ id: new FormControl('TEST_TRIGGER') })
+    });
+    const eventTrigger = { case_fields: [field], event_token: 'token-1' };
+    const submit = vi.fn(() => of({ id: 'case-1' }));
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      formValueService,
+      validPageListCaseFieldsService: {
+        deleteNonValidatedFields: vi.fn(), validPageListCaseFields: vi.fn(() => [field])
+      },
+      validPageList: [], isCaseFlagSubmission: false, ignoreWarning: false, confirmation: null,
+      sessionStorageService: { getItem: vi.fn(() => null), setItem: vi.fn(), removeItem: vi.fn() },
+      loadingService: { register: vi.fn(() => 'spinner'), unregister: vi.fn() },
+      abstractConfig: { logMessage: vi.fn() },
+      postCompleteTaskIfRequired: vi.fn(() => of(true)),
+      finishEventCompletionLogic: vi.fn()
+    }) as CaseEditComponent;
+
+    editor.submitForm({ eventTrigger: eventTrigger as never, form, caseDetails: null as never, submit });
+
+    expect(submit).toHaveBeenCalledExactlyOnceWith({
+      data: {
+        submitCountyCourtSelection: {
+          value: field.list_items[0],
+          list_items: field.list_items
+        }
+      },
+      event: { id: 'TEST_TRIGGER' },
+      event_token: 'token-1',
+      ignore_warning: false
+    });
+  });
+
   it('clears persisted case data after confirmation and leaves flag submission fields available', () => {
     const form = new FormGroup({ data: new FormGroup({ answer: new FormControl('yes') }), event: new FormGroup({ id: new FormControl('update') }) });
     const data: Record<string, unknown> = { answer: 'yes' };
@@ -122,6 +169,34 @@ describe('Case editor submission data contract', () => {
     const editor = Object.create(CaseEditComponent.prototype);
     expect(editor.getStatus({ callback_response_status: 'FAILED', delete_draft_response_status: 'DELETED' })).toBe('FAILED');
     expect(editor.getStatus({ callback_response_status: 'CALLBACK_COMPLETED', delete_draft_response_status: 'DELETED' })).toBe('DELETED');
+  });
+
+  it('emits a successful event response when the after-submit callback is absent', () => {
+    const submitted = vi.fn();
+    const confirm = vi.fn();
+    const removeCachedCase = vi.fn();
+    const removeItem = vi.fn();
+    const editor = Object.assign(Object.create(CaseEditComponent.prototype), {
+      submitted: { emit: submitted },
+      confirm,
+      caseNotifier: { removeCachedCase },
+      sessionStorageService: { removeItem }
+    }) as CaseEditComponent;
+    const finishEventCompletionLogic = (editor as unknown as {
+      finishEventCompletionLogic(response: object): void;
+    }).finishEventCompletionLogic.bind(editor);
+    const response = {
+      id: 'case-1', jurisdiction: 'J', case_type: 'T', callback_response_status: 'CALLBACK_HASNOT_COMPLETED'
+    };
+
+    finishEventCompletionLogic(response);
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(submitted).toHaveBeenCalledExactlyOnceWith({
+      caseId: 'case-1', jurisdiction: 'J', caseType: 'T', status: 'CALLBACK_HASNOT_COMPLETED'
+    });
+    expect(removeCachedCase).toHaveBeenCalledOnce();
+    expect(removeItem).toHaveBeenCalledExactlyOnceWith('eventUrl');
   });
 
   it('clears the case flag snapshot after a successful event response', () => {
@@ -259,6 +334,40 @@ describe('Case editor submission data contract', () => {
     expect(editor.submitted.emit).not.toHaveBeenCalled();
     expect(editor.caseNotifier.removeCachedCase).toHaveBeenCalledTimes(1);
     expect(handler.handleError).toHaveBeenCalledExactlyOnceWith(failure);
+  });
+
+  it('emits the submitted event when an accepted callback response has no confirmation data', () => {
+    const response = {
+      id: 'case-1',
+      jurisdiction: 'CIVIL',
+      case_type: 'TEST',
+      callback_response_status: 'CALLBACK_HASNOT_COMPLETED'
+    };
+    const submit = vi.fn().mockReturnValue(of(response));
+    const submitted = { emit: vi.fn() };
+    const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+      caseNotifier: { removeCachedCase: vi.fn() },
+      sessionStorageService: { getItem: (): string | null => null, setItem: vi.fn(), removeItem: vi.fn() },
+      loadingService: { register: () => 'token', unregister: vi.fn() },
+      abstractConfig: { logMessage: vi.fn() },
+      submitted,
+      confirm: vi.fn(),
+      generateCaseEventData: () => ({})
+    }) as CaseEditComponent;
+
+    component.onEventCanBeCompleted({
+      eventTrigger: {} as CaseEditComponent['eventTrigger'],
+      eventCanBeCompleted: true,
+      caseDetails: {} as CaseEditComponent['caseDetails'],
+      form: new FormGroup({}),
+      submit
+    });
+
+    expect(submit).toHaveBeenCalledOnce();
+    expect(component.confirm).not.toHaveBeenCalled();
+    expect(submitted.emit).toHaveBeenCalledExactlyOnceWith({
+      caseId: 'case-1', jurisdiction: 'CIVIL', caseType: 'TEST', status: 'CALLBACK_HASNOT_COMPLETED'
+    });
   });
 
 });
