@@ -2,15 +2,14 @@ import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NavigationEnd } from '@angular/router';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { GoogleAnalyticsService } from '@hmcts/rpx-xui-core-lib/ui/google-analytics';
 import { GoogleTagManagerService } from '@hmcts/rpx-xui-core-lib/ui/google-tag-manager';
 
-function analyticsContext() {
+function analyticsContext(routeEvents = new Subject()) {
   const scripts = [];
   const appendFailures = [];
   const dataLayer = [];
-  const routeEvents = new Subject();
   const window = { dataLayer };
   const document = {
     createElement(name) {
@@ -100,14 +99,17 @@ test('Google Analytics events and navigation use the injected window and do not 
 });
 
 test('Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script', () => {
-  const context = analyticsContext();
+  const initialNavigation = new NavigationEnd(1, '/initial', '/redirected');
+  const context = analyticsContext(new BehaviorSubject(initialNavigation));
   const service = new GoogleTagManagerService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
 
   service.init('GTM-12345');
   service.init('GTM-12345');
-  context.routeEvents.next(new NavigationEnd(1, '/case/1', '/case/1'));
+  context.routeEvents.next(new NavigationEnd(2, '/case/1', '/case/1'));
   service.event('case_opened', { caseId: 'case-1' });
-  service.virtualPageView('virtual_page', '/case/1', 'Case details', { jurisdictionId: 'CIVIL' });
+  service.virtualPageView('virtual_page', '/case/1', 'Case details', {
+    caseTypeId: 'example-case-type', jurisdictionId: 'CIVIL', qualifyingQuestionName: 'Example question'
+  });
 
   assert.equal(context.scripts.length, 1);
   assert.equal(service.googleTagManagerKey, 'GTM-12345');
@@ -116,9 +118,16 @@ test('Google Tag Manager preserves initial, navigation, event and virtual page-v
   assert.deepEqual(context.dataLayer[0], { 'gtm.start': context.dataLayer[0]['gtm.start'], event: 'gtm.js' });
   assert.equal(typeof context.dataLayer[0]['gtm.start'], 'number');
   assert.deepEqual(context.dataLayer.slice(1), [
+    { event: 'pageview', page: { path: '/redirected', title: 'Current case' } },
     { event: 'pageview', page: { path: '/case/1', title: 'Current case' } },
     { event: 'case_opened', caseId: 'case-1' },
-    { event: 'virtual_page', page: { path: '/case/1', title: 'Case details' }, jurisdictionId: 'CIVIL' }
+    {
+      event: 'virtual_page',
+      page: { path: '/case/1', title: 'Case details' },
+      caseTypeId: 'example-case-type',
+      jurisdictionId: 'CIVIL',
+      qualifyingQuestionName: 'Example question'
+    }
   ]);
 });
 
