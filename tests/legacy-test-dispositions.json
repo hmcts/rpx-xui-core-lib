@@ -2307,8 +2307,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d02bcdde30cb16d82c1e061e3a0e28028a7b328c99a4a0d80271f08d39b1ba5a",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should allow setting the item",
+            "should allow getting the item",
+            "should allow removing the item",
+            "should allow clearing the store"
+          ],
+          "rationale": "The four active cases assert direct sessionStorage forwarding for set, get, remove and clear; read-failure and DI behavior are not claimed as Toolkit source cases."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage.guard.spec.ts",
@@ -15249,6 +15257,47 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Broader consumer integration and acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-session-storage-forwarding",
+      "family": "toolkit",
+      "contract": "Toolkit SessionStorageService forwards set, get, remove and clear operations to the browser session storage.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit pin 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d02bcdde30cb16d82c1e061e3a0e28028a7b328c99a4a0d80271f08d39b1ba5a",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should allow setting the item",
+            "should allow getting the item",
+            "should allow removing the item",
+            "should allow clearing the store"
+          ],
+          "caseMappings": [
+            { "sourceScenario": "should allow setting the item", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" },
+            { "sourceScenario": "should allow getting the item", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" },
+            { "sourceScenario": "should allow removing the item", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" },
+            { "sourceScenario": "should allow clearing the store", "coreId": "storage forwards set, get, remove and clear with exact values", "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "storage forwards set, get, remove and clear with exact values" }
+      ],
+      "entryPoints": [ "@hmcts/rpx-xui-core-lib/browser/session-storage" ],
+      "disposition": "reuse",
+      "rationale": "The required Core unit contract asserts all four operations with exact values. Core's extra remove-after-read option is outside the Toolkit source cases and is not claimed by this mapping.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/session/session-storage-service.spec.ts",
+        "tests/session-storage/session-storage.test.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "Toolkit session and Core browser-storage maintainers", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Current MC task-action code still imports the Toolkit service; this source crosswalk does not establish consumer adoption or acceptance."
       ]
     },
     {
