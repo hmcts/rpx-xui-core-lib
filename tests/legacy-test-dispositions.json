@@ -776,23 +776,31 @@
         },
         {
           "path": "playwright_tests/tests/date-input.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "38d6f0804f01c541e46e1b0740c6348d7ecf39d9333eb264748929a2fd89504c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The single pinned partial-date, cleared-required-date and correction scenario maps to the Core native date browser journey, including exact value, status and validation-error output."
         },
         {
           "path": "playwright_tests/tests/date-input.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b801c64891ef9fac74769215aefd46de335813d0871e4c17381959defdc0ed11",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The pinned initial date and edited ISO value scenario maps to the Core native date browser journey with the same value and validity assertions."
         },
         {
           "path": "playwright_tests/tests/date-time-input.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "370d29260c433c7c3e3747c22ab5096e183c58965766203bb6bdbe1b8447f16c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "rationale": "The pinned mandatory date-time empty-value and correction scenario maps to the Core real DateTime container browser journey with exact ISO output and validity checks."
         },
         {
           "path": "playwright_tests/tests/date-time-input.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "87639993c446e94cd2c8841b6aba8d61084d8f673a4669652224bd9865a12a3b",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both pinned positive scenarios map to Core's rendered DateTime container: initial and edited ISO values, mandatory validity, and the configured format. Core intentionally exposes that format through its accessible description rather than the Toolkit aria-label."
         },
         {
           "path": "playwright_tests/tests/field-boundary.negative.spec.ts",
@@ -5592,6 +5600,85 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "toolkit-date-inputs-browser-parity",
+      "family": "toolkit",
+      "contract": "Native Date and configured DateTime fields preserve source ISO values, reject invalid mandatory or partial input, recover on correction and expose the configured DateTime format accessibly.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/date-input.positive.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "b801c64891ef9fac74769215aefd46de335813d0871e4c17381959defdc0ed11",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["renders the form value and propagates an edited ISO date"]
+        },
+        {
+          "path": "playwright_tests/tests/date-input.negative.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "38d6f0804f01c541e46e1b0740c6348d7ecf39d9333eb264748929a2fd89504c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["rejects partial and cleared input then accepts correction"]
+        },
+        {
+          "path": "playwright_tests/tests/date-time-input.positive.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "87639993c446e94cd2c8841b6aba8d61084d8f673a4669652224bd9865a12a3b",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": ["renders and binds a mandatory date and time field", "exposes the configured date-time entry format"]
+        },
+        {
+          "path": "playwright_tests/tests/date-time-input.negative.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "370d29260c433c7c3e3747c22ab5096e183c58965766203bb6bdbe1b8447f16c",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["rejects an empty mandatory date-time and accepts correction"]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "Toolkit date input preserves its initial ISO value and binds an edited ISO date" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "Toolkit date input rejects partial and cleared input then accepts correction" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "Toolkit date-time field exposes its configured format in the accessible description" }
+        },
+        {
+          "lane": "browser",
+          "id": { "projectName": "chromium", "title": "Toolkit mandatory date-time rejects an empty value and accepts a valid correction" }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/editor-date"
+      ],
+      "disposition": "redesign",
+      "rationale": "The five active pinned Toolkit browser cases map to native Core Date and the real configured DateTime container with matching ISO output and validation transitions. Core intentionally describes the configured DateTime format through aria-describedby and does not copy Toolkit's aria-label; the Core browser contract verifies that accessible-description design. This evidence is limited to the synthetic Core host.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-input.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-input.negative.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-time-input.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-time-input.negative.spec.ts",
+        "tests/browser/editor-date/date.spec.mjs",
+        "tests/browser/editor-date/date-time.spec.mjs",
+        "apps/test-host/editor-date-time.ts"
+      ],
+      "owner": {
+        "role": "Toolkit Date/DateTime capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": ["Consumer-host integration, calendar/timezone interactions, locale acceptance and toolkit replacement approval are not proven by this synthetic browser host."]
     },
     {
       "id": "toolkit-readonly-table-projection",

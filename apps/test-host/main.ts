@@ -71,6 +71,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/hearing-lookups', start: () => import('./hearing-lookups').then(({ startHearingLookupsGallery }) => startHearingLookupsGallery()) },
   { matches: path => path === '/session-error', start: () => import('./session-error').then(({ startSessionErrorGallery }) => startSessionErrorGallery()) },
   { matches: path => path === '/editor-date', start: () => import('./editor-date').then(({ startEditorDateGallery }) => startEditorDateGallery()) },
+  { matches: path => path === '/editor-date-time', start: () => import('./editor-date-time').then(({ startEditorDateTimeGallery }) => startEditorDateTimeGallery()) },
   { matches: path => path === '/window', start: () => import('./window').then(({ startWindowGallery }) => startWindowGallery()) },
   { matches: path => path.startsWith('/session-storage'), start: () => import('./session-storage').then(({ startSessionStorageGallery }) => startSessionStorageGallery()) },
   { matches: path => path === '/cookie-banner' || path === '/cookies', start: () => import('./cookie-banner').then(({ startCookieBannerGallery }) => startCookieBannerGallery()) },

@@ -2474,6 +2474,36 @@
       },
       {
         "projectName": "chromium",
+        "title": "Toolkit date input preserves its initial ISO value and binds an edited ISO date",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit date input rejects partial and cleared input then accepts correction",
+        "feature": "date-input",
+        "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp",
+        "feature": "date-time-input",
+        "file": "tests/browser/editor-date/date-time.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit date-time field exposes its configured format in the accessible description",
+        "feature": "date-time-input",
+        "file": "tests/browser/editor-date/date-time.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Toolkit mandatory date-time rejects an empty value and accepts a valid correction",
+        "feature": "date-time-input",
+        "file": "tests/browser/editor-date/date-time.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "sharing cancellation preserves a pending addition on another case",
         "feature": "selected-cases",
         "file": "tests/browser/selected-cases/share-case.spec.mjs"

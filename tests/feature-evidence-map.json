@@ -1457,6 +1457,16 @@
             "projectName": "chromium",
             "title": "date input accepts leap day only in a leap year",
             "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input preserves its initial ISO value and binds an edited ISO date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input rejects partial and cleared input then accepts correction",
+            "feature": "date-input"
           }
         ],
         "package": [
@@ -1471,6 +1481,28 @@
           "date input reports mandatory and partial values through the legacy validator",
           "date input write and callback preserve the legacy padded value",
           "date input retains legacy touched callback and destruction behavior"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit date-time field",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp",
+            "feature": "date-time-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field exposes its configured format in the accessible description",
+            "feature": "date-time-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit mandatory date-time rejects an empty value and accepts a valid correction",
+            "feature": "date-time-input"
+          }
         ]
       }
     },

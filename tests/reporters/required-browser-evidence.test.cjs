@@ -117,6 +117,11 @@ role-guard|role guard waits for initialized roles and redirects routes without a
 role-guard|role guard ALL mode requires every configured role
 date-input|date input preserves validation and values across translations
 date-input|date input has accessible keyboard reachable date fields
+date-input|Toolkit date input preserves its initial ISO value and binds an edited ISO date
+date-input|Toolkit date input rejects partial and cleared input then accepts correction
+date-time-input|Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp
+date-time-input|Toolkit date-time field exposes its configured format in the accessible description
+date-time-input|Toolkit mandatory date-time rejects an empty value and accepts a valid correction
 session-error|session error page shows default content and supports custom messages
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location

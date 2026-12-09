@@ -574,6 +574,13 @@ packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-gr
 
 packageIds.push('package.editor-date-graph');
 addedBrowserJourneys.push('date input preserves validation and values across translations', 'date input has accessible keyboard reachable date fields');
+addedBrowserJourneys.push(
+  'Toolkit date input preserves its initial ISO value and binds an edited ISO date',
+  'Toolkit date input rejects partial and cleared input then accepts correction',
+  'Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp',
+  'Toolkit date-time field exposes its configured format in the accessible description',
+  'Toolkit mandatory date-time rejects an empty value and accepts a valid correction'
+);
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
