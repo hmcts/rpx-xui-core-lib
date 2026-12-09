@@ -14057,7 +14057,7 @@
     {
       "id": "toolkit-case-edit-submit-action-state",
       "family": "toolkit",
-      "contract": "Case edit review preserves summary ordering and read-only rules, and prevents duplicate navigation or submission while an event request is in flight.",
+      "contract": "Case edit review preserves summary ordering and read-only rules, preserves draft discard outcomes, and prevents duplicate navigation or submission while an event request is in flight.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
@@ -14087,6 +14087,10 @@
             "showEventNotes handles null, undefined and false and suppresses solicitor and case-flag journeys",
             "getPageTitle covers create, update, external and VERSION2.1 flag launcher values",
             "missing end_button_label renders the default Submit action in the routed editor",
+            "must render correct button label",
+            "should display the \"Previous\" button if submission is not for a Case Flag",
+            "should emit RESUMED_FORM_DISCARD on create event if cancel triggered and originated from view case",
+            "should emit NEW_FORM_DISCARD on create event if cancel triggered and originated from create case",
             "metadata fields retain their values in the review submission context",
             "unresolved placeholder detection distinguishes placeholder strings from ordinary and non-string values",
             "existing flags are not duplicated when the current submission already contains them",
@@ -14095,6 +14099,14 @@
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior cancels a saved draft with the resumed-form discard status and resets flag state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditSubmitComponent public behavior cancels a new saved form with the new-form discard status"
+        },
         {
           "lane": "editorUnit",
           "id": "CaseEditSubmitComponent public behavior returns summary visibility from the configured flag and visible page fields"
@@ -14140,7 +14152,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag merging and button labels. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
+      "rationale": "Core combines the equivalent no-summary-field assertions and checks summary visibility, read-only rules, ordering, event-note precedence, title variants, metadata values, flag preservation, button labels, visible review navigation, and draft discard outcomes. The mapping is scenario-level; no one-to-one case-count parity is claimed.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-submit/case-edit-submit.component.spec.ts",
         "tests/editor/case-edit-submit-coverage.spec.ts",
@@ -14156,7 +14168,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55 active source cases still need a stable case-by-case reconciliation; duplicate source titles prevent treating grouped scenarios as a one-to-one count.",
+        "The 55-case source review leaves partial or unverified evidence for merging a new flag into an existing snapshot, case title formatting, rendered event notes, and exact placeholder helper delegation. Duplicate source titles do not add distinct behavior.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },

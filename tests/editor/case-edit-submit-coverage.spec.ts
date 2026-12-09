@@ -117,13 +117,15 @@ describe('CaseEditSubmitComponent public behavior', () => {
   });
 
   it('cancels a new saved form with the new-form discard status', () => {
-    const { component, caseEdit } = createComponent({ canSaveDraft: true, origin: 'createCase' });
+    for (const origin of ['createCase', '']) {
+      const { component, caseEdit } = createComponent({ canSaveDraft: true, origin });
 
-    component.cancel();
+      component.cancel();
 
-    expect(caseEdit.cancelled.emit).toHaveBeenCalledExactlyOnceWith({
-      status: CaseEditPageComponent.NEW_FORM_DISCARD
-    });
+      expect(caseEdit.cancelled.emit).toHaveBeenCalledExactlyOnceWith({
+        status: CaseEditPageComponent.NEW_FORM_DISCARD
+      });
+    }
   });
 
   it('emits a plain cancel event when draft saving is disabled', () => {
