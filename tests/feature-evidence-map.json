@@ -2432,7 +2432,7 @@
           "Document control initialization and teardown keeps only the replacement owner active and isolates an upload failure from its pending sibling",
           "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query",
           "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action",
-          "Document control initialization and teardown preserves an existing document after replacement failure and writes a later successful upload",
+          "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload",
           "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state",
           "Query confirmation migration contract does not construct a query list when the event response is missing",
           "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access",

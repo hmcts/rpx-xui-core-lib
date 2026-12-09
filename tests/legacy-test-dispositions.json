@@ -16147,7 +16147,7 @@
               "sourceScenario": "shows an existing document, replaces it through the writer and reports upload failure",
               "status": "partial",
               "core": [
-                { "lane": "editorUnit", "id": "Document control initialization and teardown preserves an existing document after replacement failure and writes a later successful upload" },
+                { "lane": "editorUnit", "id": "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload" },
                 { "lane": "editorUnit", "id": "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document" },
                 { "lane": "editorUnit", "id": "Document upload migration contract reports an unavailable upload service and clears the upload state" },
                 { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "uploads an accepted document and writes its links into the case field", "file": "tests/editor/runner.spec.mjs" } }
@@ -16231,7 +16231,7 @@
         { "lane": "editorUnit", "id": "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values" },
         { "lane": "editorUnit", "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address" },
         { "lane": "editorUnit", "id": "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change" },
-        { "lane": "editorUnit", "id": "Document control initialization and teardown preserves an existing document after replacement failure and writes a later successful upload" },
+        { "lane": "editorUnit", "id": "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload" },
         { "lane": "editorUnit", "id": "Document control initialization and teardown renders secure 500 usable embedded JSON and recovers through the next real upload" },
         { "lane": "editorUnit", "id": "Document control initialization and teardown renders extracted secure error text without interpreting it as markup" },
         { "lane": "editorUnit", "id": "Document control initialization and teardown preserves populated optional document values and secure hash control shape" },
