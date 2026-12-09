@@ -3642,6 +3642,16 @@
       },
       {
         "projectName": "chromium",
+        "title": "renders saved and replacement document names and retains the saved file after upload failure",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders a secure upload error and binds the document hash when a later upload succeeds",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "writes a new case flag through the real wizard while preserving persisted details",
         "file": "tests/editor/runner.spec.mjs"
       },

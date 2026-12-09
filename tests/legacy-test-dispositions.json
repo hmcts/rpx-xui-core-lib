@@ -16187,14 +16187,15 @@
                 { "lane": "editorUnit", "id": "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload" },
                 { "lane": "editorUnit", "id": "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document" },
                 { "lane": "editorUnit", "id": "Document upload migration contract reports an unavailable upload service and clears the upload state" },
-                { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "uploads an accepted document and writes its links into the case field", "file": "tests/editor/runner.spec.mjs" } }
+                { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "uploads an accepted document and writes its links into the case field", "file": "tests/editor/runner.spec.mjs" } },
+                { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "renders saved and replacement document names and retains the saved file after upload failure", "file": "tests/editor/runner.spec.mjs" } }
               ],
               "coveredAssertions": [
                 "The new rendered ComponentFixture test starts with saved URL, binary URL and filename values, injects status 502, proves the saved value and controls remain unchanged, and then proves retry writes the new links and clears the error.",
-                "Existing Core tests cover successful browser upload, 502 error text, and explicit Replace-choice gating as separate contracts."
+                "The Chromium contract renders the real reader's initial and replacement filename buttons. A successful replacement sets the exact form references, a later 502 leaves them intact, and retry shows the new filename."
               ],
               "unprovenAssertions": [
-                "The Core reader used by the upload probe is a stub, so the Toolkit-visible initial.pdf and uploaded.pdf filename buttons are not asserted.",
+                "The browser fixture supplies synthetic upload responses through the document service boundary.",
                 "The Toolkit source sets files directly and does not click the Replace confirmation; the UI confirmation itself is covered only by a Core method-level test, not by this source scenario."
               ]
             },
@@ -16204,13 +16205,14 @@
               "status": "partial",
               "core": [
                 { "lane": "editorUnit", "id": "Document upload migration contract updates secure document references and clears the upload state" },
-                { "lane": "editorUnit", "id": "Document control initialization and teardown preserves populated optional document values and secure hash control shape" }
+                { "lane": "editorUnit", "id": "Document control initialization and teardown preserves populated optional document values and secure hash control shape" },
+                { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "renders a secure upload error and binds the document hash when a later upload succeeds", "file": "tests/editor/runner.spec.mjs" } }
               ],
               "coveredAssertions": [
-                "Core asserts secure handler binding of document URL, binary URL, filename and hash, and preserves the secure-hash control shape for an existing optional field."
+                "The Chromium contract selects a file on the rendered writer and verifies exact URL, binary URL, filename and hash in the form and case field. The real reader renders the secure filename."
               ],
               "unprovenAssertions": [
-                "The pinned scenario observes a secure upload through rendered TestBed DOM and the final case-field JSON; Core's matching assertions call the component handler and inspect form values rather than exercising a browser HTTP request."
+                "The secure response is synthetic; the actual document service endpoint and consumer configuration still need separate validation."
               ]
             }
           ]
@@ -16231,13 +16233,14 @@
               "status": "partial",
               "core": [
                 { "lane": "editorUnit", "id": "Document control initialization and teardown renders secure 500 usable embedded JSON and recovers through the next real upload" },
-                { "lane": "editorUnit", "id": "Document control initialization and teardown renders extracted secure error text without interpreting it as markup" }
+                { "lane": "editorUnit", "id": "Document control initialization and teardown renders extracted secure error text without interpreting it as markup" },
+                { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "renders a secure upload error and binds the document hash when a later upload succeeds", "file": "tests/editor/runner.spec.mjs" } }
               ],
               "coveredAssertions": [
-                "Core covers secure status-500 JSON message extraction, recovery through a later upload, and text-only rendering of extracted error content."
+                "The Chromium fixture uses the pinned status-500 error envelope and asserts the exact Secure upload rejected message in the real rendered writer before a successful retry."
               ],
               "unprovenAssertions": [
-                "The source's exact raw error envelope and literal Secure upload rejected message are not used as a Core fixture; Core validates the same parsing branch with different raw strings."
+                "The message is verified with a synthetic response and no deployed endpoint."
               ]
             },
             {
@@ -16276,6 +16279,8 @@
         { "lane": "editorUnit", "id": "Document upload migration contract reports an unavailable upload service and clears the upload state" },
         { "lane": "editorUnit", "id": "Document upload migration contract updates secure document references and clears the upload state" },
         { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "uploads an accepted document and writes its links into the case field", "file": "tests/editor/runner.spec.mjs" } },
+        { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "renders saved and replacement document names and retains the saved file after upload failure", "file": "tests/editor/runner.spec.mjs" } },
+        { "lane": "editorDrivers", "id": { "projectName": "chromium", "title": "renders a secure upload error and binds the document hash when a later upload succeeds", "file": "tests/editor/runner.spec.mjs" } },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "blank postcode shows an error without issuing a lookup", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "an empty lookup is not selectable and emits no address selection", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } },
         { "lane": "browser", "id": { "projectName": "chromium", "title": "address lookup recovers after an unavailable service and a later successful lookup", "feature": "address", "file": "tests/browser/address/address.spec.mjs" } }
@@ -16288,6 +16293,8 @@
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
         "tests/editor/address-writer-controls.spec.ts",
         "tests/editor/document-control-probe.spec.ts",
+        "tests/editor/document-upload-host.ts",
+        "tests/editor/runner.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
@@ -16296,9 +16303,7 @@
       "gaps": [
         "The five pinned source tests are all active; the source files contain no test.skip or test.fixme cases.",
         "No delete operation is asserted in either address-document-lifecycle source file. Core's case-file menu/delete or draft-delete tests concern separate reader/editor capabilities and are not mapped as writer-document parity.",
-        "The Toolkit document reader visibly renders the saved filename, while the Core upload probes use a stub reader; initial and replacement filename buttons are not verified by the new test.",
-        "The pinned secure-upload success checks document_hash in browser-visible form output; Core checks secure hash binding at the component handler/form boundary, not through the same end-to-end host.",
-        "Toolkit's fake services emit immediate success/error observables in this fixture; these five scenarios do not assert a pending upload cancellation, a stale request race, or abort cleanup. Core cancellation and out-of-order protections are extra coverage, not parity mappings.",
+                "Toolkit's fake services emit immediate success/error observables in this fixture; these five scenarios do not assert a pending upload cancellation, a stale request race, or abort cleanup. Core cancellation and out-of-order protections are extra coverage, not parity mappings.",
         "The exact combined Toolkit page fixture and consumer endpoint/data configuration are not migrated by this group.",
         "Toolkit owner acceptance and consuming-application integration remain pending."
       ]

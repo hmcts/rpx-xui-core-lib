@@ -2526,6 +2526,14 @@
           },
           {
             "projectName": "chromium",
+            "title": "renders saved and replacement document names and retains the saved file after upload failure"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders a secure upload error and binds the document hash when a later upload succeeds"
+          },
+          {
+            "projectName": "chromium",
             "title": "keeps the replacement document when uploads complete out of order"
           },
           {
