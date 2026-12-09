@@ -1693,7 +1693,7 @@ test('accepts the malformed user-details log from the Toolkit history fallback c
   "timestamp": "2026-12-09T21:00:00.000Z",
 }`;
   const report = nativeVitest([fullName]);
-  report.tests[0].taskId = 'history-fallback';
+  report.tests = report.tests.map(test => ({ ...test, taskId: 'history-fallback' }));
   report.consoleErrors.push({ taskId: 'history-fallback', content });
 
   assert.deepEqual(vitestOutcomes(JSON.stringify(report)), [{ id: fullName, passed: true }]);
