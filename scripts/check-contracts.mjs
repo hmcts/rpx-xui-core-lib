@@ -74,6 +74,7 @@ export function vitestOutcomes(text) {
     'selective Workbasket Filters entry keeps dynamic field defaults when stored form JSON is malformed',
     'FieldsUtils remaining behavior contracts finds user task context and returns null for absent or malformed data',
     'Case event task reassignment uses the safe other-user fallback and cannot continue without a task',
+    'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection',
     'SessionStorageGuard uses the configured error route and logger for malformed JSON'
   ]);
   const expectedParseError = /^\{\n  "context": \{\n    "errorName": "SyntaxError",\n  \},\n  "level": "error",\n  "message": "safeJsonParse failed to parse JSON\.",\n  "timestamp": "\d{4}-\d{2}-\d{2}T[\d:.]+Z",\n\}$/;

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { checkContracts } from '../scripts/check-contracts.mjs';
+import { checkContracts, vitestOutcomes } from '../scripts/check-contracts.mjs';
 import { assertInstalledSearchOutcomes } from './package/search-results/verify.mjs';
 import { assertQualificationOutcomes } from './package/query-qualification/verify.mjs';
 import { assertInstalledIntakeOutcomes } from './package/case-intake/verify.mjs';
@@ -1680,6 +1680,23 @@ test('rejects incomplete, global-error and empty Vitest receipts', (t) => {
     const files = reports(); mutate(files['i18n/vitest.json']);
     assert.throws(checkFixture(t, files), /Vitest|report/i);
   }
+});
+
+test('accepts the malformed user-details log from the Toolkit history fallback contract', () => {
+  const fullName = 'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection';
+  const content = `{
+  "context": {
+    "errorName": "SyntaxError",
+  },
+  "level": "error",
+  "message": "safeJsonParse failed to parse JSON.",
+  "timestamp": "2026-12-09T21:00:00.000Z",
+}`;
+  const report = nativeVitest([fullName]);
+  report.tests[0].taskId = 'history-fallback';
+  report.consoleErrors.push({ taskId: 'history-fallback', content });
+
+  assert.deepEqual(vitestOutcomes(JSON.stringify(report)), [{ id: fullName, passed: true }]);
 });
 
 test('rejects each omitted i18n contract even when native totals agree', (t) => {
