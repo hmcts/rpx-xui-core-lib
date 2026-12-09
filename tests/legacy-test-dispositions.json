@@ -533,7 +533,8 @@
         {
           "path": "projects/exui-common-lib/src/lib/services/http-global-interceptors/http-global-interceptor.spec.ts",
           "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both assertions test assignErrorMessage on an internal class absent from the pinned package public-api.ts exports; the only usage found in the checked workspace is the coverage-demo harness. This is a retirement candidate, not a verified retirement: package-owner confirmation and a broader external-consumer search remain outstanding. No Core behavior mapping is claimed."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/loading/loading.service.spec.ts",
