@@ -3730,7 +3730,9 @@
           "user selection stops emitting when the component is destroyed",
           "sharing supplies a label when the consumer does not provide one",
           "user lookup tolerates a user list that has not loaded yet",
-          "user lookup refreshes the current query when users arrive"
+          "user lookup refreshes the current query when users arrive",
+          "user select displays a full name and email label",
+          "user select filters one matching name and clears an empty query"
         ],
         "browser": [
           {

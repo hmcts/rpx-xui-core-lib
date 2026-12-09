@@ -362,8 +362,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b6d7287d201ff5d86d53c634af1891a993d7f472bc650a46ade31e6a93f518e5",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "All four active source assertions map to the Core UserSelect public class: construction and exact display label, one matching user among three choices, and an empty query returning no results. Direct unit and rendered UI evidence are named in common-user-select-component-parity. Consumer adoption and owner acceptance remain pending."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/write-address-inputs/write-address-inputs.component.spec.ts",
@@ -15537,6 +15539,43 @@
       "owner": { "role": "CommonLib case-sharing maintainer and SDET", "acceptance": "pending", "reference": null },
       "consumerAcceptance": "pending",
       "gaps": ["The synthetic host does not establish real consumer wiring, backend persistence or human accessibility acceptance."]
+    },
+    {
+      "id": "common-user-select-component-parity",
+      "family": "common",
+      "contract": "UserSelect formats a person's first and last name with email and filters a typed first-name query to its matching user, returning no matches for an empty query.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
+          "runner": "Jasmine via ng test at CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "b6d7287d201ff5d86d53c634af1891a993d7f472bc650a46ade31e6a93f518e5",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "component constructs",
+            "displayValue formats first name, last name and email",
+            "filtering a name query returns exactly the matching user from three choices",
+            "an empty query returns no users"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "user select displays a full name and email label" },
+        { "lane": "unit", "id": "user select filters one matching name and clears an empty query" },
+        { "lane": "editorUnit", "id": "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/share-case"],
+      "disposition": "redesign",
+      "rationale": "The Core unit cases exercise the public UserSelect class with the pinned three-person fixture, assert the exact formatted label, one case-insensitive name match and no results for an empty query. The rendered Angular contract verifies the formatted option label and clearing the visible list. This is component behavior parity only; it does not claim full ShareCase consumer adoption.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
+        "projects/core-lib/case/share-case/user-select.component.ts",
+        "tests/case-sharing/share-case.test.mjs",
+        "tests/editor/case-sharing-rendered.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": { "role": "CommonLib case-sharing maintainers and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Real consumer wiring, data source behavior and owner acceptance remain separate adoption gates."]
     },
     {
       "id": "common-share-case-continuation-scenario-parity",
