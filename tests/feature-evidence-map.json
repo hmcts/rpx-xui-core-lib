@@ -3792,6 +3792,9 @@
           "user details checks roles safely for absent and present users",
           "user details emits the original user for suspend and reinvite actions"
         ],
+        "editorUnit": [
+          "UserDetails component migration contract forwards the exact original user once from each rendered action"
+        ],
         "browser": [
           {
             "projectName": "chromium",

@@ -6087,7 +6087,8 @@
       "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
       "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
       "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
-      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged"
+      "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
+      "UserDetails component migration contract forwards the exact original user once from each rendered action"
     ]
   },
   "cookieBannerUnit": {
