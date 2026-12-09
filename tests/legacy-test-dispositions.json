@@ -1150,8 +1150,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-basic-access-view/case-basic-access-view.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "df6cce545a36522dc2277ab427ba2548f12752d80dbbb3fe01e9ff7eef3caf46",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "Both active source assertions map to the Core basic-access lifecycle contract: it renders the returned court name and returns to My work on cancellation without requesting access."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-request/case-challenged-access-view.component.spec.ts",
@@ -1160,8 +1162,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-success/case-challenged-access-success.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b7fd85e89836a38e31ba7c7a833b2478b8fe33ae8f2d65b25ebcfafb6395e251",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "rationale": "The rendered Core success-page checks map the source case-reference display and the case-file URL built from jurisdiction, case type and case ID."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-event-trigger/case-event-trigger.component.spec.ts",
@@ -1178,8 +1182,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-request/case-review-specific-access-request.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "552dd1259376024314764c570362f37af2615b93471bddc783964de0f6e04713",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "rationale": "The Core rendered review-fieldset contract covers the page/hint, blank-submit validation and error clearing after selection; additional rendered checks cover cancel and the rejected-page route. The source calls this a request with correct parameters, but only constructs and discards a local object before navigating; no request payload is submitted or verified."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component.spec.ts",
@@ -2501,6 +2507,74 @@
     }
   },
   "groups": [
+    {
+      "id": "toolkit-case-access-success-and-review",
+      "family": "toolkit",
+      "contract": "Preserve the basic-access viewer outcomes, challenged-access success link, and the observable review-request validation, cancel and reject navigation behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-basic-access-view/case-basic-access-view.component.spec.ts",
+          "runner": "Karma/Jasmine",
+          "scenarios": [
+            "should assign court or hearing centre name",
+            "should go to \"CANCEL_LINK_DESTINATION\" onCancel"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-success/case-challenged-access-success.component.spec.ts",
+          "runner": "Karma/Jasmine",
+          "scenarios": [
+            "should create component and show the correct Case Reference",
+            "should have the correct Case Reference in the \"View case file\" link URL"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-request/case-review-specific-access-request.component.spec.ts",
+          "runner": "Karma/Jasmine",
+          "scenarios": [
+            "should create component and show the \"review access\" info message banner",
+            "should show validation error when any radio button selected and the form submitted",
+            "should clear validation error when a radio button selected and the form submitted",
+            "should go back to the cancel link destination when the Cancel link is clicked",
+            "should make a Reviewed Access request with correct parameters and navigate to the rejected page"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Basic-access viewer lookup lifecycle keeps the pending indicator until the real court-name lookup returns" },
+        { "lane": "editorUnit", "id": "Basic-access viewer lookup lifecycle returns to My work on cancellation without requesting case access" },
+        { "lane": "editorUnit", "id": "Challenged access success page renders the case reference from the success route" },
+        { "lane": "editorUnit", "id": "Challenged access success page links to the case file using the route jurisdiction, case type and reference" },
+        { "lane": "editorUnit", "id": "Specific access review accessibility labels the page and radio group with direct legends and retains validation" },
+        { "lane": "editorUnit", "id": "Specific access review accessibility returns to My work when the review request is cancelled" },
+        { "lane": "editorUnit", "id": "Specific access review accessibility routes a rejected review to the rejected page after selecting Reject request" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The direct basic-access Core contract and rendered success/review component tests prove the mapped outcomes on the current Core templates and routing inputs. The review rejection path only navigates to the rejected page; it does not submit an access request.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-basic-access-view/case-basic-access-view.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-success/case-challenged-access-success.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-review-specific-access-request/case-review-specific-access-request.component.spec.ts",
+        "tests/editor/basic-access-lifecycle.spec.ts",
+        "tests/editor/challenged-access-success.spec.ts",
+        "tests/editor/review-access-fieldset.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit case-viewer maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The legacy test title says info message banner, while its assertions check only the page title and hint; no separate banner claim is made.",
+        "The source's review test says correct request parameters, but its component only constructs a local object and discards it; backend submission and payload parity are not demonstrated.",
+        "Approve and request-more-information outcomes are not handled by this source component, so this slice makes no claim for them.",
+        "Toolkit owner and consumer acceptance remain pending."
+      ]
+    },
     {
       "id": "common-service-selection-browser-parity",
       "family": "common",
