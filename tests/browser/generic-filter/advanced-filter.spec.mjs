@@ -66,13 +66,43 @@ test('advanced filter nested skills retain selected identity when a service is a
   await expect(page.getByRole('checkbox', { name: 'Hearings', exact: true })).not.toBeChecked();
 });
 
-test('advanced filter session persistence restores a changed selection after reload', async ({ page }) => {
-  await page.goto('/generic-filter?mode=advanced&feature=choices&persistence=session');
-  await page.getByRole('checkbox', { name: 'Civil category', exact: true }).uncheck();
-  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+test('advanced filter session persistence restores a changed selection after reload', async ({ page, browser }) => {
+  const filterPath = '/generic-filter?mode=advanced&feature=choices&persistence=session';
+  const primaryKey = 'core-generic-filter-advanced-choices';
+  await page.goto(filterPath);
+  const civil = page.getByRole('checkbox', { name: 'Civil category', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family category', exact: true });
+  await civil.uncheck();
+  await family.check();
   await page.getByRole('button', { name: 'Apply' }).click();
+  await expect.poll(() => page.evaluate(key =>
+    JSON.parse(sessionStorage.getItem(key) ?? 'null')?.fields, primaryKey)).toEqual([
+    { name: 'categories', value: ['family'] }
+  ]);
+  expect(await page.evaluate(key => localStorage.getItem(key), primaryKey)).toBeNull();
+
   await page.reload();
-  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).toBeChecked();
+  await expect(family).toBeChecked();
+  await expect(civil).not.toBeChecked();
+
+  await page.goto(filterPath + '&key=alternate');
+  await expect(civil).toBeChecked();
+  await expect(family).not.toBeChecked();
+  expect(await page.evaluate(key => sessionStorage.getItem(key + '-alternate'), primaryKey)).toBeNull();
+
+  const otherContext = await browser.newContext();
+  try {
+    const otherPage = await otherContext.newPage();
+    await otherPage.goto(new URL(filterPath, page.url()).href);
+    await expect(otherPage.getByRole('checkbox', { name: 'Civil category', exact: true })).toBeChecked();
+    await expect(otherPage.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+    expect(await otherPage.evaluate(key => sessionStorage.getItem(key), primaryKey)).toBeNull();
+  } finally {
+    await otherContext.close();
+  }
+
+  await page.goto(filterPath);
+  await expect(family).toBeChecked();
 });
 
 test('advanced filter memory persistence does not survive a reload', async ({ page }) => {
