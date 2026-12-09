@@ -14051,6 +14051,40 @@
       ]
     },
     {
+      "id": "toolkit-case-edit-terminal-review-routing",
+      "family": "toolkit",
+      "contract": "On a terminal wizard page, enabled event notes route to the submit review page without calling submitForm directly, while a null notes flag with summary disabled submits directly.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763",
+          "caseInventory": { "active": 63, "skipped": 0 },
+          "scenarios": [
+            "should call submit form if next page is undefined, show event note is true, show summary is true",
+            "should call submit form if next page is something, show event note is null, show summary is null"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Case edit navigation and completion contract routes to the terminal submit page without direct submission when event notes are enabled" },
+        { "lane": "editorUnit", "id": "Case edit navigation and completion contract directly submits on a terminal page when event notes are null and summary is disabled" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "reuse",
+      "rationale": "Cross-references only the two added terminal-page assertions. The pinned source's case names conflict with their expectations and duplicate the event-notes assignment; the null case title also says next page is something although shared setup stubs it as undefined. Core follows observed execution: the shared fixture sets show_summary=false, event notes true withholds direct submission and navigates to submit, while notes null calls submitForm. The existing disabled/disabled case remains separately covered. This does not claim consumer adoption, full CaseEdit spec parity or human acceptance.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+        "tests/editor/case-edit-navigation.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": { "role": "CCD Toolkit capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["Toolkit owner acceptance and consumer application routing/release acceptance remain open."]
+    },
+    {
       "id": "toolkit-case-edit-task-matching",
       "family": "toolkit",
       "contract": "Case-edit task matching rejects absent and wrong-case tasks, preserves other-task metadata precedence, and clears stale event or user completion metadata while retaining task context at the 24-hour boundary.",
