@@ -148,8 +148,8 @@
         },
         {
           "path": "e2e/src/service-selection.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "A scenario-level mapping to public FindService browser journeys is recorded below; local synthetic evidence does not establish real consumer acceptance."
         },
         {
           "path": "e2e/src/user-management.spec.ts",
@@ -534,8 +534,10 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/filter/filter.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9238b0b7624473924a7c39ae0cb637f3ae6baad5fd2cdfc0a0496005eddc413c",
+          "caseInventory": { "active": 16, "skipped": 0 },
+          "rationale": "All 16 active assertions in the pinned spec are mapped to required Core FilterService tests in common-filter-service-source-parity. This records library-level behavior coverage only; the MC My Work filter-to-query round trip and owner acceptance remain open."
         },
         {
           "path": "projects/exui-common-lib/src/lib/services/find-person/find-person.service.spec.ts",
@@ -2382,7 +2384,10 @@
         },
         {
           "path": "src/common/models/xuiNode.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "fea0cb970d75338308e90f237f5cfcce10acd47ed0d0cacdfc67992efc49f8c8",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "rationale": "This group maps four source assertions: singleton export truthiness, auth-module export names, and default-authenticate behavior with authenticated and unauthenticated requests. The existing event/import group maps the unknown-import and proxyEvents assertions. The separate middleware-bootstrap candidate maps configure ordering, importer dispatch and session exports, but is not included in this branch; the full source file remains partially reconciled until that slice is integrated."
         },
         {
           "path": "src/common/util/arrayPatternMatch.spec.ts",
@@ -2434,6 +2439,155 @@
   },
   "groups": [
     {
+      "id": "common-service-selection-browser-parity",
+      "family": "common",
+      "contract": "FindService supports keyboard and pointer selection, multi-select exclusions and restoration, select-all replacement/removal, single-select replacement and restoration, submission behavior, and disabled/re-enabled state preservation.",
+      "legacy": [
+        {
+          "path": "e2e/src/service-selection.spec.ts",
+          "runner": "Playwright e2e/src via playwright.config.ts at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "02403b3a8163ba08537f3137c9da1470c1ce8d519ad49557dce3eda065bac8fd",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "S2.1 mixed case query filters exactly and keyboard selection adds the correct service",
+            "S2.1 pointer selection adds the chosen service and clears the search",
+            "S2.2 excludes selected services and restores removed options without losing the remaining selection",
+            "S2.3 select all contains concrete unique keys and a concrete choice replaces all",
+            "S2.3 remove all empties the real form array and restores suggestions",
+            "S2.4 single selection auto replaces the previous value without an Add button",
+            "service submission clears unmatched search text without changing selected values or emitting changes",
+            "S2.4 single selection replacement restores the displaced option",
+            "S2.4 disabled input cannot be focused and preserves selection",
+            "S2.4 explicit disabled false permits service selection",
+            "EXUI-5359 preserves selection across disable and explicit re-enable",
+            "EXUI-5359 preserves multiple selections across disable and re-enable without extra emissions"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection filters mixed case and adds the keyboard-selected service",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection adds a pointer-selected service and clears the search",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection excludes selected options and restores a removed option",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "select all writes concrete unique service keys and a concrete choice replaces all",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "removing select all empties the form and restores suggestions",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single selection replaces the previous value without an Add button",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service submission clears unmatched search text and preserves selection without changes",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single service selection restores the option displaced by replacement",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "disabled service search cannot be focused and preserves its selection",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "explicit disabled false permits service selection",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "single service selection survives disabling and explicit re-enabling",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "multiple service selections survive disabling and re-enabling without extra changes",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/find-service"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pinned browser spec's 12 active journeys map to real Core gallery controls backed by the public FindService component. Existing scenarios now assert selection arrays, visible tags, cleared/restored suggestions and change counts; the added journeys cover pointer selection, unmatched submission, displaced single-option restoration and disabled/re-enabled behavior. Core host data and callbacks are synthetic.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-selection.spec.ts",
+        "apps/test-host/service-selection.ts",
+        "tests/browser/service-selection/service-selection.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic gallery proof does not establish adoption or behavior in a real consuming application; owner acceptance, release and deployed consumer evidence remain pending."
+      ]
+    },
+    {
       "id": "toolkit-activity-service-authorization-and-requests",
       "family": "toolkit",
       "contract": "ActivityService builds authenticated GET and POST requests and applies the legacy authorization enablement rule through its public API.",
@@ -2454,15 +2608,42 @@
         }
       ],
       "core": [
-        { "lane": "editorUnit", "id": "ActivityService migration contract requests activities for the supplied case through the configured URL with session options" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract posts the view activity using the case URL and session options" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract posts the edit activity using the case URL and session options" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract checks authorization once and enables activity after a successful response" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract does not enable activity when the configured URL is empty" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403" },
-        { "lane": "editorUnit", "id": "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400" }
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract requests activities for the supplied case through the configured URL with session options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract continues the activity request without an authorization header when session JSON is malformed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract posts the view activity using the case URL and session options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract posts the edit activity using the case URL and session options"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract checks authorization once and enables activity after a successful response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract does not enable activity when the configured URL is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 401"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract keeps activity disabled when authorization returns HTTP 403"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ActivityService migration contract keeps activity enabled when authorization returns HTTP 400"
+        }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/activity"
@@ -5751,6 +5932,60 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real application wiring and external authentication services require separate consumer acceptance."
+      ]
+    },
+    {
+      "id": "node-xuinode-module-surface-and-default-auth-fallback",
+      "family": "node",
+      "contract": "Keep the exported XuiNode singleton truthy, expose the auth middleware module namespace through the lazy importer, and preserve the no-layer default authenticate responses.",
+      "legacy": [
+        {
+          "path": "src/common/models/xuiNode.class.spec.ts",
+          "runner": "Jest --env node at Node Lib master ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "fea0cb970d75338308e90f237f5cfcce10acd47ed0d0cacdfc67992efc49f8c8",
+          "caseInventory": { "active": 9, "skipped": 0 },
+          "scenarios": [
+            "xuiNode isTruthy",
+            "importMiddleware should return auth",
+            "defaultAuthenticate, fake authenticated",
+            "defaultAuthenticate, unauthenticated"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts xuiNode isTruthy" },
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts importMiddleware should return auth" },
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts defaultAuthenticate, fake authenticated" },
+        { "lane": "nodeServerUnit", "id": "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts defaultAuthenticate, unauthenticated" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core's required Node tests directly assert the same four outcomes. The auth import checks namespace exports only; the two fallback-auth cases instantiate XuiNode without configured middleware. In the inspected consumer checkouts, MC/Webapp, MO and AO still depend on @hmcts/rpx-xui-node-lib (versions 2.30.26, 2.30.34 and 2.30.16) and configure its middleware; MO and AO also expose xuiNode.authenticate. Thus these Core unit tests do not certify the configured external OIDC/S2S providers, real session persistence, or consumer adoption.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/models/xuiNode.class.spec.ts",
+        "projects/core-lib/node/server/common/models/xuiNode.class.ts",
+        "projects/core-lib/node/server/common/models/xuiNode.class.spec.ts",
+        "projects/core-lib/node/server/auth/index.ts",
+        "projects/core-lib/node/server/session/index.ts",
+        "rpx-xui-webapp@ffedc9fad762 (local): api/auth/index.ts and api/application.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.26",
+        "rpx-xui-manage-organisations@772e08f997c7 (local): api/auth/index.ts and api/lib/middleware/auth.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.34",
+        "rpx-xui-approve-org@a382870ef813 (local): api/application.ts and api/routes.ts; package dependency @hmcts/rpx-xui-node-lib 2.30.16"
+      ],
+      "owner": {
+        "role": "Node middleware capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The singleton truthiness assertion is a smoke check and proves no additional API contract.",
+        "The auth import test checks exported names only; it does not exercise OIDC, OAuth2, S2S credentials or provider behavior.",
+        "The defaultAuthenticate tests cover only the no-middleware fallback. Actual MC/Webapp, MO and AO integration configures the legacy NodeLib middleware, which remains in those checked-out consumers.",
+        "No Core Node entry import was found in the inspected MC/Webapp, MO or AO source checkouts; consumer adoption is not demonstrated.",
+        "The session export and middleware-bootstrap source mapping is in a separate candidate and is not claimed as merged by this branch.",
+        "Consumer adoption, external authentication/session behavior, and owner acceptance remain open."
       ]
     },
     {
@@ -11662,6 +11897,80 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
+    },
+    {
+      "id": "common-filter-service-source-parity",
+      "family": "common",
+      "contract": "FilterService restores and persists local settings only for the current owner hash, falls back to session when owner identity is unavailable, keeps session data scoped to the session, and notifies subscribers when state is cleared.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/services/filter/filter.service.spec.ts",
+          "runner": "Angular CLI Karma/Jasmine library unit suite at pinned CommonLib revision 880125eec3a561ba5e4938a4fed8a6077688fb0e (source cases not executed in this task)",
+          "sourceSpecSha256": "9238b0b7624473924a7c39ae0cb637f3ae6baad5fd2cdfc0a0496005eddc413c",
+          "caseInventory": { "active": 16, "skipped": 0 },
+          "scenarios": [
+            "persists local filters with a hash and without a raw user ID",
+            "restores local filters in a new instance for the same user",
+            "restores local filters in another tab with the same owner reference",
+            "prefers the owned local filter over a colliding legacy session filter",
+            "removes the colliding session entry when a local filter is saved",
+            "ignores another user local filter after signing out and signing in",
+            "ignores cached owned filters when the current user changes",
+            "rejects and removes legacy local filters containing a raw ID",
+            "rejects local filters without ownership metadata",
+            "does not accept local filters when no current owner reference is available",
+            "uses session persistence when the backend has not supplied an owner reference",
+            "allows a second user to save their own selections without inheriting the first user selections",
+            "preserves session settings when a colliding local filter belongs to another user",
+            "persists session settings and removes any colliding local filter",
+            "does not restore session filters after session storage is cleared",
+            "clears local, session and cached filters and notifies subscribers"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "unit", "id": "local persistence replaces stale ownership and strips the raw ID from a copy" },
+        { "lane": "unit", "id": "a fresh service restores matching local ownership across tabs" },
+        { "lane": "unit", "id": "a matching local setting takes precedence over stale session data" },
+        { "lane": "unit", "id": "a mismatched local owner is removed and the session setting survives" },
+        { "lane": "unit", "id": "cached local settings become unavailable when the owner changes" },
+        { "lane": "unit", "id": "a second user can save their own filter after rejecting the first owner" },
+        { "lane": "unit", "id": "local restore removes raw-ID records but keeps unowned filters unavailable" },
+        { "lane": "unit", "id": "an owned local selection survives an unavailable owner and restores once identity arrives" },
+        { "lane": "unit", "id": "local writes fall back to session without a supplied owner hash" },
+        { "lane": "unit", "id": "session writes remove colliding local data and survive only during that session" },
+        { "lane": "unit", "id": "streams replay restored state, publish changes per ID and emit null on clear" }
+      ],
+      "scenarioMappings": [
+        { "legacy": "persists local filters with a hash and without a raw user ID", "core": { "lane": "unit", "id": "local persistence replaces stale ownership and strips the raw ID from a copy" } },
+        { "legacy": "restores local filters in a new instance for the same user", "core": { "lane": "unit", "id": "a fresh service restores matching local ownership across tabs" } },
+        { "legacy": "restores local filters in another tab with the same owner reference", "core": { "lane": "unit", "id": "a fresh service restores matching local ownership across tabs" } },
+        { "legacy": "prefers the owned local filter over a colliding legacy session filter", "core": { "lane": "unit", "id": "a matching local setting takes precedence over stale session data" } },
+        { "legacy": "removes the colliding session entry when a local filter is saved", "core": { "lane": "unit", "id": "local persistence replaces stale ownership and strips the raw ID from a copy" } },
+        { "legacy": "ignores another user local filter after signing out and signing in", "core": { "lane": "unit", "id": "a second user can save their own filter after rejecting the first owner" } },
+        { "legacy": "ignores cached owned filters when the current user changes", "core": { "lane": "unit", "id": "cached local settings become unavailable when the owner changes" } },
+        { "legacy": "rejects and removes legacy local filters containing a raw ID", "core": { "lane": "unit", "id": "local restore removes raw-ID records but keeps unowned filters unavailable" } },
+        { "legacy": "rejects local filters without ownership metadata", "core": { "lane": "unit", "id": "local restore removes raw-ID records but keeps unowned filters unavailable" } },
+        { "legacy": "does not accept local filters when no current owner reference is available", "core": { "lane": "unit", "id": "an owned local selection survives an unavailable owner and restores once identity arrives" } },
+        { "legacy": "uses session persistence when the backend has not supplied an owner reference", "core": { "lane": "unit", "id": "local writes fall back to session without a supplied owner hash" } },
+        { "legacy": "allows a second user to save their own selections without inheriting the first user selections", "core": { "lane": "unit", "id": "a second user can save their own filter after rejecting the first owner" } },
+        { "legacy": "preserves session settings when a colliding local filter belongs to another user", "core": { "lane": "unit", "id": "a mismatched local owner is removed and the session setting survives" } },
+        { "legacy": "persists session settings and removes any colliding local filter", "core": { "lane": "unit", "id": "session writes remove colliding local data and survive only during that session" } },
+        { "legacy": "does not restore session filters after session storage is cleared", "core": { "lane": "unit", "id": "session writes remove colliding local data and survive only during that session" } },
+        { "legacy": "clears local, session and cached filters and notifies subscribers", "core": { "lane": "unit", "id": "streams replay restored state, publish changes per ID and emit null on clear" } }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/filter-state"],
+      "disposition": "reuse",
+      "rationale": "The scenarioMappings pair each of the 16 pinned active source assertions with an existing required Core assertion. Core strengthens the unavailable-owner case by also checking restoration after identity arrives, rejects raw-ID legacy records, and preserves inaccessible unowned local data rather than exposing it. Core additionally tests malformed storage, ID/UID lookup, initial/error state, and stream refresh after user details load; these are Core-only safeguards, not source-equivalent claims. This establishes library-level coverage only. The MC My Work filter-to-query consumer round trip, including owner-hash delivery and visible result/query effects, still requires consumer validation.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/services/filter/filter.service.spec.ts",
+        "tests/filter-state/filter-state.test.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": ["MC My Work consumer test that edits a filter, verifies session persistence and stream propagation into the work/task query inputs, and verifies reset/clear updates the query."]
     },
     {
       "id": "common-generic-filter-selection-utilities",
