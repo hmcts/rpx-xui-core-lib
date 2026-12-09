@@ -90,6 +90,7 @@ test('single service selection commits immediately and keeps its text on submiss
 test('Work Allocation lookup uses scalar and positional codes with booking context, then clears every location', async ({ page }) => {
   await page.goto('/filter-renderers?mode=work');
   const renderer = page.locator('xuilib-find-location');
+  await expect(renderer).toHaveAttribute('data-xui-core-lib-find-location', '');
   const input = renderer.locator('exui-search-location #inputLocationSearch');
   const add = renderer.getByRole('link', { name: 'Add location' });
   const tags = renderer.locator('.location-selection a');
