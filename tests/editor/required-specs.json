@@ -885,6 +885,7 @@
   "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
   "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode",
   "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode",
+  "Full-access case viewer rendered contracts renders active activity banners after the initial viewer render and a batched poll response",
   "Linked cases writer public composition serializes selected links to the host field and submit form when the link-cases journey completes",
   "Linked cases writer public composition removes selected unlink cases from both form payloads while retaining the original values for recovery",
   "Query details public composition renders response rows for HMCTS and judiciary users, and omits the caseworker row for professional users",

@@ -4575,6 +4575,7 @@
           "Full-access case viewer rendered contracts shows specific validation errors and ignores access-denied notifications without replacing the current case",
           "Full-access case viewer rendered contracts keeps active case-flag notifications visible for internal display mode",
           "Full-access case viewer rendered contracts keeps active case-flag notifications hidden for external display mode",
+          "Full-access case viewer rendered contracts renders active activity banners after the initial viewer render and a batched poll response",
           "Editor low-coverage behavior contracts loads case and draft views, announces navigation and filters authorization alerts",
           "Full-access viewer tab navigation branches deep-links to a supplied appended tab and selects its rendered label",
           "Full-access viewer tab navigation branches uses the explicit default-focus tab before the case-type preference",
