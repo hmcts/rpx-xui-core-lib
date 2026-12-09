@@ -623,7 +623,10 @@
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "4cdcbe36ea138d7d37c07662cc97d960786c5b4d8f2132728082f770fbe9b9e9",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "rationale": "All 10 pinned source cases map to required Core i18nUnit contracts, including asynchronous stream lifecycle; see translation-pipe-instance-lifecycle."
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.language.spec.ts",
@@ -639,7 +642,10 @@
         },
         {
           "path": "projects/rpx-xui-translation/src/lib/rpx-translation.service.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "eb4c748ba033a236f4816e2f8a0f4d53693228eb210dc3d93960dddb509043b4",
+          "caseInventory": { "active": 26, "skipped": 0 },
+          "rationale": "All 26 pinned source cases are cross-referenced to Core i18nUnit contracts; 25 behaviorally match, while null Yes/No input remains an explicit owner-gated semantic divergence in translation-null-yes-no-input-semantics."
         }
       ]
     },
