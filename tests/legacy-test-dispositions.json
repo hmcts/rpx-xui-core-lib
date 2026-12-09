@@ -1292,8 +1292,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read-label.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "73013f7a71b4068495b35b1b48a5ab11a49750ea6ecad4717d70a148e8149a75",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-label-utility; see the exact rendered scenarios and consumer-acceptance gap."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read.component.spec.ts",
@@ -1943,13 +1945,17 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-read-only-and-not-collection.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "7b2afdcc00f658491d1b8a69d7bbf2464daa94c1c5813f66de185ad08a416d2b",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-label-utility; see the exact real-service and collection-branch scenarios."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-read-only.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "1144018ab37d48cf91e0dc944132801819e12fe3fcc5d3115854333e12181ea4",
+          "caseInventory": { "active": 6, "skipped": 0 },
+          "rationale": "Cross-referenced in toolkit-read-label-utility; read-only classification is mapped separately from form registration."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts",
@@ -13625,6 +13631,85 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-read-label-utility",
+      "family": "toolkit",
+      "contract": "Read labels render only for eligible display fields, while generic readonly predicates distinguish display context and exclude collections where required.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read-label.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "73013f7a71b4068495b35b1b48a5ab11a49750ea6ecad4717d70a148e8149a75",
+          "caseInventory": { "active": 4, "skipped": 0 },
+          "scenarios": [
+            "should display label when `withLabel` is true",
+            "should NOT display label when `withLabel` is true but case field is of Label type",
+            "should NOT display label when `withLabel` is false",
+            "should display label for a CaseLink"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-read-only.pipe.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "1144018ab37d48cf91e0dc944132801819e12fe3fcc5d3115854333e12181ea4",
+          "caseInventory": { "active": 6, "skipped": 0 },
+          "scenarios": [
+            "should identify null field as NOT readOnly",
+            "should identify undefined display_context as NOT readOnly",
+            "should identify unknown display_context value as NOT readOnly",
+            "should identify OPTIONAL display_context field as NOT readOnly",
+            "should identify MANDATORY display_context field as NOT readOnly",
+            "should identify READONLY display_context field as readOnly"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-read-only-and-not-collection.pipe.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit master 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7b2afdcc00f658491d1b8a69d7bbf2464daa94c1c5813f66de185ad08a416d2b",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "should identify null field as NOT readOnly",
+            "should identify undefined display_context as NOT readOnly",
+            "should identify unknown display_context value as NOT readOnly",
+            "should identify OPTIONAL display_context field as NOT readOnly",
+            "should identify MANDATORY display_context field as NOT readOnly",
+            "should not identify as READONLY if field is of Type Collection",
+            "should identify READONLY display_context field as readOnly"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Editor field utility branch contracts renders a field label when enabled and hides it when disabled" },
+        { "lane": "editorUnit", "id": "Editor field utility branch contracts suppresses a requested label for Label fields" },
+        { "lane": "editorUnit", "id": "Editor field utility branch contracts renders the field label for CaseLink fields" },
+        { "lane": "editorUnit", "id": "Case field predicates migration contract returns false when field or display context is absent" },
+        { "lane": "editorUnit", "id": "Case field predicates migration contract matches each display context without case sensitivity" },
+        { "lane": "editorUnit", "id": "Case field predicates migration contract does not match a field against a different display context" },
+        { "lane": "editorUnit", "id": "Editor field utility branch contracts returns false for read-only checks when field metadata or field type is missing" },
+        { "lane": "editorUnit", "id": "Editor field utility branch contracts excludes collections and applies case-field policy to other valid field types" },
+        { "lane": "editorUnit", "id": "Editor field utility branch contracts uses the real read-only service to classify OPTIONAL fields" },
+        { "lane": "editorUnit", "id": "Editor field utility branch contracts rejects unknown and MANDATORY contexts in the combined read-only pipe" }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "A real FieldReadModule TestBed host asserts the rendered label for enabled ordinary and CaseLink fields, suppression for disabled and Label fields, and preservation of projected content. Direct tests with the real CaseFieldService cover OPTIONAL, unknown, MANDATORY and READONLY classification; the combined pipe keeps its Collection exclusion separate from field registration. The existing FieldReadComponent tests only assert label-input forwarding, so are not used as rendered proof.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read-label.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-read-only.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-read-only-and-not-collection.pipe.spec.ts",
+        "tests/editor/field-utility-branch-contracts.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "Toolkit read-fields capability maintainer and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The label tests use a deterministic translation-service stub and do not establish deployed language behavior or live MC adoption; MC case details still import the Toolkit case viewer and palette."
       ]
     },
     {
