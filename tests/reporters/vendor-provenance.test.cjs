@@ -6,6 +6,31 @@ const os = require('node:os');
 const { test } = require('node:test');
 
 const root = path.resolve(__dirname, '../..');
+test('vendored reporter rejects verification and output paths outside approved roots', () => {
+  const script = path.join(__dirname, 'vendor-odhin.py');
+  const externalOutput = `/etc/odhin-output-${process.pid}.tgz`;
+  const verifyLink = path.join(root, `odhin-verify-${process.pid}`);
+  const outputLink = path.join(os.tmpdir(), `odhin-output-${process.pid}`);
+  try {
+    fs.symlinkSync('/etc/passwd', verifyLink);
+    fs.symlinkSync(externalOutput, outputLink);
+    for (const { args, pattern } of [
+      { args: ['--verify', '/etc/passwd'], pattern: /Verification archive must be a regular file inside the repository/ },
+      { args: ['--verify', verifyLink], pattern: /Verification archive must be a regular file inside the repository/ },
+      { args: ['--source', '.', '--output', externalOutput], pattern: /Output path must be inside the temporary directory/ },
+      { args: ['--source', '.', '--output', outputLink], pattern: /Output archive cannot replace a symbolic link/ },
+    ]) {
+      const result = spawnSync('python3', [script, ...args], { cwd: root, encoding: 'utf8' });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, pattern);
+    }
+    assert.equal(fs.existsSync(externalOutput), false);
+  } finally {
+    fs.rmSync(verifyLink, { force: true });
+    fs.rmSync(outputLink, { force: true });
+  }
+});
+
 test('vendored reporter verification rejects modified pristine bytes before using their file hashes', t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'odhin-provenance-'));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
