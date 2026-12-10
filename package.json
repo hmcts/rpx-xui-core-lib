@@ -120,7 +120,7 @@
     "prosemirror-model": "1.25.13",
     "prosemirror-schema-list": "1.6.1",
     "prosemirror-state": "1.4.4",
-    "reflect-metadata": "0.1.14",
+    "reflect-metadata": "0.2.2",
     "rpx-xui-translation": "1.2.18",
     "rxjs": "7.8.2",
     "saxes": "5.0.1",

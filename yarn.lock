@@ -2028,7 +2028,7 @@ __metadata:
     prosemirror-model: "npm:1.25.13"
     prosemirror-schema-list: "npm:1.6.1"
     prosemirror-state: "npm:1.4.4"
-    reflect-metadata: "npm:0.1.14"
+    reflect-metadata: "npm:0.2.2"
     rpx-xui-translation: "npm:1.2.18"
     rxjs: "npm:7.8.2"
     saxes: "npm:5.0.1"
@@ -11854,14 +11854,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"reflect-metadata@npm:0.1.14":
-  version: 0.1.14
-  resolution: "reflect-metadata@npm:0.1.14"
-  checksum: 10c0/3a6190c7f6cb224f26a012d11f9e329360c01c1945e2cbefea23976a8bacf9db6b794aeb5bf18adcb673c448a234fbc06fc41853c00a6c206b30f0777ecf019e
-  languageName: node
-  linkType: hard
-
-"reflect-metadata@npm:^0.2.0":
+"reflect-metadata@npm:0.2.2, reflect-metadata@npm:^0.2.0":
   version: 0.2.2
   resolution: "reflect-metadata@npm:0.2.2"
   checksum: 10c0/1cd93a15ea291e420204955544637c264c216e7aac527470e393d54b4bb075f10a17e60d8168ec96600c7e0b9fcc0cb0bb6e91c3fbf5b0d8c9056f04e6ac1ec2
