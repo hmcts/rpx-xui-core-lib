@@ -39,6 +39,43 @@ test('renders migrated staff and judicial user fields through the editor registr
   expect(errors).toEqual([]);
 });
 
+test('renders primitive read fields through the Core registry and the TextArea component directly', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createReadPrimitivesHost());
+
+  for (const [id, expected] of [
+    ['text-value', 'Hello world'], ['text-undefined', ''], ['text-null', ''],
+    ['textarea-direct-value', 'First line\nSecond line'],
+    ['textarea-value', 'First line\nSecond line'], ['textarea-undefined', ''], ['textarea-null', ''],
+    ['number-value', '42'], ['number-undefined', ''], ['number-null', ''],
+    ['yes-no-value', 'Yes'], ['money-value', '£42.20'], ['money-negative', '-£42.20'],
+    ['money-pence', '£0.20'], ['money-negative-pence', '-£0.20'],
+    ['money-large', '£4,200,000.20'], ['money-large-negative', '-£4,200,000.20'],
+    ['money-undefined', ''], ['money-null', ''], ['money-unsupported', ''],
+    ['money-amount-value', '£42.20'], ['money-amount-negative-value', '-£42.20'], ['money-amount-pence', '£0.20'],
+    ['money-amount-negative', '-£0.20'], ['money-amount-large', '£4,200,000.20'],
+    ['money-amount-large-negative', '-£4,200,000.20'], ['money-amount-undefined', ''],
+    ['money-amount-null', ''], ['money-amount-unsupported', '']
+  ]) {
+    await expect(page.getByTestId(id)).toHaveText(expected);
+  }
+
+  await expect(page.getByTestId('textarea-value').locator('span')).toHaveCSS('white-space', 'pre-wrap');
+  await expect(page.getByTestId('textarea-direct-value').locator('span')).toHaveCSS('white-space', 'pre-wrap');
+  const readOnlyValues = await page.evaluate(() => globalThis.readReadPrimitivesFormValue());
+  expect(readOnlyValues).toMatchObject({
+    'text-value': 'Hello world',
+    'textarea-value': 'First line\nSecond line',
+    'textarea-direct': 'First line\nSecond line',
+    'number-value': 42,
+    'yes-no-value': true,
+    'money-value': 4220
+  });
+  expect(await page.evaluate(() => globalThis.readReadPrimitivesYesNoFormatCalls())).toEqual([true]);
+});
+
 test('case creation waits for its event trigger before rendering and forwards create and validation callbacks', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createCaseCreateHost('pending'));
@@ -1040,6 +1077,23 @@ test('linked-case browser retries both failed lookups without changing the route
   expect(afterRetry.combinedFailures).toBe(2);
   expect(afterRetry.navigation).toEqual([]);
   expect(page.url()).toBe(route);
+});
+
+test('linked-case reader renders outgoing cases and reveals incoming cases on request', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCasesHost('success'));
+
+  await expect(page.getByText('This case is linked to')).toBeVisible();
+  await expect(page.locator('table[aria-label="table to display cases linked TO"]'))
+    .toContainText('Linked case');
+  const incomingCases = page.locator('table[aria-label="table to display cases linked from"]');
+  await expect(incomingCases).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Show' }).click();
+  await expect(incomingCases).toContainText('Incoming linked case');
+
+  await page.getByRole('button', { name: 'Hide' }).click();
+  await expect(incomingCases).toHaveCount(0);
 });
 
 test('linked-case before-you-start error returns to the case links tab', async ({ page }) => {

@@ -11,6 +11,57 @@ async function openDocumentActions(page, documentName, query = '') {
   return controls;
 }
 
+async function visibleDocumentNames(controls) {
+  const documents = controls.locator('cdk-nested-tree-node.document-tree-container__node--document > button.case-file__node');
+  return documents.evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label')));
+}
+
+test('case-file search filters document names, shows no matches and restores categories after clearing', async ({ page }) => {
+  await page.goto('/?file-view-read&case-file-search-parity');
+  await expect(page.getByRole('heading', { name: 'Case file' })).toBeVisible();
+  const controls = page.locator('ccd-case-file-view-field');
+  const search = controls.getByRole('searchbox', { name: 'Search by document name' });
+
+  await search.fill('Lager');
+  await expect.poll(() => visibleDocumentNames(controls)).toEqual(['Lager encyclopedia.pdf']);
+
+  await search.fill('No matching document');
+  await expect(controls.getByText('No results found', { exact: true })).toBeVisible();
+  await expect(controls.getByRole('treeitem')).toHaveCount(0);
+  await expect.poll(() => visibleDocumentNames(controls)).toEqual([]);
+
+  await search.clear();
+  const beersFolder = controls.getByRole('button', { name: 'Beers folder, 3 documents', exact: true });
+  await expect(beersFolder).toBeVisible();
+  await beersFolder.click();
+  await expect(beersFolder).toHaveAttribute('aria-expanded', 'true');
+  await expect(controls.getByRole('button', { name: 'Ale encyclopedia.pdf', exact: true })).toBeVisible();
+});
+
+test('case-file search preserves filtered documents in both alphabetical sort directions', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/?file-view-read&case-file-search-parity');
+  await expect(page.getByRole('heading', { name: 'Case file' })).toBeVisible();
+  const controls = page.locator('ccd-case-file-view-field');
+  const search = controls.getByRole('searchbox', { name: 'Search by document name' });
+  await search.fill('encyclopedia');
+
+  const sortButton = controls.locator('ccd-case-file-view-folder-sort button');
+  await sortButton.click();
+  await page.getByRole('menuitem', { name: 'A to Z ascending' }).click();
+  await expect.poll(() => visibleDocumentNames(controls)).toEqual([
+    'Ale encyclopedia.pdf', 'Lager encyclopedia.pdf', 'Stout encyclopedia.pdf'
+  ]);
+
+  await sortButton.click();
+  await page.getByRole('menuitem', { name: 'Z to A descending' }).click();
+  await expect.poll(() => visibleDocumentNames(controls)).toEqual([
+    'Stout encyclopedia.pdf', 'Lager encyclopedia.pdf', 'Ale encyclopedia.pdf'
+  ]);
+  expect(pageErrors).toEqual([]);
+});
+
 test('downloads the selected case document with its original filename and bytes', async ({ page }) => {
   const pdf = await readFile(new URL('./fixtures/lager.pdf', import.meta.url));
   await openDocumentActions(page, 'Lager encyclopedia\\.pdf');
