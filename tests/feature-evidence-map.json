@@ -795,6 +795,11 @@
         "browser": [
           {
             "projectName": "chromium",
+            "title": "defaults to English and switches to Welsh with one translation request",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
             "title": "locale switches reuse persisted translations across English and page reloads",
             "feature": "i18n"
           },

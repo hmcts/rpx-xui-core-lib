@@ -15,6 +15,7 @@ import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core
       <button type="button" (click)="translations.language = 'en'">English</button>
     }
     <p data-testid="language">{{ translations.language }}</p>
+    <p>Untranslated text</p>
     @let translated = phrase | rpxTranslate;
     <p data-testid="translation" [attr.lang]="translated === 'Helo byd' ? 'cy' : 'en'">{{ translated }}</p>
   </main>`,

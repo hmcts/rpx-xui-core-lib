@@ -73,6 +73,7 @@ validation|validation invalid-submit exposes accessible roles and passes axe
 validation|validation valid exposes accessible roles and passes axe
 validation|validation axe detects the label rule when a checkbox label is removed
 validation|nested checkbox validator updates the diagnostic parent form validity and submitted errors
+i18n|defaults to English and switches to Welsh with one translation request
 i18n|locale switches reuse persisted translations across English and page reloads
 i18n|a translation HTTP failure returns the source fallback without caching and retries successfully
 i18n|a malformed Welsh response falls back without caching and retries successfully
