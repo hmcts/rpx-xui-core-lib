@@ -1601,6 +1601,24 @@
       },
       {
         "projectName": "chromium",
+        "title": "invitation submits exact details and two selected permissions once",
+        "feature": "invitation",
+        "file": "tests/browser/invitation/invitation.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "invitation removes an unchecked permission before keyboard submission",
+        "feature": "invitation",
+        "file": "tests/browser/invitation/invitation.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "invitation clears parent validation after correction and retains the name hint",
+        "feature": "invitation",
+        "file": "tests/browser/invitation/invitation.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "permission error is announced by the permissions fieldset",
         "feature": "invitation",
         "file": "tests/browser/invitation/invitation.spec.mjs"

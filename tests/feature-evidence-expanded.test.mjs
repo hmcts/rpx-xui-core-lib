@@ -1495,6 +1495,30 @@ test('Toolkit profile server response mapping covers channels and jurisdictions'
   assert.ok(group.gaps.every(gap => !/channels and jurisdictions/i.test(gap)));
 });
 
+test('CommonLib form and invitation crosswalk covers source journeys and preserves consumer gates', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-form-composition-and-invitation-submission-parity');
+  const declared = new Set(group.core.map(({ id }) => id.title));
+
+  assert.deepEqual(group.legacy.map(item => item.caseInventory), [
+    { active: 3, skipped: 0 }, { active: 20, skipped: 0 }
+  ]);
+  for (const source of group.legacy) {
+    const row = ledger.sources.common.testFiles.find(item => item.path === source.path);
+    assert.equal(row.sourceSpecSha256, source.sourceSpecSha256);
+    assert.deepEqual(row.caseInventory, source.caseInventory);
+    assert.equal(source.caseMappings.length, source.caseInventory.active);
+    for (const mapping of source.caseMappings) {
+      assert.ok(mapping.coreIds.length > 0);
+      assert.ok(mapping.coreIds.every(id => declared.has(id) && inventory.browser.required.some(item => item.title === id)));
+    }
+  }
+  assert.equal(group.legacy[1].caseMappings.filter(item => item.status !== 'mapped').length, 0);
+  assert.ok(group.gaps.some(gap => /consumer authorization and live invitation routing/i.test(gap)));
+  assert.ok(group.gaps.every(gap => !/textarea-hint and date-edit sequences are partial/i.test(gap)));
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
