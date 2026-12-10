@@ -4688,7 +4688,24 @@
           "Full-access viewer default tab fallback opens the first active tab when the case type has no preferred tab",
           "Full-access viewer default tab fallback does not navigate when no active or rendered tab remains",
           "Case view tabs migration contract scrolls a URL-selected tab into view after the initial visible tab set",
-          "Case view tabs migration contract preserves direct construction outside Angular injection context"
+          "Case view tabs migration contract preserves direct construction outside Angular injection context",
+          "Case viewer access request source parity CaseViewer source parity reports unloaded state without case details",
+          "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions",
+          "Case viewer access request source parity CaseView source parity resolves and announces regular case details",
+          "Case viewer access request source parity CaseView source parity resolves and announces draft details",
+          "Case viewer access request source parity CaseView source parity does not announce an unavailable regular case",
+          "Case viewer access request source parity CaseView source parity does not announce an unavailable draft case",
+          "Case viewer access request source parity Challenged access request source parity renders its banner, heading and hint",
+          "Case viewer access request source parity Challenged access request source parity follows its rendered Cancel link",
+          "Case viewer access request source parity Challenged access request source parity clears selection errors and restores the document title",
+          "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected",
+          "Case viewer access request source parity Challenged access request source parity submits the first reason with its conditional value",
+          "Case viewer access request source parity Challenged access request source parity submits the second reason with its conditional value",
+          "Case viewer access request source parity Challenged access request source parity submits the third reason with its conditional value",
+          "Case viewer access request source parity Challenged access request source parity submits the fourth reason with its conditional value",
+          "Case viewer access request source parity Specific access request source parity renders its guidance, help and labelled reason field",
+          "Case viewer access request source parity Specific access request source parity follows its rendered Cancel link",
+          "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted"
         ],
         "editorDrivers": [
           {

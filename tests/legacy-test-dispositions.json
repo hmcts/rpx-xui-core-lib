@@ -1283,8 +1283,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-request/case-challenged-access-view.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned cases are crosswalked in toolkit-case-viewer-access-partial; per-scenario gaps remain explicit.",
+          "sourceSpecSha256": "762bd65195c3a81ec4434577578dc532b5b42ba11eb30b38fef1c2daa2a8e063",
+          "caseInventory": {
+            "active": 17,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-success/case-challenged-access-success.component.spec.ts",
@@ -1311,8 +1316,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned cases are crosswalked in toolkit-case-viewer-access-partial; per-scenario gaps remain explicit.",
+          "sourceSpecSha256": "bdd068cb51ef7e815c321e636ebba1ff177fe8902ed8f69d0b4b12a601f2c6ba",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-success/case-specific-access-success.component.spec.ts",
@@ -1320,13 +1330,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-view/case-view.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned cases are crosswalked in toolkit-case-viewer-access-partial; per-scenario gaps remain explicit.",
+          "sourceSpecSha256": "6c1d317195cc858611d72deefc2de7f0f1700141deeb304d9cf683c6281dab71",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned cases are crosswalked in toolkit-case-viewer-access-partial; per-scenario gaps remain explicit.",
+          "sourceSpecSha256": "24d00f54f251e3c57fa14b4b3010ade45d9ca5814fcd7ee98c72e7d3dfccb927",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/printer/case-printer.component.spec.ts",
@@ -19614,6 +19634,444 @@
       "gaps": [
         "Consumer integration, package adoption, release approval and human acceptance remain open.",
         "The pinned source intentionally skips the legacy getCaseViewV2 URL assertion; it remains recorded as skipped and is not counted as active parity."
+      ]
+    },
+    {
+      "id": "toolkit-case-viewer-access-partial",
+      "family": "toolkit",
+      "contract": "Case viewer access requests, case loading and access decisions are crosswalked to pinned Toolkit assertions with source limitations retained.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-request/case-challenged-access-view.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "762bd65195c3a81ec4434577578dc532b5b42ba11eb30b38fef1c2daa2a8e063",
+          "caseInventory": {
+            "active": 17,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component and show the \"challenged access\" info message banner",
+            "should show a validation error if form submitted with no option selected",
+            "should restore the document title once the \"no selection\" validation error is resolved",
+            "should clear the \"no selection\" validation error before form submission when an option is selected",
+            "should show a validation error if form submitted with \"linked to current case\" option selected but no Case Reference",
+            "should clear the \"Case reference\" validation error when another option is selected",
+            "should clear the \"Case reference\" validation error when the associated text field is populated and the form submitted",
+            "should clear the \"Case reference\" value in the model if another option is selected before returning to this one",
+            "should show a validation error if form submitted with \"Other reason\" option selected but no reason",
+            "should clear the \"Other reason\" validation error when another option is selected",
+            "should clear the \"Other reason\" validation error when the associated text field is populated and the form submitted",
+            "should clear the \"Other reason\" value in the model if another option is selected before returning to this one",
+            "should go back to the cancel link destination when the Cancel link is clicked",
+            "should make a Challenged Access request with correct parameters for the first reason, and navigate to the success page",
+            "should make a Challenged Access request with correct parameters for the second reason, and navigate to the success page",
+            "should make a Challenged Access request with correct parameters for the third reason, and navigate to the success page",
+            "should make a Challenged Access request with correct parameters for the fourth reason, and navigate to the success page"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component and show the \"challenged access\" info message banner",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity renders its banner, heading and hint"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should show a validation error if form submitted with no option selected",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears selection errors and restores the document title"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should restore the document title once the \"no selection\" validation error is resolved",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears selection errors and restores the document title"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"no selection\" validation error before form submission when an option is selected",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears selection errors and restores the document title"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should show a validation error if form submitted with \"linked to current case\" option selected but no Case Reference",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"Case reference\" validation error when another option is selected",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"Case reference\" validation error when the associated text field is populated and the form submitted",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"Case reference\" value in the model if another option is selected before returning to this one",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should show a validation error if form submitted with \"Other reason\" option selected but no reason",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"Other reason\" validation error when another option is selected",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"Other reason\" validation error when the associated text field is populated and the form submitted",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"Other reason\" value in the model if another option is selected before returning to this one",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should go back to the cancel link destination when the Cancel link is clicked",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity follows its rendered Cancel link"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should make a Challenged Access request with correct parameters for the first reason, and navigate to the success page",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity submits the first reason with its conditional value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should make a Challenged Access request with correct parameters for the second reason, and navigate to the success page",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity submits the second reason with its conditional value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should make a Challenged Access request with correct parameters for the third reason, and navigate to the success page",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity submits the third reason with its conditional value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should make a Challenged Access request with correct parameters for the fourth reason, and navigate to the success page",
+              "coreIds": [
+                "Case viewer access request source parity Challenged access request source parity submits the fourth reason with its conditional value"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "bdd068cb51ef7e815c321e636ebba1ff177fe8902ed8f69d0b4b12a601f2c6ba",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component and show the \"specific access\" info message banner",
+            "should clear the \"Specific reason\" validation error when the associated text field is populated and the form submitted",
+            "should return error when API call fails",
+            "should go back to the page before previous one when the \"Cancel\" link is clicked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component and show the \"specific access\" info message banner",
+              "coreIds": [
+                "Case viewer access request source parity Specific access request source parity renders its guidance, help and labelled reason field"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should clear the \"Specific reason\" validation error when the associated text field is populated and the form submitted",
+              "coreIds": [
+                "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return error when API call fails",
+              "coreIds": [],
+              "status": "partial"
+            },
+            {
+              "sourceScenario": "should go back to the page before previous one when the \"Cancel\" link is clicked",
+              "coreIds": [
+                "Case viewer access request source parity Specific access request source parity follows its rendered Cancel link"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-view/case-view.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "6c1d317195cc858611d72deefc2de7f0f1700141deeb304d9cf683c6281dab71",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should get case view on loading and announce it",
+            "should call alert service and not announce case",
+            "should get case view on loading and announce it",
+            "should call alert service and not announce case"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should get case view on loading and announce it",
+              "coreIds": [
+                "Case viewer access request source parity CaseView source parity resolves and announces regular case details"
+              ],
+              "status": "mapped",
+              "context": "Regular case"
+            },
+            {
+              "sourceScenario": "should call alert service and not announce case",
+              "coreIds": [
+                "Case viewer access request source parity CaseView source parity does not announce an unavailable regular case"
+              ],
+              "status": "partial",
+              "context": "Regular case"
+            },
+            {
+              "sourceScenario": "should get case view on loading and announce it",
+              "coreIds": [
+                "Case viewer access request source parity CaseView source parity resolves and announces draft details"
+              ],
+              "status": "mapped",
+              "context": "Draft case"
+            },
+            {
+              "sourceScenario": "should call alert service and not announce case",
+              "coreIds": [
+                "Case viewer access request source parity CaseView source parity does not announce an unavailable draft case"
+              ],
+              "status": "partial",
+              "context": "Draft case"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "24d00f54f251e3c57fa14b4b3010ade45d9ca5814fcd7ee98c72e7d3dfccb927",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return false if caseDetails is null",
+            "should return true if caseDetails is full",
+            "should assign caseDetails in activatedRoute",
+            "should check caseNotifier if caseDetails is not in activatedRoute",
+            "should append _ to duplicate tab",
+            "should return true if feature toggling is false",
+            "should return true if feature toggling is true and user has access other than CHALLENGED or SPECIFIC",
+            "should return false if feature toggling is true and user has BASIC access granted",
+            "should return true if feature toggling is true and user has any other access granted"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return false if caseDetails is null",
+              "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity reports unloaded state without case details"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return true if caseDetails is full",
+              "coreIds": [
+                "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should assign caseDetails in activatedRoute",
+              "coreIds": [
+                "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should check caseNotifier if caseDetails is not in activatedRoute",
+              "coreIds": [
+                "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should append _ to duplicate tab",
+              "coreIds": [
+                "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return true if feature toggling is false",
+              "coreIds": [
+                "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
+              ],
+              "status": "partial"
+            },
+            {
+              "sourceScenario": "should return true if feature toggling is true and user has access other than CHALLENGED or SPECIFIC",
+              "coreIds": [
+                "Case viewer migration contract selects restricted access for challenged users until access is granted"
+              ],
+              "status": "partial"
+            },
+            {
+              "sourceScenario": "should return false if feature toggling is true and user has BASIC access granted",
+              "coreIds": [
+                "Case viewer migration contract selects restricted access for challenged users until access is granted"
+              ],
+              "status": "partial"
+            },
+            {
+              "sourceScenario": "should return true if feature toggling is true and user has any other access granted",
+              "coreIds": [
+                "Case viewer migration contract selects restricted access for challenged users until access is granted"
+              ],
+              "status": "partial"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity renders its banner, heading and hint"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity clears selection errors and restores the document title"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity follows its rendered Cancel link"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity submits the first reason with its conditional value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity submits the second reason with its conditional value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity submits the third reason with its conditional value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Challenged access request source parity submits the fourth reason with its conditional value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Specific access request source parity renders its guidance, help and labelled reason field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity Specific access request source parity follows its rendered Cancel link"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseView source parity resolves and announces regular case details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseView source parity does not announce an unavailable regular case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseView source parity resolves and announces draft details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseView source parity does not announce an unavailable draft case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseViewer source parity reports unloaded state without case details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer migration contract uses the notifier when route data is missing and releases the subscription on destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case viewer migration contract selects restricted access for challenged users until access is granted"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core adds rendered request-form validation, cancel navigation, conditional resets and request payload tests, plus regular/draft loading safety. Existing contracts cover route, notifier and role decisions. Partial mappings preserve the source fixture defects and intentional safe-message difference.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/tree/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer",
+        "tests/editor/case-viewer-access-parity.spec.ts",
+        "tests/editor/case-viewer-contract.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit and Core case editor maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The specific-access Toolkit API-failure assertion has no exact Core component-level equivalent; CasesService transport error contracts do not prove component presentation.",
+        "Toolkit CaseView error assertions surface raw error text. Core uses a generic safe alert phrase; only no-announcement safety behavior maps.",
+        "Toolkit CaseViewer feature-toggle titles use a fixture whose active flag stays false; those assertions do not prove the enabled-flag branch.",
+        "Consumer integration, package adoption, release approval and human acceptance remain open."
       ]
     }
   ]

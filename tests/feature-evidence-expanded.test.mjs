@@ -97,6 +97,87 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));
 });
 
+test('Toolkit case viewer access crosswalk pins source inventories and keeps parity gaps explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-viewer-access-partial');
+  /** @type {Array<[string, string, number]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-challenged-access-request/case-challenged-access-view.component.spec.ts', '762bd65195c3a81ec4434577578dc532b5b42ba11eb30b38fef1c2daa2a8e063', 17],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-specific-access-request/case-specific-access-request.component.spec.ts', 'bdd068cb51ef7e815c321e636ebba1ff177fe8902ed8f69d0b4b12a601f2c6ba', 4],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-view/case-view.component.spec.ts', '6c1d317195cc858611d72deefc2de7f0f1700141deeb304d9cf683c6281dab71', 4],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-viewer.component.spec.ts', '24d00f54f251e3c57fa14b4b3010ade45d9ca5814fcd7ee98c72e7d3dfccb927', 9]
+  ];
+  const expectedScenarios = [
+    [
+      'should create component and show the "challenged access" info message banner',
+      'should show a validation error if form submitted with no option selected',
+      'should restore the document title once the "no selection" validation error is resolved',
+      'should clear the "no selection" validation error before form submission when an option is selected',
+      'should show a validation error if form submitted with "linked to current case" option selected but no Case Reference',
+      'should clear the "Case reference" validation error when another option is selected',
+      'should clear the "Case reference" validation error when the associated text field is populated and the form submitted',
+      'should clear the "Case reference" value in the model if another option is selected before returning to this one',
+      'should show a validation error if form submitted with "Other reason" option selected but no reason',
+      'should clear the "Other reason" validation error when another option is selected',
+      'should clear the "Other reason" validation error when the associated text field is populated and the form submitted',
+      'should clear the "Other reason" value in the model if another option is selected before returning to this one',
+      'should go back to the cancel link destination when the Cancel link is clicked',
+      'should make a Challenged Access request with correct parameters for the first reason, and navigate to the success page',
+      'should make a Challenged Access request with correct parameters for the second reason, and navigate to the success page',
+      'should make a Challenged Access request with correct parameters for the third reason, and navigate to the success page',
+      'should make a Challenged Access request with correct parameters for the fourth reason, and navigate to the success page'
+    ],
+    [
+      'should create component and show the "specific access" info message banner',
+      'should clear the "Specific reason" validation error when the associated text field is populated and the form submitted',
+      'should return error when API call fails',
+      'should go back to the page before previous one when the "Cancel" link is clicked'
+    ],
+    [
+      'should get case view on loading and announce it',
+      'should call alert service and not announce case',
+      'should get case view on loading and announce it',
+      'should call alert service and not announce case'
+    ],
+    [
+      'should return false if caseDetails is null',
+      'should return true if caseDetails is full',
+      'should assign caseDetails in activatedRoute',
+      'should check caseNotifier if caseDetails is not in activatedRoute',
+      'should append _ to duplicate tab',
+      'should return true if feature toggling is false',
+      'should return true if feature toggling is true and user has access other than CHALLENGED or SPECIFIC',
+      'should return false if feature toggling is true and user has BASIC access granted',
+      'should return true if feature toggling is true and user has any other access granted'
+    ]
+  ];
+
+  assert.equal(group?.disposition, 'redesign');
+  for (const [index, [path, hash, active]] of expected.entries()) {
+    const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const sourceRecord = group?.legacy.find(item => item.path === path);
+    assert.equal(inventoryRecord?.sourceSpecSha256, hash, path);
+    assert.deepEqual(inventoryRecord?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(sourceRecord?.sourceSpecSha256, hash, path);
+    assert.deepEqual(sourceRecord?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(sourceRecord?.caseMappings.length, active, path);
+    assert.deepEqual(sourceRecord?.scenarios, expectedScenarios[index], `${path}: pinned scenario titles`);
+    assert.deepEqual(sourceRecord?.caseMappings.map(item => item.sourceScenario), expectedScenarios[index], `${path}: every source scenario maps exactly once`);
+    for (const mapping of sourceRecord.caseMappings) {
+      assert.ok(['mapped', 'partial'].includes(mapping.status), `${path}: ${mapping.sourceScenario}`);
+      for (const id of mapping.coreIds) {
+        assert.ok(group.core.some(contract => contract.id === id), `${path}: missing group contract ${id}`);
+        assert.ok(inventory.editorUnit.required.includes(id), `${path}: unregistered Core contract ${id}`);
+      }
+    }
+  }
+  assert.ok(group.gaps.some(gap => /generic safe alert phrase/.test(gap)));
+  assert.ok(group.gaps.some(gap => /active flag stays false/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Consumer integration, package adoption, release approval and human acceptance remain open/.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
 test('rendered filter rows show verified counts and the consumer adoption gate', () => {
   const html = parse(renderMatrix('verified', mapping, {}, inventory));
   const lanes = html.querySelectorAll('thead th').slice(1).map(cell => cell.text);
