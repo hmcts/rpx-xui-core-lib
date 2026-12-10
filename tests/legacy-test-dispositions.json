@@ -179,7 +179,17 @@
             "active": 8,
             "skipped": 0
           },
-          "rationale": "One of eight active source cases is mapped: the All-domain search forwards both request option sets and concatenates judicial results before caseworker results. The remaining seven source cases are not claimed by this crosswalk."
+          "rationale": "All eight active source cases from the pinned spec are individually classified. Six have split evidence, one is partial, and the keyboard-clearing history case remains unmapped.",
+          "scenarios": [
+            "person — Judicial maps the exact request, excludes selected and assigned people, and emits one keyboard selection",
+            "person — All maps both exact requests and combines the consumer domains",
+            "person — Legal Ops maps the exact caseworker request and role-filtered result",
+            "person — Admin maps the exact caseworker request and role-filtered result",
+            "person — CTSC maps the exact caseworker request and role-filtered result",
+            "judicials — maps the exact request, excludes selected idamId, and emits one keyboard-selected control record",
+            "person — resumed typing clears the current selection without erasing selection history",
+            "judicials — keyboard clearing resets the current control without erasing selection history"
+          ]
         },
         {
           "path": "e2e/src/selected-case.spec.ts",
@@ -20235,7 +20245,7 @@
     {
       "id": "common-find-person-all-domain-search",
       "family": "common",
-      "contract": "FindPerson All-domain search forwards the exact judicial and caseworker request options and concatenates results in source order.",
+      "contract": "FindPerson and judicial search preserve role-specific request, filtering, selection, clearing, and result-order contracts.",
       "legacy": [
         {
           "path": "e2e/src/search.spec.ts",
@@ -20246,9 +20256,30 @@
             "skipped": 0
           },
           "scenarios": [
-            "person — All maps both exact requests and combines the consumer domains"
+            "person — Judicial maps the exact request, excludes selected and assigned people, and emits one keyboard selection",
+            "person — All maps both exact requests and combines the consumer domains",
+            "person — Legal Ops maps the exact caseworker request and role-filtered result",
+            "person — Admin maps the exact caseworker request and role-filtered result",
+            "person — CTSC maps the exact caseworker request and role-filtered result",
+            "judicials — maps the exact request, excludes selected idamId, and emits one keyboard-selected control record",
+            "person — resumed typing clears the current selection without erasing selection history",
+            "judicials — keyboard clearing resets the current control without erasing selection history"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "person — Judicial maps the exact request, excludes selected and assigned people, and emits one keyboard selection",
+              "coreIds": [
+                "judicial search excludes already selected people and forwards search options",
+                "find-person forwards options and excludes only exact assigned judicial IDs",
+                {
+                  "projectName": "chromium",
+                  "title": "new input suppresses stale response and keyboard selection keeps latest person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
+              ],
+              "status": "split-evidence",
+              "note": "Core unit contracts cover option forwarding and selected-person exclusion; the rendered browser contract covers keyboard selection. They do not combine the source request, assigned-person filtering, and single selection count in one consumer journey."
+            },
             {
               "sourceScenario": "person — All maps both exact requests and combines the consumer domains",
               "coreIds": [
@@ -20256,26 +20287,135 @@
                 "find-person forwards options and excludes only exact assigned judicial IDs"
               ],
               "status": "split-evidence",
-              "note": "The component contract checks both exact option objects and result order; the service contract checks each public endpoint and request body. This maps one source journey only and does not claim browser or consumer integration parity."
+              "note": "The component contract checks both All-domain option objects and concatenation order; the service contract checks endpoint payloads. The source browser journey is not combined in Core."
+            },
+            {
+              "sourceScenario": "person — Legal Ops maps the exact caseworker request and role-filtered result",
+              "coreIds": [
+                "Legal Ops domain returns caseworkers",
+                "find-person requests specific caseworkers and preserves role mapping and current-user retention"
+              ],
+              "status": "split-evidence",
+              "note": "Core checks Legal Ops routing and caseworker mapping in separate component and service contracts; no single browser case proves the exact request and filtered result."
+            },
+            {
+              "sourceScenario": "person — Admin maps the exact caseworker request and role-filtered result",
+              "coreIds": [
+                "Admin domain returns caseworkers",
+                "find-person requests specific caseworkers and preserves role mapping and current-user retention"
+              ],
+              "status": "split-evidence",
+              "note": "Core checks Admin routing and caseworker mapping in separate component and service contracts; no single browser case proves the exact request and filtered result."
+            },
+            {
+              "sourceScenario": "person — CTSC maps the exact caseworker request and role-filtered result",
+              "coreIds": [
+                "CTSC domain returns caseworkers",
+                "find-person requests specific caseworkers and preserves role mapping and current-user retention"
+              ],
+              "status": "split-evidence",
+              "note": "Core checks CTSC routing and caseworker mapping in separate component and service contracts; no single browser case proves the exact request and filtered result."
+            },
+            {
+              "sourceScenario": "judicials — maps the exact request, excludes selected idamId, and emits one keyboard-selected control record",
+              "coreIds": [
+                "judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people",
+                "judicial selection keeps the source object and emits the exact source events",
+                {
+                  "projectName": "chromium",
+                  "title": "judicial lookup supports keyboard selection and an accessible name",
+                  "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+                }
+              ],
+              "status": "split-evidence",
+              "note": "Core unit contracts cover request forwarding, selected-ID filtering, and source event output; the rendered browser contract covers keyboard selection. The source journey is split across lanes."
+            },
+            {
+              "sourceScenario": "person — resumed typing clears the current selection without erasing selection history",
+              "coreIds": [
+                "selection emits a person and sets display text without starting another search",
+                "latest lookup displays the new options and emits the cleared selection after debounce"
+              ],
+              "status": "partial",
+              "note": "Core tests cover selection and cleared selection separately, but do not prove the source journey preserves the prior selection in history after resumed typing."
+            },
+            {
+              "sourceScenario": "judicials — keyboard clearing resets the current control without erasing selection history",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No current Core contract proves keyboard clearing resets the judicial control while retaining the selected-record history."
             }
-          ]
+          ],
+          "rationale": "Core unit and browser contracts provide split or partial evidence for seven of the eight pinned journeys. The final keyboard-clearing selection-history contract remains unmapped."
         }
       ],
       "core": [
+        {
+          "lane": "unit",
+          "id": "judicial search excludes already selected people and forwards search options"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person forwards options and excludes only exact assigned judicial IDs"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "new input suppresses stale response and keyboard selection keeps latest person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        },
         {
           "lane": "unit",
           "id": "all-domain search joins both people lists in legacy order"
         },
         {
           "lane": "unit",
-          "id": "find-person forwards options and excludes only exact assigned judicial IDs"
+          "id": "Legal Ops domain returns caseworkers"
+        },
+        {
+          "lane": "unit",
+          "id": "find-person requests specific caseworkers and preserves role mapping and current-user retention"
+        },
+        {
+          "lane": "unit",
+          "id": "Admin domain returns caseworkers"
+        },
+        {
+          "lane": "unit",
+          "id": "CTSC domain returns caseworkers"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial selection keeps the source object and emits the exact source events"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "judicial lookup supports keyboard selection and an accessible name",
+            "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "selection emits a person and sets display text without starting another search"
+        },
+        {
+          "lane": "unit",
+          "id": "latest lookup displays the new options and emits the cleared selection after debounce"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "Two native unit contracts split the source assertion: FindPersonComponent proves the All-domain option objects and concatenation order, while FindAPersonService proves the exact judicial and caseworker endpoint payloads.",
+      "rationale": "Core component, service, and rendered browser contracts cover the pinned FindPerson journeys across separate tests. The per-case ledger distinguishes split and partial evidence from the remaining keyboard-clearing selection-history gap.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
         "tests/find-person-component/contracts.test.mjs",
@@ -20289,7 +20429,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The other seven active cases in search.spec.ts remain unmapped.",
+        "The pinned judicial keyboard-clearing case with preserved consumer selection history remains unmapped. Other source journeys have split or partial evidence across Core unit and browser lanes, not one-to-one consumer journey parity.",
         "Consumer integration and human acceptance remain outstanding."
       ]
     },

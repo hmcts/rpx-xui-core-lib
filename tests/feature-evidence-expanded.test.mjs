@@ -335,28 +335,36 @@ test('rendered feature report separates inherited find-person gaps from passing 
   assert.match(html.text, /Hint and error DOM IDs are scoped to the component's effective ID, so external references require cutover verification/);
 });
 
-test('CommonLib All-domain FindPerson source case maps exact split native request and result contracts', () => {
+test('CommonLib FindPerson source inventory distinguishes split coverage from remaining gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'e2e/src/search.spec.ts';
   const sourceHash = '13dcedf8228fdd8fc2c29845c9fde509d55f9dade3be731df13aaca893d39d62';
+  const scenarios = [
+    'person — Judicial maps the exact request, excludes selected and assigned people, and emits one keyboard selection',
+    'person — All maps both exact requests and combines the consumer domains',
+    'person — Legal Ops maps the exact caseworker request and role-filtered result',
+    'person — Admin maps the exact caseworker request and role-filtered result',
+    'person — CTSC maps the exact caseworker request and role-filtered result',
+    'judicials — maps the exact request, excludes selected idamId, and emits one keyboard-selected control record',
+    'person — resumed typing clears the current selection without erasing selection history',
+    'judicials — keyboard clearing resets the current control without erasing selection history'
+  ];
   const record = ledger.sources.common.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'common-find-person-all-domain-search');
+  const source = group?.legacy[0];
+  const mappings = source?.caseMappings ?? [];
   assert.equal(record?.disposition, 'mapped');
   assert.equal(record?.sourceSpecSha256, sourceHash);
   assert.deepEqual(record?.caseInventory, { active: 8, skipped: 0 });
-  assert.match(record?.rationale ?? '', /One of eight active source cases/);
-  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceHash);
-  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 8, skipped: 0 });
-  assert.deepEqual(group?.legacy[0]?.caseMappings[0], {
-    sourceScenario: 'person — All maps both exact requests and combines the consumer domains',
-    coreIds: [
-      'all-domain search joins both people lists in legacy order',
-      'find-person forwards options and excludes only exact assigned judicial IDs'
-    ],
-    status: 'split-evidence',
-    note: 'The component contract checks both exact option objects and result order; the service contract checks each public endpoint and request body. This maps one source journey only and does not claim browser or consumer integration parity.'
-  });
-  assert.ok(group?.gaps.some(gap => /other seven active cases/.test(gap)));
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 8, skipped: 0 });
+  assert.deepEqual(record?.scenarios, scenarios);
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.deepEqual(mappings.map(item => item.sourceScenario), scenarios);
+  assert.equal(mappings.filter(item => item.status === 'unmapped').length, 1);
+  assert.equal(mappings.find(item => item.status === 'unmapped')?.sourceScenario, scenarios[7]);
+  assert.equal(mappings.find(item => item.sourceScenario === scenarios[6])?.status, 'partial');
+  assert.ok(group?.gaps.some(gap => /pinned judicial keyboard-clearing case with preserved consumer selection history remains unmapped/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /Consumer integration and human acceptance/.test(gap)));
 });
 
