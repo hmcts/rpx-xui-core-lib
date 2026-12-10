@@ -81,7 +81,7 @@ describe('Toolkit Case Edit support parity', () => {
 
     it('preserves the requested begin time in the access payload', () => {
       const beginTime = new Date('2026-12-10T12:30:00.000Z');
-      const payload = access.getAMPayload('assigner', 'actor', 'role', 'ADMIN', 'BASIC', 'case', { caseReference: 'ref', reason: '', otherReason: '' }, beginTime, null);
+      const payload = access.getAMPayload('assigner', 'actor', 'role', 'ADMIN', 'BASIC', 'case', { caseReference: 'ref', reason: 3435, otherReason: '' }, beginTime, null);
       expect(payload.requestedRoles[0].beginTime).toEqual(beginTime);
     });
   });
