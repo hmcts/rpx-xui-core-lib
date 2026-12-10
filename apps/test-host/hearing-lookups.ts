@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
 import { importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of } from 'rxjs';
@@ -27,7 +28,7 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
 
 @Component({
   selector: 'core-hearing-lookups-host',
-  imports: [SearchJudicialsModule, SearchVenueModule],
+  imports: [JsonPipe, SearchJudicialsModule, SearchVenueModule],
   template: `<main>
     <h1>Hearing lookups</h1>
     <button type="button" (click)="lookupsDisabled = !lookupsDisabled">Toggle lookup availability</button>
@@ -46,6 +47,8 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
       <button type="button" (click)="judgeControl.reset()">Reset judge</button>
       <p data-testid="judge-validation">{{ judgeControl.hasError('required') ? 'Select a judge' : '' }}</p>
       <p data-testid="selected-judge">{{ selectedJudge }}</p>
+      <pre data-testid="judge-control">{{ judgeControl.value | json }}</pre>
+      <pre data-testid="selected-judge-history">{{ selectedJudgeHistory | json }}</pre>
     </section>
     <section aria-labelledby="venue-heading">
       <h2 id="venue-heading">Venue</h2>
@@ -72,6 +75,7 @@ class HearingLookupsGallery {
   public venueControl = new FormControl<LocationByEPIMMSModel | null>(null);
   public lookupsDisabled = false;
   public selectedJudge = '';
+  public selectedJudgeHistory: JudicialUserModel[] = [];
   public selectedVenue = '';
 
   public validateJudge(): void {
@@ -85,7 +89,10 @@ class HearingLookupsGallery {
   }
 
   public onJudgeChanged(judicial?: JudicialUserModel): void {
-    if (judicial) this.selectedJudge = judicial.fullName;
+    if (judicial) {
+      this.selectedJudge = judicial.fullName;
+      this.selectedJudgeHistory.push(judicial);
+    }
   }
 
   public onVenueChanged(location?: LocationByEPIMMSModel): void {

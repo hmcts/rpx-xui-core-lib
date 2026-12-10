@@ -2855,6 +2855,12 @@
         "title": "case list without selection renders its configured rows and no selection controls",
         "feature": "case-list",
         "file": "tests/browser/case-list/case-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
+        "feature": "hearing-lookups",
+        "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
       }
     ]
   },

@@ -4517,6 +4517,11 @@
           {
             "projectName": "chromium",
             "title": "lookup disabled inputs lock the native fields and can be enabled again"
+          },
+          {
+            "projectName": "chromium",
+            "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
+            "feature": "hearing-lookups"
           }
         ],
         "package": [

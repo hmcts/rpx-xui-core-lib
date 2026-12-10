@@ -16,6 +16,30 @@ test('judicial lookup supports keyboard selection and an accessible name', async
   expect(report.violations).toEqual([]);
 });
 
+test('judicial lookup clears the selected control with the keyboard and retains selection history', async ({ page }) => {
+  await page.goto('/hearing-lookups');
+  const input = page.getByRole('combobox', { name: 'Find a judge' });
+  const selected = {
+    idamId: 'judge-1', fullName: 'Alex Judge', emailId: 'alex.judge@example.test',
+    isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', knownAs: '', personalCode: 'J1', surname: 'Judge', title: 'Judge'
+  };
+  await input.fill('Alex');
+  await expect(page.getByRole('option', { name: 'Alex Judge (alex.judge@example.test)' })).toBeVisible();
+  await input.press('ArrowDown');
+  await input.press('Enter');
+
+  await expect.poll(async () => JSON.parse(await page.getByTestId('judge-control').innerText())).toEqual(selected);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-judge-history').innerText())).toEqual([selected]);
+  await expect(input).toHaveValue('Alex Judge (alex.judge@example.test)');
+
+  await input.press('ControlOrMeta+A');
+  await input.press('Backspace');
+  await expect(input).toHaveValue('');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('judge-control').innerText())).toBeNull();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-judge-history').innerText())).toEqual([selected]);
+  await expect(page.getByRole('option')).toHaveCount(0);
+});
+
 test('venue lookup supports keyboard selection and unique labelled instances', async ({ page }) => {
   await page.goto('/hearing-lookups');
   const input = page.getByRole('combobox', { name: 'Find a venue' });

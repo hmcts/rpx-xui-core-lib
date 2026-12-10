@@ -179,7 +179,7 @@
             "active": 8,
             "skipped": 0
           },
-          "rationale": "All eight active source cases from the pinned spec are individually classified. Six have split evidence, one is partial, and the keyboard-clearing history case remains unmapped.",
+          "rationale": "All eight active pinned source cases are individually classified: six split-evidence cases, the resumed-typing case remains partial, and the keyboard-clear/history case now has a direct rendered browser journey.",
           "scenarios": [
             "person — Judicial maps the exact request, excludes selected and assigned people, and emits one keyboard selection",
             "person — All maps both exact requests and combines the consumer domains",
@@ -20342,10 +20342,16 @@
             {
               "sourceScenario": "judicials — keyboard clearing resets the current control without erasing selection history",
               "coreIds": [
-                "judicial blank search resets its own selected control and clears options"
+                "judicial blank search resets its own selected control and clears options",
+                {
+                  "projectName": "chromium",
+                  "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
+                  "feature": "hearing-lookups",
+                  "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+                }
               ],
-              "status": "partial",
-              "note": "Core proves a blank search resets the selected control and clears options. The source uses actual keyboard clearing and also verifies the prior selected-record history remains; those browser-level assertions are not covered."
+              "status": "mapped",
+              "note": "The rendered browser journey selects the exact judicial with the keyboard, clears the input with ControlOrMeta+A and Backspace, then verifies the current FormControl resets while the selected-record history remains unchanged and suggestions are absent."
             }
           ],
           "rationale": "Core unit, component, service and rendered browser contracts provide split or partial evidence for all eight pinned journeys. The two selection-history scenarios lack an equivalent combined consumer browser test."
@@ -20415,13 +20421,22 @@
         {
           "lane": "unit",
           "id": "judicial blank search resets its own selected control and clears options"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
+            "feature": "hearing-lookups",
+            "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/find-person"
       ],
       "disposition": "reuse",
-      "rationale": "Core component, service, and rendered browser contracts cover the pinned FindPerson journeys across separate tests. The per-case ledger distinguishes split and partial evidence from the remaining keyboard-clearing selection-history gap.",
+      "rationale": "Core unit, component, service and rendered browser contracts provide split evidence for six pinned journeys, direct browser coverage for keyboard clearing/history, and partial evidence for resumed typing. Consumer integration and human acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.spec.ts",
         "tests/find-person-component/contracts.test.mjs",
@@ -20435,7 +20450,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The resumed-typing and judicial keyboard-clearing cases remain partial: Core checks selection/blank-reset behavior in separate unit contracts, but no combined browser journey proves the real keyboard action preserves prior consumer selection history.",
+        "The resumed-typing case remains partial: Core checks selection and cleared selection separately, but no combined browser journey proves that resumed typing preserves prior selection history.",
         "Consumer integration and human acceptance remain outstanding."
       ]
     },

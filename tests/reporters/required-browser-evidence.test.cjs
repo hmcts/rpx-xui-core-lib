@@ -69,6 +69,19 @@ service-messages|a corrupt dismissal cookie does not hide service messages
 service-messages|renders sanitized message and dismisses it with the keyboard across reloads
 service-messages|keyboard dismissal preserves a sibling service message until it is dismissed too
 service-messages|service messages have no automated accessibility violations
+service-messages|L1 role filtering selects only eligible messages for caseworker-divorce
+service-messages|L1 role filtering selects only eligible messages for caseworker-probate
+service-messages|L1 role filtering selects only eligible messages for caseworker-civil
+service-messages|L1 role filtering selects only eligible messages for none
+service-messages|L1 a single wildcard message is eligible without user roles
+service-messages|L1 date windows exclude future, expired and exact-start messages while including the exact end
+service-messages|L1 dismissal cookies isolate message sets even when they contain the same message
+service-messages|L1 service messages preserve safe bilingual markup and strip unsafe markup
+service-messages|L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs
+service-messages|L1 standalone keyboard dismissal emits the complete supplied key exactly once
+service-messages|L1 invalid-start configuration excludes the banner and shows its exact warning
+service-messages|L1 invalid-end configuration excludes the banner and shows its exact warning
+service-messages|L1 inverted configuration excludes the banner and shows its exact warning
 validation|keyboard checkbox toggles update real FormGroup validity and submitted errors
 validation|validation keyboard traversal toggles roles and submits with Enter and Space
 validation|validation initial exposes accessible roles and passes axe
@@ -262,6 +275,7 @@ invitation|permissions with an empty error never reference a missing message
 page-wrapper|page wrapper renders its translated shell and projected content
 page-wrapper|page wrapper omits unset shell elements and passes a scoped accessibility scan
 hearing-lookups|judicial lookup supports keyboard selection and an accessible name
+hearing-lookups|judicial lookup clears the selected control with the keyboard and retains selection history
 hearing-lookups|venue lookup supports keyboard selection and unique labelled instances
 hearing-lookups|an exact judicial name auto-selects while retaining its visible input label
 hearing-lookups|an exact venue name auto-selects while retaining its visible input label
