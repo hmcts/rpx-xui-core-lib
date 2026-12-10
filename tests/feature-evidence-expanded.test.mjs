@@ -1202,7 +1202,7 @@ test('Toolkit CasesService and CaseNotifier inventories pin every source title, 
   assert.deepEqual(notifierSource?.caseMappings.map(mapping => mapping.coreIds[0]), [
     'Case notifier migration contract refreshes the cached case and emits its basic fields',
     'Case notifier migration contract leaves basic fields undefined when the case has no fields',
-    'Case notifier migration contract leaves basic fields undefined when the only tab contains an unrelated field',
+    'Case notifier migration contract leaves basic fields undefined when multiple tabs contain unrelated fields',
     'Case notifier migration contract refreshes the cached case and emits its basic fields',
     'Case notifier migration contract sets case name and a null location when only the case name field exists',
     'Case notifier migration contract sets location and a null case name when only the location field exists'

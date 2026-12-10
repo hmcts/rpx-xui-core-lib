@@ -75,9 +75,12 @@ describe('Case notifier migration contract', () => {
     expect(notifier.cachedCaseView.basicFields).toBeUndefined();
   });
 
-  it('leaves basic fields undefined when the only tab contains an unrelated field', () => {
+  it('leaves basic fields undefined when multiple tabs contain unrelated fields', () => {
     const notifier = new CaseNotifier({ getCaseViewV2: () => of({ tabs: [] }) } as never);
-    const tabs = [{ id: 'other', fields: [{ id: 'unrelated', value: 'value' }] }];
+    const tabs = [
+      { id: 'other', fields: [{ id: 'unrelated', value: 'value' }] },
+      { id: 'secondary', fields: [{ id: 'another-unrelated', value: 'another value' }] },
+    ];
     notifier.cachedCaseView = { tabs } as unknown as CaseView;
 
     notifier.setBasicFields(tabs as never);
