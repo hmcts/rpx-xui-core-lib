@@ -4358,6 +4358,11 @@
             "projectName": "chromium",
             "title": "case selection and select-all remain independent between list instances",
             "feature": "case-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case list without selection renders its configured rows and no selection controls",
+            "feature": "case-list"
           }
         ],
         "package": [

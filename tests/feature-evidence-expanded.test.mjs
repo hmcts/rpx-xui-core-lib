@@ -459,6 +459,28 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
   }
 });
 
+test('Toolkit case-list specs retain pinned source hashes and exact mapped case counts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    ['toolkit-case-list-selection-rendering', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts', 18, '782a9c655e79fbde63922e91b22bf511904768d859aea088958f723a0f073713'],
+    ['toolkit-case-list-filters-wrapper', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts', 3, '3bc5f394659da41d64a080664933dcf990f167cee8eedf67d7be38aa2564083f'],
+  ];
+
+  for (const [id, path, active, sourceSpecSha256] of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const group = ledger.groups.find(item => item.id === id);
+    assert.equal(record?.disposition, 'mapped', `${path}: disposition`);
+    assert.equal(record?.sourceSpecSha256, sourceSpecSha256, `${path}: source hash`);
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, `${path}: case inventory`);
+    assert.equal(group?.legacy[0]?.path, path);
+    assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSpecSha256);
+    assert.deepEqual(group?.legacy[0]?.caseInventory, { active, skipped: 0 });
+    assert.equal(group?.legacy[0]?.caseMappings.length, active);
+    assert.ok(group?.core.length, `${id}: linked Core contracts`);
+    assert.ok(group?.gaps.length, `${id}: residual migration gaps remain explicit`);
+  }
+});
+
 test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';

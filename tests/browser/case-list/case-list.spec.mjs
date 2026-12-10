@@ -7,10 +7,29 @@ test('case list renders configured columns and selects a case once with the keyb
   await expect(table.getByText('Synthetic Case One', { exact: true })).toBeVisible();
 
   const checkbox = page.getByRole('checkbox', { name: 'Select case case-1001' });
+  const nextCheckbox = page.getByRole('checkbox', { name: 'Select case case-1002' });
+  await expect(checkbox).toBeEnabled();
+  await expect(table.locator('tbody tr').first().locator('td').first().getByRole('checkbox')).toBeVisible();
+  await expect(nextCheckbox).not.toBeChecked();
   await checkbox.focus();
   await page.keyboard.press('Space');
   await expect(checkbox).toBeChecked();
   await expect(page.getByTestId('selected-count')).toHaveText('1');
+  await page.keyboard.press('Space');
+  await expect(checkbox).not.toBeChecked();
+  await expect(page.getByTestId('selected-count')).toHaveText('0');
+});
+
+test('case list without selection renders its configured rows and no selection controls', async ({ page }) => {
+  await page.goto('/case-list');
+  const table = page.getByRole('table', { name: 'Read-only cases' });
+
+  await expect(table.getByRole('columnheader', { name: 'Case reference' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Name' })).toBeVisible();
+  await expect(table.getByRole('row')).toHaveCount(4);
+  await expect(table.getByText('Synthetic Case One', { exact: true })).toBeVisible();
+  await expect(table.getByRole('checkbox')).toHaveCount(0);
+  await expect(table.getByRole('cell', { name: '10 Jan 2024' })).toBeVisible();
 });
 
 test('case list emits the page selection and displays the requested page', async ({ page }) => {
@@ -76,6 +95,10 @@ test('case selection and select-all remain independent between list instances', 
 
   await primary.getByRole('checkbox', { name: 'Select all cases in this list' }).check();
   await expect(page.getByTestId('selected-count')).toHaveText('3');
+  await expect(page.getByTestId('secondary-selected-count')).toHaveText('1');
+
+  await primary.getByRole('checkbox', { name: 'Select all cases in this list' }).uncheck();
+  await expect(page.getByTestId('selected-count')).toHaveText('0');
   await expect(page.getByTestId('secondary-selected-count')).toHaveText('1');
 
   const empty = page.getByRole('table', { name: 'Empty cases' });
