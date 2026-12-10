@@ -1271,6 +1271,65 @@ test('Toolkit query-management workflow maps its four pinned cases to rendered C
   assert.ok(group?.gaps.some(gap => /synthetic roles, query messages, and CaseNotifier data/.test(gap)));
 });
 
+test('Toolkit complex field crosswalk retains all pinned assertions and links only required tests', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-complex-field-render-and-filter-parity');
+  const registered = new Set(inventory.editorUnit.required);
+  const linked = new Set(group.core.map(item => item.id));
+  assert.equal(group.legacy.length, 7);
+  const counts = { mapped: 0, partial: 0, unmapped: 0 };
+
+  for (const source of group.legacy) {
+    const row = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
+    assert.equal(row.sourceSpecSha256, source.sourceSpecSha256);
+    assert.deepEqual(row.caseInventory, source.caseInventory);
+    assert.equal(source.caseMappings.length, source.caseInventory.active);
+    assert.deepEqual(source.scenarios, source.caseMappings.map(item => item.sourceScenario));
+    for (const item of source.caseMappings) {
+      assert.ok(Object.hasOwn(counts, item.status));
+      counts[item.status]++;
+      assert.equal(item.coreIds.length === 0, item.status === 'unmapped');
+      assert.ok(item.coreIds.every(id => linked.has(id) && registered.has(id)), item.sourceScenario);
+    }
+  }
+  assert.deepEqual(counts, { mapped: 28, partial: 18, unmapped: 44 });
+  assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit case history display maps the pinned event-log assertions with explicit partial gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-history-event-log-display');
+  const registered = new Set(inventory.editorUnit.required);
+  const linked = new Set(group.core.map(item => item.id));
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts', '4edd11a6524972869ce23b26ca67f553e48fb3445eedb801496ccecb69e9345e', 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-details.component.spec.ts', 'aac700fafad1359b63be26910a6fc1737cd1228edc1afcd30a1dc5fa3f06683a', 2],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-table.component.spec.ts', 'b9e4ade019d5a92061f5d16f4e805d623aa6a99c446f3a50f459f052a1c29a9f', 15],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log.component.spec.ts', '7a78e35e6b63d025853baedcb0f5d9be894a8f16caf9122c9f42c2c033d1d61e', 7],
+  ];
+  const counts = { mapped: 0, partial: 0, unmapped: 0 };
+
+  assert.equal(group?.legacy.length, expected.length);
+  for (const [path, hash, active] of expected) {
+    const source = group.legacy.find(item => item.path === path);
+    const inventorySource = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    assert.equal(source?.sourceSpecSha256, hash, String(path));
+    assert.equal(inventorySource?.sourceSpecSha256, hash, String(path));
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, String(path));
+    assert.deepEqual(inventorySource?.caseInventory, { active, skipped: 0 }, String(path));
+    assert.equal(source?.caseMappings.length, active, String(path));
+    assert.deepEqual(source?.scenarios, source?.caseMappings.map(item => item.sourceScenario), String(path));
+    for (const mapping of source.caseMappings) {
+      counts[mapping.status]++;
+      assert.equal(mapping.coreIds.length === 0, mapping.status === 'unmapped', mapping.sourceScenario);
+      assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
+    }
+  }
+  assert.deepEqual(counts, { mapped: 18, partial: 7, unmapped: 0 });
+  assert.equal(group.consumerAcceptance, 'pending');
+  assert.ok(group.gaps.some(gap => /timeline hyperlink activation/.test(gap)));
+});
+
 test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
