@@ -22317,15 +22317,19 @@
             },
             {
               "sourceScenario": "should show the text \"(optional)\" in the textarea label if comments are optional",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts renders the optional marker only for optional comments"
+              ],
+              "status": "mapped",
+              "note": "Core renders the optional marker in the actual textarea label when optional comments are enabled."
             },
             {
               "sourceScenario": "should not show the text \"(optional)\" in the textarea label if comments are mandatory",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts renders the optional marker only for optional comments"
+              ],
+              "status": "mapped",
+              "note": "Core omits the optional marker from the actual textarea label when comments are mandatory."
             },
             {
               "sourceScenario": "should set addCommentsTitle to ADD_FLAG_COMMENTS_EXTERNAL_MODE if input isDisplayContextParameterExternal is true",
@@ -23269,6 +23273,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag comments entry contracts renders the optional marker only for optional comments"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag status confirmation contracts preselects the Requested or Active workflow status"
         },
         {
@@ -23293,7 +23301,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Seven source assertions map to six distinct Core contracts because the Requested and Active defaults share one contract. The AddComments exact-200 boundary is covered through the rendered textarea for required and optional states. The remaining 119 active scenarios remain explicit gaps.",
+      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Nine source assertions map to seven distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments verifies the exact-200 boundary and optional label through rendered controls. The remaining 117 active scenarios remain explicit gaps.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts",
@@ -23315,7 +23323,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 119 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 117 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open."
       ]

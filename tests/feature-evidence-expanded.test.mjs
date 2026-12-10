@@ -881,13 +881,17 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 119);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 7);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 117);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 9);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 0);
   const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
   const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
   assert.equal(exactLimitMapping?.status, 'mapped');
   assert.ok(exactLimitMapping?.note.includes('rendered textarea'));
+  const optionalLabelMappings = addCommentsSource?.caseMappings.filter(mapping => mapping.sourceScenario.includes('(optional)')) ?? [];
+  assert.equal(optionalLabelMappings.length, 2);
+  assert.ok(optionalLabelMappings.every(mapping => mapping.status === 'mapped' &&
+    mapping.coreIds.includes('Case flag comments entry contracts renders the optional marker only for optional comments')));
   const confirmStatusSource = group?.legacy.find(source => source.path.includes('/confirm-flag-status/'));
   const defaultStatusMappings = confirmStatusSource?.caseMappings.filter(mapping => /default status/.test(mapping.sourceScenario)) ?? [];
   assert.equal(defaultStatusMappings.length, 2);
@@ -895,7 +899,7 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
   assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
   assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
-  assert.ok(group?.gaps.some(gap => /119 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /117 active assertions/.test(gap)));
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 

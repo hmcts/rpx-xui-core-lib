@@ -32,6 +32,25 @@ function addComments(options: { optional?: boolean; external?: boolean; flagType
   return { component, emitted };
 }
 
+async function configureAddCommentsTestBed() {
+  await TestBed.configureTestingModule({
+    imports: [CommonModule, ReactiveFormsModule],
+    declarations: [AddCommentsComponent, TranslateStub],
+    providers: [{
+      provide: MultipageComponentStateService,
+      useValue: { addTojourneyCollection: vi.fn(), getJourneyState: vi.fn(() => null), setJourneyState: vi.fn() }
+    }]
+  }).compileComponents();
+}
+
+function renderAddComments(optional = false) {
+  const fixture = TestBed.createComponent(AddCommentsComponent);
+  fixture.componentInstance.formGroup = new FormGroup({});
+  fixture.componentInstance.optional = optional;
+  fixture.detectChanges();
+  return fixture;
+}
+
 describe('Case flag comments entry contracts', () => {
   it('asks for a comment on a required internal flag and reports the field for correction', () => {
     const { component, emitted } = addComments();
@@ -87,21 +106,20 @@ describe('Case flag comments entry contracts', () => {
     }]);
   });
 
-  it('accepts the exact 200-character boundary for required and optional comments', async () => {
-    await TestBed.configureTestingModule({
-      imports: [CommonModule, ReactiveFormsModule],
-      declarations: [AddCommentsComponent, TranslateStub],
-      providers: [{
-        provide: MultipageComponentStateService,
-        useValue: { addTojourneyCollection: vi.fn(), getJourneyState: vi.fn(() => null), setJourneyState: vi.fn() }
-      }]
-    }).compileComponents();
+  it('renders the optional marker only for optional comments', async () => {
+    await configureAddCommentsTestBed();
+    for (const [optional, expected] of [[true, true], [false, false]]) {
+      const fixture = renderAddComments(optional);
+      const label = fixture.nativeElement.querySelector('label[for="flagComments"]') as HTMLLabelElement;
+      expect(label.textContent?.includes('(optional)')).toBe(expected);
+      fixture.destroy();
+    }
+  });
 
+  it('accepts the exact 200-character boundary for required and optional comments', async () => {
+    await configureAddCommentsTestBed();
     for (const optional of [false, true]) {
-      const fixture = TestBed.createComponent(AddCommentsComponent);
-      fixture.componentInstance.formGroup = new FormGroup({});
-      fixture.componentInstance.optional = optional;
-      fixture.detectChanges();
+      const fixture = renderAddComments(optional);
       const textarea = fixture.nativeElement.querySelector('textarea#flagComments') as HTMLTextAreaElement;
       textarea.value = 'x'.repeat(200);
       textarea.dispatchEvent(new Event('input', { bubbles: true }));

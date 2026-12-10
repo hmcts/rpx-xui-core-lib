@@ -7318,6 +7318,7 @@
       "contracts": {
         "editorUnit": [
           "Case flag comments entry contracts accepts the exact 200-character boundary for required and optional comments",
+          "Case flag comments entry contracts renders the optional marker only for optional comments",
           "Case flag status confirmation contracts preselects the Requested or Active workflow status",
           "Case flag status confirmation contracts requires a reason for Not approved",
           "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
