@@ -4,18 +4,20 @@ import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { TaskService } from '@hmcts/rpx-xui-core-lib/ui/task-data';
+import { TaskService, type WorkType } from '@hmcts/rpx-xui-core-lib/ui/task-data';
 import { FindTaskNameComponent, FindTaskNameModule } from '@hmcts/rpx-xui-core-lib/ui/find-task-name';
 import { SearchWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/search-work-type';
 import { FindWorkTypeModule } from '@hmcts/rpx-xui-core-lib/ui/find-work-type';
 
 const tasks: Subject<unknown[]>[] = [];
 const workTypes: Subject<unknown[]>[] = [];
+const workTypeTerms: string[] = [];
 const taskServices: string[] = [];
-declare global { interface Window { lookupHarness: { counts(): number[]; taskServices(): string[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; answerTaskRecord(index: number): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string): void; answerWorkChoices(index: number): void; emptyWork(index: number): void; failWork(index: number): void } } }
+declare global { interface Window { lookupHarness: { counts(): number[]; taskServices(): string[]; workTypeTerms(): string[]; taskOptions(): unknown[]; answerTask(index: number, label: string): void; answerTaskRecord(index: number): void; emptyTask(index: number): void; malformedTask(index: number): void; failTask(index: number): void; answerWork(index: number, label: string): void; answerWorkChoices(index: number): void; emptyWork(index: number): void; failWork(index: number): void } } }
 window.lookupHarness = {
   counts: () => [tasks.length, workTypes.length],
   taskServices: () => [...taskServices],
+  workTypeTerms: () => [...workTypeTerms],
   taskOptions: () => [],
   answerTask: (index, label) => tasks[index].next([{ task_type: { task_type_name: label } }]),
   answerTaskRecord: index => tasks[index].next([
@@ -53,7 +55,7 @@ window.lookupHarness = {
       <pre data-testid="work-form">{{ workForm.value | json }}</pre>
     } @else {
       @if (externalWorkLabel) { <label for="inputWorkTypeSearch">External custom label</label> }
-      <exui-search-work-type [form]="workForm" [field]="field" [disabled]="false" [showLabel]="!externalWorkLabel"></exui-search-work-type>
+      <exui-search-work-type [form]="workForm" [field]="field" [disabled]="false" [showLabel]="!externalWorkLabel" (workTypeSelected)="selectedWorkType=$event"></exui-search-work-type>
     }
     @if (duplicates) {
       <xuilib-find-task-name idValue="second" [findTaskNameGroup]="secondTaskForm"></xuilib-find-task-name>
@@ -62,6 +64,7 @@ window.lookupHarness = {
     }
     <p data-testid="task-selected">{{ taskSelected }}</p>
     <output data-testid="task-selected-record">{{ taskSelectedRecord }}</output>
+    <output data-testid="selected-work-type">{{ selectedWorkType | json }}</output>
   </main>`
 })
 class TaskLookupsGallery implements AfterViewInit {
@@ -87,6 +90,7 @@ class TaskLookupsGallery implements AfterViewInit {
   showTask = true;
   taskSelected = '';
   taskSelectedRecord = '';
+  selectedWorkType?: WorkType;
   constructor(public translations: RpxTranslationService) { if (this.retained) this.taskForm.addControl('findTaskNameControl', new FormControl('Retained', Validators.required)); }
   requireTaskName() {
     const control = this.taskForm.get('findTaskNameControl');
@@ -105,7 +109,7 @@ export function startTaskLookupsGallery() {
     { provide: TaskService, useValue: {
       getTaskName(service: string) { taskServices.push(service); const subject = new Subject<unknown[]>(); tasks.push(subject); return subject; },
       getTaskNameUncached() { const subject = new Subject<unknown[]>(); tasks.push(subject); return subject; },
-      searchWorkTypes() { const subject = new Subject<unknown[]>(); workTypes.push(subject); return subject; }
+      searchWorkTypes(term: string) { workTypeTerms.push(term); const subject = new Subject<unknown[]>(); workTypes.push(subject); return subject; }
     } }
   ] });
 }

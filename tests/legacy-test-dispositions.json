@@ -30935,10 +30935,11 @@
             {
               "sourceScenario": "work type empty results recover to a new keyboard selection",
               "coreIds": [
-                "work-type default lookup reports error and recovers"
+                "work-type default lookup reports error and recovers",
+                "work-type empty results recover to a new keyboard selection"
               ],
-              "status": "partial",
-              "note": "The browser covers request-error recovery, not the source's empty-success-to-new-selection path through the parent component."
+              "status": "mapped",
+              "note": "The rendered SearchWorkType browser journey receives a successful result, then an empty response, then a new successful result; verifies the exact ordered search terms, removes stale options, and keyboard-selects the recovered WorkType with the exact emitted model."
             },
             {
               "sourceScenario": "task name reuses the session cache without a second request",
@@ -31144,6 +31145,15 @@
         {
           "lane": "refDataUnit",
           "id": "reference data shares one in-flight HTTP request across concurrent consumers"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "work-type empty results recover to a new keyboard selection",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -31175,7 +31185,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Core accepts numeric SearchLocation input for postcode searches, unlike the pinned CommonLib key guard; owner acceptance for this intentional behavior difference is pending.",
-        "Rendered UI coverage remains incomplete for the source location empty-to-success recovery and HTTP 500 stale-result clearing, venue nameless-result plus empty recovery, and work-type empty-success recovery journeys.",
+        "Rendered UI coverage remains incomplete for the source location empty-to-success recovery and HTTP 500 stale-result clearing, plus venue nameless-result and empty-result recovery.",
         "The rendered lookup tests use synthetic component providers; TaskService/ReferenceData transport tests use separate service-level evidence and do not establish a live endpoint, package install, or consuming-application request path.",
         "Consumer imports, application route/form integration, backend behavior and human accessibility acceptance remain separate gates."
       ]

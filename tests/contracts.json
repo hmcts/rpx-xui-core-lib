@@ -2708,6 +2708,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "work-type empty results recover to a new keyboard selection",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "SearchWorkType supports Home, End and Delete while editing",
         "feature": "task-lookups",
         "file": "tests/browser/task-lookups/task-lookups.spec.mjs"

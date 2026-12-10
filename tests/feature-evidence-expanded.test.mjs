@@ -1505,13 +1505,17 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
 
   const locationKey = group.legacy[0].caseMappings.find(mapping => mapping.sourceScenario.startsWith('location — native digit keys'));
   assert.equal(locationKey.status, 'owner-gated-divergence');
+  const workTypeEmptyRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'work type empty results recover to a new keyboard selection');
+  assert.equal(workTypeEmptyRecovery.status, 'mapped');
+  assert.ok(workTypeEmptyRecovery.coreIds.includes('work-type empty results recover to a new keyboard selection'));
   assert.ok(group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
   assert.ok(group.gaps.some(gap => /Rendered UI coverage remains incomplete/.test(gap)));
 
   const newBrowserTitles = [
     'FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor',
     'FindWorkType parent clears unmatched draft on submit while retaining committed selection',
-    'FindTaskName parent selects and emits the exact nested task record'
+    'FindTaskName parent selects and emits the exact nested task record',
+    'work-type empty results recover to a new keyboard selection'
   ];
   for (const title of newBrowserTitles) {
     assert.ok(inventory.browser.required.some(testCase => testCase.projectName === 'chromium' && testCase.title === title && testCase.file === 'tests/browser/task-lookups/task-lookups.spec.mjs'));
