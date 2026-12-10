@@ -881,8 +881,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 104);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 22);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 99);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 27);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 0);
   const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
   const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
@@ -915,10 +915,25 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   const defaultStatusMappings = confirmStatusSource?.caseMappings.filter(mapping => /default status/.test(mapping.sourceScenario)) ?? [];
   assert.equal(defaultStatusMappings.length, 2);
   assert.equal(new Set(defaultStatusMappings.map(mapping => mapping.coreIds[0])).size, 1);
+  const statusCreate = confirmStatusSource?.caseMappings.find(mapping => mapping.sourceScenario === 'should create component');
+  assert.ok(statusCreate?.status === 'mapped' && statusCreate.coreIds.includes(
+    'Case flag status confirmation contracts preselects the Requested or Active workflow status'));
+  const statusNextMappings = confirmStatusSource?.caseMappings.filter(mapping => mapping.sourceScenario.includes('onNext method') ||
+    mapping.sourceScenario.includes('super next method')) ?? [];
+  assert.equal(statusNextMappings.length, 3);
+  assert.ok(statusNextMappings.every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
+    'Case flag status confirmation contracts advances the child journey only when status validation succeeds')));
+  const confirmStatusCoreIds = new Set((confirmStatusSource?.caseMappings ?? []).filter(mapping => mapping.status === 'mapped')
+    .flatMap(mapping => mapping.coreIds.filter(id => typeof id === 'string')));
+  assert.ok([...confirmStatusCoreIds].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
+  const flagStateSource = group?.legacy.find(source => source.path.endsWith('/case-flag-state.service.spec.ts'));
+  const resetCacheMapping = flagStateSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('calling resetCache'));
+  assert.ok(resetCacheMapping?.status === 'mapped' && resetCacheMapping.coreIds.includes(
+    'Case editor submission data contract clears a previous event snapshot when a new case flag journey starts'));
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
   assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
   assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
-  assert.ok(group?.gaps.some(gap => /104 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /99 active assertions/.test(gap)));
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 

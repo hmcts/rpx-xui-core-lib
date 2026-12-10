@@ -62,6 +62,40 @@ describe('Case flag status confirmation contracts', () => {
     activeFixture.destroy();
   });
 
+  it('advances the child journey only when status validation succeeds', async () => {
+    await configureTestBed();
+    const validFixture = render('Active');
+    const validNext = vi.fn();
+    Object.assign(validFixture.componentInstance, {
+      journeyPageNumber: 0, journeyEndPageNumber: 1, childJourney: { next: validNext }
+    });
+    const validEmit = vi.spyOn(validFixture.componentInstance.caseFlagStateEmitter, 'emit');
+
+    validFixture.componentInstance.next();
+
+    expect(validEmit).toHaveBeenCalledWith({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_STATUS, errorMessages: [] });
+    expect(validNext).toHaveBeenCalledOnce();
+    validFixture.destroy();
+
+    const invalidFixture = render('Not approved');
+    const invalidNext = vi.fn();
+    Object.assign(invalidFixture.componentInstance, {
+      journeyPageNumber: 0, journeyEndPageNumber: 1, childJourney: { next: invalidNext }
+    });
+    const invalidEmit = vi.spyOn(invalidFixture.componentInstance.caseFlagStateEmitter, 'emit');
+
+    invalidFixture.componentInstance.next();
+
+    expect(invalidEmit).toHaveBeenCalledWith({
+      currentCaseFlagFieldState: CaseFlagFieldState.FLAG_STATUS,
+      errorMessages: [{
+        title: '', description: ConfirmStatusErrorMessage.STATUS_REASON_NOT_ENTERED, fieldId: 'statusReason'
+      }]
+    });
+    expect(invalidNext).not.toHaveBeenCalled();
+    invalidFixture.destroy();
+  });
+
   it('requires a reason for Not approved', async () => {
     await configureTestBed();
     const fixture = render();

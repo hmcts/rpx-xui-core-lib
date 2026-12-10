@@ -2570,6 +2570,7 @@
   "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
   "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
   "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses",
+  "Case flag status confirmation contracts advances the child journey only when status validation succeeds",
   "Toolkit Case Edit support parity CaseAccessUtils maps caseworker role categories",
   "Toolkit Case Edit support parity CaseAccessUtils maps solicitor role categories",
   "Toolkit Case Edit support parity CaseAccessUtils retains the legal operations default mapping",

@@ -22437,9 +22437,11 @@
           "caseMappings": [
             {
               "sourceScenario": "should create component",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag status confirmation contracts preselects the Requested or Active workflow status"
+              ],
+              "status": "mapped",
+              "note": "The rendered Requested and Active radio states prove the component is created with its configured defaults."
             },
             {
               "sourceScenario": "should pre-select the flag status according to the default status of \"Requested\"",
@@ -22491,21 +22493,27 @@
             },
             {
               "sourceScenario": "should call onNext method when next is called",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag status confirmation contracts advances the child journey only when status validation succeeds"
+              ],
+              "status": "mapped",
+              "note": "The Core next() contract validates status and emits the result before child navigation."
             },
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag status confirmation contracts advances the child journey only when status validation succeeds"
+              ],
+              "status": "mapped",
+              "note": "Core advances the child journey after a valid status."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag status confirmation contracts advances the child journey only when status validation succeeds"
+              ],
+              "status": "mapped",
+              "note": "Core blocks child advancement when Not approved has no reason."
             }
           ]
         },
@@ -23285,9 +23293,11 @@
             },
             {
               "sourceScenario": "calling resetCache should reset the form group and set location",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts"
+              ],
+              "status": "mapped",
+              "note": "The Core reset contract removes the old form control and clears snapshot/navigation state while setting page location."
             }
           ]
         }
@@ -23348,6 +23358,14 @@
         {
           "lane": "editorUnit",
           "id": "Case flag comments entry contracts accepts an empty comment when the selected flag type makes comments optional"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag status confirmation contracts advances the child journey only when status validation succeeds"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts"
         }
       ],
       "entryPoints": [
@@ -23355,7 +23373,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Twenty-two source assertions map to fourteen distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments verifies the exact-200 boundary and optional label through rendered controls. The remaining 104 active scenarios remain explicit gaps.",
+      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Twenty-seven source assertions map to sixteen distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments covers rendered required/optional limits, external title, warning visibility and next behavior; ConfirmStatus covers rendered defaults, validation and child navigation; CaseFlagStateService verifies reset removes old controls and clears navigation/snapshot state. The remaining 99 active scenarios remain explicit gaps.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts",
@@ -23377,7 +23395,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 104 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 99 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open."
       ]
