@@ -6234,7 +6234,7 @@
       "Toolkit Case Edit support parity CaseAccessUtils preserves the requested begin time in the access payload",
       "Toolkit Case Edit support parity CaseEditUtils converts undefined input to an empty string",
       "Toolkit Case Edit support parity CaseEditUtils leaves an empty string unchanged",
-      "Toolkit Case Edit support parity CaseEditUtils preserves the source ASCII and pound-sign string",
+      "Toolkit Case Edit support parity CaseEditUtils escapes ampersands while preserving other ASCII and pound signs",
       "Toolkit Case Edit support parity CaseEditUtils preserves pound signs in ordinary text",
       "Toolkit Case Edit support parity CaseEditUtils converts non-ASCII characters to decimal entities",
       "Toolkit Case Edit support parity CaseEditUtils leaves text without numeric entity wrappers unchanged",

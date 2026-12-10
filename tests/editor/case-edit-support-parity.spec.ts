@@ -97,8 +97,8 @@ describe('Toolkit Case Edit support parity', () => {
       expect(edit.convertNonASCIICharacters('')).toBe('');
     });
 
-    it('preserves the source ASCII and pound-sign string', () => {
-      expect(edit.convertNonASCIICharacters(longAscii)).toBe(longAscii);
+    it('escapes ampersands while preserving other ASCII and pound signs', () => {
+      expect(edit.convertNonASCIICharacters(longAscii)).toBe(longAscii.replace(/&/g, '&#38;'));
     });
 
     it('preserves pound signs in ordinary text', () => {

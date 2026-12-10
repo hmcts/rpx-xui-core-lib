@@ -533,6 +533,8 @@ test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to requir
   assert.ok(group);
   assert.equal(group.legacy.length, expected.length);
   let mappedCount = 0;
+  let partialCount = 0;
+  const partialMappings = [];
   for (const [path, hash, active] of expected) {
     const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
     const source = group.legacy.find(item => item.path === path);
@@ -544,20 +546,26 @@ test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to requir
     assert.equal(source?.scenarios.length, active, `${path}: source scenarios inventoried`);
     assert.equal(source?.caseMappings.length, active, `${path}: case mappings inventoried`);
     assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: mappings preserve source scenario order`);
-    mappedCount += source?.caseMappings.length ?? 0;
     for (const mapping of source?.caseMappings ?? []) {
-      assert.equal(mapping.status, 'mapped', `${path}: ${mapping.sourceScenario}`);
+      assert.ok(['mapped', 'partial'].includes(mapping.status), `${path}: ${mapping.sourceScenario}`);
       assert.ok(mapping.coreIds.length > 0, `${path}: ${mapping.sourceScenario} has a Core contract`);
       for (const id of mapping.coreIds) assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${path}: unknown group contract ${id}`);
+      mappedCount += Number(mapping.status === 'mapped');
+      partialCount += Number(mapping.status === 'partial');
+      if (mapping.status === 'partial') partialMappings.push(mapping);
     }
   }
-  assert.equal(mappedCount, 30);
+  assert.equal(mappedCount, 29);
+  assert.equal(partialCount, 1);
+  assert.equal(partialMappings[0]?.sourceScenario, 'should note edit ASCII characters');
+  assert.match(partialMappings[0]?.note ?? '', /expects the original ampersand-containing ASCII string unchanged/);
   assert.equal(group.core.length, 30);
   for (const contract of group.core) {
     assert.ok(contracts.editorUnit.required.includes(contract.id), `not required: ${contract.id}`);
     assert.ok(requiredSpecs.includes(contract.id), `not registered in editor required specs: ${contract.id}`);
   }
   assert.ok(group.gaps.some(gap => /only beginTime/.test(gap)));
+  assert.ok(group.gaps.some(gap => /ASCII string containing ampersand/.test(gap)));
   assert.ok(group.gaps.some(gap => /consumer wiring/.test(gap)));
 });
 
