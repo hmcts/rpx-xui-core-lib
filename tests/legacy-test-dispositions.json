@@ -13508,7 +13508,8 @@
               "coreIds": [
                 "Case notifier migration contract ignores unrelated fields on other tabs"
               ],
-              "status": "mapped"
+              "status": "partial",
+              "note": "The Toolkit fixture populates caseTab2.fields but never pushes caseTab2 into cachedCaseView.tabs before calling setBasicFields; the assertion therefore does not prove multi-tab field selection."
             },
             {
               "sourceScenario": "should have basic details when tabs are available",
@@ -19322,21 +19323,21 @@
             {
               "sourceScenario": "should use HttpService::get with correct url for create case",
               "coreIds": [
-                "Notifier CasesService behavior selects the correct event-trigger request for a case type"
+                "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
               ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should use HttpService::get with correct url for create event",
               "coreIds": [
-                "Notifier CasesService behavior selects the correct event-trigger request for a existing case"
+                "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
               ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should use HttpService::get with correct url for DRAFTS",
               "coreIds": [
-                "Notifier CasesService behavior selects the correct event-trigger request for a draft case"
+                "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
               ],
               "status": "mapped"
             },
@@ -19581,6 +19582,10 @@
         {
           "lane": "editorUnit",
           "id": "Notifier CasesService behavior keeps the static access-request attribute update endpoints"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
         }
       ],
       "entryPoints": [

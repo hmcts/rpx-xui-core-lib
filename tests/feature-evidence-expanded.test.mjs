@@ -694,7 +694,9 @@ test('Toolkit CasesService and CaseNotifier inventories pin every source title, 
         'should update specific access request'
       ],
       skipped: ['should use HttpService::get with correct url'],
-      totalMappings: 34
+      totalMappings: 34,
+      mappedMappings: 34,
+      partialMappings: 0
     },
     {
       groupId: 'toolkit-case-notifier-refresh-recovery',
@@ -709,7 +711,9 @@ test('Toolkit CasesService and CaseNotifier inventories pin every source title, 
         'should have location basic details when caseManagementLocation field is available'
       ],
       skipped: ['should call getCaseV2 on refresh'],
-      totalMappings: 6
+      totalMappings: 6,
+      mappedMappings: 5,
+      partialMappings: 1
     }
   ];
   for (const sourceExpectation of expected) {
@@ -725,14 +729,23 @@ test('Toolkit CasesService and CaseNotifier inventories pin every source title, 
     assert.deepEqual(source?.skippedScenarios, sourceExpectation.skipped, `${sourceExpectation.path}: exact skipped source titles`);
     assert.equal(source?.caseMappings.length, sourceExpectation.totalMappings, sourceExpectation.path);
     assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), sourceExpectation.active, `${sourceExpectation.path}: mapping order`);
+    let mappedCount = 0;
+    let partialCount = 0;
     for (const mapping of source?.caseMappings ?? []) {
-      assert.equal(mapping.status, 'mapped', `${sourceExpectation.path}: ${mapping.sourceScenario}`);
+      assert.ok(['mapped', 'partial'].includes(mapping.status), `${sourceExpectation.path}: ${mapping.sourceScenario}`);
+      if (mapping.status === 'mapped') mappedCount++;
+      if (mapping.status === 'partial') {
+        partialCount++;
+        assert.match(mapping.note, /never pushes caseTab2 into cachedCaseView\.tabs/);
+      }
       assert.equal(mapping.coreIds.length, 1, `${sourceExpectation.path}: one directly proven Core contract`);
       const id = mapping.coreIds[0];
       assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${sourceExpectation.path}: missing group contract ${id}`);
       assert.ok(contracts.editorUnit.required.includes(id), `${sourceExpectation.path}: missing required contract ${id}`);
       assert.ok(requiredSpecs.includes(id), `${sourceExpectation.path}: missing registered contract ${id}`);
     }
+    assert.equal(mappedCount, sourceExpectation.mappedMappings, `${sourceExpectation.path}: mapped source cases`);
+    assert.equal(partialCount, sourceExpectation.partialMappings, `${sourceExpectation.path}: partial source cases`);
   }
   const notifierGroup = ledger.groups.find(item => item.id === 'toolkit-case-notifier-refresh-recovery');
   assert.ok(notifierGroup?.gaps.some(gap => /consuming application integration, package adoption, release approval and human acceptance remain open/.test(gap)));

@@ -6201,7 +6201,8 @@
           "Notifier CasesService behavior skips v2 retry when no positive timeout is configured",
           "Notifier CasesService behavior validates a page-scoped event and returns the response body",
           "Notifier CasesService behavior reports case creation failures and preserves the original error",
-          "Notifier CasesService behavior reports print document failures and preserves the original error"
+          "Notifier CasesService behavior reports print document failures and preserves the original error",
+          "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
         ]
       }
     },
