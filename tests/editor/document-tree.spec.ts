@@ -32,6 +32,28 @@ describe('Document tree migration contract', () => {
     expect(folder.children.map(item => item.name)).toEqual(['B', 'A']);
     expect(root.childDocumentCount).toBe(2);
   });
+
+  it('sorts upload timestamps recursively in both directions and keeps missing dates last', () => {
+    const document = (name: string, upload_timestamp: string) => Object.assign(new DocumentTreeNode(), {
+      name, type: DocumentTreeNodeType.DOCUMENT, upload_timestamp
+    });
+    const folder = Object.assign(new DocumentTreeNode(), {
+      name: 'Folder', type: DocumentTreeNodeType.FOLDER,
+      children: [document('nested-recent.pdf', '2025-03-01T00:00:00.000Z'), document('nested-missing.pdf', ''), document('nested-old.pdf', '2025-01-01T00:00:00.000Z')]
+    });
+    const root = Object.assign(new DocumentTreeNode(), {
+      name: 'Root', type: DocumentTreeNodeType.FOLDER,
+      children: [folder, document('recent.pdf', '2025-03-01T00:00:00.000Z'), document('missing.pdf', ''), document('old.pdf', '2025-01-01T00:00:00.000Z')]
+    });
+
+    root.sortChildrenAscending(CaseFileViewSortColumns.DOCUMENT_UPLOAD_TIMESTAMP, SortOrder.ASCENDING);
+    expect(root.children!.map(node => node.name)).toEqual(['Folder', 'old.pdf', 'recent.pdf', 'missing.pdf']);
+    expect(folder.children!.map(node => node.name)).toEqual(['nested-old.pdf', 'nested-recent.pdf', 'nested-missing.pdf']);
+
+    root.sortChildrenDescending(CaseFileViewSortColumns.DOCUMENT_UPLOAD_TIMESTAMP, SortOrder.DESCENDING);
+    expect(root.children!.map(node => node.name)).toEqual(['Folder', 'recent.pdf', 'old.pdf', 'missing.pdf']);
+    expect(folder.children!.map(node => node.name)).toEqual(['nested-recent.pdf', 'nested-old.pdf', 'nested-missing.pdf']);
+  });
 });
 
 describe('Document type migration contract', () => {

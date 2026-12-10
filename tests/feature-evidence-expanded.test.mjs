@@ -1330,6 +1330,80 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
   assert.ok(group.gaps.some(gap => /timeline hyperlink activation/.test(gap)));
 });
 
+test('Toolkit document lifecycle crosswalk records exact sources including CaseFileViewService HTTP mapping', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts', sha: '0b47b3f1837aad8e5a33f794ea767f82b79fdbab5e8a3a4504c6129c399ce32e', active: 3 },
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-state.service.spec.ts', sha: 'fb46eb7df626632ec917336d7fc779e5311af7a14b33578ba29d816770c6d4ce', active: 3 },
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts', sha: '85611829cf8ba530d7ed99391a9c0e7a0a627f4ca6dc27dcda69e80c70a48c17', active: 4 },
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-sort/case-file-view-folder-sort.component.spec.ts', sha: '6a6996f636d6cc3b493f99beff5277b886df05c61cc5a3e38368019996faa2b4', active: 4 },
+    { path: 'projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-file-view/document-tree-node/document-tree-node.model.spec.ts', sha: 'a8a7b483a5ed89faacf491a64089c2e354130041c5d69d189625c934eaf5713b', active: 8 }
+  ];
+  const groups = ['toolkit-document-upload-navigation-state', 'toolkit-case-file-tree-selection-sort'];
+  for (const source of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === source.path);
+    const group = ledger.groups.find(item => groups.includes(item.id) && item.legacy.some(item => item.path === source.path));
+    const legacy = group?.legacy.find(item => item.path === source.path);
+    assert.equal(record?.sourceSpecSha256, source.sha, source.path);
+    assert.deepEqual(record?.caseInventory, { active: source.active, skipped: 0 }, source.path);
+    assert.equal(record?.disposition, 'mapped', source.path);
+    assert.equal(legacy?.sourceSpecSha256, source.sha, source.path);
+    assert.deepEqual(legacy?.caseInventory, { active: source.active, skipped: 0 }, source.path);
+    assert.equal(legacy?.caseMappings?.length, source.active, `${source.path}: one link per active case`);
+    assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)), group?.id);
+  }
+
+  const tree = ledger.groups.find(item => item.id === 'toolkit-case-file-tree-selection-sort')
+    ?.legacy.find(item => item.path === expected[4].path);
+  assert.deepEqual(tree?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), [
+    'should sort all documents by upload timestamp ASC and leave folders in the same position',
+    'should sort all documents by upload timestamp DESC and leave folders in the same position'
+  ]);
+
+  const servicePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts';
+  const service = ledger.sources.toolkit.testFiles.find(item => item.path === servicePath);
+  assert.equal(service?.disposition, 'mapped');
+  assert.equal(service?.sourceSpecSha256, '183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe');
+  assert.deepEqual(service?.caseInventory, { active: 9, skipped: 0 });
+  const serviceGroup = ledger.groups.find(item => item.id === 'toolkit-case-file-view-service-http');
+  const serviceEvidence = serviceGroup?.legacy.find(item => item.path === servicePath);
+  assert.equal(serviceEvidence?.caseMappings?.length, 9);
+  assert.ok(serviceEvidence?.caseMappings?.every(mapping => mapping.status === 'mapped'));
+});
+
+test('Toolkit CaseFileViewService HTTP cases map individually to the public Core boundary', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-file-view-service-http');
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const required = inventory.editorUnit.required;
+  const mappedIds = legacy?.caseMappings?.flatMap(mapping => mapping.coreIds) ?? [];
+  const expectedIds = [
+    'CaseFileViewService public migration contract creates the public case file view service',
+    'CaseFileViewService public migration contract retrieves categories and documents from the configured case URL',
+    'CaseFileViewService public migration contract returns null without a request when the category URL is not configured',
+    'CaseFileViewService public migration contract maps GET 400 response fields to HttpError',
+    'CaseFileViewService public migration contract maps GET 404 response fields to HttpError',
+    'CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body',
+    'CaseFileViewService public migration contract returns null without a request when the document data URL is not configured',
+    'CaseFileViewService public migration contract maps PUT 400 response fields to HttpError',
+    'CaseFileViewService public migration contract maps PUT 404 response fields to HttpError'
+  ];
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, '183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe');
+  assert.deepEqual(source?.caseInventory, { active: 9, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, source?.sourceSpecSha256);
+  assert.deepEqual(legacy?.caseInventory, source?.caseInventory);
+  assert.equal(legacy?.caseMappings?.length, 9);
+  assert.equal(group?.disposition, 'redesign');
+  assert.ok(legacy?.caseMappings?.every(mapping => mapping.status === 'mapped' && mapping.coreIds.length === 1));
+  assert.deepEqual(mappedIds, expectedIds);
+  assert.ok(group?.core.every(contract => required.includes(contract.id)));
+  assert.deepEqual(group?.entryPoints, ['@hmcts/rpx-xui-core-lib/case/read-fields', '@hmcts/rpx-xui-core-lib/case/notifier']);
+  assert.ok(group?.gaps.some(gap => /configures the correct endpoint values/.test(gap)));
+});
+
 test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
