@@ -361,10 +361,10 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.deepEqual(record?.scenarios, scenarios);
   assert.deepEqual(source?.scenarios, scenarios);
   assert.deepEqual(mappings.map(item => item.sourceScenario), scenarios);
-  assert.equal(mappings.filter(item => item.status === 'unmapped').length, 1);
-  assert.equal(mappings.find(item => item.status === 'unmapped')?.sourceScenario, scenarios[7]);
+  assert.equal(mappings.filter(item => item.status === 'unmapped').length, 0);
   assert.equal(mappings.find(item => item.sourceScenario === scenarios[6])?.status, 'partial');
-  assert.ok(group?.gaps.some(gap => /pinned judicial keyboard-clearing case with preserved consumer selection history remains unmapped/i.test(gap)));
+  assert.equal(mappings.find(item => item.sourceScenario === scenarios[7])?.status, 'partial');
+  assert.ok(group?.gaps.some(gap => /keyboard-clearing cases remain partial/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /Consumer integration and human acceptance/.test(gap)));
 });
 

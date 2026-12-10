@@ -20341,12 +20341,14 @@
             },
             {
               "sourceScenario": "judicials — keyboard clearing resets the current control without erasing selection history",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No current Core contract proves keyboard clearing resets the judicial control while retaining the selected-record history."
+              "coreIds": [
+                "judicial blank search resets its own selected control and clears options"
+              ],
+              "status": "partial",
+              "note": "Core proves a blank search resets the selected control and clears options. The source uses actual keyboard clearing and also verifies the prior selected-record history remains; those browser-level assertions are not covered."
             }
           ],
-          "rationale": "Core unit and browser contracts provide split or partial evidence for seven of the eight pinned journeys. The final keyboard-clearing selection-history contract remains unmapped."
+          "rationale": "Core unit, component, service and rendered browser contracts provide split or partial evidence for all eight pinned journeys. The two selection-history scenarios lack an equivalent combined consumer browser test."
         }
       ],
       "core": [
@@ -20409,6 +20411,10 @@
         {
           "lane": "unit",
           "id": "latest lookup displays the new options and emits the cleared selection after debounce"
+        },
+        {
+          "lane": "unit",
+          "id": "judicial blank search resets its own selected control and clears options"
         }
       ],
       "entryPoints": [
@@ -20429,7 +20435,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The pinned judicial keyboard-clearing case with preserved consumer selection history remains unmapped. Other source journeys have split or partial evidence across Core unit and browser lanes, not one-to-one consumer journey parity.",
+        "The resumed-typing and judicial keyboard-clearing cases remain partial: Core checks selection/blank-reset behavior in separate unit contracts, but no combined browser journey proves the real keyboard action preserves prior consumer selection history.",
         "Consumer integration and human acceptance remain outstanding."
       ]
     },
