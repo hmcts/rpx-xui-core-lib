@@ -4325,7 +4325,6 @@
       "Document management service migration contract parses session case data safely and disables secure storage only for configured exclusions",
       "Organisation search migration contract prioritises full matches and falls back to word matches without duplicates",
       "Search sorting migration contract compares numbers, text and multiselect values with existing null handling",
-      "Payment bindings migration contract passes the existing history input values through to payment",
       "Payment bindings migration contract passes the existing ways-to-pay input values through to payment",
       "Installed payment component input contract retains legacy wrapper values when initialising the payment component",
       "Payment bindings migration contract does not create ways-to-pay when the user has no roles",
