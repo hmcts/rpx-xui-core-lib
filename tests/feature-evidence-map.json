@@ -2209,6 +2209,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "task-name renders parent validation after an empty search without selecting a task",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
             "title": "task-name accessible name follows the selected language",
             "feature": "task-lookups"
           }

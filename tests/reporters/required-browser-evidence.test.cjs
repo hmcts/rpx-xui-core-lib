@@ -204,6 +204,7 @@ task-lookups|task-name uses its stable default and explicit ids while work-type 
 task-lookups|task-name exposes its hint as an accessible description
 task-lookups|task-name descriptions follow rendered group errors and hints
 task-lookups|task-name exposes the existing submitted control invalid state
+task-lookups|task-name renders parent validation after an empty search without selecting a task
 task-lookups|task-name accessible name follows the selected language
 task-lookups|task-name reports a malformed response and accepts a later valid result
 task-lookups|work-type default lookup reports error and recovers

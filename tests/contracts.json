@@ -1298,6 +1298,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "task-name renders parent validation after an empty search without selecting a task",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "task-name accessible name follows the selected language",
         "feature": "task-lookups",
         "file": "tests/browser/task-lookups/task-name-accessibility.spec.mjs"

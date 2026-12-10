@@ -30963,11 +30963,12 @@
             {
               "sourceScenario": "task name renders parent validation after an empty search without selecting a task",
               "coreIds": [
+                "task-name renders parent validation after an empty search without selecting a task",
                 "task-name exposes the existing submitted control invalid state",
                 "FindTaskName parent selects and emits the exact nested task record"
               ],
-              "status": "partial",
-              "note": "The related browser contracts prove submitted invalid state and no-result recovery separately; they do not assert this exact parent-validation transition after empty client filtering."
+              "status": "mapped",
+              "note": "The rendered parent control receives an empty successful search response, shows the no-results state, then exposes its parent validation message while the task selection remains the null sentinel."
             },
             {
               "sourceScenario": "location multi — submission clears unmatched search text while preserving committed values",
@@ -31069,6 +31070,15 @@
             "title": "task-name exposes the existing submitted control invalid state",
             "feature": "task-lookups",
             "file": "tests/browser/task-lookups/task-name-accessibility.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "task-name renders parent validation after an empty search without selecting a task",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
           }
         },
         {

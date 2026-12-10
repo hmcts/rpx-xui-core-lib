@@ -74,6 +74,21 @@ test('FindTaskName parent selects and emits the exact nested task record', async
   await expect(input).toHaveValue('Review Hearing bundle');
 });
 
+test('task-name renders parent validation after an empty search without selecting a task', async ({ page }) => {
+  await page.goto('/task-lookups?taskA11y');
+  const input = page.locator('#inputSelectTaskName');
+  await input.fill('unknown');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(1);
+  await page.evaluate(() => window.lookupHarness.emptyTask(0));
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+  await expect(page.getByTestId('task-selected-record')).toHaveText('"null"');
+  await expect(input).not.toHaveAccessibleDescription(/Select a valid task name/);
+
+  await page.getByRole('button', { name: 'Show task error' }).click();
+  await expect(input).toHaveAccessibleDescription(/Select a valid task name/);
+  await expect(page.getByTestId('task-selected-record')).toHaveText('"null"');
+});
+
 test('task-name lookup rejects an old response after input changes', async ({ page }) => {
   await page.goto('/task-lookups');
   const input = page.locator('#inputSelectTaskName');
