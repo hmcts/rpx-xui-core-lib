@@ -186,6 +186,21 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.querySelector('#share-case-title-case-1')).toBeNull();
   });
 
+  it('renders an empty case list and keeps Add disabled with no cases after user selection', async () => {
+    await mount([] as SharedCase[], [user('sam', 'Sam')]);
+    expect(fixture.nativeElement.querySelector('#share-noCaseDisplay')).not.toBeNull();
+    const add = fixture.nativeElement.querySelector('#share-btn-add-user') as HTMLButtonElement;
+    expect(add.disabled).toBe(true);
+
+    const search = fixture.nativeElement.querySelector('#share-add-user-control') as HTMLInputElement;
+    await userEvent.click(search);
+    await userEvent.fill(search, 'Sam');
+    await expect.poll(() => document.querySelectorAll('mat-option').length).toBe(1);
+    await userEvent.click(document.querySelector('mat-option') as HTMLElement);
+    await settle();
+    expect(add.disabled).toBe(true);
+  });
+
   it('keeps same-first-name collaborators distinct in the rendered access table', async () => {
     const first = user('sam-first', 'Sam', 'first@example.test');
     const second = user('sam-second', 'Sam', 'second@example.test');

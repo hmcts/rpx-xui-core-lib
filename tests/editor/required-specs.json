@@ -2171,6 +2171,7 @@
   "Case flag reference data migration contract rejects empty or malformed flag responses through the observable error channel",
   "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
   "case sharing rendered components renders and removes a deselected case through the host state contract",
+  "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection",
   "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
   "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
   "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",

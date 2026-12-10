@@ -277,6 +277,39 @@ test('CommonLib All-domain FindPerson source case maps exact split native reques
   assert.ok(group?.gaps.some(gap => /Consumer integration and human acceptance/.test(gap)));
 });
 
+test('CommonLib ShareCase source inventory maps exact behavior contracts and retains adoption gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts';
+  const sourceHash = 'dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293';
+  const record = ledger.sources.common.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'common-share-case-continuation-scenario-parity');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 24, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 24, skipped: 0 });
+  const source = group?.legacy[0];
+  const mappings = group?.caseMappings ?? [];
+  assert.equal(mappings.length, 24);
+  assert.deepEqual(mappings.map(item => item.sourceScenario).sort(), source?.scenarios.slice().sort());
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 22);
+  assert.deepEqual(mappings.filter(item => item.status === 'unmapped').map(item => item.sourceScenario).sort(), [
+    'should display additional page elements for removing a user',
+    'should see page elements'
+  ]);
+  for (const mappingCase of mappings) {
+    assert.ok(['mapped', 'unmapped'].includes(mappingCase.status), mappingCase.sourceScenario);
+    if (mappingCase.status === 'unmapped') assert.deepEqual(mappingCase.coreIds, [], mappingCase.sourceScenario);
+    for (const id of mappingCase.coreIds) {
+      assert.ok(group.core.some(contract => typeof contract.id === 'string' ? contract.id === id : contract.id.title === id), `${mappingCase.sourceScenario}: unknown Core contract ${JSON.stringify(id)}`);
+    }
+  }
+  assert.ok(group?.core.some(item => item.id === 'continue is blocked when every case has zero remaining assignees'));
+  assert.ok(group?.core.some(item => item.id === 'case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection'));
+  assert.ok(group?.gaps.some(gap => /real consumer wiring/.test(gap)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('CommonLib negative search and selected-case mappings retain exact source inventories and evidence limits', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

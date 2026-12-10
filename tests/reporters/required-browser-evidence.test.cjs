@@ -204,6 +204,8 @@ selected-cases|selected case controls have no automated accessibility violations
 selected-cases|sharing requires a change and adds a selected user
 selected-cases|sharing cancellation returns to the case list without losing a pending addition
 selected-cases|sharing can remove a selected existing user from all cases
+selected-cases|sharing does not change when Remove is clicked without a selection
+selected-cases|sharing renders the empty case state and keeps Add disabled after selecting a person
 selected-cases|sharing user lookup has its visible label and accessible description
 selected-cases|sharing cannot add a person before an autocomplete selection
 selected-cases|selected cases keep user identifiers unique across multiple cases
