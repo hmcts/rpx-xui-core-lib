@@ -10,8 +10,16 @@ const b = new Subject<boolean>();
 const provider = { isEnabled: (key: string) => key === 'a' ? a : b };
 
 @Component({
+  selector: 'core-feature-content',
+  template: `<p data-testid="feature-content">Feature content</p><button type="button" (click)="actions = actions + 1">Use feature ({{actions}})</button>`
+})
+class FeatureContent {
+  actions = 0;
+}
+
+@Component({
   selector: 'core-feature-toggle-host',
-  imports: [CommonModule, FeatureToggleModule],
+  imports: [CommonModule, FeatureToggleModule, FeatureContent],
   template: `<main>
     <button type="button" (click)="a.next(true)">Enable A</button>
     <button type="button" (click)="a.next(false)">Disable A</button>
@@ -19,7 +27,7 @@ const provider = { isEnabled: (key: string) => key === 'a' ? a : b };
     <button type="button" (click)="b.next(false)">Disable B</button>
     <button type="button" (click)="feature = 'b'">Switch to B</button>
     <button type="button" (click)="mounted = !mounted">Toggle directive</button>
-    <ng-container *ngIf="mounted"><p *xuilibFeatureToggle="feature">Feature content</p></ng-container>
+    <ng-container *ngIf="mounted"><core-feature-content *xuilibFeatureToggle="feature"></core-feature-content></ng-container>
   </main>`
 })
 class FeatureGallery {

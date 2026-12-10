@@ -844,6 +844,11 @@
             "projectName": "chromium",
             "title": "spinner displays default, updated and translated text",
             "feature": "spinner"
+          },
+          {
+            "projectName": "chromium",
+            "title": "spinner start and stop controls track the mounted component state",
+            "feature": "spinner"
           }
         ]
       }
@@ -1206,6 +1211,11 @@
           {
             "projectName": "chromium",
             "title": "feature directive shows at most one view and removes it when disabled",
+            "feature": "feature-toggle-directive"
+          },
+          {
+            "projectName": "chromium",
+            "title": "feature directive retains view state on repeated enable and recreates the view after disable",
             "feature": "feature-toggle-directive"
           },
           {

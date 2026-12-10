@@ -611,6 +611,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "spinner start and stop controls track the mounted component state",
+        "feature": "spinner",
+        "file": "tests/browser/spinner/spinner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "contact details show optional fields and translate labels",
         "feature": "contact",
         "file": "tests/browser/contact/contact.spec.mjs"
@@ -780,6 +786,12 @@
       {
         "projectName": "chromium",
         "title": "feature directive shows at most one view and removes it when disabled",
+        "feature": "feature-toggle-directive",
+        "file": "tests/browser/feature-toggle/feature-toggle.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "feature directive retains view state on repeated enable and recreates the view after disable",
         "feature": "feature-toggle-directive",
         "file": "tests/browser/feature-toggle/feature-toggle.spec.mjs"
       },

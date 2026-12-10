@@ -14,6 +14,58 @@ test('unknown contract fails closed', () => { const m = copy(mapping); Object.va
 test('a newly required contract fails closed until reviewed', () => { const value = copy(inventory); value.unit.required.push('new contract'); assert.throws(() => validateMapping(value, mapping), /Missing/); });
 test('unavailable evidence makes no passing or coverage claim', () => { const html = renderMatrix('unavailable', mapping, {}, inventory); assert.match(html, /not coverage or a complete feature inventory/); assert.match(html, /unclassified/); assert.match(html, /unavailable|incomplete/i); assert.doesNotMatch(html, /required cases passed/); });
 
+test('CommonLib feature-toggle lifecycle maps only the two pinned L2 view journeys', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const source = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
+  const group = ledger.groups.find(item => item.id === 'common-feature-toggle-render-lifecycle');
+  const legacy = group?.legacy.find(item => item.path === 'e2e/src/lifecycle.spec.ts');
+  const expectedHash = 'ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56';
+  const mappedScenarios = [
+    'L2 repeated enable retains the feature view and re-enabling after disable recreates it once',
+    'L2 rebinding follows only the new feature key without stale content'
+  ];
+
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, expectedHash);
+  assert.deepEqual(source?.caseInventory, { active: 17, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, expectedHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 17, skipped: 0 });
+  assert.deepEqual(legacy?.scenarios, mappedScenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), mappedScenarios);
+  for (const id of [
+    'directive keeps one embedded view for repeated enabled emissions',
+    'directive ignores previous feature emissions after rebinding and releases subscriptions'
+  ]) assert.ok(inventory.featureToggleUnit.required.includes(id), `missing native contract: ${id}`);
+  assert.ok(group.core.some(item => item.lane === 'browser' && item.id.title === 'feature directive retains view state on repeated enable and recreates the view after disable'));
+  assert.ok(group.gaps.some(gap => /fifteen of the seventeen/i.test(gap) && /thirteen remain unmapped/i.test(gap)));
+});
+
+test('CommonLib spinner and loading lifecycle mappings preserve their partial source scope', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const app = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/app.spec.ts');
+  const remaining = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
+  const spinner = ledger.groups.find(item => item.id === 'common-loading-spinner-display');
+  const loading = ledger.groups.find(item => item.id === 'common-loading-token-ownership');
+  const appHash = '4cef521feee29c0b98e81de814a2115f61540b1c369c9721683a5cefafc5a10a';
+  const remainingHash = 'd8783209afd705f9aecfc17c001564ccd953a5569c5fbba94da2754a3b736369';
+
+  assert.deepEqual([app?.sourceSpecSha256, app?.caseInventory, app?.disposition], [appHash, { active: 39, skipped: 0 }, 'mapped']);
+  assert.deepEqual([remaining?.sourceSpecSha256, remaining?.caseInventory, remaining?.disposition], [remainingHash, { active: 11, skipped: 0 }, 'mapped']);
+  const spinnerLegacy = spinner?.legacy.find(item => item.path === 'e2e/src/app.spec.ts');
+  assert.deepEqual(spinnerLegacy?.scenarios, [
+    'should start and stop the loading spinner',
+    'should switch the spinner control between start and stop states'
+  ]);
+  assert.ok(spinner?.core.some(item => item.lane === 'browser' && item.id.title === 'spinner start and stop controls track the mounted component state'));
+  assert.ok(spinner?.gaps.some(gap => /other 37 active journeys/i.test(gap)));
+  const loadingLegacy = loading?.legacy.find(item => item.path === 'e2e/src/remaining-coverage.spec.ts');
+  assert.equal(loadingLegacy?.caseMappings?.[0]?.status, 'partial-subscenario');
+  assert.deepEqual(loadingLegacy?.caseMappings?.[0]?.coreIds, ['package.loading-state-behavior']);
+  assert.match(loadingLegacy?.caseMappings?.[0]?.note ?? '', /cookie and case-sharing assertions are not covered/i);
+  assert.ok(loading?.gaps.some(gap => /cookie and case-sharing transitions/i.test(gap)));
+  assert.ok(inventory.browser.required.some(item => item.title === 'spinner start and stop controls track the mounted component state'));
+});
+
 test('CommonLib address source crosswalk maps only observed public journeys and retains fixture gaps', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'common-address-public-journey-partial');
@@ -112,7 +164,7 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
     {
       path: 'e2e/src/lifecycle.spec.ts',
       hash: 'ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56',
-      count: 10,
+      count: 17,
       groupId: 'common-lifecycle-message-dismissal',
       mapped: [
         'L1 keyboard dismissal persists only the selected message in the session cookie after reload',
@@ -155,7 +207,7 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   }
 
   const messages = ledger.groups.find(item => item.id === 'common-lifecycle-message-dismissal');
-  assert.ok(messages.gaps.some(gap => /eight of ten/i.test(gap)));
+  assert.ok(messages.gaps.some(gap => /fifteen of the seventeen/i.test(gap) && /thirteen remain unmapped/i.test(gap)));
   assert.ok(messages.gaps.some(gap => /cookie isolation/.test(gap)));
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.ok(session.gaps.some(gap => /five of seven/i.test(gap)));
