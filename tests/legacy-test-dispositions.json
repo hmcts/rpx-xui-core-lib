@@ -13506,7 +13506,7 @@
             {
               "sourceScenario": "should be empty when other tabs and fields are available",
               "coreIds": [
-                "Case notifier migration contract ignores unrelated fields on other tabs"
+                "Case notifier migration contract leaves basic fields undefined when only unrelated fields are present"
               ],
               "status": "partial",
               "note": "The Toolkit fixture populates caseTab2.fields but never pushes caseTab2 into cachedCaseView.tabs before calling setBasicFields; the assertion therefore does not prove multi-tab field selection."
@@ -13554,7 +13554,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Case notifier migration contract ignores unrelated fields on other tabs"
+          "id": "Case notifier migration contract leaves basic fields undefined when only unrelated fields are present"
         },
         {
           "lane": "editorUnit",

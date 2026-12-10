@@ -2505,7 +2505,7 @@
   "Notifier CasesService behavior reports case creation failures and preserves the original error",
   "Notifier CasesService behavior reports print document failures and preserves the original error",
   "Case notifier migration contract sets no basic fields when the case has no fields",
-  "Case notifier migration contract ignores unrelated fields on other tabs",
+  "Case notifier migration contract leaves basic fields undefined when only unrelated fields are present",
   "Case notifier migration contract sets case name and null location when only the name field exists",
   "Case notifier migration contract sets location and null case name when only location exists",
   "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"

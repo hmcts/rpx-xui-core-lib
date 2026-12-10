@@ -200,6 +200,7 @@ describe('Notifier CasesService behavior', () => {
     expect(options.headers.get('Accept')).toBe(CasesService.V2_MEDIATYPE_CASE_VIEW);
     expect(options.headers.get('experimental')).toBe('true');
     expect(retryUtil.pipeTimeoutMechanismOn).toHaveBeenCalledExactlyOnceWith(http.get.mock.results[0].value, 2, [5]);
+    expect(loadingService.register).toHaveBeenCalledOnce();
     expect(loadingService.unregister).toHaveBeenCalledExactlyOnceWith('case-load');
   });
 
