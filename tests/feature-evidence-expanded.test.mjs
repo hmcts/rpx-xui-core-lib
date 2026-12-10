@@ -882,12 +882,12 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 119);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 6);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 1);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 7);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 0);
   const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
   const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
-  assert.equal(exactLimitMapping?.status, 'partial');
-  assert.ok(exactLimitMapping?.note.includes('rendered textarea input binding'));
+  assert.equal(exactLimitMapping?.status, 'mapped');
+  assert.ok(exactLimitMapping?.note.includes('rendered textarea'));
   const confirmStatusSource = group?.legacy.find(source => source.path.includes('/confirm-flag-status/'));
   const defaultStatusMappings = confirmStatusSource?.caseMappings.filter(mapping => /default status/.test(mapping.sourceScenario)) ?? [];
   assert.equal(defaultStatusMappings.length, 2);
@@ -1161,8 +1161,8 @@ test('Toolkit CasesService and CaseNotifier inventories pin every source title, 
       ],
       skipped: ['should call getCaseV2 on refresh'],
       totalMappings: 6,
-      mappedMappings: 5,
-      partialMappings: 1
+      mappedMappings: 6,
+      partialMappings: 0
     }
   ];
   for (const sourceExpectation of expected) {

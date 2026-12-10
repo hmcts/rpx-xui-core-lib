@@ -1,9 +1,18 @@
-import { FormControl, FormGroup } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { Pipe, PipeTransform } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
 import { AddCommentsComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component';
+import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services/journey/multipage-component-state.service';
 import {
   AddCommentsErrorMessage, CaseFlagFieldState, CaseFlagFormFields
 } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+
+@Pipe({ name: 'rpxTranslate', standalone: false })
+class TranslateStub implements PipeTransform {
+  transform(value: unknown): unknown { return value; }
+}
 
 function addComments(options: { optional?: boolean; external?: boolean; flagType?: unknown } = {}) {
   const component = Object.create(AddCommentsComponent.prototype) as AddCommentsComponent;
@@ -78,16 +87,33 @@ describe('Case flag comments entry contracts', () => {
     }]);
   });
 
-  it('accepts the exact 200-character boundary for required and optional comments', () => {
+  it('accepts the exact 200-character boundary for required and optional comments', async () => {
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule],
+      declarations: [AddCommentsComponent, TranslateStub],
+      providers: [{
+        provide: MultipageComponentStateService,
+        useValue: { addTojourneyCollection: vi.fn(), getJourneyState: vi.fn(() => null), setJourneyState: vi.fn() }
+      }]
+    }).compileComponents();
+
     for (const optional of [false, true]) {
-      const { component, emitted } = addComments({ optional });
-      component.formGroup.get('flagComments')?.setValue('x'.repeat(200));
+      const fixture = TestBed.createComponent(AddCommentsComponent);
+      fixture.componentInstance.formGroup = new FormGroup({});
+      fixture.componentInstance.optional = optional;
+      fixture.detectChanges();
+      const textarea = fixture.nativeElement.querySelector('textarea#flagComments') as HTMLTextAreaElement;
+      textarea.value = 'x'.repeat(200);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+      fixture.detectChanges();
 
-      component.onNext();
+      expect(fixture.componentInstance.formGroup.get('flagComments')?.value).toHaveLength(200);
+      fixture.componentInstance.onNext();
+      fixture.detectChanges();
 
-      expect(component.errorMessages).toEqual([]);
-      expect(component.flagCommentsCharLimitErrorMessage).toBeNull();
-      expect(emitted).toHaveBeenCalledWith({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_COMMENTS, errorMessages: [] });
+      expect(fixture.componentInstance.errorMessages).toEqual([]);
+      expect(fixture.nativeElement.querySelector('#add-comments-char-limit-error')).toBeNull();
+      fixture.destroy();
     }
   });
 });
