@@ -28399,6 +28399,30 @@
         {
           "lane": "editorUnit",
           "id": "Case flag priority migration contract recurses into nested complex values and safely rejects empty or malformed complex data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity resolves party flag types using the case-type service code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity filters languages in source order and falls back between locales"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity accepts 80 manual characters and rejects 81"
         }
       ],
       "entryPoints": [
@@ -28406,7 +28430,7 @@
         "@hmcts/rpx-xui-core-lib/case/flags-read"
       ],
       "disposition": "redesign",
-      "rationale": "Cross-reference of three Toolkit native specs pinned at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a: select flag type 39 active/2 skipped; search language interpreter 23 active/1 skipped; PVP priority 14 active/0 skipped. Exact source case names are recorded, with only matches to existing required Core contracts marked mapped. No additional Core product/tests are added.",
+      "rationale": "Cross-reference of three Toolkit native specs pinned at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a: select flag type 39 active/2 skipped; search language interpreter 23 active/1 skipped; PVP priority 14 active/0 skipped. Exact source case names are recorded, with exact component-logic matches marked mapped and component-state or validation evidence for rendered interpreter UI scenarios marked partial. No additional Core product/tests are added.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
@@ -28424,8 +28448,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: unmapped active source cases cover radio rendering/selection and output events, comments-optional behavior, party-level lookup, visibility checkbox conditions/value, bilingual title updates and remaining parent/leaf navigation branches. Two upstream cases remain skipped: list-of-values emission and cached-title-on-next.",
-        "SearchLanguageInterpreter: current Core tests do not prove source search-result counts/order for English/Welsh queries, no-results behavior, three-character threshold, manual-language 80-character boundary, all title/fallback variants or sign-language-specific title/hint. The one disabled title/hint source case remains skipped. Manual-entry UI/state is represented only partially by mapped writer-level tests.",
+        "SelectFlagType: remaining gaps cover radio rendering/selection outputs not directly exercised, mandatory/intermediate comment-event variants, bilingual title updates and parent/leaf navigation branches. Two upstream cases remain skipped: list-of-values emission and cached-title-on-next.",
+        "SearchLanguageInterpreter: Core unit evidence covers filter results, locale fallback, no-results state, the three-character threshold and the 80-character validation boundary. These assertions do not prove rendered autocomplete option counts/order, the disabled \"No results found\" option, panel visibility or the displayed boundary error; those source scenarios remain partial. Other gaps include title/fallback variants and sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "PVP priority: current Core tests cover code/status detection, active-flag prioritisation, direct/nested/collection field discovery and basic party prioritisation. They do not prove stable ordering among multiple active or non-active parties, unchanged ordering for single/multi-party no-flag inputs, or all per-party stable-sort cases.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -28449,12 +28473,13 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not display \"Other\" flag type if user is external",
           "status": "mapped",
-          "coreId": "Case flag writer migration contract filters Other from external flag types and restores the root path on Previous"
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should emit to parent if the validation succeeds and a parent flag type is selected",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -28464,7 +28489,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should emit \"flag comments optional\" event to parent if comments for the selected flag type are optional",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -28474,7 +28500,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not emit \"flag comments optional\" event to parent if comments for the selected flag type are mandatory",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -28515,7 +28542,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should retrieve the list of flag types for the specified case type ID",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity resolves party flag types using the case-type service code"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -28575,27 +28603,32 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not display flag visibility checkbox for support request (external user)",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not display flag visibility checkbox for case-level flag",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should display flag visibility checkbox for party-level flag if Case Flags v2.1 is enabled",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not display flag visibility checkbox for party-level flag if Case Flags v2.1 is not enabled",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set the correct FormControl value when the flag visibility checkbox is checked",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -28653,22 +28686,26 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show three languages in the selection panel if \"fre\" (for French) is typed in the language search box",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show \"No results found\" if \"ffr\" is typed in the language search box and the page language selection is English",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show three languages if \"ffr\" is typed in the language search box and the page language selection is Welsh",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show \"No results found\" if \"fre\" is typed in the language search box and the page language selection is Welsh",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
@@ -28683,12 +28720,14 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show \"No results found\" in the selection panel if \"ger\" (for German) is typed in the language search box",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should not show the language selection panel if fewer than three characters are typed in the language search box",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
@@ -28705,12 +28744,14 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show an error message if \"Enter the language manually\" is checked and language entry exceeds 80-character limit",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity accepts 80 manual characters and rejects 81"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should not show an error message if \"Enter the language manually\" is checked and language entry equals 80-character limit",
-          "status": "unmapped"
+          "status": "partial",
+          "coreId": "Case flag interpreter parity accepts 80 manual characters and rejects 81"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",

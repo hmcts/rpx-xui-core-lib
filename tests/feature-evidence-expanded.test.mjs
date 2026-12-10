@@ -852,6 +852,29 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 
+test('Toolkit case-flag selection and interpreter parity registers only directly exercised source assertions', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-selection-native-crosswalk');
+  const expectedContracts = [
+    'Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags',
+    'Case flag selection parity filters Other and enforces party visibility checkbox rules',
+    'Case flag selection parity resolves party flag types using the case-type service code',
+    'Case flag interpreter parity filters languages in source order and falls back between locales',
+    'Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters',
+    'Case flag interpreter parity accepts 80 manual characters and rejects 81'
+  ];
+  const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
+  assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
+  assert.equal(covered.length, 18);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 10);
+  assert.equal(covered.filter(item => item.status === 'partial').length, 8);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 38);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 8);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 30);
+  assert.equal(group.legacy.find(item => item.path.endsWith('select-flag-type.component.spec.ts')).skippedScenarios.length, 2);
+  assert.equal(group.legacy.find(item => item.path.endsWith('search-language-interpreter.component.spec.ts')).skippedScenarios.length, 1);
+});
+
 test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to required Core contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));

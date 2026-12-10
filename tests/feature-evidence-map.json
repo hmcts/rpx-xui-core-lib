@@ -3519,7 +3519,13 @@
           "Case flag data preservation carries a dirty Welsh single-control edit into the Welsh translation field on handoff",
           "Case flag data preservation does not save an untouched Welsh fallback as an English flag comment",
           "Case flag data preservation preserves a Welsh comment when the translation step is re-entered",
-          "Case flag data preservation keeps Welsh comment ownership through update, translation, back and re-entry"
+          "Case flag data preservation keeps Welsh comment ownership through update, translation, back and re-entry",
+          "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags",
+          "Case flag selection parity filters Other and enforces party visibility checkbox rules",
+          "Case flag selection parity resolves party flag types using the case-type service code",
+          "Case flag interpreter parity filters languages in source order and falls back between locales",
+          "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters",
+          "Case flag interpreter parity accepts 80 manual characters and rejects 81"
         ]
       }
     },

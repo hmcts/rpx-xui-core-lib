@@ -2626,5 +2626,11 @@
   "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely",
   "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields",
   "Complex field form binding renders populated compound children in a single table row",
-  "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+  "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix",
+  "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags",
+  "Case flag selection parity filters Other and enforces party visibility checkbox rules",
+  "Case flag selection parity resolves party flag types using the case-type service code",
+  "Case flag interpreter parity filters languages in source order and falls back between locales",
+  "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters",
+  "Case flag interpreter parity accepts 80 manual characters and rejects 81"
 ]
