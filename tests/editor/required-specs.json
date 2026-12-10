@@ -2658,5 +2658,6 @@
   "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing",
   "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden",
   "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries",
-  "Case flag interpreter parity renders an error when no interpreter language is selected"
+  "Case flag interpreter parity renders an error when no interpreter language is selected",
+  "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
 ]

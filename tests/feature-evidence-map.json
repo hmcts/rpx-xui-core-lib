@@ -1600,6 +1600,9 @@
         ],
         "package": [
           "package.search-location-graph"
+        ],
+        "editorUnit": [
+          "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
         ]
       }
     },

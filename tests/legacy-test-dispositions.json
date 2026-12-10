@@ -19751,6 +19751,10 @@
             "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
             "file": "tests/browser/search-location/search-location.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
         }
       ],
       "entryPoints": [
@@ -19758,7 +19762,7 @@
         "@hmcts/rpx-xui-core-lib/reference/locations"
       ],
       "disposition": "redesign",
-      "rationale": "Core unit contracts exercise the public component and collaborators, including the exact five-argument BOOKING_AND_BASE lookup with stored IA and CIVIL locations; Chromium contracts prove the rendered searchable control and selection. This is scenario-level evidence, not one-to-one count or complete file parity. Core intentionally permits digits while the pinned source rejects them, so keyboard parity remains an owner decision.",
+      "rationale": "Core unit contracts prove the public event values, and the registered TestBed contract dispatches a real DOM input event to verify the rendered template updates the control and emits both public outputs. This maps only the three named source scenarios, not the full 22-case source spec. Core intentionally permits digits while the pinned source rejects them, so keyboard parity remains an owner decision.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/search-location/search-location.component.spec.ts",
         "tests/search-location/search-location.test.mjs",
@@ -19772,9 +19776,32 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Direct SearchLocation template input-to-handler wiring remains unproven by an assertion equivalent to the upstream spy tests.",
+        "The remaining source assertions are not all individually crosswalked; the three mapped event scenarios do not establish complete file parity.",
         "The pinned legacy keyboard rules reject digits and several keys and exercise keyCode fallback; Core intentionally allows digits in its rendered browser contract, so the difference requires CommonLib owner acceptance before parity can be claimed.",
         "This scenario cross-reference does not establish exact parity for every assertion in the source spec, real-consumer integration, backend behavior or human accessibility acceptance."
+      ],
+      "caseMappings": [
+        {
+          "sourceScenario": "should emit value from searchTermFormControl when touching the input",
+          "coreIds": [
+            "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
+          ],
+          "status": "mapped"
+        },
+        {
+          "sourceScenario": "should emit locationTermSearchInputChanged when filteredList$ emits",
+          "coreIds": [
+            "input change emits both source events with the entered term"
+          ],
+          "status": "mapped"
+        },
+        {
+          "sourceScenario": "should emit when the location input changes",
+          "coreIds": [
+            "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
+          ],
+          "status": "mapped"
+        }
       ]
     },
     {
