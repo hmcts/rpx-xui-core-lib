@@ -947,8 +947,8 @@
         }
       ],
       "classification": "dependency",
-      "selection": "1.21.1",
-      "decision": "Node-lib PR #370 security floor; Core declares ^1.21.1 to exclude the affected follow-redirects range"
+      "selection": "1.22.0",
+      "decision": "Core dependency updated in merged master PR #304; source consumer floor remains ^1.21.1"
     },
     {
       "name": "class-transformer",
@@ -1940,8 +1940,8 @@
         }
       ],
       "classification": "dependency",
-      "selection": "0.1.14",
-      "decision": "candidate uses Toolkit root cohort 0.1.14; consumer runtime compatibility remains unproven"
+      "selection": "0.2.2",
+      "decision": "Core dependency updated in merged master PR #305; Toolkit runtime compatibility remains unproven"
     },
     {
       "name": "rpx-xui-translation",

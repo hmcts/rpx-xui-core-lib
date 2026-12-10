@@ -29,7 +29,8 @@ test('Core Node metadata and the packed consumer use the current Express minimum
   assert.equal(core.peerDependencies.express, `^${expressMinimum}`);
   assert.equal(core.peerDependenciesMeta.express.optional, true);
   assert.equal(nodeWorkspace.devDependencies.express, core.peerDependencies.express);
-  assert.equal(manifest.dependencies.axios, '1.21.1');
+  assert.equal(manifest.dependencies.axios, '1.22.0');
+  assert.equal(manifest.dependencies['reflect-metadata'], '0.2.2');
   assert.equal(manifest.dependencies.joi, '18.3.2');
 });
 
