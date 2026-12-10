@@ -66,6 +66,46 @@ describe('Case notifier migration contract', () => {
     expect(notifier.cachedCaseView).toBeNull();
   });
 
+  it('leaves basic fields undefined when the case has no fields', () => {
+    const notifier = new CaseNotifier({ getCaseViewV2: () => of({ tabs: [] }) } as never);
+    notifier.cachedCaseView = { tabs: [] } as CaseView;
+
+    notifier.setBasicFields(notifier.cachedCaseView.tabs);
+
+    expect(notifier.cachedCaseView.basicFields).toBeUndefined();
+  });
+
+  it('leaves basic fields undefined when the only tab contains an unrelated field', () => {
+    const notifier = new CaseNotifier({ getCaseViewV2: () => of({ tabs: [] }) } as never);
+    const tabs = [{ id: 'other', fields: [{ id: 'unrelated', value: 'value' }] }];
+    notifier.cachedCaseView = { tabs } as unknown as CaseView;
+
+    notifier.setBasicFields(tabs as never);
+
+    expect(notifier.cachedCaseView.basicFields).toBeUndefined();
+  });
+
+  it('sets case name and a null location when only the case name field exists', () => {
+    const notifier = new CaseNotifier({ getCaseViewV2: () => of({ tabs: [] }) } as never);
+    const tabs = [{ id: 'overview', fields: [{ id: 'caseNameHmctsInternal', value: 'Example case' }] }];
+    notifier.cachedCaseView = { tabs } as unknown as CaseView;
+
+    notifier.setBasicFields(tabs as never);
+
+    expect(notifier.cachedCaseView.basicFields).toEqual({ caseNameHmctsInternal: 'Example case', caseManagementLocation: null });
+  });
+
+  it('sets location and a null case name when only the location field exists', () => {
+    const notifier = new CaseNotifier({ getCaseViewV2: () => of({ tabs: [] }) } as never);
+    const location = { baseLocation: 22 };
+    const tabs = [{ id: 'overview', fields: [{ id: 'caseManagementLocation', value: location }] }];
+    notifier.cachedCaseView = { tabs } as unknown as CaseView;
+
+    notifier.setBasicFields(tabs as never);
+
+    expect(notifier.cachedCaseView.basicFields).toEqual({ caseNameHmctsInternal: null, caseManagementLocation: location });
+  });
+
   it('propagates failed loads without replacing the last case', async () => {
     const error = new Error('case unavailable');
     const notifier = new CaseNotifier({ getCaseViewV2: () => throwError(() => error) } as unknown as ConstructorParameters<typeof CaseNotifier>[0]);

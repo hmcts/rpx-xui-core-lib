@@ -472,6 +472,160 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit case-flag workflow inventory pins eight source specs and accounts for all active and skipped cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-workflow-parity');
+  /** @type {Array<[string, string, number, number]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts', '9dc9d6a2777b44bfadb57ab06109139c228bab6d89b114fbb12af3d60e8305dc', 17, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts', '6570e8e2d0f13c79be58c26e2bc74ec659e2f272f4686799377872e9e6a58bfa', 10, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/manage-case-flags/manage-case-flags.component.spec.ts', '7cacc8ad54ea6f4f669a46db3d9735789327837b553f340ecbb627aed3ee4a46', 19, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts', 'be9f1590cec9c11130af07ca9f0fd87e66058f531c1058f7996bf9bfb8ac8da2', 23, 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-location/select-flag-location.component.spec.ts', '29704cf4e095687b0861f5cf58224b8483db65e3e4a30eb03c40bc0d7e5fc6e1', 9, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts', '94acff45f75400affb40ebb2beb3b32bc6bcea8011ab65f4ca039b9665bdd7c8', 39, 2],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts', '321f23d5e3061c246cfcefa47b84629ec22032ffd873876ffa21a620d340e64d', 7, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-flag-state.service.spec.ts', 'f17e74902ff0d227a6399e144f52df1db7eb20090633034c332695e4f1e5ef8a', 2, 0]
+  ];
+  for (const [path, hash, active, skipped] of expected) {
+    const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group?.legacy.find(item => item.path === path);
+    assert.equal(inventoryRecord?.sourceSpecSha256, hash, `${path}`);
+    assert.equal(inventoryRecord?.disposition, 'mapped', `${path}`);
+    assert.deepEqual(inventoryRecord?.caseInventory, { active, skipped }, `${path}`);
+    assert.equal(source?.sourceSpecSha256, hash, `${path}`);
+    assert.deepEqual(source?.caseInventory, { active, skipped }, `${path}`);
+    assert.equal(source?.scenarios.length, active, `${path}: active source cases named`);
+    assert.equal(source?.caseMappings.length, active, `${path}: active source cases classified`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: scenario mapping order`);
+    assert.equal(source?.skippedScenarios.length, skipped, `${path}: skipped cases retained`);
+  }
+  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
+  assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 119);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 6);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 1);
+  const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
+  const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
+  assert.equal(exactLimitMapping?.status, 'partial');
+  assert.ok(exactLimitMapping?.note.includes('rendered textarea input binding'));
+  const confirmStatusSource = group?.legacy.find(source => source.path.includes('/confirm-flag-status/'));
+  const defaultStatusMappings = confirmStatusSource?.caseMappings.filter(mapping => /default status/.test(mapping.sourceScenario)) ?? [];
+  assert.equal(defaultStatusMappings.length, 2);
+  assert.equal(new Set(defaultStatusMappings.map(mapping => mapping.coreIds[0])).size, 1);
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+  assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
+  assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
+  assert.ok(group?.gaps.some(gap => /119 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
+});
+
+test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-support-parity');
+  /** @type {Array<[string, string, number]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-access-utils/index.spec.ts', '29e33bb4245214d450a68b7eeec935e5d73d6b0812cba9a22e10916aba5e26e8', 16],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-utils/case-edit.utils.spec.ts', '86ab8fe859c232f5bcd03aca8d5e79de2474737a8a20929ee1334cee4dc9f4bf', 10],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/domain/wizard-page.model.spec.ts', 'd3c7018b289e5b01e84ca342885743519155ac87725bc948ac30da4f436963b3', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/wizard-factory.service.spec.ts', '8780a01c880a8473c162f1a4bc7b6e2f8471e06876668af5fc488e439a33b3e1', 1]
+  ];
+  assert.ok(group);
+  assert.equal(group.legacy.length, expected.length);
+  let mappedCount = 0;
+  let partialCount = 0;
+  const partialMappings = [];
+  for (const [path, hash, active] of expected) {
+    const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group.legacy.find(item => item.path === path);
+    assert.equal(inventoryRecord?.disposition, 'mapped', path);
+    assert.equal(inventoryRecord?.sourceSpecSha256, hash, path);
+    assert.deepEqual(inventoryRecord?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.scenarios.length, active, `${path}: source scenarios inventoried`);
+    assert.equal(source?.caseMappings.length, active, `${path}: case mappings inventoried`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: mappings preserve source scenario order`);
+    for (const mapping of source?.caseMappings ?? []) {
+      assert.ok(['mapped', 'partial'].includes(mapping.status), `${path}: ${mapping.sourceScenario}`);
+      assert.ok(mapping.coreIds.length > 0, `${path}: ${mapping.sourceScenario} has a Core contract`);
+      for (const id of mapping.coreIds) assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${path}: unknown group contract ${id}`);
+      mappedCount += Number(mapping.status === 'mapped');
+      partialCount += Number(mapping.status === 'partial');
+      if (mapping.status === 'partial') partialMappings.push(mapping);
+    }
+  }
+  assert.equal(mappedCount, 29);
+  assert.equal(partialCount, 1);
+  assert.equal(partialMappings[0]?.sourceScenario, 'should note edit ASCII characters');
+  assert.match(partialMappings[0]?.note ?? '', /pinned Toolkit implementation/);
+  assert.match(partialMappings[0]?.note ?? '', /Core replaces ampersand with &#38;/);
+  assert.equal(group.core.length, 30);
+  for (const contract of group.core) {
+    assert.ok(contracts.editorUnit.required.includes(contract.id), `not required: ${contract.id}`);
+    assert.ok(requiredSpecs.includes(contract.id), `not registered in editor required specs: ${contract.id}`);
+  }
+  assert.ok(group.gaps.some(gap => /only beginTime/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Pinned Toolkit CaseEditUtils preserves the ampersand/.test(gap)));
+  assert.ok(group.gaps.some(gap => /consumer wiring/.test(gap)));
+});
+
+test('Toolkit payment field adapters map both pinned source inventories to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-payment-field-adapter-parity');
+  /** @type {Array<[string, string, number, string[]]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts', '3f1e3e29b34561ea3669b0581d81dee4be3ddedf776ecb5d6128dbeeaab2837d', 7, [
+      'should render Payments web component',
+      'Returns correct base url',
+      'returns correct bulkscan url',
+      'returns correct refunds url',
+      'returns correct notification url',
+      'returns empty roles when not initialized',
+      'returns empty email when not initialized'
+    ]],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts', '097e1376f538175027f0a59e3cec0ec6f76586056adc69db004808d3d7141129', 5, [
+      'Returns correct base url',
+      'returns correct bulkscan url',
+      'returns correct refunds url',
+      'returns empty roles when not initialized',
+      'returns empty email when not initialized'
+    ]]
+  ];
+  assert.ok(group);
+  assert.equal(group.legacy.length, 2);
+  let mappedCount = 0;
+  for (const [path, hash, active, scenarios] of expected) {
+    const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group.legacy.find(item => item.path === path);
+    assert.equal(inventoryRecord?.disposition, 'mapped', path);
+    assert.equal(inventoryRecord?.sourceSpecSha256, hash, path);
+    assert.deepEqual(inventoryRecord?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.scenarios.length, active, `${path}: source scenarios inventoried`);
+    assert.deepEqual(source?.scenarios, scenarios, `${path}: exact pinned source scenario titles`);
+    assert.equal(source?.caseMappings.length, active, `${path}: case mappings inventoried`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: mapping order matches source order`);
+    for (const mapping of source?.caseMappings ?? []) {
+      assert.equal(mapping.status, 'mapped', `${path}: ${mapping.sourceScenario}`);
+      assert.equal(mapping.coreIds.length, 1, `${path}: ${mapping.sourceScenario} has one direct Core contract`);
+      const id = mapping.coreIds[0];
+      assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${path}: unknown group contract ${id}`);
+      assert.ok(contracts.editorUnit.required.includes(id), `${path}: contract not required ${id}`);
+      assert.ok(requiredSpecs.includes(id), `${path}: contract not registered ${id}`);
+      mappedCount++;
+    }
+  }
+  assert.equal(mappedCount, 12);
+  assert.equal(group.core.length, 14, '12 source mappings plus existing supporting WaysToPay contracts');
+  assert.ok(group.core.every(contract => contracts.editorUnit.required.includes(contract.id)));
+  assert.ok(group.gaps.some(gap => /payment library integration/.test(gap)));
+});
+
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [
@@ -490,6 +644,129 @@ test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts a
     assert.ok(group?.core.length, `${id}: Core evidence links`);
     assert.ok(group?.gaps.length, `${id}: scope limitations remain explicit`);
   }
+});
+
+test('Toolkit CasesService and CaseNotifier inventories pin every source title, skip and direct Core mapping', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const casesPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/cases.service.spec.ts';
+  const notifierPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case.notifier.spec.ts';
+  const expected = [
+    {
+      groupId: 'toolkit-cases-service-parity',
+      path: casesPath,
+      hash: '043919037ed9d1b572450544af5419a9f7d647db09c8b0d9343fd537d0157aee',
+      active: [
+        'should use HttpService::get with correct url',
+        'should retrieve case from server',
+        'should set error when error is thrown',
+        'should register loading token when called',
+        'should unregister loading token when finished',
+        'should retrieve case from server',
+        'should set error when error is thrown',
+        'should register loading token when called',
+        'should unregister loading token when finished',
+        'should use HttpService::get with correct url for create case',
+        'should use HttpService::get with correct url for create event',
+        'should use HttpService::get with correct url for DRAFTS',
+        'should retrieve event trigger from server by case id',
+        'should retrieve event trigger from server by case type id',
+        'should set error when error is thrown',
+        'should use HttpService::post with correct url',
+        'should create event on server',
+        'should set error when error is thrown',
+        'should use HttpService::post with correct url',
+        'should validate case on server',
+        'should set error when error is thrown',
+        'should use HttpService::post with correct url',
+        'should create case on server',
+        'should set error when error is thrown',
+        'should use HttpService::get with correct url',
+        'should retrieve document list from server',
+        'should set error when error is thrown',
+        'should make an api call',
+        'should throw an error when userInfo not present',
+        'should make an api call',
+        'should throw an error when userInfo not present',
+        'should get court name',
+        'should update challenged access request',
+        'should update specific access request'
+      ],
+      skipped: ['should use HttpService::get with correct url'],
+      totalMappings: 34,
+      mappedMappings: 34,
+      partialMappings: 0
+    },
+    {
+      groupId: 'toolkit-case-notifier-refresh-recovery',
+      path: notifierPath,
+      hash: '0a754a24ebc7a7bc376e131f0194b781998a3ad3b62535b85d044dff8c710e47',
+      active: [
+        'should be empty when cached case is removed',
+        'should be empty when fields are not available',
+        'should be empty when other tabs and fields are available',
+        'should have basic details when tabs are available',
+        'should have Case Name basic details when caseNameHmctsInternal field is available',
+        'should have location basic details when caseManagementLocation field is available'
+      ],
+      skipped: ['should call getCaseV2 on refresh'],
+      totalMappings: 6,
+      mappedMappings: 5,
+      partialMappings: 1
+    }
+  ];
+  for (const sourceExpectation of expected) {
+    const group = ledger.groups.find(item => item.id === sourceExpectation.groupId);
+    const source = group?.legacy.find(item => item.path === sourceExpectation.path);
+    const inventory = ledger.sources.toolkit.testFiles.find(item => item.path === sourceExpectation.path);
+    assert.equal(inventory?.disposition, 'mapped', sourceExpectation.path);
+    assert.equal(inventory?.sourceSpecSha256, sourceExpectation.hash, sourceExpectation.path);
+    assert.deepEqual(inventory?.caseInventory, { active: sourceExpectation.totalMappings, skipped: 1 }, sourceExpectation.path);
+    assert.equal(source?.sourceSpecSha256, sourceExpectation.hash, sourceExpectation.path);
+    assert.deepEqual(source?.caseInventory, { active: sourceExpectation.totalMappings, skipped: 1 }, sourceExpectation.path);
+    assert.deepEqual(source?.scenarios, sourceExpectation.active, `${sourceExpectation.path}: exact active source titles`);
+    assert.deepEqual(source?.skippedScenarios, sourceExpectation.skipped, `${sourceExpectation.path}: exact skipped source titles`);
+    assert.equal(source?.caseMappings.length, sourceExpectation.totalMappings, sourceExpectation.path);
+    assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), sourceExpectation.active, `${sourceExpectation.path}: mapping order`);
+    let mappedCount = 0;
+    let partialCount = 0;
+    for (const mapping of source?.caseMappings ?? []) {
+      assert.ok(['mapped', 'partial'].includes(mapping.status), `${sourceExpectation.path}: ${mapping.sourceScenario}`);
+      if (mapping.status === 'mapped') mappedCount++;
+      if (mapping.status === 'partial') {
+        partialCount++;
+        assert.match(mapping.note, /never pushes caseTab2 into cachedCaseView\.tabs/);
+      }
+      assert.equal(mapping.coreIds.length, 1, `${sourceExpectation.path}: one directly proven Core contract`);
+      const id = mapping.coreIds[0];
+      assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${sourceExpectation.path}: missing group contract ${id}`);
+      assert.ok(contracts.editorUnit.required.includes(id), `${sourceExpectation.path}: missing required contract ${id}`);
+      assert.ok(requiredSpecs.includes(id), `${sourceExpectation.path}: missing registered contract ${id}`);
+    }
+    assert.equal(mappedCount, sourceExpectation.mappedMappings, `${sourceExpectation.path}: mapped source cases`);
+    assert.equal(partialCount, sourceExpectation.partialMappings, `${sourceExpectation.path}: partial source cases`);
+  }
+  const notifierGroup = ledger.groups.find(item => item.id === 'toolkit-case-notifier-refresh-recovery');
+  assert.ok(notifierGroup?.gaps.some(gap => /consuming application integration, package adoption, release approval and human acceptance remain open/.test(gap)));
+  const notifierSource = notifierGroup?.legacy.find(item => item.path === notifierPath);
+  assert.deepEqual(notifierSource?.caseMappings.map(mapping => mapping.coreIds[0]), [
+    'Case notifier migration contract refreshes the cached case and emits its basic fields',
+    'Case notifier migration contract leaves basic fields undefined when the case has no fields',
+    'Case notifier migration contract leaves basic fields undefined when the only tab contains an unrelated field',
+    'Case notifier migration contract refreshes the cached case and emits its basic fields',
+    'Case notifier migration contract sets case name and a null location when only the case name field exists',
+    'Case notifier migration contract sets location and a null case name when only the location field exists'
+  ]);
+  const casesGroup = ledger.groups.find(item => item.id === 'toolkit-cases-service-parity');
+  assert.ok(casesGroup?.gaps.some(gap => /getCaseViewV2 URL assertion/.test(gap)));
+  assert.ok(casesGroup?.gaps.some(gap => /Consumer integration, package adoption, release approval and human acceptance remain open/.test(gap)));
+  const casesSource = casesGroup?.legacy.find(item => item.path === casesPath);
+  assert.deepEqual(casesSource?.caseMappings.slice(9, 12).map(mapping => mapping.coreIds[0]), [
+    'Notifier CasesService behavior selects the true ignore-warning event-trigger request for case type with Toolkit headers',
+    'Notifier CasesService behavior selects the true ignore-warning event-trigger request for existing case with Toolkit headers',
+    'Notifier CasesService behavior selects the true ignore-warning event-trigger request for draft case with Toolkit headers'
+  ]);
 });
 
 test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
@@ -677,4 +954,40 @@ test('Toolkit case creation pins all active source scenarios to the rendered Cor
   assert.ok(group?.gaps.some(gap => /consumer migration, backend behavior, release and human acceptance/.test(gap)));
   assert.ok(group?.core.every(item => inventory.editorDrivers.required.some(required =>
     required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
+});
+
+test('Toolkit dialog source scenarios map to required Core dialog outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  /** @type {Array<[string, string, number]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/delete-or-cancel-dialog/delete-or-cancel-dialog.component.spec.ts', 'ff46b38214cf9932040202358744092b63b564ef4b7943509d1bff236062b829', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/document-dialog/document-dialog.component.spec.ts', '085405b040597749c8dcef9b386ddaee832f82b8361bed2b5b43ac71707557f0', 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/remove-dialog/remove-dialog.component.spec.ts', 'ca6057f9526a079f557cf99361d9a83be27a17b35a49d7ef6ca027a63eb7fa40', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/save-or-discard-dialog/save-or-discard-dialog.component.spec.ts', 'fa52bbc43f1f7b55f5a1a1c530f8de013c25644911458b2d079689107d866453', 3]
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-dialog-action-results-parity');
+  for (const [path, sha256, active] of expected) {
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const mapped = group?.legacy.find(item => item.path === path);
+    assert.equal(source?.disposition, 'mapped', path);
+    assert.equal(source?.sourceSpecSha256, sha256, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(mapped?.sourceSpecSha256, sha256, path);
+    assert.deepEqual(mapped?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(mapped?.scenarios.length, active, `${path}: all active source scenarios are named`);
+    assert.deepEqual(mapped?.caseMappings.map(item => item.sourceScenario), mapped?.scenarios, `${path}: all scenarios are mapped in order`);
+    for (const mappingCase of mapped?.caseMappings ?? []) {
+      assert.ok(mappingCase.coreIds.length > 0, `${path}/${mappingCase.sourceScenario}: Core outcome is required`);
+      for (const coreId of mappingCase.coreIds) {
+        const core = group?.core.find(item => item.id.projectName === coreId.projectName && item.id.title === coreId.title && item.id.file === coreId.file);
+        assert.ok(core, `${path}/${mappingCase.sourceScenario}: Core contract appears in the group`);
+        assert.ok(inventory.editorDrivers.required.some(item => item.projectName === coreId.projectName && item.title === coreId.title && item.file === coreId.file), `${path}/${mappingCase.sourceScenario}: Core contract is required`);
+      }
+    }
+  }
+  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 10);
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Delete')));
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Remove')));
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Save')));
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Discard')));
 });
