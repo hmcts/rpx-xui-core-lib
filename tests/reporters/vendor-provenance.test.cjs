@@ -37,10 +37,19 @@ test('vendored reporter rejects archive paths outside its trusted input and outp
   assert.match(output.stderr, /Output path must be inside the temporary directory/);
 });
 
-test('vendored reporter accepts its documented /tmp output path on macOS', () => {
-  const result = spawnSync('python3', ['-c', "import importlib.util, sys; sys.dont_write_bytecode = True; from pathlib import Path; s=importlib.util.spec_from_file_location('vendor', 'tests/reporters/vendor-odhin.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.resolve_output_path('/tmp/odhin-core.tgz'))"], { cwd: root, encoding: 'utf8' });
+test('vendored reporter accepts its documented private mktemp output directory', t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'odhin-private-output-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const output = path.join(fixture, 'odhin-core.tgz');
+  const result = spawnSync('python3', ['-c', "import importlib.util, sys; sys.dont_write_bytecode = True; from pathlib import Path; s=importlib.util.spec_from_file_location('vendor', 'tests/reporters/vendor-odhin.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); print(m.resolve_output_path(sys.argv[1]))", output], { cwd: root, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.trim(), path.join(fs.realpathSync('/tmp'), 'odhin-core.tgz'));
+  assert.equal(result.stdout.trim(), path.join(fs.realpathSync(fixture), 'odhin-core.tgz'));
+});
+
+test('vendored reporter rejects output directly inside a public temporary directory', () => {
+  const result = spawnSync('python3', ['-c', "import importlib.util, sys; sys.dont_write_bytecode = True; s=importlib.util.spec_from_file_location('vendor', 'tests/reporters/vendor-odhin.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.resolve_output_path('/tmp/odhin-core.tgz')"], { cwd: root, encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Output directory must not be group- or world-writable/);
 });
 
 test('vendored reporter rejects an output inside the repository even when it is under the temp root', () => {

@@ -115,13 +115,13 @@ def resolve_output_path(value):
         parent = path.parent.resolve(strict=True)
     except OSError as error:
         raise ValueError('Output path must be inside the temporary directory') from error
+    if parent.stat().st_mode & 0o022:
+        raise ValueError('Output directory must not be group- or world-writable')
     temporary_root = Path(tempfile.gettempdir()).resolve()
-    posix_temporary_root = Path('/tmp').resolve()
     repository_root = ROOT.resolve()
     in_python_temp = parent == temporary_root or temporary_root in parent.parents
-    in_posix_temp = parent == posix_temporary_root
     in_repository = parent == repository_root or repository_root in parent.parents
-    if in_repository or (not in_python_temp and not in_posix_temp):
+    if in_repository or not in_python_temp:
         raise ValueError('Output path must be inside the temporary directory')
     resolved = parent / path.name
     if resolved.is_symlink():
