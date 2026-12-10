@@ -472,6 +472,53 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit case-flag workflow inventory pins eight source specs and accounts for all active and skipped cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-workflow-parity');
+  /** @type {Array<[string, string, number, number]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts', '9dc9d6a2777b44bfadb57ab06109139c228bab6d89b114fbb12af3d60e8305dc', 17, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts', '6570e8e2d0f13c79be58c26e2bc74ec659e2f272f4686799377872e9e6a58bfa', 10, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/manage-case-flags/manage-case-flags.component.spec.ts', '7cacc8ad54ea6f4f669a46db3d9735789327837b553f340ecbb627aed3ee4a46', 19, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts', 'be9f1590cec9c11130af07ca9f0fd87e66058f531c1058f7996bf9bfb8ac8da2', 23, 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-location/select-flag-location.component.spec.ts', '29704cf4e095687b0861f5cf58224b8483db65e3e4a30eb03c40bc0d7e5fc6e1', 9, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts', '94acff45f75400affb40ebb2beb3b32bc6bcea8011ab65f4ca039b9665bdd7c8', 39, 2],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component.spec.ts', '321f23d5e3061c246cfcefa47b84629ec22032ffd873876ffa21a620d340e64d', 7, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-flag-state.service.spec.ts', 'f17e74902ff0d227a6399e144f52df1db7eb20090633034c332695e4f1e5ef8a', 2, 0]
+  ];
+  for (const [path, hash, active, skipped] of expected) {
+    const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group?.legacy.find(item => item.path === path);
+    assert.equal(inventoryRecord?.sourceSpecSha256, hash, `${path}`);
+    assert.equal(inventoryRecord?.disposition, 'mapped', `${path}`);
+    assert.deepEqual(inventoryRecord?.caseInventory, { active, skipped }, `${path}`);
+    assert.equal(source?.sourceSpecSha256, hash, `${path}`);
+    assert.deepEqual(source?.caseInventory, { active, skipped }, `${path}`);
+    assert.equal(source?.scenarios.length, active, `${path}: active source cases named`);
+    assert.equal(source?.caseMappings.length, active, `${path}: active source cases classified`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: scenario mapping order`);
+    assert.equal(source?.skippedScenarios.length, skipped, `${path}: skipped cases retained`);
+  }
+  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
+  assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 119);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 6);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 1);
+  const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
+  const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
+  assert.equal(exactLimitMapping?.status, 'partial');
+  assert.ok(exactLimitMapping?.note.includes('rendered textarea input binding'));
+  const confirmStatusSource = group?.legacy.find(source => source.path.includes('/confirm-flag-status/'));
+  const defaultStatusMappings = confirmStatusSource?.caseMappings.filter(mapping => /default status/.test(mapping.sourceScenario)) ?? [];
+  assert.equal(defaultStatusMappings.length, 2);
+  assert.equal(new Set(defaultStatusMappings.map(mapping => mapping.coreIds[0])).size, 1);
+  assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+  assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
+  assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
+  assert.ok(group?.gaps.some(gap => /119 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
+});
+
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

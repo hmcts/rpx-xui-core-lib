@@ -77,4 +77,17 @@ describe('Case flag comments entry contracts', () => {
       title: '', description: AddCommentsErrorMessage.FLAG_COMMENTS_CHAR_LIMIT_EXCEEDED, fieldId: 'flagComments'
     }]);
   });
+
+  it('accepts the exact 200-character boundary for required and optional comments', () => {
+    for (const optional of [false, true]) {
+      const { component, emitted } = addComments({ optional });
+      component.formGroup.get('flagComments')?.setValue('x'.repeat(200));
+
+      component.onNext();
+
+      expect(component.errorMessages).toEqual([]);
+      expect(component.flagCommentsCharLimitErrorMessage).toBeNull();
+      expect(emitted).toHaveBeenCalledWith({ currentCaseFlagFieldState: CaseFlagFieldState.FLAG_COMMENTS, errorMessages: [] });
+    }
+  });
 });

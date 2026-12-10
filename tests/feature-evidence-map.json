@@ -6779,6 +6779,19 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Case flag writer: Toolkit workflow parity",
+      "contracts": {
+        "editorUnit": [
+          "Case flag comments entry contracts accepts the exact 200-character boundary for required and optional comments",
+          "Case flag status confirmation contracts preselects the Requested or Active workflow status",
+          "Case flag status confirmation contracts requires a reason for Not approved",
+          "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
+          "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
+          "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses"
+        ]
+      }
     }
   ],
   "suiteGroups": [

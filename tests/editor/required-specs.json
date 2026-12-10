@@ -2454,5 +2454,11 @@
   "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
   "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
   "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
-  "UserDetails component migration contract forwards the exact original user once from each rendered action"
+  "UserDetails component migration contract forwards the exact original user once from each rendered action",
+  "Case flag comments entry contracts accepts the exact 200-character boundary for required and optional comments",
+  "Case flag status confirmation contracts preselects the Requested or Active workflow status",
+  "Case flag status confirmation contracts requires a reason for Not approved",
+  "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
+  "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
+  "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses"
 ]
