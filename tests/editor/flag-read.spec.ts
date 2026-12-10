@@ -185,6 +185,7 @@ describe('Case flag summary migration contract', () => {
       [CaseFlagDisplayContextParameter.UPDATE, false, false, false, false],
       [CaseFlagDisplayContextParameter.UPDATE_2_POINT_1, false, false, true, true],
       [CaseFlagDisplayContextParameter.UPDATE_EXTERNAL, false, true, false, false],
+      ['', false, false, false, false],
       ['unsupported-context', false, false, false, false]
     ] as const;
 
