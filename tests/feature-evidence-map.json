@@ -5483,6 +5483,7 @@
           "Scoped field read resolution discards an older delayed read when a surviving table cell receives another field",
           "Scoped field read resolution forwards an active rejected read and ignores a rejection after disposal",
           "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor",
+          "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments",
           "Search result data transport keeps classic search GET filters and releases its loading token on response",
           "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error",
           "Search result table accessibility moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter false",

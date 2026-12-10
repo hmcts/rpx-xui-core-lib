@@ -2886,8 +2886,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Four constructor-selection scenarios are crosswalked in the Core registry contract. The remaining 52 active source cases are not mapped yet; file-level parity is unassessed.",
+          "sourceSpecSha256": "85f95c2facb1c8c174cf27e2694b0b8f9f1bfaaea580ba69f28c66ead1cb3779",
+          "caseInventory": {
+            "active": 56,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
@@ -33475,6 +33480,83 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "This direct pipe mapping does not prove rendered palette behavior or consuming-application adoption."
+      ]
+    },
+    {
+      "id": "toolkit-palette-registry-source-cases",
+      "family": "toolkit",
+      "contract": "Core palette constructor selection matches pinned Toolkit null field and exact launcher source cases.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "85f95c2facb1c8c174cf27e2694b0b8f9f1bfaaea580ba69f28c66ead1cb3779",
+          "caseInventory": {
+            "active": 56,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should get UnsupportedField component class for unknown input",
+            "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
+            "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
+            "should get UnsupportedFieldComponent component class for ComponentLauncher field with unknown argument"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should get UnsupportedField component class for unknown input",
+              "coreIds": [
+                "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
+              "coreIds": [
+                "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
+              "coreIds": [
+                "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get UnsupportedFieldComponent component class for ComponentLauncher field with unknown argument",
+              "coreIds": [
+                "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core registry contract proves the exact null field, CREATE LinkedCases and unknown abc launcher cases from the pinned Toolkit suite. Other constructor mappings exist in the broader Core registry test but have not yet been case-level crosswalked to this source file.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts",
+        "tests/editor/search-read-registry.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit source maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Only 4 of 56 active source scenarios are explicitly crosswalked here; 52 remain unassessed.",
+        "Toolkit owner and consumer acceptance remain pending."
       ]
     }
   ]

@@ -9,6 +9,10 @@ function field(type: string, id: string = type, display?: string): CaseField {
   return Object.assign(new CaseField(), { field_type: { type, id }, display_context_parameter: display });
 }
 
+function fieldWithNullableType(type: string | null, id = 'AnID'): CaseField {
+  return Object.assign(new CaseField(), { field_type: { type, id } });
+}
+
 describe('Search and editor field registry', () => {
   it('retains every scalar, complex, launcher and unsupported read and write constructor', async () => {
     const cases: [CaseField, Type<unknown>, Type<unknown>][] = [
@@ -73,5 +77,20 @@ describe('Search and editor field registry', () => {
       expect(readFieldKind(definition)).toBe('unsupported');
       expect(registry.getFieldComponentClass(definition, true)).toBe(palette.UnsupportedFieldComponent);
     }
+  });
+
+  it('matches Toolkit palette source cases for null field types and exact launcher arguments', () => {
+    const registry = new palette.PaletteService();
+    const unsupported = fieldWithNullableType(null);
+    expect(registry.getFieldComponentClass(unsupported, false)).toBe(palette.UnsupportedFieldComponent);
+    expect(registry.getFieldComponentClass(unsupported, true)).toBe(palette.UnsupportedFieldComponent);
+
+    const linkedCasesCreate = field('ComponentLauncher', '', '#ARGUMENT(CREATE,LinkedCases)');
+    expect(registry.getFieldComponentClass(linkedCasesCreate, false)).toBe(palette.ReadLinkedCasesFieldComponent);
+    expect(registry.getFieldComponentClass(linkedCasesCreate, true)).toBe(palette.WriteLinkedCasesFieldComponent);
+
+    const unknownLauncher = field('ComponentLauncher', '', '#ARGUMENT(abc)');
+    expect(registry.getFieldComponentClass(unknownLauncher, false)).toBe(palette.UnsupportedFieldComponent);
+    expect(registry.getFieldComponentClass(unknownLauncher, true)).toBe(palette.UnsupportedFieldComponent);
   });
 });
