@@ -6638,7 +6638,13 @@
       "Case viewer access request source parity Specific access request source parity follows its rendered Cancel link",
       "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted",
       "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments",
-      "Case history display migration contract emits the clicked event ID from a rendered timeline link"
+      "Case history display migration contract emits the clicked event ID from a rendered timeline link",
+      "Read field filtering migration contract Core read field pipe retains empty labels only when requested and keeps always-null viewer fields",
+      "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context",
+      "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely",
+      "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields",
+      "Complex field form binding renders populated compound children in a single table row",
+      "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
     ]
   },
   "cookieBannerUnit": {

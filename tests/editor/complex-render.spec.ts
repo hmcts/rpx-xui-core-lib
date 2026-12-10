@@ -19,7 +19,9 @@ import { CaseField } from '../../projects/core-lib/case/editor-source/lib/shared
 export const registered = true;
 @Component({ selector: 'ccd-field-read', template: '', standalone: false })
 class FieldStub { @Input() caseField: unknown; @Input() context: unknown; @Input() caseFields: unknown; @Input() topLevelFormGroup: unknown; @Input() idPrefix: unknown; }
-@Pipe({ name: 'ccdIsCompound', standalone: false }) class CompoundStub implements PipeTransform { transform() { return false; } }
+@Pipe({ name: 'ccdIsCompound', standalone: false }) class CompoundStub implements PipeTransform {
+  transform(field: CaseField) { return ['Complex', 'Collection'].includes(field.field_type?.type); }
+}
 @Pipe({ name: 'rpxTranslate', standalone: false }) class TranslationStub implements PipeTransform { transform(value: string) { return value; } }
 
 function configureComplexFieldTest() {
@@ -79,6 +81,100 @@ describe('Complex field form binding', () => {
       ['first', 'Ada', PaletteContext.CHECK_YOUR_ANSWER],
       ['last', 'Example', PaletteContext.CHECK_YOUR_ANSWER]
     ]);
+  });
+
+  it('renders populated table rows in source order, omits empty rows, and passes context to child fields', async () => {
+    await configureComplexFieldTest();
+    const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);
+    const child = (id: string, label: string, value: string | null) => Object.assign(new CaseField(), {
+      id, label, value, field_type: { id: 'Text', type: 'Text' }
+    });
+    const parent = Object.assign(new CaseField(), {
+      id: 'parent', label: 'Person', value: { first: 'Ada', last: 'Lovelace', empty: '' },
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [
+        child('first', 'First name', 'Ada'), child('last', 'Last name', 'Lovelace'), child('empty', 'Empty', '')
+      ] }
+    });
+    fixture.componentRef.setInput('caseField', parent);
+    fixture.componentRef.setInput('caseFields', [parent]);
+    fixture.componentRef.setInput('context', PaletteContext.CHECK_YOUR_ANSWER);
+    const root = new FormGroup({ data: new FormGroup({}) });
+    fixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(Array.from(element.querySelectorAll('tr.complex-panel-simple-field th'), header => header.textContent?.trim()))
+      .toEqual(['First name', 'Last name']);
+    expect(fixture.debugElement.queryAll(By.directive(FieldStub)).map(debugElement => {
+      const rendered = debugElement.componentInstance as FieldStub;
+      return [(rendered.caseField as CaseField).id, (rendered.caseField as CaseField).value, rendered.context];
+    })).toEqual([
+      ['first', 'Ada', PaletteContext.CHECK_YOUR_ANSWER],
+      ['last', 'Lovelace', PaletteContext.CHECK_YOUR_ANSWER]
+    ]);
+
+    const hydratedParent = Object.assign(new CaseField(), {
+      id: 'parent', label: 'Person', value: { first: 'Ada', last: 'Lovelace', empty: '' },
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [
+        child('first', 'First name', null), child('last', 'Last name', null), child('empty', 'Empty', null)
+      ] }
+    });
+    fixture.componentRef.setInput('caseField', hydratedParent);
+    fixture.componentRef.setInput('caseFields', [hydratedParent]);
+    fixture.detectChanges();
+
+    expect(Array.from(element.querySelectorAll('tr.complex-panel-simple-field th'), header => header.textContent?.trim()))
+      .toEqual(['First name', 'Last name']);
+    expect(fixture.debugElement.queryAll(By.directive(FieldStub)).map(debugElement => {
+      const rendered = debugElement.componentInstance as FieldStub;
+      return [(rendered.caseField as CaseField).id, (rendered.caseField as CaseField).value, rendered.context];
+    })).toEqual([
+      ['first', 'Ada', PaletteContext.CHECK_YOUR_ANSWER],
+      ['last', 'Lovelace', PaletteContext.CHECK_YOUR_ANSWER]
+    ]);
+  });
+
+  it('renders populated compound children in a single table row', async () => {
+    await configureComplexFieldTest();
+    const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);
+    const leaf = Object.assign(new CaseField(), {
+      id: 'street', label: 'Street', value: 'High Street', field_type: { id: 'Text', type: 'Text' }
+    });
+    const address = Object.assign(new CaseField(), {
+      id: 'address', label: 'Address', value: { street: 'High Street' },
+      field_type: { id: 'Address', type: 'Complex', complex_fields: [leaf] }
+    });
+    const parent = Object.assign(new CaseField(), {
+      id: 'parent', label: 'Person', value: { address: address.value },
+      field_type: { id: 'Complex', type: 'Complex', complex_fields: [address] }
+    });
+    fixture.componentRef.setInput('caseField', parent);
+    fixture.componentRef.setInput('context', PaletteContext.CHECK_YOUR_ANSWER);
+    const root = new FormGroup({ data: new FormGroup({}) });
+    fixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('tr.complex-panel-compound-field')).toHaveLength(1);
+    const rendered = fixture.debugElement.query(By.directive(FieldStub)).componentInstance as FieldStub;
+    expect((rendered.caseField as CaseField).id).toBe('address');
+    expect(rendered.context).toBe(PaletteContext.CHECK_YOUR_ANSWER);
+  });
+
+  it('keeps the complex title when the table has no child rows and builds its dummy path from the id prefix', async () => {
+    await configureComplexFieldTest();
+    const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);
+    fixture.componentRef.setInput('caseField', Object.assign(new CaseField(), {
+      id: 'parent', label: 'Person', value: {}, field_type: { id: 'Complex', type: 'Complex', complex_fields: [] }
+    }));
+    fixture.componentRef.setInput('idPrefix', 'claim_0');
+    const root = new FormGroup({ data: new FormGroup({}) });
+    fixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.complex-panel-title')?.textContent).toContain('Person');
+    expect(element.querySelectorAll('tbody tr')).toHaveLength(0);
+    expect(fixture.componentInstance.path).toBe('parent_claim_0value');
   });
 
   it('keeps the original raw label intact when expansion exceeds the text limit', async () => {

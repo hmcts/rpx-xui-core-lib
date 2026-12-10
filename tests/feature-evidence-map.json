@@ -3297,7 +3297,13 @@
           "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden",
           "Toolkit simple writer palette source parity Text registers a new control with the saved field value",
           "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible",
-          "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
+          "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control",
+          "Read field filtering migration contract Core read field pipe retains empty labels only when requested and keeps always-null viewer fields",
+          "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context",
+          "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely",
+          "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields",
+          "Complex field form binding renders populated compound children in a single table row",
+          "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
         ]
       }
     },

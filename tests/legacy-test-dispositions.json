@@ -26010,9 +26010,11 @@
             },
             {
               "sourceScenario": "retains null CasePaymentHistoryViewer fields when keepEmpty is true",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe retains empty labels only when requested and keeps always-null viewer fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "retains null CasePaymentHistoryViewer fields even when keepEmpty is false",
@@ -26032,15 +26034,19 @@
             },
             {
               "sourceScenario": "retains Label fields without a label when keepEmpty is true",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe retains empty labels only when requested and keeps always-null viewer fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "filters out Label fields without a label when keepEmpty is false",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe retains empty labels only when requested and keeps always-null viewer fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "hides the parent if children are not defined",
@@ -26082,65 +26088,83 @@
             },
             {
               "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field even Formgroup passed",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field even Formgroup passed with idPrefix passed as empty string",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should evaluate showcondition and set the hidden property of field to false when value match within complex field even Formgroup passed with idPrefix passed as empty string",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should use the collection item parent value when it is available",
               "coreIds": [
-                "Read field filtering migration contract removes a collection parent prefix before evaluating a read-only row condition"
+                "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
               ],
-              "status": "partial",
-              "note": "Core resolves a prefixed condition using the enclosing collection row. The exact standalone parent-value fixture is not repeated."
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should merge collection item parent value with current complex values for show conditions",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should fall back to the complex values when the collection item parent value is blank",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should walk ancestors and return undefined when there is no collection ancestor",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should fall back to the complex values when the collection item lookup returns empty object",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should evaluate showcondition and set the hidden property of field to false when value match with MetaData field",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match with MetaData field",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should remove dynamic list field if its value is null",
@@ -26359,15 +26383,19 @@
           "caseMappings": [
             {
               "sourceScenario": "should render a panel with a header for the complex type",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type (source line 191)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should render the legal adviser label alongside a nested StaffUser value",
@@ -26377,27 +26405,35 @@
             },
             {
               "sourceScenario": "should render a table with a row containing 1 column for each compound type",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding renders populated compound children in a single table row"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should NOT render fields with empty value (source line 281)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should only render title when no fields",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should pass context down to child fields",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should interpolate child field labels from top-level form values",
@@ -26409,9 +26445,11 @@
             },
             {
               "sourceScenario": "should set the dummy path for child fields correctly",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should show child fields based on show conditions",
@@ -26421,15 +26459,19 @@
             },
             {
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type (source line 614)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             },
             {
               "sourceScenario": "should NOT render fields with empty value (source line 652)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields"
+              ],
+              "status": "mapped",
+              "note": "Direct Core assertion now exercises this pinned Toolkit scenario."
             }
           ]
         },
@@ -26651,6 +26693,30 @@
         {
           "lane": "editorUnit",
           "id": "CYA label filtering removes label fields from complex values and nested collections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe retains empty labels only when requested and keeps always-null viewer fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding renders populated compound children in a single table row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
         }
       ],
       "entryPoints": [
