@@ -22285,27 +22285,35 @@
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" if comments are mandatory but none have been entered",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts asks for a comment on a required internal flag and reports the field for correction"
+              ],
+              "status": "mapped",
+              "note": "Core checks required internal comments produce the exact field error and correction ID."
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" if comments are mandatory but none have been entered for support request",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts uses support-request wording when an external user leaves the required comment blank"
+              ],
+              "status": "mapped",
+              "note": "Core checks external support-request wording for the same required blank comment."
             },
             {
               "sourceScenario": "should not show an error message on clicking \"Next\" if comments are not mandatory and none have been entered",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts accepts an empty comment when the selected flag type makes comments optional"
+              ],
+              "status": "mapped",
+              "note": "Core checks optional blank comments emit no validation errors."
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" if comments exceed a 200-character limit, regardless of optionality",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts renders a character-limit error for comments over 200 characters whether they are required or optional"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core validation shows the over-limit error in both required and optional states."
             },
             {
               "sourceScenario": "should not show an error message if comments equal a 200-character limit, regardless of optionality",
@@ -22333,57 +22341,75 @@
             },
             {
               "sourceScenario": "should set addCommentsTitle to ADD_FLAG_COMMENTS_EXTERNAL_MODE if input isDisplayContextParameterExternal is true",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts uses the external support-request title in the rendered label"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core label uses the external support-request title."
             },
             {
               "sourceScenario": "should not display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the ",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core matrix suppresses the warning for internal-only Other flags."
             },
             {
               "sourceScenario": "should display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the ",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core matrix shows the warning for externally visible Other flags."
             },
             {
               "sourceScenario": "should display the warning text for case workers and internal staff users if Case Flags v2.1 is enabled and the ",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core matrix shows the warning for non-Other flags."
             },
             {
               "sourceScenario": "should not display the warning text for case workers and internal staff users if Case Flags v2.1 is not enabled",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core matrix suppresses the warning when the feature is disabled."
             },
             {
               "sourceScenario": "should not display the warning text for solicitors and external users",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core matrix suppresses the warning for external users."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts advances the child journey only when comment validation succeeds"
+              ],
+              "status": "mapped",
+              "note": "Calling Core next emits validation state before advancing the child journey."
             },
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts advances the child journey only when comment validation succeeds"
+              ],
+              "status": "mapped",
+              "note": "Core advances the child journey after successful validation."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag comments entry contracts advances the child journey only when comment validation succeeds"
+              ],
+              "status": "mapped",
+              "note": "Core prevents child advancement after validation errors."
             }
           ]
         },
@@ -23294,6 +23320,34 @@
         {
           "lane": "editorUnit",
           "id": "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts renders a character-limit error for comments over 200 characters whether they are required or optional"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts uses the external support-request title in the rendered label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts advances the child journey only when comment validation succeeds"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts asks for a comment on a required internal flag and reports the field for correction"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts uses support-request wording when an external user leaves the required comment blank"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag comments entry contracts accepts an empty comment when the selected flag type makes comments optional"
         }
       ],
       "entryPoints": [
@@ -23301,7 +23355,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Nine source assertions map to seven distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments verifies the exact-200 boundary and optional label through rendered controls. The remaining 117 active scenarios remain explicit gaps.",
+      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Twenty-two source assertions map to fourteen distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments verifies the exact-200 boundary and optional label through rendered controls. The remaining 104 active scenarios remain explicit gaps.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts",
@@ -23323,7 +23377,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 117 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 104 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open."
       ]

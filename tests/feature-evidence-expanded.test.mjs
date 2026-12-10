@@ -881,8 +881,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 117);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 9);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 104);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 22);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 0);
   const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
   const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
@@ -892,6 +892,25 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(optionalLabelMappings.length, 2);
   assert.ok(optionalLabelMappings.every(mapping => mapping.status === 'mapped' &&
     mapping.coreIds.includes('Case flag comments entry contracts renders the optional marker only for optional comments')));
+  const addCommentsMappings = addCommentsSource?.caseMappings ?? [];
+  const overLimitMapping = addCommentsMappings.find(mapping => mapping.sourceScenario.includes('comments exceed a 200-character limit'));
+  assert.ok(overLimitMapping?.status === 'mapped' && overLimitMapping.coreIds.includes(
+    'Case flag comments entry contracts renders a character-limit error for comments over 200 characters whether they are required or optional'));
+  const externalTitleMapping = addCommentsMappings.find(mapping => mapping.sourceScenario.includes('set addCommentsTitle'));
+  assert.ok(externalTitleMapping?.status === 'mapped' && externalTitleMapping.coreIds.includes(
+    'Case flag comments entry contracts uses the external support-request title in the rendered label'));
+  const warningMappings = addCommentsMappings.filter(mapping => mapping.sourceScenario.includes('warning text'));
+  assert.equal(warningMappings.length, 5);
+  assert.ok(warningMappings.every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
+    'Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags')));
+  const nextMappings = addCommentsMappings.filter(mapping => mapping.sourceScenario.includes('onNext method') ||
+    mapping.sourceScenario.includes('super next method'));
+  assert.equal(nextMappings.length, 3);
+  assert.ok(nextMappings.every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
+    'Case flag comments entry contracts advances the child journey only when comment validation succeeds')));
+  const addCommentsCoreIds = new Set(addCommentsMappings.filter(mapping => mapping.status === 'mapped')
+    .flatMap(mapping => mapping.coreIds.filter(id => typeof id === 'string')));
+  assert.ok([...addCommentsCoreIds].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
   const confirmStatusSource = group?.legacy.find(source => source.path.includes('/confirm-flag-status/'));
   const defaultStatusMappings = confirmStatusSource?.caseMappings.filter(mapping => /default status/.test(mapping.sourceScenario)) ?? [];
   assert.equal(defaultStatusMappings.length, 2);
@@ -899,7 +918,7 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
   assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
   assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
-  assert.ok(group?.gaps.some(gap => /117 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /104 active assertions/.test(gap)));
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 
