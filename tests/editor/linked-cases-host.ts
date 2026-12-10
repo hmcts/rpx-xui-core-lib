@@ -19,11 +19,12 @@ import { CaseReferenceModule } from '@hmcts/rpx-xui-core-lib/case/reference';
 
 @Component({
   selector: 'test-unlink-journey-host',
-  template: '<ccd-unlink-cases #journey></ccd-unlink-cases><button type="button" (click)="journey.next()">Continue unlinking</button>',
+  template: '<ccd-unlink-cases #journey (linkedCasesStateEmitter)="event = $event"></ccd-unlink-cases><button type="button" (click)="journey.next()">Continue unlinking</button>',
   standalone: false
 })
 class UnlinkJourneyHost {
   @ViewChild(UnLinkCasesComponent) journey!: UnLinkCasesComponent;
+  event: unknown = null;
 }
 
 @Pipe({ name: 'ccdCaseReference', standalone: false })
@@ -218,6 +219,7 @@ export async function createUnlinkJourneyHost() {
 
 export function readUnlinkJourneyState() {
   return {
+    event: unlinkJourneyFixture.componentInstance.event,
     selected: unlinkJourneyService.casesToUnlink,
     cases: unlinkJourneyService.linkedCases,
     error: (unlinkJourneyFixture.nativeElement as HTMLElement).querySelector('#unlink-cases-error')?.textContent.trim() ?? null
