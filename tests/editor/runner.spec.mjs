@@ -1025,6 +1025,56 @@ test('uploads an accepted document and writes its links into the case field', as
   await expect(page.getByRole('alert')).toBeHidden();
 });
 
+test('renders saved and replacement document names and retains the saved file after upload failure', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentUploadHost(false, 'replacement'));
+  const fileInput = page.locator('input[type=file]');
+  await expect(page.getByRole('button', { name: 'initial.pdf', exact: true })).toBeVisible();
+
+  const replacement = {
+    document_url: '/documents/1',
+    document_binary_url: '/documents/1/binary',
+    document_filename: 'replacement.pdf'
+  };
+  await fileInput.setInputFiles({ name: 'replacement.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('button', { name: 'initial.pdf', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'replacement.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentUploadState().documentValue)).toEqual(replacement);
+
+  await fileInput.setInputFiles({ name: 'failed.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toHaveText('Document upload facility is not available at the moment');
+  await expect(page.getByRole('button', { name: 'replacement.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentUploadState().documentValue)).toEqual(replacement);
+
+  await fileInput.setInputFiles({ name: 'retried.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'retried.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentUploadState().documentValue))
+    .toEqual({ ...replacement, document_filename: 'retried.pdf' });
+});
+
+test('renders a secure upload error and binds the document hash when a later upload succeeds', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentUploadHost(false, 'secure'));
+  const fileInput = page.locator('input[type=file]');
+
+  await fileInput.setInputFiles({ name: 'failed.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toHaveText('Secure upload rejected');
+
+  await fileInput.setInputFiles({ name: 'secure.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'secure.pdf', exact: true })).toBeVisible();
+  const state = await page.evaluate(() => globalThis.readDocumentUploadState());
+  expect(state.documentValue).toEqual({
+    document_url: '/documents/1',
+    document_binary_url: '/documents/1/binary',
+    document_filename: 'secure.pdf',
+    document_hash: 'secure-hash'
+  });
+  expect(state.caseFieldValue).toEqual(state.documentValue);
+  expect(state.uploadInProgress).toBe(false);
+});
+
 test('keeps the replacement document when uploads complete out of order', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createDocumentUploadHost(true));

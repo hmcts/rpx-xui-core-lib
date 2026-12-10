@@ -846,13 +846,32 @@
         },
         {
           "path": "playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "92348dbb46f9da444be657adf8aa4c0dfbb78006d72d4105eb52c2c58f7c3c70",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "reports a parsed secure-document upload error",
+            "recovers from invalid and empty postcode results with a valid lookup"
+          ],
+          "rationale": "Both active scenarios are crosswalked in toolkit-address-document-lifecycle; the ledger records partial assertion coverage and keeps the missing boundaries explicit."
         },
         {
           "path": "playwright_tests/tests/address-document-lifecycle.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "0a40d39a3f34d174f1727f9e71f716238296ac5c123315aad0f28e786f02f4ce",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "dispatches UK and global addresses through the field writer",
+            "shows an existing document, replaces it through the writer and reports upload failure",
+            "binds the secure document hash with its URLs and filename"
+          ],
+          "rationale": "All three active scenarios are crosswalked in toolkit-address-document-lifecycle; the ledger records partial assertion coverage and keeps the missing boundaries explicit."
         },
         {
           "path": "playwright_tests/tests/address-lookup.negative.spec.ts",
@@ -1439,8 +1458,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-event-trigger/case-event-trigger.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "rationale": "Three source assertions now have explicit Core mappings for parent-case navigation after submission, validation when case_fields is null, and validation when eventTrigger is null. Other source assertions are cross-referenced in existing Core groups or remain incomplete; this row does not claim full spec parity."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
@@ -8920,7 +8944,208 @@
             "should keep polling at the configured interval",
             "should retry failed polling requests before surfacing the error",
             "should route polling errors to pending request subjects",
-            "should ignore returned activities for cases outside the current batch"
+            "should ignore returned activities for cases outside the current batch",
+            "should not remove a newer pending request when an old subject completes",
+            "should remove a pending completed subject before subscribing to the same case again",
+            "should access activityService for subscribe",
+            "should access activityService to post view activities",
+            "should not access activityService to post view activities if disabled",
+            "should access activityService to post edit activities",
+            "should not access activityService to post edit activities if disabled",
+            "should not access activityService for pollActivities when disabled",
+            "should not access activityService for pollActivities when disabled",
+            "should clear pending requests and timer after flushRequests is called",
+            "should return is enabled when activity service is enabled",
+            "should return is disabled when activity service is disabled",
+            "should unsubscribe"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceScenario": "should access activityService for pollActivities",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should keep polling at the configured interval",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract polls again at the configured interval"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should retry failed polling requests before surfacing the error",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract delivers the terminal polling error after the configured retry delay"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should route polling errors to pending request subjects",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should ignore returned activities for cases outside the current batch",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract ignores response entries outside the current case batch"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should not remove a newer pending request when an old subject completes",
+              "status": "redesign",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed"
+                },
+                {
+                  "lane": "unit",
+                  "id": "Activity polling public disposal preserves another row for the same case"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should remove a pending completed subject before subscribing to the same case again",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should access activityService for subscribe",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract batches unique case IDs in insertion order for each public flush"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should access activityService to post view activities",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract forwards view and edit activity types through the public polling service"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should not access activityService to post view activities if disabled",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract does not post view or edit activities when reporting is disabled"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should access activityService to post edit activities",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract forwards view and edit activity types through the public polling service"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should not access activityService to post edit activities if disabled",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract does not post view or edit activities when reporting is disabled"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should not access activityService for pollActivities when disabled",
+              "sourceAssertion": "pollActivities does not call getActivities while disabled",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract does not request activities when polling is disabled"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should not access activityService for pollActivities when disabled",
+              "sourceAssertion": "disabled subscribeToActivity does not call runOutsideAngular",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract does not enter the Angular zone for a disabled activity subscription"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should clear pending requests and timer after flushRequests is called",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract clears the batch collection timer after flushing pending subscriptions"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should return is enabled when activity service is enabled",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract exposes the activity service enabled state"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should return is disabled when activity service is disabled",
+              "status": "mapped",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Activity polling request contract exposes the activity service enabled state"
+                }
+              ]
+            },
+            {
+              "sourceScenario": "should unsubscribe",
+              "status": "redesign",
+              "core": [
+                {
+                  "lane": "unit",
+                  "id": "Activity polling public disposal cancels the last active poll without emitting completion"
+                }
+              ]
+            }
           ]
         }
       ],
@@ -8940,13 +9165,61 @@
         {
           "lane": "editorUnit",
           "id": "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract batches unique case IDs in insertion order for each public flush"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract forwards view and edit activity types through the public polling service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract does not request activities when polling is disabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract does not post view or edit activities when reporting is disabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract does not enter the Angular zone for a disabled activity subscription"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract exposes the activity service enabled state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling request contract clears the batch collection timer after flushing pending subscriptions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Activity polling migration contract starts a fresh poll when a case is subscribed again after its earlier component is destroyed"
+        },
+        {
+          "lane": "unit",
+          "id": "Activity polling public disposal preserves another row for the same case"
+        },
+        {
+          "lane": "unit",
+          "id": "Activity polling public disposal cancels the last active poll without emitting completion"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/activity"
       ],
       "disposition": "redesign",
-      "rationale": "The added tests exercise public pollActivities, subscribeToActivity and flushRequests only. They pin the source's 5000ms cadence and 1000ms first retry delay, preserve error identity, and prove batch membership filtering without coupling to private fields.",
+      "rationale": "The Core required tests cover ActivityPollingService through public poll, subscribe, flush, postViewActivity, postEditActivity and isEnabled behavior. They exercise insertion-order batching, disabled policy, view/edit delegation, the source polling cadence/retry, terminal error delivery and batch membership without coupling to private fields. The neighbouring ActivityComponent source already maps all 14 active rendered cases to actual Core ActivityModule BANNER/ICON tests in toolkit-activity-rendered-presence.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/activity/activity.polling.service.spec.ts",
         "tests/editor/activity-polling-request-contract.spec.ts",
@@ -8959,12 +9232,11 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining active source cases for multiple-case batching, view/edit POST forwarding and disabled-state behavior are outside this bounded slice and are not claimed here.",
         "Source pending-request ownership scenarios are not equated with the Core per-owner redesign; existing lifecycle and disposal contracts remain their separate evidence path.",
         "The source assertion comparing pendingRequests.get(caseId) directly to one Subject assumes a different value shape than Core's Set of subjects and is not claimed as a parity contract.",
-        "The duplicate-title disabled subscribe test actually asserts runOutsideAngular suppression; its title does not identify that distinct behavior, so it is not mapped as the disabled pollActivities case.",
-        "The source unsubscribe test reads private pollActivitiesSubscription, which is not a current Core public contract and has no direct replacement claim in this slice.",
-        "The clear-pending-timer-after-flush, isEnabled status getters, and remaining source subscription lifecycle cases are not covered by these four tests."
+        "The pinned source contains two tests with the same disabled title; the second actually asserts runOutsideAngular suppression and is recorded separately by its assertion, not by the duplicate title.",
+        "The clear-pending timer assertion is checked by proving the public flush prevents a second timer-driven flush; Core does not expose private pendingRequests or currentTimeoutHandle for direct inspection.",
+        "The source unsubscribe test reads private pollActivitiesSubscription; Core uses separate active batches and owner disposers, so public cancellation/disposal tests provide the redesign evidence instead of a private-field equivalence claim."
       ]
     },
     {
@@ -19321,6 +19593,419 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-event-trigger-validation-navigation",
+      "family": "toolkit",
+      "contract": "CaseEventTrigger validates normally when event trigger case fields are null or the trigger is absent, and navigates to the parent case after submission.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-event-trigger/case-event-trigger.component.spec.ts",
+          "runner": "Karma/Jasmine at CCD Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should navigate to case view upon successful event creation",
+            "should not bypass validation if the eventTrigger has no case fields",
+            "should not bypass validation if the eventTrigger is falsy"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case event lifecycle navigates to the parent case after a successful event submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event lifecycle validates the case when the event trigger has no case fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event lifecycle validates the case when the event trigger is absent"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Toolkit checks the parent route after submitting and normal validation for null case_fields or a null trigger. Core invokes the real CaseEventTriggerComponent public methods with controlled dependencies and asserts the exact navigation target and validateCase arguments. The pinned cancel-to-linked-cases test stubs router.url but asserts the same destination/fragment already covered by the existing cancellation test; no distinct mapping is claimed. The legacy global spinner unregister expectation is an owner-isolated cleanup redesign in Core and requires capability-owner acceptance rather than a parity assertion.",
+      "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Only the three listed source cases are mapped by this group; the remaining active assertions are not established by these tests.",
+        "The legacy spinner test expects global unregisterStoredSpinner behavior; Core preserves independent operation ownership and needs owner review for this redesign.",
+        "The linked-cases scenario's router.url stub is not read by cancel() and duplicates the existing target/fragment assertions, so it remains weak and is not counted as separate parity evidence.",
+        "Current Webapp master imports Toolkit viewerRouting and CaseViewerModule; production Core adoption and human acceptance remain pending."
+      ]
+    },
+    {
+      "id": "toolkit-address-document-lifecycle",
+      "family": "toolkit",
+      "contract": "Toolkit address fields dispatch UK and international values, and document fields preserve or replace saved document values through upload success and failure.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/address-document-lifecycle.positive.spec.ts",
+          "runner": "Playwright Chromium at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "0a40d39a3f34d174f1727f9e71f716238296ac5c123315aad0f28e786f02f4ce",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "dispatches UK and global addresses through the field writer",
+            "shows an existing document, replaces it through the writer and reports upload failure",
+            "binds the secure document hash with its URLs and filename"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceLine": 5,
+              "sourceScenario": "dispatches UK and global addresses through the field writer",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "reference writers preserve manual and looked-up address values through the real complex child controls",
+                    "feature": "reference-writers",
+                    "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                  }
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address"
+                }
+              ],
+              "coveredAssertions": [
+                "The Core browser writer exercises a rendered AddressUK child through manual entry and postcode lookup, and checks serialized case values.",
+                "The new Core rendered contract dispatches AddressGlobalUK through FieldWriteComponent and serializes AddressLine1, PostTown and Country without a postcode lookup."
+              ],
+              "unprovenAssertions": [
+                "The source combines both address variants in one page journey; Core splits them across the browser and TestBed host.",
+                "The source's exact shared address-document host configuration and route wiring are not reproduced in Core."
+              ]
+            },
+            {
+              "sourceLine": 28,
+              "sourceScenario": "shows an existing document, replaces it through the writer and reports upload failure",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Document upload migration contract reports an unavailable upload service and clears the upload state"
+                },
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "uploads an accepted document and writes its links into the case field",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                },
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "renders saved and replacement document names and retains the saved file after upload failure",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ],
+              "coveredAssertions": [
+                "The new rendered ComponentFixture test starts with saved URL, binary URL and filename values, injects status 502, proves the saved value and controls remain unchanged, and then proves retry writes the new links and clears the error.",
+                "The Chromium contract renders the real reader's initial and replacement filename buttons. A successful replacement sets the exact form references, a later 502 leaves them intact, and retry shows the new filename."
+              ],
+              "unprovenAssertions": [
+                "The browser fixture supplies synthetic upload responses through the document service boundary.",
+                "The Toolkit source sets files directly and does not click the Replace confirmation; the UI confirmation itself is covered only by a Core method-level test, not by this source scenario."
+              ]
+            },
+            {
+              "sourceLine": 53,
+              "sourceScenario": "binds the secure document hash with its URLs and filename",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Document upload migration contract updates secure document references and clears the upload state"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Document control initialization and teardown preserves populated optional document values and secure hash control shape"
+                },
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "renders a secure upload error and binds the document hash when a later upload succeeds",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ],
+              "coveredAssertions": [
+                "The Chromium contract selects a file on the rendered writer and verifies exact URL, binary URL, filename and hash in the form and case field. The real reader renders the secure filename."
+              ],
+              "unprovenAssertions": [
+                "The secure response is synthetic; the actual document service endpoint and consumer configuration still need separate validation."
+              ]
+            }
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
+          "runner": "Playwright Chromium at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "92348dbb46f9da444be657adf8aa4c0dfbb78006d72d4105eb52c2c58f7c3c70",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "reports a parsed secure-document upload error",
+            "recovers from invalid and empty postcode results with a valid lookup"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceLine": 5,
+              "sourceScenario": "reports a parsed secure-document upload error",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Document control initialization and teardown renders secure 500 usable embedded JSON and recovers through the next real upload"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Document control initialization and teardown renders extracted secure error text without interpreting it as markup"
+                },
+                {
+                  "lane": "editorDrivers",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "renders a secure upload error and binds the document hash when a later upload succeeds",
+                    "file": "tests/editor/runner.spec.mjs"
+                  }
+                }
+              ],
+              "coveredAssertions": [
+                "The Chromium fixture uses the pinned status-500 error envelope and asserts the exact Secure upload rejected message in the real rendered writer before a successful retry."
+              ],
+              "unprovenAssertions": [
+                "The message is verified with a synthetic response and no deployed endpoint."
+              ]
+            },
+            {
+              "sourceLine": 12,
+              "sourceScenario": "recovers from invalid and empty postcode results with a valid lookup",
+              "status": "partial",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address"
+                },
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "blank postcode shows an error without issuing a lookup",
+                    "feature": "address",
+                    "file": "tests/browser/address/address.spec.mjs"
+                  }
+                },
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "an empty lookup is not selectable and emits no address selection",
+                    "feature": "address",
+                    "file": "tests/browser/address/address.spec.mjs"
+                  }
+                },
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "address lookup recovers after an unavailable service and a later successful lookup",
+                    "feature": "address",
+                    "file": "tests/browser/address/address.spec.mjs"
+                  }
+                },
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "reference writers preserve manual and looked-up address values through the real complex child controls",
+                    "feature": "reference-writers",
+                    "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                  }
+                }
+              ],
+              "coveredAssertions": [
+                "Core required coverage checks blank and malformed postcodes, empty-result non-selection, postcode lookup recovery, successful address selection and real AddressUK writer serialization."
+              ],
+              "unprovenAssertions": [
+                "The Core browser address page is the UI address component; the malformed and valid case-writer behaviors use separate editor tests rather than reproducing this exact combined sequence with the Toolkit case field writer.",
+                "The source has no scenario that cancels or aborts an address lookup. Core cancellation and stale-response protections are additional contracts, not source parity claims."
+              ]
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers preserve manual and looked-up address values through the real complex child controls",
+            "feature": "reference-writers",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document control initialization and teardown renders secure 500 usable embedded JSON and recovers through the next real upload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document control initialization and teardown renders extracted secure error text without interpreting it as markup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document control initialization and teardown preserves populated optional document values and secure hash control shape"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document upload migration contract requires an explicit Replace choice before opening the file picker for an existing document"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document upload migration contract reports an unavailable upload service and clears the upload state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document upload migration contract updates secure document references and clears the upload state"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "uploads an accepted document and writes its links into the case field",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders saved and replacement document names and retains the saved file after upload failure",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders a secure upload error and binds the document hash when a later upload succeeds",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "blank postcode shows an error without issuing a lookup",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "an empty lookup is not selectable and emits no address selection",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "address lookup recovers after an unavailable service and a later successful lookup",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/ui/address"
+      ],
+      "disposition": "redesign",
+      "rationale": "Five pinned Toolkit Playwright scenarios are reconciled to required Core cases. Two small rendered field-level assertions close the verified gaps for the AddressGlobalUK writer and preserving an existing document across 502 replacement failure and retry. The wider source flow remains partial where the Core tests split a combined journey across required suites or use different fixtures.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/address-document-lifecycle.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/address-document-lifecycle.negative.spec.ts",
+        "tests/editor/address-writer-controls.spec.ts",
+        "tests/editor/document-control-probe.spec.ts",
+        "tests/editor/document-upload-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit address and document-field maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The five pinned source tests are all active; the source files contain no test.skip or test.fixme cases.",
+        "No delete operation is asserted in either address-document-lifecycle source file. Core's case-file menu/delete or draft-delete tests concern separate reader/editor capabilities and are not mapped as writer-document parity.",
+        "Toolkit's fake services emit immediate success/error observables in this fixture; these five scenarios do not assert a pending upload cancellation, a stale request race, or abort cleanup. Core cancellation and out-of-order protections are extra coverage, not parity mappings.",
+        "The exact combined Toolkit page fixture and consumer endpoint/data configuration are not migrated by this group.",
+        "Toolkit owner acceptance and consuming-application integration remain pending."
       ]
     },
     {

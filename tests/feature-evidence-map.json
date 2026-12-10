@@ -2186,6 +2186,9 @@
           "Case event lifecycle preserves prior query parameters and fragments when cancelling an event",
           "Case event lifecycle receives notifier case data and unsubscribes when the routed case is absent",
           "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields",
+          "Case event lifecycle validates the case when the event trigger has no case fields",
+          "Case event lifecycle validates the case when the event trigger is absent",
+          "Case event lifecycle navigates to the parent case after a successful event submission",
           "Case event lifecycle reports task-completion, incomplete callback and successful outcomes",
           "Event completion migration contract initialises the state machine and emits only a non-completable result",
           "Event completion migration contract retains the existing client context storage key",
@@ -2299,7 +2302,15 @@
           "Activity polling request contract ignores response entries outside the current case batch",
           "Activity polling request contract polls again at the configured interval",
           "Activity polling request contract delivers the terminal polling error after the configured retry delay",
-          "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+          "Activity polling request contract routes a terminal poll error to the active public subscription subject",
+          "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs",
+          "Activity polling request contract batches unique case IDs in insertion order for each public flush",
+          "Activity polling request contract forwards view and edit activity types through the public polling service",
+          "Activity polling request contract does not request activities when polling is disabled",
+          "Activity polling request contract does not post view or edit activities when reporting is disabled",
+          "Activity polling request contract does not enter the Angular zone for a disabled activity subscription",
+          "Activity polling request contract exposes the activity service enabled state",
+          "Activity polling request contract clears the batch collection timer after flushing pending subscriptions"
         ]
       }
     },
@@ -2445,6 +2456,7 @@
           "Document control initialization and teardown keeps only the replacement owner active and isolates an upload failure from its pending sibling",
           "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query",
           "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action",
+          "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload",
           "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state",
           "Query confirmation migration contract does not construct a query list when the event response is missing",
           "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access",
@@ -2532,6 +2544,14 @@
           {
             "projectName": "chromium",
             "title": "uploads an accepted document and writes its links into the case field"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders saved and replacement document names and retains the saved file after upload failure"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders a secure upload error and binds the document hash when a later upload succeeds"
           },
           {
             "projectName": "chromium",
@@ -5856,7 +5876,8 @@
           "Address writer real form contracts releases the shared mandatory-error subscription and pending lookup when removed",
           "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling",
           "Address writer real form contracts removes one writer without cancelling another writer sharing the address service",
-          "Address writer real form contracts retains the original two-argument constructor for direct callers"
+          "Address writer real form contracts retains the original two-argument constructor for direct callers",
+          "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
         ],
         "browser": [
           {

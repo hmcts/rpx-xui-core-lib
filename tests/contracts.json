@@ -3681,6 +3681,16 @@
       },
       {
         "projectName": "chromium",
+        "title": "renders saved and replacement document names and retains the saved file after upload failure",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "renders a secure upload error and binds the document hash when a later upload succeeds",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "writes a new case flag through the real wizard while preserving persisted details",
         "file": "tests/editor/runner.spec.mjs"
       },
@@ -4122,6 +4132,9 @@
       "Case event lifecycle preserves prior query parameters and fragments when cancelling an event",
       "Case event lifecycle receives notifier case data and unsubscribes when the routed case is absent",
       "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields",
+      "Case event lifecycle validates the case when the event trigger has no case fields",
+      "Case event lifecycle validates the case when the event trigger is absent",
+      "Case event lifecycle navigates to the parent case after a successful event submission",
       "Case event lifecycle reports task-completion, incomplete callback and successful outcomes",
       "Event completion migration contract initialises the state machine and emits only a non-completable result",
       "Search request options migration contract preserves nested collection values and omits blank criteria",
@@ -4267,6 +4280,14 @@
       "Activity polling request contract polls again at the configured interval",
       "Activity polling request contract delivers the terminal polling error after the configured retry delay",
       "Activity polling request contract routes a terminal poll error to the active public subscription subject",
+      "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs",
+      "Activity polling request contract batches unique case IDs in insertion order for each public flush",
+      "Activity polling request contract forwards view and edit activity types through the public polling service",
+      "Activity polling request contract does not request activities when polling is disabled",
+      "Activity polling request contract does not post view or edit activities when reporting is disabled",
+      "Activity polling request contract does not enter the Angular zone for a disabled activity subscription",
+      "Activity polling request contract exposes the activity service enabled state",
+      "Activity polling request contract clears the batch collection timer after flushing pending subscriptions",
       "Activity polling migration contract keeps a later batch alive when a component from an earlier batch is destroyed",
       "Activity polling migration contract keeps a same-case subscriber alive when another component is destroyed",
       "ActivityService migration contract requests activities for the supplied case through the configured URL with session options",
@@ -4515,6 +4536,7 @@
       "Document control initialization and teardown preserves populated mandatory document values and non-secure control shape",
       "Document control initialization and teardown preserves populated optional document values and non-secure control shape",
       "Document control initialization and teardown keeps an empty optional document valid without inventing a timestamp or secure hash requirement",
+      "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload",
       "Document control initialization and teardown renders secure 422 usable embedded JSON and recovers through the next real upload",
       "Document control initialization and teardown renders secure 422 absent error detail and recovers through the next real upload",
       "Document control initialization and teardown renders secure 422 malformed embedded JSON and recovers through the next real upload",
@@ -4586,6 +4608,7 @@
       "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling",
       "Address writer real form contracts removes one writer without cancelling another writer sharing the address service",
       "Address writer real form contracts retains the original two-argument constructor for direct callers",
+      "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values",
       "Work allocation transport contracts returns disabled read shapes without issuing requests when configuration is absent",
       "Work allocation transport contracts requires both the current jurisdiction and case type to match the configured service",
       "Work allocation transport contracts uses the latest notified case context rather than a previously enabled case",
