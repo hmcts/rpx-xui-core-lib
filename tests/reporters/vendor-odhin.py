@@ -18,6 +18,18 @@ EXPECTED = json.loads((Path(__file__).with_name('upstream-1.1.8.files.json')).re
 
 
 
+def confined_path(value, option, allowed_roots):
+    path = value.expanduser()
+    if not path.is_absolute():
+        path = ROOT / path
+    resolved = path.resolve()
+    roots = [root.resolve() for root in allowed_roots]
+    if not any(resolved == root or root in resolved.parents for root in roots):
+        allowed = 'the checkout' if option == '--verify' else 'the checkout or system temporary directory'
+        raise ValueError(f'{option} path must remain inside {allowed}')
+    return resolved
+
+
 def validate_registry_source():
     provenance = json.loads(Path(__file__).with_name('upstream-1.1.8.provenance.json').read_text())
     expected = {
@@ -98,12 +110,14 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--verify', type=Path, help='Verify archive and reconstruct pinned upstream bytes')
     args = parser.parse_args()
+    verify_path = confined_path(args.verify, '--verify', [ROOT]) if args.verify else None
+    output_path = confined_path(args.output, '--output', [ROOT, Path(tempfile.gettempdir())]) if args.output else None
     validate_registry_source()
     with tempfile.TemporaryDirectory(prefix='core-odhin-vendor-check-') as temporary:
         source = Path(temporary) / 'package'
-        if args.verify:
+        if verify_path:
             source.mkdir()
-            with tarfile.open(args.verify) as tar:
+            with tarfile.open(verify_path) as tar:
                 for member in tar:
                     parts = Path(member.name).parts
                     if not member.isfile() or not parts or parts[0] != 'package' or '..' in parts:
@@ -116,16 +130,16 @@ def main():
             validate_upstream(source)
             apply_patch(source, patch=UI_PATCH)
             apply_patch(source)
-            if archive(source) != args.verify.read_bytes():
+            if archive(source) != verify_path.read_bytes():
                 raise ValueError('Archive does not match deterministic regeneration')
             print('Verified upstream file hashes, security patch, license and deterministic archive')
-        elif args.source and args.output:
+        elif args.source and output_path:
             validate_upstream(args.source)
             shutil.copytree(args.source, source)
             apply_patch(source, patch=UI_PATCH)
             apply_patch(source)
-            args.output.write_bytes(archive(source))
-            print(hashlib.sha256(args.output.read_bytes()).hexdigest())
+            output_path.write_bytes(archive(source))
+            print(hashlib.sha256(output_path.read_bytes()).hexdigest())
         else:
             parser.error('Use --source and --output, or --verify')
 

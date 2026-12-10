@@ -35,6 +35,7 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
   assert.equal(manifest.devDependencies['typescript-eslint'], '8.72.2');
   assert.deepEqual(manifest.resolutions, {
     'prosemirror-history': '1.5.3',
+    'css-what': '8.1.0',
     tar: 'npm:8.0.4',
     'cross-spawn': '7.1.2',
     'engine.io-client@npm:6.6.8/ws': '8.23.0',
