@@ -15872,33 +15872,84 @@
           "sourceSpecSha256": "dc3a7181baf59d7de5c6d802621d19d5ea562170db8051dd0511af1db2569293",
           "caseInventory": { "active": 24, "skipped": 0 },
           "scenarios": [
+            "should create",
+            "should see page elements",
+            "should display additional page elements for removing a user",
+            "should set the \"Add user\" label according to the input provided",
+            "should see case list",
+            "should see no case to display",
+            "should not allow to continue where there are no shared cases",
             "should not allow to continue",
+            "should allow to continue when removing a user",
             "should allow to continue when adding a user",
             "should be able to add user",
+            "should enable Add button when selected user",
+            "should disable Add button when no share case",
+            "should disable Add button after selected user is added",
+            "should onUnselect not display validation errors when more than one case exists after deselecting a case",
             "should set an error message if not allowed to continue",
             "should navigate to the confirmation page if allowed to continue",
             "should get a list of assigned users, both current and pending",
+            "should remove a user if one is selected",
+            "should not remove a user if none is selected",
+            "should get the list of assigned users on component initialization",
+            "should update the list of assigned users when adding a new user",
             "should set an error message if there is at least one case that would become unassigned",
-            "should navigate to the confirmation page if there are no cases that would become unassigned",
-            "should onUnselect not display validation errors when more than one case exists after deselecting a case",
-            "should get the list of assigned users on component initialization"
+            "should navigate to the confirmation page if there are no cases that would become unassigned"
           ]
         }
       ],
       "core": [
         { "lane": "unit", "id": "continue validation reads current state without keeping subscriptions" },
+        { "lane": "unit", "id": "continue is blocked when every case has zero remaining assignees" },
         { "lane": "unit", "id": "case deselection clears validation and emits the removed case while retaining the others" },
         { "lane": "unit", "id": "assigned users include current and pending users once per IDAM identity" },
         { "lane": "unit", "id": "initial assigned users include cases with current shares and ignore pending-only cases" },
+        { "lane": "unit", "id": "adding a user refreshes assigned-user choices from the synchronized cases" },
+        { "lane": "unit", "id": "removing a user without a selection does not request or emit a state change" },
         { "lane": "editorUnit", "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete" },
+        { "lane": "editorUnit", "id": "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection" },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "sharing does not change when Remove is clicked without a selection", "file": "tests/browser/selected-cases/share-case.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "sharing renders the empty case state and keeps Add disabled after selecting a person", "file": "tests/browser/selected-cases/share-case.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "sharing requires a change and adds a selected user", "file": "tests/browser/selected-cases/share-case.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "sharing cannot add a person before an autocomplete selection", "file": "tests/browser/selected-cases/share-case.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "sharing can remove a selected existing user from all cases", "file": "tests/browser/selected-cases/share-case.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "sharing can remove one assignee when another remains assigned", "file": "tests/browser/selected-cases/share-case.spec.mjs" } },
+        { "lane": "browser", "id": { "projectName": "chromium", "title": "sharing preserves a caller supplied user lookup label", "file": "tests/browser/selected-cases/share-case.spec.mjs" } },
         { "lane": "editorUnit", "id": "case sharing rendered components shows a focused no-change error and does not navigate from the rendered page" }
+      ],
+      "caseMappings": [
+        { "sourceScenario": "should create", "coreIds": ["case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"], "status": "mapped" },
+        { "sourceScenario": "should see page elements", "coreIds": [], "status": "unmapped" },
+        { "sourceScenario": "should display additional page elements for removing a user", "coreIds": [], "status": "unmapped" },
+        { "sourceScenario": "should set the \"Add user\" label according to the input provided", "coreIds": ["sharing preserves a caller supplied user lookup label"], "status": "mapped" },
+        { "sourceScenario": "should see case list", "coreIds": ["case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"], "status": "mapped" },
+        { "sourceScenario": "should see no case to display", "coreIds": ["case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection"], "status": "mapped" },
+        { "sourceScenario": "should not allow to continue where there are no shared cases", "coreIds": ["continue is blocked when every case has zero remaining assignees"], "status": "mapped" },
+        { "sourceScenario": "should not allow to continue", "coreIds": ["continue validation reads current state without keeping subscriptions"], "status": "mapped" },
+        { "sourceScenario": "should allow to continue when removing a user", "coreIds": ["sharing can remove one assignee when another remains assigned"], "status": "mapped" },
+        { "sourceScenario": "should allow to continue when adding a user", "coreIds": ["sharing requires a change and adds a selected user"], "status": "mapped" },
+        { "sourceScenario": "should be able to add user", "coreIds": ["sharing requires a change and adds a selected user"], "status": "mapped" },
+        { "sourceScenario": "should enable Add button when selected user", "coreIds": ["sharing cannot add a person before an autocomplete selection"], "status": "mapped" },
+        { "sourceScenario": "should disable Add button when no share case", "coreIds": ["sharing renders the empty case state and keeps Add disabled after selecting a person"], "status": "mapped" },
+        { "sourceScenario": "should disable Add button after selected user is added", "coreIds": ["sharing requires a change and adds a selected user"], "status": "mapped" },
+        { "sourceScenario": "should onUnselect not display validation errors when more than one case exists after deselecting a case", "coreIds": ["case deselection clears validation and emits the removed case while retaining the others"], "status": "mapped" },
+        { "sourceScenario": "should set an error message if not allowed to continue", "coreIds": ["case sharing rendered components shows a focused no-change error and does not navigate from the rendered page"], "status": "mapped" },
+        { "sourceScenario": "should navigate to the confirmation page if allowed to continue", "coreIds": ["sharing requires a change and adds a selected user"], "status": "mapped" },
+        { "sourceScenario": "should get a list of assigned users, both current and pending", "coreIds": ["assigned users include current and pending users once per IDAM identity"], "status": "mapped" },
+        { "sourceScenario": "should remove a user if one is selected", "coreIds": ["sharing can remove a selected existing user from all cases"], "status": "mapped" },
+        { "sourceScenario": "should not remove a user if none is selected", "coreIds": ["removing a user without a selection does not request or emit a state change"], "status": "mapped" },
+        { "sourceScenario": "should get the list of assigned users on component initialization", "coreIds": ["initial assigned users include cases with current shares and ignore pending-only cases"], "status": "mapped" },
+        { "sourceScenario": "should update the list of assigned users when adding a new user", "coreIds": ["adding a user refreshes assigned-user choices from the synchronized cases"], "status": "mapped" },
+        { "sourceScenario": "should set an error message if there is at least one case that would become unassigned", "coreIds": ["sharing can remove a selected existing user from all cases"], "status": "mapped" },
+        { "sourceScenario": "should navigate to the confirmation page if there are no cases that would become unassigned", "coreIds": ["sharing can remove one assignee when another remains assigned"], "status": "mapped" }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/share-case",
         "@hmcts/rpx-xui-core-lib/case/sharing-state"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the public ShareCase page with the sharing-state service. Direct unit contracts cover multi-case deselection, IDAM-ID deduplication across current and pending users, and initialization from cases with current shares only. Other mapped scenarios cover invalid unassigned state, add-user selection, pending-share rows, no-change validation, and confirmation navigation. This is a bounded mapping, not complete source-spec parity.",
+      "rationale": "Core combines the public ShareCase page with the sharing-state service. The pinned 24-case source inventory has an explicit per-case mapping: 22 cases map to named Core contracts and two static page-element assertions remain unmapped. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
@@ -15912,8 +15963,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Thirteen active source cases remain unmapped: component creation and static page elements, the empty case list, zero shared cases, Add-button enable/disable states, refresh of assigned-user choices, selected/unselected removal behavior, and the remaining user-list transitions.",
-        "Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
+        "Unmapped source scenarios: should see page elements; should display additional page elements for removing a user. Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
       ]
     },
     {

@@ -3723,6 +3723,7 @@
         "editorUnit": [
           "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
           "case sharing rendered components renders and removes a deselected case through the host state contract",
+          "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection",
           "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
           "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
           "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
@@ -3743,9 +3744,12 @@
           "ShareCaseComponent releases the host state subscription",
           "ShareCaseConfirmComponent releases the host state subscription",
           "continue validation reads current state without keeping subscriptions",
+          "continue is blocked when every case has zero remaining assignees",
           "case deselection clears validation and emits the removed case while retaining the others",
           "assigned users include current and pending users once per IDAM identity",
           "initial assigned users include cases with current shares and ignore pending-only cases",
+          "adding a user refreshes assigned-user choices from the synchronized cases",
+          "removing a user without a selection does not request or emit a state change",
           "user selection stops emitting when the component is destroyed",
           "sharing supplies a label when the consumer does not provide one",
           "user lookup tolerates a user list that has not loaded yet",
@@ -3767,6 +3771,16 @@
           {
             "projectName": "chromium",
             "title": "sharing can remove a selected existing user from all cases",
+            "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing does not change when Remove is clicked without a selection",
+            "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing renders the empty case state and keeps Add disabled after selecting a person",
             "feature": "selected-cases"
           },
           {
