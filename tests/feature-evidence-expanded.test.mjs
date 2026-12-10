@@ -559,14 +559,15 @@ test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to requir
   assert.equal(mappedCount, 29);
   assert.equal(partialCount, 1);
   assert.equal(partialMappings[0]?.sourceScenario, 'should note edit ASCII characters');
-  assert.match(partialMappings[0]?.note ?? '', /expects the original ampersand-containing ASCII string unchanged/);
+  assert.match(partialMappings[0]?.note ?? '', /pinned Toolkit implementation/);
+  assert.match(partialMappings[0]?.note ?? '', /Core replaces ampersand with &#38;/);
   assert.equal(group.core.length, 30);
   for (const contract of group.core) {
     assert.ok(contracts.editorUnit.required.includes(contract.id), `not required: ${contract.id}`);
     assert.ok(requiredSpecs.includes(contract.id), `not registered in editor required specs: ${contract.id}`);
   }
   assert.ok(group.gaps.some(gap => /only beginTime/.test(gap)));
-  assert.ok(group.gaps.some(gap => /ASCII string containing ampersand/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Pinned Toolkit CaseEditUtils preserves the ampersand/.test(gap)));
   assert.ok(group.gaps.some(gap => /consumer wiring/.test(gap)));
 });
 
