@@ -571,6 +571,61 @@ test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to requir
   assert.ok(group.gaps.some(gap => /consumer wiring/.test(gap)));
 });
 
+test('Toolkit payment field adapters map both pinned source inventories to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-payment-field-adapter-parity');
+  /** @type {Array<[string, string, number, string[]]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts', '3f1e3e29b34561ea3669b0581d81dee4be3ddedf776ecb5d6128dbeeaab2837d', 7, [
+      'should render Payments web component',
+      'Returns correct base url',
+      'returns correct bulkscan url',
+      'returns correct refunds url',
+      'returns correct notification url',
+      'returns empty roles when not initialized',
+      'returns empty email when not initialized'
+    ]],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts', '097e1376f538175027f0a59e3cec0ec6f76586056adc69db004808d3d7141129', 5, [
+      'Returns correct base url',
+      'returns correct bulkscan url',
+      'returns correct refunds url',
+      'returns empty roles when not initialized',
+      'returns empty email when not initialized'
+    ]]
+  ];
+  assert.ok(group);
+  assert.equal(group.legacy.length, 2);
+  let mappedCount = 0;
+  for (const [path, hash, active, scenarios] of expected) {
+    const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group.legacy.find(item => item.path === path);
+    assert.equal(inventoryRecord?.disposition, 'mapped', path);
+    assert.equal(inventoryRecord?.sourceSpecSha256, hash, path);
+    assert.deepEqual(inventoryRecord?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.scenarios.length, active, `${path}: source scenarios inventoried`);
+    assert.deepEqual(source?.scenarios, scenarios, `${path}: exact pinned source scenario titles`);
+    assert.equal(source?.caseMappings.length, active, `${path}: case mappings inventoried`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: mapping order matches source order`);
+    for (const mapping of source?.caseMappings ?? []) {
+      assert.equal(mapping.status, 'mapped', `${path}: ${mapping.sourceScenario}`);
+      assert.equal(mapping.coreIds.length, 1, `${path}: ${mapping.sourceScenario} has one direct Core contract`);
+      const id = mapping.coreIds[0];
+      assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${path}: unknown group contract ${id}`);
+      assert.ok(contracts.editorUnit.required.includes(id), `${path}: contract not required ${id}`);
+      assert.ok(requiredSpecs.includes(id), `${path}: contract not registered ${id}`);
+      mappedCount++;
+    }
+  }
+  assert.equal(mappedCount, 12);
+  assert.equal(group.core.length, 14, '12 source mappings plus existing supporting WaysToPay contracts');
+  assert.ok(group.core.every(contract => contracts.editorUnit.required.includes(contract.id)));
+  assert.ok(group.gaps.some(gap => /payment library integration/.test(gap)));
+});
+
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

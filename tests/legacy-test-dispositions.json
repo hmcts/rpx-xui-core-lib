@@ -2055,8 +2055,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All seven active source scenarios map to the direct Core adapter inputs and configured URL/session fallback contracts.",
+          "sourceSpecSha256": "3f1e3e29b34561ea3669b0581d81dee4be3ddedf776ecb5d6128dbeeaab2837d",
+          "caseInventory": { "active": 7, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/read-phone-uk-field.component.spec.ts",
@@ -2244,8 +2246,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All five active source scenarios map to direct Core configured URL and session fallback contracts; the existing no-role wrapper guard is retained as additional coverage, not counted as a source scenario.",
+          "sourceSpecSha256": "097e1376f538175027f0a59e3cec0ec6f76586056adc69db004808d3d7141129",
+          "caseInventory": { "active": 5, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/read-yes-no-field.component.spec.ts",
@@ -17886,6 +17890,90 @@
         "The Toolkit payload source assertion checks only beginTime; the new Core mapping intentionally asserts only beginTime and does not claim full access-request payload parity.",
         "The caseworker default and role-category source assertions duplicate the same input and output; both are inventoried but do not represent distinct behavior branches.",
         "Direct unit coverage does not prove consumer wiring, real session-storage/browser integration, owner acceptance, release approval or human acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-payment-field-adapter-parity",
+      "family": "toolkit",
+      "contract": "Payment history and WaysToPay field adapters forward configured payment inputs and preserve source URL and user-detail fallbacks.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "3f1e3e29b34561ea3669b0581d81dee4be3ddedf776ecb5d6128dbeeaab2837d",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "should render Payments web component",
+            "Returns correct base url",
+            "returns correct bulkscan url",
+            "returns correct refunds url",
+            "returns correct notification url",
+            "returns empty roles when not initialized",
+            "returns empty email when not initialized"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            { "sourceScenario": "should render Payments web component", "coreIds": ["Payment bindings migration contract passes every configured history input and fallback value through to payment"], "status": "mapped" },
+            { "sourceScenario": "Returns correct base url", "coreIds": ["Payment bindings migration contract returns the configured history payment base URL"], "status": "mapped" },
+            { "sourceScenario": "returns correct bulkscan url", "coreIds": ["Payment bindings migration contract returns the configured history bulk-scan URL"], "status": "mapped" },
+            { "sourceScenario": "returns correct refunds url", "coreIds": ["Payment bindings migration contract returns the configured history refunds URL"], "status": "mapped" },
+            { "sourceScenario": "returns correct notification url", "coreIds": ["Payment bindings migration contract returns the configured history notification URL"], "status": "mapped" },
+            { "sourceScenario": "returns empty roles when not initialized", "coreIds": ["Payment bindings migration contract returns empty history roles when user details are not initialized"], "status": "mapped" },
+            { "sourceScenario": "returns empty email when not initialized", "coreIds": ["Payment bindings migration contract returns an empty history email when user details are not initialized"], "status": "mapped" }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/waystopay/waystopay-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "097e1376f538175027f0a59e3cec0ec6f76586056adc69db004808d3d7141129",
+          "caseInventory": { "active": 5, "skipped": 0 },
+          "scenarios": [
+            "Returns correct base url",
+            "returns correct bulkscan url",
+            "returns correct refunds url",
+            "returns empty roles when not initialized",
+            "returns empty email when not initialized"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            { "sourceScenario": "Returns correct base url", "coreIds": ["Payment bindings migration contract returns the configured ways-to-pay payment base URL"], "status": "mapped" },
+            { "sourceScenario": "returns correct bulkscan url", "coreIds": ["Payment bindings migration contract returns the configured ways-to-pay bulk-scan URL"], "status": "mapped" },
+            { "sourceScenario": "returns correct refunds url", "coreIds": ["Payment bindings migration contract returns the configured ways-to-pay refunds URL"], "status": "mapped" },
+            { "sourceScenario": "returns empty roles when not initialized", "coreIds": ["Payment bindings migration contract returns empty ways-to-pay roles when user details are not initialized"], "status": "mapped" },
+            { "sourceScenario": "returns empty email when not initialized", "coreIds": ["Payment bindings migration contract returns an empty ways-to-pay email when user details are not initialized"], "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Payment bindings migration contract passes every configured history input and fallback value through to payment" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns the configured history payment base URL" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns the configured history bulk-scan URL" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns the configured history refunds URL" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns the configured history notification URL" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns empty history roles when user details are not initialized" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns an empty history email when user details are not initialized" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract passes the existing ways-to-pay input values through to payment" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns the configured ways-to-pay payment base URL" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns the configured ways-to-pay bulk-scan URL" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns the configured ways-to-pay refunds URL" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns empty ways-to-pay roles when user details are not initialized" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract returns an empty ways-to-pay email when user details are not initialized" },
+        { "lane": "editorUnit", "id": "Payment bindings migration contract does not create ways-to-pay when the user has no roles" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/payment-read"],
+      "disposition": "redesign",
+      "rationale": "All 12 active source scenarios map to direct Core adapter inputs or configured URL and user-detail fallback assertions. The existing no-role WaysToPay guard and its additional input-forwarding check remain supporting contracts rather than extra source cases.",
+      "evidence": [
+        "tests/editor/payment-bindings.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CCD Toolkit payment field maintainers and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The `ccpay-payment-lib` TestBed stub proves Core adapter values only; payment library integration, consuming application configuration, payment flows, release approval and human acceptance remain unverified.",
+        "Source `getUserRoles` and `getUserEmail` fallback cases are tested with missing session user details, but authenticated consumer storage behavior is not established."
       ]
     },
     {

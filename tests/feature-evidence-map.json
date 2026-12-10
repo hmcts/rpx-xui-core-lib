@@ -3602,8 +3602,19 @@
       "feature": "Case editor: payment bindings",
       "contracts": {
         "editorUnit": [
-          "Payment bindings migration contract passes the existing history input values through to payment",
+          "Payment bindings migration contract passes every configured history input and fallback value through to payment",
+          "Payment bindings migration contract returns the configured history payment base URL",
+          "Payment bindings migration contract returns the configured history bulk-scan URL",
+          "Payment bindings migration contract returns the configured history refunds URL",
+          "Payment bindings migration contract returns the configured history notification URL",
+          "Payment bindings migration contract returns empty history roles when user details are not initialized",
+          "Payment bindings migration contract returns an empty history email when user details are not initialized",
           "Payment bindings migration contract passes the existing ways-to-pay input values through to payment",
+          "Payment bindings migration contract returns the configured ways-to-pay payment base URL",
+          "Payment bindings migration contract returns the configured ways-to-pay bulk-scan URL",
+          "Payment bindings migration contract returns the configured ways-to-pay refunds URL",
+          "Payment bindings migration contract returns empty ways-to-pay roles when user details are not initialized",
+          "Payment bindings migration contract returns an empty ways-to-pay email when user details are not initialized",
           "Installed payment component input contract retains legacy wrapper values when initialising the payment component",
           "Payment bindings migration contract does not create ways-to-pay when the user has no roles",
           "Installed payment component input contract retains ways-to-pay inputs and configures the real payment component"

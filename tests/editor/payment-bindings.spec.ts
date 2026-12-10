@@ -32,14 +32,62 @@ describe('Payment bindings migration contract', () => {
       ]
     }).compileComponents();
   });
-  it('passes the existing history input values through to payment', () => {
+  it('passes every configured history input and fallback value through to payment', () => {
     const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
     fixture.componentInstance.caseField = { metadata: true } as unknown as typeof fixture.componentInstance.caseField;
     fixture.componentInstance.caseReference = '123';
     fixture.detectChanges();
     const payment = fixture.debugElement.query(By.directive(PaymentStub)).componentInstance as PaymentStub;
-    expect([payment.ISBSENABLE, payment.SERVICEREQUEST, payment.ISPAYMENTSTATUSENABLED]).toEqual(['true', false, 'Enable']);
-    expect(payment.CCD_CASE_NUMBER).toBe('123');
+    expect({
+      API_ROOT: payment.API_ROOT,
+      CCD_CASE_NUMBER: payment.CCD_CASE_NUMBER,
+      SELECTED_OPTION: payment.SELECTED_OPTION,
+      BULKSCAN_API_ROOT: payment.BULKSCAN_API_ROOT,
+      ISBSENABLE: payment.ISBSENABLE,
+      LOGGEDINUSEREMAIL: payment.LOGGEDINUSEREMAIL,
+      LOGGEDINUSERROLES: payment.LOGGEDINUSERROLES,
+      REFUNDS_API_ROOT: payment.REFUNDS_API_ROOT,
+      NOTIFICATION_API_ROOT: payment.NOTIFICATION_API_ROOT,
+      VIEW: payment.VIEW,
+      TAKEPAYMENT: payment.TAKEPAYMENT,
+      SERVICEREQUEST: payment.SERVICEREQUEST,
+      PAYMENT_GROUP_REF: payment.PAYMENT_GROUP_REF,
+      EXC_REFERENCE: payment.EXC_REFERENCE,
+      DCN_NUMBER: payment.DCN_NUMBER,
+      ISPAYMENTSTATUSENABLED: payment.ISPAYMENTSTATUSENABLED
+    }).toEqual({
+      API_ROOT: '/pay', CCD_CASE_NUMBER: '123', SELECTED_OPTION: 'CCDorException', BULKSCAN_API_ROOT: '/bulk',
+      ISBSENABLE: 'true', LOGGEDINUSEREMAIL: 'user@example.test', LOGGEDINUSERROLES: ['role'],
+      REFUNDS_API_ROOT: '/refund', NOTIFICATION_API_ROOT: '/notify', VIEW: 'case-transactions', TAKEPAYMENT: false,
+      SERVICEREQUEST: false, PAYMENT_GROUP_REF: null, EXC_REFERENCE: '123', DCN_NUMBER: null, ISPAYMENTSTATUSENABLED: 'Enable'
+    });
+  });
+
+  it('returns the configured history payment base URL', () => {
+    const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
+    expect(fixture.componentInstance.getBaseURL()).toBe('/pay');
+  });
+  it('returns the configured history bulk-scan URL', () => {
+    const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
+    expect(fixture.componentInstance.getPayBulkScanBaseURL()).toBe('/bulk');
+  });
+  it('returns the configured history refunds URL', () => {
+    const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
+    expect(fixture.componentInstance.getRefundsUrl()).toBe('/refund');
+  });
+  it('returns the configured history notification URL', () => {
+    const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
+    expect(fixture.componentInstance.getNotificationUrl()).toBe('/notify');
+  });
+  it('returns empty history roles when user details are not initialized', () => {
+    vi.spyOn(TestBed.inject(SessionStorageService), 'getItem').mockReturnValue(null);
+    const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
+    expect(fixture.componentInstance.getUserRoles()).toEqual([]);
+  });
+  it('returns an empty history email when user details are not initialized', () => {
+    vi.spyOn(TestBed.inject(SessionStorageService), 'getItem').mockReturnValue(null);
+    const fixture = TestBed.createComponent(CasePaymentHistoryViewerFieldComponent);
+    expect(fixture.componentInstance.getUserEmail()).toBe('');
   });
   it('does not create ways-to-pay when the user has no roles', () => {
     const storage = TestBed.inject(SessionStorageService);
@@ -55,7 +103,50 @@ describe('Payment bindings migration contract', () => {
     fixture.componentInstance.caseReference = '123';
     fixture.detectChanges();
     const payment = fixture.debugElement.query(By.directive(PaymentStub)).componentInstance as PaymentStub;
-    expect([payment.SERVICEREQUEST, payment.ISPAYMENTSTATUSENABLED, payment.TAKEPAYMENT]).toEqual([true, 'Enable', false]);
-    expect(payment.CARDPAYMENTRETURNURL).toBe('/return');
+    expect({
+      API_ROOT: payment.API_ROOT,
+      CCD_CASE_NUMBER: payment.CCD_CASE_NUMBER,
+      BULKSCAN_API_ROOT: payment.BULKSCAN_API_ROOT,
+      SELECTED_OPTION: payment.SELECTED_OPTION,
+      REFUNDS_API_ROOT: payment.REFUNDS_API_ROOT,
+      NOTIFICATION_API_ROOT: payment.NOTIFICATION_API_ROOT,
+      VIEW: payment.VIEW,
+      TAKEPAYMENT: payment.TAKEPAYMENT,
+      SERVICEREQUEST: payment.SERVICEREQUEST,
+      PAYMENT_GROUP_REF: payment.PAYMENT_GROUP_REF,
+      EXC_REFERENCE: payment.EXC_REFERENCE,
+      DCN_NUMBER: payment.DCN_NUMBER,
+      LOGGEDINUSERROLES: payment.LOGGEDINUSERROLES,
+      ISPAYMENTSTATUSENABLED: payment.ISPAYMENTSTATUSENABLED,
+      CARDPAYMENTRETURNURL: payment.CARDPAYMENTRETURNURL
+    }).toEqual({
+      API_ROOT: '/pay', CCD_CASE_NUMBER: '123', BULKSCAN_API_ROOT: '/bulk', SELECTED_OPTION: 'CCDorException',
+      REFUNDS_API_ROOT: '/refund', NOTIFICATION_API_ROOT: '/notify', VIEW: 'case-transactions', TAKEPAYMENT: false,
+      SERVICEREQUEST: true, PAYMENT_GROUP_REF: null, EXC_REFERENCE: '123', DCN_NUMBER: null,
+      LOGGEDINUSERROLES: ['role'], ISPAYMENTSTATUSENABLED: 'Enable', CARDPAYMENTRETURNURL: '/return'
+    });
+  });
+
+  it('returns the configured ways-to-pay payment base URL', () => {
+    const fixture = TestBed.createComponent(WaysToPayFieldComponent);
+    expect(fixture.componentInstance.getBaseURL()).toBe('/pay');
+  });
+  it('returns the configured ways-to-pay bulk-scan URL', () => {
+    const fixture = TestBed.createComponent(WaysToPayFieldComponent);
+    expect(fixture.componentInstance.getPayBulkScanBaseURL()).toBe('/bulk');
+  });
+  it('returns the configured ways-to-pay refunds URL', () => {
+    const fixture = TestBed.createComponent(WaysToPayFieldComponent);
+    expect(fixture.componentInstance.getRefundsUrl()).toBe('/refund');
+  });
+  it('returns empty ways-to-pay roles when user details are not initialized', () => {
+    vi.spyOn(TestBed.inject(SessionStorageService), 'getItem').mockReturnValue(null);
+    const fixture = TestBed.createComponent(WaysToPayFieldComponent);
+    expect(fixture.componentInstance.getUserRoles()).toEqual([]);
+  });
+  it('returns an empty ways-to-pay email when user details are not initialized', () => {
+    vi.spyOn(TestBed.inject(SessionStorageService), 'getItem').mockReturnValue(null);
+    const fixture = TestBed.createComponent(WaysToPayFieldComponent);
+    expect(fixture.componentInstance.getUserEmail()).toBe('');
   });
 });
