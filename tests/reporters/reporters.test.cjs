@@ -38,6 +38,16 @@ test('full Odhín browser report is checked once after all report evidence is at
   assert.ok(threshold > verify, 'the Editor coverage gate runs after the coverage evidence is published and browser checked');
 });
 
+test('full validation has enough time for the complete Odhín browser report check', () => {
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+  const job = workflow.match(/^  build:\n([\s\S]*?)(?=^  [a-z])/m)?.[1];
+  assert.ok(job, 'CI build job is defined');
+  const jobTimeout = Number(job.match(/^    timeout-minutes:\s*(\d+)/m)?.[1]);
+  const buildTimeout = Number(job.match(/- name: Build and verify required contracts\n\s+timeout-minutes:\s*(\d+)/)?.[1]);
+  assert.ok(buildTimeout >= 70, 'the full suite and report verification need more than the observed 65-minute limit');
+  assert.ok(jobTimeout >= buildTimeout + 5, 'the build job keeps cleanup time after required validation');
+});
+
 test('generated Odhín test tables use 100 rows without restoring a saved smaller page size', () => {
   const output = path.join(workspace, 'generated-page-size-report');
   const script = path.join(output, 'js/datatable.js');
