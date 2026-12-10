@@ -472,6 +472,26 @@ test('Toolkit case-flag writer inventory records its partial scenario cross-refe
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
 });
 
+test('Toolkit case-flag source inventory matches its pinned group evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    ['toolkit-case-flag-summary-presentation', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts', 39, 'f24ad8c1ae30467bda70db5ca3e7d3a4cf1fbb871ecf2299a2c2544384cba9f3'],
+    ['toolkit-case-flag-localized-labels', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts', 3, '7cdde13d59e09c4a1fecb2ca261ea395f5736d5ae0dc73755297c6422a447660'],
+    ['toolkit-case-flag-localized-labels', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/language-interpreter-display.pipe.spec.ts', 3, 'e52c75e5975ba1f4c9fabc88121c76158f5ed1b2482ab0184f9a41311c886af3'],
+    ['toolkit-case-flag-localized-labels', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/manage-case-flags-label-display.pipe.spec.ts', 15, 'd1733e37e6ce5fd3869b42cd4a93dcb550769da4748fe6eb680d6f1425c57991'],
+    ['toolkit-case-flag-localized-labels', 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe.spec.ts', 6, 'da70becf94ef1eeea61348603a72f3856d575180bbeae4743fd470c5655c815']
+  ];
+
+  for (const [groupId, path, active, sourceSpecSha256] of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const legacy = ledger.groups.find(item => item.id === groupId)?.legacy.find(item => item.path === path);
+    assert.equal(record?.sourceSpecSha256, sourceSpecSha256, String(path));
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, String(path));
+    assert.equal(legacy?.sourceSpecSha256, record?.sourceSpecSha256, String(path));
+    assert.deepEqual(legacy?.caseInventory, record?.caseInventory, String(path));
+  }
+});
+
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

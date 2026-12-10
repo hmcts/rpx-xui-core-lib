@@ -1535,7 +1535,9 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Exact headings and link actions, three rendered summary scenarios, and explicitly partial row combinations are cross-referenced under Toolkit case flag summary presentation."
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; toolkit-case-flag-summary-presentation maps 30 of 39 active assertions, with nine row, role and localization cases remaining partial.",
+          "sourceSpecSha256": "f24ad8c1ae30467bda70db5ca3e7d3a4cf1fbb871ecf2299a2c2544384cba9f3",
+          "caseInventory": { "active": 39, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
@@ -1589,22 +1591,30 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/flag-field-display.pipe.spec.ts",
           "disposition": "mapped",
-          "rationale": "Core native flag-field tests preserve both language names and English Other description fallback."
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all three active assertions map to Core flag-field labels and English Other description fallback.",
+          "sourceSpecSha256": "7cdde13d59e09c4a1fecb2ca261ea395f5736d5ae0dc73755297c6422a447660",
+          "caseInventory": { "active": 3, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/language-interpreter-display.pipe.spec.ts",
           "disposition": "mapped",
-          "rationale": "English and Welsh interpreter display and missing Welsh text map to one native test."
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all three active English, Welsh and missing-Welsh-text assertions map to Core.",
+          "sourceSpecSha256": "e52c75e5975ba1f4c9fabc88121c76158f5ed1b2482ab0184f9a41311c886af3",
+          "caseInventory": { "active": 3, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/manage-case-flags-label-display.pipe.spec.ts",
           "disposition": "mapped",
-          "rationale": "The existing case-flag label contracts cover observable English/Welsh names, descriptions and comments. Exact legacy formatted cases are individually marked partial."
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; six active assertions map to Core and nine formatted party/child-label assertions remain partial.",
+          "sourceSpecSha256": "d1733e37e6ce5fd3869b42cd4a93dcb550769da4748fe6eb680d6f1425c57991",
+          "caseInventory": { "active": 15, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe.spec.ts",
           "disposition": "mapped",
-          "rationale": "Both languages, full title formatting and fallback are registered Core native contracts."
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all six active title-formatting, language and fallback assertions map to required Core contracts.",
+          "sourceSpecSha256": "da70becf94ef1eeea61348603a72f3856d575180bbeae4743fd470c5655c815",
+          "caseInventory": { "active": 6, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
@@ -19387,7 +19397,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe.spec.ts",
           "runner": "Jasmine Angular unit",
-          "sourceSpecSha256": "da70becf94ef1eeea613486a03a72f3856d575180bbeae4743fd470c5655c815",
+          "sourceSpecSha256": "da70becf94ef1eeea61348603a72f3856d575180bbeae4743fd470c5655c815",
           "caseInventory": {
             "active": 6,
             "skipped": 0
