@@ -20518,7 +20518,7 @@
     {
       "id": "common-find-person-negative-search-recovery",
       "family": "common",
-      "contract": "FindPerson clears prior results after an empty lookup and resumes searching; SearchJudicials rejects queries below its minimum length.",
+      "contract": "FindPerson clears prior results after empty and failed lookups and resumes searching; SearchJudicials rejects queries below its minimum length.",
       "legacy": [
         {
           "path": "e2e/src/search.negative.spec.ts",
@@ -20545,6 +20545,14 @@
               "note": "The native component contract proves a successful empty response clears old options and a later successful response restores options. It does not assert rendered validation or selection emission."
             },
             {
+              "sourceScenario": "FindPerson HTTP 500 replaces stale results with the empty contract",
+              "coreIds": [
+                "a failed lookup clears results and a later input still works"
+              ],
+              "status": "partial",
+              "note": "The Core native test now starts with a prior result, errors the next request observable and proves stale options clear before later recovery. It does not prove HTTP 500-to-error transport or rendered consumer behavior."
+            },
+            {
               "sourceScenario": "SearchJudicials does not query or show suggestions below the minimum search length",
               "coreIds": [
                 "judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people"
@@ -20563,6 +20571,10 @@
         {
           "lane": "unit",
           "id": "judicial search skips short terms, forwards service ID, cancels stale searches and excludes selected people"
+        },
+        {
+          "lane": "unit",
+          "id": "a failed lookup clears results and a later input still works"
         }
       ],
       "entryPoints": [
@@ -20570,7 +20582,7 @@
         "@hmcts/rpx-xui-core-lib/ui/search-judicials"
       ],
       "disposition": "reuse",
-      "rationale": "The Core native tests exercise the successful-empty-result transition and the no-request short-query guard. Only two source cases are mapped; the remaining source interactions need distinct evidence.",
+      "rationale": "Core native tests exercise successful-empty and observable-error-after-stale-result transitions plus the no-request short-query guard. The HTTP 500 source case is partial component evidence only; other source interactions remain unassessed.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.negative.spec.ts",
         "tests/find-person-component/stale.test.mjs",
@@ -20585,8 +20597,8 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Parent validation presentation and pointer-based selection are not established by these native tests.",
-        "The Core request-failure test is not an HTTP 500 response contract; HTTP status handling and rendered stale-result replacement remain unproven.",
-        "Three of five source cases remain unmapped; real consumer integration and human acceptance remain open."
+        "The Core native test errors a component request after a previously loaded result; HTTP 500-to-error mapping and rendered consumer behavior remain unproven.",
+        "Two of five source cases remain unmapped; real consumer integration and human acceptance remain open."
       ]
     },
     {

@@ -414,6 +414,7 @@ test('CommonLib negative search and selected-case mappings retain exact source i
       groupId: 'common-find-person-negative-search-recovery',
       mapped: [
         'FindPerson empty results recover to a new selection',
+        'FindPerson HTTP 500 replaces stale results with the empty contract',
         'SearchJudicials does not query or show suggestions below the minimum search length'
       ]
     },
@@ -453,8 +454,12 @@ test('CommonLib negative search and selected-case mappings retain exact source i
   }
 
   const negative = ledger.groups.find(item => item.id === 'common-find-person-negative-search-recovery');
-  assert.ok(negative.gaps.some(gap => /HTTP 500/.test(gap)));
-  assert.ok(negative.gaps.some(gap => /Three of five/.test(gap)));
+  const findPersonError = negative.legacy[0].caseMappings.find(mapping =>
+    mapping.sourceScenario === 'FindPerson HTTP 500 replaces stale results with the empty contract');
+  assert.ok(findPersonError?.status === 'partial' && findPersonError.coreIds.includes(
+    'a failed lookup clears results and a later input still works'));
+  assert.ok(negative.gaps.some(gap => /HTTP 500-to-error mapping/.test(gap)));
+  assert.ok(negative.gaps.some(gap => /Two of five/.test(gap)));
   const selected = ledger.groups.find(item => item.id === 'common-selected-case-e2e-selection-contract');
   assert.ok(selected.gaps.some(gap => /change link/.test(gap)));
   assert.ok(selected.gaps.some(gap => /Real consumer routing/.test(gap)));
