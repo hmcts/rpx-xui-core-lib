@@ -528,6 +528,32 @@ for (const [index, dialog] of ['delete-or-cancel', 'document', 'remove', 'save-o
   }
 }
 
+const dialogActionCases = [
+  { index: 0, dialog: 'delete-or-cancel', button: 'Delete draft', result: 'Delete' },
+  { index: 0, dialog: 'delete-or-cancel', button: 'Cancel', result: 'Cancel' },
+  { index: 2, dialog: 'remove', button: 'Remove', result: 'Remove' },
+  { index: 2, dialog: 'remove', button: 'Cancel', result: 'Cancel' },
+  { index: 3, dialog: 'save-or-discard', button: 'Save', result: 'Save' },
+  { index: 3, dialog: 'save-or-discard', button: 'Discard', result: 'Discard' }
+];
+
+for (const { index, dialog, button, result } of dialogActionCases) {
+  test(`${dialog} dialog returns ${result} after the ${button} action`, async ({ page }) => {
+    const questions = [
+      'Are you sure you want to delete this draft?', 'Are you sure you want to replace the existing file?',
+      'Are you sure you want to remove the item?', 'Would you like to save changes to this page?'
+    ];
+    await page.goto('/');
+    await page.evaluate(index => globalThis.createDialogCloseHost(index), index);
+
+    const panel = page.getByRole('dialog', { name: questions[index], exact: true });
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: button, exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.body.dataset.dialogResult)).toBe(result);
+    await expect(panel).not.toBeVisible();
+  });
+}
+
 test('keeps a new case flag selectable when no persisted detail exists', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

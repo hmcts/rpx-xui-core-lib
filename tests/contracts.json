@@ -3406,6 +3406,36 @@
       },
       {
         "projectName": "chromium",
+        "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "remove dialog returns Remove after the Remove action",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "remove dialog returns Cancel after the Cancel action",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "save-or-discard dialog returns Save after the Save action",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "save-or-discard dialog returns Discard after the Discard action",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "displays and submits a bilingual interpreter option in Welsh",
         "file": "tests/editor/runner.spec.mjs"
       },

@@ -598,3 +598,38 @@ test('Toolkit case creation pins all active source scenarios to the rendered Cor
   assert.ok(group?.core.every(item => inventory.editorDrivers.required.some(required =>
     required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
 });
+
+test('Toolkit dialog source scenarios map to required Core dialog outcomes', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/delete-or-cancel-dialog/delete-or-cancel-dialog.component.spec.ts', 'ff46b38214cf9932040202358744092b63b564ef4b7943509d1bff236062b829', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/document-dialog/document-dialog.component.spec.ts', '085405b040597749c8dcef9b386ddaee832f82b8361bed2b5b43ac71707557f0', 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/remove-dialog/remove-dialog.component.spec.ts', 'ca6057f9526a079f557cf99361d9a83be27a17b35a49d7ef6ca027a63eb7fa40', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/save-or-discard-dialog/save-or-discard-dialog.component.spec.ts', 'fa52bbc43f1f7b55f5a1a1c530f8de013c25644911458b2d079689107d866453', 3]
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-dialog-action-results-parity');
+  for (const [path, sha256, active] of expected) {
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const mapped = group?.legacy.find(item => item.path === path);
+    assert.equal(source?.disposition, 'mapped', path);
+    assert.equal(source?.sourceSpecSha256, sha256, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(mapped?.sourceSpecSha256, sha256, path);
+    assert.deepEqual(mapped?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(mapped?.scenarios.length, active, `${path}: all active source scenarios are named`);
+    assert.deepEqual(mapped?.caseMappings.map(item => item.sourceScenario), mapped?.scenarios, `${path}: all scenarios are mapped in order`);
+    for (const mappingCase of mapped?.caseMappings ?? []) {
+      assert.ok(mappingCase.coreIds.length > 0, `${path}/${mappingCase.sourceScenario}: Core outcome is required`);
+      for (const coreId of mappingCase.coreIds) {
+        const core = group?.core.find(item => item.id.projectName === coreId.projectName && item.id.title === coreId.title && item.id.file === coreId.file);
+        assert.ok(core, `${path}/${mappingCase.sourceScenario}: Core contract appears in the group`);
+        assert.ok(inventory.editorDrivers.required.some(item => item.projectName === coreId.projectName && item.title === coreId.title && item.file === coreId.file), `${path}/${mappingCase.sourceScenario}: Core contract is required`);
+      }
+    }
+  }
+  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 10);
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Delete')));
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Remove')));
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Save')));
+  assert.ok(group?.core.some(item => item.id.title.includes('returns Discard')));
+});

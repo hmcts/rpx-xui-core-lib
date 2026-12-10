@@ -1273,23 +1273,43 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/delete-or-cancel-dialog/delete-or-cancel-dialog.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "ff46b38214cf9932040202358744092b63b564ef4b7943509d1bff236062b829",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "All 3 active scenarios have an explicit required Core mapping in toolkit-dialog-action-results-parity; source pin ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/document-dialog/document-dialog.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "085405b040597749c8dcef9b386ddaee832f82b8361bed2b5b43ac71707557f0",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "All 1 active scenarios have an explicit required Core mapping in toolkit-dialog-action-results-parity; source pin ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/remove-dialog/remove-dialog.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "ca6057f9526a079f557cf99361d9a83be27a17b35a49d7ef6ca027a63eb7fa40",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "All 3 active scenarios have an explicit required Core mapping in toolkit-dialog-action-results-parity; source pin ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/save-or-discard-dialog/save-or-discard-dialog.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "fa52bbc43f1f7b55f5a1a1c530f8de013c25644911458b2d079689107d866453",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "All 3 active scenarios have an explicit required Core mapping in toolkit-dialog-action-results-parity; source pin ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/error/callback-errors.component.spec.ts",
@@ -17215,6 +17235,296 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-dialog-action-results-parity",
+      "family": "toolkit",
+      "contract": "Delete, Remove, Save, Discard and Cancel button actions close their corresponding Toolkit dialogs with the legacy result; component creation remains exercised by opening each real dialog.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/delete-or-cancel-dialog/delete-or-cancel-dialog.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22",
+          "sourceSpecSha256": "ff46b38214cf9932040202358744092b63b564ef4b7943509d1bff236062b829",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should close dialog with `Delete` when delete button clicked",
+            "should close dialog with `Cancel` when cancel button clicked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "closes the delete-or-cancel dialog using Enter",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            },
+            {
+              "sourceScenario": "should close dialog with `Delete` when delete button clicked",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            },
+            {
+              "sourceScenario": "should close dialog with `Cancel` when cancel button clicked",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/document-dialog/document-dialog.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22",
+          "sourceSpecSha256": "085405b040597749c8dcef9b386ddaee832f82b8361bed2b5b43ac71707557f0",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "closes the document dialog using Enter",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/remove-dialog/remove-dialog.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22",
+          "sourceSpecSha256": "ca6057f9526a079f557cf99361d9a83be27a17b35a49d7ef6ca027a63eb7fa40",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should close dialog with `Remove` when remove button clicked",
+            "should close dialog with `Cancel` when cancel button clicked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "closes the remove dialog using Enter",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            },
+            {
+              "sourceScenario": "should close dialog with `Remove` when remove button clicked",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "remove dialog returns Remove after the Remove action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            },
+            {
+              "sourceScenario": "should close dialog with `Cancel` when cancel button clicked",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "remove dialog returns Cancel after the Cancel action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/save-or-discard-dialog/save-or-discard-dialog.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at ba5a1fe06d5bb9c81067bf16778894f7d2c9ae22",
+          "sourceSpecSha256": "fa52bbc43f1f7b55f5a1a1c530f8de013c25644911458b2d079689107d866453",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should close dialog with `Save` when delete button clicked",
+            "should close dialog with `Discard` when cancel button clicked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "closes the save-or-discard dialog using Enter",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            },
+            {
+              "sourceScenario": "should close dialog with `Save` when delete button clicked",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "save-or-discard dialog returns Save after the Save action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            },
+            {
+              "sourceScenario": "should close dialog with `Discard` when cancel button clicked",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "save-or-discard dialog returns Discard after the Discard action",
+                  "file": "tests/editor/runner.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "Links this source assertion to the required Core browser contract and its observed outcome."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "closes the delete-or-cancel dialog using Enter",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "closes the document dialog using Enter",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "closes the remove dialog using Enter",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "remove dialog returns Remove after the Remove action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "remove dialog returns Cancel after the Cancel action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "closes the save-or-discard dialog using Enter",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "save-or-discard dialog returns Save after the Save action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "save-or-discard dialog returns Discard after the Discard action",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Each of the ten active source assertions maps by named scenario to a required Core browser contract. Four explicit action results close the source gaps for Delete, Remove, Save and Discard; direct Cancel-button outcomes cover the cancel paths. The document source has one creation assertion, mapped to its visible/open real-dialog browser journey.",
+      "evidence": [
+        "tests/editor/runner.spec.mjs",
+        "tests/editor/collection-dialog-host.ts"
+      ],
+      "owner": {
+        "role": "CCD Toolkit dialog maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The dialog host uses the Core editor TestBed module and translation stub; it does not establish a consuming application integration or production overlay configuration.",
+        "Toolkit owner review, consumer adoption, release, and human acceptance remain open."
       ]
     }
   ]

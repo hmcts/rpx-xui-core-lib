@@ -6742,6 +6742,43 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Toolkit dialog action results",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "remove dialog returns Remove after the Remove action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "remove dialog returns Cancel after the Cancel action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "save-or-discard dialog returns Save after the Save action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "save-or-discard dialog returns Discard after the Discard action",
+            "feature": "toolkit-dialog-actions"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [
