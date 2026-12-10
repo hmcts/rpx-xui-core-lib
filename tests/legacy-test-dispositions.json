@@ -27146,8 +27146,8 @@
               "coreIds": [
                 "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
               ],
-              "status": "partial",
-              "note": "The accessible label is checked, but the complete source timestamp wording is not asserted."
+              "status": "mapped",
+              "note": "Core asserts the complete rendered date-cell label, including formatted timestamp and keyboard instruction."
             },
             {
               "sourceScenario": "should fire onSelect event when enter key pressed on non selected date column",
@@ -27208,10 +27208,11 @@
             {
               "sourceScenario": "should emit event if hyperlink clicked",
               "coreIds": [
-                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider",
+                "Case history display migration contract emits the clicked event ID from a rendered timeline link"
               ],
-              "status": "partial",
-              "note": "Core preserves event ID and URL-provider behavior, but no rendered timeline hyperlink is clicked in this tranche."
+              "status": "mapped",
+              "note": "Core clicks the rendered timeline hyperlink and asserts the emitted event ID exactly once."
             },
             {
               "sourceScenario": "should not render hyperlink for each row and link to event id",
@@ -27292,10 +27293,11 @@
             {
               "sourceScenario": "should emit event if hyperlink clicked",
               "coreIds": [
-                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+                "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider",
+                "Case history display migration contract emits the clicked event ID from a rendered timeline link"
               ],
-              "status": "partial",
-              "note": "Existing identity/navigation tests supplement this; a rendered hyperlink click remains unverified."
+              "status": "mapped",
+              "note": "Core clicks the rendered timeline hyperlink and asserts the emitted event ID exactly once."
             }
           ]
         }
@@ -27320,6 +27322,10 @@
         {
           "lane": "editorUnit",
           "id": "Case history event identifier preserves numeric and string identifiers through the timeline and URL provider"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case history display migration contract emits the clicked event ID from a rendered timeline link"
         }
       ],
       "entryPoints": [
@@ -27328,7 +27334,7 @@
         "@hmcts/rpx-xui-core-lib/i18n"
       ],
       "disposition": "reuse",
-      "rationale": "Two new rendered Core tests exercise selection and role-dependent links with synthetic events and session storage. Existing Core tests supplement detail fallback and event identity. Subscriber counts and rendered timeline-link activation remain partial; this evidence does not establish consumer cutover or deployed application behavior.",
+      "rationale": "Rendered Core tests cover selection, role-dependent links, the complete date-cell accessible label, and timeline-link event emission. Subscriber counts and direct output object identity remain partial; consumer cutover and deployed acceptance are separate gates.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/case-history-viewer-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/history/event-log/event-log-details.component.spec.ts",
@@ -27345,8 +27351,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Rendered timeline hyperlink activation and its exact emitted event object are not covered; Core identifier tests only supplement the behavior.",
-        "The complete accessible date-cell label and internal subscriber-count assertions remain partial.",
+        "The internal historyDetails subscriber-count assertions and direct selected-event object identity are not reproduced.",
         "Real application identity, provider wiring, deployed consumer behavior, release acceptance and owner review remain pending."
       ]
     },

@@ -1541,9 +1541,11 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
       assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 18, partial: 7, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 21, partial: 4, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
-  assert.ok(group.gaps.some(gap => /timeline hyperlink activation/.test(gap)));
+  assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
+  assert.ok(group.gaps.some(gap => /object identity/.test(gap)));
+  assert.ok(group.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.sourceScenario === 'should emit event if hyperlink clicked').every(mapping => mapping.status === 'mapped'));
 });
 
 test('Toolkit document lifecycle crosswalk records exact sources including CaseFileViewService HTTP mapping', () => {
