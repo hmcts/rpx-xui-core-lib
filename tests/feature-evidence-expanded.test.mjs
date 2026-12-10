@@ -207,8 +207,10 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   }
 
   const messages = ledger.groups.find(item => item.id === 'common-lifecycle-message-dismissal');
-  assert.ok(messages.gaps.some(gap => /fifteen of the seventeen/i.test(gap) && /thirteen remain unmapped/i.test(gap)));
-  assert.ok(messages.gaps.some(gap => /cookie isolation/.test(gap)));
+  assert.ok(messages.gaps.some(gap => /thirteen display.*mapped in common-lifecycle-service-message-display/i.test(gap)));
+  const display = ledger.groups.find(item => item.id === 'common-lifecycle-service-message-display');
+  assert.equal(display?.legacy[0].caseMappings.length, 13);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.ok(session.gaps.some(gap => /five of seven/i.test(gap)));
   assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));
@@ -372,11 +374,8 @@ test('CommonLib ShareCase source inventory maps exact behavior contracts and ret
   const mappings = group?.caseMappings ?? [];
   assert.equal(mappings.length, 24);
   assert.deepEqual(mappings.map(item => item.sourceScenario).sort(), source?.scenarios.slice().sort());
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 22);
-  assert.deepEqual(mappings.filter(item => item.status === 'unmapped').map(item => item.sourceScenario).sort(), [
-    'should display additional page elements for removing a user',
-    'should see page elements'
-  ]);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 24);
+  assert.deepEqual(mappings.filter(item => item.status === 'unmapped').map(item => item.sourceScenario), []);
   for (const mappingCase of mappings) {
     assert.ok(['mapped', 'unmapped'].includes(mappingCase.status), mappingCase.sourceScenario);
     if (mappingCase.status === 'unmapped') assert.deepEqual(mappingCase.coreIds, [], mappingCase.sourceScenario);
@@ -386,7 +385,9 @@ test('CommonLib ShareCase source inventory maps exact behavior contracts and ret
   }
   assert.ok(group?.core.some(item => item.id === 'continue is blocked when every case has zero remaining assignees'));
   assert.ok(group?.core.some(item => item.id === 'case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection'));
-  assert.ok(group?.gaps.some(gap => /real consumer wiring/.test(gap)));
+  assert.ok(group?.core.some(item => item.id === 'case sharing rendered components shows default help and hides removal controls'));
+  assert.ok(group?.core.some(item => item.id === 'case sharing rendered components displays removal controls and guidance when enabled'));
+  assert.ok(group?.gaps.some(gap => /real consumer wiring/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -562,6 +563,40 @@ test('CommonLib GOV.UK shell source specs have exact partial mappings without cl
   const banner = groups.get('commonlib-banner-shell');
   assert.match(banner.rationale, /count assertion overlaps/i);
   assert.match(banner.rationale, /do not establish two distinct count behaviors/i);
+});
+
+test('CommonLib GOV date and field controls map every pinned source case to required Core evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    ['common-gov-date-validation-lifecycle', 'projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-date/gov-uk-date.component.spec.ts', 'aaa99d82a6f8f8d79839d85b08c917ad34c5502aa5524c94f73bc84258ceb697', 23],
+    ['common-gov-fieldset-input-error-rendering', 'projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-fieldset/gov-uk-fieldset.component.spec.ts', '0a154146065aa895d3c578854cb4fdf242ddda044ace27917c78f8005be95df2', 3],
+    ['common-gov-fieldset-input-error-rendering', 'projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-error-message/gov-uk-error-message.component.spec.ts', '0ddf6b1d8430170f79467ac16fac1329daff0989f6fbd13f67dc36e22a294f95', 3],
+    ['common-gov-fieldset-input-error-rendering', 'projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-input/gov-uk-input.component.spec.ts', 'bb7b57c225911d18135d145f3dc4c2f13949f5b05c7a7b9dcf23587b39f58744', 2]
+  ];
+  const packageContract = 'package.gov-controls-graphs';
+
+  for (const [groupId, path, hash, active] of expected) {
+    const group = ledger.groups.find(item => item.id === groupId);
+    const source = group?.legacy.find(item => item.path === path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.caseMappings?.length, active, `${path}: every active source case needs an explicit mapping`);
+    assert.deepEqual(source.caseMappings.map(item => item.sourceScenario), source.scenarios, `${path}: mappings must preserve source order and identity`);
+
+    const requiredIds = new Set(group.core.map(item => typeof item.id === 'string' ? item.id : item.id.title));
+    for (const mappingCase of source.caseMappings) {
+      assert.equal(mappingCase.status, 'mapped', `${path}: ${mappingCase.sourceScenario}`);
+      assert.ok(mappingCase.coreIds.length, `${path}: ${mappingCase.sourceScenario} needs Core evidence`);
+      for (const id of mappingCase.coreIds) {
+        assert.ok(requiredIds.has(id), `${groupId}: ${id} is not listed as Core evidence`);
+      }
+    }
+  }
+
+  const controls = ledger.groups.find(item => item.id === 'common-gov-fieldset-input-error-rendering');
+  assert.ok(controls.entryPoints.includes('@hmcts/rpx-xui-core-lib/ui/form-group'));
+  assert.ok(controls.core.some(item => item.lane === 'package' && item.id === packageContract));
+  assert.ok(inventory.package.required.includes(packageContract));
 });
 
 test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {

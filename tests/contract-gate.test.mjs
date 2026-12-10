@@ -582,6 +582,21 @@ packageIds.push('package.toolkit-shell-types', 'package.toolkit-shell-selective-
 packageIds.push("package.session-storage-behavior", "package.session-storage-graph", "package.task-data-behavior", "package.task-data-graph", "package.case-sharing-state-graph", "package.case-sharing-state-behavior", "package.cookie-behavior", "package.cookie-graph", "package.cookie-banner-behavior", "package.cookie-banner-graph", "package.terms-type", "package.terms-graph", "package.window-behavior", "package.window-graph", "package.locations-behavior", "package.locations-graph", "package.ref-data-behavior", "package.ref-data-graph");
 
 packageIds.push("package.service-messages-graph", "package.service-messages-behavior");
+addedBrowserJourneys.push(...[
+  'L1 role filtering selects only eligible messages for caseworker-divorce',
+  'L1 role filtering selects only eligible messages for caseworker-probate',
+  'L1 role filtering selects only eligible messages for caseworker-civil',
+  'L1 role filtering selects only eligible messages for none',
+  'L1 a single wildcard message is eligible without user roles',
+  'L1 date windows exclude future, expired and exact-start messages while including the exact end',
+  'L1 dismissal cookies isolate message sets even when they contain the same message',
+  'L1 service messages preserve safe bilingual markup and strip unsafe markup',
+  'L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs',
+  'L1 standalone keyboard dismissal emits the complete supplied key exactly once',
+  'L1 invalid-start configuration excludes the banner and shows its exact warning',
+  'L1 invalid-end configuration excludes the banner and shows its exact warning',
+  'L1 inverted configuration excludes the banner and shows its exact warning'
+]);
 
 packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-graph", "package.feature-directive-graph", "package.role-state-graph", "package.role-guard-graph", "package.feature-toggle-behavior", "package.feature-toggle-guard-behavior", "package.role-state-behavior", "package.role-guard-behavior");
 

@@ -3870,6 +3870,8 @@
           "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",
           "case sharing rendered components releases the rendered share page subscription when its host is destroyed",
           "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection",
+          "case sharing rendered components shows default help and hides removal controls",
+          "case sharing rendered components displays removal controls and guidance when enabled",
           "Share case error summary focus waits until the new summary exists before focusing it",
           "share-case user select privacy keeps user names visible without submitting them to the translation pipe"
         ]
@@ -4388,6 +4390,71 @@
           {
             "projectName": "chromium",
             "title": "service messages have no automated accessibility violations",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for caseworker-divorce",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for caseworker-probate",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for caseworker-civil",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for none",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 a single wildcard message is eligible without user roles",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 dismissal cookies isolate message sets even when they contain the same message",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 invalid-start configuration excludes the banner and shows its exact warning",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 invalid-end configuration excludes the banner and shows its exact warning",
+            "feature": "service-messages"
+          },
+          {
+            "projectName": "chromium",
+            "title": "L1 inverted configuration excludes the banner and shows its exact warning",
             "feature": "service-messages"
           }
         ],

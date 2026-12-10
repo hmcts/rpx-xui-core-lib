@@ -115,7 +115,7 @@
             "active": 17,
             "skipped": 0
           },
-          "rationale": "At the pinned revision, the file has 17 active journeys. Two feature-toggle journeys map in common-feature-toggle-render-lifecycle; two message-dismissal journeys map in common-lifecycle-message-dismissal. The remaining thirteen journeys are unmapped across the inventory."
+          "rationale": "All 17 active pinned journeys are mapped across the service-message dismissal and display groups plus the feature-toggle lifecycle group; scenario-level mappings preserve separate consumer acceptance gates."
         },
         {
           "path": "e2e/src/lookups.negative.spec.ts",
@@ -4120,6 +4120,29 @@
             "should create",
             "should have h1 component when its a page heading",
             "should have no h1 component when its a page heading is false"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "fieldset exposes its legend, hint and projected content"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have h1 component when its a page heading",
+              "coreIds": [
+                "fieldset exposes its legend, hint and projected content"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have no h1 component when its a page heading is false",
+              "coreIds": [
+                "fieldset exposes its legend, hint and projected content"
+              ],
+              "status": "mapped"
+            }
           ]
         },
         {
@@ -4134,6 +4157,30 @@
             "should create",
             "should have the error element",
             "should have the error messages"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "both validation messages contribute to the accessible description"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have the error element",
+              "coreIds": [
+                "two errors have one unique described-by target",
+                "both validation messages contribute to the accessible description"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have the error messages",
+              "coreIds": [
+                "both validation messages contribute to the accessible description"
+              ],
+              "status": "mapped"
+            }
           ]
         },
         {
@@ -4147,6 +4194,22 @@
           "scenarios": [
             "should create",
             "should have input element"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "GOV.UK input connects its label and hint and updates the reactive form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have input element",
+              "coreIds": [
+                "GOV.UK input connects its label and hint and updates the reactive form"
+              ],
+              "status": "mapped"
+            }
           ]
         }
       ],
@@ -4182,19 +4245,25 @@
             "title": "GOV.UK input connects its label and hint and updates the reactive form",
             "file": "tests/browser/gov-input/gov-input.spec.mjs"
           }
+        },
+        {
+          "lane": "package",
+          "id": "package.gov-controls-graphs"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/gov-date",
-        "@hmcts/rpx-xui-core-lib/ui/gov-input"
+        "@hmcts/rpx-xui-core-lib/ui/gov-input",
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
       ],
       "disposition": "redesign",
-      "rationale": "The rendered fieldset test checks the heading in both states. The real input test renders and edits the control. The error test renders both supplied messages with isInvalid false and preserves one unique described-by target when the field is invalid. Core intentionally exposes one error target instead of repeating the legacy ID on each message.",
+      "rationale": "The rendered fieldset test checks the heading in both states. The real input test renders and edits the control. The error test renders both supplied messages with isInvalid false and preserves one unique described-by target when the field is invalid. Core intentionally exposes one error target instead of repeating the legacy ID on each message. The public ui/form-group entry also has direct packed browser-graph and type-resolution coverage in the package checks.",
       "evidence": [
         "tests/browser/gov-date/gov-date.spec.mjs",
         "tests/browser/gov-input/gov-input.spec.mjs",
         "apps/test-host/gov-input.ts",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "tests/package/verify-package.mjs"
       ],
       "owner": {
         "role": "CommonLib GOV.UK controls maintainer and SDET",
@@ -4243,6 +4312,171 @@
             "EXUI-5357 D8 stops invoking the day validator after the fixture is destroyed",
             "EXUI-5357 D9 keeps month-onlySelf edits local until the parent is explicitly updated",
             "EXUI-5357 D10 keeps year-onlySelf edits local until the parent is explicitly updated"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "date updates validation as month and year change"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have input for day, month and year elements",
+              "coreIds": [
+                "date updates validation as month and year change"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set the label and hint text correctly",
+              "coreIds": [
+                "date errors describe the correct fieldset without duplicate or missing targets"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation for a valid date",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not pass validation for an invalid date",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not pass validation for an invalid date with decimal place",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the day is blank (empty string)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the month is blank (null)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the year is blank (null)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation if the date is optional and day, month, and year are all empty (month is undefined)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation if the date is optional and day, month, and year are all empty (month is null)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation if the date is optional and day, month, and year are all empty (month is empty string)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the date is optional but day, month, or year are not empty",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation",
+                "optional date accepts all empty parts but rejects an incomplete date"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D1 invalidates and restores the parent after editing only the month",
+              "coreIds": [
+                "GovUkDate month edits emit parent status and value changes without day value events",
+                "date updates validation as month and year change"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D2 revalidates leap days across alternating year and month edits",
+              "coreIds": [
+                "GovUkDate revalidates leap days across alternating year and month edits"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D3 validates normal day month year entry and keeps partial required dates invalid",
+              "coreIds": [
+                "GovUkDate validates complete entry and keeps partial required dates invalid"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D4 revalidates a date seeded before initialization after sibling edits",
+              "coreIds": [
+                "GovUkDate revalidates values seeded before initialization after sibling edits"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D5 validates direct day corrections without a sibling edit",
+              "coreIds": [
+                "GovUkDate direct day corrections revalidate without sibling edits"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D6 restores optional validity when clearing day month then year",
+              "coreIds": [
+                "GovUkDate optional fields regain validity after clearing day, month and year"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D7 emits parent status changes without false unchanged-day value events",
+              "coreIds": [
+                "GovUkDate month edits emit parent status and value changes without day value events"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D8 stops invoking the day validator after the fixture is destroyed",
+              "coreIds": [
+                "date revalidates on month and year changes and stops after destruction"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D9 keeps month-onlySelf edits local until the parent is explicitly updated",
+              "coreIds": [
+                "GovUkDate month onlySelf edits remain local until the parent is updated"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D10 keeps year-onlySelf edits local until the parent is explicitly updated",
+              "coreIds": [
+                "GovUkDate year onlySelf edits remain local until the parent is updated"
+              ],
+              "status": "mapped"
+            }
           ]
         }
       ],
@@ -4310,6 +4544,14 @@
         {
           "lane": "unit",
           "id": "GovUkDate year onlySelf edits remain local until the parent is updated"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "optional date accepts all empty parts but rejects an incomplete date",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -6341,16 +6583,8 @@
             "skipped": 0
           },
           "scenarios": [
-            "L1 service messages preserve safe bilingual markup and strip unsafe markup",
             "L1 keyboard dismissal persists only the selected message in the session cookie after reload",
-            "L1 dismissing both service messages leaves no visible banners after reload",
-            "L2 repeated enable retains the feature view and re-enabling after disable recreates it once",
-            "L2 rebinding follows only the new feature key without stale content",
-            "L1 a single wildcard message is eligible without user roles",
-            "L1 date windows exclude future, expired and exact-start messages while including the exact end",
-            "L1 dismissal cookies isolate message sets even when they contain the same message",
-            "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
-            "L1 standalone keyboard dismissal emits the complete supplied key exactly once"
+            "L1 dismissing both service messages leaves no visible banners after reload"
           ],
           "caseMappings": [
             {
@@ -6415,8 +6649,284 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Fifteen of the seventeen pinned source scenarios are outside this message-dismissal group; two feature-toggle scenarios are mapped separately by common-feature-toggle-render-lifecycle, while thirteen remain unmapped across the full source inventory, including dismissal-cookie isolation.",
+        "Thirteen display, eligibility, sanitization and standalone-message scenarios are mapped in common-lifecycle-service-message-display; two feature-toggle scenarios are mapped in common-feature-toggle-render-lifecycle.",
         "Consumer-level keyboard, reload and human accessibility acceptance remain separate."
+      ]
+    },
+    {
+      "id": "common-lifecycle-service-message-display",
+      "family": "common",
+      "contract": "Service-message role eligibility, date windows, safe rendering, dismissal-cookie isolation and standalone event identity match the pinned CommonLib lifecycle behavior.",
+      "legacy": [
+        {
+          "path": "e2e/src/lifecycle.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "ac11cf8abb9a2ecfb438e03dc5693af4fe461b607bfcd1078d0393f314b36c56",
+          "caseInventory": {
+            "active": 17,
+            "skipped": 0
+          },
+          "scenarios": [
+            "L1 role filtering selects only eligible messages for caseworker-divorce",
+            "L1 role filtering selects only eligible messages for caseworker-probate",
+            "L1 role filtering selects only eligible messages for caseworker-civil",
+            "L1 role filtering selects only eligible messages for none",
+            "L1 a single wildcard message is eligible without user roles",
+            "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+            "L1 dismissal cookies isolate message sets even when they contain the same message",
+            "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+            "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+            "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
+            "L1 invalid-start configuration excludes the banner and shows its exact warning",
+            "L1 invalid-end configuration excludes the banner and shows its exact warning",
+            "L1 inverted configuration excludes the banner and shows its exact warning"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "L1 role filtering selects only eligible messages for caseworker-divorce",
+              "coreIds": [
+                "L1 role filtering selects only eligible messages for caseworker-divorce"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 role filtering selects only eligible messages for caseworker-probate",
+              "coreIds": [
+                "L1 role filtering selects only eligible messages for caseworker-probate"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 role filtering selects only eligible messages for caseworker-civil",
+              "coreIds": [
+                "L1 role filtering selects only eligible messages for caseworker-civil"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 role filtering selects only eligible messages for none",
+              "coreIds": [
+                "L1 role filtering selects only eligible messages for none"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 a single wildcard message is eligible without user roles",
+              "coreIds": [
+                "L1 a single wildcard message is eligible without user roles"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+              "coreIds": [
+                "L1 date windows exclude future, expired and exact-start messages while including the exact end"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 dismissal cookies isolate message sets even when they contain the same message",
+              "coreIds": [
+                "L1 dismissal cookies isolate message sets even when they contain the same message"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+              "coreIds": [
+                "L1 service messages preserve safe bilingual markup and strip unsafe markup"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+              "coreIds": [
+                "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
+              "coreIds": [
+                "L1 standalone keyboard dismissal emits the complete supplied key exactly once"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 invalid-start configuration excludes the banner and shows its exact warning",
+              "coreIds": [
+                "L1 invalid-start configuration excludes the banner and shows its exact warning"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 invalid-end configuration excludes the banner and shows its exact warning",
+              "coreIds": [
+                "L1 invalid-end configuration excludes the banner and shows its exact warning"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            },
+            {
+              "sourceScenario": "L1 inverted configuration excludes the banner and shows its exact warning",
+              "coreIds": [
+                "L1 inverted configuration excludes the banner and shows its exact warning"
+              ],
+              "status": "mapped",
+              "note": "The Chromium contract exercises the Core service-message component through the deterministic test host and asserts the rendered user-visible behavior."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for caseworker-divorce",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for caseworker-probate",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for caseworker-civil",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 role filtering selects only eligible messages for none",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 a single wildcard message is eligible without user roles",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 dismissal cookies isolate message sets even when they contain the same message",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 invalid-start configuration excludes the banner and shows its exact warning",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 invalid-end configuration excludes the banner and shows its exact warning",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "L1 inverted configuration excludes the banner and shows its exact warning",
+            "feature": "service-messages",
+            "file": "tests/browser/service-messages/service-messages.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/service-messages"
+      ],
+      "disposition": "reuse",
+      "rationale": "The pinned CommonLib display scenarios run against the real Core service-message components with controlled roles, dates, cookies and message HTML. No production code changes are introduced by these fixtures.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lifecycle.spec.ts",
+        "tests/browser/service-messages/service-messages.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CommonLib service-message maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core component parity is covered for these pinned scenarios; consumer provider wiring, deployment behavior and human acceptance remain separate."
       ]
     },
     {
@@ -18745,6 +19255,14 @@
           "id": "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection"
         },
         {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components shows default help and hides removal controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components displays removal controls and guidance when enabled"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -18815,13 +19333,17 @@
         },
         {
           "sourceScenario": "should see page elements",
-          "coreIds": [],
-          "status": "unmapped"
+          "coreIds": [
+            "case sharing rendered components shows default help and hides removal controls"
+          ],
+          "status": "mapped"
         },
         {
           "sourceScenario": "should display additional page elements for removing a user",
-          "coreIds": [],
-          "status": "unmapped"
+          "coreIds": [
+            "case sharing rendered components displays removal controls and guidance when enabled"
+          ],
+          "status": "mapped"
         },
         {
           "sourceScenario": "should set the \"Add user\" label according to the input provided",
@@ -18976,7 +19498,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing-state"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the public ShareCase page with the sharing-state service. The pinned 24-case source inventory has an explicit per-case mapping: 22 cases map to named Core contracts and two static page-element assertions remain unmapped. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
+      "rationale": "Core combines the public ShareCase page with the sharing-state service. All 24 pinned source cases map to named Core contracts, including the add-user guidance and optional remove-user controls rendered in both default and enabled states. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
@@ -18990,7 +19512,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Unmapped source scenarios: should see page elements; should display additional page elements for removing a user. Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
+        "Real consumer wiring, backend persistence and human acceptance remain outstanding."
       ]
     },
     {

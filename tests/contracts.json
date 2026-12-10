@@ -518,6 +518,84 @@
       },
       {
         "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for caseworker-divorce",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for caseworker-probate",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for caseworker-civil",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for none",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 a single wildcard message is eligible without user roles",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 dismissal cookies isolate message sets even when they contain the same message",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 invalid-start configuration excludes the banner and shows its exact warning",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 invalid-end configuration excludes the banner and shows its exact warning",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 inverted configuration excludes the banner and shows its exact warning",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "keyboard checkbox toggles update real FormGroup validity and submitted errors",
         "feature": "validation",
         "file": "tests/browser/validation/validation.spec.mjs"
@@ -6126,6 +6204,8 @@
       "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",
       "case sharing rendered components releases the rendered share page subscription when its host is destroyed",
       "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection",
+      "case sharing rendered components shows default help and hides removal controls",
+      "case sharing rendered components displays removal controls and guidance when enabled",
       "CaseSharingStateService state contract keeps read state and observable state synchronized for share, unshare and cancel",
       "CaseSharingStateService state contract emits immutable removals while preserving the final case and ignoring missing ids",
       "Case view tabs migration contract scrolls a URL-selected tab into view after the initial visible tab set",
