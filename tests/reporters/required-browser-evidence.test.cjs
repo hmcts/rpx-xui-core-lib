@@ -64,6 +64,7 @@ toolkit-shell|Toolkit alert entry renders its configured state and notification 
 toolkit-shell|Toolkit shell entries have no serious automated accessibility violations
 service-messages|a corrupt dismissal cookie does not hide service messages
 service-messages|renders sanitized message and dismisses it with the keyboard across reloads
+service-messages|keyboard dismissal preserves a sibling service message until it is dismissed too
 service-messages|service messages have no automated accessibility violations
 validation|keyboard checkbox toggles update real FormGroup validity and submitted errors
 validation|validation keyboard traversal toggles roles and submits with Enter and Space
