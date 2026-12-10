@@ -1544,6 +1544,7 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
   assert.deepEqual(counts, { mapped: 21, partial: 4, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
+  assert.ok(group.gaps.some(gap => /selection output payload/.test(gap)));
   assert.ok(group.gaps.some(gap => /object identity/.test(gap)));
   assert.ok(group.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.sourceScenario === 'should emit event if hyperlink clicked').every(mapping => mapping.status === 'mapped'));
 });
