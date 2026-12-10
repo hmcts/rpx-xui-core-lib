@@ -10,8 +10,11 @@ import { LoadingSpinnerModule } from '@hmcts/rpx-xui-core-lib/ui/loading-spinner
     <div style="position:relative; z-index:100">
       <button type="button" (click)="message = 'Searching'">Custom message</button>
       <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
-      <button type="button" (click)="visible = false">Hide spinner</button>
-      <button type="button" (click)="visible = true">Show spinner</button>
+      @if (visible) {
+        <button type="button" (click)="visible = false">Stop Spinner</button>
+      } @else {
+        <button type="button" (click)="visible = true">Start Spinner</button>
+      }
     </div>
     @if (visible) {
       <xuilib-loading-spinner />
@@ -21,7 +24,7 @@ import { LoadingSpinnerModule } from '@hmcts/rpx-xui-core-lib/ui/loading-spinner
 })
 class SpinnerGallery {
   message = 'Loading';
-  visible = true;
+  visible = new URLSearchParams(window.location.search).get('initial') !== 'hidden';
   constructor(public translations: RpxTranslationService) {}
 }
 

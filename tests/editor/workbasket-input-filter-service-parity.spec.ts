@@ -45,12 +45,20 @@ describe('WorkbasketInputFilterService Toolkit parity', () => {
     const { service, http } = setup();
     const first = input('Surname', '{{ party.surname }}');
     const second = input('State');
-    http.get.mockReturnValue(of({ workbasketInputs: [first, second] }));
-    const [resultFirst, resultSecond] = await firstValueFrom(service.getWorkbasketInputs('PROBATE', 'Grant'));
-    expect(resultFirst.field.label).toBe('Surname');
-    expect(resultFirst.field.display_context_parameter).toBe('{{ party.surname }}');
-    expect(resultSecond.field.label).toBe('State');
-    expect(resultSecond.field.display_context_parameter).toBeUndefined();
+    const firstField = { ...first.field, id: 'surname', value: 'Synthetic surname' };
+    const secondField = { ...second.field, id: 'state', value: 'Open' };
+    http.get.mockReturnValue(of({
+      workbasketInputs: [{ ...first, order: 2, field: firstField }, { ...second, order: 1, field: secondField }]
+    }));
+
+    const expected: WorkbasketInputModel[] = [
+      {
+        label: 'Surname', order: 2, display_context_parameter: '{{ party.surname }}',
+        field: { ...firstField, label: 'Surname', display_context_parameter: '{{ party.surname }}' }
+      },
+      { label: 'State', order: 1, display_context_parameter: undefined, field: { ...secondField, label: 'State' } }
+    ];
+    await expect(firstValueFrom(service.getWorkbasketInputs('PROBATE', 'Grant'))).resolves.toEqual(expected);
   });
 
   it('rejects an older response after a newer jurisdiction or case type request starts', async () => {

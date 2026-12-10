@@ -14,6 +14,7 @@ import type {ErrorMessagesModel,GovUiConfigModel} from '@hmcts/rpx-xui-core-lib/
  <button type="button" (click)="optional = !optional">Toggle optional</button>
  <output data-testid="date-errors">{{date.controls.date_day.errors | json}}</output>
  <output data-testid="date-status">{{date.status}}</output>
+ <output data-testid="date-value">{{date.getRawValue() | json}}</output>
  <xuilib-gov-select [group]="selection" [config]="selectConfig" [items]="items" [errorMessage]="selectError" />
  <output data-testid="selection">{{selection.controls.service.value}}</output>
  <xuilib-gov-uk-fieldset [config]="fieldsetConfig"><span>Projected content</span></xuilib-gov-uk-fieldset>

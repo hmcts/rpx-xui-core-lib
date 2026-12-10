@@ -135,6 +135,38 @@ describe('Document control initialization and teardown', () => {
     window.history.replaceState({}, '', previousUrl);
   });
 
+  it('preserves an existing document after a failed replacement and writes a later successful upload', async () => {
+    const setup = await harness({ secure: false });
+    const original: FormDocument = {
+      document_url: '/documents/initial',
+      document_binary_url: '/documents/initial/binary',
+      document_filename: 'initial.pdf'
+    };
+    const fixture = setup.mount('supportingDocument', 'OPTIONAL', original);
+    const documentControl = fixture.componentInstance.formGroup.get('supportingDocument')!;
+    expect(documentControl.value).toEqual(original);
+
+    upload(fixture, 'fail.pdf');
+    setup.uploads[0].error({ status: 502 });
+    render(fixture);
+    expect(alert(fixture).textContent!.trim()).toBe(WriteDocumentFieldComponent.UPLOAD_ERROR_NOT_AVAILABLE);
+    expect(fixture.componentInstance.caseField.value).toEqual(original);
+    expect(documentControl.value).toEqual(original);
+    expect(setup.uploadState.isUploadInProgress()).toBe(false);
+
+    upload(fixture, 'replacement.pdf');
+    setup.uploads[1].next(result('/documents/replacement', 'replacement.pdf', false));
+    render(fixture);
+    expect(alert(fixture).hidden).toBe(true);
+    expect(fixture.componentInstance.caseField.value).toEqual({
+      document_url: '/documents/replacement',
+      document_binary_url: '/documents/replacement/binary',
+      document_filename: 'replacement.pdf'
+    });
+    expect(documentControl.value).toEqual(fixture.componentInstance.caseField.value);
+    expect(setup.uploadState.isUploadInProgress()).toBe(false);
+  });
+
   for (const route of [
     { label: 'cached case information precedes an existing-case route', path: '/cases/case-details/URL/UrlType/123', cached: JSON.stringify({ jurisdiction: 'CACHE', caseType: 'CacheType', caseId: '456' }), jurisdiction: 'CACHE', type: 'CacheType', id: '456', fromCache: true },
     { label: 'an existing-case route supplies missing cached information', path: '/cases/case-details/URL/UrlType/123/event/upload', cached: null, jurisdiction: 'URL', type: 'UrlType', id: '123', fromCache: false },

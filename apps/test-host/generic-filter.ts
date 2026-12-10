@@ -105,7 +105,7 @@ function advancedFields(feature: string): FilterFieldConfig[] {
     { group: 'family', options: [{ key: '201', label: 'Hearings' }] },
     { group: 'civil', options: [{ key: '102', label: 'Case preparation' }, { key: '101', label: 'Appeals' }] },
   ];
-  if (feature === 'text') return [
+  if (feature === 'text' || feature === 'text-defaults') return [
     field('text-input', 'name', 'Name', { minSelected: 3, displayMinSelectedError: true, minSelectedError: 'Enter at least three characters' }),
     field('email-input', 'email', 'Email', { minSelected: 1, emailError: 'Enter a valid email' }),
   ];
@@ -187,6 +187,9 @@ class GenericFilterGallery {
     const defaults: Record<string, unknown[]> = {};
     if (advanced && feature === 'choices') {
       defaults.categories = ['civil'];
+    } else if (advanced && feature === 'text-defaults') {
+      defaults.name = ['Default reviewer'];
+      defaults.email = ['default@example.test'];
     } else if (staff) {
       defaults['user-skills'] = ['All'];
     } else if (validation) {

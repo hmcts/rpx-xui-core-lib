@@ -230,13 +230,126 @@ test('unlinks only the selected case after requiring a selection to continue', a
   await continueButton.click();
   await expect(page.locator('#unlink-cases-error')).toContainText('Select a case to unlink before continuing');
 
-  await page.getByLabel('Second case 5555-6666-7777-8888').check();
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().event))
+    .toMatchObject({ navigateToNextPage: false });
+
+  const target = page.getByLabel('Second case 5555-6666-7777-8888');
+  await target.check();
   await continueButton.click();
 
   await expect(page.locator('#unlink-cases-error')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().selected)).toEqual(['5555666677778888']);
   await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().cases
     .filter(link => link.unlink).map(link => link.caseReference))).toEqual(['5555666677778888']);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().event))
+    .toMatchObject({ navigateToNextPage: true, errorMessages: [] });
+
+  await target.uncheck();
+  await continueButton.click();
+  await expect(page.locator('#unlink-cases-error')).toContainText('Select a case to unlink before continuing');
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().selected)).toEqual([]);
+  await expect.poll(() => page.evaluate(() => globalThis.readUnlinkJourneyState().event))
+    .toMatchObject({ navigateToNextPage: false });
+});
+
+test('proposes and removes a linked case with exact case and reason data', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  await page.getByRole('textbox', { name: 'Enter case reference' }).fill('2222-3333-4444-5555');
+  await page.getByRole('checkbox', { name: 'Case consolidated' }).check();
+  await page.getByRole('button', { name: 'Propose case link' }).click();
+
+  const row = page.getByRole('row', { name: /Related evidence case/ });
+  await expect(row).toContainText('Case consolidated');
+  const state = await page.evaluate(() => globalThis.readLinkedCaseWriterState());
+  expect(state.lookups).toEqual(['2222333344445555']);
+  expect(state.payload).toEqual([{
+    id: '2222333344445555',
+    value: {
+      CaseReference: '2222333344445555',
+      CaseType: 'TestCase',
+      CreatedDateTime: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}$/),
+      ReasonForLink: [{ value: { Reason: 'CLRC015', OtherDescription: '' } }]
+    }
+  }]);
+  await row.getByRole('button', { name: 'Remove' }).click();
+  await expect(row).toHaveCount(0);
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState().payload)).toEqual([]);
+});
+
+test('requires a valid reference, a reason and Other comments before proposing a case link', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  const reference = page.getByRole('textbox', { name: 'Enter case reference' });
+  const propose = page.getByRole('button', { name: 'Propose case link' });
+
+  await reference.fill('123');
+  await propose.click();
+  await expect(page.locator('.govuk-error-message')).toHaveCount(2);
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({ payload: [], lookups: [] });
+  await reference.fill('2222333344445555');
+  await page.getByRole('checkbox', { name: 'Other', exact: true }).check();
+  await propose.click();
+  await expect(page.locator('#other-description-char-limit-error .govuk-error-message')).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({ payload: [], lookups: [] });
+
+  await page.getByRole('textbox', { name: 'Comments' }).fill('Shared evidence');
+  await propose.click();
+  await expect(page.getByRole('row', { name: /Related evidence case/ })).toContainText('Other - Shared evidence');
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState().payload)).toMatchObject([
+    { value: { CaseReference: '2222333344445555', ReasonForLink: [{ value: { Reason: 'CLRC099', OtherDescription: 'Shared evidence' } }] } }
+  ]);
+});
+
+test('reports an unavailable case link and recovers after a successful lookup', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  const reference = page.getByRole('textbox', { name: 'Enter case reference' });
+  const propose = page.getByRole('button', { name: 'Propose case link' });
+
+  await reference.fill('9999888877776666');
+  await page.getByRole('checkbox', { name: 'Case consolidated' }).check();
+  await propose.click();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({
+    event: { navigateToNextPage: false, errorMessages: [{ fieldId: 'caseNumber' }] },
+    lookups: ['9999888877776666'],
+    payload: []
+  });
+  await reference.fill('2222333344445555');
+  await propose.click();
+  await expect(page.getByRole('row', { name: /Related evidence case/ })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({
+    event: { errorMessages: [] },
+    lookups: ['9999888877776666', '2222333344445555']
+  });
+});
+
+test('rejects self links and duplicate links without changing the proposed case payload', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCaseWriterHost());
+  const reference = page.getByRole('textbox', { name: 'Enter case reference' });
+  const propose = page.getByRole('button', { name: 'Propose case link' });
+  const reason = page.getByRole('checkbox', { name: 'Case consolidated' });
+  const row = page.getByRole('row', { name: /Related evidence case/ });
+  await reference.fill('1111-2222-3333-4444');
+  await reason.check();
+  await propose.click();
+  expect(await page.evaluate(() => globalThis.readLinkedCaseWriterState())).toMatchObject({
+    event: { navigateToNextPage: false, errorMessages: [{ fieldId: 'caseNumber' }] }, payload: [], lookups: []
+  });
+
+  await reference.fill('2222333344445555');
+  await propose.click();
+  await expect(row).toBeVisible();
+  const payload = await page.evaluate(() => globalThis.readLinkedCaseWriterState().payload);
+  await reference.fill('2222-3333-4444-5555');
+  await reason.check();
+  await propose.click();
+  await expect(page.locator('.govuk-error-message')).toBeVisible();
+  await expect(row).toHaveCount(1);
+  const state = await page.evaluate(() => globalThis.readLinkedCaseWriterState());
+  expect(state.payload).toEqual(payload);
+  expect(state.lookups).toEqual(['2222333344445555']);
 });
 
 test('opens the datetime calendar with the keyboard', async ({ page }) => {
@@ -563,6 +676,32 @@ for (const [index, dialog] of ['delete-or-cancel', 'document', 'remove', 'save-o
       await expect.poll(() => page.evaluate(() => document.body.dataset.dialogResult)).toBe('Cancel');
     });
   }
+}
+
+const dialogActionCases = [
+  { index: 0, dialog: 'delete-or-cancel', button: 'Delete draft', result: 'Delete' },
+  { index: 0, dialog: 'delete-or-cancel', button: 'Cancel', result: 'Cancel' },
+  { index: 2, dialog: 'remove', button: 'Remove', result: 'Remove' },
+  { index: 2, dialog: 'remove', button: 'Cancel', result: 'Cancel' },
+  { index: 3, dialog: 'save-or-discard', button: 'Save', result: 'Save' },
+  { index: 3, dialog: 'save-or-discard', button: 'Discard', result: 'Discard' }
+];
+
+for (const { index, dialog, button, result } of dialogActionCases) {
+  test(`${dialog} dialog returns ${result} after the ${button} action`, async ({ page }) => {
+    const questions = [
+      'Are you sure you want to delete this draft?', 'Are you sure you want to replace the existing file?',
+      'Are you sure you want to remove the item?', 'Would you like to save changes to this page?'
+    ];
+    await page.goto('/');
+    await page.evaluate(index => globalThis.createDialogCloseHost(index), index);
+
+    const panel = page.getByRole('dialog', { name: questions[index], exact: true });
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: button, exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.body.dataset.dialogResult)).toBe(result);
+    await expect(panel).not.toBeVisible();
+  });
 }
 
 test('keeps a new case flag selectable when no persisted detail exists', async ({ page }) => {
@@ -997,6 +1136,56 @@ test('uploads an accepted document and writes its links into the case field', as
     jurisdictionId: 'family'
   });
   await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('renders saved and replacement document names and retains the saved file after upload failure', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentUploadHost(false, 'replacement'));
+  const fileInput = page.locator('input[type=file]');
+  await expect(page.getByRole('button', { name: 'initial.pdf', exact: true })).toBeVisible();
+
+  const replacement = {
+    document_url: '/documents/1',
+    document_binary_url: '/documents/1/binary',
+    document_filename: 'replacement.pdf'
+  };
+  await fileInput.setInputFiles({ name: 'replacement.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('button', { name: 'initial.pdf', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'replacement.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentUploadState().documentValue)).toEqual(replacement);
+
+  await fileInput.setInputFiles({ name: 'failed.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toHaveText('Document upload facility is not available at the moment');
+  await expect(page.getByRole('button', { name: 'replacement.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentUploadState().documentValue)).toEqual(replacement);
+
+  await fileInput.setInputFiles({ name: 'retried.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'retried.pdf', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => globalThis.readDocumentUploadState().documentValue))
+    .toEqual({ ...replacement, document_filename: 'retried.pdf' });
+});
+
+test('renders a secure upload error and binds the document hash when a later upload succeeds', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createDocumentUploadHost(false, 'secure'));
+  const fileInput = page.locator('input[type=file]');
+
+  await fileInput.setInputFiles({ name: 'failed.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toHaveText('Secure upload rejected');
+
+  await fileInput.setInputFiles({ name: 'secure.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test PDF') });
+  await expect(page.getByRole('alert')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'secure.pdf', exact: true })).toBeVisible();
+  const state = await page.evaluate(() => globalThis.readDocumentUploadState());
+  expect(state.documentValue).toEqual({
+    document_url: '/documents/1',
+    document_binary_url: '/documents/1/binary',
+    document_filename: 'secure.pdf',
+    document_hash: 'secure-hash'
+  });
+  expect(state.caseFieldValue).toEqual(state.documentValue);
+  expect(state.uploadInProgress).toBe(false);
 });
 
 test('keeps the replacement document when uploads complete out of order', async ({ page }) => {

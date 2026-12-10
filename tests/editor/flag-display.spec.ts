@@ -24,6 +24,8 @@ describe('Flag display migration contract', () => {
     expect(pipe.transform(value, 'name')).toBe('Cymraeg');
     const fallback = { flagCode: 'G', name: 'Fallback', name_cy: '' };
     expect(pipe.transform(fallback, 'name')).toBe('Fallback');
+    expect(pipe.transform({ flagCode: 'OTHER', otherDescription: 'English description' }, 'otherDescription'))
+      .toBe('English description');
     pipe.ngOnDestroy();
   });
 
@@ -195,6 +197,17 @@ describe('Flag display migration contract', () => {
     translation.language = 'cy';
     language$.next('cy');
     expect(pipe.transform(flag)).toBe('Pryder, Subtype');
+    const detailedFlag = {
+      flagCode: 'SUPPORT', name: 'Support', name_cy: 'Cymorth', subTypeValue: 'Hearing', subTypeValue_cy: 'Gwrandawiad',
+      flagComment: 'English comment', flagComment_cy: 'Sylw Cymraeg'
+    };
+    expect(pipe.transform(detailedFlag)).toBe('Cymorth, Gwrandawiad - Sylw Cymraeg');
+    translation.language = 'en';
+    language$.next('en');
+    expect(pipe.transform(detailedFlag)).toBe('Support, Hearing - English comment');
+    translation.language = 'cy';
+    expect(pipe.getFlagComments({ ...detailedFlag, flagComment_cy: '' } as Parameters<UpdateFlagTitleDisplayPipe['getFlagComments']>[0]))
+      .toBe(' - English comment');
     expect(pipe.transform('not a flag')).toBeNull();
     expect(pipe.transform(null)).toBeNull();
     pipe.ngOnDestroy();

@@ -42,6 +42,9 @@ test('malformed and duplicate inventory and absent suite do not yield success', 
 
 const reviewedContracts = `query-details|query details presents the query, response and follow-up as readable tables
 query-details|query details shows the caseworker response name only to HMCTS and judiciary roles
+query-details|query management preserves internal response details and blocks follow-up for a closed thread
+query-details|query management keeps follow-up available to professional users and withholds responder identity
+query-details|query management hides follow-up from judiciary users
 hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix
@@ -73,6 +76,7 @@ validation|validation invalid-submit exposes accessible roles and passes axe
 validation|validation valid exposes accessible roles and passes axe
 validation|validation axe detects the label rule when a checkbox label is removed
 validation|nested checkbox validator updates the diagnostic parent form validity and submitted errors
+i18n|defaults to English and switches to Welsh with one translation request
 i18n|locale switches reuse persisted translations across English and page reloads
 i18n|a translation HTTP failure returns the source fallback without caching and retries successfully
 i18n|a malformed Welsh response falls back without caching and retries successfully
@@ -81,6 +85,7 @@ i18n|local gallery translates through its own synthetic service
 i18n|local gallery demonstrates a synthetic service failure
 i18n|local translation endpoint validates requests
 spinner|spinner displays default, updated and translated text
+spinner|spinner start and stop controls track the mounted component state
 contact|contact details show optional fields and translate labels
 case-reference|case reference formatting preserves links and handles drafts
 contact|contact links are keyboard reachable and remain accessible through data changes
@@ -110,6 +115,7 @@ cookie|cookie reads and prefix deletion preserve the legacy boundaries in a brow
 window|window provider injects the real browser global without copying it
 session-storage|session storage isolates independent tabs and supports remove-after-read
 feature-toggle-directive|feature directive shows at most one view and removes it when disabled
+feature-toggle-directive|feature directive retains view state on repeated enable and recreates the view after disable
 feature-toggle-directive|feature directive switches subscriptions and clears stale content while waiting
 feature-toggle-directive|feature directive unsubscribes on removal and subscribes again on remount
 feature-toggle-guard|feature guard allows a web route and redirects it when its flag is disabled
@@ -118,6 +124,11 @@ role-guard|role guard waits for initialized roles and redirects routes without a
 role-guard|role guard ALL mode requires every configured role
 date-input|date input preserves validation and values across translations
 date-input|date input has accessible keyboard reachable date fields
+date-input|Toolkit date input preserves its initial ISO value and binds an edited ISO date
+date-input|Toolkit date input rejects partial and cleared input then accepts correction
+date-time-input|Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp
+date-time-input|Toolkit date-time field exposes its configured format in the accessible description
+date-time-input|Toolkit mandatory date-time rejects an empty value and accepts a valid correction
 session-error|session error page shows default content and supports custom messages
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
@@ -193,6 +204,8 @@ selected-cases|selected case controls have no automated accessibility violations
 selected-cases|sharing requires a change and adds a selected user
 selected-cases|sharing cancellation returns to the case list without losing a pending addition
 selected-cases|sharing can remove a selected existing user from all cases
+selected-cases|sharing does not change when Remove is clicked without a selection
+selected-cases|sharing renders the empty case state and keeps Add disabled after selecting a person
 selected-cases|sharing user lookup has its visible label and accessible description
 selected-cases|sharing cannot add a person before an autocomplete selection
 selected-cases|selected cases keep user identifiers unique across multiple cases
@@ -209,10 +222,15 @@ user-details|user details shows roles and emits a suspend action
 user-details|user details renders every configured permission and warning
 user-details|user details shows edit and help links independently
 user-details|pending user hides permissions and emits a reinvite action
+user-details|pending invitation explains resend restrictions and hides permissions
+user-details|repeated native suspend actions emit only the newly selected user in order
+user-details|recreated suspend action emits the current user once on Space
+user-details|repeated native reinvite actions emit once each without suspending a user
 user-details|user details actions work from the keyboard and pass an axe scan
 user-list|users without a route can be selected with the keyboard
 user-list|users with a route retain a navigable link and emit selection
 user-list|user list pages through users and emits the chosen user
+user-list|user list pages to the fifty-first user with exact bounds
 user-list|pagination can be operated with the keyboard
 user-list|user list and pagination have no automated accessibility violations
 pagination|CCD pagination shows the Toolkit labels and moves pages with the keyboard
@@ -236,6 +254,9 @@ invitation|invalid invitation inputs expose their errors accessibly
 invitation|invitation retains and updates a preselected permission
 invitation|invitation maps case manager to the pui-case-manager role alone
 invitation|invitation maps organisation manager to the pui-organisation-manager role alone
+invitation|invitation submits exact details and two selected permissions once
+invitation|invitation removes an unchecked permission before keyboard submission
+invitation|invitation clears parent validation after correction and retains the name hint
 invitation|permission error is announced by the permissions fieldset
 invitation|permissions with an empty error never reference a missing message
 page-wrapper|page wrapper renders its translated shell and projected content
@@ -247,6 +268,7 @@ hearing-lookups|an exact venue name auto-selects while retaining its visible inp
 hearing-lookups|duplicate exact judicial names stay visible without auto-selecting either person
 hearing-lookups|duplicate exact venue names stay visible without auto-selecting either venue
 case-list|case list renders configured columns and selects a case once with the keyboard
+case-list|case list without selection renders its configured rows and no selection controls
 case-list|case list emits the page selection and displays the requested page
 case-list|case list preserves legacy checkbox selectors and namespaces IDs across instances
 case-list|case identifiers stay local when translating accessible selection labels
@@ -267,6 +289,8 @@ advanced-filter|advanced filter select-all persists concrete keys and supports d
 advanced-filter|advanced filter maximum selection reports a field error and does not persist invalid values
 advanced-filter|advanced filter required text and email reject invalid input before saving valid values
 advanced-filter|advanced filter conditional detail becomes required only when enabled
+advanced-filter|advanced filter conditional detail follows its controlling radio visibility
+advanced-filter|advanced filter conditional submission persists its controlling value with the detail
 advanced-filter|advanced filter grouped skills are restricted to the selected service
 advanced-filter|advanced filter nested skills retain selected identity when a service is added
 advanced-filter|advanced filter session persistence restores a changed selection after reload
@@ -346,8 +370,16 @@ reference-writers|reference writers recover a judicial lookup error and submit b
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
 collection-editor|collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
+collection-editor|collection permissions without create or delete access disable both actions
+collection-editor|collection permissions allow insertion independently and keep saved rows protected
+collection-editor|collection permissions allow deletion independently and serialize the empty collection
+collection-editor|collection editing adds and removes a draft without changing saved or restricted rows
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+typed-fields|typed dynamic choices bind source options and preserve selected option objects
+typed-fields|typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection
+typed-fields|typed dynamic multi-select restores formatted option data and edits full values
+typed-fields|typed dynamic multi-select preserves explicit selected values over formatted data
 form-controls|form controls keep select and keyboard textarea edits isolated
 form-controls|supplied control errors render and clear
 form-controls|valid date updates parent values and validity
@@ -393,6 +425,9 @@ pagination|HMCTS contract display flags preserve multi-page navigation independe
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks
 task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
 task-lookups|SearchWorkType supports Home, End and Delete while editing
+task-lookups|FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor
+task-lookups|FindWorkType parent clears unmatched draft on submit while retaining committed selection
+task-lookups|FindTaskName parent selects and emits the exact nested task record
 ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract
 date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
 date-input|date input rejects a cleared mandatory value before accepting a complete date

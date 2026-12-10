@@ -1,9 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { of, Subject } from 'rxjs';
+import { provideRouter } from '@angular/router';
+import { CasesService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { ReadDocumentFieldComponent, WindowService } from '@hmcts/rpx-xui-core-lib/case/read-fields';
+import { of, Subject, throwError } from 'rxjs';
 import { AbstractAppConfig } from '../../projects/core-lib/case/editor-source/lib/app.config';
 import { WriteDocumentFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/document/write-document-field.component';
 import { FileUploadStateService } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/document/file-upload-state.service';
@@ -23,18 +26,14 @@ class TranslateStub implements PipeTransform {
   transform(value: string): string { return value; }
 }
 
-@Component({ selector: 'ccd-read-document-field', template: '', standalone: false })
-class ReadDocumentStub {
-  @Input() public caseField: unknown;
-}
-
 let fixture: ReturnType<typeof TestBed.createComponent<WriteDocumentFieldComponent>>;
 let uploadCount = 0;
 let uploadState = new FileUploadStateService();
 let uploadPayload: FormData | null = null;
 let controlledUploads: Subject<DocumentData>[] = [];
 
-export async function createDocumentUploadHost(controlled = false) {
+export async function createDocumentUploadHost(controlled = false, scenario?: 'replacement' | 'secure') {
+  const secure = scenario === 'secure';
   TestBed.resetTestingModule();
   uploadCount = 0;
   uploadState = new FileUploadStateService();
@@ -43,7 +42,7 @@ export async function createDocumentUploadHost(controlled = false) {
 
   const documentManagement = {
     parseCaseInfo: () => ({ caseType: 'civil', jurisdiction: 'family', caseId: 'CASE-123' }),
-    isDocumentSecureModeEnabled: () => false,
+    isDocumentSecureModeEnabled: () => secure,
     uploadFile: (data: FormData) => {
       uploadCount += 1;
       uploadPayload = data;
@@ -52,16 +51,29 @@ export async function createDocumentUploadHost(controlled = false) {
         controlledUploads.push(upload);
         return upload;
       }
-      return of({ _embedded: { documents: [{
-        originalDocumentName: 'notice.pdf',
+      const file = data.get('files');
+      if (scenario && file instanceof File && file.name === 'failed.pdf') {
+        return throwError(() => secure
+          ? { status: 500, error: 'secure service: {"error":"Secure upload rejected"}<EOL>.' }
+          : { status: 502 });
+      }
+      const originalDocumentName = file instanceof File ? file.name : 'notice.pdf';
+      const document = {
+        originalDocumentName,
         _links: { self: { href: '/documents/1' }, binary: { href: '/documents/1/binary' } }
-      }] } });
+      };
+      return secure
+        ? of({ documents: [{ ...document, hashToken: 'secure-hash' }] })
+        : of({ _embedded: { documents: [document] } });
     }
   };
   await TestBed.configureTestingModule({
     imports: [CommonModule],
-    declarations: [WriteDocumentFieldComponent, FieldLabelStub, TranslateStub, ReadDocumentStub],
+    declarations: [WriteDocumentFieldComponent, FieldLabelStub, TranslateStub, ReadDocumentFieldComponent],
     providers: [
+      provideRouter([]),
+      WindowService,
+      { provide: CasesService, useValue: {} },
       { provide: AbstractAppConfig, useValue: { logMessage: (): void => undefined } },
       { provide: CaseNotifier, useValue: {} },
       { provide: DocumentManagementService, useValue: documentManagement },
@@ -77,7 +89,11 @@ export async function createDocumentUploadHost(controlled = false) {
     id: 'supportingDocument',
     label: 'Supporting document',
     display_context: 'MANDATORY',
-    value: {},
+    value: scenario === 'replacement' ? {
+      document_url: '/documents/initial',
+      document_binary_url: '/documents/initial/binary',
+      document_filename: 'initial.pdf'
+    } : {},
     field_type: { regular_expression: '\\.pdf$' }
   } as unknown as typeof fixture.componentInstance.caseField;
   fixture.componentInstance.formGroup = new FormGroup({});

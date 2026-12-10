@@ -39,6 +39,16 @@ test('continue validation reads current state without keeping subscriptions', ()
   component.ngOnDestroy();
 });
 
+test('continue is blocked when every case has zero remaining assignees', () => {
+  const state = new CaseSharingStateService();
+  const component = new ShareCaseComponent(state, /** @type {never} */ ({}));
+  component.shareCases$ = new BehaviorSubject([{ caseId: 'one', caseTitle: 'Case', sharedWith: [], pendingShares: [], pendingUnshares: [] }]);
+  component.ngOnInit();
+  component.setContinueAllowed();
+  assert.equal(component.continueAllowed, false);
+  component.ngOnDestroy();
+});
+
 test('case deselection clears validation and emits the removed case while retaining the others', () => {
   const state = new CaseSharingStateService();
   const firstCase = { caseId: 'one', caseTitle: 'First case' };
@@ -96,6 +106,38 @@ test('initial assigned users include cases with current shares and ignore pendin
   component.ngOnInit();
 
   assert.deepEqual(component.assignedUsers.map(user => user.idamId), ['current', 'pending-shared']);
+  component.ngOnDestroy();
+});
+
+test('adding a user refreshes assigned-user choices from the synchronized cases', () => {
+  const existing = { idamId: 'existing', firstName: 'Existing', lastName: 'User', email: 'existing@example.invalid' };
+  const added = { idamId: 'added', firstName: 'Added', lastName: 'User', email: 'added@example.invalid' };
+  const state = new CaseSharingStateService();
+  const component = new ShareCaseComponent(state, /** @type {never} */ ({}));
+  component.shareCases$ = new BehaviorSubject([{ caseId: 'one', caseTitle: 'Case', sharedWith: [existing], pendingShares: [], pendingUnshares: [] }]);
+  component.ngOnInit();
+  component.onSelectedUser(added);
+  component.addUser();
+  assert.deepEqual(component.assignedUsers.map(user => user.idamId), ['existing', 'added']);
+  component.ngOnDestroy();
+});
+
+test('removing a user without a selection does not request or emit a state change', () => {
+  const state = new CaseSharingStateService();
+  let requests = 0;
+  const requestUnshare = state.requestUnshare.bind(state);
+  state.requestUnshare = user => {
+    requests++;
+    return requestUnshare(user);
+  };
+  const component = new ShareCaseComponent(state, /** @type {never} */ ({}));
+  const synchronizations = [];
+  component.synchronizeStore.subscribe(cases => synchronizations.push(cases));
+
+  component.removeUser();
+
+  assert.equal(requests, 0);
+  assert.deepEqual(synchronizations, []);
   component.ngOnDestroy();
 });
 

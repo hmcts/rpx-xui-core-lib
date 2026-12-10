@@ -78,14 +78,37 @@ test('GOV.UK controls preserve CommonLib raw labels when the language changes', 
 
 test('textarea instances have unique existing hint and error targets', async ({ page }) => {
   await page.goto('/gov-controls');
-  for (const [name, id] of [['Notes', 'notes'], ['Other notes', 'other']]) {
+  const cases = [
+    ['Notes', 'notes', 'Notes remain available'],
+    ['Other notes', 'other', 'Empty-hint value remains available'],
+    ['No hint', 'missing', 'Absent-hint value remains available']
+  ];
+  for (const [name, id, value] of cases) {
     const control = page.getByRole('textbox', { name, exact: true });
-    await expect(control).toHaveAttribute('aria-describedby', `${id}-hint`);
-    await expect(page.locator(`[id="${id}-hint"]`)).toHaveCount(1);
+    await control.fill(value);
+    if (id === 'notes') {
+      await expect(control).toHaveAttribute('aria-describedby', `${id}-hint`);
+      await expect(page.locator(`[id="${id}-hint"]`)).toHaveCount(1);
+    } else {
+      await expect(control).not.toHaveAttribute('aria-describedby');
+    }
   }
   await page.getByRole('button', { name: 'Show errors' }).click();
   await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toHaveAttribute('aria-describedby', 'notes-hint notes-error');
+  await expect(page.getByRole('textbox', { name: 'Other notes', exact: true })).toHaveAttribute('aria-describedby', 'other-error');
+  await expect(page.getByRole('textbox', { name: 'No hint', exact: true })).toHaveAttribute('aria-describedby', 'missing-error');
   await expect(page.locator('#notes-error')).toContainText('Required');
+  for (const [name, , value] of cases) await expect(page.getByRole('textbox', { name, exact: true })).toHaveValue(value);
+  await page.getByRole('button', { name: 'Empty errors' }).click();
+  await expect(page.getByRole('textbox', { name: 'Notes', exact: true })).toHaveAttribute('aria-describedby', 'notes-hint');
+  for (const name of ['Other notes', 'No hint']) await expect(page.getByRole('textbox', { name, exact: true })).not.toHaveAttribute('aria-describedby');
+  for (const [name, , value] of cases) await expect(page.getByRole('textbox', { name, exact: true })).toHaveValue(value);
+  await page.getByRole('button', { name: 'Clear errors' }).click();
+  for (const [name, , value] of cases) {
+    const control = page.getByRole('textbox', { name, exact: true });
+    await expect(control).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(control).toHaveValue(value);
+  }
 });
 
 

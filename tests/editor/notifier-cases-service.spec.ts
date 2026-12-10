@@ -139,6 +139,16 @@ describe('Notifier CasesService behavior', () => {
     expect(options.headers.get('Accept')).toBe(CasesService.V2_MEDIATYPE_CREATE_CASE);
   });
 
+  it('reports case creation failures and preserves the original error', async () => {
+    const { service, http, errorService } = createService();
+    const failure = new Error('case creation unavailable');
+    http.post.mockReturnValue(throwError(() => failure));
+
+    await expect(firstValueFrom(service.createCase('ExampleCase', eventData))).rejects.toBe(failure);
+
+    expect(errorService.setError).toHaveBeenCalledExactlyOnceWith(failure);
+  });
+
   it.each([
     ['case type', 'ExampleCase', undefined, `${apiUrl}/internal/case-types/ExampleCase/event-triggers/start?ignore-warning=false`, CasesService.V2_MEDIATYPE_START_CASE_TRIGGER],
     ['existing case', undefined, 'case-1', `${apiUrl}/internal/cases/case-1/event-triggers/start?ignore-warning=false`, CasesService.V2_MEDIATYPE_START_EVENT_TRIGGER],
@@ -157,6 +167,25 @@ describe('Notifier CasesService behavior', () => {
     expect(options.headers.get('experimental')).toBe('true');
   });
 
+  it.each([
+    ['case type', 'ExampleCase', undefined, `${apiUrl}/internal/case-types/ExampleCase/event-triggers/start?ignore-warning=true`, CasesService.V2_MEDIATYPE_START_CASE_TRIGGER],
+    ['existing case', undefined, 'case-1', `${apiUrl}/internal/cases/case-1/event-triggers/start?ignore-warning=true`, CasesService.V2_MEDIATYPE_START_EVENT_TRIGGER],
+    ['draft case', 'ExampleCase', 'DRAFT-1', `${apiUrl}/internal/drafts/DRAFT-1/event-trigger?ignore-warning=true`, CasesService.V2_MEDIATYPE_START_DRAFT_TRIGGER]
+  ])('selects the true ignore-warning event-trigger request for %s with Toolkit headers', async (_kind, caseType, caseId, url, accept) => {
+    const { service, http } = createService();
+    http.get.mockReturnValue(of({ headers: new HttpHeaders(), body: { id: 'start', wizard_pages: [] } }));
+
+    await firstValueFrom(service.getEventTrigger(caseType as string, 'start', caseId as string | undefined, 'true'));
+
+    const [requestUrl, options] = http.get.mock.calls[0];
+    expect(requestUrl).toBe(url);
+    expect(options.headers.get('Accept')).toBe(accept);
+    expect(options.headers.get('Content-Type')).toBe('application/json');
+    expect(options.headers.get('Client-Context')).toBe(btoa(JSON.stringify(clientContext)));
+    expect(options.headers.get('experimental')).toBe('true');
+    expect(options.observe).toBe('response');
+  });
+
   it('adds the v2 media type, applies configured retry and releases its loading token', async () => {
     const { service, http, loadingService, config, retryUtil } = createService();
     const caseView = { case_id: 'case-v2' } as CaseView;
@@ -171,6 +200,7 @@ describe('Notifier CasesService behavior', () => {
     expect(options.headers.get('Accept')).toBe(CasesService.V2_MEDIATYPE_CASE_VIEW);
     expect(options.headers.get('experimental')).toBe('true');
     expect(retryUtil.pipeTimeoutMechanismOn).toHaveBeenCalledExactlyOnceWith(http.get.mock.results[0].value, 2, [5]);
+    expect(loadingService.register).toHaveBeenCalledOnce();
     expect(loadingService.unregister).toHaveBeenCalledExactlyOnceWith('case-load');
   });
 
@@ -239,6 +269,16 @@ describe('Notifier CasesService behavior', () => {
     const [url, options] = http.get.mock.calls[0];
     expect(url).toBe(`${apiUrl}/cases/case-1/documents`);
     expect(options.headers.get('Accept')).toBe(CasesService.V2_MEDIATYPE_CASE_DOCUMENTS);
+  });
+
+  it('reports print document failures and preserves the original error', async () => {
+    const { service, http, errorService } = createService();
+    const failure = new Error('documents unavailable');
+    http.get.mockReturnValue(throwError(() => failure));
+
+    await expect(firstValueFrom(service.getPrintDocuments('case-1'))).rejects.toBe(failure);
+
+    expect(errorService.setError).toHaveBeenCalledExactlyOnceWith(failure);
   });
 
   it('reports event creation failure and preserves the error', async () => {

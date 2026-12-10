@@ -12,6 +12,7 @@ import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload'
 @if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button><button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
 <xuilib-gov-uk-textarea [group]="form" [config]="notes" [errorMessage]="error" />
 <xuilib-gov-uk-textarea [group]="form" [config]="otherNotes" [errorMessage]="error" />
+<xuilib-gov-uk-textarea [group]="form" [config]="missingHintNotes" [errorMessage]="error" />
 <xuilib-gov-uk-checkboxes [group]="form" [config]="choices" [items]="items" [errorMessage]="error" />
 <xuilib-gov-checkbox [group]="form" [config]="directCheckbox" />
 <xuilib-gov-uk-radios [options]="radios" [errors]="error" />
@@ -49,9 +50,10 @@ class GovControlsGallery {
     { id: 'owner-b-yes', focusOn: 'owner-b-yes', name: 'answer', value: 'yes', label: 'Second yes' },
     { id: 'owner-b-no', focusOn: 'owner-b-no', name: 'answer', value: 'no', label: 'Second no' }
   ] };
-  form = new FormGroup({ notes: new FormControl(''), other: new FormControl(''), choices: new FormControl<string[]>([]), directCheckbox: new FormControl(false), answer: new FormControl(''), standaloneAnswer: new FormControl(''), document: new FormControl('') });
+  form = new FormGroup({ notes: new FormControl(''), other: new FormControl(''), missing: new FormControl(''), choices: new FormControl<string[]>([]), directCheckbox: new FormControl(false), answer: new FormControl(''), standaloneAnswer: new FormControl(''), document: new FormControl('') });
   notes = { id: 'notes', key: 'notes', label: 'Notes', hint: 'Notes help', rows: 3 };
-  otherNotes = { id: 'other', key: 'other', label: 'Other notes', hint: 'Other help', rows: 3 };
+  otherNotes = { id: 'other', key: 'other', label: 'Other notes', hint: '', rows: 3 };
+  missingHintNotes = { id: 'missing', key: 'missing', label: 'No hint', rows: 3 };
   choices = { id: 'choices', name: 'choices', label: 'Choices', hint: 'Choose any', rows: 2 };
   items = [{ id: 'first', value: 'first', label: 'First choice' }, { id: 'second', value: 'second', label: 'Second choice' }];
   directCheckbox = { id: 'direct-checkbox', focusOn: 'direct-checkbox', value: 'directCheckbox', name: 'directCheckbox', label: 'Standalone choice', isPageHeading: false, classes: '' };

@@ -87,3 +87,43 @@ test('date input accepts leap day only in a leap year', async ({ page }) => {
   await year.press('Tab');
   await expect(page.getByTestId('valid')).toHaveText('false');
 });
+
+test('Toolkit date input preserves its initial ISO value and binds an edited ISO date', async ({ page }) => {
+  await page.goto('/editor-date?source=toolkit');
+  await expect(page.getByRole('textbox', { name: 'Day' })).toHaveValue('09');
+  await expect(page.getByRole('textbox', { name: 'Month' })).toHaveValue('04');
+  await expect(page.getByRole('textbox', { name: 'Year' })).toHaveValue('2021');
+  await expect(page.getByTestId('valid')).toHaveText('true');
+
+  await page.getByRole('textbox', { name: 'Day' }).fill('3');
+  await page.getByRole('textbox', { name: 'Month' }).fill('2');
+  await page.getByRole('textbox', { name: 'Year' }).fill('2026');
+  await page.getByRole('textbox', { name: 'Year' }).press('Tab');
+  await expect(page.getByTestId('value')).toHaveText('2026-02-03');
+  await expect(page.getByTestId('valid')).toHaveText('true');
+  await expect(page.getByTestId('errors')).toHaveText('null');
+});
+
+test('Toolkit date input rejects partial and cleared input then accepts correction', async ({ page }) => {
+  await page.goto('/editor-date?source=toolkit');
+  await page.getByRole('textbox', { name: 'Day' }).fill('');
+  await page.getByRole('textbox', { name: 'Day' }).press('Tab');
+  await expect(page.getByTestId('value')).toHaveText('2021-04-');
+  await expect(page.getByTestId('valid')).toHaveText('false');
+  await expect(page.getByTestId('errors')).toHaveText('{"pattern":"Date is not valid"}');
+
+  await page.getByRole('textbox', { name: 'Month' }).fill('');
+  await page.getByRole('textbox', { name: 'Year' }).fill('');
+  await page.getByRole('textbox', { name: 'Year' }).press('Tab');
+  await expect(page.getByTestId('value')).toHaveText('');
+  await expect(page.getByTestId('valid')).toHaveText('false');
+  await expect(page.getByTestId('errors')).toHaveText('{"required":"This field is required"}');
+
+  await page.getByRole('textbox', { name: 'Day' }).fill('3');
+  await page.getByRole('textbox', { name: 'Month' }).fill('2');
+  await page.getByRole('textbox', { name: 'Year' }).fill('2026');
+  await page.getByRole('textbox', { name: 'Year' }).press('Tab');
+  await expect(page.getByTestId('value')).toHaveText('2026-02-03');
+  await expect(page.getByTestId('valid')).toHaveText('true');
+  await expect(page.getByTestId('errors')).toHaveText('null');
+});

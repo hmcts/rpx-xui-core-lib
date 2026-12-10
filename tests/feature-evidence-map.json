@@ -795,6 +795,11 @@
         "browser": [
           {
             "projectName": "chromium",
+            "title": "defaults to English and switches to Welsh with one translation request",
+            "feature": "i18n"
+          },
+          {
+            "projectName": "chromium",
             "title": "locale switches reuse persisted translations across English and page reloads",
             "feature": "i18n"
           },
@@ -838,6 +843,11 @@
           {
             "projectName": "chromium",
             "title": "spinner displays default, updated and translated text",
+            "feature": "spinner"
+          },
+          {
+            "projectName": "chromium",
+            "title": "spinner start and stop controls track the mounted component state",
             "feature": "spinner"
           }
         ]
@@ -1205,6 +1215,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "feature directive retains view state on repeated enable and recreates the view after disable",
+            "feature": "feature-toggle-directive"
+          },
+          {
+            "projectName": "chromium",
             "title": "feature directive switches subscriptions and clears stale content while waiting",
             "feature": "feature-toggle-directive"
           },
@@ -1456,6 +1471,16 @@
           {
             "projectName": "chromium",
             "title": "date input accepts leap day only in a leap year",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input preserves its initial ISO value and binds an edited ISO date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input rejects partial and cleared input then accepts correction",
             "feature": "date-input"
           }
         ],
@@ -2102,6 +2127,21 @@
           },
           {
             "projectName": "chromium",
+            "title": "FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindWorkType parent clears unmatched draft on submit while retaining committed selection",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindTaskName parent selects and emits the exact nested task record",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
             "title": "task-name legacy focus id remains stable after the component is recreated"
           },
           {
@@ -2186,6 +2226,9 @@
           "Case event lifecycle preserves prior query parameters and fragments when cancelling an event",
           "Case event lifecycle receives notifier case data and unsubscribes when the routed case is absent",
           "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields",
+          "Case event lifecycle validates the case when the event trigger has no case fields",
+          "Case event lifecycle validates the case when the event trigger is absent",
+          "Case event lifecycle navigates to the parent case after a successful event submission",
           "Case event lifecycle reports task-completion, incomplete callback and successful outcomes",
           "Event completion migration contract initialises the state machine and emits only a non-completable result",
           "Event completion migration contract retains the existing client context storage key",
@@ -2196,6 +2239,8 @@
           "Event completion migration contract removes only the user task from client context",
           "Case notifier migration contract exports the same injection tokens from both public entry points",
           "Case history event identifier preserves the Toolkit string-typed event API",
+          "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection",
+          "Case history display migration contract renders external-user event names without history links and dashes empty detail fields",
           "Case history event identifier reports and rethrows the original case history failure",
           "Case notifier migration contract shares the existing Core session storage injection token",
           "Case notifier migration contract shares existing Core case detail and draft model identities",
@@ -2299,7 +2344,15 @@
           "Activity polling request contract ignores response entries outside the current case batch",
           "Activity polling request contract polls again at the configured interval",
           "Activity polling request contract delivers the terminal polling error after the configured retry delay",
-          "Activity polling request contract routes a terminal poll error to the active public subscription subject"
+          "Activity polling request contract routes a terminal poll error to the active public subscription subject",
+          "Activity polling request contract forwards public poll requests to ActivityService with the supplied case IDs",
+          "Activity polling request contract batches unique case IDs in insertion order for each public flush",
+          "Activity polling request contract forwards view and edit activity types through the public polling service",
+          "Activity polling request contract does not request activities when polling is disabled",
+          "Activity polling request contract does not post view or edit activities when reporting is disabled",
+          "Activity polling request contract does not enter the Angular zone for a disabled activity subscription",
+          "Activity polling request contract exposes the activity service enabled state",
+          "Activity polling request contract clears the batch collection timer after flushing pending subscriptions"
         ]
       }
     },
@@ -2386,6 +2439,16 @@
           "Query response component contracts does not generate payloads when event data is unavailable and emits response-task state",
           "Document tree migration contract flattens a leaf and nested folders even when children are absent",
           "Document tree migration contract sorts document children recursively and retains document counts",
+          "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last",
+          "CaseFileViewService public migration contract creates the public case file view service",
+          "CaseFileViewService public migration contract retrieves categories and documents from the configured case URL",
+          "CaseFileViewService public migration contract returns null without a request when the category URL is not configured",
+          "CaseFileViewService public migration contract maps GET 400 response fields to HttpError",
+          "CaseFileViewService public migration contract maps GET 404 response fields to HttpError",
+          "CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body",
+          "CaseFileViewService public migration contract returns null without a request when the document data URL is not configured",
+          "CaseFileViewService public migration contract maps PUT 400 response fields to HttpError",
+          "CaseFileViewService public migration contract maps PUT 404 response fields to HttpError",
           "Document type migration contract recognises HTML only by the allowed MIME type or missing-MIME extension fallback",
           "Document management service migration contract maps known file extensions to Media Viewer types and preserves unknown extensions",
           "Document management service migration contract preserves the complete Media Viewer payload for Toolkit document-name categories",
@@ -2445,6 +2508,7 @@
           "Document control initialization and teardown keeps only the replacement owner active and isolates an upload failure from its pending sibling",
           "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query",
           "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action",
+          "Document control initialization and teardown preserves an existing document after a failed replacement and writes a later successful upload",
           "Editor low-coverage behavior contracts implements the date control value accessor for valid values, invalid values and disabled state",
           "Query confirmation migration contract does not construct a query list when the event response is missing",
           "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access",
@@ -2535,6 +2599,14 @@
           },
           {
             "projectName": "chromium",
+            "title": "renders saved and replacement document names and retains the saved file after upload failure"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders a secure upload error and binds the document hash when a later upload succeeds"
+          },
+          {
+            "projectName": "chromium",
             "title": "keeps the replacement document when uploads complete out of order"
           },
           {
@@ -2564,6 +2636,7 @@
           "Condition parser migration contract preserves the parser default export across entry points",
           "Editor HTTP error contract preserves varied callback error payloads by reference",
           "Case reference shared identity uses the same pipe class across editor and Core entry points",
+          "Case reference shared identity formats reference text while preserving route paths and markdown destinations",
           "Case reference shared identity renders both formatted references and drafts with both modules imported",
           "Editor HTTP error handler contract normalizes a headerless network failure to the legacy service-error status",
           "Editor HTTP error handler contract keeps the legacy fallback for an unauthorised absent response without a body status",
@@ -2979,6 +3052,8 @@
           "First error pipe validation message contracts translates the minlength error using the supplied field label",
           "First error pipe validation message contracts translates the maxlength error using the supplied field label",
           "First error pipe validation message contracts uses the default field label and date-parse message when another error key is first",
+          "First error pipe validation message contracts translates a date-parse error with the supplied field label",
+          "First error pipe validation message contracts uses only the first of two unrecognized validation messages",
           "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default",
           "FormatTranslatorService migration contract marks unsupported nanosecond tokens",
           "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens",
@@ -3011,6 +3086,8 @@
           "Search request options migration contract serializes primitive array case criteria as a bracketed list",
           "Search request options migration contract returns empty body-observed options when no criteria or view are supplied",
           "Read field filtering migration contract keeps populated fields and labels while filtering empty values",
+          "Read field filtering migration contract keeps embedded false and zero while discarding empty field values",
+          "Read field filtering migration contract hydrates external false and zero without overwriting embedded values",
           "Read field filtering migration contract keeps nested populated data in the general field filter",
           "Read field filtering migration contract reads the selected collection entry without using a neighbouring entry",
           "Read field filtering migration contract Core read field pipe rejects missing complex input and can retain empty child fields",
@@ -3051,6 +3128,7 @@
           "Placeholder migration contract preserves a finite depth-twelve expansion",
           "Placeholder migration contract bounds repeated wide-form clones and resets that budget for a later invocation",
           "Placeholder migration contract allows one finite dotted lookup on a wide form",
+          "Complex field form binding renders ordered raw field labels and values and omits empty fields",
           "Complex field form binding keeps the original raw label intact when expansion exceeds the text limit",
           "Placeholder migration contract preserves null input and treats missing fields as empty",
           "Case title migration contract resolves disabled form values and falls back to case fields",
@@ -3191,6 +3269,7 @@
           "Palette utility migration contracts identifies mandatory state for null field through the real field service",
           "Palette utility migration contracts identifies mandatory state for absent context through the real field service",
           "Palette utility migration contracts identifies mandatory state for empty context through the real field service",
+          "Palette utility migration contracts identifies mandatory state for unknown context through the real field service",
           "Palette utility migration contracts identifies mandatory state for optional context through the real field service",
           "Palette utility migration contracts identifies mandatory state for readonly context through the real field service",
           "Palette utility migration contracts identifies mandatory state for mandatory context through the real field service",
@@ -3212,7 +3291,12 @@
           "Migrated Toolkit component parity renders the selected organisation through the table reader",
           "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields",
           "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group",
-          "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix"
+          "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix",
+          "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control",
+          "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden",
+          "Toolkit simple writer palette source parity Text registers a new control with the saved field value",
+          "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible",
+          "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
         ]
       }
     },
@@ -3338,6 +3422,9 @@
           "Case flag summary migration contract leaves summary display values unset when no flag has been selected",
           "Case flag summary migration contract navigates to the case flag form and stores the requested field state",
           "Case flag summary migration contract selects summary headers and display modes for every supported flag context",
+          "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
+          "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
+          "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
           "Case flag summary migration contract uses the selected update flag and overlays the current status and form values",
           "Case flag summary migration contract uses the state service selection when the v2.1 update component has no selected flag",
           "Case flag translation form accepts the 200 character limit and advances after a clean submission",
@@ -3454,6 +3541,8 @@
           "Linked cases introduction coverage contracts emits validation errors but keeps the introduction active until they are cleared",
           "No linked cases migration contract returns to the linked cases tab with the existing case identifiers",
           "Specific access review accessibility labels the page and radio group with direct legends and retains validation",
+          "Specific access review accessibility returns to My work when the review request is cancelled",
+          "Specific access review accessibility routes a rejected review to the rejected page after selecting Reject request",
           "Linked case reasons migration contract labels case reference and comments and keeps form IDs unique",
           "Linked case reasons migration contract retains distinct display and CCD collection shapes for selected reasons",
           "Linked case reasons migration contract removes the selected case from all three journey lists",
@@ -3567,6 +3656,22 @@
           {
             "projectName": "chromium",
             "title": "unlinks only the selected case after requiring a selection to continue"
+          },
+          {
+            "projectName": "chromium",
+            "title": "proposes and removes a linked case with exact case and reason data"
+          },
+          {
+            "projectName": "chromium",
+            "title": "requires a valid reference, a reason and Other comments before proposing a case link"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reports an unavailable case link and recovers after a successful lookup"
+          },
+          {
+            "projectName": "chromium",
+            "title": "rejects self links and duplicate links without changing the proposed case payload"
           }
         ]
       }
@@ -3611,8 +3716,19 @@
       "feature": "Case editor: payment bindings",
       "contracts": {
         "editorUnit": [
-          "Payment bindings migration contract passes the existing history input values through to payment",
+          "Payment bindings migration contract passes every configured history input and fallback value through to payment",
+          "Payment bindings migration contract returns the configured history payment base URL",
+          "Payment bindings migration contract returns the configured history bulk-scan URL",
+          "Payment bindings migration contract returns the configured history refunds URL",
+          "Payment bindings migration contract returns the configured history notification URL",
+          "Payment bindings migration contract returns empty history roles when user details are not initialized",
+          "Payment bindings migration contract returns an empty history email when user details are not initialized",
           "Payment bindings migration contract passes the existing ways-to-pay input values through to payment",
+          "Payment bindings migration contract returns the configured ways-to-pay payment base URL",
+          "Payment bindings migration contract returns the configured ways-to-pay bulk-scan URL",
+          "Payment bindings migration contract returns the configured ways-to-pay refunds URL",
+          "Payment bindings migration contract returns empty ways-to-pay roles when user details are not initialized",
+          "Payment bindings migration contract returns an empty ways-to-pay email when user details are not initialized",
           "Installed payment component input contract retains legacy wrapper values when initialising the payment component",
           "Payment bindings migration contract does not create ways-to-pay when the user has no roles",
           "Installed payment component input contract retains ways-to-pay inputs and configures the real payment component"
@@ -3732,6 +3848,7 @@
         "editorUnit": [
           "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
           "case sharing rendered components renders and removes a deselected case through the host state contract",
+          "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection",
           "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
           "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids",
           "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes",
@@ -3752,9 +3869,12 @@
           "ShareCaseComponent releases the host state subscription",
           "ShareCaseConfirmComponent releases the host state subscription",
           "continue validation reads current state without keeping subscriptions",
+          "continue is blocked when every case has zero remaining assignees",
           "case deselection clears validation and emits the removed case while retaining the others",
           "assigned users include current and pending users once per IDAM identity",
           "initial assigned users include cases with current shares and ignore pending-only cases",
+          "adding a user refreshes assigned-user choices from the synchronized cases",
+          "removing a user without a selection does not request or emit a state change",
           "user selection stops emitting when the component is destroyed",
           "sharing supplies a label when the consumer does not provide one",
           "user lookup tolerates a user list that has not loaded yet",
@@ -3776,6 +3896,16 @@
           {
             "projectName": "chromium",
             "title": "sharing can remove a selected existing user from all cases",
+            "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing does not change when Remove is clicked without a selection",
+            "feature": "selected-cases"
+          },
+          {
+            "projectName": "chromium",
+            "title": "sharing renders the empty case state and keeps Add disabled after selecting a person",
             "feature": "selected-cases"
           },
           {
@@ -3877,6 +4007,26 @@
           },
           {
             "projectName": "chromium",
+            "title": "pending invitation explains resend restrictions and hides permissions",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "repeated native suspend actions emit only the newly selected user in order",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "recreated suspend action emits the current user once on Space",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "repeated native reinvite actions emit once each without suspending a user",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
             "title": "user details actions work from the keyboard and pass an axe scan",
             "feature": "user-details"
           }
@@ -3908,6 +4058,11 @@
           {
             "projectName": "chromium",
             "title": "user list pages through users and emits the chosen user",
+            "feature": "user-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "user list pages to the fifty-first user with exact bounds",
             "feature": "user-list"
           },
           {
@@ -4130,6 +4285,21 @@
           {
             "projectName": "chromium",
             "title": "invitation maps organisation manager to the pui-organisation-manager role alone",
+            "feature": "invitation"
+          },
+          {
+            "projectName": "chromium",
+            "title": "invitation submits exact details and two selected permissions once",
+            "feature": "invitation"
+          },
+          {
+            "projectName": "chromium",
+            "title": "invitation removes an unchecked permission before keyboard submission",
+            "feature": "invitation"
+          },
+          {
+            "projectName": "chromium",
+            "title": "invitation clears parent validation after correction and retains the name hint",
             "feature": "invitation"
           },
           {
@@ -4366,6 +4536,11 @@
           {
             "projectName": "chromium",
             "title": "case selection and select-all remain independent between list instances",
+            "feature": "case-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case list without selection renders its configured rows and no selection controls",
             "feature": "case-list"
           }
         ],
@@ -4655,6 +4830,8 @@
       "contracts": {
         "editorUnit": [
           "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique",
+          "Challenged access success page renders the case reference from the success route",
+          "Challenged access success page links to the case file using the route jurisdiction, case type and reference",
           "Case access public utility contract maps every supported role keyword and returns no categories when roles are omitted",
           "Case access public utility contract builds the JUDICIAL access-manager role name",
           "Case access public utility contract builds the PROFESSIONAL access-manager role name",
@@ -4686,7 +4863,24 @@
           "Full-access viewer default tab fallback opens the first active tab when the case type has no preferred tab",
           "Full-access viewer default tab fallback does not navigate when no active or rendered tab remains",
           "Case view tabs migration contract scrolls a URL-selected tab into view after the initial visible tab set",
-          "Case view tabs migration contract preserves direct construction outside Angular injection context"
+          "Case view tabs migration contract preserves direct construction outside Angular injection context",
+          "Case viewer access request source parity CaseViewer source parity reports unloaded state without case details",
+          "Case viewer access request source parity CaseViewer source parity preserves the disabled, ordinary-access and multi-value grant decisions",
+          "Case viewer access request source parity CaseView source parity resolves and announces regular case details",
+          "Case viewer access request source parity CaseView source parity resolves and announces draft details",
+          "Case viewer access request source parity CaseView source parity does not announce an unavailable regular case",
+          "Case viewer access request source parity CaseView source parity does not announce an unavailable draft case",
+          "Case viewer access request source parity Challenged access request source parity renders its banner, heading and hint",
+          "Case viewer access request source parity Challenged access request source parity follows its rendered Cancel link",
+          "Case viewer access request source parity Challenged access request source parity clears selection errors and restores the document title",
+          "Case viewer access request source parity Challenged access request source parity clears conditional values when another reason is selected",
+          "Case viewer access request source parity Challenged access request source parity submits the first reason with its conditional value",
+          "Case viewer access request source parity Challenged access request source parity submits the second reason with its conditional value",
+          "Case viewer access request source parity Challenged access request source parity submits the third reason with its conditional value",
+          "Case viewer access request source parity Challenged access request source parity submits the fourth reason with its conditional value",
+          "Case viewer access request source parity Specific access request source parity renders its guidance, help and labelled reason field",
+          "Case viewer access request source parity Specific access request source parity follows its rendered Cancel link",
+          "Case viewer access request source parity Specific access request source parity clears required feedback after the reason is entered and submitted"
         ],
         "editorDrivers": [
           {
@@ -5392,6 +5586,8 @@
         "editorUnit": [
           "Case filter intake reuses the original declaration, definition token and host jurisdiction instance",
           "Case filter intake uses the host HTTP chain for both read-access jurisdictions and the requested case types",
+          "Case filter intake posts the judicial-user name and service code through the host HTTP chain",
+          "Case filter intake posts judicial-user personal codes in source order through the host HTTP chain",
           "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes",
           "Case filter intake auto-selects a single eligible path and announces it before the exact Start output",
           "Case filter intake propagates a definition transport error through the host HTTP handler",
@@ -5495,6 +5691,10 @@
           "Editor notifier migration contract replays the latest navigation to late subscribers without copying it",
           "Editor alert migration contract updates warning translations asynchronously and releases them on clear",
           "Editor alert migration contract updates success translations asynchronously and releases them on clear",
+          "Editor alert migration contract publishes hot error alerts on their own stream and clears it",
+          "Editor alert migration contract publishes hot warning alerts on their own stream and clears it",
+          "Editor alert migration contract publishes hot success alerts on their own stream and clears it",
+          "Editor alert migration contract honors route-specific preservation and only clears on an unpreserved navigation start",
           "Editor alert migration contract releases router and translation subscriptions when the alert owner is destroyed"
         ]
       }
@@ -5836,7 +6036,8 @@
           "Address writer real form contracts releases the shared mandatory-error subscription and pending lookup when removed",
           "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling",
           "Address writer real form contracts removes one writer without cancelling another writer sharing the address service",
-          "Address writer real form contracts retains the original two-argument constructor for direct callers"
+          "Address writer real form contracts retains the original two-argument constructor for direct callers",
+          "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
         ],
         "browser": [
           {
@@ -5932,6 +6133,22 @@
           {
             "projectName": "chromium",
             "title": "collection editing adds and removes simple rows with unique input identities and exact submitted values"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection permissions without create or delete access disable both actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection permissions allow insertion independently and keep saved rows protected"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection permissions allow deletion independently and serialize the empty collection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "collection editing adds and removes a draft without changing saved or restricted rows"
           }
         ]
       }
@@ -5951,7 +6168,8 @@
           "Money and Number real writer contracts uses the existing money control and its current value rather than replacing it with metadata",
           "Money and Number real writer contracts edits and validates the real Number text input without rounding or rewriting valid strings",
           "Money and Number real writer contracts keeps a required Number empty until a valid zero string is entered",
-          "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling"
+          "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling",
+          "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor"
         ],
         "browser": [
           {
@@ -6037,6 +6255,18 @@
           {
             "projectName": "chromium",
             "title": "query details shows the caseworker response name only to HMCTS and judiciary roles"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management preserves internal response details and blocks follow-up for a closed thread"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management keeps follow-up available to professional users and withholds responder identity"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management hides follow-up from judiciary users"
           }
         ],
         "editorUnit": [
@@ -6205,7 +6435,12 @@
           "Notifier CasesService behavior selects the correct event-trigger request for a draft case",
           "Notifier CasesService behavior selects the correct event-trigger request for a existing case",
           "Notifier CasesService behavior skips v2 retry when no positive timeout is configured",
-          "Notifier CasesService behavior validates a page-scoped event and returns the response body"
+          "Notifier CasesService behavior validates a page-scoped event and returns the response body",
+          "Notifier CasesService behavior reports case creation failures and preserves the original error",
+          "Notifier CasesService behavior reports print document failures and preserves the original error",
+          "Notifier CasesService behavior selects the true ignore-warning event-trigger request for case type with Toolkit headers",
+          "Notifier CasesService behavior selects the true ignore-warning event-trigger request for existing case with Toolkit headers",
+          "Notifier CasesService behavior selects the true ignore-warning event-trigger request for draft case with Toolkit headers"
         ]
       }
     },
@@ -6313,18 +6548,6 @@
       }
     },
     {
-      "feature": "Toolkit MultiSelectList readonly renderer",
-      "contracts": {
-        "editorUnit": [
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders values in one row and cell per value",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for undefined value",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for null value",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for an empty array",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent registers the readonly selection array in the form group"
-        ]
-      }
-    },
-    {
       "feature": "Toolkit query management read field",
       "contracts": {
         "editorUnit": [
@@ -6367,17 +6590,6 @@
           {
             "projectName": "chromium",
             "title": "renders migrated staff and judicial user fields through the editor registry"
-          }
-        ]
-      }
-    },
-    {
-      "feature": "Case editor: primitive read fields",
-      "contracts": {
-        "editorDrivers": [
-          {
-            "projectName": "chromium",
-            "title": "renders primitive read fields through the Core registry and the TextArea component directly"
           }
         ]
       }
@@ -6758,6 +6970,14 @@
           },
           {
             "projectName": "chromium",
+            "title": "advanced filter conditional detail follows its controlling radio visibility"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter conditional submission persists its controlling value with the detail"
+          },
+          {
+            "projectName": "chromium",
             "title": "advanced filter grouped skills are restricted to the selected service"
           },
           {
@@ -6780,6 +7000,215 @@
             "projectName": "chromium",
             "title": "advanced filter cancel restores defaults and clear removes persisted state"
           }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit CaseHeader standalone rendering",
+      "contracts": {
+        "editorUnit": [
+          "CaseHeader standalone rendering parity renders the formatted case reference when title display is empty",
+          "CaseHeader standalone rendering parity creates the standalone CaseHeader component",
+          "CaseHeader standalone rendering parity passes the configured title display to the label field"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit date-time field",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp",
+            "feature": "date-time-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field exposes its configured format in the accessible description",
+            "feature": "date-time-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit mandatory date-time rejects an empty value and accepts a valid correction",
+            "feature": "date-time-input"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit staff-user search configuration",
+      "contracts": {
+        "editorUnit": [
+          "Staff-user search configuration parity parses a single staff category",
+          "Staff-user search configuration parity parses trimmed multiple staff categories",
+          "Staff-user search configuration parity parses the LEGAL-OPS alias",
+          "Staff-user search configuration parity parses an ignored region token",
+          "Staff-user search configuration parity parses deduplicated categories in their original order",
+          "Staff-user search configuration parity parses a judicial category",
+          "Staff-user search configuration parity parses mixed staff and judicial categories",
+          "Staff-user search configuration parity rejects missing input",
+          "Staff-user search configuration parity rejects empty input",
+          "Staff-user search configuration parity rejects whitespace-only input",
+          "Staff-user search configuration parity rejects missing argument wrapper",
+          "Staff-user search configuration parity rejects empty argument wrapper",
+          "Staff-user search configuration parity rejects missing closing parenthesis",
+          "Staff-user search configuration parity rejects a leading empty category",
+          "Staff-user search configuration parity rejects a trailing empty category",
+          "Staff-user search configuration parity rejects an empty category between values",
+          "Staff-user search configuration parity rejects a region-only configuration",
+          "Staff-user search configuration parity rejects a region token without a value",
+          "Staff-user search configuration parity rejects a category token without a value",
+          "Staff-user search configuration parity rejects an unprefixed role category",
+          "Staff-user search configuration parity rejects the unsupported ALL category",
+          "Staff-user search configuration parity rejects the unsupported PROFESSIONAL category",
+          "Staff-user search configuration parity rejects the unsupported CITIZEN category",
+          "Staff-user search configuration parity rejects a lower-case category",
+          "Staff-user search configuration parity rejects an unknown category",
+          "Staff-user search configuration parity rejects a mixed known and unknown category list"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit dynamic field interactions",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "typed dynamic choices bind source options and preserve selected option objects"
+          },
+          {
+            "projectName": "chromium",
+            "title": "typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "typed dynamic multi-select restores formatted option data and edits full values"
+          },
+          {
+            "projectName": "chromium",
+            "title": "typed dynamic multi-select preserves explicit selected values over formatted data"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit MultiSelectList readonly renderer",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders values in one row and cell per value",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for undefined value",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for null value",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for an empty array",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent registers the readonly selection array in the form group"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: primitive read fields",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit dialog action results",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Delete after the Delete draft action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "delete-or-cancel dialog returns Cancel after the Cancel action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "remove dialog returns Remove after the Remove action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "remove dialog returns Cancel after the Cancel action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "save-or-discard dialog returns Save after the Save action",
+            "feature": "toolkit-dialog-actions"
+          },
+          {
+            "projectName": "chromium",
+            "title": "save-or-discard dialog returns Discard after the Discard action",
+            "feature": "toolkit-dialog-actions"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit Case Edit support contracts",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit Case Edit support parity CaseAccessUtils maps caseworker role categories",
+          "Toolkit Case Edit support parity CaseAccessUtils maps solicitor role categories",
+          "Toolkit Case Edit support parity CaseAccessUtils retains the legal operations default mapping",
+          "Toolkit Case Edit support parity CaseAccessUtils maps admin and caseworker categories together",
+          "Toolkit Case Edit support parity CaseAccessUtils maps citizen role categories",
+          "Toolkit Case Edit support parity CaseAccessUtils maps CTSC role categories",
+          "Toolkit Case Edit support parity CaseAccessUtils maps multiple role categories in source order",
+          "Toolkit Case Edit support parity CaseAccessUtils detects a role keyword that is present",
+          "Toolkit Case Edit support parity CaseAccessUtils returns false when a role keyword is absent",
+          "Toolkit Case Edit support parity CaseAccessUtils creates the judicial access role name",
+          "Toolkit Case Edit support parity CaseAccessUtils creates the citizen access role name",
+          "Toolkit Case Edit support parity CaseAccessUtils creates the professional access role name",
+          "Toolkit Case Edit support parity CaseAccessUtils creates the legal operations access role name",
+          "Toolkit Case Edit support parity CaseAccessUtils creates the admin access role name",
+          "Toolkit Case Edit support parity CaseAccessUtils creates the CTSC access role name",
+          "Toolkit Case Edit support parity CaseAccessUtils preserves the requested begin time in the access payload",
+          "Toolkit Case Edit support parity CaseEditUtils converts undefined input to an empty string",
+          "Toolkit Case Edit support parity CaseEditUtils leaves an empty string unchanged",
+          "Toolkit Case Edit support parity CaseEditUtils escapes ampersands while preserving other ASCII and pound signs",
+          "Toolkit Case Edit support parity CaseEditUtils preserves pound signs in ordinary text",
+          "Toolkit Case Edit support parity CaseEditUtils converts non-ASCII characters to decimal entities",
+          "Toolkit Case Edit support parity CaseEditUtils leaves text without numeric entity wrappers unchanged",
+          "Toolkit Case Edit support parity CaseEditUtils restores recognized decimal entities",
+          "Toolkit Case Edit support parity CaseEditUtils removes only user task from client context",
+          "Toolkit Case Edit support parity CaseEditUtils does nothing without session storage",
+          "Toolkit Case Edit support parity CaseEditUtils does nothing when client context has no user task",
+          "Toolkit Case Edit support parity WizardPage reports one-column pages as not multi-column",
+          "Toolkit Case Edit support parity WizardPage reports pages with a second column as multi-column",
+          "Toolkit Case Edit support parity WizardPage separates first and second column fields and defaults unset fields to column one",
+          "Toolkit Case Edit support parity WizardFactoryService creates a wizard with the event trigger pages"
+        ]
+      }
+    },
+    {
+      "feature": "Case flag writer: Toolkit workflow parity",
+      "contracts": {
+        "editorUnit": [
+          "Case flag comments entry contracts accepts the exact 200-character boundary for required and optional comments",
+          "Case flag status confirmation contracts preselects the Requested or Active workflow status",
+          "Case flag status confirmation contracts requires a reason for Not approved",
+          "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
+          "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
+          "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: CaseNotifier source parity",
+      "contracts": {
+        "editorUnit": [
+          "Case notifier migration contract leaves basic fields undefined when the case has no fields",
+          "Case notifier migration contract leaves basic fields undefined when the only tab contains an unrelated field",
+          "Case notifier migration contract sets case name and a null location when only the case name field exists",
+          "Case notifier migration contract sets location and a null case name when only the location field exists"
         ]
       }
     }
