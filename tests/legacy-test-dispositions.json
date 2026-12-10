@@ -1141,15 +1141,75 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case-worker.service.spec.ts",
           "disposition": "mapped"
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case.notifier.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned Toolkit source assertions are mapped scenario-by-scenario to required Core behavior contracts; skipped source cases remain recorded.",
+          "sourceSpecSha256": "0a754a24ebc7a7bc376e131f0194b781998a3ad3b62535b85d044dff8c710e47",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should be empty when cached case is removed",
+            "should be empty when fields are not available",
+            "should be empty when other tabs and fields are available",
+            "should have basic details when tabs are available",
+            "should have Case Name basic details when caseNameHmctsInternal field is available",
+            "should have location basic details when caseManagementLocation field is available"
+          ],
+          "skippedScenarios": [
+            "should call getCaseV2 on refresh"
+          ]
         },
-        {
+                {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/cases.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned Toolkit source assertions are mapped scenario-by-scenario to required Core behavior contracts; skipped source cases remain recorded.",
+          "sourceSpecSha256": "043919037ed9d1b572450544af5419a9f7d647db09c8b0d9343fd537d0157aee",
+          "caseInventory": {
+            "active": 34,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should use HttpService::get with correct url",
+            "should retrieve case from server",
+            "should set error when error is thrown",
+            "should register loading token when called",
+            "should unregister loading token when finished",
+            "should retrieve case from server",
+            "should set error when error is thrown",
+            "should register loading token when called",
+            "should unregister loading token when finished",
+            "should use HttpService::get with correct url for create case",
+            "should use HttpService::get with correct url for create event",
+            "should use HttpService::get with correct url for DRAFTS",
+            "should retrieve event trigger from server by case id",
+            "should retrieve event trigger from server by case type id",
+            "should set error when error is thrown",
+            "should use HttpService::post with correct url",
+            "should create event on server",
+            "should set error when error is thrown",
+            "should use HttpService::post with correct url",
+            "should validate case on server",
+            "should set error when error is thrown",
+            "should use HttpService::post with correct url",
+            "should create case on server",
+            "should set error when error is thrown",
+            "should use HttpService::get with correct url",
+            "should retrieve document list from server",
+            "should set error when error is thrown",
+            "should make an api call",
+            "should throw an error when userInfo not present",
+            "should make an api call",
+            "should throw an error when userInfo not present",
+            "should get court name",
+            "should update challenged access request",
+            "should update specific access request"
+          ],
+          "skippedScenarios": [
+            "should use HttpService::get with correct url"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/convert-href-to-router.service.spec.ts",
@@ -13388,7 +13448,7 @@
         "The pinned source assertion is one spy-based forwarding case; this crosswalk does not claim broader notification parity."
       ]
     },
-    {
+        {
       "id": "toolkit-case-notifier-refresh-recovery",
       "family": "toolkit",
       "contract": "Case notifier keeps the selected cached case after a failed refresh and publishes the next successful refresh.",
@@ -13408,6 +13468,70 @@
             "The notifier starts with no selected case.",
             "Successful refreshes publish and replace the selected case state."
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case.notifier.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "0a754a24ebc7a7bc376e131f0194b781998a3ad3b62535b85d044dff8c710e47",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should be empty when cached case is removed",
+            "should be empty when fields are not available",
+            "should be empty when other tabs and fields are available",
+            "should have basic details when tabs are available",
+            "should have Case Name basic details when caseNameHmctsInternal field is available",
+            "should have location basic details when caseManagementLocation field is available"
+          ],
+          "skippedScenarios": [
+            "should call getCaseV2 on refresh"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be empty when cached case is removed",
+              "coreIds": [
+                "Case notifier migration contract refreshes the cached case and emits its basic fields"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be empty when fields are not available",
+              "coreIds": [
+                "Case notifier migration contract sets no basic fields when the case has no fields"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be empty when other tabs and fields are available",
+              "coreIds": [
+                "Case notifier migration contract ignores unrelated fields on other tabs"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have basic details when tabs are available",
+              "coreIds": [
+                "Case notifier migration contract refreshes the cached case and emits its basic fields"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have Case Name basic details when caseNameHmctsInternal field is available",
+              "coreIds": [
+                "Case notifier migration contract sets case name and null location when only the name field exists"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have location basic details when caseManagementLocation field is available",
+              "coreIds": [
+                "Case notifier migration contract sets location and null case name when only location exists"
+              ],
+              "status": "mapped"
+            }
+          ]
         }
       ],
       "core": [
@@ -13418,9 +13542,32 @@
         {
           "lane": "editorUnit",
           "id": "Case notifier migration contract publishes an empty initial state and replaces it on each successful refresh"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case notifier migration contract refreshes the cached case and emits its basic fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case notifier migration contract sets no basic fields when the case has no fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case notifier migration contract ignores unrelated fields on other tabs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case notifier migration contract sets case name and null location when only the name field exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case notifier migration contract sets location and null case name when only location exists"
         }
       ],
-      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/notifier"],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
       "disposition": "redesign",
       "rationale": "The source journey's transport sequence is preserved as a deterministic Core notifier contract; the browser fixture is not copied because Core's notifier is exercised through the editor unit lane until a real consumer host is available.",
       "evidence": [
@@ -13435,7 +13582,10 @@
         "reference": null
       },
       "consumerAcceptance": "pending",
-      "gaps": ["Consumer-host browser acceptance remains pending until a consuming application adopts Core."]
+      "gaps": [
+        "Consumer-host browser acceptance remains pending until a consuming application adopts Core.",
+        "This unit crosswalk proves notifier field extraction and state behavior only; consuming application integration, package adoption, release approval and human acceptance remain open."
+      ]
     },
     {
       "id": "common-accessibility-invitation-feature-states",
@@ -19051,6 +19201,406 @@
         "The remaining 119 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-cases-service-parity",
+      "family": "toolkit",
+      "contract": "Core CasesService preserves Toolkit case-view, event-trigger, event, validation, case creation, print-document, access-request and location lookup behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/cases.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "043919037ed9d1b572450544af5419a9f7d647db09c8b0d9343fd537d0157aee",
+          "caseInventory": {
+            "active": 34,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should use HttpService::get with correct url",
+            "should retrieve case from server",
+            "should set error when error is thrown",
+            "should register loading token when called",
+            "should unregister loading token when finished",
+            "should retrieve case from server",
+            "should set error when error is thrown",
+            "should register loading token when called",
+            "should unregister loading token when finished",
+            "should use HttpService::get with correct url for create case",
+            "should use HttpService::get with correct url for create event",
+            "should use HttpService::get with correct url for DRAFTS",
+            "should retrieve event trigger from server by case id",
+            "should retrieve event trigger from server by case type id",
+            "should set error when error is thrown",
+            "should use HttpService::post with correct url",
+            "should create event on server",
+            "should set error when error is thrown",
+            "should use HttpService::post with correct url",
+            "should validate case on server",
+            "should set error when error is thrown",
+            "should use HttpService::post with correct url",
+            "should create case on server",
+            "should set error when error is thrown",
+            "should use HttpService::get with correct url",
+            "should retrieve document list from server",
+            "should set error when error is thrown",
+            "should make an api call",
+            "should throw an error when userInfo not present",
+            "should make an api call",
+            "should throw an error when userInfo not present",
+            "should get court name",
+            "should update challenged access request",
+            "should update specific access request"
+          ],
+          "skippedScenarios": [
+            "should use HttpService::get with correct url"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should use HttpService::get with correct url",
+              "coreIds": [
+                "Notifier CasesService behavior loads a case view from the configured API and releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve case from server",
+              "coreIds": [
+                "Notifier CasesService behavior loads a case view from the configured API and releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error when error is thrown",
+              "coreIds": [
+                "Notifier CasesService behavior reports a failed case-view request and still releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should register loading token when called",
+              "coreIds": [
+                "Notifier CasesService behavior loads a case view from the configured API and releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should unregister loading token when finished",
+              "coreIds": [
+                "Notifier CasesService behavior loads a case view from the configured API and releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve case from server",
+              "coreIds": [
+                "Notifier CasesService behavior adds the v2 media type, applies configured retry and releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error when error is thrown",
+              "coreIds": [
+                "Notifier CasesService behavior reports v2 retrieval failure and rethrows the original error"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should register loading token when called",
+              "coreIds": [
+                "Notifier CasesService behavior adds the v2 media type, applies configured retry and releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should unregister loading token when finished",
+              "coreIds": [
+                "Notifier CasesService behavior adds the v2 media type, applies configured retry and releases its loading token"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use HttpService::get with correct url for create case",
+              "coreIds": [
+                "Notifier CasesService behavior selects the correct event-trigger request for a case type"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use HttpService::get with correct url for create event",
+              "coreIds": [
+                "Notifier CasesService behavior selects the correct event-trigger request for a existing case"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use HttpService::get with correct url for DRAFTS",
+              "coreIds": [
+                "Notifier CasesService behavior selects the correct event-trigger request for a draft case"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve event trigger from server by case id",
+              "coreIds": [
+                "Notifier CasesService behavior selects the correct event-trigger request for a existing case"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve event trigger from server by case type id",
+              "coreIds": [
+                "Notifier CasesService behavior selects the correct event-trigger request for a case type"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error when error is thrown",
+              "coreIds": [
+                "Notifier CasesService behavior reports an event-trigger request failure and preserves the error"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use HttpService::post with correct url",
+              "coreIds": [
+                "Notifier CasesService behavior creates an event with client context and persists the returned context"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should create event on server",
+              "coreIds": [
+                "Notifier CasesService behavior creates an event with client context and persists the returned context"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error when error is thrown",
+              "coreIds": [
+                "Notifier CasesService behavior reports event creation failure and preserves the error"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use HttpService::post with correct url",
+              "coreIds": [
+                "Notifier CasesService behavior validates a page-scoped event and returns the response body"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should validate case on server",
+              "coreIds": [
+                "Notifier CasesService behavior validates a page-scoped event and returns the response body"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error when error is thrown",
+              "coreIds": [
+                "Notifier CasesService behavior reports validation failures and preserves the original error"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use HttpService::post with correct url",
+              "coreIds": [
+                "Notifier CasesService behavior creates a case with ignore-warning=false and returns the created case"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should create case on server",
+              "coreIds": [
+                "Notifier CasesService behavior creates a case with ignore-warning=false and returns the created case"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error when error is thrown",
+              "coreIds": [
+                "Notifier CasesService behavior reports case creation failures and preserves the original error"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should use HttpService::get with correct url",
+              "coreIds": [
+                "Notifier CasesService behavior loads print document resources from the configured case-data endpoint"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should retrieve document list from server",
+              "coreIds": [
+                "Notifier CasesService behavior loads print document resources from the configured case-data endpoint"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set error when error is thrown",
+              "coreIds": [
+                "Notifier CasesService behavior reports print document failures and preserves the original error"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should make an api call",
+              "coreIds": [
+                "Notifier CasesService behavior creates challenged and specific access requests with the active user identity"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should throw an error when userInfo not present",
+              "coreIds": [
+                "Notifier CasesService behavior rejects access requests when user details are absent from session storage"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should make an api call",
+              "coreIds": [
+                "Notifier CasesService behavior creates challenged and specific access requests with the active user identity"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should throw an error when userInfo not present",
+              "coreIds": [
+                "Notifier CasesService behavior rejects access requests when user details are absent from session storage"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get court name",
+              "coreIds": [
+                "Notifier CasesService behavior loads location names through the location lookup proxy"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should update challenged access request",
+              "coreIds": [
+                "Notifier CasesService behavior keeps the static access-request attribute update endpoints"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should update specific access request",
+              "coreIds": [
+                "Notifier CasesService behavior keeps the static access-request attribute update endpoints"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior loads a case view from the configured API and releases its loading token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior reports a failed case-view request and still releases its loading token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior adds the v2 media type, applies configured retry and releases its loading token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior reports v2 retrieval failure and rethrows the original error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior selects the correct event-trigger request for a case type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior selects the correct event-trigger request for a existing case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior selects the correct event-trigger request for a draft case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior reports an event-trigger request failure and preserves the error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior creates an event with client context and persists the returned context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior reports event creation failure and preserves the error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior validates a page-scoped event and returns the response body"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior reports validation failures and preserves the original error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior creates a case with ignore-warning=false and returns the created case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior creates a case with ignore-warning=true and returns the created case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior reports case creation failures and preserves the original error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior loads print document resources from the configured case-data endpoint"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior reports print document failures and preserves the original error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior creates challenged and specific access requests with the active user identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior rejects access requests when user details are absent from session storage"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior loads location names through the location lookup proxy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior keeps the static access-request attribute update endpoints"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "Existing Core CasesService behavior contracts plus two targeted error-path contracts are mapped to the pinned Toolkit unit assertions. Direct parity is limited to the assertions listed; no consumer integration or release claim is implied.",
+      "evidence": [
+        "tests/editor/notifier-cases-service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit and Core case editor maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer integration, package adoption, release approval and human acceptance remain open.",
+        "The pinned source intentionally skips the legacy getCaseViewV2 URL assertion; it remains recorded as skipped and is not counted as active parity."
       ]
     }
   ]

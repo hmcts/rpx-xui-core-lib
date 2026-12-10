@@ -6199,7 +6199,9 @@
           "Notifier CasesService behavior selects the correct event-trigger request for a draft case",
           "Notifier CasesService behavior selects the correct event-trigger request for a existing case",
           "Notifier CasesService behavior skips v2 retry when no positive timeout is configured",
-          "Notifier CasesService behavior validates a page-scoped event and returns the response body"
+          "Notifier CasesService behavior validates a page-scoped event and returns the response body",
+          "Notifier CasesService behavior reports case creation failures and preserves the original error",
+          "Notifier CasesService behavior reports print document failures and preserves the original error"
         ]
       }
     },
@@ -6838,6 +6840,17 @@
           "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
           "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
           "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: CaseNotifier source parity",
+      "contracts": {
+        "editorUnit": [
+          "Case notifier migration contract sets no basic fields when the case has no fields",
+          "Case notifier migration contract ignores unrelated fields on other tabs",
+          "Case notifier migration contract sets case name and null location when only the name field exists",
+          "Case notifier migration contract sets location and null case name when only location exists"
         ]
       }
     }

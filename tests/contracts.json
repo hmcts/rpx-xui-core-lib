@@ -6256,7 +6256,13 @@
       "Toolkit Case Edit support parity WizardPage reports one-column pages as not multi-column",
       "Toolkit Case Edit support parity WizardPage reports pages with a second column as multi-column",
       "Toolkit Case Edit support parity WizardPage separates first and second column fields and defaults unset fields to column one",
-      "Toolkit Case Edit support parity WizardFactoryService creates a wizard with the event trigger pages"
+      "Toolkit Case Edit support parity WizardFactoryService creates a wizard with the event trigger pages",
+      "Notifier CasesService behavior reports case creation failures and preserves the original error",
+      "Notifier CasesService behavior reports print document failures and preserves the original error",
+      "Case notifier migration contract sets no basic fields when the case has no fields",
+      "Case notifier migration contract ignores unrelated fields on other tabs",
+      "Case notifier migration contract sets case name and null location when only the name field exists",
+      "Case notifier migration contract sets location and null case name when only location exists"
     ]
   },
   "cookieBannerUnit": {

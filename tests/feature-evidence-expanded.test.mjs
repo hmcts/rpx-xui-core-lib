@@ -646,6 +646,101 @@ test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts a
   }
 });
 
+test('Toolkit CasesService and CaseNotifier inventories pin every source title, skip and direct Core mapping', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const casesPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/cases.service.spec.ts';
+  const notifierPath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/case.notifier.spec.ts';
+  const expected = [
+    {
+      groupId: 'toolkit-cases-service-parity',
+      path: casesPath,
+      hash: '043919037ed9d1b572450544af5419a9f7d647db09c8b0d9343fd537d0157aee',
+      active: [
+        'should use HttpService::get with correct url',
+        'should retrieve case from server',
+        'should set error when error is thrown',
+        'should register loading token when called',
+        'should unregister loading token when finished',
+        'should retrieve case from server',
+        'should set error when error is thrown',
+        'should register loading token when called',
+        'should unregister loading token when finished',
+        'should use HttpService::get with correct url for create case',
+        'should use HttpService::get with correct url for create event',
+        'should use HttpService::get with correct url for DRAFTS',
+        'should retrieve event trigger from server by case id',
+        'should retrieve event trigger from server by case type id',
+        'should set error when error is thrown',
+        'should use HttpService::post with correct url',
+        'should create event on server',
+        'should set error when error is thrown',
+        'should use HttpService::post with correct url',
+        'should validate case on server',
+        'should set error when error is thrown',
+        'should use HttpService::post with correct url',
+        'should create case on server',
+        'should set error when error is thrown',
+        'should use HttpService::get with correct url',
+        'should retrieve document list from server',
+        'should set error when error is thrown',
+        'should make an api call',
+        'should throw an error when userInfo not present',
+        'should make an api call',
+        'should throw an error when userInfo not present',
+        'should get court name',
+        'should update challenged access request',
+        'should update specific access request'
+      ],
+      skipped: ['should use HttpService::get with correct url'],
+      totalMappings: 34
+    },
+    {
+      groupId: 'toolkit-case-notifier-refresh-recovery',
+      path: notifierPath,
+      hash: '0a754a24ebc7a7bc376e131f0194b781998a3ad3b62535b85d044dff8c710e47',
+      active: [
+        'should be empty when cached case is removed',
+        'should be empty when fields are not available',
+        'should be empty when other tabs and fields are available',
+        'should have basic details when tabs are available',
+        'should have Case Name basic details when caseNameHmctsInternal field is available',
+        'should have location basic details when caseManagementLocation field is available'
+      ],
+      skipped: ['should call getCaseV2 on refresh'],
+      totalMappings: 6
+    }
+  ];
+  for (const sourceExpectation of expected) {
+    const group = ledger.groups.find(item => item.id === sourceExpectation.groupId);
+    const source = group?.legacy.find(item => item.path === sourceExpectation.path);
+    const inventory = ledger.sources.toolkit.testFiles.find(item => item.path === sourceExpectation.path);
+    assert.equal(inventory?.disposition, 'mapped', sourceExpectation.path);
+    assert.equal(inventory?.sourceSpecSha256, sourceExpectation.hash, sourceExpectation.path);
+    assert.deepEqual(inventory?.caseInventory, { active: sourceExpectation.totalMappings, skipped: 1 }, sourceExpectation.path);
+    assert.equal(source?.sourceSpecSha256, sourceExpectation.hash, sourceExpectation.path);
+    assert.deepEqual(source?.caseInventory, { active: sourceExpectation.totalMappings, skipped: 1 }, sourceExpectation.path);
+    assert.deepEqual(source?.scenarios, sourceExpectation.active, `${sourceExpectation.path}: exact active source titles`);
+    assert.deepEqual(source?.skippedScenarios, sourceExpectation.skipped, `${sourceExpectation.path}: exact skipped source titles`);
+    assert.equal(source?.caseMappings.length, sourceExpectation.totalMappings, sourceExpectation.path);
+    assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), sourceExpectation.active, `${sourceExpectation.path}: mapping order`);
+    for (const mapping of source?.caseMappings ?? []) {
+      assert.equal(mapping.status, 'mapped', `${sourceExpectation.path}: ${mapping.sourceScenario}`);
+      assert.equal(mapping.coreIds.length, 1, `${sourceExpectation.path}: one directly proven Core contract`);
+      const id = mapping.coreIds[0];
+      assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${sourceExpectation.path}: missing group contract ${id}`);
+      assert.ok(contracts.editorUnit.required.includes(id), `${sourceExpectation.path}: missing required contract ${id}`);
+      assert.ok(requiredSpecs.includes(id), `${sourceExpectation.path}: missing registered contract ${id}`);
+    }
+  }
+  const notifierGroup = ledger.groups.find(item => item.id === 'toolkit-case-notifier-refresh-recovery');
+  assert.ok(notifierGroup?.gaps.some(gap => /consuming application integration, package adoption, release approval and human acceptance remain open/.test(gap)));
+  const casesGroup = ledger.groups.find(item => item.id === 'toolkit-cases-service-parity');
+  assert.ok(casesGroup?.gaps.some(gap => /getCaseViewV2 URL assertion/.test(gap)));
+  assert.ok(casesGroup?.gaps.some(gap => /Consumer integration, package adoption, release approval and human acceptance remain open/.test(gap)));
+});
+
 test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-submit-action-state');
