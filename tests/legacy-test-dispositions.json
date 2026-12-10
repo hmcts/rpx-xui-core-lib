@@ -2399,7 +2399,7 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe.spec.ts",
           "disposition": "mapped",
           "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all six active title-formatting, language and fallback assertions map to required Core contracts.",
-          "sourceSpecSha256": "da70becf94ef1eeea61348603a72f3856d575180bbeae4743fd470c5655c815",
+          "sourceSpecSha256": "da70becf94ef1eeea613486a03a72f3856d575180bbeae4743fd470c5655c815",
           "caseInventory": {
             "active": 6,
             "skipped": 0
@@ -27935,7 +27935,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/pipes/update-flag-title-display.pipe.spec.ts",
           "runner": "Jasmine Angular unit",
-          "sourceSpecSha256": "da70becf94ef1eeea61348603a72f3856d575180bbeae4743fd470c5655c815",
+          "sourceSpecSha256": "da70becf94ef1eeea613486a03a72f3856d575180bbeae4743fd470c5655c815",
           "caseInventory": {
             "active": 6,
             "skipped": 0
