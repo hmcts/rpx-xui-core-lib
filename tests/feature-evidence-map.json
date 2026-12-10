@@ -3212,7 +3212,12 @@
           "Migrated Toolkit component parity renders the selected organisation through the table reader",
           "Migrated Toolkit component parity renders selected organisation identity in the writer hidden fields",
           "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group",
-          "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix"
+          "Conditional form migration contract isolates repeated-row visibility and validation using the current parent prefix",
+          "Toolkit simple writer palette source parity Email registers and renders the saved value through an email input control",
+          "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden",
+          "Toolkit simple writer palette source parity Text registers a new control with the saved field value",
+          "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible",
+          "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
         ]
       }
     },
@@ -3454,6 +3459,8 @@
           "Linked cases introduction coverage contracts emits validation errors but keeps the introduction active until they are cleared",
           "No linked cases migration contract returns to the linked cases tab with the existing case identifiers",
           "Specific access review accessibility labels the page and radio group with direct legends and retains validation",
+          "Specific access review accessibility returns to My work when the review request is cancelled",
+          "Specific access review accessibility routes a rejected review to the rejected page after selecting Reject request",
           "Linked case reasons migration contract labels case reference and comments and keeps form IDs unique",
           "Linked case reasons migration contract retains distinct display and CCD collection shapes for selected reasons",
           "Linked case reasons migration contract removes the selected case from all three journey lists",
@@ -4666,6 +4673,8 @@
       "contracts": {
         "editorUnit": [
           "Case viewer migration contract uses resolved route data, sorts tabs, and keeps duplicate labels unique",
+          "Challenged access success page renders the case reference from the success route",
+          "Challenged access success page links to the case file using the route jurisdiction, case type and reference",
           "Case access public utility contract maps every supported role keyword and returns no categories when roles are omitted",
           "Case access public utility contract builds the JUDICIAL access-manager role name",
           "Case access public utility contract builds the PROFESSIONAL access-manager role name",
@@ -5962,7 +5971,8 @@
           "Money and Number real writer contracts uses the existing money control and its current value rather than replacing it with metadata",
           "Money and Number real writer contracts edits and validates the real Number text input without rounding or rewriting valid strings",
           "Money and Number real writer contracts keeps a required Number empty until a valid zero string is entered",
-          "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling"
+          "Money and Number real writer contracts retains an existing Number control through model writes and disable changes without touching its sibling",
+          "Money and Number real writer contracts creates a MoneyGBP control from negative saved field metadata and renders its accessor"
         ],
         "browser": [
           {

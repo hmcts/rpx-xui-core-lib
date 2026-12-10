@@ -896,6 +896,39 @@ test('Toolkit linked-case reader pins its rendered Core Show and Hide workflow',
   assert.ok(inventory.editorDrivers.required.some(item => item.projectName === 'chromium' && item.title === title));
 });
 
+test('Toolkit scalar writer palette maps all pinned active cases to exact Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/money-gbp/write-money-gbp-field.component.spec.ts', '0a755c75427ebdfa1ff996f46362ad9c7f0e753c273d63831be79e1c215a9a23', 6],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text/write-text-field.component.spec.ts', '18be94747f80e6410152dcf0fb340283a1beef6f3125fb413f14e6ce7eab4312', 6],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/write-text-area-field.component.spec.ts', 'b8da203172092110d32aa870f649b3d01dfe014d19b5fbc9a487eb597c10347c', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/email/write-email-field.component.spec.ts', 'cad8793c03d46692d65371bf8d5d493e949328e70661d5b62f758632c716a897', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/phone-uk/write-phone-uk-field.component.spec.ts', '2ece58ef724cf4b1b2f8478702ba4fa223b2e95baaa08062945e3051746531bd', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/write-yes-no-field.component.spec.ts', '058cd3498682a19f55310ebdf48781a8c96cbc37e83988916acc9de1843f80d2', 3]
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-scalar-writer-palette-source-parity');
+  assert.equal(group?.disposition, 'reuse');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.equal(group?.core.length, 11);
+  let total = 0;
+  for (const [path, hash, active] of expected) {
+    const record = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group?.legacy.find(item => item.path === path);
+    assert.equal(record?.disposition, 'mapped', String(path));
+    assert.equal(record?.sourceSpecSha256, hash, `${path}: pinned source SHA-256`);
+    assert.deepEqual(record?.caseInventory, { active, skipped: 0 }, `${path}: active source cases`);
+    assert.equal(source?.sourceSpecSha256, hash, `${path}: behavior-group source SHA-256`);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, `${path}: behavior-group case count`);
+    assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), source?.scenarios);
+    assert.equal(source?.caseMappings.length, active, `${path}: case-by-case mappings`);
+    assert.equal(new Set(source?.caseMappings.map(mapping => mapping.sourceLine)).size, active, `${path}: unique source assertions`);
+    assert.ok(source?.caseMappings.every(mapping => mapping.status === 'mapped' && group.core.some(core => core.id === mapping.coreId)), `${path}: mapped Core contract IDs`);
+    total += source?.caseMappings.length ?? 0;
+  }
+  assert.equal(total, 24, 'all 24 active Toolkit writer cases are accounted for');
+  assert.ok(group?.gaps.length === 0, 'no source assertions are left unmapped');
+});
+
 test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';

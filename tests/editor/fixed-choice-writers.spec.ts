@@ -99,6 +99,10 @@ describe('Fixed-choice writer editing contracts', () => {
     const fixture = await mount();
     const host = fixture.componentInstance;
     expect(input(fixture, 'primary_answer_No').checked).toBe(true);
+    expect(input(fixture, 'primary_answer_No').type).toBe('radio');
+    const answerWriter = fixture.debugElement.queryAll(By.directive(WriteYesNoFieldComponent))
+      .find(node => node.componentInstance.formGroup === host.form)!.componentInstance;
+    expect(answerWriter.yesNoControl).toBe(host.form.controls.answer);
     expect(input(fixture, 'primary_answer_Yes').checked).toBe(false);
     expect(host.form.controls.answer.value).toBe('No');
     expect(host.form.valid).toBe(true);

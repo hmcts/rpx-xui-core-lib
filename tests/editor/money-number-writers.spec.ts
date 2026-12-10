@@ -98,6 +98,10 @@ describe('Money and Number real writer contracts', () => {
   it('restores supported pence and decimal strings through the actual accessor without rewriting the stored model', async () => {
     const fixture = await mount();
     const host = fixture.componentInstance;
+    expect(host.form.controls.amount).toBeInstanceOf(FormControl);
+    expect(host.form.controls.amount.value).toBe('12345');
+    expect(input(fixture).value).toBe('123.45');
+    expect(fixture.nativeElement.querySelector('ccd-money-gbp-input')).not.toBeNull();
     for (const [stored, displayed] of [['12345', '123.45'], ['0', '0.00'], ['45', '0.45'], ['123.45', '123.45'], ['-123.45', '-123.45']]) {
       host.form.controls.amount.setValue(stored);
       await render(fixture);
@@ -106,6 +110,16 @@ describe('Money and Number real writer contracts', () => {
       expect(serialise(host)).toEqual({ safe: 'Cadw’r testun', amount: stored, quantity: '23' });
       expect(host.other.controls.amount.value).toBe('999');
     }
+  });
+
+  it('creates a MoneyGBP control from negative saved field metadata and renders its accessor', async () => {
+    const fixture = await mount(host => { host.amount.value = '-2500'; });
+    const host = fixture.componentInstance;
+    expect(host.form.controls.amount).toBeInstanceOf(FormControl);
+    expect(host.form.controls.amount.value).toBe('-2500');
+    expect(input(fixture).value).toBe('-25.00');
+    expect(fixture.nativeElement.querySelector('ccd-money-gbp-input')).not.toBeNull();
+    expect(host.other.controls.amount.value).toBe('999');
   });
 
   it('displays supported small signed pence as the corresponding amount while preserving the exact raw string', async () => {
