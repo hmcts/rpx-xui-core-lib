@@ -281,7 +281,9 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.textContent).toContain('Bobby User');
     expect(fixture.nativeElement.textContent).toContain('Casey User');
     expect(fixture.nativeElement.querySelectorAll('.hmcts-badge').length).toBe(2);
-    expect(fixture.nativeElement.querySelector('a.change-link, .case-share-confirm__change-link')?.getAttribute('href')).toBe('/change');
+    const changeLink = fixture.nativeElement.querySelector('a.change-link, .case-share-confirm__change-link') as HTMLAnchorElement;
+    expect(changeLink.getAttribute('href')).toBe('/change');
+    await expect.element(changeLink).toHaveAccessibleName('Change selected case');
     expect(fixture.nativeElement.querySelector('#share-case-nav button')?.textContent).toContain('Confirm');
 
     case$.next([sharedCase('case-confirm')]);

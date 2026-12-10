@@ -509,7 +509,8 @@ const addedBrowserJourneys = [
   "registration routes follow reciprocal feature expectations without a redirect loop",
   "role guard waits for initialized roles and redirects routes without a match",
   "role guard ALL mode requires every configured role",
-  "case list without selection renders its configured rows and no selection controls"
+  "case list without selection renders its configured rows and no selection controls",
+  "empty search preserves typed text and shows parent validation without selecting a person"
 ];
 addedBrowserJourneys.push(
   'typed dynamic choices bind source options and preserve selected option objects',
@@ -1312,7 +1313,7 @@ function reports() {
     'i18n/vitest.json': nativeVitest(),
     'editor/vitest.json': nativeVitest(contractInventory.editorUnit.required),
     'editor/driver.json': { errors: [], suites: [{ specs: contractInventory.editorDrivers.required.map(({ title, projectName }) => ({ title, tests: [{ projectName, expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
-    'browser.json': { errors: [], suites: [{ specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys, ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({ title, tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
+    'browser.json': { errors: [], suites: [{ specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys, ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({ title, ...(title === 'empty search preserves typed text and shows parent validation without selecting a person' ? { file: 'tests/browser/find-person/person.spec.mjs' } : {}), tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'cache-upgrade-report.json': { errors: [], suites: [{ specs: cacheJourneys.map((title) => ({ title, tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'package.json': { schemaVersion: 1, package: { sha256: createHash('sha256').update(candidate).digest('hex'), ...identity, dirty: false, translationCounterpart: counterpartProof() }, tests: packageIds.map((id) => ({ id, status: 'passed' })) },
   };

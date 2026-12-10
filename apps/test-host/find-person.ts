@@ -31,6 +31,7 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
     <button type="button" (click)="translation.language = 'en'">English</button>
     <button type="button" (click)="firstId = 'renamed'">Change first ID</button>
     <button type="button" (click)="markChildren()">Mark children invalid</button>
+    <button type="button" (click)="submitPersonForm()">Submit person form</button>
     <button type="button" (click)="markErrors()">Show errors</button>
     <button type="button" (click)="clearErrors()">Clear errors</button>
     <button type="button" (click)="hint = ''">Hide hints</button>
@@ -55,6 +56,7 @@ class FindPersonGallery {
   hint = "Type the name of the person and select them.";
   markChildren() { for (const group of [this.first, this.second, this.third, this.fourth]) group.get("findPersonControl")?.setErrors({ required: true }); }
   markErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors({ error: "Example error" }); }
+  submitPersonForm() { if (!this.selectedPerson) this.first.setErrors({ error: 'Choose a demo person' }); }
   clearErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null); }
   focusLegacyPersonField() { document.getElementById('inputSelectPerson')?.focus(); }
   readonly role = judicialMode ? PersonRole.JUDICIAL : PersonRole.ADMIN;

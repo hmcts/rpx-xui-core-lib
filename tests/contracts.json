@@ -1142,6 +1142,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "empty search preserves typed text and shows parent validation without selecting a person",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "a default lookup and explicitly identified instances keep input and description ids unique",
         "feature": "find-person",
         "file": "tests/browser/find-person/person.spec.mjs"

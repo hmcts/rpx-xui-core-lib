@@ -47,6 +47,21 @@ test('resumed typing clears the selected person while retaining selection histor
   await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
 });
 
+test('empty search preserves typed text and shows parent validation without selecting a person', async ({ page }) => {
+  await page.goto('/find-person?judicial');
+  const input = page.locator('#inputSelectPersonfirst');
+  await input.fill('Nobody');
+  await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
+  await page.evaluate(() => window.personHarness.answer(0, []));
+  await expect(page.getByRole('option', { name: 'No results found' })).toBeVisible();
+  await input.press('Escape');
+  await page.getByRole('button', { name: 'Submit person form' }).click();
+  await expect(input).toHaveValue('Nobody');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('Choose a demo person')).toBeVisible();
+  await expect(page.getByTestId('selected-person')).toHaveText('null');
+});
+
 test('a default lookup and explicitly identified instances keep input and description ids unique', async ({ page }) => {
   await page.goto('/find-person');
   await expect(page.locator('#inputSelectPersonfirst')).toHaveAccessibleName('select a person');

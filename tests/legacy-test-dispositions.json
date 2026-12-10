@@ -20537,6 +20537,19 @@
           ],
           "caseMappings": [
             {
+              "sourceScenario": "FindPerson renders parent validation after an empty search without selecting a person",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "empty search preserves typed text and shows parent validation without selecting a person",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
+              ],
+              "status": "partial",
+              "note": "The rendered Core gallery proves an empty response leaves typed text and no selection, then its parent-form fixture supplies validation and the component renders the error and aria-invalid state. Consumer form wiring is not proven by this gallery."
+            },
+            {
               "sourceScenario": "FindPerson empty results recover to a new selection",
               "coreIds": [
                 "an empty lookup clears previous results and a later input still works"
@@ -20565,6 +20578,15 @@
       ],
       "core": [
         {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "empty search preserves typed text and shows parent validation without selecting a person",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        },
+        {
           "lane": "unit",
           "id": "an empty lookup clears previous results and a later input still works"
         },
@@ -20582,7 +20604,7 @@
         "@hmcts/rpx-xui-core-lib/ui/search-judicials"
       ],
       "disposition": "reuse",
-      "rationale": "Core native tests exercise successful-empty and observable-error-after-stale-result transitions plus the no-request short-query guard. The HTTP 500 source case is partial component evidence only; other source interactions remain unassessed.",
+      "rationale": "Core has a rendered fixture for empty-search validation plus native successful-empty and observable-error-after-stale-result transitions and the no-request short-query guard. The parent-form fixture does not prove real consumer wiring, and the HTTP 500 source case remains partial component evidence.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.negative.spec.ts",
         "tests/find-person-component/stale.test.mjs",
@@ -20596,9 +20618,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Parent validation presentation and pointer-based selection are not established by these native tests.",
+        "Consumer parent-form wiring and pointer-based selection are not established by the Core gallery.",
         "The Core native test errors a component request after a previously loaded result; HTTP 500-to-error mapping and rendered consumer behavior remain unproven.",
-        "Two of five source cases remain unmapped; real consumer integration and human acceptance remain open."
+        "One of five source cases remains unmapped (pointer-based selection); real consumer integration and human acceptance remain open."
       ]
     },
     {
@@ -20636,8 +20658,8 @@
               "coreIds": [
                 "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"
               ],
-              "status": "partial",
-              "note": "The rendered contract proves pending confirmation rows, but the source change link is not covered by this evidence."
+              "status": "mapped",
+              "note": "The rendered contract proves pending confirmation rows and checks that the change link has the expected href and accessible name. Real consumer route handling remains outside the gallery."
             },
             {
               "sourceScenario": "selected case component emits the direct unselect contract",
@@ -20660,8 +20682,8 @@
               "coreIds": [
                 "case sharing rendered components renders confirmation rows for pending shares and removals and hides the block without changes"
               ],
-              "status": "partial",
-              "note": "The rendered contract verifies pending confirmation rows; exact source wording and the change link remain unproven."
+              "status": "mapped",
+              "note": "The direct rendered confirmation contract verifies pending rows and the change link's expected href and accessible name. Real consumer route handling remains outside the gallery."
             }
           ]
         }
@@ -20688,7 +20710,7 @@
         "@hmcts/rpx-xui-core-lib/case/selected-case"
       ],
       "disposition": "redesign",
-      "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation and emitted outputs. Exact change-link wording remains outside the evidence.",
+      "rationale": "Existing native and rendered contracts map all five pinned behavior themes, including the no-user state, pending confirmation, emitted outputs and the exact accessible name of the change link. Consumer route behavior remains outside the gallery.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/selected-case.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -20702,7 +20724,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source change link and exact rendered wording are not covered by the mapped native/editor contracts.",
         "Real consumer routing, persistence and human acceptance remain unverified."
       ]
     },

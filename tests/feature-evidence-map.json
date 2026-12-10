@@ -1954,6 +1954,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "empty search preserves typed text and shows parent validation without selecting a person",
+            "feature": "find-person"
+          },
+          {
+            "projectName": "chromium",
             "title": "one default and two explicitly identified instances expose only their own live descriptions",
             "feature": "find-person"
           },
