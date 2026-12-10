@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, convertToParamMap, NavigationStart, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, convertToParamMap, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { Alert, AlertService } from '@hmcts/rpx-xui-core-lib/case/feedback';
 import {
@@ -111,6 +111,67 @@ describe('Editor alert migration contract', () => {
       subscription.unsubscribe();
     });
   }
+
+  for (const [level, stream] of [['error', 'errors'], ['warning', 'warnings'], ['success', 'successes']] as const) {
+    it(`publishes hot ${level} alerts on their own stream and clears it`, () => {
+      const translate = vi.fn((phrase: string) => of(phrase));
+      const translateWithReplacements = vi.fn((phrase: string, replacements: Record<string, string>) =>
+        of(phrase.replace('{case}', replacements.case)));
+      const service = new AlertService(
+        { events: new Subject(), url: '/case' } as unknown as Router,
+        { getTranslation$: translate, getTranslationWithReplacements$: translateWithReplacements } as unknown as RpxTranslationService
+      );
+      service[level]({ phrase: 'Earlier alert' });
+      service[level]({ phrase: 'Earlier {case}', replacements: { case: 'case-1' } });
+
+      const messages: (Alert | null)[] = [];
+      const subscription = service[stream].subscribe(alert => messages.push(alert));
+      expect(messages).toEqual([]);
+      service[level]({ phrase: 'Current alert' });
+      service[level]({ phrase: 'Current {case}', replacements: { case: 'case-2' } });
+      service.clear();
+
+      expect(translate).toHaveBeenLastCalledWith('Current alert');
+      expect(translateWithReplacements).toHaveBeenLastCalledWith('Current {case}', { case: 'case-2' });
+      expect(messages).toEqual([{ level, message: 'Current alert' }, { level, message: 'Current case-2' }, null]);
+      subscription.unsubscribe();
+      service.ngOnDestroy();
+    });
+  }
+
+  it('honors route-specific preservation and only clears on an unpreserved navigation start', () => {
+    const events = new Subject<NavigationStart | NavigationEnd>();
+    const service = new AlertService(
+      { events, url: '/cases/case-1/' } as unknown as Router,
+      { getTranslation$: (phrase: string) => of(phrase) } as RpxTranslationService
+    );
+    expect(service.currentUrlIncludesInfo(true, ['case-1', '/cases'])).toBe(true);
+    expect(service.currentUrlIncludesInfo(true, ['case-1', 'missing'])).toBe(false);
+    expect(service.currentUrlIncludesInfo(false, ['case-1'])).toBe(false);
+    expect(service.currentUrlIncludesInfo(false, ['case-2'])).toBe(true);
+
+    service.setPreserveAlerts(true);
+    expect(service.preserveMessages('Keep')).toBe('Keep');
+    service.setPreserveAlerts(false);
+    expect(service.preserveMessages('Clear')).toBe('');
+    service.setPreserveAlerts(true, ['case-2']);
+    expect(service.isPreserveAlerts()).toBe(false);
+    service.setPreserveAlerts(true, ['case-1', '/cases']);
+    expect(service.isPreserveAlerts()).toBe(true);
+    service.success({ phrase: 'Kept through one navigation' });
+
+    const clear = vi.spyOn(service, 'clear');
+    events.next(new NavigationEnd(1, '/case-1', '/case-1'));
+    expect(clear).not.toHaveBeenCalled();
+    events.next(new NavigationStart(2, '/case-2'));
+    expect(clear).not.toHaveBeenCalled();
+    expect(service.isPreserveAlerts()).toBe(false);
+    expect(service.preservedSuccess).toBe('Kept through one navigation');
+    events.next(new NavigationStart(3, '/case-3'));
+    expect(clear).toHaveBeenCalledOnce();
+    expect(service.preservedSuccess).toBe('');
+    service.ngOnDestroy();
+  });
 
   it('releases router and translation subscriptions when the alert owner is destroyed', () => {
     const events = new Subject<NavigationStart>();

@@ -2285,6 +2285,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "collection permissions without create or delete access disable both actions",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "collection permissions allow insertion independently and keep saved rows protected",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "collection permissions allow deletion independently and serialize the empty collection",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "collection editing adds and removes a draft without changing saved or restricted rows",
+        "feature": "collection-editor",
+        "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "typed money editing preserves invalid input and exact pence through correction reset and disabled state",
         "feature": "typed-fields",
         "file": "tests/browser/typed-fields/typed-fields.spec.mjs"
@@ -4511,6 +4535,8 @@
       "Search results beside the full-editor writer keeps both table resolvers local while a sibling editor writes through the original palette",
       "Case filter intake reuses the original declaration, definition token and host jurisdiction instance",
       "Case filter intake uses the host HTTP chain for both read-access jurisdictions and the requested case types",
+      "Case filter intake posts the judicial-user name and service code through the host HTTP chain",
+      "Case filter intake posts judicial-user personal codes in source order through the host HTTP chain",
       "Case filter intake filters to eligible events, sorts them and resets dependent choices on upstream changes",
       "Case filter intake auto-selects a single eligible path and announces it before the exact Start output",
       "Case filter intake propagates a definition transport error through the host HTTP handler",
@@ -5965,6 +5991,10 @@
       "Editor HTTP error handler contract preserves a plain nonzero status 502 and its message",
       "Editor alert migration contract updates warning translations asynchronously and releases them on clear",
       "Editor alert migration contract updates success translations asynchronously and releases them on clear",
+      "Editor alert migration contract publishes hot error alerts on their own stream and clears it",
+      "Editor alert migration contract publishes hot warning alerts on their own stream and clears it",
+      "Editor alert migration contract publishes hot success alerts on their own stream and clears it",
+      "Editor alert migration contract honors route-specific preservation and only clears on an unpreserved navigation start",
       "Editor alert migration contract releases router and translation subscriptions when the alert owner is destroyed",
       "Event completion migration contract round trips literal entity text and Unicode through the client context encoding",
       "Event completion migration contract leaves malformed stored context untouched without interrupting event completion",

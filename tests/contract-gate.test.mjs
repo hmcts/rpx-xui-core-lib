@@ -1142,6 +1142,10 @@ addedBrowserJourneys.push(
   'reference writers preserve manual and looked-up address values through the real complex child controls',
   'collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits',
   'collection editing adds and removes simple rows with unique input identities and exact submitted values',
+  'collection permissions without create or delete access disable both actions',
+  'collection permissions allow insertion independently and keep saved rows protected',
+  'collection permissions allow deletion independently and serialize the empty collection',
+  'collection editing adds and removes a draft without changing saved or restricted rows',
   "typed money editing preserves invalid input and exact pence through correction reset and disabled state",
   "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
 );

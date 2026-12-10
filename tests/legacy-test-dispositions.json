@@ -106,14 +106,20 @@
           "path": "e2e/src/lookups.negative.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7",
-          "caseInventory": { "active": 9, "skipped": 0 },
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
           "rationale": "Scenario crosswalk records the split Core evidence and remaining UI gaps; this source file is not claimed as fully behavior-equivalent."
         },
         {
           "path": "e2e/src/lookups.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de",
-          "caseInventory": { "active": 11, "skipped": 0 },
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
           "rationale": "Scenario crosswalk records the split Core evidence and remaining UI gaps; source request assertions are not attributed to transport-only coverage."
         },
         {
@@ -528,7 +534,10 @@
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-file-upload/gov-uk-file-upload.component.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "d2c7401d2d37e8502e3610990672b6a7b1999cc942226baea7ad286a75bf6b41",
-          "caseInventory": { "active": 2, "skipped": 0 },
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
           "rationale": "The source create smoke and input-element assertions map to the required rendered Core contracts `remaining GOV.UK controls update their reactive form values through real browser input` (real file selection reaches the form value) and `file upload supports metadata, clear and reselect`. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
@@ -549,7 +558,10 @@
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-label/gov-uk-label.component.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "eb2fa9fd4e03079cef5bcbc03a845210473d5dac8603043ae212d4751c502764",
-          "caseInventory": { "active": 3, "skipped": 0 },
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
           "rationale": "The source creation smoke and `isPageHeading` true/false cases map to `form label associates the field and retains optional heading variants`; translated and raw non-heading label rendering is also exercised by `heading label and banner use translated messages` and `non-heading label preserves supplied text when language changes`. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
@@ -581,14 +593,20 @@
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-table/gov-uk-table.component.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "1bf79e06f943de68bb1c6875605cce9407828565619319ed47864ae6a8d49d8b",
-          "caseInventory": { "active": 1, "skipped": 0 },
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
           "rationale": "The source contains only the component-creation smoke case. The required Core contracts `GOV.UK table translates its labels, formats date cells once and keeps row links` and `GOV.UK table preserves custom classes and renders data cells when row headers are disabled` exercise the rendered table behavior. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
           "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-textarea/gov-uk-textarea.component.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "3f9df2f587439106a4e6f304b5e71b1844018e4a505e7f86b44ef8960c835981",
-          "caseInventory": { "active": 2, "skipped": 0 },
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
           "rationale": "The source creation smoke and textarea-element presence case map to `remaining GOV.UK controls update their reactive form values through real browser input`; associated hint/error targets are additionally covered by `textarea instances have unique existing hint and error targets`. These are Core test-host demonstrations, not consumer-app acceptance."
         },
         {
@@ -658,7 +676,10 @@
           "path": "projects/exui-common-lib/src/lib/gov-ui/gov-ui.service.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "4e72fd4c906901a4c4e3eaf471b357f2f9a27f13a321b703397da47aed005f15",
-          "caseInventory": { "active": 1, "skipped": 0 },
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
           "rationale": "The source service-creation smoke maps to the required Core unit contract `CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity`. It proves the compatibility token/DI identity in the Core package harness, not consumer-app acceptance."
         },
         {
@@ -1016,13 +1037,34 @@
         },
         {
           "path": "playwright_tests/tests/collection-field.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "f2acebf16a9c64b6ae082941e473f547a148d927b1a8a27e5133005da9bfdc25",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "disables add and remove controls when collection permissions are absent",
+            "allows insertion while denying deletion independently",
+            "allows deletion while denying insertion independently"
+          ],
+          "rationale": "The three pinned rendered permission cases map to Core browser journeys for no permissions, insert-only and delete-only behavior, including the resulting collection values."
         },
         {
           "path": "playwright_tests/tests/collection-field.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "0efe5b5de3047358c8099d58246bf78b4a7042e8175de1eebb6b89256517b4fd",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "adds a new item and preserves collection identity",
+            "keeps the item when removal is cancelled",
+            "removes the item after confirmation and updates the form value",
+            "edits and removes a new item without changing the retained or restricted collection"
+          ],
+          "rationale": "All four active source journeys map to the Core browser insertion/retention gallery or the existing cancel-confirm collection journey."
         },
         {
           "path": "playwright_tests/tests/date-input.negative.spec.ts",
@@ -2058,8 +2100,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/collection-create-checker.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "d77aa8b6580b46e15e7bab7992a735778f20781afed0ad9695b961a632bd3ce1",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created with all the dependencies"
+          ],
+          "rationale": "The single active source test asserts recursive create-ACL propagation to nested collection/complex child display contexts; the Core editor unit contract asserts the same allowed/denied nested behavior."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/read-collection-field.component.spec.ts",
@@ -2067,8 +2117,41 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "6dce9746af1e51eccc01da7e7a0e650158f3b72b02bc3fe09adb99c4e1c667d3",
+          "caseInventory": {
+            "active": 26,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a row with a write field for each items",
+            "should pass ID, type and value to child field",
+            "should pass ID prefix without index when simple type",
+            "should pass ID prefix with index when Complex type",
+            "should assign stable unique uid values to collection items",
+            "should add empty item to collection when add button is clicked",
+            "should scroll when item added with top button",
+            "should not scroll when the collection item target cannot be found",
+            "should NOT scroll when item added with bottom button",
+            "should have 1 Remove button per item",
+            "should display removal confirmation dialog when remove button is clicked",
+            "should remove item from collection when remove button is clicked and confirmed",
+            "should keep the surviving item uid stable after a removal",
+            "should NOT remove item from collection when remove button is clicked and declined",
+            "should handle null or undefined values as empty array",
+            "should focus first non-radio control in last collection item",
+            "should focus a non-input form control if it appears first",
+            "should not throw when no collection items exist",
+            "should disable remove buttons when user does not have DELETE right",
+            "should not disable remove buttons for newly added items even when user does not have DELETE right",
+            "should disable add button when user does not have CREATE right",
+            "should render a row with a write field for each items",
+            "should change the displayContext to READONLY when user does not have update right",
+            "should remove item from collection when remove button is clicked and update the index",
+            "should add dynamic item to collection when add button is clicked",
+            "should add dynamic item to collection when add button is clicked"
+          ],
+          "rationale": "Core collection composition, branch, and browser contracts cover rendering, child values, row identity, add/remove, focus, access gating, and confirmed/cancelled removal. This is only a partial source-spec mapping: bottom-add scroll behavior, focus target priority/fallback, empty null/undefined initialization, and update-right READONLY behavior are not all proven by the cited Core assertions."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/complex/read-complex-field-collection-table.component.spec.ts",
@@ -2870,8 +2953,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/alert/alert.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned alert stream, navigation and banner service cases are recorded in the Toolkit case feedback source group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/auth/auth.service.spec.ts",
@@ -2880,8 +2963,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/banners/banners.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned alert stream, navigation and banner service cases are recorded in the Toolkit case feedback source group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/case-field.service.spec.ts",
@@ -2915,8 +2998,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/definitions/definitions.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Three source cases exercise definition GET URL and case-type/jurisdiction values. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/document-management/document-management.service.spec.ts",
@@ -2924,8 +3007,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/draft/draft.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Eight source cases exercise create, update, view, delete and error reporting for each operation. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/error/error-notifier.service.spec.ts",
@@ -2978,8 +3061,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/jurisdiction/jurisdiction.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both source cases exercise exact PRD POST endpoints and request bodies. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/loading/loading.service.spec.ts",
@@ -3013,8 +3096,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Five source cases exercise profile request and value, replay, shared in-flight request and cache clearing. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
@@ -3073,8 +3156,8 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/workbasket/workbasket-input-filter.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both source cases exercise case-type workbasket inputs, URL and response values. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/test/mock-field-label.pipe.spec.ts",
@@ -3513,72 +3596,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": []
-    },
-    {
-      "id": "common-gov-basic-controls-source-crosswalk",
-      "family": "common",
-      "contract": "The five pinned GOV.UK label, textarea, file-upload, table and service specs' active smoke/render assertions map to existing required Core package contracts.",
-      "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/ui/form-label",
-        "@hmcts/rpx-xui-core-lib/ui/gov-file-upload",
-        "@hmcts/rpx-xui-core-lib/ui/gov-uk-table",
-        "@hmcts/rpx-xui-core-lib/ui/gov-textarea",
-        "@hmcts/rpx-xui-core-lib/ui/form-group"
-      ],
-      "legacy": [
-        {
-          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-file-upload/gov-uk-file-upload.component.spec.ts",
-          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "d2c7401d2d37e8502e3610990672b6a7b1999cc942226baea7ad286a75bf6b41",
-          "caseInventory": { "active": 2, "skipped": 0 },
-          "scenarios": ["should create", "should have input element"]
-        },
-        {
-          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-label/gov-uk-label.component.spec.ts",
-          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "eb2fa9fd4e03079cef5bcbc03a845210473d5dac8603043ae212d4751c502764",
-          "caseInventory": { "active": 3, "skipped": 0 },
-          "scenarios": ["should create", "should have h1 component when its a page heading", "should have no h1 component when its a page heading is false"]
-        },
-        {
-          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-table/gov-uk-table.component.spec.ts",
-          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "1bf79e06f943de68bb1c6875605cce9407828565619319ed47864ae6a8d49d8b",
-          "caseInventory": { "active": 1, "skipped": 0 },
-          "scenarios": ["should create"]
-        },
-        {
-          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-textarea/gov-uk-textarea.component.spec.ts",
-          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "3f9df2f587439106a4e6f304b5e71b1844018e4a505e7f86b44ef8960c835981",
-          "caseInventory": { "active": 2, "skipped": 0 },
-          "scenarios": ["should create", "should have textarea element"]
-        },
-        {
-          "path": "projects/exui-common-lib/src/lib/gov-ui/gov-ui.service.spec.ts",
-          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
-          "sourceSpecSha256": "4e72fd4c906901a4c4e3eaf471b357f2f9a27f13a321b703397da47aed005f15",
-          "caseInventory": { "active": 1, "skipped": 0 },
-          "scenarios": ["should be created"]
-        }
-      ],
-      "core": [
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "remaining GOV.UK controls update their reactive form values through real browser input", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "textarea instances have unique existing hint and error targets", "file": "tests/browser/gov-controls/gov-controls.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "file upload supports metadata, clear and reselect", "file": "tests/browser/form-controls/form-controls.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "form label associates the field and retains optional heading variants", "file": "tests/browser/primitives/primitives.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "heading label and banner use translated messages", "file": "tests/browser/primitives/primitives.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "non-heading label preserves supplied text when language changes", "file": "tests/browser/primitives/primitives.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "GOV.UK table translates its labels, formats date cells once and keeps row links", "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "GOV.UK table preserves custom classes and renders data cells when row headers are disabled", "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs" } },
-        { "lane": "editorUnit", "id": "CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity" }
-      ],
-      "disposition": "reuse",
-      "rationale": "The source coverage is limited: file upload asserts creation and input presence; label asserts creation and h1 present/absent; table asserts creation only; textarea asserts creation and element presence; GovUiService asserts injectable creation. The listed Core contracts exercise those surfaces with rendered user interaction or constructor/root-injection checks. The rendered UI cases use the Core package test host and synthetic fixtures; they do not establish consumer-app adoption or release acceptance.",
-      "evidence": ["tests/contracts.json", "tests/feature-evidence-map.json", "tests/browser/gov-controls/gov-controls.spec.mjs", "tests/browser/form-controls/form-controls.spec.mjs", "tests/browser/primitives/primitives.spec.mjs", "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"],
-      "owner": { "role": "CommonLib capability maintainer and SDET", "acceptance": "pending", "reference": null },
-      "consumerAcceptance": "pending",
-      "gaps": ["Application-level consumer acceptance and release gates remain pending."]
     },
     {
       "id": "common-gov-fieldset-input-error-rendering",
@@ -10666,113 +10683,6 @@
         "Partial capability cross-reference, not a complete upstream scenario inventory.",
         "Current Web App judicial caller uses updateValueAndValidity; the venue equivalent is a generic host-contract check, not a demonstrated current venue caller failure.",
         "Selected-model clearing remains debounced; equal-value setValue while dirty cannot identify reset intent. Actual consumer and screen-reader acceptance remain separate."
-      ]
-    },
-    {
-      "id": "common-lookup-browser-e2e-crosswalk",
-      "family": "common",
-      "contract": "CommonLib location, venue, work-type and task-name browser journeys map to Core's public component, native contract and browser evidence without treating transport tests as rendered lookup proof.",
-      "legacy": [
-        {
-          "path": "e2e/src/lookups.spec.ts",
-          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e; SHA-256 c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de; 11 active, 0 skipped cases",
-          "sourceSpecSha256": "c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de",
-          "caseInventory": { "active": 11, "skipped": 0 },
-          "scenarios": [
-            "location single — maps the exact request, supports keyboard selection and updates the parent value",
-            "location multi — adds two, excludes selected values, removes one and applies the survivor",
-            "venue — sends the exact GET, supports pointer selection and updates control and emitted output",
-            "work type single — maps the exact POST, supports keyboard selection and updates the parent value",
-            "work type multi — adds two, excludes selected values, removes one and applies the survivor",
-            "task name — maps the exact POST, filters client-side, supports pointer selection and emits the nested record",
-            "location single — new typing clears the old record and replacement is the sole submitted value",
-            "work type single — new typing clears the old record and replacement is the sole submitted value",
-            "location — native digit keys are rejected while letters and Enter select the exact location",
-            "work type — native digit keys are rejected while letters and Enter select the exact work type",
-            "location — cached lookup deduplicates matching site names and reuses one service request"
-          ],
-          "caseMappings": [
-            { "sourceScenario": "location single — maps the exact request, supports keyboard selection and updates the parent value", "coreIds": ["keyboard search presents and selects a location", "lookup uses configured arguments and excludes previously selected locations"], "status": "split-evidence", "note": "Browser evidence proves rendered keyboard selection and parent output; the native contract proves configured lookup arguments. The browser host does not assert the live request body." },
-            { "sourceScenario": "location multi — adds two, excludes selected values, removes one and applies the survivor", "coreIds": ["Work Allocation lookup uses scalar and positional codes with booking context, then clears every location", "location selection commits via Add, removes by ID without a search event and resets on submission"], "status": "split-evidence", "note": "The current Work Allocation gallery proves real public-component selection/reset composition; native evidence covers Add/remove state. It does not claim the source demo's exact endpoint response." },
-            { "sourceScenario": "venue — sends the exact GET, supports pointer selection and updates control and emitted output", "coreIds": ["venue lookup supports keyboard selection and unique labelled instances", "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues", "venue selection keeps the source object and emits the exact source events"], "status": "split-evidence", "note": "Rendered selection and unit request/source-object contracts are separate evidence; the browser test does not assert the source GET query string." },
-            { "sourceScenario": "work type single — maps the exact POST, supports keyboard selection and updates the parent value", "coreIds": ["SearchWorkType waits for the minimum term and prevents numeric input", "task HTTP failure does not write cache and work types use exact request", "work-type parent single selection and submit respect subscription lifecycle"], "status": "split-evidence", "note": "The browser exercises standalone SearchWorkType, while native tests cover TaskService transport and FindWorkType parent state separately." },
-            { "sourceScenario": "work type multi — adds two, excludes selected values, removes one and applies the survivor", "coreIds": ["FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor"], "status": "mapped", "note": "The browser case mounts the public FindWorkType parent and checks exact FormArray contents through add, exclusion, removal and submit." },
-            { "sourceScenario": "task name — maps the exact POST, filters client-side, supports pointer selection and emits the nested record", "coreIds": ["FindTaskName parent selects and emits the exact nested task record", "task service sends and caches through the Angular HTTP testing backend", "task-name preserves null event and selected task object contract"], "status": "split-evidence", "note": "The browser case proves service selection, client filtering, pointer selection and exact nested output at the public parent component; TaskService HTTP is separately tested with Angular's HTTP testing backend." },
-            { "sourceScenario": "location single — new typing clears the old record and replacement is the sole submitted value", "coreIds": ["single location selection commits immediately, survives submission and clears on typing"], "status": "mapped" },
-            { "sourceScenario": "work type single — new typing clears the old record and replacement is the sole submitted value", "coreIds": ["work-type parent single selection and submit respect subscription lifecycle"], "status": "split-evidence", "note": "Native parent coverage checks replacement and submission state; this source case has no equivalent rendered single-parent browser journey." },
-            { "sourceScenario": "location — native digit keys are rejected while letters and Enter select the exact location", "coreIds": ["location search accepts punctuation, digits and Welsh characters and supports editing keys"], "status": "owner-gated-divergence", "note": "Core intentionally accepts numeric location text for postcode searches, unlike the pinned source key guard. This is a behavior difference, not parity; CommonLib owner acceptance remains pending." },
-            { "sourceScenario": "work type — native digit keys are rejected while letters and Enter select the exact work type", "coreIds": ["SearchWorkType waits for the minimum term and prevents numeric input"], "status": "mapped" },
-            { "sourceScenario": "location — cached lookup deduplicates matching site names and reuses one service request", "coreIds": ["service-code filtering excludes selected and duplicate locations", "reference data shares one in-flight HTTP request across concurrent consumers"], "status": "partial", "note": "Core has separate duplicate-filter and shared-request unit contracts; no rendered location journey proves this exact cache/deduplication sequence." }
-          ]
-        },
-        {
-          "path": "e2e/src/lookups.negative.spec.ts",
-          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e; SHA-256 f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7; 9 active, 0 skipped cases",
-          "sourceSpecSha256": "f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7",
-          "caseInventory": { "active": 9, "skipped": 0 },
-          "scenarios": [
-            "location empty results recover to a new keyboard selection",
-            "location HTTP 500 clears stale results without exposing stale options",
-            "venue filters selected, duplicate and nameless records, then recovers from empty results",
-            "work type empty results recover to a new keyboard selection",
-            "task name reuses the session cache without a second request",
-            "task name empty client-filtered results recover to a new pointer selection",
-            "task name renders parent validation after an empty search without selecting a task",
-            "location multi — submission clears unmatched search text while preserving committed values",
-            "work type multi — submission clears unmatched search text while preserving committed values"
-          ],
-          "caseMappings": [
-            { "sourceScenario": "location empty results recover to a new keyboard selection", "coreIds": ["service lookup handles empty search and filters by configured property", "keyboard search presents and selects a location"], "status": "partial", "note": "Core verifies empty lookup filtering and successful rendered keyboard selection separately; an empty-to-success rendered recovery journey is not mapped." },
-            { "sourceScenario": "location HTTP 500 clears stale results without exposing stale options", "coreIds": ["lookup failure emits null and selection retains object identity"], "status": "partial", "note": "Native service failure is covered, but the gallery has no browser-level HTTP 500/stale-options contract for SearchLocation." },
-            { "sourceScenario": "venue filters selected, duplicate and nameless records, then recovers from empty results", "coreIds": ["duplicate exact venue names stay visible without auto-selecting either venue", "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues", "venue request failures use the legacy empty state and later searches recover"], "status": "partial", "note": "Duplicate/selected filtering and unit recovery are covered; the rendered case does not include a nameless venue followed by empty-result recovery." },
-            { "sourceScenario": "work type empty results recover to a new keyboard selection", "coreIds": ["work-type default lookup reports error and recovers"], "status": "partial", "note": "The browser covers request-error recovery, not the source's empty-success-to-new-selection path through the parent component." },
-            { "sourceScenario": "task name reuses the session cache without a second request", "coreIds": ["task names cache is scoped by service and cache hits do not call HTTP"], "status": "split-evidence", "note": "TaskService cache behavior is native unit evidence, not a browser page-reload assertion through FindTaskName." },
-            { "sourceScenario": "task name empty client-filtered results recover to a new pointer selection", "coreIds": ["FindTaskName parent selects and emits the exact nested task record"], "status": "mapped", "note": "The added browser case filters a non-empty response to no results, then searches again and selects the matching nested record by pointer." },
-            { "sourceScenario": "task name renders parent validation after an empty search without selecting a task", "coreIds": ["task-name exposes the existing submitted control invalid state", "FindTaskName parent selects and emits the exact nested task record"], "status": "partial", "note": "The related browser contracts prove submitted invalid state and no-result recovery separately; they do not assert this exact parent-validation transition after empty client filtering." },
-            { "sourceScenario": "location multi — submission clears unmatched search text while preserving committed values", "coreIds": ["Work Allocation lookup uses scalar and positional codes with booking context, then clears every location", "location selection commits via Add, removes by ID without a search event and resets on submission"], "status": "partial", "note": "Current browser and native contracts cover selection and reset, but not clearing an unmatched draft while preserving a committed multi-value selection in one rendered journey." },
-            { "sourceScenario": "work type multi — submission clears unmatched search text while preserving committed values", "coreIds": ["FindWorkType parent clears unmatched draft on submit while retaining committed selection"], "status": "mapped", "note": "The browser case follows the source's Escape dismissal before submit, then asserts the unmatched input clears and the committed FormArray value remains. A first candidate omitted Escape and its preserved red trace showed the active autocomplete overlay intercepting the submit button; that run did not reproduce the pinned interaction." }
-          ]
-        }
-      ],
-      "core": [
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "keyboard search presents and selects a location", "feature": "search-location", "file": "tests/browser/search-location/search-location.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys", "feature": "search-location", "file": "tests/browser/search-location/search-location.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location", "feature": "filter-renderers", "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "venue lookup supports keyboard selection and unique labelled instances", "feature": "hearing-lookups", "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "duplicate exact venue names stay visible without auto-selecting either venue", "feature": "hearing-lookups", "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "SearchWorkType waits for the minimum term and prevents numeric input", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "work-type default lookup reports error and recovers", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "task-name exposes the existing submitted control invalid state", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-name-accessibility.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "FindWorkType parent clears unmatched draft on submit while retaining committed selection", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
-        { "lane": "browser", "id": { "projectName": "chromium", "title": "FindTaskName parent selects and emits the exact nested task record", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs" } },
-        { "lane": "unit", "id": "lookup uses configured arguments and excludes previously selected locations" },
-        { "lane": "unit", "id": "location selection commits via Add, removes by ID without a search event and resets on submission" },
-        { "lane": "unit", "id": "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues" },
-        { "lane": "unit", "id": "venue selection keeps the source object and emits the exact source events" },
-        { "lane": "unit", "id": "task HTTP failure does not write cache and work types use exact request" },
-        { "lane": "unit", "id": "work-type parent single selection and submit respect subscription lifecycle" },
-        { "lane": "unit", "id": "task service sends and caches through the Angular HTTP testing backend" },
-        { "lane": "unit", "id": "task-name preserves null event and selected task object contract" },
-        { "lane": "unit", "id": "single location selection commits immediately, survives submission and clears on typing" },
-        { "lane": "unit", "id": "service-code filtering excludes selected and duplicate locations" },
-        { "lane": "unit", "id": "service lookup handles empty search and filters by configured property" },
-        { "lane": "unit", "id": "lookup failure emits null and selection retains object identity" },
-        { "lane": "unit", "id": "venue request failures use the legacy empty state and later searches recover" },
-        { "lane": "unit", "id": "task names cache is scoped by service and cache hits do not call HTTP" },
-        { "lane": "refDataUnit", "id": "reference data shares one in-flight HTTP request across concurrent consumers" }
-      ],
-      "entryPoints": ["@hmcts/rpx-xui-core-lib/ui/search-location", "@hmcts/rpx-xui-core-lib/ui/find-work-type", "@hmcts/rpx-xui-core-lib/ui/find-task-name", "@hmcts/rpx-xui-core-lib/ui/search-venue"],
-      "disposition": "redesign",
-      "rationale": "The source browser scenarios are mapped one-by-one to the exact Core test IDs where evidence exists. The new parent-component journeys close the WorkType multi-select and TaskName nested-output browser gaps. Native transport tests remain credited only for HTTP/service contracts; they are not described as browser-level endpoint proof.",
-      "evidence": ["https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lookups.spec.ts", "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lookups.negative.spec.ts", "tests/browser/task-lookups/task-lookups.spec.mjs", "tests/browser/search-location/search-location.spec.mjs", "tests/browser/hearing-lookups/hearing-lookups.spec.mjs", "tests/browser/filter-renderers/filter-renderers.spec.mjs", "tests/task-lookups/stale.test.mjs", "tests/task-data/task-data.test.mjs", "tests/search-location/search-location.test.mjs", "tests/hearing-lookups/search-venue.test.mjs", "tests/ref-data/ref-data.test.mjs"],
-      "owner": { "role": "CommonLib lookup capability maintainer and SDET", "acceptance": "pending", "reference": null },
-      "consumerAcceptance": "pending",
-      "gaps": [
-        "Core accepts numeric SearchLocation input for postcode searches, unlike the pinned CommonLib key guard; owner acceptance for this intentional behavior difference is pending.",
-        "Rendered UI coverage remains incomplete for the source location empty-to-success recovery and HTTP 500 stale-result clearing, venue nameless-result plus empty recovery, and work-type empty-success recovery journeys.",
-        "The rendered lookup tests use synthetic component providers; TaskService/ReferenceData transport tests use separate service-level evidence and do not establish a live endpoint, package install, or consuming-application request path.",
-        "Consumer imports, application route/form integration, backend behavior and human accessibility acceptance remain separate gates."
       ]
     },
     {
@@ -19863,6 +19773,997 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-collection-writer-permissions-and-retention",
+      "family": "toolkit",
+      "contract": "Collection writers preserve independent create and delete permissions, saved-row protection, draft removal, form values and retained sibling data.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/collection-field.negative.spec.ts",
+          "runner": "CCD Toolkit Playwright suite at the pinned source revision",
+          "sourceSpecSha256": "f2acebf16a9c64b6ae082941e473f547a148d927b1a8a27e5133005da9bfdc25",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "disables add and remove controls when collection permissions are absent",
+            "allows insertion while denying deletion independently",
+            "allows deletion while denying insertion independently"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/collection-field.positive.spec.ts",
+          "runner": "CCD Toolkit Playwright suite at the pinned source revision",
+          "sourceSpecSha256": "0efe5b5de3047358c8099d58246bf78b4a7042e8175de1eebb6b89256517b4fd",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "adds a new item and preserves collection identity",
+            "keeps the item when removal is cancelled",
+            "removes the item after confirmation and updates the form value",
+            "edits and removes a new item without changing the retained or restricted collection"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/collection-create-checker.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "sourceSpecSha256": "d77aa8b6580b46e15e7bab7992a735778f20781afed0ad9695b961a632bd3ce1",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created with all the dependencies"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at the pinned source revision",
+          "sourceSpecSha256": "6dce9746af1e51eccc01da7e7a0e650158f3b72b02bc3fe09adb99c4e1c667d3",
+          "caseInventory": {
+            "active": 26,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a row with a write field for each items",
+            "should pass ID, type and value to child field",
+            "should pass ID prefix without index when simple type",
+            "should pass ID prefix with index when Complex type",
+            "should assign stable unique uid values to collection items",
+            "should add empty item to collection when add button is clicked",
+            "should scroll when item added with top button",
+            "should not scroll when the collection item target cannot be found",
+            "should NOT scroll when item added with bottom button",
+            "should have 1 Remove button per item",
+            "should display removal confirmation dialog when remove button is clicked",
+            "should remove item from collection when remove button is clicked and confirmed",
+            "should keep the surviving item uid stable after a removal",
+            "should NOT remove item from collection when remove button is clicked and declined",
+            "should handle null or undefined values as empty array",
+            "should focus first non-radio control in last collection item",
+            "should focus a non-input form control if it appears first",
+            "should not throw when no collection items exist",
+            "should disable remove buttons when user does not have DELETE right",
+            "should not disable remove buttons for newly added items even when user does not have DELETE right",
+            "should disable add button when user does not have CREATE right",
+            "should render a row with a write field for each items",
+            "should change the displayContext to READONLY when user does not have update right",
+            "should remove item from collection when remove button is clicked and update the index",
+            "should add dynamic item to collection when add button is clicked",
+            "should add dynamic item to collection when add button is clicked"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "collection permissions without create or delete access disable both actions",
+            "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "collection permissions allow insertion independently and keep saved rows protected",
+            "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "collection permissions allow deletion independently and serialize the empty collection",
+            "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "collection editing adds and removes a draft without changing saved or restricted rows",
+            "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits",
+            "file": "tests/browser/collection-editor/collection-editor.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor low-coverage behavior contracts applies create access recursively through complex and collection fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor low-coverage behavior contracts keeps collection creation checks safe for empty and non-container fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts respects existing persisted-row delete affordances while keeping a new row removable"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core retains exact rendered permission and form-value evidence in the public collection writer plus focused native nested-create checks. The four new browser journeys are synthetic Core gallery evidence; the pinned writer-component inventory is explicitly partial because several low-level focus, scroll, initialization and update-right assertions are not proven one-to-one.",
+      "evidence": [
+        "playwright_tests/tests/collection-field.positive.spec.ts",
+        "playwright_tests/tests/collection-field.negative.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/collection-create-checker.service.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/collection/write-collection-field.component.spec.ts",
+        "tests/browser/collection-editor/collection-permissions.spec.mjs",
+        "tests/editor/collection-composition.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Core browser gallery proves collection permissions and retained values with synthetic data, not the consuming application's profile and form composition.",
+        "The 26-case Toolkit writer unit file remains partially mapped: bottom-add scroll behavior, focus target priority/fallback, null/undefined initialization, and update-right READONLY behavior are not all proven by the cited Core assertions.",
+        "The full Toolkit native writer test file needs a future case-by-case crosswalk before it can be marked mapped.",
+        "The synthetic test host does not replace consumer application integration or release acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-service-request-and-state",
+      "family": "toolkit",
+      "contract": "Case definitions and judicial lookups use the host HTTP chain; draft operations, profile cache and workbasket fields preserve source request and response behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/definitions/definitions.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "50b8a54a85cbdb2173d6bb10ca75985060c0d2c6f0239f5856ddaedcdb3100a8",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "gets case types by jurisdiction and access",
+            "returns the case types from the service response",
+            "returns the jurisdiction list from the service response"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/draft/draft.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "46b32526d4879759898ccda3ee0f53ca25d6b1890f9c87b2565166d105872a24",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "create returns the draft and sends the expected request",
+            "create publishes and rethrows the failure",
+            "update normalises the draft ID and returns the draft",
+            "update publishes and rethrows the failure",
+            "view returns the case and sends the expected request",
+            "view publishes and rethrows the failure",
+            "delete sends the expected request",
+            "delete publishes and rethrows the failure"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/jurisdiction/jurisdiction.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "23bac57c6ebcf343a426cf459a099be09c45395c0e103677b076dae86f026867",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "searches for judicial users using a search term and service code",
+            "searches for judicial users using personal codes"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "e99ae0cf61e1b18d5cddba7ba97b9edb548d6cbb371f288e883fef1880764e14",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "gets the server profile with the requested URL and headers",
+            "returns the server profile",
+            "replays the result without a second request",
+            "shares an in-flight request between subscribers",
+            "clears cache and makes a fresh request"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/workbasket/workbasket-input-filter.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "e5af023999a8132c274036679ba7cdc25c69dd51c106167f8d3306b42bc73a05",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "gets workbasket inputs from the selected case type",
+            "returns mapped workbasket input records"
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/definitions",
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake uses the host HTTP chain for both read-access jurisdictions and the requested case types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake posts the judicial-user name and service code through the host HTTP chain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case filter intake posts judicial-user personal codes in source order through the host HTTP chain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity creates a draft with the expected endpoint, body, and media type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity updates a draft with its normalized identifier and update media type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity reads and deletes using the normalized draft identifier and operation media types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DraftService Toolkit parity records and rethrows the original error for each draft operation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WorkbasketInputFilterService Toolkit parity requests the selected case type using the legacy URL and media type"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WorkbasketInputFilterService Toolkit parity maps response labels and optional display context onto the field values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "WorkbasketInputFilterService Toolkit parity rejects an older response after a newer jurisdiction or case type request starts"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The native Core tests cover 20 active pinned cases. Draft errors are tested for all four operations, profile checks cover shared in-flight and replay behavior, and judicial lookup proves exact routing and request bodies through Angular HTTP with a test-configured interceptor. Workbasket proof includes response projection and stale request rejection.",
+      "owner": {
+        "role": "Toolkit case-service maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Native tests use synthetic responses. Actual CCD and PRD requests and consumer deployment remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-feedback-source-behavior",
+      "family": "toolkit",
+      "contract": "Public case feedback preserves hot translated status streams, route-scoped clearing, and banner response access.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/alert/alert.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "3efbf2984bea7219fe76d35f9ec30b41acac2d2f453677681d589335c0be6b7d",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 0
+          },
+          "scenarios": [
+            "exposes observable error, warning and success streams",
+            "publishes an error through its own stream",
+            "publishes a success through its own stream",
+            "publishes a warning through its own stream",
+            "clears the error stream with a null value",
+            "clears the success stream with a null value",
+            "clears the warning stream with a null value",
+            "clears when navigation starts without preservation",
+            "keeps the alert when navigation starts with preservation",
+            "resets preservation after allowing one navigation",
+            "does not clear on navigation end",
+            "late error subscribers see new alerts only",
+            "late error subscribers do not replay an alert with replacements",
+            "late warning subscribers see new alerts only",
+            "late warning subscribers do not replay an alert with replacements",
+            "late success subscribers see new alerts only",
+            "late success subscribers do not replay an alert with replacements",
+            "preserves message text only while preservation is enabled",
+            "checks route fragments including the inverted result for disabled preservation",
+            "sets preservation explicitly or based on matching route fragments"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/banners/banners.service.spec.ts",
+          "runner": "Jasmine Angular unit",
+          "sourceSpecSha256": "c27d71fef967682f57ece87adbeb4c9e742fa99bb9e4145279ce0a20c9620f70",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "uses the configured banners request URL",
+            "returns the banner list from the response"
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/feedback",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract publishes hot error alerts on their own stream and clears it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract publishes hot warning alerts on their own stream and clears it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract publishes hot success alerts on their own stream and clears it"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract honors route-specific preservation and only clears on an unpreserved navigation start"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "BannersService migrated HTTP contracts retains repeated jurisdiction ids and CCD media headers and unwraps the returned banners"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The 20 pinned AlertService cases are exercised across the real public streams with plain and replacement translations, hot subscription timing, null clearing, and real navigation events. The two pinned BannersService cases share Core's configured URL and exact returned-array assertion. Core additionally checks repeated query parameters and request media headers.",
+      "owner": {
+        "role": "Toolkit case feedback maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The native tests use controlled router events, translations and banner HTTP; live consumer configuration and release acceptance remain open."
+      ]
+    },
+    {
+      "id": "common-gov-basic-controls-source-crosswalk",
+      "family": "common",
+      "contract": "The five pinned GOV.UK label, textarea, file-upload, table and service specs' active smoke/render assertions map to existing required Core package contracts.",
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/form-label",
+        "@hmcts/rpx-xui-core-lib/ui/gov-file-upload",
+        "@hmcts/rpx-xui-core-lib/ui/gov-uk-table",
+        "@hmcts/rpx-xui-core-lib/ui/gov-textarea",
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
+      ],
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-file-upload/gov-uk-file-upload.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d2c7401d2d37e8502e3610990672b6a7b1999cc942226baea7ad286a75bf6b41",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have input element"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-label/gov-uk-label.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "eb2fa9fd4e03079cef5bcbc03a845210473d5dac8603043ae212d4751c502764",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have h1 component when its a page heading",
+            "should have no h1 component when its a page heading is false"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-table/gov-uk-table.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "1bf79e06f943de68bb1c6875605cce9407828565619319ed47864ae6a8d49d8b",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/components/gov-uk-textarea/gov-uk-textarea.component.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "3f9df2f587439106a4e6f304b5e71b1844018e4a505e7f86b44ef8960c835981",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should have textarea element"
+          ]
+        },
+        {
+          "path": "projects/exui-common-lib/src/lib/gov-ui/gov-ui.service.spec.ts",
+          "runner": "Jasmine TestBed spec at CommonLib 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "4e72fd4c906901a4c4e3eaf471b357f2f9a27f13a321b703397da47aed005f15",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "remaining GOV.UK controls update their reactive form values through real browser input",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "textarea instances have unique existing hint and error targets",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "file upload supports metadata, clear and reselect",
+            "file": "tests/browser/form-controls/form-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "form label associates the field and retains optional heading variants",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "heading label and banner use translated messages",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "non-heading label preserves supplied text when language changes",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK table translates its labels, formats date cells once and keeps row links",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK table preserves custom classes and renders data cells when row headers are disabled",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CommonLib GovUiService compatibility token retains its public zero-argument constructor and root injection identity"
+        }
+      ],
+      "disposition": "reuse",
+      "rationale": "The source coverage is limited: file upload asserts creation and input presence; label asserts creation and h1 present/absent; table asserts creation only; textarea asserts creation and element presence; GovUiService asserts injectable creation. The listed Core contracts exercise those surfaces with rendered user interaction or constructor/root-injection checks. The rendered UI cases use the Core package test host and synthetic fixtures; they do not establish consumer-app adoption or release acceptance.",
+      "evidence": [
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "tests/browser/gov-controls/gov-controls.spec.mjs",
+        "tests/browser/form-controls/form-controls.spec.mjs",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Application-level consumer acceptance and release gates remain pending."
+      ]
+    },
+    {
+      "id": "common-lookup-browser-e2e-crosswalk",
+      "family": "common",
+      "contract": "CommonLib location, venue, work-type and task-name browser journeys map to Core's public component, native contract and browser evidence without treating transport tests as rendered lookup proof.",
+      "legacy": [
+        {
+          "path": "e2e/src/lookups.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e; SHA-256 c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de; 11 active, 0 skipped cases",
+          "sourceSpecSha256": "c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "location single — maps the exact request, supports keyboard selection and updates the parent value",
+            "location multi — adds two, excludes selected values, removes one and applies the survivor",
+            "venue — sends the exact GET, supports pointer selection and updates control and emitted output",
+            "work type single — maps the exact POST, supports keyboard selection and updates the parent value",
+            "work type multi — adds two, excludes selected values, removes one and applies the survivor",
+            "task name — maps the exact POST, filters client-side, supports pointer selection and emits the nested record",
+            "location single — new typing clears the old record and replacement is the sole submitted value",
+            "work type single — new typing clears the old record and replacement is the sole submitted value",
+            "location — native digit keys are rejected while letters and Enter select the exact location",
+            "work type — native digit keys are rejected while letters and Enter select the exact work type",
+            "location — cached lookup deduplicates matching site names and reuses one service request"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "location single — maps the exact request, supports keyboard selection and updates the parent value",
+              "coreIds": [
+                "keyboard search presents and selects a location",
+                "lookup uses configured arguments and excludes previously selected locations"
+              ],
+              "status": "split-evidence",
+              "note": "Browser evidence proves rendered keyboard selection and parent output; the native contract proves configured lookup arguments. The browser host does not assert the live request body."
+            },
+            {
+              "sourceScenario": "location multi — adds two, excludes selected values, removes one and applies the survivor",
+              "coreIds": [
+                "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+                "location selection commits via Add, removes by ID without a search event and resets on submission"
+              ],
+              "status": "split-evidence",
+              "note": "The current Work Allocation gallery proves real public-component selection/reset composition; native evidence covers Add/remove state. It does not claim the source demo's exact endpoint response."
+            },
+            {
+              "sourceScenario": "venue — sends the exact GET, supports pointer selection and updates control and emitted output",
+              "coreIds": [
+                "venue lookup supports keyboard selection and unique labelled instances",
+                "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues",
+                "venue selection keeps the source object and emits the exact source events"
+              ],
+              "status": "split-evidence",
+              "note": "Rendered selection and unit request/source-object contracts are separate evidence; the browser test does not assert the source GET query string."
+            },
+            {
+              "sourceScenario": "work type single — maps the exact POST, supports keyboard selection and updates the parent value",
+              "coreIds": [
+                "SearchWorkType waits for the minimum term and prevents numeric input",
+                "task HTTP failure does not write cache and work types use exact request",
+                "work-type parent single selection and submit respect subscription lifecycle"
+              ],
+              "status": "split-evidence",
+              "note": "The browser exercises standalone SearchWorkType, while native tests cover TaskService transport and FindWorkType parent state separately."
+            },
+            {
+              "sourceScenario": "work type multi — adds two, excludes selected values, removes one and applies the survivor",
+              "coreIds": [
+                "FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor"
+              ],
+              "status": "mapped",
+              "note": "The browser case mounts the public FindWorkType parent and checks exact FormArray contents through add, exclusion, removal and submit."
+            },
+            {
+              "sourceScenario": "task name — maps the exact POST, filters client-side, supports pointer selection and emits the nested record",
+              "coreIds": [
+                "FindTaskName parent selects and emits the exact nested task record",
+                "task service sends and caches through the Angular HTTP testing backend",
+                "task-name preserves null event and selected task object contract"
+              ],
+              "status": "split-evidence",
+              "note": "The browser case proves service selection, client filtering, pointer selection and exact nested output at the public parent component; TaskService HTTP is separately tested with Angular's HTTP testing backend."
+            },
+            {
+              "sourceScenario": "location single — new typing clears the old record and replacement is the sole submitted value",
+              "coreIds": [
+                "single location selection commits immediately, survives submission and clears on typing"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "work type single — new typing clears the old record and replacement is the sole submitted value",
+              "coreIds": [
+                "work-type parent single selection and submit respect subscription lifecycle"
+              ],
+              "status": "split-evidence",
+              "note": "Native parent coverage checks replacement and submission state; this source case has no equivalent rendered single-parent browser journey."
+            },
+            {
+              "sourceScenario": "location — native digit keys are rejected while letters and Enter select the exact location",
+              "coreIds": [
+                "location search accepts punctuation, digits and Welsh characters and supports editing keys"
+              ],
+              "status": "owner-gated-divergence",
+              "note": "Core intentionally accepts numeric location text for postcode searches, unlike the pinned source key guard. This is a behavior difference, not parity; CommonLib owner acceptance remains pending."
+            },
+            {
+              "sourceScenario": "work type — native digit keys are rejected while letters and Enter select the exact work type",
+              "coreIds": [
+                "SearchWorkType waits for the minimum term and prevents numeric input"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "location — cached lookup deduplicates matching site names and reuses one service request",
+              "coreIds": [
+                "service-code filtering excludes selected and duplicate locations",
+                "reference data shares one in-flight HTTP request across concurrent consumers"
+              ],
+              "status": "partial",
+              "note": "Core has separate duplicate-filter and shared-request unit contracts; no rendered location journey proves this exact cache/deduplication sequence."
+            }
+          ]
+        },
+        {
+          "path": "e2e/src/lookups.negative.spec.ts",
+          "runner": "Pinned CommonLib Playwright source at 880125eec3a561ba5e4938a4fed8a6077688fb0e; SHA-256 f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7; 9 active, 0 skipped cases",
+          "sourceSpecSha256": "f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "location empty results recover to a new keyboard selection",
+            "location HTTP 500 clears stale results without exposing stale options",
+            "venue filters selected, duplicate and nameless records, then recovers from empty results",
+            "work type empty results recover to a new keyboard selection",
+            "task name reuses the session cache without a second request",
+            "task name empty client-filtered results recover to a new pointer selection",
+            "task name renders parent validation after an empty search without selecting a task",
+            "location multi — submission clears unmatched search text while preserving committed values",
+            "work type multi — submission clears unmatched search text while preserving committed values"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "location empty results recover to a new keyboard selection",
+              "coreIds": [
+                "service lookup handles empty search and filters by configured property",
+                "keyboard search presents and selects a location"
+              ],
+              "status": "partial",
+              "note": "Core verifies empty lookup filtering and successful rendered keyboard selection separately; an empty-to-success rendered recovery journey is not mapped."
+            },
+            {
+              "sourceScenario": "location HTTP 500 clears stale results without exposing stale options",
+              "coreIds": [
+                "lookup failure emits null and selection retains object identity"
+              ],
+              "status": "partial",
+              "note": "Native service failure is covered, but the gallery has no browser-level HTTP 500/stale-options contract for SearchLocation."
+            },
+            {
+              "sourceScenario": "venue filters selected, duplicate and nameless records, then recovers from empty results",
+              "coreIds": [
+                "duplicate exact venue names stay visible without auto-selecting either venue",
+                "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues",
+                "venue request failures use the legacy empty state and later searches recover"
+              ],
+              "status": "partial",
+              "note": "Duplicate/selected filtering and unit recovery are covered; the rendered case does not include a nameless venue followed by empty-result recovery."
+            },
+            {
+              "sourceScenario": "work type empty results recover to a new keyboard selection",
+              "coreIds": [
+                "work-type default lookup reports error and recovers"
+              ],
+              "status": "partial",
+              "note": "The browser covers request-error recovery, not the source's empty-success-to-new-selection path through the parent component."
+            },
+            {
+              "sourceScenario": "task name reuses the session cache without a second request",
+              "coreIds": [
+                "task names cache is scoped by service and cache hits do not call HTTP"
+              ],
+              "status": "split-evidence",
+              "note": "TaskService cache behavior is native unit evidence, not a browser page-reload assertion through FindTaskName."
+            },
+            {
+              "sourceScenario": "task name empty client-filtered results recover to a new pointer selection",
+              "coreIds": [
+                "FindTaskName parent selects and emits the exact nested task record"
+              ],
+              "status": "mapped",
+              "note": "The added browser case filters a non-empty response to no results, then searches again and selects the matching nested record by pointer."
+            },
+            {
+              "sourceScenario": "task name renders parent validation after an empty search without selecting a task",
+              "coreIds": [
+                "task-name exposes the existing submitted control invalid state",
+                "FindTaskName parent selects and emits the exact nested task record"
+              ],
+              "status": "partial",
+              "note": "The related browser contracts prove submitted invalid state and no-result recovery separately; they do not assert this exact parent-validation transition after empty client filtering."
+            },
+            {
+              "sourceScenario": "location multi — submission clears unmatched search text while preserving committed values",
+              "coreIds": [
+                "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+                "location selection commits via Add, removes by ID without a search event and resets on submission"
+              ],
+              "status": "partial",
+              "note": "Current browser and native contracts cover selection and reset, but not clearing an unmatched draft while preserving a committed multi-value selection in one rendered journey."
+            },
+            {
+              "sourceScenario": "work type multi — submission clears unmatched search text while preserving committed values",
+              "coreIds": [
+                "FindWorkType parent clears unmatched draft on submit while retaining committed selection"
+              ],
+              "status": "mapped",
+              "note": "The browser case follows the source's Escape dismissal before submit, then asserts the unmatched input clears and the committed FormArray value remains. A first candidate omitted Escape and its preserved red trace showed the active autocomplete overlay intercepting the submit button; that run did not reproduce the pinned interaction."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "keyboard search presents and selects a location",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "location search accepts punctuation, digits and Welsh characters and supports editing keys",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "venue lookup supports keyboard selection and unique labelled instances",
+            "feature": "hearing-lookups",
+            "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "duplicate exact venue names stay visible without auto-selecting either venue",
+            "feature": "hearing-lookups",
+            "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "work-type default lookup reports error and recovers",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "task-name exposes the existing submitted control invalid state",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-name-accessibility.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindWorkType parent clears unmatched draft on submit while retaining committed selection",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindTaskName parent selects and emits the exact nested task record",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "lookup uses configured arguments and excludes previously selected locations"
+        },
+        {
+          "lane": "unit",
+          "id": "location selection commits via Add, removes by ID without a search event and resets on submission"
+        },
+        {
+          "lane": "unit",
+          "id": "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues"
+        },
+        {
+          "lane": "unit",
+          "id": "venue selection keeps the source object and emits the exact source events"
+        },
+        {
+          "lane": "unit",
+          "id": "task HTTP failure does not write cache and work types use exact request"
+        },
+        {
+          "lane": "unit",
+          "id": "work-type parent single selection and submit respect subscription lifecycle"
+        },
+        {
+          "lane": "unit",
+          "id": "task service sends and caches through the Angular HTTP testing backend"
+        },
+        {
+          "lane": "unit",
+          "id": "task-name preserves null event and selected task object contract"
+        },
+        {
+          "lane": "unit",
+          "id": "single location selection commits immediately, survives submission and clears on typing"
+        },
+        {
+          "lane": "unit",
+          "id": "service-code filtering excludes selected and duplicate locations"
+        },
+        {
+          "lane": "unit",
+          "id": "service lookup handles empty search and filters by configured property"
+        },
+        {
+          "lane": "unit",
+          "id": "lookup failure emits null and selection retains object identity"
+        },
+        {
+          "lane": "unit",
+          "id": "venue request failures use the legacy empty state and later searches recover"
+        },
+        {
+          "lane": "unit",
+          "id": "task names cache is scoped by service and cache hits do not call HTTP"
+        },
+        {
+          "lane": "refDataUnit",
+          "id": "reference data shares one in-flight HTTP request across concurrent consumers"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/search-location",
+        "@hmcts/rpx-xui-core-lib/ui/find-work-type",
+        "@hmcts/rpx-xui-core-lib/ui/find-task-name",
+        "@hmcts/rpx-xui-core-lib/ui/search-venue"
+      ],
+      "disposition": "redesign",
+      "rationale": "The source browser scenarios are mapped one-by-one to the exact Core test IDs where evidence exists. The new parent-component journeys close the WorkType multi-select and TaskName nested-output browser gaps. Native transport tests remain credited only for HTTP/service contracts; they are not described as browser-level endpoint proof.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lookups.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/lookups.negative.spec.ts",
+        "tests/browser/task-lookups/task-lookups.spec.mjs",
+        "tests/browser/search-location/search-location.spec.mjs",
+        "tests/browser/hearing-lookups/hearing-lookups.spec.mjs",
+        "tests/browser/filter-renderers/filter-renderers.spec.mjs",
+        "tests/task-lookups/stale.test.mjs",
+        "tests/task-data/task-data.test.mjs",
+        "tests/search-location/search-location.test.mjs",
+        "tests/hearing-lookups/search-venue.test.mjs",
+        "tests/ref-data/ref-data.test.mjs"
+      ],
+      "owner": {
+        "role": "CommonLib lookup capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core accepts numeric SearchLocation input for postcode searches, unlike the pinned CommonLib key guard; owner acceptance for this intentional behavior difference is pending.",
+        "Rendered UI coverage remains incomplete for the source location empty-to-success recovery and HTTP 500 stale-result clearing, venue nameless-result plus empty recovery, and work-type empty-success recovery journeys.",
+        "The rendered lookup tests use synthetic component providers; TaskService/ReferenceData transport tests use separate service-level evidence and do not establish a live endpoint, package install, or consuming-application request path.",
+        "Consumer imports, application route/form integration, backend behavior and human accessibility acceptance remain separate gates."
       ]
     },
     {
