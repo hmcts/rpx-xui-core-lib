@@ -1325,13 +1325,94 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/banners/alert/alert-icon-class.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "e018cfd84a41f17feeb63a199ce229f0e1add51689fc900b16e555fca2d5b489",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "Pinned source cases are mapped individually to named Core contracts; remaining behavioral and consumer limitations are stated in the parity group.",
+          "scenarios": [
+            "should return icon-tick",
+            "should return icon-alert"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return icon-tick",
+              "coreIds": [
+                "Editor alert migration contract maps success and warning alert types to their legacy icon classes"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should return icon-alert",
+              "coreIds": [
+                "Editor alert migration contract maps success and warning alert types to their legacy icon classes"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/banners/notification-banner/notification-banner.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "768fc9a7c6fad60e402c6b3443ee6376e10414008a4390c9d90812decdfb3a1a",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "rationale": "Pinned source cases are mapped individually to named Core contracts; remaining behavioral and consumer limitations are stated in the parity group.",
+          "scenarios": [
+            "should create",
+            "should display information banner",
+            "should display warning banner",
+            "should display error banner",
+            "should display success banner"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display information banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display warning banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display error banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display success banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
@@ -1340,13 +1421,88 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/header/header-bar/header-bar.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "78d34fd3c1d50ca95b80d21337063e4881ffd35a2fdc3b4273f88d4c63085b08",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "Pinned source cases are mapped individually to named Core contracts; remaining behavioral and consumer limitations are stated in the parity group.",
+          "scenarios": [
+            "clears the profile state before emitting the sign-out request",
+            "still emits sign-out when profile services are not provided"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "clears the profile state before emitting the sign-out request",
+              "coreIds": [
+                "Editor Header profile integration clears cache then profile state when sign-out is requested"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "still emits sign-out when profile services are not provided",
+              "coreIds": [
+                "Editor Header profile integration still handles sign-out when the optional profile providers are absent"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/tabs/tabs.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9867880a415c85b93e3008629be27d0c05ec805de31055644fb30fdd1b07f1d7",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "Pinned source cases are mapped individually to named Core contracts; remaining behavioral and consumer limitations are stated in the parity group.",
+          "scenarios": [
+            "should create a new instance",
+            "should update 1st panel component to selected true",
+            "should update 1st panel component to selected true when param is null"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create a new instance",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+                  "file": "tests/browser/toolkit-shell/toolkit-shell.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should update 1st panel component to selected true",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+                  "file": "tests/browser/toolkit-shell/toolkit-shell.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should update 1st panel component to selected true when param is null",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Toolkit editor tabs default to the first panel for absent and invalid fragments",
+                  "file": "tests/browser/toolkit-shell/toolkit-shell.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.module.spec.ts",
@@ -1593,8 +1749,44 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-header/case-header.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "9d19007366b209f7b972c362bf4a804631b98f34c01cbb2684abd0d0c843b806",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "Pinned source cases are mapped individually to named Core contracts; remaining behavioral and consumer limitations are stated in the parity group.",
+          "scenarios": [
+            "should render",
+            "should render a header with case reference when title display is empty",
+            "should render a header with markdown element when title display is not empty"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render",
+              "coreIds": [
+                "CaseHeader standalone rendering parity creates the standalone CaseHeader component"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should render a header with case reference when title display is empty",
+              "coreIds": [
+                "CaseHeader standalone rendering parity renders the formatted case reference when title display is empty"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should render a header with markdown element when title display is not empty",
+              "coreIds": [
+                "CaseHeader standalone rendering parity passes the configured title display to the label field"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/case-history.component.spec.ts",
@@ -20377,6 +20569,324 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-presentation-components-parity",
+      "family": "toolkit",
+      "contract": "Toolkit alert icon, notification banner, header bar, tabs, and CaseHeader presentation behaviors are represented by Core editor and browser contracts.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/components/banners/alert/alert-icon-class.pipe.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e018cfd84a41f17feeb63a199ce229f0e1add51689fc900b16e555fca2d5b489",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return icon-tick",
+            "should return icon-alert"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return icon-tick",
+              "coreIds": [
+                "Editor alert migration contract maps success and warning alert types to their legacy icon classes"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should return icon-alert",
+              "coreIds": [
+                "Editor alert migration contract maps success and warning alert types to their legacy icon classes"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/components/banners/notification-banner/notification-banner.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "768fc9a7c6fad60e402c6b3443ee6376e10414008a4390c9d90812decdfb3a1a",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should display information banner",
+            "should display warning banner",
+            "should display error banner",
+            "should display success banner"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display information banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display warning banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display error banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should display success banner",
+              "coreIds": [
+                "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/components/header/header-bar/header-bar.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "78d34fd3c1d50ca95b80d21337063e4881ffd35a2fdc3b4273f88d4c63085b08",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "clears the profile state before emitting the sign-out request",
+            "still emits sign-out when profile services are not provided"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "clears the profile state before emitting the sign-out request",
+              "coreIds": [
+                "Editor Header profile integration clears cache then profile state when sign-out is requested"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "still emits sign-out when profile services are not provided",
+              "coreIds": [
+                "Editor Header profile integration still handles sign-out when the optional profile providers are absent"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/components/tabs/tabs.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "9867880a415c85b93e3008629be27d0c05ec805de31055644fb30fdd1b07f1d7",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create a new instance",
+            "should update 1st panel component to selected true",
+            "should update 1st panel component to selected true when param is null"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create a new instance",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+                  "feature": "toolkit-shell"
+                }
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should update 1st panel component to selected true",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+                  "feature": "toolkit-shell"
+                }
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should update 1st panel component to selected true when param is null",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "Toolkit editor tabs default to the first panel for absent and invalid fragments",
+                  "feature": "toolkit-shell"
+                }
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-header/case-header.component.spec.ts",
+          "runner": "Pinned CCD Toolkit Jasmine/Karma unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "9d19007366b209f7b972c362bf4a804631b98f34c01cbb2684abd0d0c843b806",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render",
+            "should render a header with case reference when title display is empty",
+            "should render a header with markdown element when title display is not empty"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render",
+              "coreIds": [
+                "CaseHeader standalone rendering parity creates the standalone CaseHeader component"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should render a header with case reference when title display is empty",
+              "coreIds": [
+                "CaseHeader standalone rendering parity renders the formatted case reference when title display is empty"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            },
+            {
+              "sourceScenario": "should render a header with markdown element when title display is not empty",
+              "coreIds": [
+                "CaseHeader standalone rendering parity passes the configured title display to the label field"
+              ],
+              "status": "mapped",
+              "note": "This specific legacy assertion is linked to the named required Core contract; adjacent behavior and consumer acceptance are assessed in the parity group gaps."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract maps success and warning alert types to their legacy icon classes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor alert migration contract renders every Toolkit notification banner state with its configured heading and class"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor Header profile integration clears cache then profile state when sign-out is requested"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor Header profile integration still handles sign-out when the optional profile providers are absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor shell and case-file folder selection Toolkit tabs selects the route panel and falls back for a missing fragment"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseHeader standalone rendering parity renders the formatted case reference when title display is empty"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit alert entry renders its configured state and notification banner emits its link action",
+            "feature": "toolkit-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit Header entry preserves case-worker title and clears profile state before sign-out output",
+            "feature": "toolkit-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit editor tabs select the route fragment and keep tab and panel state aligned",
+            "feature": "toolkit-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit editor tabs default to the first panel for absent and invalid fragments",
+            "feature": "toolkit-shell"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit editor tabs expose accessible semantics and support keyboard navigation",
+            "feature": "toolkit-shell"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseHeader standalone rendering parity creates the standalone CaseHeader component"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseHeader standalone rendering parity passes the configured title display to the label field"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "Core editor alert and notification-banner selective entries"
+      ],
+      "disposition": "redesign",
+      "rationale": "Each listed active source assertion has an explicit link to a required Core unit or browser contract. These links establish only the named behavior; the group gaps retain adjacent behavior and consumer limitations.",
+      "evidence": [
+        "tests/editor/alert-service.spec.ts",
+        "tests/editor/header-profile-contract.spec.ts",
+        "tests/editor/shell-folder-selector-coverage.spec.ts",
+        "tests/editor/case-header-parity.spec.ts",
+        "tests/browser/toolkit-shell/toolkit-shell-entries.spec.mjs",
+        "tests/browser/toolkit-shell/toolkit-shell.spec.mjs"
+      ],
+      "owner": {
+        "role": "CCD Toolkit presentation maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Notification banner link visibility and link activation are not covered by the mapped source-state assertions.",
+        "The CaseHeader test isolates the component with a label-field host; rendering through the real label-field Markdown implementation remains unverified.",
+        "Direct consumer integration, package release and human acceptance remain open."
       ]
     },
     {
