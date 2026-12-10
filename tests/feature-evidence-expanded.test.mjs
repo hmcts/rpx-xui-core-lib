@@ -590,8 +590,8 @@ test('CommonLib GOV date and field controls map every pinned source case to requ
   for (const [groupId, path, hash, active] of expected) {
     const group = ledger.groups.find(item => item.id === groupId);
     const source = group?.legacy.find(item => item.path === path);
-    assert.equal(source?.sourceSpecSha256, hash, path);
-    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.sourceSpecSha256, hash, String(path));
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, String(path));
     assert.equal(source?.caseMappings?.length, active, `${path}: every active source case needs an explicit mapping`);
     assert.deepEqual(source.caseMappings.map(item => item.sourceScenario), source.scenarios, `${path}: mappings must preserve source order and identity`);
 
@@ -881,8 +881,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 99);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 27);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 69);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 57);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 0);
   const addCommentsSource = group?.legacy.find(source => source.path.endsWith('/add-comments/add-comments.component.spec.ts'));
   const exactLimitMapping = addCommentsSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('comments equal a 200-character limit'));
@@ -908,9 +908,6 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(nextMappings.length, 3);
   assert.ok(nextMappings.every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
     'Case flag comments entry contracts advances the child journey only when comment validation succeeds')));
-  const addCommentsCoreIds = new Set(addCommentsMappings.filter(mapping => mapping.status === 'mapped')
-    .flatMap(mapping => mapping.coreIds.filter(id => typeof id === 'string')));
-  assert.ok([...addCommentsCoreIds].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
   const confirmStatusSource = group?.legacy.find(source => source.path.includes('/confirm-flag-status/'));
   const defaultStatusMappings = confirmStatusSource?.caseMappings.filter(mapping => /default status/.test(mapping.sourceScenario)) ?? [];
   assert.equal(defaultStatusMappings.length, 2);
@@ -923,17 +920,26 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(statusNextMappings.length, 3);
   assert.ok(statusNextMappings.every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
     'Case flag status confirmation contracts advances the child journey only when status validation succeeds')));
-  const confirmStatusCoreIds = new Set((confirmStatusSource?.caseMappings ?? []).filter(mapping => mapping.status === 'mapped')
-    .flatMap(mapping => mapping.coreIds.filter(id => typeof id === 'string')));
-  assert.ok([...confirmStatusCoreIds].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
   const flagStateSource = group?.legacy.find(source => source.path.endsWith('/case-flag-state.service.spec.ts'));
   const resetCacheMapping = flagStateSource?.caseMappings.find(mapping => mapping.sourceScenario.includes('calling resetCache'));
   assert.ok(resetCacheMapping?.status === 'mapped' && resetCacheMapping.coreIds.includes(
     'Case editor submission data contract clears a previous event snapshot when a new case flag journey starts'));
+  const translationSource = group?.legacy.find(source => source.path.endsWith('/update-flag-add-translation-form.component.spec.ts'));
+  assert.equal(translationSource?.caseMappings.length, 7);
+  const translationMappings = translationSource?.caseMappings ?? [];
+  assert.ok(translationMappings.slice(0, 3).every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
+    'Case flag translation form restores the selected flag translations and balances the parent journey page')));
+  assert.ok(translationMappings.slice(3, 6).every(mapping => mapping.status === 'mapped' && mapping.coreIds.includes(
+    'Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200')));
+  assert.ok(translationMappings[6].status === 'mapped' && translationMappings[6].coreIds.includes(
+    'Case flag translation form reports all four overlength entries and does not advance the child journey'));
+  const mappedStringCoreIds = new Set(group?.legacy.flatMap(source => source.caseMappings.filter(mapping => mapping.status === 'mapped')
+    .flatMap(mapping => mapping.coreIds.filter(id => typeof id === 'string'))) ?? []);
+  assert.ok([...mappedStringCoreIds].every(id => group?.core.some(contract => contract.lane === 'editorUnit' && contract.id === id)));
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
   assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
   assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
-  assert.ok(group?.gaps.some(gap => /99 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /69 active assertions/.test(gap)));
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 
@@ -944,18 +950,57 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     'Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags',
     'Case flag selection parity filters Other and enforces party visibility checkbox rules',
     'Case flag selection parity resolves party flag types using the case-type service code',
-    'Case flag interpreter parity filters languages in source order and falls back between locales',
-    'Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters',
-    'Case flag interpreter parity accepts 80 manual characters and rejects 81'
+    'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
+    'Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches',
+    'Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters',
+    'Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing',
+    'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden',
+    'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries',
+    'Case flag interpreter parity renders an error when no interpreter language is selected',
+    'Case flag priority migration contract keeps stable order within the active-PVP and non-PVP party groups',
+    'Case flag priority migration contract preserves a single party when it has no flags',
+    'Case flag priority migration contract preserves party order when multiple parties have no flags',
+    'Case flag priority migration contract sorts each party flags by date without changing party order'
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 18);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 10);
-  assert.equal(covered.filter(item => item.status === 'partial').length, 8);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 38);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 8);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 30);
+  assert.equal(covered.length, 37);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 37);
+  assert.equal(covered.filter(item => item.status === 'partial').length, 0);
+  const interpreterCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec.endsWith('search-language-interpreter.component.spec.ts'));
+  assert.deepEqual(interpreterCases.slice(2, 10).map(item => item.coreId), [
+    'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
+    'Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches',
+    'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
+    'Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches',
+    'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
+    'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
+    'Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches',
+    'Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters'
+  ]);
+  assert.ok(interpreterCases.slice(16, 20).every(item => item.status === 'mapped' &&
+    item.coreId === 'Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing'));
+  assert.ok(interpreterCases[0].status === 'mapped' && interpreterCases[0].coreId ===
+    'Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing');
+  assert.ok(interpreterCases[10].status === 'mapped' && interpreterCases[10].coreId ===
+    'Case flag interpreter parity renders an error when no interpreter language is selected');
+  assert.ok(interpreterCases[14].status === 'mapped' && interpreterCases[14].coreId ===
+    'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries');
+  assert.ok([1, 11, 12, 13, 15].every(index => interpreterCases[index].status === 'mapped' &&
+    interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
+  assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
+    item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 60);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 0);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 16);
+  const pvpSource = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts';
+  const pvpMappings = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === pvpSource);
+  for (const [scenario, coreId] of [
+    ['should keep stable order among multiple active PVP parties and among non-PVP parties', 'Case flag priority migration contract keeps stable order within the active-PVP and non-PVP party groups'],
+    ['should keep single-party no-flags scenario unchanged', 'Case flag priority migration contract preserves a single party when it has no flags'],
+    ['should keep multi-party no-flags scenarios unchanged', 'Case flag priority migration contract preserves party order when multiple parties have no flags'],
+    ['should keep party ordering unchanged while sorting each party by creation date', 'Case flag priority migration contract sorts each party flags by date without changing party order']
+  ]) assert.ok(pvpMappings.some(item => item.sourceScenario === scenario && item.status === 'mapped' && item.coreId === coreId));
   assert.equal(group.legacy.find(item => item.path.endsWith('select-flag-type.component.spec.ts')).skippedScenarios.length, 2);
   assert.equal(group.legacy.find(item => item.path.endsWith('search-language-interpreter.component.spec.ts')).skippedScenarios.length, 1);
 });

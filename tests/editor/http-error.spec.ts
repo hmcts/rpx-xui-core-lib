@@ -35,6 +35,34 @@ describe('Editor HTTP error contract', () => {
     expect(result.status).toBe(429);
     expect(result.error).toContain('rate limited');
   });
+
+  it('converts a JSON error response with a charset parameter', () => {
+    const service = new HttpErrorService(
+      { signIn: vi.fn() } as unknown as ConstructorParameters<typeof HttpErrorService>[0],
+      { hasSharedSpinner: () => false } as unknown as ConstructorParameters<typeof HttpErrorService>[1]
+    );
+    const response = new HttpErrorResponse({
+      status: 422,
+      headers: new HttpHeaders({ 'Content-Type': 'application/json;charset=UTF-8' }),
+      error: { status: 422, error: 'Unprocessable Entity', message: 'Invalid event' }
+    });
+    let received: HttpError;
+    service.handle(response).subscribe({ error: error => received = error });
+    expect(received.status).toBe(422);
+    expect(received.error).toBe('Unprocessable Entity');
+    expect(received.message).toBe('Invalid event');
+  });
+
+  it('uses the message from an unknown object without an HTTP response', () => {
+    const service = new HttpErrorService(
+      { signIn: vi.fn() } as unknown as ConstructorParameters<typeof HttpErrorService>[0],
+      { hasSharedSpinner: () => false } as unknown as ConstructorParameters<typeof HttpErrorService>[1]
+    );
+    let received: HttpError;
+    service.handle({ message: 'Nein! Nein! Nein!' }).subscribe({ error: error => received = error });
+    expect(received.error).toBe('Unknown error');
+    expect(received.message).toBe('Nein! Nein! Nein!');
+  });
 });
 
 
@@ -115,6 +143,22 @@ describe('Editor HTTP error handler contract', () => {
   it('keeps the legacy default when direct model conversion has no body status', () => {
     expect(HttpError.from(new HttpErrorResponse({ status: 404, error: {} })).status).toBe(500);
     expect(HttpError.from(new HttpErrorResponse({ status: 0 })).status).toBe(500);
+  });
+
+  it('converts malformed JSON error bodies to the default HTTP error', () => {
+    let received: HttpError;
+    service.handle(new HttpErrorResponse({
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' }), error: '{notvalidjson}'
+    })).subscribe({ error: error => received = error });
+    expect(received.status).toBe(500);
+    expect(received.error).toBe('Unknown error');
+  });
+
+  it('returns the stored error once and clears it for subsequent removals', () => {
+    const stored = { status: 422, message: 'Invalid event' } as unknown as HttpError;
+    service.setError(stored);
+    expect(service.removeError()).toBe(stored);
+    expect(service.removeError()).toBeNull();
   });
   for (const status of [404, 502]) for (const contentType of ['absent', 'text/html']) {
     it(`keeps the legacy service-error fallback for ${contentType} transport status ${status}`, () => {

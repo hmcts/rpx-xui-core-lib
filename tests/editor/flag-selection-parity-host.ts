@@ -122,3 +122,11 @@ export async function createInterpreterHost(options: {
   fixture.detectChanges();
   return { fixture, component, language };
 }
+
+export function typeInterpreterSearch(host: Awaited<ReturnType<typeof createInterpreterHost>>, value: string): void {
+  const input = host.fixture.nativeElement.querySelector('.search-language__input') as HTMLInputElement;
+  input.dispatchEvent(new Event('focusin'));
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+  host.fixture.detectChanges();
+}

@@ -31,6 +31,9 @@ class StaffHost { staffField = field('StaffUser', { idamId: 'staff-id' }); }
 @Component({ selector: 'test-staff-empty-host', standalone: false, template: '<ccd-read-staff-user-field [caseField]="staffField" />' })
 class StaffEmptyHost { staffField = field('StaffUser', {}); }
 
+@Component({ selector: 'test-staff-null-host', standalone: false, template: '<ccd-read-staff-user-field [caseField]="staffField" />' })
+class StaffNullHost { staffField = field('StaffUser', null); }
+
 @Component({ selector: 'test-judicial-host', standalone: false, template: '<ccd-read-judicial-user-field [caseField]="judicialField" />' })
 class JudicialHost { judicialField = field('JudicialUser', { personalCode: 'P123' }); }
 
@@ -43,7 +46,7 @@ async function mount<T extends object>(component: Type<T>, services: {
 }) {
   await TestBed.configureTestingModule({
     imports: [CommonModule, FieldReadModule],
-    declarations: [StaffHost, StaffEmptyHost, JudicialHost, JudicialEmptyHost],
+    declarations: [StaffHost, StaffEmptyHost, StaffNullHost, JudicialHost, JudicialEmptyHost],
     providers: [
       { provide: CaseworkerService, useValue: services.caseworker ?? {} },
       { provide: JurisdictionService, useValue: services.jurisdiction ?? {} }
@@ -88,6 +91,16 @@ describe('migrated read-only identity fields', () => {
     expect(reader(fixture, ReadStaffUserFieldComponent).showSpinner).toBe(false);
   });
 
+  it('falls back to judicial full name when the staff lookup fails', async () => {
+    const getJudicialUserByIdamId = vi.fn(() => of(judicialUser('Judge Alex')));
+    const fixture = await mount(StaffHost, {
+      caseworker: { getUserByIdamId: () => throwError(() => new Error('staff lookup failed')) },
+      jurisdiction: { getJudicialUserByIdamId }
+    });
+    expect(getJudicialUserByIdamId).toHaveBeenCalledWith('staff-id');
+    expect(fixture.nativeElement.textContent).toContain('Judge Alex');
+  });
+
   it('clears the spinner when neither identity service can resolve a staff user', async () => {
     const fixture = await mount(StaffHost, {
       caseworker: { getUserByIdamId: () => of(null) },
@@ -115,8 +128,23 @@ describe('migrated read-only identity fields', () => {
 
   it('does not request a staff identity when the saved value has no idam id', async () => {
     const getUserByIdamId = vi.fn();
-    const fixture = await mount(StaffEmptyHost, { caseworker: { getUserByIdamId } });
+    const getJudicialUserByIdamId = vi.fn();
+    const fixture = await mount(StaffEmptyHost, {
+      caseworker: { getUserByIdamId }, jurisdiction: { getJudicialUserByIdamId }
+    });
     expect(getUserByIdamId).not.toHaveBeenCalled();
+    expect(getJudicialUserByIdamId).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent.trim()).toBe('');
+  });
+
+  it('does not request either identity service when the persisted staff value is null', async () => {
+    const getUserByIdamId = vi.fn();
+    const getJudicialUserByIdamId = vi.fn();
+    const fixture = await mount(StaffNullHost, {
+      caseworker: { getUserByIdamId }, jurisdiction: { getJudicialUserByIdamId }
+    });
+    expect(getUserByIdamId).not.toHaveBeenCalled();
+    expect(getJudicialUserByIdamId).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent.trim()).toBe('');
   });
 

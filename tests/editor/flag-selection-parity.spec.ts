@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CaseFlagFormFields } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+import {
+  CaseFlagFormFields, SearchLanguageInterpreterErrorMessage
+} from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
 import { RefdataCaseFlagType } from '../../projects/core-lib/case/editor-source/lib/shared/services/case-flag/refdata-case-flag-type.enum';
-import { createFlagSelectionHost, createInterpreterHost } from './flag-selection-parity-host';
+import { createFlagSelectionHost, createInterpreterHost, typeInterpreterSearch } from './flag-selection-parity-host';
 
 describe('Case flag selection parity', () => {
   it('emits parent state and optional-comment decisions for eligible selected flags', async () => {
@@ -132,6 +134,182 @@ describe('Case flag interpreter parity', () => {
     manual?.setValue('x'.repeat(81));
     host.component.onNext();
     expect(host.component.errorMessages).toEqual([expect.objectContaining({ fieldId: 'manual-language-entry' })]);
+    host.fixture.destroy();
+  });
+
+  it('renders matching English and Welsh options and keeps English-only values selectable in Welsh', async () => {
+    const host = await createInterpreterHost({ languages });
+    typeInterpreterSearch(host, 'fre');
+    expect(Array.from(document.querySelectorAll('mat-option')).map(option => option.textContent?.trim()))
+      .toEqual(['French1', 'French2', 'French3']);
+
+    host.language.next('cy');
+    typeInterpreterSearch(host, 'ffr');
+    expect(Array.from(document.querySelectorAll('mat-option')).map(option => option.textContent?.trim()))
+      .toEqual(['Ffrangeg1', 'Ffrangeg2', 'Ffrangeg3']);
+
+    host.language.next('en');
+    typeInterpreterSearch(host, 'eng');
+    expect(document.querySelectorAll('mat-option')).toHaveLength(1);
+    const englishOption = document.querySelector('mat-option');
+    expect(englishOption?.textContent).toContain('English');
+    expect(englishOption?.getAttribute('aria-disabled')).toBe('false');
+
+    host.language.next('cy');
+    typeInterpreterSearch(host, 'eng');
+    expect(document.querySelectorAll('mat-option')).toHaveLength(1);
+    const welshFallbackOption = document.querySelector('mat-option');
+    expect(welshFallbackOption?.textContent).toContain('English');
+    expect(welshFallbackOption?.getAttribute('aria-disabled')).toBe('false');
+    host.fixture.destroy();
+  });
+
+  it('renders disabled no-results options for unmatched English and Welsh searches', async () => {
+    const host = await createInterpreterHost({ languages });
+    typeInterpreterSearch(host, 'ffr');
+    expect(document.querySelectorAll('mat-option')).toHaveLength(1);
+    const englishNoResults = document.querySelector('mat-option');
+    expect(englishNoResults?.textContent).toContain('No results found');
+    expect(englishNoResults?.getAttribute('aria-disabled')).toBe('true');
+
+    host.language.next('cy');
+    typeInterpreterSearch(host, 'fre');
+    expect(document.querySelectorAll('mat-option')).toHaveLength(1);
+    const welshNoResults = document.querySelector('mat-option');
+    expect(welshNoResults?.textContent).toContain('No results found');
+    expect(welshNoResults?.getAttribute('aria-disabled')).toBe('true');
+
+    host.language.next('en');
+    typeInterpreterSearch(host, 'ger');
+    expect(document.querySelectorAll('mat-option')).toHaveLength(1);
+    const unmatchedLanguage = document.querySelector('mat-option');
+    expect(unmatchedLanguage?.textContent).toContain('No results found');
+    expect(unmatchedLanguage?.getAttribute('aria-disabled')).toBe('true');
+    host.fixture.destroy();
+  });
+
+  it('keeps the autocomplete panel hidden while the search is below three characters', async () => {
+    const host = await createInterpreterHost({ languages });
+    typeInterpreterSearch(host, 'en');
+    const panel = document.querySelector('.mat-autocomplete-panel-extend');
+    expect(panel).not.toBeNull();
+    expect(panel?.classList).toContain('mat-mdc-autocomplete-hidden');
+    expect(document.querySelectorAll('mat-option')).toHaveLength(0);
+    host.fixture.destroy();
+  });
+
+  it('renders the page title in the selected language and falls back when a translation is missing', async () => {
+    const host = await createInterpreterHost({ languages });
+    const title = host.fixture.nativeElement.querySelector('.govuk-label--m') as HTMLElement;
+    expect(title.textContent).toContain('Language Interpreter');
+
+    host.language.next('cy');
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(title.textContent).toContain('Cyfieithydd');
+
+    host.component.flagType.name_cy = null;
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(title.textContent).toContain('Language Interpreter');
+
+    host.language.next('en');
+    host.fixture.changeDetectorRef.detectChanges();
+    host.component.flagType.name = null;
+    host.component.flagType.name_cy = 'Cyfieithydd';
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(title.textContent).toContain('Cyfieithydd');
+
+    host.component.flagType.name = 'Language Interpreter';
+    host.fixture.changeDetectorRef.detectChanges();
+    host.language.next('en');
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(title.textContent).toContain('Language Interpreter');
+    host.language.next('cy');
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(title.textContent).toContain('Cyfieithydd');
+    host.fixture.destroy();
+  });
+
+  it('renders an error when no interpreter language is selected', async () => {
+    const host = await createInterpreterHost({ languages });
+    host.component.onNext();
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')?.textContent)
+      .toContain(SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED);
+    expect(host.component.errorMessages).toEqual([expect.objectContaining({ fieldId: 'languageSearchTerm' })]);
+    host.fixture.destroy();
+  });
+
+  it('renders manual entry errors at 81 characters and clears them at the limit or when hidden', async () => {
+    const host = await createInterpreterHost({ languages });
+    const toggle = host.fixture.nativeElement.querySelector('#enter-language-manually') as HTMLInputElement;
+    toggle.click();
+    host.fixture.detectChanges();
+    expect(host.fixture.nativeElement.querySelector('#manual-language-entry')).not.toBeNull();
+
+    host.component.onNext();
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(host.fixture.nativeElement.querySelector('#language-not-entered-error-message')?.textContent)
+      .toContain(SearchLanguageInterpreterErrorMessage.LANGUAGE_NOT_ENTERED);
+    expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')).toBeNull();
+
+    const manual = host.fixture.nativeElement.querySelector('#manual-language-entry') as HTMLInputElement;
+    manual.value = 'x'.repeat(81);
+    manual.dispatchEvent(new Event('input'));
+    host.component.onNext();
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(host.fixture.nativeElement.querySelector('#language-char-limit-error-message')?.textContent)
+      .toContain(SearchLanguageInterpreterErrorMessage.LANGUAGE_CHAR_LIMIT_EXCEEDED);
+    expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')).toBeNull();
+
+    manual.value = 'x'.repeat(80);
+    manual.dispatchEvent(new Event('input'));
+    host.component.onNext();
+    host.fixture.changeDetectorRef.detectChanges();
+    expect(host.component.errorMessages).toHaveLength(0);
+    expect(host.fixture.nativeElement.querySelector('#language-not-selected-error-message')).toBeNull();
+    expect(host.fixture.nativeElement.querySelector('#language-not-entered-error-message')).toBeNull();
+    expect(host.fixture.nativeElement.querySelector('#language-char-limit-error-message')).toBeNull();
+
+    manual.value = 'Portuguese';
+    manual.dispatchEvent(new Event('input'));
+    toggle.click();
+    host.fixture.detectChanges();
+    expect(host.component.formGroup.get('manualLanguageEntry')?.value).toBeNull();
+    expect(host.fixture.nativeElement.querySelector('#manual-language-entry')).toBeNull();
+    host.fixture.destroy();
+  });
+
+  it('validates before advancing and rejects simultaneous reference and manual entries', async () => {
+    const host = await createInterpreterHost({ languages });
+    const search = host.component.formGroup.get('languageSearchTerm');
+    const onNext = vi.spyOn(host.component, 'onNext');
+    const childNext = vi.fn();
+    host.component.journeyPageNumber = 1;
+    host.component.journeyEndPageNumber = 2;
+    host.component.childJourney = { next: childNext } as never;
+
+    search?.setValue(languages[0]);
+    host.component.next();
+    expect(onNext).toHaveBeenCalledOnce();
+    expect(childNext).toHaveBeenCalledOnce();
+
+    search?.setValue('Arabic');
+    host.component.next();
+    expect(onNext).toHaveBeenCalledTimes(2);
+    expect(childNext).toHaveBeenCalledOnce();
+    expect(host.component.errorMessages).toEqual([expect.objectContaining({ fieldId: 'languageSearchTerm' })]);
+
+    (host.fixture.nativeElement.querySelector('#enter-language-manually') as HTMLInputElement).click();
+    host.fixture.detectChanges();
+    host.component.formGroup.get('manualLanguageEntry')?.setValue('Portuguese');
+    search?.setValue(languages[0]);
+    host.component.next();
+    expect(onNext).toHaveBeenCalledTimes(3);
+    expect(childNext).toHaveBeenCalledOnce();
+    expect(host.component.errorMessages).toEqual([expect.objectContaining({
+      description: SearchLanguageInterpreterErrorMessage.LANGUAGE_ENTERED_IN_BOTH_FIELDS,
+      fieldId: 'languageSearchTerm'
+    })]);
     host.fixture.destroy();
   });
 });

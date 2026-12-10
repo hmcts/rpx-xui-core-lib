@@ -16105,6 +16105,22 @@
         {
           "lane": "editorUnit",
           "id": "Case event lifecycle retains default shared-spinner cleanup and sign-in for existing draft and HTTP delete callers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error contract converts a JSON error response with a charset parameter"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error contract uses the message from an unknown object without an HTTP response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error handler contract converts malformed JSON error bodies to the default HTTP error"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor HTTP error handler contract returns the stored error once and clears it for subsequent removals"
         }
       ],
       "entryPoints": [
@@ -16112,7 +16128,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core already has direct conversion/recovery coverage plus synthetic draft-delete integration that exercises retained errors and authentication/loading behavior. The cases are related evidence, not a claim that each of the eight Toolkit assertions has an exact one-to-one replacement.",
+      "rationale": "Core direct tests now explicitly cover all eight pinned source behaviors: default error, valid JSON, charset JSON, malformed JSON, message-only objects, 401/403 recovery, and one-time error removal. Additional Core HTTP boundary tests cover stricter missing-content-type and status-zero behavior; these remain recorded differences rather than source parity claims.",
       "owner": {
         "role": "Toolkit source maintainer and SDET",
         "acceptance": "pending",
@@ -16120,7 +16136,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The direct Core suite does not record an exact source-case counterpart for charset parsing, malformed JSON conversion, a plain-object message payload, or the source's repeated removeError-to-null assertion.",
         "Core intentionally guards missing Content-Type and preserves response/status-zero information where the pinned source implementation has weaker fallback behavior; these implementation differences are not regressions reproduced in a live consumer."
       ]
     },
@@ -22703,141 +22718,187 @@
           "caseMappings": [
             {
               "sourceScenario": "should create component",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
+              ],
+              "status": "mapped",
+              "note": "Core contract exercises the pinned component or journey validation behavior."
             },
             {
               "sourceScenario": "should show \"Enter the language\" text input if \"Enter the language manually\" checkbox is checked",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core contract verifies manual entry visibility, validation boundaries, and clearing on hide."
             },
             {
               "sourceScenario": "should show three languages in the selection panel if \"fre\" (for French) is typed in the language search box",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should show \"No results found\" if \"ffr\" is typed in the language search box and the page language selection is English",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should show three languages if \"ffr\" is typed in the language search box and the page language selection is Welsh",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should show \"No results found\" if \"fre\" is typed in the language search box and the page language selection is Welsh",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should show one language in the selection panel if \"eng\" (for English) is typed in the language search box",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should show the English value for a language if there is no Welsh value and the page language selection is Welsh",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should show \"No results found\" in the selection panel if \"ger\" (for German) is typed in the language search box",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should not show the language selection panel if fewer than three characters are typed in the language search box",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters"
+              ],
+              "status": "mapped",
+              "note": "Core rendered editor contract verifies the pinned Toolkit autocomplete behavior."
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" if no language has been selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders an error when no interpreter language is selected"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core contract verifies the required no-selection error beside the search field."
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" if \"Enter the language manually\" is checked and no language is entered",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core contract verifies manual entry visibility, validation boundaries, and clearing on hide."
             },
             {
               "sourceScenario": "should show an error message if \"Enter the language manually\" is checked and language entry exceeds 80-character limit",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core contract verifies manual entry visibility, validation boundaries, and clearing on hide."
             },
             {
               "sourceScenario": "should not show an error message if \"Enter the language manually\" is checked and language entry equals 80-character limit",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core contract verifies manual entry visibility, validation boundaries, and clearing on hide."
             },
             {
               "sourceScenario": "should show an error message if both a language has been selected and a language has been entered manually",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
+              ],
+              "status": "mapped",
+              "note": "Core journey contract verifies selected/manual entry validation and navigation gating."
             },
             {
               "sourceScenario": "should clear the value for the manual language entry FormControl if \"Enter the language manually\" is unchecked",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core contract verifies manual entry visibility, validation boundaries, and clearing on hide."
             },
             {
               "sourceScenario": "should show the page title (i.e. flag type name) using the stored Welsh value if the selected language is Welsh",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core title contract checks the selected locale and both missing-translation fallbacks."
             },
             {
               "sourceScenario": "should show the page title using the stored English value if the selected language is Welsh but no Welsh value exists",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core title contract checks the selected locale and both missing-translation fallbacks."
             },
             {
               "sourceScenario": "should show the page title using the stored Welsh value if the selected language is English but no English value exists",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core title contract checks the selected locale and both missing-translation fallbacks."
             },
             {
               "sourceScenario": "should switch between English and Welsh displays of the page title when the page language selection is changed",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core title contract checks the selected locale and both missing-translation fallbacks."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
+              ],
+              "status": "mapped",
+              "note": "Core journey contract verifies selected/manual entry validation and navigation gating."
             },
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
+              ],
+              "status": "mapped",
+              "note": "Core journey contract verifies selected/manual entry validation and navigation gating."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
+              ],
+              "status": "mapped",
+              "note": "Core journey contract verifies selected/manual entry validation and navigation gating."
             }
           ]
         },
@@ -23229,45 +23290,59 @@
           "caseMappings": [
             {
               "sourceScenario": "should create component",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag translation form restores the selected flag translations and balances the parent journey page"
+              ],
+              "status": "mapped",
+              "note": "Core constructs and initializes the translation form, then verifies its selected flag and initialized title."
             },
             {
               "sourceScenario": "should add three form controls if formGroup exists",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag translation form restores the selected flag translations and balances the parent journey page"
+              ],
+              "status": "mapped",
+              "note": "Core verifies all translation form controls are present and populated after initialization."
             },
             {
               "sourceScenario": "should pre-populate initial values for the three form controls added, if such values exist in the selected flag",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag translation form restores the selected flag translations and balances the parent journey page"
+              ],
+              "status": "mapped",
+              "note": "Core restores the selected flag’s original English and Welsh descriptions and comments."
             },
             {
               "sourceScenario": "should have all four textareas based on names",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core proves the four named textarea controls match their field IDs."
             },
             {
               "sourceScenario": "should show an error message on clicking \"Next\" for each textarea input exceeding a 200-character limit",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core shows the correct description/comment limit errors for all four 201-character inputs."
             },
             {
               "sourceScenario": "should not show an error message for any textarea input equalling a 200-character limit",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+              ],
+              "status": "mapped",
+              "note": "Rendered Core confirms all four 200-character inputs have no validation error."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag translation form reports all four overlength entries and does not advance the child journey"
+              ],
+              "status": "mapped",
+              "note": "Core confirms invalid translation submission emits errors and does not advance the child journey."
             }
           ]
         },
@@ -23366,6 +23441,54 @@
         {
           "lane": "editorUnit",
           "id": "Case editor submission data contract clears a previous event snapshot when a new case flag journey starts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form restores the selected flag translations and balances the parent journey page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag translation form reports all four overlength entries and does not advance the child journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter selection requires an option even when the search text matches exactly"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter selection keeps manual entry separate from search text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders an error when no interpreter language is selected"
         }
       ],
       "entryPoints": [
@@ -23373,7 +23496,7 @@
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "redesign",
-      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Twenty-seven source assertions map to sixteen distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments covers rendered required/optional limits, external title, warning visibility and next behavior; ConfirmStatus covers rendered defaults, validation and child navigation; CaseFlagStateService verifies reset removes old controls and clears navigation/snapshot state. The remaining 99 active scenarios remain explicit gaps.",
+      "rationale": "Pinned to CCD Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 126 active cases and three skipped cases are enumerated. Fifty-seven source assertions map to twenty-five distinct Core contracts because the Requested and Active defaults share one contract and the optional label has paired required/optional assertions. AddComments covers rendered required/optional limits, external title, warning visibility and next behavior; ConfirmStatus covers rendered defaults, validation and child navigation; CaseFlagStateService verifies reset removes old controls and clears navigation/snapshot state; translation-form contracts cover restored values, rendered textarea IDs, error text and exact limits. The remaining 92 active scenarios remain explicit gaps.",
       "evidence": [
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
         "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts",
@@ -23395,7 +23518,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 99 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 69 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open."
       ]
@@ -29200,6 +29323,50 @@
         {
           "lane": "editorUnit",
           "id": "Case flag interpreter parity accepts 80 manual characters and rejects 81"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag interpreter parity renders an error when no interpreter language is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract keeps stable order within the active-PVP and non-PVP party groups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract preserves a single party when it has no flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract preserves party order when multiple parties have no flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag priority migration contract sorts each party flags by date without changing party order"
         }
       ],
       "entryPoints": [
@@ -29207,7 +29374,7 @@
         "@hmcts/rpx-xui-core-lib/case/flags-read"
       ],
       "disposition": "redesign",
-      "rationale": "Cross-reference of three Toolkit native specs pinned at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a: select flag type 39 active/2 skipped; search language interpreter 23 active/1 skipped; PVP priority 14 active/0 skipped. Exact source case names are recorded, with exact component-logic matches marked mapped and component-state or validation evidence for rendered interpreter UI scenarios marked partial. No additional Core product/tests are added.",
+      "rationale": "Cross-reference of three Toolkit native specs pinned at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a. Exact source case names are recorded; the remaining SelectFlagType and sign-language-specific gaps stay explicit. PVP priority now maps stable party ordering, no-flag order and per-party date sorting as well as active-flag ordering and field discovery. This does not prove consumer wiring or owner acceptance.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
@@ -29226,8 +29393,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "SelectFlagType: remaining gaps cover radio rendering/selection outputs not directly exercised, mandatory/intermediate comment-event variants, bilingual title updates and parent/leaf navigation branches. Two upstream cases remain skipped: list-of-values emission and cached-title-on-next.",
-        "SearchLanguageInterpreter: Core unit evidence covers filter results, locale fallback, no-results state, the three-character threshold and the 80-character validation boundary. These assertions do not prove rendered autocomplete option counts/order, the disabled \"No results found\" option, panel visibility or the displayed boundary error; those source scenarios remain partial. Other gaps include title/fallback variants and sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
-        "PVP priority: current Core tests cover code/status detection, active-flag prioritisation, direct/nested/collection field discovery and basic party prioritisation. They do not prove stable ordering among multiple active or non-active parties, unchanged ordering for single/multi-party no-flag inputs, or all per-party stable-sort cases.",
+        "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
       "sourceCaseCrosswalk": [
@@ -29452,130 +29618,140 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should create component",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show \"Enter the language\" text input if \"Enter the language manually\" checkbox is checked",
           "status": "mapped",
-          "coreId": "Manual language entry re-entry restores the checked toggle and input value when the language page is recreated"
+          "coreId": "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show three languages in the selection panel if \"fre\" (for French) is typed in the language search box",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show \"No results found\" if \"ffr\" is typed in the language search box and the page language selection is English",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show three languages if \"ffr\" is typed in the language search box and the page language selection is Welsh",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show \"No results found\" if \"fre\" is typed in the language search box and the page language selection is Welsh",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity filters languages in source order and falls back between locales"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show one language in the selection panel if \"eng\" (for English) is typed in the language search box",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show the English value for a language if there is no Welsh value and the page language selection is Welsh",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show \"No results found\" in the selection panel if \"ger\" (for German) is typed in the language search box",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should not show the language selection panel if fewer than three characters are typed in the language search box",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show an error message on clicking \"Next\" if no language has been selected",
           "status": "mapped",
-          "coreId": "Case flag interpreter selection requires an option even when the search text matches exactly"
+          "coreId": "Case flag interpreter parity renders an error when no interpreter language is selected"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show an error message on clicking \"Next\" if \"Enter the language manually\" is checked and no language is entered",
           "status": "mapped",
-          "coreId": "Case flag interpreter selection keeps manual entry separate from search text"
+          "coreId": "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show an error message if \"Enter the language manually\" is checked and language entry exceeds 80-character limit",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity accepts 80 manual characters and rejects 81"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should not show an error message if \"Enter the language manually\" is checked and language entry equals 80-character limit",
-          "status": "partial",
-          "coreId": "Case flag interpreter parity accepts 80 manual characters and rejects 81"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show an error message if both a language has been selected and a language has been entered manually",
           "status": "mapped",
-          "coreId": "Case flag interpreter selection keeps manual entry separate from search text"
+          "coreId": "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should clear the value for the manual language entry FormControl if \"Enter the language manually\" is unchecked",
           "status": "mapped",
-          "coreId": "Manual language entry re-entry restores the checked toggle and input value when the language page is recreated"
+          "coreId": "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show the page title (i.e. flag type name) using the stored Welsh value if the selected language is Welsh",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show the page title using the stored English value if the selected language is Welsh but no Welsh value exists",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should show the page title using the stored Welsh value if the selected language is English but no English value exists",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should switch between English and Welsh displays of the page title when the page language selection is changed",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should call onNext method when next is called",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should call super next method when errorMessages length is 0",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
           "sourceScenario": "should not call super next method when errorMessages length is not 0",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
@@ -29592,7 +29768,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
           "sourceScenario": "should keep stable order among multiple active PVP parties and among non-PVP parties",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract keeps stable order within the active-PVP and non-PVP party groups"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
@@ -29609,12 +29786,14 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
           "sourceScenario": "should keep single-party no-flags scenario unchanged",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract preserves a single party when it has no flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
           "sourceScenario": "should keep multi-party no-flags scenarios unchanged",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract preserves party order when multiple parties have no flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
@@ -29625,7 +29804,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
           "sourceScenario": "should keep party ordering unchanged while sorting each party by creation date",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag priority migration contract sorts each party flags by date without changing party order"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
@@ -33847,13 +34027,21 @@
         {
           "lane": "editorUnit",
           "id": "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields falls back to judicial full name when the staff lookup fails"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "migrated read-only identity fields does not request either identity service when the persisted staff value is null"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/read-fields"
       ],
       "disposition": "reuse",
-      "rationale": "The public FieldReadModule host exercises both reader components. The judicial rendered case verifies the first service match and email; its destruction case verifies teardown. Staff cases verify the caseworker name, miss fallback, knownAs fallback after request failure and no-ID guard, with extra terminal and empty-response cases. Source create cases are construction smoke only. Evidence is synthetic Core package rendering, not consumer adoption.",
+      "rationale": "The public FieldReadModule host exercises both reader components. The judicial rendered case verifies the first service match and email; its destruction case verifies teardown. Staff cases verify the caseworker name, miss and request-error fallback, fullName and knownAs precedence, empty persisted values, no-ID guards, plus terminal and empty-response cases. Source create cases are construction smoke only. Evidence is synthetic Core package rendering, not consumer adoption.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/judicial-user/read-judicial-user-field.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/read-staff-user-field.component.spec.ts",
@@ -33869,9 +34057,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source staff-request-error case renders judicial fullName. Core separately covers fullName on a staff lookup miss and knownAs after a request error; no test combines request error with judicial fullName.",
-        "The source empty-persisted-value case passes value null; Core covers a saved empty object without idamId, not the distinct null shape.",
-        "The source no-idamId case asserts neither service is called. Core asserts the caseworker service is not called, but not the jurisdiction-service call count.",
         "MC case details currently import CaseViewerModule and PaletteModule from @hmcts/ccd-case-ui-toolkit. Core package-host proof does not demonstrate MC adoption of the Core case viewer or palette.",
         "Both source create assertions are smoke checks only and do not prove rendered consumer behavior."
       ]

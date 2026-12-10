@@ -1,10 +1,21 @@
-import { FormControl, FormGroup } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { Pipe, PipeTransform } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseFlagFieldState } from '../../projects/core-lib/case/flags-read/lib/case-flag/enums/write-case-flag-field.enum';
-import { CaseFlagFormFields } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+import {
+  CaseFlagFormFields, UpdateFlagAddTranslationErrorMessage
+} from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/enums';
+import { MultipageComponentStateService } from '../../projects/core-lib/case/editor-source/lib/shared/services';
 import { UpdateFlagAddTranslationFormComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/case-flag/components/update-flag/update-flag-add-translation-form/update-flag-add-translation-form.component';
 
 export const registered = true;
+
+@Pipe({ name: 'rpxTranslate', standalone: false })
+class TranslateStub implements PipeTransform {
+  transform(value: unknown): unknown { return value; }
+}
 
 describe('Case flag translation form', () => {
   const makeComponent = (values = {}) => {
@@ -93,5 +104,67 @@ describe('Case flag translation form', () => {
 
     expect(component.errorMessages).toEqual([]);
     expect(childNext).toHaveBeenCalledOnce();
+  });
+
+  it('renders all four translation fields and their character-limit errors at 201 but not 200', async () => {
+    const mainJourney = { journeyEndPageNumber: 4 };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule],
+      declarations: [UpdateFlagAddTranslationFormComponent, TranslateStub],
+      providers: [{
+        provide: MultipageComponentStateService,
+        useValue: { addTojourneyCollection: vi.fn(), getJourneyCollectionMainObject: () => mainJourney }
+      }]
+    }).compileComponents();
+
+    const selectedFlag = { flagDetailDisplay: { flagDetail: {
+      otherDescription: 'Original description', otherDescription_cy: 'Disgrifiad',
+      flagComment: 'Original comment', flagComment_cy: 'Sylw'
+    } } };
+    const formGroup = new FormGroup({ selectedManageCaseLocation: new FormControl(selectedFlag) });
+    const fixture = TestBed.createComponent(UpdateFlagAddTranslationFormComponent);
+    fixture.componentRef.setInput('formGroup', formGroup);
+    fixture.detectChanges();
+
+    const fields = [
+      CaseFlagFormFields.OTHER_FLAG_DESCRIPTION,
+      CaseFlagFormFields.OTHER_FLAG_DESCRIPTION_WELSH,
+      CaseFlagFormFields.COMMENTS,
+      CaseFlagFormFields.COMMENTS_WELSH
+    ];
+    const errorIds = [
+      '#add-translation-other-flag-description-char-limit-error',
+      '#add-translation-other-flag-description-welsh-char-limit-error',
+      '#add-translation-flag-comments-char-limit-error',
+      '#add-translation-flag-comments-welsh-char-limit-error'
+    ];
+    const textareas = Array.from(fixture.nativeElement.querySelectorAll('textarea')) as HTMLTextAreaElement[];
+    expect(textareas.map(textarea => textarea.name)).toEqual(fields);
+    expect(textareas.map(textarea => textarea.id)).toEqual(fields);
+
+    for (const textarea of textareas) {
+      textarea.value = 'x'.repeat(201);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    fixture.detectChanges();
+    fixture.componentInstance.onNext();
+    fixture.changeDetectorRef.detectChanges();
+
+    for (const [index, id] of errorIds.entries()) {
+      expect(fixture.nativeElement.querySelector(id)?.textContent)
+        .toContain(index < 2
+          ? UpdateFlagAddTranslationErrorMessage.DESCRIPTION_CHAR_LIMIT_EXCEEDED
+          : UpdateFlagAddTranslationErrorMessage.COMMENTS_CHAR_LIMIT_EXCEEDED);
+    }
+
+    for (const textarea of textareas) {
+      textarea.value = 'x'.repeat(200);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    fixture.detectChanges();
+    fixture.componentInstance.onNext();
+    fixture.changeDetectorRef.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.govuk-error-message')).toHaveLength(0);
+    fixture.destroy();
   });
 });

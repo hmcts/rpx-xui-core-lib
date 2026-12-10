@@ -124,9 +124,12 @@ describe('Case flag comments entry contracts', () => {
       textarea.value = 'x'.repeat(201);
       textarea.dispatchEvent(new Event('input', { bubbles: true }));
       fixture.detectChanges();
+      expect(fixture.componentInstance.formGroup.get('flagComments')?.value).toHaveLength(201);
 
       fixture.componentInstance.onNext();
-      fixture.detectChanges(false);
+      expect(fixture.componentInstance.flagCommentsCharLimitErrorMessage)
+        .toBe(AddCommentsErrorMessage.FLAG_COMMENTS_CHAR_LIMIT_EXCEEDED);
+      fixture.changeDetectorRef.detectChanges();
 
       expect(fixture.nativeElement.querySelector('#add-comments-char-limit-error')?.textContent)
         .toContain(AddCommentsErrorMessage.FLAG_COMMENTS_CHAR_LIMIT_EXCEEDED);
