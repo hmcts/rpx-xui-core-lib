@@ -1108,6 +1108,87 @@ test('Toolkit address-document lifecycle crosswalk maps all five active cases an
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
+test('CommonLib lookup browser sources map case-by-case without crossing transport and rendered evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const gate = readFileSync(new URL('./contract-gate.test.mjs', import.meta.url), 'utf8');
+  const reporter = readFileSync(new URL('./reporters/required-browser-evidence.test.cjs', import.meta.url), 'utf8');
+  const group = ledger.groups.find(item => item.id === 'common-lookup-browser-e2e-crosswalk');
+  const expected = [
+    {
+      path: 'e2e/src/lookups.spec.ts',
+      hash: 'c5bf625185cdfa5d3d4ca7b39e699d27d1966ce9142932d42b57d6837e8ef3de',
+      cases: [
+        'location single — maps the exact request, supports keyboard selection and updates the parent value',
+        'location multi — adds two, excludes selected values, removes one and applies the survivor',
+        'venue — sends the exact GET, supports pointer selection and updates control and emitted output',
+        'work type single — maps the exact POST, supports keyboard selection and updates the parent value',
+        'work type multi — adds two, excludes selected values, removes one and applies the survivor',
+        'task name — maps the exact POST, filters client-side, supports pointer selection and emits the nested record',
+        'location single — new typing clears the old record and replacement is the sole submitted value',
+        'work type single — new typing clears the old record and replacement is the sole submitted value',
+        'location — native digit keys are rejected while letters and Enter select the exact location',
+        'work type — native digit keys are rejected while letters and Enter select the exact work type',
+        'location — cached lookup deduplicates matching site names and reuses one service request'
+      ],
+      count: 11
+    },
+    {
+      path: 'e2e/src/lookups.negative.spec.ts',
+      hash: 'f06683fe32a8b067064a0381142522e3e07f147cdfba10ed03a9508570fb15e7',
+      cases: [
+        'location empty results recover to a new keyboard selection',
+        'location HTTP 500 clears stale results without exposing stale options',
+        'venue filters selected, duplicate and nameless records, then recovers from empty results',
+        'work type empty results recover to a new keyboard selection',
+        'task name reuses the session cache without a second request',
+        'task name empty client-filtered results recover to a new pointer selection',
+        'task name renders parent validation after an empty search without selecting a task',
+        'location multi — submission clears unmatched search text while preserving committed values',
+        'work type multi — submission clears unmatched search text while preserving committed values'
+      ],
+      count: 9
+    }
+  ];
+
+  assert.equal(group?.disposition, 'redesign');
+  const groupCoreIds = new Set(group?.core.map(ref => typeof ref.id === 'string' ? ref.id : ref.id.title));
+  for (const sourceExpected of expected) {
+    const record = ledger.sources.common.testFiles.find(item => item.path === sourceExpected.path);
+    const source = group?.legacy.find(item => item.path === sourceExpected.path);
+    assert.ok(record, `${sourceExpected.path}: pinned inventory row exists`);
+    assert.ok(source, `${sourceExpected.path}: crosswalk source entry exists`);
+    assert.equal(record?.disposition, 'mapped');
+    assert.equal(record?.sourceSpecSha256, sourceExpected.hash);
+    assert.deepEqual(record?.caseInventory, { active: sourceExpected.count, skipped: 0 });
+    assert.equal(source?.sourceSpecSha256, sourceExpected.hash);
+    assert.deepEqual(source?.caseInventory, { active: sourceExpected.count, skipped: 0 });
+    assert.deepEqual(source?.scenarios, sourceExpected.cases);
+    assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), sourceExpected.cases);
+    assert.equal(new Set(source?.caseMappings.map(mapping => mapping.sourceScenario)).size, sourceExpected.count);
+    for (const mapping of source.caseMappings) {
+      assert.ok(['mapped', 'split-evidence', 'partial', 'owner-gated-divergence'].includes(mapping.status));
+      for (const id of mapping.coreIds) assert.ok(groupCoreIds.has(id), `${mapping.sourceScenario}: Core ID is registered in the group`);
+    }
+  }
+
+  const locationKey = group.legacy[0].caseMappings.find(mapping => mapping.sourceScenario.startsWith('location — native digit keys'));
+  assert.equal(locationKey.status, 'owner-gated-divergence');
+  assert.ok(group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
+  assert.ok(group.gaps.some(gap => /Rendered UI coverage remains incomplete/.test(gap)));
+
+  const newBrowserTitles = [
+    'FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor',
+    'FindWorkType parent clears unmatched draft on submit while retaining committed selection',
+    'FindTaskName parent selects and emits the exact nested task record'
+  ];
+  for (const title of newBrowserTitles) {
+    assert.ok(inventory.browser.required.some(testCase => testCase.projectName === 'chromium' && testCase.title === title && testCase.file === 'tests/browser/task-lookups/task-lookups.spec.mjs'));
+    assert.ok(mapping.features.some(feature => feature.contracts.browser?.some(testCase => testCase.title === title && testCase.feature === 'task-lookups')));
+    assert.ok(gate.includes(title));
+    assert.ok(reporter.includes(`task-lookups|${title}`));
+  }
+});
+
 test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';

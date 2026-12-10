@@ -401,6 +401,9 @@ pagination|HMCTS contract display flags preserve multi-page navigation independe
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks
 task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
 task-lookups|SearchWorkType supports Home, End and Delete while editing
+task-lookups|FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor
+task-lookups|FindWorkType parent clears unmatched draft on submit while retaining committed selection
+task-lookups|FindTaskName parent selects and emits the exact nested task record
 ui-primitives|GOV.UK form-group wrapper exposes its group and described-by contract
 date-input|date input keeps an incomplete mandatory value invalid before accepting a complete date
 date-input|date input rejects a cleared mandatory value before accepting a complete date

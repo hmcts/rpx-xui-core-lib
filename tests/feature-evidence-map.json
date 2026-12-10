@@ -2107,6 +2107,21 @@
           },
           {
             "projectName": "chromium",
+            "title": "FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindWorkType parent clears unmatched draft on submit while retaining committed selection",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
+            "title": "FindTaskName parent selects and emits the exact nested task record",
+            "feature": "task-lookups"
+          },
+          {
+            "projectName": "chromium",
             "title": "task-name legacy focus id remains stable after the component is recreated"
           },
           {
