@@ -1826,6 +1826,7 @@
   "Editor field utility branch contracts returns false for read-only checks when field metadata or field type is missing",
   "Editor field utility branch contracts excludes collections and applies case-field policy to other valid field types",
   "Editor field utility branch contracts returns no fields for an invalid parent or absent child metadata",
+  "Editor field utility branch contracts filters out a Complex field when its child metadata is explicitly empty",
   "Editor field utility branch contracts filters hidden conditional fields and retains visible and unconditional values",
   "Editor field utility branch contracts keeps requested empty fields and populated labels while filtering empty unlabeled fields",
   "Editor field utility branch contracts copies only a valid parent display context to fields without one",

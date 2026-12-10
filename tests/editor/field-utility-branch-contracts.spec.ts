@@ -80,6 +80,13 @@ describe('Editor field utility branch contracts', () => {
     expect(pipe.transform(field('parent', 'Complex', {}, { field_type: { id: 'Complex', type: 'Complex', complex_fields: null } }))).toEqual([]);
   });
 
+  it('filters out a Complex field when its child metadata is explicitly empty', () => {
+    const parent = field('applicant', 'Complex', { person: { name: 'Ada' } });
+    parent.field_type.complex_fields = [];
+
+    expect(new FieldsFilterPipe().transform(parent)).toEqual([]);
+  });
+
   it('filters hidden conditional fields and retains visible and unconditional values', () => {
     const shown = Object.assign(field('shown', 'Text'), { show_condition: 'root.allowed="yes"' });
     const hidden = Object.assign(field('hidden', 'Text'), { show_condition: 'root.allowed="no"' });

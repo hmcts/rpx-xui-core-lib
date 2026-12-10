@@ -27288,9 +27288,11 @@
             },
             {
               "sourceScenario": "should filter out Complex without fields",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Editor field utility branch contracts filters out a Complex field when its child metadata is explicitly empty"
+              ],
+              "status": "mapped",
+              "note": "A Complex parent with an explicitly empty complex_fields list yields no children, matching the pinned source assertion."
             },
             {
               "sourceScenario": "should filter out Complex when ALL children have empty values",
@@ -27641,6 +27643,10 @@
         {
           "lane": "editorUnit",
           "id": "Editor field utility branch contracts drops a complex field when all descendants are empty and retains it when a child has a value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor field utility branch contracts filters out a Complex field when its child metadata is explicitly empty"
         },
         {
           "lane": "editorUnit",
