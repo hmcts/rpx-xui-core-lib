@@ -34,7 +34,10 @@ test('advanced filter required text and email reject invalid input before saving
   await page.getByLabel('Name', { exact: true }).fill('Alex');
   await page.getByLabel('Email', { exact: true }).fill('alex@example.test');
   await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(result(page)).toContainText('Alex');
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+    { name: 'name', value: ['Alex'] },
+    { name: 'email', value: ['alex@example.test'] },
+  ]);
   await expect(result(page)).toContainText('alex@example.test');
 });
 
@@ -46,6 +49,32 @@ test('advanced filter conditional detail becomes required only when enabled', as
   await page.getByLabel('Detail', { exact: true }).fill('Demo hearing');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(result(page)).toContainText('Demo hearing');
+});
+
+test('advanced filter conditional detail follows its controlling radio visibility', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=conditional');
+  const detail = page.getByLabel('Detail', { exact: true });
+  const enabled = page.getByRole('radio', { name: 'Include detail', exact: true });
+  const disabled = page.getByRole('radio', { name: 'No detail', exact: true });
+
+  await expect(detail).toBeHidden();
+  await enabled.check();
+  await expect(detail).toBeVisible();
+  await disabled.check();
+  await expect(detail).toBeHidden();
+});
+
+test('advanced filter conditional submission persists its controlling value with the detail', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=conditional');
+  await page.getByRole('radio', { name: 'Include detail', exact: true }).check();
+  await page.getByLabel('Detail', { exact: true }).fill('Additional case detail');
+  await page.getByRole('button', { name: 'Apply' }).click();
+
+  await expect.poll(async () => JSON.parse(await page.getByTestId('persisted').innerText()).fields)
+    .toEqual([
+      { name: 'include', value: ['yes'] },
+      { name: 'detail', value: ['Additional case detail'] },
+    ]);
 });
 
 test('advanced filter grouped skills are restricted to the selected service', async ({ page }) => {
@@ -62,6 +91,12 @@ test('advanced filter nested skills retain selected identity when a service is a
   await page.getByRole('checkbox', { name: 'Civil service', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Appeals', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Family service', exact: true }).check();
+  await expect(page.getByRole('checkbox', { name: 'Appeals', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Hearings', exact: true })).not.toBeChecked();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Civil service', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Family service', exact: true })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Appeals', exact: true })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Hearings', exact: true })).not.toBeChecked();
 });
@@ -110,6 +145,9 @@ test('advanced filter memory persistence does not survive a reload', async ({ pa
   await page.getByRole('checkbox', { name: 'Civil category', exact: true }).uncheck();
   await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
   await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('family');
+  await expect.poll(() => page.evaluate(key => sessionStorage.getItem(key), 'core-generic-filter-advanced-choices')).toBeNull();
+  await expect.poll(() => page.evaluate(key => localStorage.getItem(key), 'core-generic-filter-advanced-choices')).toBeNull();
   await page.reload();
   await expect(page.getByRole('checkbox', { name: 'Civil category', exact: true })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
@@ -127,12 +165,30 @@ test('advanced filter local persistence is isolated when the owner changes', asy
 });
 
 test('advanced filter cancel restores defaults and clear removes persisted state', async ({ page }) => {
-  await page.goto('/generic-filter?mode=advanced&feature=choices');
-  await page.getByRole('checkbox', { name: 'Family category', exact: true }).check();
+  await page.goto('/generic-filter?mode=advanced&feature=text-defaults');
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Default reviewer');
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('default@example.test');
+  await page.getByLabel('Name', { exact: true }).fill('Alex');
+  await page.getByLabel('Email', { exact: true }).fill('alex@example.test');
   await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(result(page)).toContainText('Alex');
+  await page.getByLabel('Name', { exact: true }).fill('Unapplied edit');
+  await page.getByLabel('Email', { exact: true }).fill('draft@example.test');
   await page.getByRole('button', { name: 'Reset to default' }).click();
-  await expect(page.getByRole('checkbox', { name: 'Civil category', exact: true })).toBeChecked();
-  await expect(page.getByRole('checkbox', { name: 'Family category', exact: true })).not.toBeChecked();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Default reviewer');
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('default@example.test');
+  await expect.poll(async () => JSON.parse(await result(page).innerText())).toEqual({
+    id: 'core-generic-filter-advanced-text-defaults',
+    fields: [
+      { name: 'name', value: ['Default reviewer'] },
+      { name: 'email', value: ['default@example.test'] },
+    ],
+    ownerHash: 'a'.repeat(64),
+    reset: true,
+  });
+  await page.reload();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Default reviewer');
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('default@example.test');
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(result(page)).toHaveText('null');
 });

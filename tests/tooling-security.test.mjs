@@ -64,6 +64,9 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     'mermaid@npm:11.17.2/katex': '0.19.1',
     'exceljs@npm:4.4.0/uuid': '11.1.1',
     'exceljs@npm:4.4.0/unzipper': '0.12.5',
+    'beasties@npm:0.3.5/css-what': '8.1.0',
+    'css-select@npm:5.2.2/css-what': '8.1.0',
+    'css-select@npm:6.0.0/css-what': '8.1.0',
     // Keep the patched body-parser floor scoped to the tested Express 5.3 server cohort.
     'express@npm:5.3.0/body-parser': '^2.4.0',
     // Angular's persistent compiler cache crashes with LMDB 3.4.2 on macOS arm64 under Node 24.
@@ -77,6 +80,11 @@ test('only the reviewed dependency parents receive pinned resolutions', () => {
     '@lmdb/lmdb-win32-x64': '3.5.12',
   });
   for (const parent of [eslint, configArray, estree, ignoreWalk, tuf]) assert.equal(parent('minimatch/package.json').version, '11.0.11');
+  const htmlParser = createRequire(require.resolve('node-html-parser'));
+  const beasties = createRequire(require.resolve('beasties'));
+  assert.equal(htmlParser('css-what/package.json').version, '8.1.0');
+  assert.equal(beasties('css-what/package.json').version, '8.1.0');
+  assert.equal(createRequire(beasties.resolve('css-select'))('css-what/package.json').version, '8.1.0');
   assert.equal(require(pacote.resolve('tar/package.json')).version, '8.0.4');
   assert.equal(packageJson('glob/package.json').version, '14.0.8');
   const cache = createRequire(pacote.resolve('cacache'));

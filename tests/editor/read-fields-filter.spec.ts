@@ -192,6 +192,45 @@ describe('Read field filtering migration contract', () => {
     expect(result[0].hidden).toBe(false);
   });
 
+  it('keeps embedded false and zero while discarding empty field values', () => {
+    const field = (id: string, value: unknown) => ({
+      id, value, field_type: { id: 'Text', type: 'Text' }
+    }) as CaseField;
+    const children = [field('populated', 'Ada'), field('boolean', false), field('number', 0),
+      field('empty', ''), field('null', null), field('missing', undefined)];
+    const parent = Object.assign(new CaseField(), {
+      id: 'parent', value: {}, field_type: Object.assign(new FieldType(), {
+        id: 'Complex', type: 'Complex', complex_fields: children
+      })
+    });
+
+    const pipe = new FieldsFilterPipe();
+    expect(pipe.transform(parent).map(({ id, value }) => [id, value])).toEqual([
+      ['populated', 'Ada'], ['boolean', false], ['number', 0]
+    ]);
+    expect(pipe.transform(parent, true).map(({ id, value }) => [id, value])).toEqual(
+      children.map(({ id, value }) => [id, value])
+    );
+  });
+
+  it('hydrates external false and zero without overwriting embedded values', () => {
+    const field = (id: string, value?: unknown) => Object.assign(new CaseField(), {
+      id, value, field_type: Object.assign(new FieldType(), { id: 'Text', type: 'Text' })
+    });
+    const children = [field('populated', 'embedded'), field('boolean'), field('number'),
+      field('name'), field('empty'), field('null'), field('missing')];
+    const parent = Object.assign(new CaseField(), {
+      id: 'parent',
+      value: { populated: 'external', boolean: false, number: 0, name: 'Ada', empty: '', null: null },
+      field_type: Object.assign(new FieldType(), { id: 'Complex', type: 'Complex', complex_fields: children })
+    });
+
+    expect(new FieldsFilterPipe().transform(parent).map(({ id, value }) => [id, value])).toEqual([
+      ['populated', 'embedded'], ['boolean', false], ['number', 0], ['name', 'Ada']
+    ]);
+    expect(children.slice(1).every(({ value }) => value === undefined)).toBe(true);
+  });
+
   it('keeps nested populated data in the general field filter', () => {
     const field = (id: string, type: string, value: unknown, label = '') => Object.assign(new CaseField(), { id, label, field_type: { id: type, type }, value });
     const parent = field('parent', 'Complex', { nested: { child: 'value' }, empty: '' });

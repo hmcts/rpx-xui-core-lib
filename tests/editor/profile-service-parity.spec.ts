@@ -7,9 +7,13 @@ import { HttpService } from '../../projects/core-lib/case/editor-source/lib/shar
 import { ProfileService } from '../../projects/core-lib/case/editor-source/lib/shared/services/profile/profile.service';
 
 function setup() {
+  const jurisdictions: Profile['jurisdictions'] = [
+    { id: 'PROBATE', name: 'Probate', description: 'Synthetic jurisdiction', caseTypes: [] }
+  ];
   const response = {
     user: { idam: { id: 'user-1', email: 'user@example.test', forename: 'Test', surname: 'User', roles: ['case-solicitor'] } },
-    channels: ['web'], jurisdictions: [] as Profile['jurisdictions'],
+    channels: ['web'],
+    jurisdictions,
     default: { workbasket: { jurisdiction_id: 'PROBATE', case_type_id: 'Grant', state_id: 'Open' } }
   };
   const http = { get: vi.fn<HttpService['get']>(() => of(response)) };
@@ -35,7 +39,10 @@ describe('ProfileService Toolkit parity', () => {
     expect(options.observe).toBe('body');
     expectProfileHeaders(options.headers);
     expect(profile).toBeInstanceOf(Profile);
+    expect(profile).toMatchObject(response);
     expect(profile.user).toEqual(response.user);
+    expect(profile.channels).toEqual(response.channels);
+    expect(profile.jurisdictions).toEqual(response.jurisdictions);
     expect(profile.default).toEqual(response.default);
     expect(profile.isSolicitor()).toBe(true);
   });

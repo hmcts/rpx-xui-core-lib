@@ -233,6 +233,29 @@ describe('Address writer real form contracts', () => {
     });
   });
 
+  it('dispatches AddressGlobalUK through the real writer and serializes international values', async () => {
+    const { fixture, requests, writer } = await mount({ empty: true, configure: host => {
+      host.field.field_type.id = 'AddressGlobalUK';
+    } });
+    const element = fixture.nativeElement as HTMLElement;
+    expect(fixture.debugElement.query(By.directive(WriteAddressFieldComponent)).componentInstance).toBe(writer);
+    element.querySelector<HTMLAnchorElement>('a.manual-link')!.click();
+    render(fixture);
+
+    for (const [field, value] of [['AddressLine1', '42 Global Road'], ['PostTown', 'Paris'], ['Country', 'France']]) {
+      const input = element.querySelector<HTMLInputElement>(`input[id$="${field}"]`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      render(fixture);
+    }
+
+    expect(serialise(fixture.componentInstance)).toEqual({
+      safe: 'Cadw’r testun',
+      home: { ...new AddressModel(), AddressLine1: '42 Global Road', PostTown: 'Paris', Country: 'France' }
+    });
+    expect(requests).toHaveLength(0);
+  });
+
   it('removes one writer without cancelling another writer sharing the address service', async () => {
     const { fixture, requests, counts, mandatory } = await mount({ empty: true, configure: host => {
       host.secondField = addressField();

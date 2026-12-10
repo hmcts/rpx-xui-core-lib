@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { checkContracts } from '../scripts/check-contracts.mjs';
+import { checkContracts, vitestOutcomes } from '../scripts/check-contracts.mjs';
 import { assertInstalledSearchOutcomes } from './package/search-results/verify.mjs';
 import { assertQualificationOutcomes } from './package/query-qualification/verify.mjs';
 import { assertInstalledIntakeOutcomes } from './package/case-intake/verify.mjs';
@@ -170,9 +170,12 @@ unitNames.push('selected case stops listening to shared state when destroyed',
   'ShareCaseComponent releases the host state subscription',
   'ShareCaseConfirmComponent releases the host state subscription',
   'continue validation reads current state without keeping subscriptions',
+  'continue is blocked when every case has zero remaining assignees',
   'case deselection clears validation and emits the removed case while retaining the others',
   'assigned users include current and pending users once per IDAM identity',
   'initial assigned users include cases with current shares and ignore pending-only cases',
+  'adding a user refreshes assigned-user choices from the synchronized cases',
+  'removing a user without a selection does not request or emit a state change',
   'user selection stops emitting when the component is destroyed',
   'sharing supplies a label when the consumer does not provide one',
   'user lookup tolerates a user list that has not loaded yet',
@@ -443,7 +446,9 @@ const i18nJourneys = [
   "case reference formatting preserves links and handles drafts",
   "contact details show optional fields and translate labels",
   "spinner displays default, updated and translated text",
+  "spinner start and stop controls track the mounted component state",
   "a late Welsh response preserves English and is reused after switching back",
+  "defaults to English and switches to Welsh with one translation request",
   "locale switches reuse persisted translations across English and page reloads",
   "a translation HTTP failure returns the source fallback without caching and retries successfully",
   "a malformed Welsh response falls back without caching and retries successfully",
@@ -497,13 +502,21 @@ const addedBrowserJourneys = [
   "window provider injects the real browser global without copying it",
   "session storage isolates independent tabs and supports remove-after-read",
   "feature directive shows at most one view and removes it when disabled",
+  "feature directive retains view state on repeated enable and recreates the view after disable",
   "feature directive switches subscriptions and clears stale content while waiting",
   "feature directive unsubscribes on removal and subscribes again on remount",
   "feature guard allows a web route and redirects it when its flag is disabled",
   "registration routes follow reciprocal feature expectations without a redirect loop",
   "role guard waits for initialized roles and redirects routes without a match",
-  "role guard ALL mode requires every configured role"
+  "role guard ALL mode requires every configured role",
+  "case list without selection renders its configured rows and no selection controls"
 ];
+addedBrowserJourneys.push(
+  'typed dynamic choices bind source options and preserve selected option objects',
+  'typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection',
+  'typed dynamic multi-select restores formatted option data and edits full values',
+  'typed dynamic multi-select preserves explicit selected values over formatted data',
+);
 addedBrowserJourneys.push(
   'cookie consent banner has a translated accessible name and a working details link',
   'cookie details route loads directly in the cookie banner gallery',
@@ -574,6 +587,13 @@ packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-gr
 
 packageIds.push('package.editor-date-graph');
 addedBrowserJourneys.push('date input preserves validation and values across translations', 'date input has accessible keyboard reachable date fields');
+addedBrowserJourneys.push(
+  'Toolkit date input preserves its initial ISO value and binds an edited ISO date',
+  'Toolkit date input rejects partial and cleared input then accepts correction',
+  'Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp',
+  'Toolkit date-time field exposes its configured format in the accessible description',
+  'Toolkit mandatory date-time rejects an empty value and accepts a valid correction'
+);
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
@@ -677,6 +697,7 @@ addedBrowserJourneys.push("retained parent control drives lookup before and afte
 unitNames.push(...["let directive exposes and updates both template context aliases", "task-name selection preserves the source control and event contract", "task-name cancels earlier response when input changes", "work-type cancels earlier response when input changes", "disabling work-type clears all selected values", "disabling work-type resets search and clears the disabled state", "task-name reports request failure and can search again", "task-name reuses an existing parent control on recreation", "task-name handles synchronous malformed cache and recovers on next input", "task-name handles synchronous storage exception and recovers on next input", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers", "task-name reports malformed task payload and accepts a later valid response"]);
 unitNames.push(...["work-type keyboard guard allows letters and blocks numeric input", "work-type keyboard guard allows normal editing and autocomplete navigation keys", "work-type keyboard guard falls back to alphabetic and numeric key codes"]);
 addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "task-name uses its stable default and explicit ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
+addedBrowserJourneys.push("FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor", "FindWorkType parent clears unmatched draft on submit while retaining committed selection", "FindTaskName parent selects and emits the exact nested task record");
 addedBrowserJourneys.push('SearchWorkType waits for the minimum term and prevents numeric input', 'SearchWorkType supports Home, End and Delete while editing', 'GOV.UK form-group wrapper exposes its group and described-by contract');
 packageIds.push(...["package.task-lookups-behavior", "package.find-task-name-graph", "package.search-work-type-graph", "package.find-work-type-graph"]);
 
@@ -729,13 +750,14 @@ packageIds.push('package.selected-case-behavior', 'package.share-case-behavior',
 addedBrowserJourneys.push('selected case removal can be cancelled and reflected in confirmation',
   'selected case accordion references its own content', 'selected case accordion can be operated with the keyboard',
   'selected case controls have no automated accessibility violations', 'sharing requires a change and adds a selected user',
-  'sharing can remove a selected existing user from all cases', 'sharing user lookup has its visible label and accessible description',
+  'sharing can remove a selected existing user from all cases', 'sharing does not change when Remove is clicked without a selection',
+  'sharing renders the empty case state and keeps Add disabled after selecting a person', 'sharing user lookup has its visible label and accessible description',
   'sharing cannot add a person before an autocomplete selection', 'selected cases keep user identifiers unique across multiple cases', 'sharing preserves a caller supplied user lookup label', 'sharing refreshes a typed search when users finish loading',
   'sharing gallery starts without Angular routing errors', 'selected cases gallery starts without Angular routing errors',
   'simultaneous sharing forms retain separate cases', 'simultaneous sharing forms retain their own accessible labels', 'prefixed sharing forms have unique IDs and show their own errors', 'sharing error links work with valid ID prefixes containing punctuation', 'sharing forms distinguish the same case in each accordion');
-addedBrowserJourneys.push('user details shows roles and emits a suspend action', 'user details renders every configured permission and warning', 'user details shows edit and help links independently', 'pending user hides permissions and emits a reinvite action', 'user details actions work from the keyboard and pass an axe scan');
+addedBrowserJourneys.push('user details shows roles and emits a suspend action', 'user details renders every configured permission and warning', 'user details shows edit and help links independently', 'pending user hides permissions and emits a reinvite action', 'pending invitation explains resend restrictions and hides permissions', 'repeated native suspend actions emit only the newly selected user in order', 'recreated suspend action emits the current user once on Space', 'repeated native reinvite actions emit once each without suspending a user', 'user details actions work from the keyboard and pass an axe scan');
 addedBrowserJourneys.push('users without a route can be selected with the keyboard', 'users with a route retain a navigable link and emit selection');
-addedBrowserJourneys.push('user list pages through users and emits the chosen user', 'pagination can be operated with the keyboard', 'user list and pagination have no automated accessibility violations');
+addedBrowserJourneys.push('user list pages through users and emits the chosen user', 'user list pages to the fifty-first user with exact bounds', 'pagination can be operated with the keyboard', 'user list and pagination have no automated accessibility violations');
 addedBrowserJourneys.push('CCD pagination shows the Toolkit labels and moves pages with the keyboard', 'CCD pagination corrects the current page when the result set shrinks', 'CCD pagination only hides one-page controls when autoHide is enabled', 'CCD pagination has no automated accessibility violations');
 addedBrowserJourneys.push('generic pagination preserves null events and exposes keyboard-operable page actions', 'HMCTS paginator is independently usable and keeps separate list state', 'pagination entries have no automated accessibility violations');
 addedBrowserJourneys.push(
@@ -746,6 +768,7 @@ addedBrowserJourneys.push(
   'manual international entry updates the form and switches country and postcode fields',
   'address entry has no automated accessibility violations'
 );
+addedBrowserJourneys.push('invitation submits exact details and two selected permissions once', 'invitation removes an unchecked permission before keyboard submission', 'invitation clears parent validation after correction and retains the name hint');
 addedBrowserJourneys.push('invitation emits submit and displays parent validation', 'invitation emits entered details and selected permissions', 'invitation form supports keyboard selection and passes axe', 'invalid invitation inputs expose their errors accessibly', 'invitation retains and updates a preselected permission', 'invitation maps case manager to the pui-case-manager role alone', 'invitation maps organisation manager to the pui-organisation-manager role alone', 'permission error is announced by the permissions fieldset', 'permissions with an empty error never reference a missing message');
 addedBrowserJourneys.push(
   'case list renders configured columns and selects a case once with the keyboard',
@@ -1126,6 +1149,9 @@ unitNames.push(...[
 addedBrowserJourneys.push(
   'query details presents the query, response and follow-up as readable tables',
   'query details shows the caseworker response name only to HMCTS and judiciary roles',
+  'query management preserves internal response details and blocks follow-up for a closed thread',
+  'query management keeps follow-up available to professional users and withholds responder identity',
+  'query management hides follow-up from judiciary users',
   'raising a query trims its content and records the current user',
   'a query subject at the 200-character limit is accepted and emitted unchanged',
   'an oversized query subject is truncated before its collection payload is emitted',
@@ -1140,6 +1166,10 @@ addedBrowserJourneys.push(
   'reference writers preserve manual and looked-up address values through the real complex child controls',
   'collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits',
   'collection editing adds and removes simple rows with unique input identities and exact submitted values',
+  'collection permissions without create or delete access disable both actions',
+  'collection permissions allow insertion independently and keep saved rows protected',
+  'collection permissions allow deletion independently and serialize the empty collection',
+  'collection editing adds and removes a draft without changing saved or restricted rows',
   "typed money editing preserves invalid input and exact pence through correction reset and disabled state",
   "typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership",
 );
@@ -1191,6 +1221,8 @@ addedBrowserJourneys.push(
   'advanced filter maximum selection reports a field error and does not persist invalid values',
   'advanced filter required text and email reject invalid input before saving valid values',
   'advanced filter conditional detail becomes required only when enabled',
+  'advanced filter conditional detail follows its controlling radio visibility',
+  'advanced filter conditional submission persists its controlling value with the detail',
   'advanced filter grouped skills are restricted to the selected service',
   'advanced filter nested skills retain selected identity when a service is added',
   'advanced filter session persistence restores a changed selection after reload',
@@ -1682,6 +1714,23 @@ test('rejects incomplete, global-error and empty Vitest receipts', (t) => {
     const files = reports(); mutate(files['i18n/vitest.json']);
     assert.throws(checkFixture(t, files), /Vitest|report/i);
   }
+});
+
+test('accepts the malformed user-details log from the Toolkit history fallback contract', () => {
+  const fullName = 'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection';
+  const content = `{
+  "context": {
+    "errorName": "SyntaxError",
+  },
+  "level": "error",
+  "message": "safeJsonParse failed to parse JSON.",
+  "timestamp": "2026-12-09T21:00:00.000Z",
+}`;
+  const report = nativeVitest([fullName]);
+  report.tests = report.tests.map(test => ({ ...test, taskId: 'history-fallback' }));
+  report.consoleErrors.push({ taskId: 'history-fallback', content });
+
+  assert.deepEqual(vitestOutcomes(JSON.stringify(report)), [{ id: fullName, passed: true }]);
 });
 
 test('rejects each omitted i18n contract even when native totals agree', (t) => {

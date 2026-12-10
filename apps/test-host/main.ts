@@ -27,6 +27,7 @@ class ValidationGallery {
 const galleries: Array<{ matches: (path: string) => boolean; start: () => Promise<unknown> }> = [
   { matches: path => path === '/typed-fields', start: () => import('./typed-fields').then(({ startTypedFieldsGallery }) => startTypedFieldsGallery()) },
   { matches: path => path === '/collection-editor', start: () => import('./collection-editor').then(({ startCollectionEditorGallery }) => startCollectionEditorGallery()) },
+  { matches: path => path === '/collection-permissions', start: () => import('./collection-permissions').then(({ startCollectionPermissionsGallery }) => startCollectionPermissionsGallery()) },
   { matches: path => path === '/reference-writers', start: () => import('./reference-writers').then(({ startReferenceWritersGallery }) => startReferenceWritersGallery()) },
   { matches: path => path === '/service-messages', start: () => import('./service-messages').then(({ startServiceMessagesGallery }) => startServiceMessagesGallery()) },
   { matches: path => path === '/commonlib-primitives', start: () => import('./commonlib-primitives').then(({ startCommonLibPrimitivesGallery }) => startCommonLibPrimitivesGallery()) },
@@ -46,6 +47,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/case-list', start: () => import('./case-list').then(({ startCaseListGallery }) => startCaseListGallery()) },
   { matches: path => path === '/query-qualification', start: () => import('./query-qualification').then(({ startQualificationGallery }) => startQualificationGallery()) },
   { matches: path => path === '/query-details', start: () => import('./query-details').then(({ startQueryDetailsGallery }) => startQueryDetailsGallery()) },
+  { matches: path => path === '/query-management-wrapper', start: () => import('./query-details').then(({ startQueryManagementGallery }) => startQueryManagementGallery()) },
   { matches: path => path === '/query-writer', start: () => import('./query-writer').then(({ startQueryWriterGallery }) => startQueryWriterGallery()) },
   { matches: path => path === '/search-results', start: () => import('./search-results').then(({ startSearchResultsGallery }) => startSearchResultsGallery()) },
   { matches: path => path === '/create-case-filters', start: () => import('./create-case-filters').then(({ startCreateCaseFiltersGallery }) => startCreateCaseFiltersGallery()) },
@@ -71,6 +73,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/hearing-lookups', start: () => import('./hearing-lookups').then(({ startHearingLookupsGallery }) => startHearingLookupsGallery()) },
   { matches: path => path === '/session-error', start: () => import('./session-error').then(({ startSessionErrorGallery }) => startSessionErrorGallery()) },
   { matches: path => path === '/editor-date', start: () => import('./editor-date').then(({ startEditorDateGallery }) => startEditorDateGallery()) },
+  { matches: path => path === '/editor-date-time', start: () => import('./editor-date-time').then(({ startEditorDateTimeGallery }) => startEditorDateTimeGallery()) },
   { matches: path => path === '/window', start: () => import('./window').then(({ startWindowGallery }) => startWindowGallery()) },
   { matches: path => path.startsWith('/session-storage'), start: () => import('./session-storage').then(({ startSessionStorageGallery }) => startSessionStorageGallery()) },
   { matches: path => path === '/cookie-banner' || path === '/cookies', start: () => import('./cookie-banner').then(({ startCookieBannerGallery }) => startCookieBannerGallery()) },

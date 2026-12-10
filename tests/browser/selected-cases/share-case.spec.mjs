@@ -25,10 +25,12 @@ test('sharing requires a change and adds a selected user', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('You have not requested any changes to case sharing').first()).toBeVisible();
   const input = page.locator('xuilib-user-select input');
+  const add = page.getByRole('button', { name: /Add user/ });
   await expect(page.locator('#add-user-input').getByRole('combobox')).toHaveCount(1);
   await input.fill('Sam');
   await page.getByRole('option', { name: 'Sam Example - sam@example.invalid' }).click();
-  await page.getByRole('button', { name: /Add user/ }).click();
+  await add.click();
+  await expect(add).toBeDisabled();
   const button = page.locator('#govuk-accordion__section-case-one button.govuk-accordion__section-button');
   if (await button.getAttribute('aria-expanded') === 'false') await button.click();
   await expect(page.getByText('Sam Example', { exact: true })).toBeVisible();
@@ -99,6 +101,31 @@ test('sharing can remove a selected existing user from all cases', async ({ page
   await expect(page.getByText('To be removed')).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('At least one person must be assigned to each case').first()).toBeVisible();
+});
+
+test('sharing does not change when Remove is clicked without a selection', async ({ page }) => {
+  await page.goto('/share-case');
+  const remove = page.getByRole('button', { name: /Remove user/ });
+  await expect(remove).toBeEnabled();
+  await expect(page.locator('.hmcts-badge--red')).toHaveCount(0);
+  await remove.click();
+  await expect(page.locator('.hmcts-badge--red')).toHaveCount(0);
+
+  await page.locator('#remove-user-input').selectOption({ label: 'Alex Example - alex@example.invalid' });
+  await expect(remove).toBeEnabled();
+  await remove.click();
+  await expect(page.locator('.hmcts-badge--red')).toHaveCount(1);
+});
+
+test('sharing renders the empty case state and keeps Add disabled after selecting a person', async ({ page }) => {
+  await page.goto('/share-case?empty=1');
+  await expect(page.getByText('No cases to display.')).toBeVisible();
+  const add = page.getByRole('button', { name: /Add user/ });
+  await expect(add).toBeDisabled();
+  const input = page.locator('xuilib-user-select input');
+  await input.fill('Sam');
+  await page.getByRole('option', { name: 'Sam Example - sam@example.invalid' }).click();
+  await expect(add).toBeDisabled();
 });
 
 test('sharing can remove one assignee when another remains assigned', async ({ page }) => {

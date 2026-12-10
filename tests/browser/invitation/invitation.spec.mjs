@@ -90,6 +90,70 @@ test('invitation maps organisation manager to the pui-organisation-manager role 
 });
 
 
+const inviteDetails = {
+  firstName: 'Alex', lastName: 'Taylor', email: 'alex.taylor@example.invalid'
+};
+
+for (const { title, removeUserPermission } of [
+  { title: 'invitation submits exact details and two selected permissions once', removeUserPermission: false },
+  { title: 'invitation removes an unchecked permission before keyboard submission', removeUserPermission: true }
+]) {
+  test(title, async ({ page }) => {
+    await page.goto('/invitation');
+    await page.getByLabel('First name').fill(inviteDetails.firstName);
+    await page.getByLabel('Last name').fill(inviteDetails.lastName);
+    await page.getByLabel('Email address').fill(inviteDetails.email);
+    await page.getByLabel('Manage Cases').check();
+    const manageUsers = page.getByLabel('Manage Users');
+    await manageUsers.check();
+
+    const submit = page.getByRole('button', { name: 'Send invitation' });
+    if (removeUserPermission) {
+      await manageUsers.uncheck();
+      await submit.press('Enter');
+    } else {
+      await submit.click();
+    }
+
+    await expect(page.getByTestId('invitation-submissions')).toHaveText('1');
+    await expect(page.getByTestId('invitation-valid')).toHaveText('true');
+    await expect.poll(async () => JSON.parse(await page.getByTestId('submitted').innerText())).toEqual({
+      ...inviteDetails,
+      roles: { 'pui-case-manager': true, 'pui-user-manager': !removeUserPermission, 'pui-organisation-manager': false }
+    });
+  });
+}
+
+test('invitation clears parent validation after correction and retains the name hint', async ({ page }) => {
+  await page.goto('/invitation?optionalPermissions');
+  const firstName = page.getByLabel('First name');
+  const lastName = page.getByLabel('Last name');
+  const email = page.getByLabel('Email address');
+  const submit = page.getByRole('button', { name: 'Send invitation' });
+
+  await submit.click();
+  await expect(page.getByTestId('invitation-valid')).toHaveText('false');
+  await expect(firstName).toHaveAccessibleDescription(/Include all middle names.*Enter a first name/);
+  await expect(lastName).toHaveAccessibleDescription(/Enter a last name/);
+  await expect(email).toHaveAccessibleDescription(/Enter a valid email address/);
+
+  await firstName.fill(inviteDetails.firstName);
+  await lastName.fill(inviteDetails.lastName);
+  await email.fill(inviteDetails.email);
+  await submit.click();
+
+  await expect(page.getByTestId('invitation-valid')).toHaveText('true');
+  await expect(page.locator('.govuk-error-message')).toHaveCount(0);
+  await expect(firstName).toHaveAccessibleDescription('Include all middle names.');
+  await expect(lastName).not.toHaveAttribute('aria-describedby', /.+/);
+  await expect(email).not.toHaveAttribute('aria-describedby', /.+/);
+  await expect(page.getByTestId('invitation-submissions')).toHaveText('2');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('submitted').innerText())).toEqual({
+    ...inviteDetails,
+    roles: { 'pui-case-manager': false, 'pui-user-manager': false, 'pui-organisation-manager': false }
+  });
+});
+
 test('permission error is announced by the permissions fieldset', async ({ page }) => {
   await page.goto('/invitation');
   await page.getByRole('button', {name:'Send invitation'}).click();

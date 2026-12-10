@@ -21,7 +21,10 @@ class InvitationGallery {
     for (const [name, message] of Object.entries({firstName:'Enter a first name',lastName:'Enter a last name',email:'Enter a valid email address'})) {
       if (this.form.get(name)?.invalid) this.errors[name] = {isInvalid:true, messages:[message]};
     }
-    if (!Object.values(this.form.controls.roles.getRawValue()).some(Boolean)) this.errors.roles = {isInvalid:true, messages:new URLSearchParams(window.location.search).has('emptyRoleError') ? [] : ['Choose at least one permission']};
+    const options = new URLSearchParams(window.location.search);
+    if (!options.has('optionalPermissions') && !Object.values(this.form.controls.roles.getRawValue()).some(Boolean)) {
+      this.errors.roles = {isInvalid:true, messages:options.has('emptyRoleError') ? [] : ['Choose at least one permission']};
+    }
     this.submitted = JSON.stringify(this.form.getRawValue());
   }
 }

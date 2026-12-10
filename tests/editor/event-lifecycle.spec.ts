@@ -622,6 +622,56 @@ describe('Case event lifecycle', () => {
     expect(component.isDataLoaded()).toBe(false);
   });
 
+  it('validates the case when the event trigger has no case fields', async () => {
+    const validateCase = vi.fn(() => of({ valid: true }));
+    const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
+      caseDetails,
+      casesService: { validateCase },
+      eventTrigger: { case_fields: null }
+    }) as CaseEventTriggerComponent;
+    const payload = { data: { note: 'value' }, event: { id: 'Update' } };
+
+    await expect(firstValueFrom(component.validate()(payload as never, 'page-3'))).resolves.toEqual({ valid: true });
+    expect(validateCase).toHaveBeenCalledExactlyOnceWith('T', payload, 'page-3');
+  });
+
+  it('validates the case when the event trigger is absent', async () => {
+    const validateCase = vi.fn(() => of({ valid: true }));
+    const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
+      caseDetails,
+      casesService: { validateCase },
+      eventTrigger: undefined
+    }) as CaseEventTriggerComponent;
+    const payload = { data: { note: 'value' }, event: { id: 'Update' } };
+
+    await expect(firstValueFrom(component.validate()(payload as never, 'page-4'))).resolves.toEqual({ valid: true });
+    expect(validateCase).toHaveBeenCalledExactlyOnceWith('T', payload, 'page-4');
+  });
+
+  it('navigates to the parent case after a successful event submission', async () => {
+    let resolveNavigation!: (navigated: boolean) => void;
+    const navigation = new Promise<boolean>(resolve => { resolveNavigation = resolve; });
+    const alertService = { setPreserveAlerts: vi.fn(), warning: vi.fn(), success: vi.fn() };
+    const router = { navigate: vi.fn(() => navigation) };
+    const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
+      sessionStorageService: storage(),
+      router,
+      parentUrl: '/cases/case-details/101',
+      caseDetails,
+      caseReferencePipe: { transform: vi.fn(() => 'CASE-101') },
+      eventTrigger: { name: 'Update' },
+      alertService
+    }) as CaseEventTriggerComponent;
+
+    component.submitted({ caseId: 123 });
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/cases/case-details/101']);
+    expect(alertService.success).not.toHaveBeenCalled();
+    resolveNavigation(true);
+    await navigation;
+    await Promise.resolve();
+    expect(alertService.success).toHaveBeenCalledOnce();
+  });
+
   it('reports task-completion, incomplete callback and successful outcomes', async () => {
     const session = storage();
     session.setItem('taskCompletionError', 'true');
