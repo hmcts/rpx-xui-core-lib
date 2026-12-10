@@ -1,3 +1,4 @@
+import { formatDate } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -13,7 +14,7 @@ import {
   HistoryReadModule
 } from '@hmcts/rpx-xui-core-lib/case/history-read';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { of } from 'rxjs';
 
 export const registered = true;
@@ -93,7 +94,9 @@ describe('Case history display migration contract', () => {
     expect(rows[1].querySelector('img.doc-img')).toBeNull();
 
     const secondDateCell = rows[1].querySelectorAll('td')[1] as HTMLTableCellElement;
-    expect(secondDateCell.getAttribute('aria-label')).toContain('press enter key for event Update case details');
+    expect(secondDateCell.getAttribute('aria-label')).toBe(
+      `date ${formatDate(historyEvents[1].timestamp, 'dd MMM yyyy hh:mm:ss a', 'en-GB')},\n        press enter key for event Update case details`
+    );
     secondDateCell.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
     expect(rows[1].classList.contains('EventLogTable-Selected')).toBe(true);
@@ -117,6 +120,22 @@ describe('Case history display migration contract', () => {
       ['Comment', 'Initial note']
     ]);
     expect(fixture.debugElement.query(By.directive(EventLogTableComponent))).toBeTruthy();
+  });
+
+  it('emits the clicked event ID from a rendered timeline link', () => {
+    storedUserDetails = JSON.stringify({ roles: [] });
+    const fixture = TestBed.createComponent(EventLogComponent);
+    fixture.componentInstance.events = historyEvents;
+    const onCaseHistory = vi.fn();
+    fixture.componentInstance.onCaseHistory.subscribe(onCaseHistory);
+    fixture.detectChanges();
+
+    const links = Array.from(fixture.nativeElement.querySelectorAll('#case-timeline a')) as HTMLAnchorElement[];
+    expect(links).toHaveLength(2);
+
+    links[1].click();
+
+    expect(onCaseHistory).toHaveBeenCalledExactlyOnceWith(historyEvents[1].id);
   });
 
   it('renders external-user event names without history links and dashes empty detail fields', () => {

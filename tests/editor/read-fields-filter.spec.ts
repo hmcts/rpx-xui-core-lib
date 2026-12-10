@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FormControl, FormGroup } from '@angular/forms';
 import { CaseField, FieldType } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { ReadFieldsFilterPipe as CoreReadFieldsFilterPipe } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { FieldsFilterPipe } from '../../projects/core-lib/case/editor-source/lib/shared/pipes/complex/fields-filter.pipe';
@@ -56,6 +57,23 @@ describe('Read field filtering migration contract', () => {
     expect(inputField.value).toBeNull();
   });
 
+  it('Core read field pipe retains empty labels only when requested and keeps always-null viewer fields', () => {
+    const field = (id: string, type: string, label = '') => Object.assign(new CaseField(), {
+      id, label, value: null, field_type: Object.assign(new FieldType(), { id: type, type })
+    });
+    const emptyLabel = field('heading', 'Label');
+    const payments = field('payments', 'CasePaymentHistoryViewer');
+    const parent = Object.assign(new CaseField(), {
+      id: 'parent', value: {}, field_type: Object.assign(new FieldType(), {
+        id: 'Complex', type: 'Complex', complex_fields: [emptyLabel, payments]
+      })
+    });
+    const pipe = new CoreReadFieldsFilterPipe();
+
+    expect(pipe.transform(parent, true).map(item => item.id)).toEqual(['heading', 'payments']);
+    expect(pipe.transform(parent).map(item => item.id)).toEqual(['payments']);
+  });
+
   it('Core read field pipe selects values from the requested collection row', () => {
     const child = Object.assign(new CaseField(), {
       id: 'name', value: null, field_type: Object.assign(new FieldType(), { id: 'Text', type: 'Text' })
@@ -87,6 +105,74 @@ describe('Read field filtering migration contract', () => {
 
     expect(result.map(item => [item.id, item.hidden])).toEqual([
       ['visible', false], ['conditional', true], ['display-hidden', true]
+    ]);
+  });
+
+  it('Core read field pipe evaluates show conditions with form and metadata context', () => {
+    const field = (id: string, showCondition: string) => Object.assign(new CaseField(), {
+      id, value: null, show_condition: showCondition,
+      field_type: Object.assign(new FieldType(), { id: 'Text', type: 'Text' })
+    });
+    const parent = Object.assign(new CaseField(), {
+      id: 'address', value: {
+        type: 'ORGANISATION', accepted: 'Yes', 'individual-only': 'present', ready: 'present'
+      },
+      field_type: Object.assign(new FieldType(), {
+        id: 'Complex', type: 'Complex', complex_fields: [
+          field('individual-only', 'type="INDIVIDUAL"'), field('accepted', 'accepted="Yes"'),
+          field('ready', 'STATE="readyToList"')
+        ]
+      })
+    });
+    const root = new FormGroup({
+      data: new FormGroup({ address: new FormGroup({ type: new FormControl('ORGANISATION') }) })
+    });
+    const pipe = new CoreReadFieldsFilterPipe();
+
+    expect(pipe.transform(parent, false, undefined, true, root.controls.data, undefined, 'address_0')
+      .map(item => [item.id, item.hidden])).toEqual([
+      ['individual-only', true], ['accepted', false], ['ready', true]
+    ]);
+    expect(pipe.transform(parent, false, undefined, true, root.controls.data, undefined, '')
+      .map(item => [item.id, item.hidden])).toEqual([
+      ['individual-only', true], ['accepted', false], ['ready', true]
+    ]);
+    expect(pipe.transform(parent, false, undefined, true, { STATE: 'readyToList', accepted: 'Yes' } as never)
+      .map(item => [item.id, item.hidden])).toEqual([
+      ['individual-only', true], ['accepted', false], ['ready', false]
+    ]);
+  });
+
+  it('Core read field pipe combines nested values with collection row context and falls back safely', () => {
+    const field = (id: string, type: string, value: unknown, showCondition?: string) => Object.assign(new CaseField(), {
+      id, value, show_condition: showCondition,
+      field_type: Object.assign(new FieldType(), { id: type, type })
+    });
+    const parentAnswer = field('parent-answer', 'Text', null, 'parentAnswer="Yes"');
+    const nestedAnswer = field('nested-answer', 'Text', null, 'nestedAnswer="Show"');
+    const nested = field('nested', 'Complex', { nestedAnswer: 'Show' });
+    nested.field_type.complex_fields = [parentAnswer, nestedAnswer];
+    const row = field('row', 'Complex', { parentAnswer: 'Yes', nested: nested.value });
+    nested.parent = row;
+    const collection = field('rows', 'Collection', []);
+    row.parent = collection;
+    const pipe = new CoreReadFieldsFilterPipe();
+    const transform = () => pipe.transform(nested, true, undefined, true, {} as never, 'parent_value', '');
+
+    expect(transform().map(item => [item.id, item.hidden])).toEqual([
+      ['parent-answer', false], ['nested-answer', false]
+    ]);
+    row.value = {};
+    expect(transform().map(item => [item.id, item.hidden])).toEqual([
+      ['parent-answer', true], ['nested-answer', false]
+    ]);
+    row.parent = undefined;
+    expect(transform().map(item => [item.id, item.hidden])).toEqual([
+      ['parent-answer', true], ['nested-answer', false]
+    ]);
+    nested.parent = collection;
+    expect(transform().map(item => [item.id, item.hidden])).toEqual([
+      ['parent-answer', true], ['nested-answer', false]
     ]);
   });
 

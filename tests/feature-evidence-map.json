@@ -2307,7 +2307,8 @@
           "Case edit task completion boundary contracts clears completion metadata owned by a different user while preserving client language",
           "Case edit task completion boundary contracts retains a matching task exactly at the 24-hour completion boundary",
           "Case edit task completion boundary contracts retains a matching task with completion metadata from two hours ago",
-          "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user"
+          "Case edit task completion boundary contracts matches a task when completion metadata matches its task, event, and user",
+          "Case history display migration contract emits the clicked event ID from a rendered timeline link"
         ],
         "editorDrivers": [
           {
@@ -3296,7 +3297,13 @@
           "Toolkit simple writer palette source parity Text omits the label and renders a hidden input when the field is hidden",
           "Toolkit simple writer palette source parity Text registers a new control with the saved field value",
           "Toolkit simple writer palette source parity Text renders a label and text input when the field is visible",
-          "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control"
+          "Toolkit simple writer palette source parity TextArea registers and renders the saved value through its form control",
+          "Read field filtering migration contract Core read field pipe retains empty labels only when requested and keeps always-null viewer fields",
+          "Read field filtering migration contract Core read field pipe evaluates show conditions with form and metadata context",
+          "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely",
+          "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields",
+          "Complex field form binding renders populated compound children in a single table row",
+          "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
         ]
       }
     },
@@ -5483,6 +5490,7 @@
           "Scoped field read resolution discards an older delayed read when a surviving table cell receives another field",
           "Scoped field read resolution forwards an active rejected read and ignores a rejection after disposal",
           "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor",
+          "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments",
           "Search result data transport keeps classic search GET filters and releases its loading token on response",
           "Search result data transport keeps elastic search POST paging, sort and filters and releases only its local token on error",
           "Search result table accessibility moves workbasket keyboard Apply focus to the chosen real results heading with legacy adapter false",

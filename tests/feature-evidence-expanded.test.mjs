@@ -1508,7 +1508,7 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
       assert.ok(item.coreIds.every(id => linked.has(id) && registered.has(id)), item.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 28, partial: 18, unmapped: 44 });
+  assert.deepEqual(counts, { mapped: 50, partial: 17, unmapped: 23 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -1541,9 +1541,12 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
       assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 18, partial: 7, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 21, partial: 4, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
-  assert.ok(group.gaps.some(gap => /timeline hyperlink activation/.test(gap)));
+  assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
+  assert.ok(group.gaps.some(gap => /selection output payload/.test(gap)));
+  assert.ok(group.gaps.some(gap => /object identity/.test(gap)));
+  assert.ok(group.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.sourceScenario === 'should emit event if hyperlink clicked').every(mapping => mapping.status === 'mapped'));
 });
 
 test('Toolkit document lifecycle crosswalk records exact sources including CaseFileViewService HTTP mapping', () => {
@@ -1785,4 +1788,20 @@ test('Toolkit presentation batch pins all five source specs and links current Co
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 15);
   assert.ok(group?.gaps.some(gap => /label-field Markdown/.test(gap)));
   assert.ok(group?.gaps.some(gap => /human acceptance/.test(gap)));
+});
+
+test('Toolkit palette registry crosswalk records only four pinned constructor scenarios', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts';
+  const hash = '85f95c2facb1c8c174cf27e2694b0b8f9f1bfaaea580ba69f28c66ead1cb3779';
+  const id = 'Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-palette-registry-source-cases');
+  const legacy = group?.legacy.find(item => item.path === path);
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['mapped', hash, { active: 56, skipped: 0 }]);
+  assert.equal(legacy?.sourceSpecSha256, hash);
+  assert.equal(legacy?.caseMappings.length, 4);
+  assert.ok(legacy.caseMappings.every(item => item.status === 'mapped' && item.coreIds.includes(id)));
+  assert.ok(group.gaps.some(gap => /52 remain unassessed/.test(gap)));
+  assert.ok(inventory.editorUnit.required.includes(id));
 });
