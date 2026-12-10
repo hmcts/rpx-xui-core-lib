@@ -524,6 +524,7 @@ test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to requir
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-support-parity');
+  /** @type {Array<[string, string, number]>} */
   const expected = [
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-access-utils/index.spec.ts', '29e33bb4245214d450a68b7eeec935e5d73d6b0812cba9a22e10916aba5e26e8', 16],
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-utils/case-edit.utils.spec.ts', '86ab8fe859c232f5bcd03aca8d5e79de2474737a8a20929ee1334cee4dc9f4bf', 10],
