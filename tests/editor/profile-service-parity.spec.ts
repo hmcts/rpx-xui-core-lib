@@ -40,6 +40,10 @@ describe('ProfileService Toolkit parity', () => {
     expectProfileHeaders(options.headers);
     expect(profile).toBeInstanceOf(Profile);
     expect(profile).toMatchObject(response);
+    expect(profile.user).toEqual(response.user);
+    expect(profile.channels).toEqual(response.channels);
+    expect(profile.jurisdictions).toEqual(response.jurisdictions);
+    expect(profile.default).toEqual(response.default);
     expect(profile.isSolicitor()).toBe(true);
   });
 

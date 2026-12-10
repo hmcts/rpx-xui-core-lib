@@ -6530,6 +6530,39 @@
       }
     },
     {
+      "feature": "Toolkit staff-user search configuration",
+      "contracts": {
+        "editorUnit": [
+          "Staff-user search configuration parity parses a single staff category",
+          "Staff-user search configuration parity parses trimmed multiple staff categories",
+          "Staff-user search configuration parity parses the LEGAL-OPS alias",
+          "Staff-user search configuration parity parses an ignored region token",
+          "Staff-user search configuration parity parses deduplicated categories in their original order",
+          "Staff-user search configuration parity parses a judicial category",
+          "Staff-user search configuration parity parses mixed staff and judicial categories",
+          "Staff-user search configuration parity rejects missing input",
+          "Staff-user search configuration parity rejects empty input",
+          "Staff-user search configuration parity rejects whitespace-only input",
+          "Staff-user search configuration parity rejects missing argument wrapper",
+          "Staff-user search configuration parity rejects empty argument wrapper",
+          "Staff-user search configuration parity rejects missing closing parenthesis",
+          "Staff-user search configuration parity rejects a leading empty category",
+          "Staff-user search configuration parity rejects a trailing empty category",
+          "Staff-user search configuration parity rejects an empty category between values",
+          "Staff-user search configuration parity rejects a region-only configuration",
+          "Staff-user search configuration parity rejects a region token without a value",
+          "Staff-user search configuration parity rejects a category token without a value",
+          "Staff-user search configuration parity rejects an unprefixed role category",
+          "Staff-user search configuration parity rejects the unsupported ALL category",
+          "Staff-user search configuration parity rejects the unsupported PROFESSIONAL category",
+          "Staff-user search configuration parity rejects the unsupported CITIZEN category",
+          "Staff-user search configuration parity rejects a lower-case category",
+          "Staff-user search configuration parity rejects an unknown category",
+          "Staff-user search configuration parity rejects a mixed known and unknown category list"
+        ]
+      }
+    },
+    {
       "feature": "Case editor: read-only identity fields",
       "contracts": {
         "editorUnit": [

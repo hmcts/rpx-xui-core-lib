@@ -1838,7 +1838,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "85611829cf8ba530d7ed99391a9c0e7a0a627f4ca6dc27dcda69e80c70a48c17",
-          "caseInventory": { "active": 4, "skipped": 0 },
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
           "scenarios": [
             "should create the component",
             "should close the dialog on cancel",
@@ -1855,7 +1858,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-sort/case-file-view-folder-sort.component.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "6a6996f636d6cc3b493f99beff5277b886df05c61cc5a3e38368019996faa2b4",
-          "caseInventory": { "active": 4, "skipped": 0 },
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
           "scenarios": [
             "should create",
             "should emit sortAscending on clicking \"A to Z descending\" button",
@@ -2301,7 +2307,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "0b47b3f1837aad8e5a33f794ea767f82b79fdbab5e8a3a4504c6129c399ce32e",
-          "caseInventory": { "active": 3, "skipped": 0 },
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
           "scenarios": [
             "should not deactiavte when upload in progress and user clicks \"OK\"",
             "should deactiavte when upload in progress and user clicks \"Cancel\"",
@@ -2313,7 +2322,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-state.service.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "fb46eb7df626632ec917336d7fc779e5311af7a14b33578ba29d816770c6d4ce",
-          "caseInventory": { "active": 3, "skipped": 0 },
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
           "scenarios": [
             "should set \"uploadInProgress\" to true when called with true",
             "should set \"uploadInProgress\" to false when called with false",
@@ -3024,7 +3036,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-file-view/document-tree-node/document-tree-node.model.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "a8a7b483a5ed89faacf491a64089c2e354130041c5d69d189625c934eaf5713b",
-          "caseInventory": { "active": 8, "skipped": 0 },
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
           "scenarios": [
             "should have the childDocumentCount property that is a count of all documents",
             "should sort all documents by name ASC and leave folders in the same position",
@@ -3053,13 +3068,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8ec07869989e3fbf897300ee1635d4e9a409f78630e6531eb0ad57939aa3eda4",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "rationale": "All 12 active role-predicate scenarios are mapped to two required Core contracts; see the profile and staff-search configuration group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user-search-configuration.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "72fc9bf045391e164a093f1986ffaa1379b9d6cf8dc1060fc9405256ce247459",
+          "caseInventory": {
+            "active": 26,
+            "skipped": 0
+          },
+          "rationale": "All seven accepted and 19 rejected parser scenarios map one-to-one to required Core tests; see the profile and staff-search configuration group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user.model.spec.ts",
@@ -3188,7 +3213,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe",
-          "caseInventory": { "active": 9, "skipped": 0 },
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
           "scenarios": [
             "should be created",
             "should retrieve the categories and documents for the given case reference",
@@ -3312,13 +3340,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "26b2870df7ee271ad0e48860fd7a8d9343198111bdf7cf94a254cbff0d8f7452",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The active resolution and notification assertion is covered by the stronger Core ordering contract; see the profile and staff-search configuration group."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
           "disposition": "mapped",
-          "rationale": "Five source cases exercise profile request and value, replay, shared in-flight request and cache clearing. The exact pinned cases and required native proofs are in Toolkit case-service request and state."
+          "sourceSpecSha256": "e99ae0cf61e1b18d5cddba7ba97b9edb548d6cbb371f288e883fef1880764e14",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "rationale": "Five pinned source cases cover endpoint, transformed profile values, replay, shared in-flight requests and cache clearing. Their native Core proofs are recorded in the Toolkit case-service request and state and profile and staff-search configuration groups."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/request/request.options.builder.spec.ts",
@@ -9265,230 +9303,6 @@
       "gaps": [
         "The source global-stop-on-destroy expectation is a deliberate shared-owner redesign and requires codeowner acceptance.",
         "Rendered component tests use a synthetic host; consumer integration, deployed application behavior and human acceptance remain open."
-      ]
-    },
-    {
-      "id": "toolkit-document-upload-navigation-state",
-      "family": "toolkit",
-      "contract": "Document upload state remains active until work completes, and navigation prompts preserve the legacy allow or block outcomes.",
-      "legacy": [
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "0b47b3f1837aad8e5a33f794ea767f82b79fdbab5e8a3a4504c6129c399ce32e",
-          "caseInventory": { "active": 3, "skipped": 0 },
-          "scenarios": [
-            "should not deactiavte when upload in progress and user clicks \"OK\"",
-            "should deactiavte when upload in progress and user clicks \"Cancel\"",
-            "should deactiavte when no upload in progress"
-          ],
-          "caseMappings": [
-            { "sourceScenario": "should not deactiavte when upload in progress and user clicks \"OK\"", "coreIds": ["Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"], "status": "mapped", "note": "The active-upload confirm-true path blocks navigation and preserves active upload state." },
-            { "sourceScenario": "should deactiavte when upload in progress and user clicks \"Cancel\"", "coreIds": ["Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"], "status": "mapped", "note": "The active-upload confirm-false path allows navigation and applies the legacy clear-all action." },
-            { "sourceScenario": "should deactiavte when no upload in progress", "coreIds": ["Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"], "status": "mapped", "note": "The idle guard path allows navigation without prompting." }
-          ]
-        },
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-state.service.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "fb46eb7df626632ec917336d7fc779e5311af7a14b33578ba29d816770c6d4ce",
-          "caseInventory": { "active": 3, "skipped": 0 },
-          "scenarios": [
-            "should set \"uploadInProgress\" to true when called with true",
-            "should set \"uploadInProgress\" to false when called with false",
-            "should return state of \"uploadInProgress\""
-          ],
-          "caseMappings": [
-            { "sourceScenario": "should set \"uploadInProgress\" to true when called with true", "coreIds": ["Document upload migration contract keeps upload state active until every document field finishes"], "status": "mapped", "note": "Core invokes the legacy setter with true for multiple uploads and observes active state until all finish." },
-            { "sourceScenario": "should set \"uploadInProgress\" to false when called with false", "coreIds": ["Document upload migration contract clears active field uploads when navigation is explicitly allowed", "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query"], "status": "mapped", "note": "Core verifies explicit legacy clear-all behavior while keeping owner-scoped state separate." },
-            { "sourceScenario": "should return state of \"uploadInProgress\"", "coreIds": ["Document upload migration contract keeps upload state active until every document field finishes", "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query"], "status": "mapped", "note": "Core reads the legacy global state while uploads are active and after clear-all." }
-          ]
-        }
-      ],
-      "core": [
-        { "lane": "editorUnit", "id": "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action" },
-        { "lane": "editorUnit", "id": "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query" },
-        { "lane": "editorUnit", "id": "Document upload migration contract keeps upload state active until every document field finishes" },
-        { "lane": "editorUnit", "id": "Document upload migration contract clears active field uploads when navigation is explicitly allowed" }
-      ],
-      "entryPoints": [ "@hmcts/rpx-xui-core-lib/case/editor-source" ],
-      "disposition": "redesign",
-      "rationale": "These source specs cover only the original process-wide upload boolean and navigation guard. Core retains that global compatibility contract while adding per-owner upload state; the cited tests distinguish those two behaviors.",
-      "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-state.service.spec.ts",
-        "tests/editor/document-control-probe.spec.ts",
-        "tests/editor/document-upload.spec.ts",
-        "tests/contracts.json"
-      ],
-      "owner": { "role": "CCD Toolkit document upload maintainer and SDET", "acceptance": "pending", "reference": null },
-      "consumerAcceptance": "pending",
-      "gaps": [
-        "The source's single global flag does not cover Core's owner-isolated upload extension; owner-specific concurrency behavior remains a Core redesign with separate evidence.",
-        "The synthetic editor tests do not replace consumer route/provider acceptance."
-      ]
-    },
-    {
-      "id": "toolkit-case-file-tree-selection-sort",
-      "family": "toolkit",
-      "contract": "Case-file folder selection and document-tree operations preserve selected category state, deterministic sorting and hierarchy outcomes.",
-      "legacy": [
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "85611829cf8ba530d7ed99391a9c0e7a0a627f4ca6dc27dcda69e80c70a48c17",
-          "caseInventory": { "active": 4, "skipped": 0 },
-          "scenarios": [
-            "should create the component",
-            "should close the dialog on cancel",
-            "should close the dialog with null on save if selected is empty",
-            "should select the checkbox and clear lower levels when radio is checked"
-          ],
-          "caseMappings": [
-            { "sourceScenario": "should create the component", "coreIds": ["Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected"], "status": "mapped", "note": "The required restore-path case instantiates and exercises the public selector." },
-            { "sourceScenario": "should close the dialog on cancel", "coreIds": ["Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"], "status": "mapped", "note": "Core verifies cancellation closes without returning a selected value." },
-            { "sourceScenario": "should close the dialog with null on save if selected is empty", "coreIds": ["Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"], "status": "mapped", "note": "Core verifies save-before-selection closes with null." },
-            { "sourceScenario": "should select the checkbox and clear lower levels when radio is checked", "coreIds": ["Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category"], "status": "mapped", "note": "Core checks the checked selection, lower-level clearing, unchecked behavior and returned category." }
-          ]
-        },
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-sort/case-file-view-folder-sort.component.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "6a6996f636d6cc3b493f99beff5277b886df05c61cc5a3e38368019996faa2b4",
-          "caseInventory": { "active": 4, "skipped": 0 },
-          "scenarios": [
-            "should create",
-            "should emit sortAscending on clicking \"A to Z descending\" button",
-            "should emit sortDescending on clicking \"Z to A descending\" button",
-            "should have sort by upload date options if feature toggle is on"
-          ],
-          "caseMappings": [
-            { "sourceScenario": "should create", "coreIds": ["Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending"], "status": "mapped", "note": "The required public-component action test instantiates and initializes the sort component." },
-            { "sourceScenario": "should emit sortAscending on clicking \"A to Z descending\" button", "coreIds": ["Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending"], "status": "partial", "note": "Core proves exact callback column/direction by invoking the real menu item action; this native test does not render the overlay and click its DOM button." },
-            { "sourceScenario": "should emit sortDescending on clicking \"Z to A descending\" button", "coreIds": ["Case-file folder menu migration contracts emits the exact sort column and direction for Z to A descending"], "status": "partial", "note": "Core proves exact callback column/direction by invoking the real menu item action; this native test does not render the overlay and click its DOM button." },
-            { "sourceScenario": "should have sort by upload date options if feature toggle is on", "coreIds": ["Case-file folder menu migration contracts emits the exact sort column and direction for Recent first", "Case-file folder menu migration contracts emits the exact sort column and direction for Oldest first"], "status": "mapped", "note": "Core exercises both date sort actions. In the pinned test the feature-toggle title is misleading: the component always creates the four options in ngOnInit and the test only checks that list length." }
-          ]
-        },
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-file-view/document-tree-node/document-tree-node.model.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "a8a7b483a5ed89faacf491a64089c2e354130041c5d69d189625c934eaf5713b",
-          "caseInventory": { "active": 8, "skipped": 0 },
-          "scenarios": [
-            "should have the childDocumentCount property that is a count of all documents",
-            "should sort all documents by name ASC and leave folders in the same position",
-            "should sort all documents by name DESC and leave folders in the same position",
-            "should get all children of children nodes (i.e. flattened) as flattenedAll",
-            "should sort all documents by upload timestamp ASC and leave folders in the same position",
-            "should sort all documents by upload timestamp DESC and leave folders in the same position",
-            "should sort all documents by upload timestamp ASC and leave folders in the same position and null documents appear at bottom",
-            "should sort all documents by upload timestamp DESC and leave folders in the same position and null documents appear at bottom"
-          ],
-          "caseMappings": [
-            { "sourceScenario": "should have the childDocumentCount property that is a count of all documents", "coreIds": ["Document tree migration contract sorts document children recursively and retains document counts"], "status": "mapped", "note": "Core checks the recursive document count and preserves it while sorting." },
-            { "sourceScenario": "should sort all documents by name ASC and leave folders in the same position", "coreIds": ["Migrated case-file folder sorts document names in the requested direction and preserves expanded categories"], "status": "mapped", "note": "Core checks ascending nested document order while preserving folder position and expansion." },
-            { "sourceScenario": "should sort all documents by name DESC and leave folders in the same position", "coreIds": ["Migrated case-file folder sorts document names in the requested direction and preserves expanded categories"], "status": "mapped", "note": "Core checks descending nested document order while preserving folder position and expansion." },
-            { "sourceScenario": "should get all children of children nodes (i.e. flattened) as flattenedAll", "coreIds": ["Document tree migration contract flattens a leaf and nested folders even when children are absent"], "status": "mapped", "note": "Core checks exact recursive flattened order including a leaf with absent children." },
-            { "sourceScenario": "should sort all documents by upload timestamp ASC and leave folders in the same position", "coreIds": ["Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"], "status": "partial", "note": "Core tests recursively sort in both directions but uses missing values in the same fixture rather than this source's complete-date-only fixture." },
-            { "sourceScenario": "should sort all documents by upload timestamp DESC and leave folders in the same position", "coreIds": ["Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"], "status": "partial", "note": "Core tests recursively sort in both directions but uses missing values in the same fixture rather than this source's complete-date-only fixture." },
-            { "sourceScenario": "should sort all documents by upload timestamp ASC and leave folders in the same position and null documents appear at bottom", "coreIds": ["Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"], "status": "mapped", "note": "Core verifies ascending timestamp ordering and missing values at the bottom for root and nested folders." },
-            { "sourceScenario": "should sort all documents by upload timestamp DESC and leave folders in the same position and null documents appear at bottom", "coreIds": ["Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"], "status": "mapped", "note": "Core verifies descending timestamp ordering and missing values at the bottom for root and nested folders." }
-          ]
-        }
-      ],
-      "core": [
-        { "lane": "editorUnit", "id": "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected" },
-        { "lane": "editorUnit", "id": "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category" },
-        { "lane": "editorUnit", "id": "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection" },
-        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending" },
-        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits the exact sort column and direction for Z to A descending" },
-        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits the exact sort column and direction for Recent first" },
-        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits the exact sort column and direction for Oldest first" },
-        { "lane": "editorUnit", "id": "Migrated case-file folder sorts document names in the requested direction and preserves expanded categories" },
-        { "lane": "editorUnit", "id": "Document tree migration contract flattens a leaf and nested folders even when children are absent" },
-        { "lane": "editorUnit", "id": "Document tree migration contract sorts document children recursively and retains document counts" },
-        { "lane": "editorUnit", "id": "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last" }
-      ],
-      "entryPoints": [ "@hmcts/rpx-xui-core-lib/case/file-view-read", "@hmcts/rpx-xui-core-lib/case/read-fields" ],
-      "disposition": "redesign",
-      "rationale": "Core uses the shared read-only file-view entry and native direct component/domain contracts. The selected Toolkit selector/sort/tree behaviors have mapped references; upload-timestamp behavior is only claimed to the exact new native assertions, while the separate direct CaseFileViewService HTTP source remains unassessed.",
-      "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-sort/case-file-view-folder-sort.component.spec.ts",
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-file-view/document-tree-node/document-tree-node.model.spec.ts",
-        "tests/editor/shell-folder-selector-coverage.spec.ts",
-        "tests/editor/folder-menu-parity.spec.ts",
-        "tests/editor/document-tree.spec.ts",
-        "tests/editor/case-file-view-folder.spec.ts",
-        "tests/contracts.json"
-      ],
-      "owner": { "role": "CCD Toolkit case-file viewer maintainer and SDET", "acceptance": "pending", "reference": null },
-      "consumerAcceptance": "pending",
-      "gaps": [
-        "Folder sort callback cases are native action evidence; no new rendered overlay DOM or Core case-file-browser journey was run in this tranche.",
-        "The source's complete-date-only timestamp examples use a separate all-dates-present data fixture; Core's one focused test covers both directions with real dates plus missing-date-at-bottom behavior.",
-        "The nine active direct CaseFileViewService GET/PUT and HttpError source cases remain unassessed because no current required Core contract tests that service's HTTP boundary.",
-        "Consumer route, translation, document endpoint integration and codeowner acceptance remain pending."
-      ]
-    },
-    {
-      "id": "toolkit-case-file-view-service-http",
-      "family": "toolkit",
-      "contract": "Case file category retrieval and document-category updates preserve configured HTTP routes, request bodies, null-endpoint behavior and mapped client errors.",
-      "legacy": [
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
-          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe",
-          "caseInventory": { "active": 9, "skipped": 0 },
-          "scenarios": [
-            "should be created",
-            "should retrieve the categories and documents for the given case reference",
-            "should return null if categoriesAndDocumentsUrl in appConfig is null",
-            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on GET",
-            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on GET",
-            "should update the document category for the given parameters",
-            "should return null if documentDataUrl in appConfig is null",
-            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on PUT",
-            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on PUT"
-          ],
-          "caseMappings": [
-            { "sourceScenario": "should be created", "coreIds": ["CaseFileViewService public migration contract creates the public case file view service"], "status": "mapped", "note": "The required public-entrypoint contract instantiates the Core service through TestBed." },
-            { "sourceScenario": "should retrieve the categories and documents for the given case reference", "coreIds": ["CaseFileViewService public migration contract retrieves categories and documents from the configured case URL"], "status": "mapped", "note": "The test asserts the configured GET URL, method, and returned synthetic response body." },
-            { "sourceScenario": "should return null if categoriesAndDocumentsUrl in appConfig is null", "coreIds": ["CaseFileViewService public migration contract returns null without a request when the category URL is not configured"], "status": "mapped", "note": "The test asserts null output and no request to the previously configured route." },
-            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on GET", "coreIds": ["CaseFileViewService public migration contract maps GET 400 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 400 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." },
-            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on GET", "coreIds": ["CaseFileViewService public migration contract maps GET 404 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 404 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." },
-            { "sourceScenario": "should update the document category for the given parameters", "coreIds": ["CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body"], "status": "mapped", "note": "The test asserts the configured PUT URL, method, exact request body and returned synthetic response body." },
-            { "sourceScenario": "should return null if documentDataUrl in appConfig is null", "coreIds": ["CaseFileViewService public migration contract returns null without a request when the document data URL is not configured"], "status": "mapped", "note": "The test asserts null output and no request to the previously configured route." },
-            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on PUT", "coreIds": ["CaseFileViewService public migration contract maps PUT 400 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 400 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." },
-            { "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on PUT", "coreIds": ["CaseFileViewService public migration contract maps PUT 404 response fields to HttpError"], "status": "mapped", "note": "A synthetic JSON 404 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked." }
-          ]
-        }
-      ],
-      "core": [
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract creates the public case file view service" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract retrieves categories and documents from the configured case URL" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract returns null without a request when the category URL is not configured" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps GET 400 response fields to HttpError" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps GET 404 response fields to HttpError" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract returns null without a request when the document data URL is not configured" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps PUT 400 response fields to HttpError" },
-        { "lane": "editorUnit", "id": "CaseFileViewService public migration contract maps PUT 404 response fields to HttpError" }
-      ],
-      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/read-fields", "@hmcts/rpx-xui-core-lib/case/notifier"],
-      "disposition": "redesign",
-      "rationale": "Core passes this pinned service contract through a synthetic HttpClient boundary using the real public Core service and notifier services. Synthetic endpoint values and responses prove the unit boundary only; consuming application configuration, deployed backends and human acceptance remain separate gates.",
-      "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
-        "tests/editor/case-file-view-service.spec.ts",
-        "tests/contracts.json"
-      ],
-      "owner": { "role": "CCD Toolkit case-file viewer maintainer and SDET", "acceptance": "pending", "reference": null },
-      "consumerAcceptance": "pending",
-      "gaps": [
-        "Synthetic route and HTTP fixtures do not prove an adopting application configures the correct endpoint values or has backend compatibility.",
-        "Consumer cutover, registry/version/channel readiness, release and codeowner acceptance remain pending."
       ]
     },
     {
@@ -20218,6 +20032,1169 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-profile-and-staff-search-configuration-parity",
+      "family": "toolkit",
+      "contract": "Profile role classification, retrieval and resolution retain Toolkit behavior; staff search configuration preserves accepted categories, source selection and rejection rules.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 12 active and 0 skipped source cases",
+          "sourceSpecSha256": "8ec07869989e3fbf897300ee1635d4e9a409f78630e6531eb0ad57939aa3eda4",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "isSolicitor returns true when a solicitor role exists",
+            "isSolicitor returns false when no solicitor role exists",
+            "isSolicitor returns false when roles is empty",
+            "isSolicitor returns false when there is no roles property",
+            "isSolicitor returns false when there is no idam property",
+            "isSolicitor returns false when there is no user",
+            "isCourtAdmin returns true when a courtadmin role exists",
+            "isCourtAdmin returns false when no courtadmin role exists",
+            "isCourtAdmin returns false when roles is empty",
+            "isCourtAdmin returns false when there is no roles property",
+            "isCourtAdmin returns false when there is no idam property",
+            "isCourtAdmin returns false when there is no user"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "isSolicitor returns true when a solicitor role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when no solicitor role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when roles is empty",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when there is no roles property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when there is no idam property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isSolicitor returns false when there is no user",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns true when a courtadmin role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when no courtadmin role exists",
+              "coreIds": [
+                "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when roles is empty",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when there is no roles property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when there is no idam property",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            },
+            {
+              "sourceScenario": "isCourtAdmin returns false when there is no user",
+              "coreIds": [
+                "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same role suffix or absent/empty profile shape."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user-search-configuration.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 26 active and 0 skipped source cases",
+          "sourceSpecSha256": "72fc9bf045391e164a093f1986ffaa1379b9d6cf8dc1060fc9405256ce247459",
+          "caseInventory": {
+            "active": 26,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should select the staff cache for one staff category",
+            "should trim and select multiple staff cache categories",
+            "should support the hyphenated LEGAL-OPS alias",
+            "should ignore region tokens (region filtering not supported in this version)",
+            "should de-duplicate categories while preserving their order, ignoring region tokens",
+            "should select only the judicial source for CATEGORY-JUDICIAL",
+            "should select both staff and judicial sources for mixed categories",
+            "should reject invalid configuration undefined",
+            "should reject invalid configuration ''",
+            "should reject invalid configuration ' '",
+            "should reject invalid configuration 'CATEGORY-ADMIN'",
+            "should reject invalid configuration '#ARGUMENT()'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN'",
+            "should reject invalid configuration '#ARGUMENT(,CATEGORY-ADMIN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,,CATEGORY-CTSC)'",
+            "should reject invalid configuration '#ARGUMENT(REGION-1235)'",
+            "should reject invalid configuration '#ARGUMENT(REGION-)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-)'",
+            "should reject invalid configuration '#ARGUMENT(ADMIN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ALL)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-PROFESSIONAL)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-CITIZEN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-admin)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-UNKNOWN)'",
+            "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,CATEGORY-UNKNOWN)'"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should select the staff cache for one staff category",
+              "coreIds": [
+                "Staff-user search configuration parity parses a single staff category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should trim and select multiple staff cache categories",
+              "coreIds": [
+                "Staff-user search configuration parity parses trimmed multiple staff categories"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should support the hyphenated LEGAL-OPS alias",
+              "coreIds": [
+                "Staff-user search configuration parity parses the LEGAL-OPS alias"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should ignore region tokens (region filtering not supported in this version)",
+              "coreIds": [
+                "Staff-user search configuration parity parses an ignored region token"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should de-duplicate categories while preserving their order, ignoring region tokens",
+              "coreIds": [
+                "Staff-user search configuration parity parses deduplicated categories in their original order"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should select only the judicial source for CATEGORY-JUDICIAL",
+              "coreIds": [
+                "Staff-user search configuration parity parses a judicial category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should select both staff and judicial sources for mixed categories",
+              "coreIds": [
+                "Staff-user search configuration parity parses mixed staff and judicial categories"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration undefined",
+              "coreIds": [
+                "Staff-user search configuration parity rejects missing input"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration ''",
+              "coreIds": [
+                "Staff-user search configuration parity rejects empty input"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration ' '",
+              "coreIds": [
+                "Staff-user search configuration parity rejects whitespace-only input"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration 'CATEGORY-ADMIN'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects missing argument wrapper"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT()'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects empty argument wrapper"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects missing closing parenthesis"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(,CATEGORY-ADMIN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a leading empty category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a trailing empty category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,,CATEGORY-CTSC)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects an empty category between values"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(REGION-1235)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a region-only configuration"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(REGION-)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a region token without a value"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a category token without a value"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(ADMIN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects an unprefixed role category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ALL)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects the unsupported ALL category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-PROFESSIONAL)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects the unsupported PROFESSIONAL category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-CITIZEN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects the unsupported CITIZEN category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-admin)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a lower-case category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-UNKNOWN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects an unknown category"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            },
+            {
+              "sourceScenario": "should reject invalid configuration '#ARGUMENT(CATEGORY-ADMIN,CATEGORY-UNKNOWN)'",
+              "coreIds": [
+                "Staff-user search configuration parity rejects a mixed known and unknown category list"
+              ],
+              "status": "mapped",
+              "note": "One required Core test asserts the same accepted or rejected parser result."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 5 active and 0 skipped source cases",
+          "sourceSpecSha256": "e99ae0cf61e1b18d5cddba7ba97b9edb548d6cbb371f288e883fef1880764e14",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should use HttpService::get with correct url",
+            "should retrieve profile from server",
+            "should make only one API call for repeated get calls",
+            "should share an in-flight API call between subscribers",
+            "should make a fresh API call after clearing the cache"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should use HttpService::get with correct url",
+              "coreIds": [
+                "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            },
+            {
+              "sourceScenario": "should retrieve profile from server",
+              "coreIds": [
+                "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the complete transformed profile, including user, channels, jurisdictions and default data."
+            },
+            {
+              "sourceScenario": "should make only one API call for repeated get calls",
+              "coreIds": [
+                "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            },
+            {
+              "sourceScenario": "should share an in-flight API call between subscribers",
+              "coreIds": [
+                "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            },
+            {
+              "sourceScenario": "should make a fresh API call after clearing the cache",
+              "coreIds": [
+                "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+              ],
+              "status": "mapped",
+              "note": "The required Core ProfileService contract preserves the same endpoint, response, sharing or cache behavior."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 1 active and 0 skipped source case",
+          "sourceSpecSha256": "26b2870df7ee271ad0e48860fd7a8d9343198111bdf7cf94a254cbff0d8f7452",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the cached service observable and announce the profile"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the cached service observable and announce the profile",
+              "coreIds": [
+                "Profile resolver and notifier lifecycle announces the same resolved profile before delivering it to the route subscriber"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the same resolved profile and announcement, including notification-before-route delivery order."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Profile role predicates returns false when user, IDAM data or roles are absent or empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Profile role predicates recognises only role names ending in the solicitor or court-admin suffix"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses a single staff category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses trimmed multiple staff categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses the LEGAL-OPS alias"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses an ignored region token"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses deduplicated categories in their original order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses a judicial category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity parses mixed staff and judicial categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects missing input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects empty input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects whitespace-only input"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects missing argument wrapper"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects empty argument wrapper"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects missing closing parenthesis"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a leading empty category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a trailing empty category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects an empty category between values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a region-only configuration"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a region token without a value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a category token without a value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects an unprefixed role category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects the unsupported ALL category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects the unsupported PROFESSIONAL category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects the unsupported CITIZEN category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a lower-case category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects an unknown category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user search configuration parity rejects a mixed known and unknown category list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity requests and transforms the server profile using the legacy endpoint and headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity shares one request and replays its result to later subscribers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ProfileService Toolkit parity makes a fresh request after the profile cache is cleared"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Profile resolver and notifier lifecycle announces the same resolved profile before delivering it to the route subscriber"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The source role predicates, profile HTTP/cache behavior, resolver notification and staff-category parser map to required Core assertions. Parser cases are individually registered; this crosswalk is partial source reconciliation, not consumer acceptance.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/domain/profile/profile.model.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/domain/work-allocation/staff-user-search-configuration.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/profile/profile.resolver.spec.ts",
+        "tests/editor/profile-role-contracts.spec.ts",
+        "tests/editor/staff-user-search-configuration-parity.spec.ts",
+        "tests/editor/profile-service-parity.spec.ts",
+        "tests/editor/profile-resolution-lifecycle.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit profile and staff-search maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Profile HTTP calls and search configuration behavior are local contract evidence; live IDAM, profile endpoint and reference-data consumer acceptance remain unverified."
+      ]
+    },
+    {
+      "id": "toolkit-document-upload-navigation-state",
+      "family": "toolkit",
+      "contract": "Document upload state remains active until work completes, and navigation prompts preserve the legacy allow or block outcomes.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "0b47b3f1837aad8e5a33f794ea767f82b79fdbab5e8a3a4504c6129c399ce32e",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should not deactiavte when upload in progress and user clicks \"OK\"",
+            "should deactiavte when upload in progress and user clicks \"Cancel\"",
+            "should deactiavte when no upload in progress"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should not deactiavte when upload in progress and user clicks \"OK\"",
+              "coreIds": [
+                "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"
+              ],
+              "status": "mapped",
+              "note": "The active-upload confirm-true path blocks navigation and preserves active upload state."
+            },
+            {
+              "sourceScenario": "should deactiavte when upload in progress and user clicks \"Cancel\"",
+              "coreIds": [
+                "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"
+              ],
+              "status": "mapped",
+              "note": "The active-upload confirm-false path allows navigation and applies the legacy clear-all action."
+            },
+            {
+              "sourceScenario": "should deactiavte when no upload in progress",
+              "coreIds": [
+                "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"
+              ],
+              "status": "mapped",
+              "note": "The idle guard path allows navigation without prompting."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-state.service.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "fb46eb7df626632ec917336d7fc779e5311af7a14b33578ba29d816770c6d4ce",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should set \"uploadInProgress\" to true when called with true",
+            "should set \"uploadInProgress\" to false when called with false",
+            "should return state of \"uploadInProgress\""
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should set \"uploadInProgress\" to true when called with true",
+              "coreIds": [
+                "Document upload migration contract keeps upload state active until every document field finishes"
+              ],
+              "status": "mapped",
+              "note": "Core invokes the legacy setter with true for multiple uploads and observes active state until all finish."
+            },
+            {
+              "sourceScenario": "should set \"uploadInProgress\" to false when called with false",
+              "coreIds": [
+                "Document upload migration contract clears active field uploads when navigation is explicitly allowed",
+                "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query"
+              ],
+              "status": "mapped",
+              "note": "Core verifies explicit legacy clear-all behavior while keeping owner-scoped state separate."
+            },
+            {
+              "sourceScenario": "should return state of \"uploadInProgress\"",
+              "coreIds": [
+                "Document upload migration contract keeps upload state active until every document field finishes",
+                "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query"
+              ],
+              "status": "mapped",
+              "note": "Core reads the legacy global state while uploads are active and after clear-all."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Document control initialization and teardown retains the global navigation guard and its explicit legacy clear-all action"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document control initialization and teardown preserves global legacy state independently of the additive per-owner query"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document upload migration contract keeps upload state active until every document field finishes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document upload migration contract clears active field uploads when navigation is explicitly allowed"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "These source specs cover only the original process-wide upload boolean and navigation guard. Core retains that global compatibility contract while adding per-owner upload state; the cited tests distinguish those two behaviors.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-state.service.spec.ts",
+        "tests/editor/document-control-probe.spec.ts",
+        "tests/editor/document-upload.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit document upload maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source's single global flag does not cover Core's owner-isolated upload extension; owner-specific concurrency behavior remains a Core redesign with separate evidence.",
+        "The synthetic editor tests do not replace consumer route/provider acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-file-tree-selection-sort",
+      "family": "toolkit",
+      "contract": "Case-file folder selection and document-tree operations preserve selected category state, deterministic sorting and hierarchy outcomes.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "85611829cf8ba530d7ed99391a9c0e7a0a627f4ca6dc27dcda69e80c70a48c17",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create the component",
+            "should close the dialog on cancel",
+            "should close the dialog with null on save if selected is empty",
+            "should select the checkbox and clear lower levels when radio is checked"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create the component",
+              "coreIds": [
+                "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected"
+              ],
+              "status": "mapped",
+              "note": "The required restore-path case instantiates and exercises the public selector."
+            },
+            {
+              "sourceScenario": "should close the dialog on cancel",
+              "coreIds": [
+                "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"
+              ],
+              "status": "mapped",
+              "note": "Core verifies cancellation closes without returning a selected value."
+            },
+            {
+              "sourceScenario": "should close the dialog with null on save if selected is empty",
+              "coreIds": [
+                "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"
+              ],
+              "status": "mapped",
+              "note": "Core verifies save-before-selection closes with null."
+            },
+            {
+              "sourceScenario": "should select the checkbox and clear lower levels when radio is checked",
+              "coreIds": [
+                "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category"
+              ],
+              "status": "mapped",
+              "note": "Core checks the checked selection, lower-level clearing, unchecked behavior and returned category."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-sort/case-file-view-folder-sort.component.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "6a6996f636d6cc3b493f99beff5277b886df05c61cc5a3e38368019996faa2b4",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should emit sortAscending on clicking \"A to Z descending\" button",
+            "should emit sortDescending on clicking \"Z to A descending\" button",
+            "should have sort by upload date options if feature toggle is on"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending"
+              ],
+              "status": "mapped",
+              "note": "The required public-component action test instantiates and initializes the sort component."
+            },
+            {
+              "sourceScenario": "should emit sortAscending on clicking \"A to Z descending\" button",
+              "coreIds": [
+                "Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending"
+              ],
+              "status": "partial",
+              "note": "Core proves exact callback column/direction by invoking the real menu item action; this native test does not render the overlay and click its DOM button."
+            },
+            {
+              "sourceScenario": "should emit sortDescending on clicking \"Z to A descending\" button",
+              "coreIds": [
+                "Case-file folder menu migration contracts emits the exact sort column and direction for Z to A descending"
+              ],
+              "status": "partial",
+              "note": "Core proves exact callback column/direction by invoking the real menu item action; this native test does not render the overlay and click its DOM button."
+            },
+            {
+              "sourceScenario": "should have sort by upload date options if feature toggle is on",
+              "coreIds": [
+                "Case-file folder menu migration contracts emits the exact sort column and direction for Recent first",
+                "Case-file folder menu migration contracts emits the exact sort column and direction for Oldest first"
+              ],
+              "status": "mapped",
+              "note": "Core exercises both date sort actions. In the pinned test the feature-toggle title is misleading: the component always creates the four options in ngOnInit and the test only checks that list length."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-file-view/document-tree-node/document-tree-node.model.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "a8a7b483a5ed89faacf491a64089c2e354130041c5d69d189625c934eaf5713b",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should have the childDocumentCount property that is a count of all documents",
+            "should sort all documents by name ASC and leave folders in the same position",
+            "should sort all documents by name DESC and leave folders in the same position",
+            "should get all children of children nodes (i.e. flattened) as flattenedAll",
+            "should sort all documents by upload timestamp ASC and leave folders in the same position",
+            "should sort all documents by upload timestamp DESC and leave folders in the same position",
+            "should sort all documents by upload timestamp ASC and leave folders in the same position and null documents appear at bottom",
+            "should sort all documents by upload timestamp DESC and leave folders in the same position and null documents appear at bottom"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should have the childDocumentCount property that is a count of all documents",
+              "coreIds": [
+                "Document tree migration contract sorts document children recursively and retains document counts"
+              ],
+              "status": "mapped",
+              "note": "Core checks the recursive document count and preserves it while sorting."
+            },
+            {
+              "sourceScenario": "should sort all documents by name ASC and leave folders in the same position",
+              "coreIds": [
+                "Migrated case-file folder sorts document names in the requested direction and preserves expanded categories"
+              ],
+              "status": "mapped",
+              "note": "Core checks ascending nested document order while preserving folder position and expansion."
+            },
+            {
+              "sourceScenario": "should sort all documents by name DESC and leave folders in the same position",
+              "coreIds": [
+                "Migrated case-file folder sorts document names in the requested direction and preserves expanded categories"
+              ],
+              "status": "mapped",
+              "note": "Core checks descending nested document order while preserving folder position and expansion."
+            },
+            {
+              "sourceScenario": "should get all children of children nodes (i.e. flattened) as flattenedAll",
+              "coreIds": [
+                "Document tree migration contract flattens a leaf and nested folders even when children are absent"
+              ],
+              "status": "mapped",
+              "note": "Core checks exact recursive flattened order including a leaf with absent children."
+            },
+            {
+              "sourceScenario": "should sort all documents by upload timestamp ASC and leave folders in the same position",
+              "coreIds": [
+                "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+              ],
+              "status": "partial",
+              "note": "Core tests recursively sort in both directions but uses missing values in the same fixture rather than this source's complete-date-only fixture."
+            },
+            {
+              "sourceScenario": "should sort all documents by upload timestamp DESC and leave folders in the same position",
+              "coreIds": [
+                "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+              ],
+              "status": "partial",
+              "note": "Core tests recursively sort in both directions but uses missing values in the same fixture rather than this source's complete-date-only fixture."
+            },
+            {
+              "sourceScenario": "should sort all documents by upload timestamp ASC and leave folders in the same position and null documents appear at bottom",
+              "coreIds": [
+                "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+              ],
+              "status": "mapped",
+              "note": "Core verifies ascending timestamp ordering and missing values at the bottom for root and nested folders."
+            },
+            {
+              "sourceScenario": "should sort all documents by upload timestamp DESC and leave folders in the same position and null documents appear at bottom",
+              "coreIds": [
+                "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+              ],
+              "status": "mapped",
+              "note": "Core verifies descending timestamp ordering and missing values at the bottom for root and nested folders."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor shell and case-file folder selection case-file folder selector restores the matching nested category path and leaves a missing path unselected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor shell and case-file folder selection case-file folder selector clears deeper choices only when checked and returns the selected category"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor shell and case-file folder selection case-file folder selector closes without a value when cancelled or saved before selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file folder menu migration contracts emits the exact sort column and direction for A to Z ascending"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file folder menu migration contracts emits the exact sort column and direction for Z to A descending"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file folder menu migration contracts emits the exact sort column and direction for Recent first"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file folder menu migration contracts emits the exact sort column and direction for Oldest first"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file folder sorts document names in the requested direction and preserves expanded categories"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document tree migration contract flattens a leaf and nested folders even when children are absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document tree migration contract sorts document children recursively and retains document counts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/file-view-read",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core uses the shared read-only file-view entry and native direct component/domain contracts. The selected Toolkit selector/sort/tree behaviors have mapped references; upload-timestamp behavior is only claimed to the exact new native assertions, while the separate direct CaseFileViewService HTTP source remains unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-sort/case-file-view-folder-sort.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/domain/case-file-view/document-tree-node/document-tree-node.model.spec.ts",
+        "tests/editor/shell-folder-selector-coverage.spec.ts",
+        "tests/editor/folder-menu-parity.spec.ts",
+        "tests/editor/document-tree.spec.ts",
+        "tests/editor/case-file-view-folder.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-file viewer maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Folder sort callback cases are native action evidence; no new rendered overlay DOM or Core case-file-browser journey was run in this tranche.",
+        "The source's complete-date-only timestamp examples use a separate all-dates-present data fixture; Core's one focused test covers both directions with real dates plus missing-date-at-bottom behavior.",
+        "The nine active direct CaseFileViewService GET/PUT and HttpError source cases remain unassessed because no current required Core contract tests that service's HTTP boundary.",
+        "Consumer route, translation, document endpoint integration and codeowner acceptance remain pending."
+      ]
+    },
+    {
+      "id": "toolkit-case-file-view-service-http",
+      "family": "toolkit",
+      "contract": "Case file category retrieval and document-category updates preserve configured HTTP routes, request bodies, null-endpoint behavior and mapped client errors.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
+          "runner": "Jasmine via ng test at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "183541f3343011f4f4ded7c0ed56b10081d3ce682c1e5ec61b63526595b3afbe",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should retrieve the categories and documents for the given case reference",
+            "should return null if categoriesAndDocumentsUrl in appConfig is null",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on GET",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on GET",
+            "should update the document category for the given parameters",
+            "should return null if documentDataUrl in appConfig is null",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on PUT",
+            "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on PUT"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be created",
+              "coreIds": [
+                "CaseFileViewService public migration contract creates the public case file view service"
+              ],
+              "status": "mapped",
+              "note": "The required public-entrypoint contract instantiates the Core service through TestBed."
+            },
+            {
+              "sourceScenario": "should retrieve the categories and documents for the given case reference",
+              "coreIds": [
+                "CaseFileViewService public migration contract retrieves categories and documents from the configured case URL"
+              ],
+              "status": "mapped",
+              "note": "The test asserts the configured GET URL, method, and returned synthetic response body."
+            },
+            {
+              "sourceScenario": "should return null if categoriesAndDocumentsUrl in appConfig is null",
+              "coreIds": [
+                "CaseFileViewService public migration contract returns null without a request when the category URL is not configured"
+              ],
+              "status": "mapped",
+              "note": "The test asserts null output and no request to the previously configured route."
+            },
+            {
+              "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on GET",
+              "coreIds": [
+                "CaseFileViewService public migration contract maps GET 400 response fields to HttpError"
+              ],
+              "status": "mapped",
+              "note": "A synthetic JSON 400 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked."
+            },
+            {
+              "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on GET",
+              "coreIds": [
+                "CaseFileViewService public migration contract maps GET 404 response fields to HttpError"
+              ],
+              "status": "mapped",
+              "note": "A synthetic JSON 404 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked."
+            },
+            {
+              "sourceScenario": "should update the document category for the given parameters",
+              "coreIds": [
+                "CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body"
+              ],
+              "status": "mapped",
+              "note": "The test asserts the configured PUT URL, method, exact request body and returned synthetic response body."
+            },
+            {
+              "sourceScenario": "should return null if documentDataUrl in appConfig is null",
+              "coreIds": [
+                "CaseFileViewService public migration contract returns null without a request when the document data URL is not configured"
+              ],
+              "status": "mapped",
+              "note": "The test asserts null output and no request to the previously configured route."
+            },
+            {
+              "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 400 error on PUT",
+              "coreIds": [
+                "CaseFileViewService public migration contract maps PUT 400 response fields to HttpError"
+              ],
+              "status": "mapped",
+              "note": "A synthetic JSON 400 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked."
+            },
+            {
+              "sourceScenario": "should throw an error with the response mapped to an HttpError instance when the server returns a 404 error on PUT",
+              "coreIds": [
+                "CaseFileViewService public migration contract maps PUT 404 response fields to HttpError"
+              ],
+              "status": "mapped",
+              "note": "A synthetic JSON 404 response is passed through the real Core HttpService and HttpErrorService; status, error and message are checked."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract creates the public case file view service"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract retrieves categories and documents from the configured case URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract returns null without a request when the category URL is not configured"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract maps GET 400 response fields to HttpError"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract maps GET 404 response fields to HttpError"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract updates a document category at the configured case URL and returns the response body"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract returns null without a request when the document data URL is not configured"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract maps PUT 400 response fields to HttpError"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseFileViewService public migration contract maps PUT 404 response fields to HttpError"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core passes this pinned service contract through a synthetic HttpClient boundary using the real public Core service and notifier services. Synthetic endpoint values and responses prove the unit boundary only; consuming application configuration, deployed backends and human acceptance remain separate gates.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
+        "tests/editor/case-file-view-service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-file viewer maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic route and HTTP fixtures do not prove an adopting application configures the correct endpoint values or has backend compatibility.",
+        "Consumer cutover, registry/version/channel readiness, release and codeowner acceptance remain pending."
       ]
     },
     {
