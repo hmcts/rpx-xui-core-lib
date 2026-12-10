@@ -1215,6 +1215,42 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
   }
 });
 
+test('Toolkit query-management workflow maps its four pinned cases to rendered Core wrapper journeys', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'playwright_tests/tests/query-management-workflow.spec.ts';
+  const sourceHash = 'ef4b954b94b43db8214e336cb2614d9bbaf58da3cc95cc96776752ac6456118d';
+  const scenarios = [
+    'shows a response to internal users and identifies a closed query',
+    'withholds the responder identity from external users',
+    'does not offer follow-up actions to internal users for a closed query',
+    'does not offer follow-up actions to judiciary users'
+  ];
+  const coreIds = [
+    'query management preserves internal response details and blocks follow-up for a closed thread',
+    'query management keeps follow-up available to professional users and withholds responder identity',
+    'query management hides follow-up from judiciary users'
+  ];
+  const record = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-management-workflow-visible-policy');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.equal(record?.disposition, 'mapped');
+  assert.deepEqual(record?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(record?.scenarios, scenarios);
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), scenarios);
+  assert.deepEqual(group?.core.map(item => item.id.title), coreIds);
+  assert.ok(source?.caseMappings.every(mapping => coreIds.includes(mapping.coreId) && mapping.status === 'mapped'));
+  assert.ok(coreIds.every(title => inventory.browser.required.some(item => item.title === title)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /'Responded'.*'Evidence received'/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /synthetic roles, query messages, and CaseNotifier data/.test(gap)));
+});
+
 test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';

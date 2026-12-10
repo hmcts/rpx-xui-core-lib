@@ -42,6 +42,9 @@ test('malformed and duplicate inventory and absent suite do not yield success', 
 
 const reviewedContracts = `query-details|query details presents the query, response and follow-up as readable tables
 query-details|query details shows the caseworker response name only to HMCTS and judiciary roles
+query-details|query management preserves internal response details and blocks follow-up for a closed thread
+query-details|query management keeps follow-up available to professional users and withholds responder identity
+query-details|query management hides follow-up from judiciary users
 hmcts-shell|sub-navigation exposes its label, active page, item links and roundel
 hmcts-shell|error summary focuses the summary, links to a present field and reports missing targets as text
 hmcts-shell|clearing errors hides the summary and removes only the error title prefix
@@ -119,6 +122,11 @@ role-guard|role guard waits for initialized roles and redirects routes without a
 role-guard|role guard ALL mode requires every configured role
 date-input|date input preserves validation and values across translations
 date-input|date input has accessible keyboard reachable date fields
+date-input|Toolkit date input preserves its initial ISO value and binds an edited ISO date
+date-input|Toolkit date input rejects partial and cleared input then accepts correction
+date-time-input|Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp
+date-time-input|Toolkit date-time field exposes its configured format in the accessible description
+date-time-input|Toolkit mandatory date-time rejects an empty value and accepts a valid correction
 session-error|session error page shows default content and supports custom messages
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
@@ -360,6 +368,10 @@ collection-editor|collection permissions allow deletion independently and serial
 collection-editor|collection editing adds and removes a draft without changing saved or restricted rows
 typed-fields|typed money editing preserves invalid input and exact pence through correction reset and disabled state
 typed-fields|typed choices distinguish a valid negative answer from missing mandatory selections and preserve radio ownership
+typed-fields|typed dynamic choices bind source options and preserve selected option objects
+typed-fields|typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection
+typed-fields|typed dynamic multi-select restores formatted option data and edits full values
+typed-fields|typed dynamic multi-select preserves explicit selected values over formatted data
 form-controls|form controls keep select and keyboard textarea edits isolated
 form-controls|supplied control errors render and clear
 form-controls|valid date updates parent values and validity

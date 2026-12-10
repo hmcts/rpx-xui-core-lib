@@ -506,6 +506,12 @@ const addedBrowserJourneys = [
   "role guard ALL mode requires every configured role"
 ];
 addedBrowserJourneys.push(
+  'typed dynamic choices bind source options and preserve selected option objects',
+  'typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection',
+  'typed dynamic multi-select restores formatted option data and edits full values',
+  'typed dynamic multi-select preserves explicit selected values over formatted data',
+);
+addedBrowserJourneys.push(
   'cookie consent banner has a translated accessible name and a working details link',
   'cookie details route loads directly in the cookie banner gallery',
   'accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent',
@@ -575,6 +581,13 @@ packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-gr
 
 packageIds.push('package.editor-date-graph');
 addedBrowserJourneys.push('date input preserves validation and values across translations', 'date input has accessible keyboard reachable date fields');
+addedBrowserJourneys.push(
+  'Toolkit date input preserves its initial ISO value and binds an edited ISO date',
+  'Toolkit date input rejects partial and cleared input then accepts correction',
+  'Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp',
+  'Toolkit date-time field exposes its configured format in the accessible description',
+  'Toolkit mandatory date-time rejects an empty value and accepts a valid correction'
+);
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
 addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
@@ -1128,6 +1141,9 @@ unitNames.push(...[
 addedBrowserJourneys.push(
   'query details presents the query, response and follow-up as readable tables',
   'query details shows the caseworker response name only to HMCTS and judiciary roles',
+  'query management preserves internal response details and blocks follow-up for a closed thread',
+  'query management keeps follow-up available to professional users and withholds responder identity',
+  'query management hides follow-up from judiciary users',
   'raising a query trims its content and records the current user',
   'a query subject at the 200-character limit is accepted and emitted unchanged',
   'an oversized query subject is truncated before its collection payload is emitted',

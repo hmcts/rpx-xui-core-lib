@@ -1462,6 +1462,16 @@
             "projectName": "chromium",
             "title": "date input accepts leap day only in a leap year",
             "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input preserves its initial ISO value and binds an edited ISO date",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input rejects partial and cleared input then accepts correction",
+            "feature": "date-input"
           }
         ],
         "package": [
@@ -1476,6 +1486,28 @@
           "date input reports mandatory and partial values through the legacy validator",
           "date input write and callback preserve the legacy padded value",
           "date input retains legacy touched callback and destruction behavior"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit date-time field",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp",
+            "feature": "date-time-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field exposes its configured format in the accessible description",
+            "feature": "date-time-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit mandatory date-time rejects an empty value and accepts a valid correction",
+            "feature": "date-time-input"
+          }
         ]
       }
     },
@@ -6162,6 +6194,18 @@
           {
             "projectName": "chromium",
             "title": "query details shows the caseworker response name only to HMCTS and judiciary roles"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management preserves internal response details and blocks follow-up for a closed thread"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management keeps follow-up available to professional users and withholds responder identity"
+          },
+          {
+            "projectName": "chromium",
+            "title": "query management hides follow-up from judiciary users"
           }
         ],
         "editorUnit": [
@@ -6443,18 +6487,6 @@
       }
     },
     {
-      "feature": "Toolkit MultiSelectList readonly renderer",
-      "contracts": {
-        "editorUnit": [
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders values in one row and cell per value",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for undefined value",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for null value",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for an empty array",
-          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent registers the readonly selection array in the form group"
-        ]
-      }
-    },
-    {
       "feature": "Toolkit query management read field",
       "contracts": {
         "editorUnit": [
@@ -6497,17 +6529,6 @@
           {
             "projectName": "chromium",
             "title": "renders migrated staff and judicial user fields through the editor registry"
-          }
-        ]
-      }
-    },
-    {
-      "feature": "Case editor: primitive read fields",
-      "contracts": {
-        "editorDrivers": [
-          {
-            "projectName": "chromium",
-            "title": "renders primitive read fields through the Core registry and the TextArea component directly"
           }
         ]
       }
@@ -6917,6 +6938,52 @@
           {
             "projectName": "chromium",
             "title": "advanced filter cancel restores defaults and clear removes persisted state"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit dynamic field interactions",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "typed dynamic choices bind source options and preserve selected option objects"
+          },
+          {
+            "projectName": "chromium",
+            "title": "typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection"
+          },
+          {
+            "projectName": "chromium",
+            "title": "typed dynamic multi-select restores formatted option data and edits full values"
+          },
+          {
+            "projectName": "chromium",
+            "title": "typed dynamic multi-select preserves explicit selected values over formatted data"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit MultiSelectList readonly renderer",
+      "contracts": {
+        "editorUnit": [
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders values in one row and cell per value",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for undefined value",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for null value",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent renders nothing for an empty array",
+          "Toolkit MultiSelectList readonly renderer parity ReadMultiSelectListFieldComponent registers the readonly selection array in the form group"
+        ]
+      }
+    },
+    {
+      "feature": "Case editor: primitive read fields",
+      "contracts": {
+        "editorDrivers": [
+          {
+            "projectName": "chromium",
+            "title": "renders primitive read fields through the Core registry and the TextArea component directly"
           }
         ]
       }

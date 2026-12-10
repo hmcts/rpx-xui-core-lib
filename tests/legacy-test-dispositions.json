@@ -975,13 +975,23 @@
         },
         {
           "path": "playwright_tests/tests/advanced-fields.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "8933f6e4f0b461fd5a2eba7017b62f91faacd643bccd1d8fb8607e4a5c660e67",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The one mandatory DynamicList placeholder, selection, invalidation and recovery scenario is mapped to the Core rendered dynamic dropdown contract."
         },
         {
           "path": "playwright_tests/tests/advanced-fields.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "16d88048192b6dd2d4f58167cd1ea49bf2634414593e5e0673582dbcfaca05cd",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "rationale": "Partial mapping: dynamic-list and dynamic-radio selection/value assertions plus both formatted and explicit DynamicMultiSelectList edit journeys are covered. The mixed postcode scenario maps only its dynamic-control assertions here; its scalar Postcode assertions and the separate rich-text source scenario are not covered by this group."
         },
         {
           "path": "playwright_tests/tests/callback-error.negative.spec.ts",
@@ -1068,23 +1078,43 @@
         },
         {
           "path": "playwright_tests/tests/date-input.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "38d6f0804f01c541e46e1b0740c6348d7ecf39d9333eb264748929a2fd89504c",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The single pinned partial-date, cleared-required-date and correction scenario maps to the Core native date browser journey, including exact value, status and validation-error output."
         },
         {
           "path": "playwright_tests/tests/date-input.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "b801c64891ef9fac74769215aefd46de335813d0871e4c17381959defdc0ed11",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The pinned initial date and edited ISO value scenario maps to the Core native date browser journey with the same value and validity assertions."
         },
         {
           "path": "playwright_tests/tests/date-time-input.negative.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "370d29260c433c7c3e3747c22ab5096e183c58965766203bb6bdbe1b8447f16c",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "rationale": "The pinned mandatory date-time empty-value and correction scenario maps to the Core real DateTime container browser journey with exact ISO output and validity checks."
         },
         {
           "path": "playwright_tests/tests/date-time-input.positive.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "87639993c446e94cd2c8841b6aba8d61084d8f673a4669652224bd9865a12a3b",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "rationale": "Both pinned positive scenarios map to Core's rendered DateTime container: initial and edited ISO values, mandatory validity, and the configured format. Core intentionally exposes that format through its accessible description rather than the Toolkit aria-label."
         },
         {
           "path": "playwright_tests/tests/field-boundary.negative.spec.ts",
@@ -1216,8 +1246,19 @@
         },
         {
           "path": "playwright_tests/tests/query-management-workflow.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "ef4b954b94b43db8214e336cb2614d9bbaf58da3cc95cc96776752ac6456118d",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "shows a response to internal users and identifies a closed query",
+            "withholds the responder identity from external users",
+            "does not offer follow-up actions to internal users for a closed query",
+            "does not offer follow-up actions to judiciary users"
+          ],
+          "rationale": "All four active source cases are mapped to the Core public query-management wrapper journeys. The Core response status label is 'Responded' rather than the Toolkit mini-app wording 'Evidence received'; see the explicit redesign gap."
         },
         {
           "path": "playwright_tests/tests/query-writer.negative.spec.ts",
@@ -2565,8 +2606,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "cd156759aadb48cffd6184aff0ac29651d69b1ba8645661d1a259dd627d23d0e",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "rationale": "Confirmation tests cover displayed role/context variants, absent event data, session-derived staff flags, QueryListData construction and response/follow-up ownership lookup. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-details/query-details.component.spec.ts",
@@ -2579,8 +2625,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "4c3aa3b294cdd9b9ff96ff042d3f1dfaa23e780100456401d6915428cb0bde92",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          },
+          "rationale": "The list tests cover component setup, emitted selection, collection input changes, rendered row contents/staff suffixes and subject/response-date/responder sorting. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-write/query-write-add-documents/query-write-add-documents.component.spec.ts",
@@ -2607,18 +2658,33 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "77dc81493ceb3695d012a1105381302491c64f14527f225f8dbfa29f03c0ce28",
+          "caseInventory": {
+            "active": 32,
+            "skipped": 0
+          },
+          "rationale": "QueryListItem derives latest nested message, responder identity, staff markers, legacy date ordering and closure/response status across mixed child threads. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "5d4deedc93856a0a071337a51882804d9c6a36466b864e5c740a9a870b3d4505",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          },
+          "rationale": "The read wrapper tests cover selected collection lookup, query list/detail navigation, judge and case-manager access, message-type derivation, notifier configuration and close state. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/qualifying-question.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "29ef3bb74b81159ca995727950f5a198b23ebb379938ebdf4776de804a3181f2",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "rationale": "The service tests cover creation, selection get/set and reset-to-null behavior. Cross-reference is partial; see toolkit-query-management-native-state-crosswalk."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/query-management.service.spec.ts",
@@ -19773,6 +19839,616 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-date-inputs-browser-parity",
+      "family": "toolkit",
+      "contract": "Native Date and configured DateTime fields preserve source ISO values, reject invalid mandatory or partial input, recover on correction and expose the configured DateTime format accessibly.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/date-input.positive.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "b801c64891ef9fac74769215aefd46de335813d0871e4c17381959defdc0ed11",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders the form value and propagates an edited ISO date"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/date-input.negative.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "38d6f0804f01c541e46e1b0740c6348d7ecf39d9333eb264748929a2fd89504c",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "rejects partial and cleared input then accepts correction"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/date-time-input.positive.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "87639993c446e94cd2c8841b6aba8d61084d8f673a4669652224bd9865a12a3b",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders and binds a mandatory date and time field",
+            "exposes the configured date-time entry format"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/date-time-input.negative.spec.ts",
+          "runner": "Toolkit Playwright via the pinned browser fixture (source runner not executed in this Core tranche)",
+          "sourceSpecSha256": "370d29260c433c7c3e3747c22ab5096e183c58965766203bb6bdbe1b8447f16c",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "rejects an empty mandatory date-time and accepts correction"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Date container public composition dispatches an ordinary Date to the real native writer and preserves edited parent controls and submission"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input preserves its initial ISO value and binds an edited ISO date"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input rejects partial and cleared input then accepts correction"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date-time field exposes its configured format in the accessible description"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit mandatory date-time rejects an empty value and accepts a valid correction"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/editor-date"
+      ],
+      "disposition": "redesign",
+      "rationale": "The five active pinned Toolkit browser cases map to native Core Date and the real configured DateTime container with matching ISO output and validation transitions. Core intentionally describes the configured DateTime format through aria-describedby and does not copy Toolkit's aria-label; the Core browser contract verifies that accessible-description design. The Date browser test mounts the public input primitive. The native editor test verifies Date container dispatch to that writer and retention of the edited value on submission. The browser evidence uses the synthetic Core host.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-input.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-input.negative.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-time-input.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/date-time-input.negative.spec.ts",
+        "tests/browser/editor-date/date.spec.mjs",
+        "tests/browser/editor-date/date-time.spec.mjs",
+        "apps/test-host/editor-date-time.ts"
+      ],
+      "owner": {
+        "role": "Toolkit Date/DateTime capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer-host integration, calendar/timezone interactions, locale acceptance and toolkit replacement approval are not proven by this synthetic browser host. The pinned launcher-mini-apps route/absence assertion is synthetic-host-specific and remains outside this Date/DateTime behavior mapping."
+      ]
+    },
+    {
+      "id": "toolkit-query-management-workflow-visible-policy",
+      "family": "toolkit",
+      "contract": "The public query-management wrapper renders response details with role-aware responder identity and controls follow-up and closed-thread notices for external, judiciary and internal viewers.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/query-management-workflow.spec.ts",
+          "runner": "Playwright at pinned Toolkit revision 64356ad3",
+          "sourceSpecSha256": "ef4b954b94b43db8214e336cb2614d9bbaf58da3cc95cc96776752ac6456118d",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "shows a response to internal users and identifies a closed query",
+            "withholds the responder identity from external users",
+            "does not offer follow-up actions to internal users for a closed query",
+            "does not offer follow-up actions to judiciary users"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "shows a response to internal users and identifies a closed query",
+              "coreId": "query management preserves internal response details and blocks follow-up for a closed thread",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "withholds the responder identity from external users",
+              "coreId": "query management keeps follow-up available to professional users and withholds responder identity",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "does not offer follow-up actions to internal users for a closed query",
+              "coreId": "query management preserves internal response details and blocks follow-up for a closed thread",
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "does not offer follow-up actions to judiciary users",
+              "coreId": "query management hides follow-up from judiciary users",
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management preserves internal response details and blocks follow-up for a closed thread",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management keeps follow-up available to professional users and withholds responder identity",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "query management hides follow-up from judiciary users",
+            "file": "tests/browser/query-details/query-details.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "Render the real public ReadQueryManagementFieldComponent and its actual query list and detail children with synthetic case data. Assert response visibility, responder identity by role, follow-up availability, and the closed-thread warning through user interactions.",
+      "evidence": [
+        "apps/test-host/query-details.ts",
+        "tests/browser/query-details/query-details.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit query-management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core renders the responded state as 'Responded' while the Toolkit mini-app test expects 'Evidence received'; this is a presentation redesign and needs owner review before labeling the wording equivalent.",
+        "The local gallery uses synthetic roles, query messages, and CaseNotifier data. Consumer authentication, role provisioning, query API behavior, and deployed application acceptance remain unverified."
+      ]
+    },
+    {
+      "id": "toolkit-advanced-dynamic-field-interactions",
+      "family": "toolkit",
+      "contract": "The public Core case-field writer renders dynamic option lists, binds radio and dropdown selections, retains option objects in dynamic multi-select values, restores formatted or explicit selections, and validates a required dynamic dropdown through clearing and recovery.",
+      "legacy": [
+        {
+          "path": "playwright_tests/tests/advanced-fields.positive.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "16d88048192b6dd2d4f58167cd1ea49bf2634414593e5e0673582dbcfaca05cd",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "binds postcode and dynamic list controls (only the DynamicList, DynamicRadioList and DynamicMultiSelectList assertions are mapped here)",
+            "preserves formatted dynamic multi-select values through editing",
+            "preserves explicit dynamic multi-select values through editing"
+          ]
+        },
+        {
+          "path": "playwright_tests/tests/advanced-fields.negative.spec.ts",
+          "runner": "Toolkit Playwright at pinned source revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "8933f6e4f0b461fd5a2eba7017b62f91faacd643bccd1d8fb8607e4a5c660e67",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
+          "scenarios": [
+            "keeps the mandatory dynamic list invalid until selected"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "typed dynamic choices bind source options and preserve selected option objects"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "typed dynamic multi-select restores formatted option data and edits full values"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "typed dynamic multi-select preserves explicit selected values over formatted data"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case editor submission data contract submits a dynamic-list selection with its full option and available options"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The browser contracts drive the actual public ccd-field-write components using source list_items and inspect the live form values, including full {code,label} objects for DynamicMultiSelectList. The mandatory dropdown test checks its own control validity and placeholder recovery. The existing CaseEdit unit contract separately proves DynamicList code-to-option payload serialization; it is included as complementary Core evidence, not as a claim that the Advanced Fields Playwright test exercises submitForm.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/advanced-fields.positive.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/advanced-fields.negative.spec.ts",
+        "tests/browser/typed-fields/typed-fields.spec.mjs",
+        "apps/test-host/typed-fields.ts",
+        "tests/editor/case-submit-data.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit field capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Postcode assertions and separate RichTextArea scenario in advanced-fields.positive.spec.ts are outside this mapping. The Core host does not claim a Postcode or rich-text parity result from these dynamic-control tests.",
+        "Consumer field-definition integration and Toolkit owner acceptance remain pending."
+      ]
+    },
+    {
+      "id": "toolkit-query-management-native-state-crosswalk",
+      "family": "toolkit",
+      "contract": "Core native tests provide partial evidence for Toolkit Query Management thread derivation, list ordering, read-field state, confirmation ownership and qualifying-question selection.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "77dc81493ceb3695d012a1105381302491c64f14527f225f8dbfa29f03c0ce28",
+          "caseInventory": {
+            "active": 32,
+            "skipped": 0
+          },
+          "scenarios": [
+            "QueryListItem derives latest nested message, responder identity, staff markers, legacy date ordering and closure/response status across mixed child threads."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "4c3aa3b294cdd9b9ff96ff042d3f1dfaa23e780100456401d6915428cb0bde92",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          },
+          "scenarios": [
+            "The list tests cover component setup, emitted selection, collection input changes, rendered row contents/staff suffixes and subject/response-date/responder sorting."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "5d4deedc93856a0a071337a51882804d9c6a36466b864e5c740a9a870b3d4505",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          },
+          "scenarios": [
+            "The read wrapper tests cover selected collection lookup, query list/detail navigation, judge and case-manager access, message-type derivation, notifier configuration and close state."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "cd156759aadb48cffd6184aff0ac29651d69b1ba8645661d1a259dd627d23d0e",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "Confirmation tests cover displayed role/context variants, absent event data, session-derived staff flags, QueryListData construction and response/follow-up ownership lookup."
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/qualifying-question.service.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "29ef3bb74b81159ca995727950f5a198b23ebb379938ebdf4776de804a3181f2",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "The service tests cover creation, selection get/set and reset-to-null behavior."
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract resolves latest nested submission, last author and staff status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract recognises staff markers using the explicit value, message type, then legacy index"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract returns response author and date according to the thread shape"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract uses legacy alternating child dates for 2 untyped messages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract uses legacy alternating child dates for 3 untyped messages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract uses legacy dates for a root with zero or one untyped child"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract uses the final child date when all children are follow-ups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract uses the latest follow-up date and ignores a later response when a follow-up exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract uses the newest submitted date when no legacy follow-up rule applies"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list migration contract sorts text and dates in both directions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts does not fetch outside the default context and treats missing jurisdiction configuration as disabled"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts leaves collection data unset when the route has no case tabs and ignores notifier updates after destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract does not construct a query list when the event response is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract resolves follow-up ownership by the selected message and returns null for unknown messages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract resolves response ownership through its parent and warns when no child matches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query qualification keeps independent qualification module selections"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/query-read",
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "This is an assertion-level crosswalk for five pinned Toolkit native specs (85 active source cases). It maps only the specific behaviors shown by existing required Core tests; it does not assert complete file-level parity. One neighboring Query Management utility spec (20 active, 1 disabled) remains unassessed to avoid mixing the writer/payload tranche.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+        "tests/editor/query-list-item-model.spec.ts",
+        "tests/editor/query-list.spec.ts",
+        "tests/editor/read-query-management-field.spec.ts",
+        "tests/editor/query-confirmation-coverage.spec.ts",
+        "tests/editor/query-qualification.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit Query Management maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source list has 18 active cases, while the single Core sort contract proves only subject and submission-date ordering. Rendered row count/content, selection output, HMCTS suffix, response-date and author-column sorting remain unproved.",
+        "Query confirmation tests are class-level only. The Core contracts do not prove all six source-visible detail variants or full rendered confirmation content.",
+        "The 32-case QueryListItem source matrix is only partially matched by the ten mapped Core contracts; some child-type permutations, nested closure and fallback branches remain unproved.",
+        "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
+        "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open."
+      ],
+      "sourceCaseCrosswalk": [
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "latest nested submission, responder identity and staff status",
+          "coreId": "Query list item migration contract resolves latest nested submission, last author and staff status",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "explicit marker, message type and legacy-index staff classification",
+          "coreId": "Query list item migration contract recognises staff markers using the explicit value, message type, then legacy index",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "closed/responded/awaiting state and legacy message-index rules",
+          "coreId": "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "response author/date across thread shapes",
+          "coreId": "Query list item migration contract returns response author and date according to the thread shape",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "legacy alternating dates with two untyped children",
+          "coreId": "Query list item migration contract uses legacy alternating child dates for 2 untyped messages",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "legacy alternating dates with three untyped children",
+          "coreId": "Query list item migration contract uses legacy alternating child dates for 3 untyped messages",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "root and single-child legacy date fallback",
+          "coreId": "Query list item migration contract uses legacy dates for a root with zero or one untyped child",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "final child date when all messages are follow-ups",
+          "coreId": "Query list item migration contract uses the final child date when all children are follow-ups",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "latest follow-up date when a later response exists",
+          "coreId": "Query list item migration contract uses the latest follow-up date and ignores a later response when a follow-up exists",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
+          "sourceScenario": "newest submitted date without the follow-up rule",
+          "coreId": "Query list item migration contract uses the newest submitted date when no legacy follow-up rule applies",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
+          "sourceScenario": "subject and last-submission-date sorting in both directions",
+          "coreId": "Query list migration contract sorts text and dates in both directions",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+          "sourceScenario": "collection loading for matching launcher and jurisdiction config",
+          "coreId": "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+          "sourceScenario": "default context and absent jurisdiction configuration",
+          "coreId": "ReadQueryManagementFieldComponent migrated contracts does not fetch outside the default context and treats missing jurisdiction configuration as disabled",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+          "sourceScenario": "route without tabs and notifier teardown",
+          "coreId": "ReadQueryManagementFieldComponent migrated contracts leaves collection data unset when the route has no case tabs and ignores notifier updates after destroy",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+          "sourceScenario": "message-type derivation, selected query/detail navigation and return to list",
+          "coreId": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/read-query-management-field.component.spec.ts",
+          "sourceScenario": "internal/judiciary role classification",
+          "coreId": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "missing event response handling",
+          "coreId": "Query confirmation migration contract does not construct a query list when the event response is missing",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "case identity and staff status initialization",
+          "coreId": "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "follow-up ownership by selected message",
+          "coreId": "Query confirmation migration contract resolves follow-up ownership by the selected message and returns null for unknown messages",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
+          "sourceScenario": "response ownership via parent and warning when child is missing",
+          "coreId": "Query confirmation migration contract resolves response ownership through its parent and warns when no child matches",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/services/qualifying-question.service.spec.ts",
+          "sourceScenario": "module-scoped independent selection state",
+          "coreId": "Query qualification keeps independent qualification module selections",
+          "status": "mapped"
+        }
       ]
     },
     {
