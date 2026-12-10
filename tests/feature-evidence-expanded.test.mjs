@@ -207,8 +207,10 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   }
 
   const messages = ledger.groups.find(item => item.id === 'common-lifecycle-message-dismissal');
-  assert.ok(messages.gaps.some(gap => /fifteen of the seventeen/i.test(gap) && /thirteen remain unmapped/i.test(gap)));
-  assert.ok(messages.gaps.some(gap => /cookie isolation/.test(gap)));
+  assert.ok(messages.gaps.some(gap => /thirteen display.*mapped in common-lifecycle-service-message-display/i.test(gap)));
+  const display = ledger.groups.find(item => item.id === 'common-lifecycle-service-message-display');
+  assert.equal(display?.legacy[0].caseMappings.length, 13);
+  assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
   assert.ok(session.gaps.some(gap => /five of seven/i.test(gap)));
   assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));
