@@ -3098,7 +3098,7 @@
           "First error pipe validation message contracts uses the default field label and date-parse message when another error key is first",
           "First error pipe validation message contracts translates a date-parse error with the supplied field label",
           "First error pipe validation message contracts uses only the first of two unrecognized validation messages",
-          "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default",
+          "First error pipe validation message contracts uses the first unrecognized validation message and defaults omitted or empty labels",
           "FormatTranslatorService migration contract marks unsupported nanosecond tokens",
           "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens",
           "FormatTranslatorService migration contract removes time tokens while retaining the date portion",

@@ -27826,10 +27826,10 @@
             {
               "sourceScenario": "should return only error when 1 error",
               "coreIds": [
-                "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default"
+                "First error pipe validation message contracts uses the first unrecognized validation message and defaults omitted or empty labels"
               ],
-              "status": "partial",
-              "note": "A single custom error returns its own message. The Core test passes an empty label explicitly."
+              "status": "mapped",
+              "note": "A single custom error returns its own message and uses the default `Field` translation for both omitted and empty labels, matching the source's omitted argument."
             },
             {
               "sourceScenario": "should return only first error when multiple errors",
@@ -27972,7 +27972,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default"
+          "id": "First error pipe validation message contracts uses the first unrecognized validation message and defaults omitted or empty labels"
         },
         {
           "lane": "editorUnit",

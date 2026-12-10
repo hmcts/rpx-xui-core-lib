@@ -4387,7 +4387,7 @@
       "First error pipe validation message contracts translates the minlength error using the supplied field label",
       "First error pipe validation message contracts translates the maxlength error using the supplied field label",
       "First error pipe validation message contracts uses the default field label and date-parse message when another error key is first",
-      "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default",
+      "First error pipe validation message contracts uses the first unrecognized validation message and defaults omitted or empty labels",
       "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens",
       "FormatTranslatorService migration contract removes time tokens while retaining the date portion",
       "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary",
