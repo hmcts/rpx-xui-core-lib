@@ -13499,14 +13499,14 @@
             {
               "sourceScenario": "should be empty when fields are not available",
               "coreIds": [
-                "Case notifier migration contract sets no basic fields when the case has no fields"
+                "Case notifier migration contract leaves basic fields undefined when the case has no fields"
               ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should be empty when other tabs and fields are available",
               "coreIds": [
-                "Case notifier migration contract leaves basic fields undefined when only unrelated fields are present"
+                "Case notifier migration contract leaves basic fields undefined when the only tab contains an unrelated field"
               ],
               "status": "partial",
               "note": "The Toolkit fixture populates caseTab2.fields but never pushes caseTab2 into cachedCaseView.tabs before calling setBasicFields; the assertion therefore does not prove multi-tab field selection."
@@ -13521,14 +13521,14 @@
             {
               "sourceScenario": "should have Case Name basic details when caseNameHmctsInternal field is available",
               "coreIds": [
-                "Case notifier migration contract sets case name and null location when only the name field exists"
+                "Case notifier migration contract sets case name and a null location when only the case name field exists"
               ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should have location basic details when caseManagementLocation field is available",
               "coreIds": [
-                "Case notifier migration contract sets location and null case name when only location exists"
+                "Case notifier migration contract sets location and a null case name when only the location field exists"
               ],
               "status": "mapped"
             }
@@ -13550,19 +13550,19 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Case notifier migration contract sets no basic fields when the case has no fields"
+          "id": "Case notifier migration contract leaves basic fields undefined when the case has no fields"
         },
         {
           "lane": "editorUnit",
-          "id": "Case notifier migration contract leaves basic fields undefined when only unrelated fields are present"
+          "id": "Case notifier migration contract leaves basic fields undefined when the only tab contains an unrelated field"
         },
         {
           "lane": "editorUnit",
-          "id": "Case notifier migration contract sets case name and null location when only the name field exists"
+          "id": "Case notifier migration contract sets case name and a null location when only the case name field exists"
         },
         {
           "lane": "editorUnit",
-          "id": "Case notifier migration contract sets location and null case name when only location exists"
+          "id": "Case notifier migration contract sets location and a null case name when only the location field exists"
         }
       ],
       "entryPoints": [
@@ -19323,21 +19323,21 @@
             {
               "sourceScenario": "should use HttpService::get with correct url for create case",
               "coreIds": [
-                "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
+                "Notifier CasesService behavior selects the true ignore-warning event-trigger request for case type with Toolkit headers"
               ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should use HttpService::get with correct url for create event",
               "coreIds": [
-                "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
+                "Notifier CasesService behavior selects the true ignore-warning event-trigger request for existing case with Toolkit headers"
               ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should use HttpService::get with correct url for DRAFTS",
               "coreIds": [
-                "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
+                "Notifier CasesService behavior selects the true ignore-warning event-trigger request for draft case with Toolkit headers"
               ],
               "status": "mapped"
             },
@@ -19585,7 +19585,15 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Notifier CasesService behavior selects true ignore-warning event-trigger URLs with Toolkit request headers"
+          "id": "Notifier CasesService behavior selects the true ignore-warning event-trigger request for case type with Toolkit headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior selects the true ignore-warning event-trigger request for existing case with Toolkit headers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Notifier CasesService behavior selects the true ignore-warning event-trigger request for draft case with Toolkit headers"
         }
       ],
       "entryPoints": [

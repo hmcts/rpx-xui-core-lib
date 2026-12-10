@@ -171,7 +171,7 @@ describe('Notifier CasesService behavior', () => {
     ['case type', 'ExampleCase', undefined, `${apiUrl}/internal/case-types/ExampleCase/event-triggers/start?ignore-warning=true`, CasesService.V2_MEDIATYPE_START_CASE_TRIGGER],
     ['existing case', undefined, 'case-1', `${apiUrl}/internal/cases/case-1/event-triggers/start?ignore-warning=true`, CasesService.V2_MEDIATYPE_START_EVENT_TRIGGER],
     ['draft case', 'ExampleCase', 'DRAFT-1', `${apiUrl}/internal/drafts/DRAFT-1/event-trigger?ignore-warning=true`, CasesService.V2_MEDIATYPE_START_DRAFT_TRIGGER]
-  ])('selects the true ignore-warning event-trigger request for a %s with Toolkit headers', async (_kind, caseType, caseId, url, accept) => {
+  ])('selects the true ignore-warning event-trigger request for %s with Toolkit headers', async (_kind, caseType, caseId, url, accept) => {
     const { service, http } = createService();
     http.get.mockReturnValue(of({ headers: new HttpHeaders(), body: { id: 'start', wizard_pages: [] } }));
 

@@ -749,9 +749,24 @@ test('Toolkit CasesService and CaseNotifier inventories pin every source title, 
   }
   const notifierGroup = ledger.groups.find(item => item.id === 'toolkit-case-notifier-refresh-recovery');
   assert.ok(notifierGroup?.gaps.some(gap => /consuming application integration, package adoption, release approval and human acceptance remain open/.test(gap)));
+  const notifierSource = notifierGroup?.legacy.find(item => item.path === notifierPath);
+  assert.deepEqual(notifierSource?.caseMappings.map(mapping => mapping.coreIds[0]), [
+    'Case notifier migration contract refreshes the cached case and emits its basic fields',
+    'Case notifier migration contract leaves basic fields undefined when the case has no fields',
+    'Case notifier migration contract leaves basic fields undefined when the only tab contains an unrelated field',
+    'Case notifier migration contract refreshes the cached case and emits its basic fields',
+    'Case notifier migration contract sets case name and a null location when only the case name field exists',
+    'Case notifier migration contract sets location and a null case name when only the location field exists'
+  ]);
   const casesGroup = ledger.groups.find(item => item.id === 'toolkit-cases-service-parity');
   assert.ok(casesGroup?.gaps.some(gap => /getCaseViewV2 URL assertion/.test(gap)));
   assert.ok(casesGroup?.gaps.some(gap => /Consumer integration, package adoption, release approval and human acceptance remain open/.test(gap)));
+  const casesSource = casesGroup?.legacy.find(item => item.path === casesPath);
+  assert.deepEqual(casesSource?.caseMappings.slice(9, 12).map(mapping => mapping.coreIds[0]), [
+    'Notifier CasesService behavior selects the true ignore-warning event-trigger request for case type with Toolkit headers',
+    'Notifier CasesService behavior selects the true ignore-warning event-trigger request for existing case with Toolkit headers',
+    'Notifier CasesService behavior selects the true ignore-warning event-trigger request for draft case with Toolkit headers'
+  ]);
 });
 
 test('Toolkit case-edit-submit evidence includes the new Core contracts and keeps case-level parity open', () => {
