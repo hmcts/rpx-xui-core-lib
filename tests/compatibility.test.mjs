@@ -63,8 +63,8 @@ test('the Core Yarn resolution patches ws for the locked engine.io-client locato
   const lock = yaml.load(readFileSync(new URL('../yarn.lock', import.meta.url), 'utf8'));
   const engineIoClient = lock['engine.io-client@npm:~6.6.1'];
   assert.ok(engineIoClient?.resolution, 'Missing locked engine.io-client selection');
-  assert.equal(root.resolutions[`${engineIoClient.resolution}/ws`], '8.23.0');
-  assert.ok(Object.keys(lock).some(key => key.split(', ').includes('ws@npm:8.23.0')),
+  assert.equal(root.resolutions[`${engineIoClient.resolution}/ws`], '8.23.2');
+  assert.ok(Object.keys(lock).some(key => key.split(', ').includes('ws@npm:8.23.2')),
     'Missing patched ws lock entry');
 });
 
