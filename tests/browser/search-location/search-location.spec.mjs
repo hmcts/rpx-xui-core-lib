@@ -49,6 +49,31 @@ test('location server failure clears stale results', async ({page}) => {
   await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['London', 'Nobody']);
 });
 
+test('location cached lookup deduplicates matching site names and reuses one service request', async ({page}) => {
+  await page.goto('/search-location?cache=1');
+  const input = page.getByRole('combobox', { name: 'Cached location' });
+
+  await input.fill('london');
+  await expect(page.getByRole('option')).toHaveText(['Central London Hearing Centre']);
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await page.getByRole('button', { name: 'Add cached location' }).click();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('cached-selection').innerText())).toEqual([
+    { site_name: 'Central London Hearing Centre', epimms_id: 'london-1' },
+  ]);
+
+  await input.fill('manchester');
+  await expect(page.getByRole('option')).toHaveText(['Manchester Civil Justice Centre']);
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await page.getByRole('button', { name: 'Add cached location' }).click();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('cached-selection').innerText())).toEqual([
+    { site_name: 'Central London Hearing Centre', epimms_id: 'london-1' },
+    { site_name: 'Manchester Civil Justice Centre', epimms_id: 'manchester' },
+  ]);
+  await expect.poll(() => page.evaluate(() => window.locationHarness.cachedRequests())).toEqual(['IA']);
+});
+
 test('location search accepts punctuation, digits and Welsh characters and supports editing keys', async ({page}) => {
   await page.goto('/search-location?label=1');
   const search = page.getByRole('combobox', { name: 'Find a location' });

@@ -956,6 +956,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "location cached lookup deduplicates matching site names and reuses one service request",
+        "feature": "search-location",
+        "file": "tests/browser/search-location/search-location.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "a caller supplied label gives the location search an accessible name",
         "feature": "search-location",
         "file": "tests/browser/search-location/search-location.spec.mjs"

@@ -30877,11 +30877,12 @@
             {
               "sourceScenario": "location — cached lookup deduplicates matching site names and reuses one service request",
               "coreIds": [
+                "location cached lookup deduplicates matching site names and reuses one service request",
                 "service-code filtering excludes selected and duplicate locations",
                 "reference data shares one in-flight HTTP request across concurrent consumers"
               ],
-              "status": "partial",
-              "note": "Core has separate duplicate-filter and shared-request unit contracts; no rendered location journey proves this exact cache/deduplication sequence."
+              "status": "mapped",
+              "note": "The rendered SearchLocation component receives duplicate London site names from the data-access boundary, keeps one option, then returns Manchester from the same cached service-code request. The real RefDataService cache and component deduplication remain under test."
             }
           ]
         },
@@ -31201,6 +31202,15 @@
           "id": {
             "projectName": "chromium",
             "title": "location server failure clears stale results",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "location cached lookup deduplicates matching site names and reuses one service request",
             "feature": "search-location",
             "file": "tests/browser/search-location/search-location.spec.mjs"
           }

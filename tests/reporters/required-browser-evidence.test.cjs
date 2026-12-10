@@ -147,6 +147,7 @@ session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
 search-location|location empty results recover to a new keyboard selection
 search-location|location server failure clears stale results
+search-location|location cached lookup deduplicates matching site names and reuses one service request
 search-location|a caller supplied label gives the location search an accessible name
 search-location-accessibility-gap|unlabelled booking-style host exposes the existing accessible-name gap
 search-location|explicit labels preserve caller context and distinct input identifiers
