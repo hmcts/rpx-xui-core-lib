@@ -617,6 +617,7 @@ unitNames.push('search requires three characters and cancels previous in-flight 
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push('keyboard search presents and selects a location', 'a caller supplied label gives the location search an accessible name');
+addedBrowserJourneys.push('location empty results recover to a new keyboard selection', 'location server failure clears stale results');
 addedBrowserJourneys.push('address lookup recovers after an unavailable service and a later successful lookup');
 addedBrowserJourneys.push('unlabelled booking-style host exposes the existing accessible-name gap');
 addedBrowserJourneys.push('explicit labels preserve caller context and distinct input identifiers', 'changing, clearing and removing a supplied label updates the input name', 'synthetic Welsh responses update explicit names without replacing an external label');

@@ -944,6 +944,18 @@
       },
       {
         "projectName": "chromium",
+        "title": "location empty results recover to a new keyboard selection",
+        "feature": "search-location",
+        "file": "tests/browser/search-location/search-location.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "location server failure clears stale results",
+        "feature": "search-location",
+        "file": "tests/browser/search-location/search-location.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "a caller supplied label gives the location search an accessible name",
         "feature": "search-location",
         "file": "tests/browser/search-location/search-location.spec.mjs"

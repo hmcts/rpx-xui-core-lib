@@ -1505,11 +1505,18 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
 
   const locationKey = group.legacy[0].caseMappings.find(mapping => mapping.sourceScenario.startsWith('location — native digit keys'));
   assert.equal(locationKey.status, 'owner-gated-divergence');
+  const locationRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'location empty results recover to a new keyboard selection');
+  const locationFailure = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'location HTTP 500 clears stale results without exposing stale options');
+  assert.equal(locationRecovery.status, 'mapped');
+  assert.equal(locationFailure.status, 'mapped');
+  assert.ok(locationRecovery.coreIds.includes('location empty results recover to a new keyboard selection'));
+  assert.ok(locationFailure.coreIds.includes('location server failure clears stale results'));
   const workTypeEmptyRecovery = group.legacy[1].caseMappings.find(mapping => mapping.sourceScenario === 'work type empty results recover to a new keyboard selection');
   assert.equal(workTypeEmptyRecovery.status, 'mapped');
   assert.ok(workTypeEmptyRecovery.coreIds.includes('work-type empty results recover to a new keyboard selection'));
   assert.ok(group.gaps.some(gap => /Core accepts numeric SearchLocation input/.test(gap)));
   assert.ok(group.gaps.some(gap => /Rendered UI coverage remains incomplete/.test(gap)));
+  assert.ok(group.gaps.every(gap => !/location empty-to-success|location HTTP 500 stale-result clearing/.test(gap)));
 
   const newBrowserTitles = [
     'FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor',
@@ -1522,6 +1529,16 @@ test('CommonLib lookup browser sources map case-by-case without crossing transpo
     assert.ok(mapping.features.some(feature => feature.contracts.browser?.some(testCase => testCase.title === title && testCase.feature === 'task-lookups')));
     assert.ok(gate.includes(title));
     assert.ok(reporter.includes(`task-lookups|${title}`));
+  }
+  const locationBrowserTitles = [
+    'location empty results recover to a new keyboard selection',
+    'location server failure clears stale results'
+  ];
+  for (const title of locationBrowserTitles) {
+    assert.ok(inventory.browser.required.some(testCase => testCase.projectName === 'chromium' && testCase.title === title && testCase.file === 'tests/browser/search-location/search-location.spec.mjs'));
+    assert.ok(mapping.features.some(feature => feature.contracts.browser?.some(testCase => testCase.title === title && testCase.feature === 'search-location')));
+    assert.ok(gate.includes(title));
+    assert.ok(reporter.includes(`search-location|${title}`));
   }
 });
 

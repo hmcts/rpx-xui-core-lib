@@ -1555,6 +1555,16 @@
           },
           {
             "projectName": "chromium",
+            "title": "location empty results recover to a new keyboard selection",
+            "feature": "search-location"
+          },
+          {
+            "projectName": "chromium",
+            "title": "location server failure clears stale results",
+            "feature": "search-location"
+          },
+          {
+            "projectName": "chromium",
             "title": "a caller supplied label gives the location search an accessible name",
             "feature": "search-location"
           },

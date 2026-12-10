@@ -145,6 +145,8 @@ date-time-input|Toolkit mandatory date-time rejects an empty value and accepts a
 session-error|session error page shows default content and supports custom messages
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
+search-location|location empty results recover to a new keyboard selection
+search-location|location server failure clears stale results
 search-location|a caller supplied label gives the location search an accessible name
 search-location-accessibility-gap|unlabelled booking-style host exposes the existing accessible-name gap
 search-location|explicit labels preserve caller context and distinct input identifiers

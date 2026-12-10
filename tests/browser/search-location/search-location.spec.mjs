@@ -14,6 +14,41 @@ test('keyboard search presents and selects a location', async ({page}) => {
   await expect(page.getByTestId('selected-id')).toHaveText('1');
 });
 
+test('location empty results recover to a new keyboard selection', async ({page}) => {
+  await page.goto('/search-location?label=1&lookup-recovery=1');
+  const input = page.getByRole('combobox', {name:'Find a location'});
+  await input.fill('London');
+  await expect(page.getByRole('option', {name:'Central London Hearing Centre'})).toBeVisible();
+
+  await input.fill('Nobody');
+  await expect(page.getByRole('option', {name:'No results found'})).toBeVisible();
+  await expect(page.getByRole('option', {name:'Central London Hearing Centre'})).toHaveCount(0);
+
+  await input.fill('Manchester');
+  await expect(page.getByRole('option', {name:'Manchester Civil Justice Centre'})).toBeVisible();
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(page.getByTestId('selected')).toHaveText('Manchester Civil Justice Centre');
+  await expect(page.getByTestId('selected-id')).toHaveText('manchester');
+  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => ({ serviceIds: request.serviceIds, locationType: request.locationType, searchTerm: request.searchTerm })))).toEqual([
+    { serviceIds: 'SSCS,IA', locationType: 'case-management', searchTerm: 'London' },
+    { serviceIds: 'SSCS,IA', locationType: 'case-management', searchTerm: 'Nobody' },
+    { serviceIds: 'SSCS,IA', locationType: 'case-management', searchTerm: 'Manchester' }
+  ]);
+});
+
+test('location server failure clears stale results', async ({page}) => {
+  await page.goto('/search-location?label=1&lookup-recovery=1&lookup-failure=1');
+  const input = page.getByRole('combobox', {name:'Find a location'});
+  await input.fill('London');
+  await expect(page.getByRole('option', {name:'Central London Hearing Centre'})).toBeVisible();
+
+  await input.fill('Nobody');
+  await expect(page.getByRole('option', {name:'Central London Hearing Centre'})).toHaveCount(0);
+  await expect(page.getByRole('option', {name:'No results found'})).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['London', 'Nobody']);
+});
+
 test('location search accepts punctuation, digits and Welsh characters and supports editing keys', async ({page}) => {
   await page.goto('/search-location?label=1');
   const search = page.getByRole('combobox', { name: 'Find a location' });

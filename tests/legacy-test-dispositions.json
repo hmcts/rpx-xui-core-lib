@@ -30909,18 +30909,20 @@
               "sourceScenario": "location empty results recover to a new keyboard selection",
               "coreIds": [
                 "service lookup handles empty search and filters by configured property",
-                "keyboard search presents and selects a location"
+                "keyboard search presents and selects a location",
+                "location empty results recover to a new keyboard selection"
               ],
-              "status": "partial",
-              "note": "Core verifies empty lookup filtering and successful rendered keyboard selection separately; an empty-to-success rendered recovery journey is not mapped."
+              "status": "mapped",
+              "note": "The browser journey follows London results with an empty Nobody response into Manchester results, verifies each request parameter, and keyboard-selects the recovered location."
             },
             {
               "sourceScenario": "location HTTP 500 clears stale results without exposing stale options",
               "coreIds": [
-                "lookup failure emits null and selection retains object identity"
+                "lookup failure emits null and selection retains object identity",
+                "location server failure clears stale results"
               ],
-              "status": "partial",
-              "note": "Native service failure is covered, but the gallery has no browser-level HTTP 500/stale-options contract for SearchLocation."
+              "status": "mapped",
+              "note": "The browser journey first renders London results, then returns a controlled service error for Nobody and verifies neither stale options nor a false no-results option remain."
             },
             {
               "sourceScenario": "venue filters selected, duplicate and nameless records, then recovers from empty results",
@@ -31154,6 +31156,24 @@
             "feature": "task-lookups",
             "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "location empty results recover to a new keyboard selection",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "location server failure clears stale results",
+            "feature": "search-location",
+            "file": "tests/browser/search-location/search-location.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -31185,7 +31205,7 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Core accepts numeric SearchLocation input for postcode searches, unlike the pinned CommonLib key guard; owner acceptance for this intentional behavior difference is pending.",
-        "Rendered UI coverage remains incomplete for the source location empty-to-success recovery and HTTP 500 stale-result clearing, plus venue nameless-result and empty-result recovery.",
+        "Rendered UI coverage remains incomplete for venue nameless-result and empty-result recovery.",
         "The rendered lookup tests use synthetic component providers; TaskService/ReferenceData transport tests use separate service-level evidence and do not establish a live endpoint, package install, or consuming-application request path.",
         "Consumer imports, application route/form integration, backend behavior and human accessibility acceptance remain separate gates."
       ]
