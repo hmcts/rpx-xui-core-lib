@@ -178,6 +178,7 @@ checkbox-list|checkbox list instances keep labels and selections independent
 checkbox-list|checkbox list supports keyboard selection and select-all transitions
 find-person|new input suppresses stale response and keyboard selection keeps latest person
 find-person|resumed typing clears the selected person while retaining selection history
+find-person|empty search preserves typed text and shows parent validation without selecting a person
 find-person|a default lookup and explicitly identified instances keep input and description ids unique
 find-person|one default and two explicitly identified instances expose only their own live descriptions
 find-person|visible group error marks the input invalid even when not submitted
