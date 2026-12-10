@@ -6742,6 +6742,16 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Toolkit CaseHeader standalone rendering",
+      "contracts": {
+        "editorUnit": [
+          "CaseHeader standalone rendering parity renders the formatted case reference when title display is empty",
+          "CaseHeader standalone rendering parity creates the standalone CaseHeader component",
+          "CaseHeader standalone rendering parity passes the configured title display to the label field"
+        ]
+      }
     }
   ],
   "suiteGroups": [

@@ -6179,7 +6179,10 @@
       "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
       "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
       "CommonLib TabComponent migration contract forwards the selected tab change event unchanged",
-      "UserDetails component migration contract forwards the exact original user once from each rendered action"
+      "UserDetails component migration contract forwards the exact original user once from each rendered action",
+      "CaseHeader standalone rendering parity renders the formatted case reference when title display is empty",
+      "CaseHeader standalone rendering parity creates the standalone CaseHeader component",
+      "CaseHeader standalone rendering parity passes the configured title display to the label field"
     ]
   },
   "cookieBannerUnit": {

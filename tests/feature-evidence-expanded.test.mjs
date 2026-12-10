@@ -598,3 +598,39 @@ test('Toolkit case creation pins all active source scenarios to the rendered Cor
   assert.ok(group?.core.every(item => inventory.editorDrivers.required.some(required =>
     required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
 });
+
+test('Toolkit presentation batch pins all five source specs and links current Core behavior contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  /** @type {Array<[string, string, number]>} */
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/components/banners/alert/alert-icon-class.pipe.spec.ts', 'e018cfd84a41f17feeb63a199ce229f0e1add51689fc900b16e555fca2d5b489', 2],
+    ['projects/ccd-case-ui-toolkit/src/lib/components/banners/notification-banner/notification-banner.component.spec.ts', '768fc9a7c6fad60e402c6b3443ee6376e10414008a4390c9d90812decdfb3a1a', 5],
+    ['projects/ccd-case-ui-toolkit/src/lib/components/header/header-bar/header-bar.component.spec.ts', '78d34fd3c1d50ca95b80d21337063e4881ffd35a2fdc3b4273f88d4c63085b08', 2],
+    ['projects/ccd-case-ui-toolkit/src/lib/components/tabs/tabs.component.spec.ts', '9867880a415c85b93e3008629be27d0c05ec805de31055644fb30fdd1b07f1d7', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-header/case-header.component.spec.ts', '9d19007366b209f7b972c362bf4a804631b98f34c01cbb2684abd0d0c843b806', 3]
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-presentation-components-parity');
+  for (const [path, sourceSpecSha256, active] of expected) {
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const crosswalk = group?.legacy.find(item => item.path === path);
+    assert.equal(source?.disposition, 'mapped', path);
+    assert.equal(source?.sourceSpecSha256, sourceSpecSha256, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(crosswalk?.sourceSpecSha256, sourceSpecSha256, path);
+    assert.deepEqual(crosswalk?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.scenarios.length, active, `${path}: every active source case is named`);
+    assert.deepEqual(crosswalk?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: every source case has a mapping`);
+    for (const mappingCase of crosswalk?.caseMappings ?? []) {
+      assert.ok(mappingCase.coreIds.length > 0, `${path}/${mappingCase.sourceScenario}: Core evidence is required`);
+      for (const coreId of mappingCase.coreIds) {
+        const matches = (left, right) => typeof left === 'object' && typeof right === 'object' ? Object.keys(right).every(key => left[key] === right[key]) : left === right;
+        const contract = group?.core.find(item => matches(item.id, coreId));
+        assert.ok(contract, `${path}/${mappingCase.sourceScenario}: ${JSON.stringify(coreId)} is listed in the parity group`);
+        assert.ok(inventory[contract.lane]?.required.some(item => matches(item.id ?? item, coreId)), `${path}/${mappingCase.sourceScenario}: ${JSON.stringify(coreId)} is required in ${contract.lane}`);
+      }
+    }
+  }
+  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 15);
+  assert.ok(group?.gaps.some(gap => /label-field Markdown/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /human acceptance/.test(gap)));
+});
