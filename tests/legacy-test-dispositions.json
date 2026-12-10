@@ -26461,18 +26461,18 @@
             {
               "sourceScenario": "should sort all documents by upload timestamp ASC and leave folders in the same position",
               "coreIds": [
-                "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+                "Document tree migration contract sorts Toolkit-formatted upload dates recursively in both directions and retains folder positions"
               ],
-              "status": "partial",
-              "note": "Core tests recursively sort in both directions but uses missing values in the same fixture rather than this source's complete-date-only fixture."
+              "status": "mapped",
+              "note": "Core sorts the pinned `dd MMM yyyy` timestamps recursively, retains folder slots, and leaves empty timestamps at the end."
             },
             {
               "sourceScenario": "should sort all documents by upload timestamp DESC and leave folders in the same position",
               "coreIds": [
-                "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+                "Document tree migration contract sorts Toolkit-formatted upload dates recursively in both directions and retains folder positions"
               ],
-              "status": "partial",
-              "note": "Core tests recursively sort in both directions but uses missing values in the same fixture rather than this source's complete-date-only fixture."
+              "status": "mapped",
+              "note": "Core sorts the pinned `dd MMM yyyy` timestamps recursively, retains folder slots, and leaves empty timestamps at the end."
             },
             {
               "sourceScenario": "should sort all documents by upload timestamp ASC and leave folders in the same position and null documents appear at bottom",
@@ -26537,6 +26537,10 @@
         {
           "lane": "editorUnit",
           "id": "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document tree migration contract sorts Toolkit-formatted upload dates recursively in both directions and retains folder positions"
         }
       ],
       "entryPoints": [

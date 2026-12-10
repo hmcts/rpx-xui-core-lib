@@ -54,6 +54,35 @@ describe('Document tree migration contract', () => {
     expect(root.children!.map(node => node.name)).toEqual(['Folder', 'recent.pdf', 'old.pdf', 'missing.pdf']);
     expect(folder.children!.map(node => node.name)).toEqual(['nested-recent.pdf', 'nested-old.pdf', 'nested-missing.pdf']);
   });
+
+  it('sorts Toolkit-formatted upload dates recursively in both directions and retains folder positions', () => {
+    const document = (name: string, upload_timestamp: string) => Object.assign(new DocumentTreeNode(), {
+      name, type: DocumentTreeNodeType.DOCUMENT, upload_timestamp
+    });
+    const categoryB = Object.assign(new DocumentTreeNode(), {
+      name: 'Category B', type: DocumentTreeNodeType.FOLDER,
+      children: [document('Document E', '11 Jun 2023'), document('Document G', ''), document('Document F', '12 Mar 2023')]
+    });
+    const categoryD = Object.assign(new DocumentTreeNode(), {
+      name: 'Category D', type: DocumentTreeNodeType.FOLDER,
+      children: [document('Document J', '18 Dec 2022'), document('Document I', '28 Jul 2022'), document('Document H', ''), document('Document K', '23 Aug 2022')]
+    });
+    const categoryC = Object.assign(new DocumentTreeNode(), { name: 'Category C', type: DocumentTreeNodeType.FOLDER });
+    const root = Object.assign(new DocumentTreeNode(), {
+      name: 'Category A', type: DocumentTreeNodeType.FOLDER,
+      children: [categoryB, categoryD, categoryC, document('Document C', ''), document('Document B', '12 Jan 2023'), document('Document A', '17 Feb 2023'), document('Document D', '16 Jan 2023')]
+    });
+
+    root.sortChildrenAscending(CaseFileViewSortColumns.DOCUMENT_UPLOAD_TIMESTAMP, SortOrder.ASCENDING);
+    expect(root.children!.map(node => node.name)).toEqual(['Category B', 'Category D', 'Category C', 'Document B', 'Document D', 'Document A', 'Document C']);
+    expect(categoryB.children!.map(node => node.name)).toEqual(['Document F', 'Document E', 'Document G']);
+    expect(categoryD.children!.map(node => node.name)).toEqual(['Document I', 'Document K', 'Document J', 'Document H']);
+
+    root.sortChildrenDescending(CaseFileViewSortColumns.DOCUMENT_UPLOAD_TIMESTAMP, SortOrder.DESCENDING);
+    expect(root.children!.map(node => node.name)).toEqual(['Category B', 'Category D', 'Category C', 'Document A', 'Document D', 'Document B', 'Document C']);
+    expect(categoryB.children!.map(node => node.name)).toEqual(['Document E', 'Document F', 'Document G']);
+    expect(categoryD.children!.map(node => node.name)).toEqual(['Document J', 'Document K', 'Document I', 'Document H']);
+  });
 });
 
 describe('Document type migration contract', () => {

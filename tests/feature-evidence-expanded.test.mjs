@@ -1758,7 +1758,9 @@ test('Toolkit document lifecycle crosswalk records exact sources including CaseF
 
   const tree = ledger.groups.find(item => item.id === 'toolkit-case-file-tree-selection-sort')
     ?.legacy.find(item => item.path === expected[4].path);
-  assert.deepEqual(tree?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), [
+  assert.deepEqual(tree?.caseMappings.filter(item => item.status === 'partial').map(item => item.sourceScenario), []);
+  assert.deepEqual(tree?.caseMappings.filter(item => item.status === 'mapped' && item.coreIds.includes(
+    'Document tree migration contract sorts Toolkit-formatted upload dates recursively in both directions and retains folder positions')).map(item => item.sourceScenario), [
     'should sort all documents by upload timestamp ASC and leave folders in the same position',
     'should sort all documents by upload timestamp DESC and leave folders in the same position'
   ]);

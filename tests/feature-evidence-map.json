@@ -2480,6 +2480,7 @@
           "Document tree migration contract flattens a leaf and nested folders even when children are absent",
           "Document tree migration contract sorts document children recursively and retains document counts",
           "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last",
+          "Document tree migration contract sorts Toolkit-formatted upload dates recursively in both directions and retains folder positions",
           "CaseFileViewService public migration contract creates the public case file view service",
           "CaseFileViewService public migration contract retrieves categories and documents from the configured case URL",
           "CaseFileViewService public migration contract returns null without a request when the category URL is not configured",
