@@ -4115,6 +4115,29 @@
             "should create",
             "should have h1 component when its a page heading",
             "should have no h1 component when its a page heading is false"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "fieldset exposes its legend, hint and projected content"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have h1 component when its a page heading",
+              "coreIds": [
+                "fieldset exposes its legend, hint and projected content"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have no h1 component when its a page heading is false",
+              "coreIds": [
+                "fieldset exposes its legend, hint and projected content"
+              ],
+              "status": "mapped"
+            }
           ]
         },
         {
@@ -4129,6 +4152,30 @@
             "should create",
             "should have the error element",
             "should have the error messages"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "both validation messages contribute to the accessible description"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have the error element",
+              "coreIds": [
+                "two errors have one unique described-by target",
+                "both validation messages contribute to the accessible description"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have the error messages",
+              "coreIds": [
+                "both validation messages contribute to the accessible description"
+              ],
+              "status": "mapped"
+            }
           ]
         },
         {
@@ -4142,6 +4189,22 @@
           "scenarios": [
             "should create",
             "should have input element"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "GOV.UK input connects its label and hint and updates the reactive form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have input element",
+              "coreIds": [
+                "GOV.UK input connects its label and hint and updates the reactive form"
+              ],
+              "status": "mapped"
+            }
           ]
         }
       ],
@@ -4177,19 +4240,25 @@
             "title": "GOV.UK input connects its label and hint and updates the reactive form",
             "file": "tests/browser/gov-input/gov-input.spec.mjs"
           }
+        },
+        {
+          "lane": "package",
+          "id": "package.gov-controls-graphs"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/gov-date",
-        "@hmcts/rpx-xui-core-lib/ui/gov-input"
+        "@hmcts/rpx-xui-core-lib/ui/gov-input",
+        "@hmcts/rpx-xui-core-lib/ui/form-group"
       ],
       "disposition": "redesign",
-      "rationale": "The rendered fieldset test checks the heading in both states. The real input test renders and edits the control. The error test renders both supplied messages with isInvalid false and preserves one unique described-by target when the field is invalid. Core intentionally exposes one error target instead of repeating the legacy ID on each message.",
+      "rationale": "The rendered fieldset test checks the heading in both states. The real input test renders and edits the control. The error test renders both supplied messages with isInvalid false and preserves one unique described-by target when the field is invalid. Core intentionally exposes one error target instead of repeating the legacy ID on each message. The public ui/form-group entry also has direct packed browser-graph and type-resolution coverage in the package checks.",
       "evidence": [
         "tests/browser/gov-date/gov-date.spec.mjs",
         "tests/browser/gov-input/gov-input.spec.mjs",
         "apps/test-host/gov-input.ts",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "tests/package/verify-package.mjs"
       ],
       "owner": {
         "role": "CommonLib GOV.UK controls maintainer and SDET",
@@ -4238,6 +4307,171 @@
             "EXUI-5357 D8 stops invoking the day validator after the fixture is destroyed",
             "EXUI-5357 D9 keeps month-onlySelf edits local until the parent is explicitly updated",
             "EXUI-5357 D10 keeps year-onlySelf edits local until the parent is explicitly updated"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "coreIds": [
+                "date updates validation as month and year change"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should have input for day, month and year elements",
+              "coreIds": [
+                "date updates validation as month and year change"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set the label and hint text correctly",
+              "coreIds": [
+                "date errors describe the correct fieldset without duplicate or missing targets"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation for a valid date",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not pass validation for an invalid date",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not pass validation for an invalid date with decimal place",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the day is blank (empty string)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the month is blank (null)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the year is blank (null)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation if the date is optional and day, month, and year are all empty (month is undefined)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation if the date is optional and day, month, and year are all empty (month is null)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should pass validation if the date is optional and day, month, and year are all empty (month is empty string)",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should fail validation if the date is optional but day, month, or year are not empty",
+              "coreIds": [
+                "date preserves legacy required and optional empty-value validation",
+                "optional date accepts all empty parts but rejects an incomplete date"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D1 invalidates and restores the parent after editing only the month",
+              "coreIds": [
+                "GovUkDate month edits emit parent status and value changes without day value events",
+                "date updates validation as month and year change"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D2 revalidates leap days across alternating year and month edits",
+              "coreIds": [
+                "GovUkDate revalidates leap days across alternating year and month edits"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D3 validates normal day month year entry and keeps partial required dates invalid",
+              "coreIds": [
+                "GovUkDate validates complete entry and keeps partial required dates invalid"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D4 revalidates a date seeded before initialization after sibling edits",
+              "coreIds": [
+                "GovUkDate revalidates values seeded before initialization after sibling edits"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D5 validates direct day corrections without a sibling edit",
+              "coreIds": [
+                "GovUkDate direct day corrections revalidate without sibling edits"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D6 restores optional validity when clearing day month then year",
+              "coreIds": [
+                "GovUkDate optional fields regain validity after clearing day, month and year"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D7 emits parent status changes without false unchanged-day value events",
+              "coreIds": [
+                "GovUkDate month edits emit parent status and value changes without day value events"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D8 stops invoking the day validator after the fixture is destroyed",
+              "coreIds": [
+                "date revalidates on month and year changes and stops after destruction"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D9 keeps month-onlySelf edits local until the parent is explicitly updated",
+              "coreIds": [
+                "GovUkDate month onlySelf edits remain local until the parent is updated"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "EXUI-5357 D10 keeps year-onlySelf edits local until the parent is explicitly updated",
+              "coreIds": [
+                "GovUkDate year onlySelf edits remain local until the parent is updated"
+              ],
+              "status": "mapped"
+            }
           ]
         }
       ],
@@ -4305,6 +4539,14 @@
         {
           "lane": "unit",
           "id": "GovUkDate year onlySelf edits remain local until the parent is updated"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "optional date accepts all empty parts but rejects an incomplete date",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
