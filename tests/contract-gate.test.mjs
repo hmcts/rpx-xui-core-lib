@@ -928,6 +928,7 @@ const filterFeatureContracts = [
       "FindService exposes the service label, native disabling, Add and the Select All display tag",
       "single service selection commits immediately and keeps its text on submission",
       "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+      "FindLocation parent clears unmatched draft on submit while retaining committed selection",
       "Staff Admin lookup uses service option objects and displays venue names, then resets on submission",
       "single location selection keeps its committed text on submission",
       "service selection filters mixed case and adds the keyboard-selected service",

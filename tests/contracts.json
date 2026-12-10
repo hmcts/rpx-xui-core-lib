@@ -1856,6 +1856,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "FindLocation parent clears unmatched draft on submit while retaining committed selection",
+        "feature": "filter-renderers",
+        "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "Staff Admin lookup uses service option objects and displays venue names, then resets on submission",
         "feature": "filter-renderers",
         "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"

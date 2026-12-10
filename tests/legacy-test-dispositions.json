@@ -30973,11 +30973,12 @@
             {
               "sourceScenario": "location multi — submission clears unmatched search text while preserving committed values",
               "coreIds": [
+                "FindLocation parent clears unmatched draft on submit while retaining committed selection",
                 "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
                 "location selection commits via Add, removes by ID without a search event and resets on submission"
               ],
-              "status": "partial",
-              "note": "Current browser and native contracts cover selection and reset, but not clearing an unmatched draft while preserving a committed multi-value selection in one rendered journey."
+              "status": "mapped",
+              "note": "The rendered FindLocation parent commits Court Alpha, starts an unmatched draft, dismisses the active autocomplete, then submits and verifies the draft clears while the committed form value and tag remain."
             },
             {
               "sourceScenario": "work type multi — submission clears unmatched search text while preserving committed values",
@@ -31014,6 +31015,15 @@
           "id": {
             "projectName": "chromium",
             "title": "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+            "feature": "filter-renderers",
+            "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindLocation parent clears unmatched draft on submit while retaining committed selection",
             "feature": "filter-renderers",
             "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
           }

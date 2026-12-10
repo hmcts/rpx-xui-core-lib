@@ -296,6 +296,7 @@ filter-renderers|SearchService binds native disabled, two-way terms, visibility,
 filter-renderers|FindService exposes the service label, native disabling, Add and the Select All display tag
 filter-renderers|single service selection commits immediately and keeps its text on submission
 filter-renderers|Work Allocation lookup uses scalar and positional codes with booking context, then clears every location
+filter-renderers|FindLocation parent clears unmatched draft on submit while retaining committed selection
 filter-renderers|Staff Admin lookup uses service option objects and displays venue names, then resets on submission
 filter-renderers|single location selection keeps its committed text on submission
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
