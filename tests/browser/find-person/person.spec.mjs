@@ -25,6 +25,28 @@ test('new input suppresses stale response and keyboard selection keeps latest pe
   await expect(page.getByRole('option', { name:'Late' })).toHaveCount(0);
 });
 
+test('resumed typing clears the selected person while retaining selection history', async ({ page }) => {
+  await page.goto('/find-person?judicial');
+  const input = page.locator('#inputSelectPersonfirst');
+  const alex = { id: 'demo-judge', name: 'Alex Taylor', fullName: 'Judge Alex Taylor', email: 'alex@example.test', domain: 'Judicial' };
+
+  await input.fill('Alex');
+  await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
+  await page.evaluate(person => window.personHarness.answer(0, [person]), alex);
+  await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toBeVisible();
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-person').innerText())).toEqual(alex);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([alex]);
+
+  await input.fill('Al');
+  await expect.poll(() => input.inputValue()).toBe('Al');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-person').innerText())).toBeNull();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([alex]);
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
+});
+
 test('a default lookup and explicitly identified instances keep input and description ids unique', async ({ page }) => {
   await page.goto('/find-person');
   await expect(page.locator('#inputSelectPersonfirst')).toHaveAccessibleName('select a person');

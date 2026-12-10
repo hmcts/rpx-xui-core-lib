@@ -1222,7 +1222,8 @@ unitNames.push(...[
 addedBrowserJourneys.push(...[
   "judge lookup retains unselected text during parent validation and clears on reset",
   "venue lookup retains unselected text during parent validation and clears on reset",
-  "judicial lookup clears the selected control with the keyboard and retains selection history"
+  "judicial lookup clears the selected control with the keyboard and retains selection history",
+  "resumed typing clears the selected person while retaining selection history"
 ]);
 
 unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);

@@ -1118,6 +1118,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "resumed typing clears the selected person while retaining selection history",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "a default lookup and explicitly identified instances keep input and description ids unique",
         "feature": "find-person",
         "file": "tests/browser/find-person/person.spec.mjs"

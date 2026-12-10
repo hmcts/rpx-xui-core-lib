@@ -362,11 +362,13 @@ test('CommonLib FindPerson source inventory distinguishes split coverage from re
   assert.deepEqual(source?.scenarios, scenarios);
   assert.deepEqual(mappings.map(item => item.sourceScenario), scenarios);
   assert.equal(mappings.filter(item => item.status === 'unmapped').length, 0);
-  assert.equal(mappings.find(item => item.sourceScenario === scenarios[6])?.status, 'partial');
+  assert.equal(mappings.find(item => item.sourceScenario === scenarios[6])?.status, 'mapped');
   assert.equal(mappings.find(item => item.sourceScenario === scenarios[7])?.status, 'mapped');
+  assert.ok(group?.core.some(item => item.lane === 'browser' && item.id?.title === 'resumed typing clears the selected person while retaining selection history'));
   assert.ok(group?.core.some(item => item.lane === 'browser' && item.id?.title === 'judicial lookup clears the selected control with the keyboard and retains selection history'));
-  assert.ok(group?.gaps.some(gap => /resumed-typing case remains partial/i.test(gap)));
+  assert.ok(group?.gaps.every(gap => !/resumed-typing case remains partial/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /Consumer integration and human acceptance/.test(gap)));
+  assert.ok(inventory.browser.required.some(item => item.title === 'resumed typing clears the selected person while retaining selection history'));
   assert.ok(inventory.browser.required.some(item => item.title === 'judicial lookup clears the selected control with the keyboard and retains selection history'));
 });
 

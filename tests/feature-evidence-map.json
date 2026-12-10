@@ -1930,6 +1930,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "resumed typing clears the selected person while retaining selection history",
+            "feature": "find-person"
+          },
+          {
+            "projectName": "chromium",
             "title": "one default and two explicitly identified instances expose only their own live descriptions",
             "feature": "find-person"
           },

@@ -1,3 +1,4 @@
+import { JsonPipe } from '@angular/common';
 import { Component, importProvidersFrom } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -6,11 +7,12 @@ import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core
 import { FindAPersonService, FindPersonModule, Person, PersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 const pending: Subject<Person[]>[] = [];
+const judicialMode = new URLSearchParams(window.location.search).has('judicial');
 declare global { interface Window { personHarness: { count(): number; answer(index: number, people: Person[]): void } } }
 window.personHarness = { count: () => pending.length, answer: (index, people) => pending[index].next(people) };
 @Component({
   selector: 'core-find-person-host',
-  imports: [FindPersonModule],
+  imports: [JsonPipe, FindPersonModule],
   template: `@if (remountMode) {
     <main><h1>Find person remount compatibility</h1>
       @if (showPrior) { <xuilib-find-person title="Previous picker" [findPersonGroup]="prior"></xuilib-find-person> }
@@ -33,6 +35,8 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
     <button type="button" (click)="clearErrors()">Clear errors</button>
     <button type="button" (click)="hint = ''">Hide hints</button>
     <p data-testid="selected">{{selected}}</p>
+    <pre data-testid="selected-person">{{selectedPerson | json}}</pre>
+    <pre data-testid="selected-history">{{selectedHistory | json}}</pre>
   </main> }`
 })
 class FindPersonGallery {
@@ -53,13 +57,21 @@ class FindPersonGallery {
   markErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors({ error: "Example error" }); }
   clearErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null); }
   focusLegacyPersonField() { document.getElementById('inputSelectPerson')?.focus(); }
-  readonly role = PersonRole.ADMIN;
+  readonly role = judicialMode ? PersonRole.JUDICIAL : PersonRole.ADMIN;
   selected = '';
-  select(person: Person | null) { this.selected = person?.name ?? ''; }
+  selectedPerson: Person | null = null;
+  selectedHistory: Person[] = [];
+  select(person: Person | null) {
+    this.selected = person?.name ?? '';
+    this.selectedPerson = person;
+    if (person) this.selectedHistory.push(person);
+  }
 }
 export function startFindPersonGallery() {
+  const request = () => { const result = new Subject<Person[]>(); pending.push(result); return result; };
+  const ignore = () => of([]);
   return bootstrapApplication(FindPersonGallery, { providers: [
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
-    {provide:FindAPersonService, useValue:{find:() => of([]), findCaseworkers:() => { const result = new Subject<Person[]>(); pending.push(result); return result; }}}
+    {provide:FindAPersonService, useValue:{find:judicialMode ? request : ignore, findCaseworkers:judicialMode ? ignore : request}}
   ] });
 }
