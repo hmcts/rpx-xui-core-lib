@@ -519,6 +519,48 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 
+test('Toolkit Case Edit support inventory maps all 30 pinned scenarios to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-support-parity');
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-access-utils/index.spec.ts', '29e33bb4245214d450a68b7eeec935e5d73d6b0812cba9a22e10916aba5e26e8', 16],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-utils/case-edit.utils.spec.ts', '86ab8fe859c232f5bcd03aca8d5e79de2474737a8a20929ee1334cee4dc9f4bf', 10],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/domain/wizard-page.model.spec.ts', 'd3c7018b289e5b01e84ca342885743519155ac87725bc948ac30da4f436963b3', 3],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/wizard-factory.service.spec.ts', '8780a01c880a8473c162f1a4bc7b6e2f8471e06876668af5fc488e439a33b3e1', 1]
+  ];
+  assert.ok(group);
+  assert.equal(group.legacy.length, expected.length);
+  let mappedCount = 0;
+  for (const [path, hash, active] of expected) {
+    const inventoryRecord = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group.legacy.find(item => item.path === path);
+    assert.equal(inventoryRecord?.disposition, 'mapped', path);
+    assert.equal(inventoryRecord?.sourceSpecSha256, hash, path);
+    assert.deepEqual(inventoryRecord?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.sourceSpecSha256, hash, path);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, path);
+    assert.equal(source?.scenarios.length, active, `${path}: source scenarios inventoried`);
+    assert.equal(source?.caseMappings.length, active, `${path}: case mappings inventoried`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: mappings preserve source scenario order`);
+    mappedCount += source?.caseMappings.length ?? 0;
+    for (const mapping of source?.caseMappings ?? []) {
+      assert.equal(mapping.status, 'mapped', `${path}: ${mapping.sourceScenario}`);
+      assert.ok(mapping.coreIds.length > 0, `${path}: ${mapping.sourceScenario} has a Core contract`);
+      for (const id of mapping.coreIds) assert.ok(group.core.some(contract => contract.lane === 'editorUnit' && contract.id === id), `${path}: unknown group contract ${id}`);
+    }
+  }
+  assert.equal(mappedCount, 30);
+  assert.equal(group.core.length, 30);
+  for (const contract of group.core) {
+    assert.ok(contracts.editorUnit.required.includes(contract.id), `not required: ${contract.id}`);
+    assert.ok(requiredSpecs.includes(contract.id), `not registered in editor required specs: ${contract.id}`);
+  }
+  assert.ok(group.gaps.some(gap => /only beginTime/.test(gap)));
+  assert.ok(group.gaps.some(gap => /consumer wiring/.test(gap)));
+});
+
 test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts and active counts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

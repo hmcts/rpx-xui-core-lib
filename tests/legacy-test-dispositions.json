@@ -1037,8 +1037,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-access-utils/index.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 16 active source scenarios map to direct Core unit assertions for role-category mapping, keyword membership, access role names and payload begin time. The source contains two semantically duplicate caseworker mapping assertions; both remain represented without claiming distinct behavior coverage.",
+          "sourceSpecSha256": "29e33bb4245214d450a68b7eeec935e5d73d6b0812cba9a22e10916aba5e26e8",
+          "caseInventory": { "active": 16, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-create/case-create.component.spec.ts",
@@ -1070,8 +1072,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-utils/case-edit.utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All ten active source scenarios map to direct Core unit assertions for undefined, empty, ASCII, pound-sign and Unicode encoding, entity decoding, and client-context task removal. Existing event-completion coverage is retained and is not counted as an additional source mapping.",
+          "sourceSpecSha256": "86ab8fe859c232f5bcd03aca8d5e79de2474737a8a20929ee1334cee4dc9f4bf",
+          "caseInventory": { "active": 10, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit.spec.ts",
@@ -1105,8 +1109,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/domain/wizard-page.model.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All three active source scenarios map to direct Core unit assertions for multicolumn detection and first/second-column field selection, including unset column defaults.",
+          "sourceSpecSha256": "d3c7018b289e5b01e84ca342885743519155ac87725bc948ac30da4f436963b3",
+          "caseInventory": { "active": 3, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/domain/wizard.model.spec.ts",
@@ -1169,8 +1175,10 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/wizard-factory.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The single active source scenario maps to a direct Core unit assertion that the factory-created wizard returns both original page objects by ID.",
+          "sourceSpecSha256": "8780a01c880a8473c162f1a4bc7b6e2f8471e06876668af5fc488e439a33b3e1",
+          "caseInventory": { "active": 1, "skipped": 0 }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/wizard-page-field-to-case-field.mapper.spec.ts",
@@ -17722,7 +17730,164 @@
         "Toolkit owner review, consumer adoption, release, and human acceptance remain open."
       ]
     },
-                            {
+    {
+      "id": "toolkit-case-edit-support-parity",
+      "family": "toolkit",
+      "contract": "Case-edit support utilities map access roles, encode and decode client-context text, select wizard columns, and create a wizard from event pages.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-access-utils/index.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "29e33bb4245214d450a68b7eeec935e5d73d6b0812cba9a22e10916aba5e26e8",
+          "caseInventory": { "active": 16, "skipped": 0 },
+          "scenarios": [
+            "should return a role category when role category is present",
+            "should return a role category when role category is not present",
+            "should return LEGAL_OPERATIONS as default",
+            "should return ADMIN as response",
+            "should return CITIZEN as response",
+            "should return CTSC as response",
+            "should return multiple categories as response",
+            "should return true when role exists",
+            "should return false",
+            "should return judicial role name",
+            "should return citizen role name",
+            "should return professional role name",
+            "should return legal-ops role name",
+            "should return admin role name",
+            "should return ctsc role name",
+            "should render payload"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            { "sourceScenario": "should return a role category when role category is present", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils maps caseworker role categories"], "status": "mapped" },
+            { "sourceScenario": "should return a role category when role category is not present", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils maps solicitor role categories"], "status": "mapped" },
+            { "sourceScenario": "should return LEGAL_OPERATIONS as default", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils retains the legal operations default mapping"], "status": "mapped" },
+            { "sourceScenario": "should return ADMIN as response", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils maps admin and caseworker categories together"], "status": "mapped" },
+            { "sourceScenario": "should return CITIZEN as response", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils maps citizen role categories"], "status": "mapped" },
+            { "sourceScenario": "should return CTSC as response", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils maps CTSC role categories"], "status": "mapped" },
+            { "sourceScenario": "should return multiple categories as response", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils maps multiple role categories in source order"], "status": "mapped" },
+            { "sourceScenario": "should return true when role exists", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils detects a role keyword that is present"], "status": "mapped" },
+            { "sourceScenario": "should return false", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils returns false when a role keyword is absent"], "status": "mapped" },
+            { "sourceScenario": "should return judicial role name", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils creates the judicial access role name"], "status": "mapped" },
+            { "sourceScenario": "should return citizen role name", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils creates the citizen access role name"], "status": "mapped" },
+            { "sourceScenario": "should return professional role name", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils creates the professional access role name"], "status": "mapped" },
+            { "sourceScenario": "should return legal-ops role name", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils creates the legal operations access role name"], "status": "mapped" },
+            { "sourceScenario": "should return admin role name", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils creates the admin access role name"], "status": "mapped" },
+            { "sourceScenario": "should return ctsc role name", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils creates the CTSC access role name"], "status": "mapped" },
+            { "sourceScenario": "should render payload", "coreIds": ["Toolkit Case Edit support parity CaseAccessUtils preserves the requested begin time in the access payload"], "status": "mapped" }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit-utils/case-edit.utils.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "86ab8fe859c232f5bcd03aca8d5e79de2474737a8a20929ee1334cee4dc9f4bf",
+          "caseInventory": { "active": 10, "skipped": 0 },
+          "scenarios": [
+            "should not edit undefined",
+            "should not edit an empty string",
+            "should note edit ASCII characters",
+            "should not edit £ (non ASCII)",
+            "should edit ASCII characters",
+            "should not revert strings without the prefix and/or suffix",
+            "should revert relevant strings",
+            "should correctly remove task from client context",
+            "should do nothing if there is no session storage service",
+            "should do nothing if there is no user_task"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            { "sourceScenario": "should not edit undefined", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils converts undefined input to an empty string"], "status": "mapped" },
+            { "sourceScenario": "should not edit an empty string", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils leaves an empty string unchanged"], "status": "mapped" },
+            { "sourceScenario": "should note edit ASCII characters", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils preserves the source ASCII and pound-sign string"], "status": "mapped" },
+            { "sourceScenario": "should not edit £ (non ASCII)", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils preserves pound signs in ordinary text"], "status": "mapped" },
+            { "sourceScenario": "should edit ASCII characters", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils converts non-ASCII characters to decimal entities"], "status": "mapped" },
+            { "sourceScenario": "should not revert strings without the prefix and/or suffix", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils leaves text without numeric entity wrappers unchanged"], "status": "mapped" },
+            { "sourceScenario": "should revert relevant strings", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils restores recognized decimal entities"], "status": "mapped" },
+            { "sourceScenario": "should correctly remove task from client context", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils removes only user task from client context"], "status": "mapped" },
+            { "sourceScenario": "should do nothing if there is no session storage service", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils does nothing without session storage"], "status": "mapped" },
+            { "sourceScenario": "should do nothing if there is no user_task", "coreIds": ["Toolkit Case Edit support parity CaseEditUtils does nothing when client context has no user task"], "status": "mapped" }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/domain/wizard-page.model.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d3c7018b289e5b01e84ca342885743519155ac87725bc948ac30da4f436963b3",
+          "caseInventory": { "active": 3, "skipped": 0 },
+          "scenarios": [
+            "isMultiColumn is false when only col1 fields",
+            "isMultiColumn is true when col1 and col2 fields",
+            "should return col1Fields"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            { "sourceScenario": "isMultiColumn is false when only col1 fields", "coreIds": ["Toolkit Case Edit support parity WizardPage reports one-column pages as not multi-column"], "status": "mapped" },
+            { "sourceScenario": "isMultiColumn is true when col1 and col2 fields", "coreIds": ["Toolkit Case Edit support parity WizardPage reports pages with a second column as multi-column"], "status": "mapped" },
+            { "sourceScenario": "should return col1Fields", "coreIds": ["Toolkit Case Edit support parity WizardPage separates first and second column fields and defaults unset fields to column one"], "status": "mapped" }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/wizard-factory.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "8780a01c880a8473c162f1a4bc7b6e2f8471e06876668af5fc488e439a33b3e1",
+          "caseInventory": { "active": 1, "skipped": 0 },
+          "scenarios": ["should return an instance of wizard"],
+          "skippedScenarios": [],
+          "caseMappings": [
+            { "sourceScenario": "should return an instance of wizard", "coreIds": ["Toolkit Case Edit support parity WizardFactoryService creates a wizard with the event trigger pages"], "status": "mapped" }
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils maps caseworker role categories" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils maps solicitor role categories" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils retains the legal operations default mapping" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils maps admin and caseworker categories together" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils maps citizen role categories" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils maps CTSC role categories" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils maps multiple role categories in source order" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils detects a role keyword that is present" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils returns false when a role keyword is absent" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils creates the judicial access role name" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils creates the citizen access role name" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils creates the professional access role name" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils creates the legal operations access role name" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils creates the admin access role name" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils creates the CTSC access role name" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseAccessUtils preserves the requested begin time in the access payload" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils converts undefined input to an empty string" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils leaves an empty string unchanged" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils preserves the source ASCII and pound-sign string" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils preserves pound signs in ordinary text" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils converts non-ASCII characters to decimal entities" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils leaves text without numeric entity wrappers unchanged" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils restores recognized decimal entities" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils removes only user task from client context" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils does nothing without session storage" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity CaseEditUtils does nothing when client context has no user task" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity WizardPage reports one-column pages as not multi-column" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity WizardPage reports pages with a second column as multi-column" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity WizardPage separates first and second column fields and defaults unset fields to column one" },
+        { "lane": "editorUnit", "id": "Toolkit Case Edit support parity WizardFactoryService creates a wizard with the event trigger pages" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/notifier", "@hmcts/rpx-xui-core-lib/case/editor-source"],
+      "disposition": "redesign",
+      "rationale": "All 30 active source scenarios have explicit direct Core unit mappings. The Core case-edit utility implementation is re-exported from the notifier entry point and used by editor-source; the direct spec exercises those Core exports. This bounded mapping does not establish consumer adoption or runtime behavior in a consuming application.",
+      "evidence": [
+        "tests/editor/case-edit-support-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CCD Toolkit case-edit capability owner and SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Toolkit payload source assertion checks only beginTime; the new Core mapping intentionally asserts only beginTime and does not claim full access-request payload parity.",
+        "The caseworker default and role-category source assertions duplicate the same input and output; both are inventoried but do not represent distinct behavior branches.",
+        "Direct unit coverage does not prove consumer wiring, real session-storage/browser integration, owner acceptance, release approval or human acceptance."
+      ]
+    },
+    {
       "id": "toolkit-case-flag-workflow-parity",
       "family": "toolkit",
       "contract": "Case-flag workflow parity across comments, status, management, language interpreter, location, type selection, translation form and state reset.",
