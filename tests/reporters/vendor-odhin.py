@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -92,18 +93,68 @@ def apply_patch(source, reverse=False, patch=SECURITY_PATCH):
             newline_file.write_bytes(data[:-1])
 
 
+def resolve_verify_archive(value):
+    path = Path(value)
+    root = ROOT.resolve()
+    try:
+        resolved = path.resolve(strict=True)
+    except OSError as error:
+        raise ValueError('Verification archive must be a regular file inside the repository') from error
+    if path.is_symlink() or not resolved.is_file() or not resolved.is_relative_to(root):
+        raise ValueError('Verification archive must be a regular file inside the repository')
+    return resolved
+
+
+def resolve_output_path(value):
+    path = Path(value)
+    if path.is_symlink():
+        raise ValueError('Output archive cannot replace a symbolic link')
+    if not path.name or path.name in ('.', '..'):
+        raise ValueError('Output path must be inside the temporary directory')
+    try:
+        parent = path.parent.resolve(strict=True)
+    except OSError as error:
+        raise ValueError('Output path must be inside the temporary directory') from error
+    temporary_root = Path(tempfile.gettempdir()).resolve()
+    posix_temporary_root = Path('/tmp').resolve()
+    repository_root = ROOT.resolve()
+    in_python_temp = parent == temporary_root or temporary_root in parent.parents
+    in_posix_temp = parent == posix_temporary_root
+    in_repository = parent == repository_root or repository_root in parent.parents
+    if in_repository or (not in_python_temp and not in_posix_temp):
+        raise ValueError('Output path must be inside the temporary directory')
+    resolved = parent / path.name
+    if resolved.is_symlink():
+        raise ValueError('Output archive cannot replace a symbolic link')
+    if resolved.exists() and not resolved.is_file():
+        raise ValueError('Output path must be a regular file')
+    return resolved
+
+
+def write_output(path, data):
+    descriptor, temporary = tempfile.mkstemp(prefix='.odhin-core-', dir=path.parent)
+    try:
+        with os.fdopen(descriptor, 'wb') as output:
+            output.write(data)
+        Path(temporary).replace(path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, help='Pristine unpacked npm Odhín 1.1.8 directory')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--verify', type=Path, help='Verify archive and reconstruct pinned upstream bytes')
     args = parser.parse_args()
+    verify_path = resolve_verify_archive(args.verify) if args.verify else None
+    output_path = resolve_output_path(args.output) if args.output else None
     validate_registry_source()
     with tempfile.TemporaryDirectory(prefix='core-odhin-vendor-check-') as temporary:
         source = Path(temporary) / 'package'
-        if args.verify:
+        if verify_path:
             source.mkdir()
-            with tarfile.open(args.verify) as tar:
+            with tarfile.open(verify_path) as tar:
                 for member in tar:
                     parts = Path(member.name).parts
                     if not member.isfile() or not parts or parts[0] != 'package' or '..' in parts:
@@ -116,16 +167,17 @@ def main():
             validate_upstream(source)
             apply_patch(source, patch=UI_PATCH)
             apply_patch(source)
-            if archive(source) != args.verify.read_bytes():
+            if archive(source) != verify_path.read_bytes():
                 raise ValueError('Archive does not match deterministic regeneration')
             print('Verified upstream file hashes, security patch, license and deterministic archive')
-        elif args.source and args.output:
+        elif args.source and output_path:
             validate_upstream(args.source)
             shutil.copytree(args.source, source)
             apply_patch(source, patch=UI_PATCH)
             apply_patch(source)
-            args.output.write_bytes(archive(source))
-            print(hashlib.sha256(args.output.read_bytes()).hexdigest())
+            data = archive(source)
+            write_output(output_path, data)
+            print(hashlib.sha256(data).hexdigest())
         else:
             parser.error('Use --source and --output, or --verify')
 
