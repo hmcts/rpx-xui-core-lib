@@ -1725,7 +1725,7 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
       assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 21, partial: 4, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 22, partial: 3, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
   assert.ok(group.gaps.some(gap => /selection output payload/.test(gap)));

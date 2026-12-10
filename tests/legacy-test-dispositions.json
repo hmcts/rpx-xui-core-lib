@@ -28315,8 +28315,8 @@
               "coreIds": [
                 "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
               ],
-              "status": "partial",
-              "note": "Selection updates public visible output; emitted object identity is not asserted directly."
+              "status": "mapped",
+              "note": "The rendered Core contract spies on the public event-log selection handler and asserts that keyboard and pointer selection each pass the exact source event object."
             },
             {
               "sourceScenario": "should render an event log details",
