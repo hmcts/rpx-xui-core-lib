@@ -2771,6 +2771,12 @@
         "title": "multiple service selections survive disabling and re-enabling without extra changes",
         "feature": "filter-renderers",
         "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case list without selection renders its configured rows and no selection controls",
+        "feature": "case-list",
+        "file": "tests/browser/case-list/case-list.spec.mjs"
       }
     ]
   },

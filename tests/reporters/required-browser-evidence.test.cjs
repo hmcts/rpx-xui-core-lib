@@ -268,6 +268,7 @@ hearing-lookups|an exact venue name auto-selects while retaining its visible inp
 hearing-lookups|duplicate exact judicial names stay visible without auto-selecting either person
 hearing-lookups|duplicate exact venue names stay visible without auto-selecting either venue
 case-list|case list renders configured columns and selects a case once with the keyboard
+case-list|case list without selection renders its configured rows and no selection controls
 case-list|case list emits the page selection and displays the requested page
 case-list|case list preserves legacy checkbox selectors and namespaces IDs across instances
 case-list|case identifiers stay local when translating accessible selection labels

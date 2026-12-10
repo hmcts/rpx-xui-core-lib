@@ -28,6 +28,7 @@ interface CaseRow {
       idValue="secondary"
       [selectionEnabled]="true" [selectedCases]="secondarySelected"
       (selection)="secondarySelected = $event"></ccd-case-list>
+    <ccd-case-list [caption]="'Read-only cases'" [cases]="cases" [tableConfig]="tableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Empty cases'" [cases]="emptyCases" [tableConfig]="tableConfig"
       idValue="empty"
       [selectionEnabled]="true" [selectedCases]="emptySelected"

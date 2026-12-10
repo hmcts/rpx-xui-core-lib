@@ -508,7 +508,8 @@ const addedBrowserJourneys = [
   "feature guard allows a web route and redirects it when its flag is disabled",
   "registration routes follow reciprocal feature expectations without a redirect loop",
   "role guard waits for initialized roles and redirects routes without a match",
-  "role guard ALL mode requires every configured role"
+  "role guard ALL mode requires every configured role",
+  "case list without selection renders its configured rows and no selection controls"
 ];
 addedBrowserJourneys.push(
   'typed dynamic choices bind source options and preserve selected option objects',

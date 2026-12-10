@@ -1607,13 +1607,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned active cases are cross-referenced to named Core contracts; partial behavior and consumer acceptance limits remain explicit.",
+          "sourceSpecSha256": "3bc5f394659da41d64a080664933dcf990f167cee8eedf67d7be38aa2564083f",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned active cases are cross-referenced to named Core contracts; partial behavior and consumer acceptance limits remain explicit.",
+          "sourceSpecSha256": "782a9c655e79fbde63922e91b22bf511904768d859aea088958f723a0f073713",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-timeline/case-timeline.component.spec.ts",
@@ -20367,6 +20377,342 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Real consumer routing, endpoint availability and consumer acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-list-selection-rendering",
+      "family": "toolkit",
+      "contract": "Case-list rendering exposes configured columns and rows, share selection and select-all states, disabled-selection rendering and page changes.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "782a9c655e79fbde63922e91b22bf511904768d859aea088958f723a0f073713",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a table <thead> and <tbody>",
+            "should render columns based on TableConfig",
+            "should render one row for each Case",
+            "should render required columns for each Case row, with a checkbox in the first column",
+            "should allow a Case to be shared",
+            "should enable the \"select all\" checkbox when there is at least one shareable Case",
+            "should disable the \"select all\" checkbox when there are no shareable Cases",
+            "should check the checkbox if a Case is selected",
+            "should not check the checkbox if a Case is not selected",
+            "should select all Cases",
+            "should unselect all Cases",
+            "should select a Case",
+            "should unselect a Case",
+            "should render a table <thead> and <tbody> without selection",
+            "should render columns based on TableConfig without selection",
+            "should not render a \"select all\" checkbox element",
+            "should not render a checkbox selection element for a data row",
+            "should emit correct page if go to page triggered"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render a table <thead> and <tbody>",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should render columns based on TableConfig",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should render one row for each Case",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should render required columns for each Case row, with a checkbox in the first column",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should allow a Case to be shared",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should enable the \"select all\" checkbox when there is at least one shareable Case",
+              "coreIds": [
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "mapped",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should disable the \"select all\" checkbox when there are no shareable Cases",
+              "coreIds": [
+                "an empty case list is not reported as fully selected"
+              ],
+              "status": "mapped",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should check the checkbox if a Case is selected",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should not check the checkbox if a Case is not selected",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should select all Cases",
+              "coreIds": [
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "mapped",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should unselect all Cases",
+              "coreIds": [
+                "case selection and select-all remain independent between list instances"
+              ],
+              "status": "mapped",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should select a Case",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should unselect a Case",
+              "coreIds": [
+                "case list renders configured columns and selects a case once with the keyboard"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should render a table <thead> and <tbody> without selection",
+              "coreIds": [
+                "case list without selection renders its configured rows and no selection controls"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should render columns based on TableConfig without selection",
+              "coreIds": [
+                "case list without selection renders its configured rows and no selection controls"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should not render a \"select all\" checkbox element",
+              "coreIds": [
+                "case list without selection renders its configured rows and no selection controls"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should not render a checkbox selection element for a data row",
+              "coreIds": [
+                "case list without selection renders its configured rows and no selection controls"
+              ],
+              "status": "partial",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            },
+            {
+              "sourceScenario": "should emit correct page if go to page triggered",
+              "coreIds": [
+                "case list emits the page selection and displays the requested page"
+              ],
+              "status": "mapped",
+              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list renders configured columns and selects a case once with the keyboard",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list without selection renders its configured rows and no selection controls",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list emits the page selection and displays the requested page",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case selection and select-all remain independent between list instances",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "case list retains its public table configuration and date formatting contract"
+        },
+        {
+          "lane": "unit",
+          "id": "an empty case list is not reported as fully selected"
+        },
+        {
+          "lane": "unit",
+          "id": "an undefined cases input is normalized before selection and rendering"
+        },
+        {
+          "lane": "unit",
+          "id": "case list emits the requested current page"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/case-list"
+      ],
+      "disposition": "redesign",
+      "rationale": "Pinned Toolkit inventory is cross-referenced to existing Core unit/browser behavior, with a new rendered selection-disabled case and explicit select/unselect assertions. This is behavior-level cross-reference evidence, not one-to-one TestBed reproduction.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
+        "tests/case-list/case-list.test.mjs",
+        "tests/browser/case-list/case-list.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-expanded.test.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Toolkit canBeShared permission semantics are not independently represented; current coverage proves the rendered selection path.",
+        "Exact source en-GB date/time and null fallback assertions need stronger exact-value coverage; this slice checks one rendered date.",
+        "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-case-list-filters-wrapper",
+      "family": "toolkit",
+      "contract": "The WorkbasketFilters wrapper renders its child and forwards apply and reset events.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "3bc5f394659da41d64a080664933dcf990f167cee8eedf67d7be38aa2564083f",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render WorkbasketFilters",
+            "should pass on WorkbasketFilters apply event emit",
+            "should pass on WorkbasketFilters reset event emit"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render WorkbasketFilters",
+              "coreIds": [
+                "Case list filters compatibility contract hides the wrapper when no jurisdictions are available",
+                "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available"
+              ],
+              "status": "mapped",
+              "note": "Core editor contracts check empty and populated wrapper visibility."
+            },
+            {
+              "sourceScenario": "should pass on WorkbasketFilters apply event emit",
+              "coreIds": [
+                "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+              ],
+              "status": "mapped",
+              "note": "Core editor contract asserts apply payload forwarding."
+            },
+            {
+              "sourceScenario": "should pass on WorkbasketFilters reset event emit",
+              "coreIds": [
+                "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+              ],
+              "status": "mapped",
+              "note": "Core editor contract asserts reset payload forwarding."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case list filters compatibility contract hides the wrapper when no jurisdictions are available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case list filters compatibility contract retains jurisdictions and exposes the wrapper when data is available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case list filters compatibility contract forwards wrapper apply and reset payloads unchanged"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/case-list-filters"
+      ],
+      "disposition": "redesign",
+      "rationale": "All three pinned wrapper scenarios link to Core editor contracts verifying empty/populated visibility and apply/reset payload forwarding.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list-filters/case-list-filters.component.spec.ts",
+        "tests/editor/case-list-filters-contract.spec.ts",
+        "tests/feature-evidence-expanded.test.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core editor contracts prove the wrapper contract in a controlled host; consumer routing, real Workbasket integration, package adoption, release and human acceptance remain separate gates."
       ]
     },
     {
