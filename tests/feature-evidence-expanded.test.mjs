@@ -601,6 +601,7 @@ test('Toolkit case creation pins all active source scenarios to the rendered Cor
 
 test('Toolkit dialog source scenarios map to required Core dialog outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  /** @type {Array<[string, string, number]>} */
   const expected = [
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/delete-or-cancel-dialog/delete-or-cancel-dialog.component.spec.ts', 'ff46b38214cf9932040202358744092b63b564ef4b7943509d1bff236062b829', 3],
     ['projects/ccd-case-ui-toolkit/src/lib/shared/components/dialogs/document-dialog/document-dialog.component.spec.ts', '085405b040597749c8dcef9b386ddaee832f82b8361bed2b5b43ac71707557f0', 1],
