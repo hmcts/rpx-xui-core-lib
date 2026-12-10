@@ -30928,11 +30928,12 @@
               "sourceScenario": "venue filters selected, duplicate and nameless records, then recovers from empty results",
               "coreIds": [
                 "duplicate exact venue names stay visible without auto-selecting either venue",
+                "venue filters selected, duplicate and nameless results, then recovers after empty results",
                 "venue search skips short terms, forwards source parameters, cancels stale searches and excludes selected venues",
                 "venue request failures use the legacy empty state and later searches recover"
               ],
-              "status": "partial",
-              "note": "Duplicate/selected filtering and unit recovery are covered; the rendered case does not include a nameless venue followed by empty-result recovery."
+              "status": "mapped",
+              "note": "The rendered journey binds an already-selected venue, confirms it and nameless results are filtered while duplicate names remain available, then verifies an empty result followed by keyboard selection of a recovered venue."
             },
             {
               "sourceScenario": "work type empty results recover to a new keyboard selection",
@@ -31030,6 +31031,15 @@
           "id": {
             "projectName": "chromium",
             "title": "duplicate exact venue names stay visible without auto-selecting either venue",
+            "feature": "hearing-lookups",
+            "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "venue filters selected, duplicate and nameless results, then recovers after empty results",
             "feature": "hearing-lookups",
             "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
           }

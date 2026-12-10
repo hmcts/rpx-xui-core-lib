@@ -25,6 +25,11 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
   { epimms_id: 'shared-venue-1', court_name: 'Shared Venue', site_name: 'First Shared Venue' },
   { epimms_id: 'shared-venue-2', court_name: 'Shared Venue', site_name: 'Second Shared Venue' },
 ];
+const filteredVenues: LocationByEPIMMSModel[] = [
+  venues[0],
+  ...duplicateVenues,
+  { epimms_id: 'nameless-venue', site_name: 'Nameless Venue' },
+];
 
 @Component({
   selector: 'core-hearing-lookups-host',
@@ -57,9 +62,11 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
         accessibleLabel="Find a venue"
         locationType="hearing"
         serviceIds="SYNTHETIC"
+        [selectedLocations]="selectedLocations"
         [control]="venueControl"
         [disabled]="lookupsDisabled"
         (locationChanged)="onVenueChanged($event)"></xuilib-search-venue>
+      <button type="button" (click)="selectExistingVenue()">Select existing venue</button>
       <button type="button" (click)="venueControl.reset()">Add venue</button>
       <button type="button" (click)="validateVenue()">Validate venue</button>
       <p data-testid="venue-validation">{{ venueControl.hasError('required') ? 'Select a venue' : '' }}</p>
@@ -73,6 +80,7 @@ class HearingLookupsGallery {
   public selectedJudicials: JudicialUserModel[] = [];
   public judgeControl = new FormControl<JudicialUserModel | null>(null);
   public venueControl = new FormControl<LocationByEPIMMSModel | null>(null);
+  public selectedLocations: LocationByEPIMMSModel[] = [];
   public lookupsDisabled = false;
   public selectedJudge = '';
   public selectedJudgeHistory: JudicialUserModel[] = [];
@@ -86,6 +94,10 @@ class HearingLookupsGallery {
   public validateVenue(): void {
     this.venueControl.setValidators(Validators.required);
     this.venueControl.updateValueAndValidity();
+  }
+
+  public selectExistingVenue(): void {
+    this.selectedLocations = [venues[0]];
   }
 
   public onJudgeChanged(judicial?: JudicialUserModel): void {
@@ -105,7 +117,7 @@ export function startHearingLookupsGallery() {
     providers: [
       importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })),
       { provide: FindAPersonService, useValue: { searchJudicial: (term: string) => of(term === 'Shared Judge' ? duplicateJudges : term.length >= 3 ? judges : []) } },
-      { provide: LocationService, useValue: { searchLocations: (serviceIds: string, locationType: string, term: string) => of(serviceIds && locationType && term.length >= 3 ? term === 'Shared Venue' ? duplicateVenues : venues.filter(venue => venue.court_name?.toLowerCase().includes(term.toLowerCase()) || term.toLowerCase() === 'court') : []) } },
+      { provide: LocationService, useValue: { searchLocations: (serviceIds: string, locationType: string, term: string) => of(serviceIds && locationType && term.length >= 3 ? term === 'filtered' ? filteredVenues : term === 'Shared Venue' ? duplicateVenues : term === 'recover' ? [{ epimms_id: 'recovered-venue', court_name: 'Recovered Venue', site_name: 'Recovered Venue' }] : venues.filter(venue => venue.court_name?.toLowerCase().includes(term.toLowerCase()) || term.toLowerCase() === 'court') : []) } },
     ],
   });
 }

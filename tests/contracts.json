@@ -1790,6 +1790,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "venue filters selected, duplicate and nameless results, then recovers after empty results",
+        "feature": "hearing-lookups",
+        "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "case list renders configured columns and selects a case once with the keyboard",
         "feature": "case-list",
         "file": "tests/browser/case-list/case-list.spec.mjs"

@@ -668,6 +668,7 @@ addedBrowserJourneys.push(
   'an exact venue name auto-selects while retaining its visible input label',
   'duplicate exact judicial names stay visible without auto-selecting either person',
   'duplicate exact venue names stay visible without auto-selecting either venue',
+  'venue filters selected, duplicate and nameless results, then recovers after empty results',
 );
 
 packageIds.push('package.loading-angular-build', 'package.loading-eager-fault', 'package.runtime-services-selective-entries', 'package.launch-darkly-selective-entry');

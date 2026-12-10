@@ -95,6 +95,25 @@ test('duplicate exact venue names stay visible without auto-selecting either ven
   await expect(page.getByTestId('selected-venue')).toBeEmpty();
 });
 
+test('venue filters selected, duplicate and nameless results, then recovers after empty results', async ({ page }) => {
+  await page.goto('/hearing-lookups');
+  const venue = page.getByRole('combobox', { name: 'Find a venue', exact: true });
+  await page.getByRole('button', { name: 'Select existing venue' }).click();
+  await venue.fill('filtered');
+  await expect(page.getByRole('option', { name: 'Shared Venue', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('option', { name: 'Synthetic Hearing Centre', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('option', { name: 'Nameless Venue', exact: true })).toHaveCount(0);
+
+  await venue.fill('Nobody');
+  await expect(page.getByRole('option', { name: 'No results found' })).toBeVisible();
+  await venue.fill('recover');
+  await expect(page.getByRole('option', { name: 'Recovered Venue' })).toBeVisible();
+  await venue.press('ArrowDown');
+  await venue.press('Enter');
+  await expect(page.getByTestId('selected-venue')).toHaveText('Recovered Venue');
+  await expect(venue).toHaveValue('Recovered Venue');
+});
+
 for (const kind of ['judge', 'venue']) test(`${kind} lookup retains unselected text during parent validation and clears on reset`, async ({ page }) => {
   await page.goto('/hearing-lookups');
   const input = page.getByRole('combobox', { name: `Find a ${kind}` });

@@ -4593,6 +4593,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "venue filters selected, duplicate and nameless results, then recovers after empty results",
+            "feature": "hearing-lookups"
+          },
+          {
+            "projectName": "chromium",
             "title": "venue lookup retains unselected text during parent validation and clears on reset"
           }
         ],
