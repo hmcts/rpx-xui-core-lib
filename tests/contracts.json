@@ -6809,7 +6809,8 @@
       "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden",
       "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries",
       "Case flag interpreter parity renders an error when no interpreter language is selected",
-      "SearchLocation rendered input contract updates the control and emits both public search events from a real input event"
+      "SearchLocation rendered input contract updates the control and emits both public search events from a real input event",
+      "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
     ]
   },
   "cookieBannerUnit": {

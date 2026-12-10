@@ -1426,8 +1426,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Six stable day/month/year ID assertions are individually mapped to a required Core contract. The other 18 active assertions in this file remain outside this bounded parity slice and are not claimed equivalent.",
+          "sourceSpecSha256": "ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/header/header-bar/header-bar.component.spec.ts",
@@ -22598,9 +22603,11 @@
             },
             {
               "sourceScenario": "should set an error condition if the case has no flags",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+              ],
+              "status": "partial",
+              "note": "Core now checks the empty display data, exact NO_FLAGS error and parent state payload. Parent rendering that hides the Next button remains unproven, so this source case remains partial."
             },
             {
               "sourceScenario": "should map flag details to display model",
@@ -23545,9 +23552,10 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 69 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 68 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
-        "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open."
+        "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
+        "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven."
       ]
     },
     {
@@ -34729,6 +34737,100 @@
       "gaps": [
         "Only 4 of 56 active source scenarios are explicitly crosswalked here; 52 remain unassessed.",
         "Toolkit owner and consumer acceptance remain pending."
+      ]
+    },
+    {
+      "id": "toolkit-date-input-id-contract",
+      "family": "toolkit",
+      "contract": "Core DateInput retains the pinned Toolkit day, month and year ID suffixes for parent IDs with and without Date.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the correct dayId when id includes \"Date\"",
+            "should return the correct dayId when id does not include \"Date\"",
+            "should return the correct monthId when id includes \"Date\"",
+            "should return the correct monthId when id does not include \"Date\"",
+            "should return the correct yearId when id includes \"Date\"",
+            "should return the correct yearId when id does not include \"Date\""
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the correct dayId when id includes \"Date\"",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return the correct dayId when id does not include \"Date\"",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return the correct monthId when id includes \"Date\"",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return the correct monthId when id does not include \"Date\"",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return the correct yearId when id includes \"Date\"",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return the correct yearId when id does not include \"Date\"",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-date"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core directly asserts the six pinned helper outputs for startDate and start. This maps only the three part-ID helpers; the 18 other active source assertions and consumer rendering remain separate evidence.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
+        "tests/editor/date-input-coverage.spec.ts",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "Toolkit DateInput and Core editor-date maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Only six of the 24 active source assertions are mapped in this group; value, validation, formatting, touch and destruction behavior remain separately assessed.",
+        "Synthetic Core tests do not prove consumer application adoption or human accessibility acceptance."
       ]
     }
   ]

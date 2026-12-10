@@ -341,8 +341,15 @@ describe('Case flag writer migration contract', () => {
     Object.assign(component, { flagsData: [], formGroup: new FormGroup({}) });
     component.ngOnInit();
     expect(component.noFlagsError).toBe(true);
-    expect(component.errorMessages).toHaveLength(1);
+    expect(component.flagsDisplayData).toEqual([]);
+    expect(component.errorMessages).toEqual([{
+      title: '', description: SelectFlagErrorMessage.NO_FLAGS, fieldId: 'conditional-radios-list'
+    }]);
     expect(stateEmit).toHaveBeenCalledOnce();
+    expect(stateEmit).toHaveBeenCalledWith({
+      currentCaseFlagFieldState: CaseFlagFieldState.FLAG_MANAGE_CASE_FLAGS,
+      errorMessages: component.errorMessages
+    });
   });
 
   it('resolves nested persisted flag details and retains a changed selected status', () => {

@@ -1490,7 +1490,8 @@
         "editorUnit": [
           "Editor date input legacy contracts date input reports mandatory and partial values through the legacy validator",
           "Editor date input legacy contracts date input write and callback preserve the legacy padded value",
-          "Editor date input legacy contracts date input retains legacy touched callback and destruction behavior"
+          "Editor date input legacy contracts date input retains legacy touched callback and destruction behavior",
+          "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
         ],
         "unit": [
           "date input reports mandatory and partial values through the legacy validator",
