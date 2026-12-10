@@ -3857,6 +3857,8 @@
           "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",
           "case sharing rendered components releases the rendered share page subscription when its host is destroyed",
           "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection",
+          "case sharing rendered components shows default help and hides removal controls",
+          "case sharing rendered components displays removal controls and guidance when enabled",
           "Share case error summary focus waits until the new summary exists before focusing it",
           "share-case user select privacy keeps user names visible without submitting them to the translation pipe"
         ]

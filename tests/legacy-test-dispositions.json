@@ -19250,6 +19250,14 @@
           "id": "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection"
         },
         {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components shows default help and hides removal controls"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components displays removal controls and guidance when enabled"
+        },
+        {
           "lane": "browser",
           "id": {
             "projectName": "chromium",
@@ -19320,13 +19328,17 @@
         },
         {
           "sourceScenario": "should see page elements",
-          "coreIds": [],
-          "status": "unmapped"
+          "coreIds": [
+            "case sharing rendered components shows default help and hides removal controls"
+          ],
+          "status": "mapped"
         },
         {
           "sourceScenario": "should display additional page elements for removing a user",
-          "coreIds": [],
-          "status": "unmapped"
+          "coreIds": [
+            "case sharing rendered components displays removal controls and guidance when enabled"
+          ],
+          "status": "mapped"
         },
         {
           "sourceScenario": "should set the \"Add user\" label according to the input provided",
@@ -19481,7 +19493,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing-state"
       ],
       "disposition": "redesign",
-      "rationale": "Core combines the public ShareCase page with the sharing-state service. The pinned 24-case source inventory has an explicit per-case mapping: 22 cases map to named Core contracts and two static page-element assertions remain unmapped. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
+      "rationale": "Core combines the public ShareCase page with the sharing-state service. All 24 pinned source cases map to named Core contracts, including the add-user guidance and optional remove-user controls rendered in both default and enabled states. Evidence covers continuation validation, selected and unselected removal, empty case/add-button state, add-user selection, assigned-user refresh, current and pending rows, no-change validation and confirmation navigation. Consumer wiring, backend persistence and human acceptance remain separate.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/share-case/share-case.component.spec.ts",
         "tests/case-sharing/share-case.test.mjs",
@@ -19495,7 +19507,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Unmapped source scenarios: should see page elements; should display additional page elements for removing a user. Core test-host behavior does not establish real consumer wiring, backend persistence or human acceptance."
+        "Real consumer wiring, backend persistence and human acceptance remain outstanding."
       ]
     },
     {

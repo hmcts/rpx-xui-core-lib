@@ -374,11 +374,8 @@ test('CommonLib ShareCase source inventory maps exact behavior contracts and ret
   const mappings = group?.caseMappings ?? [];
   assert.equal(mappings.length, 24);
   assert.deepEqual(mappings.map(item => item.sourceScenario).sort(), source?.scenarios.slice().sort());
-  assert.equal(mappings.filter(item => item.status === 'mapped').length, 22);
-  assert.deepEqual(mappings.filter(item => item.status === 'unmapped').map(item => item.sourceScenario).sort(), [
-    'should display additional page elements for removing a user',
-    'should see page elements'
-  ]);
+  assert.equal(mappings.filter(item => item.status === 'mapped').length, 24);
+  assert.deepEqual(mappings.filter(item => item.status === 'unmapped').map(item => item.sourceScenario), []);
   for (const mappingCase of mappings) {
     assert.ok(['mapped', 'unmapped'].includes(mappingCase.status), mappingCase.sourceScenario);
     if (mappingCase.status === 'unmapped') assert.deepEqual(mappingCase.coreIds, [], mappingCase.sourceScenario);
@@ -388,7 +385,9 @@ test('CommonLib ShareCase source inventory maps exact behavior contracts and ret
   }
   assert.ok(group?.core.some(item => item.id === 'continue is blocked when every case has zero remaining assignees'));
   assert.ok(group?.core.some(item => item.id === 'case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection'));
-  assert.ok(group?.gaps.some(gap => /real consumer wiring/.test(gap)));
+  assert.ok(group?.core.some(item => item.id === 'case sharing rendered components shows default help and hides removal controls'));
+  assert.ok(group?.core.some(item => item.id === 'case sharing rendered components displays removal controls and guidance when enabled'));
+  assert.ok(group?.gaps.some(gap => /real consumer wiring/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

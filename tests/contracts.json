@@ -6204,6 +6204,8 @@
       "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",
       "case sharing rendered components releases the rendered share page subscription when its host is destroyed",
       "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection",
+      "case sharing rendered components shows default help and hides removal controls",
+      "case sharing rendered components displays removal controls and guidance when enabled",
       "CaseSharingStateService state contract keeps read state and observable state synchronized for share, unshare and cancel",
       "CaseSharingStateService state contract emits immutable removals while preserving the final case and ignoring missing ids",
       "Case view tabs migration contract scrolls a URL-selected tab into view after the initial visible tab set",
