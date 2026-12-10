@@ -41,6 +41,71 @@ test('CommonLib address source crosswalk maps only observed public journeys and 
   assert.ok(group?.gaps.some(gap => /source file is only partially mapped/.test(gap)));
 });
 
+test('CommonLib user-management e2e crosswalk retains exact cases and owner-gates redesign gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'common-user-management-e2e-parity');
+  const path = 'e2e/src/user-management.spec.ts';
+  const record = ledger.sources.common.testFiles.find(item => item.path === path);
+  const legacy = group?.legacy.find(item => item.path === path);
+  const sourceHash = '4b35d28eff0d1e802ecccf733c374401716ed780edb7a3e55cff37f176323485';
+  const sourceScenarios = [
+    'user list pages to the fifty-first user with exact bounds',
+    'selecting a user emits its exact record and navigates to its demo route',
+    'selecting the first user updates the detail view and emits the selected record',
+    'details show only granted permissions and respect action visibility inputs',
+    'pending invitation explains resend restrictions and hides permissions',
+    'repeated native suspend actions emit only the newly selected user in order',
+    'recreated suspend action emits the current user once on Space',
+    'repeated native reinvite actions emit once each without suspending a user',
+    'suspend emits the exact user once on click',
+    'reinvite emits the exact user once on click',
+    'suspend emits the exact user once on Enter',
+    'reinvite emits the exact user once on Enter',
+    'suspend emits the exact user once on Space',
+    'reinvite emits the exact user once on Space'
+  ];
+  assert.equal(record?.disposition, 'mapped');
+  assert.equal(record?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(record?.caseInventory, { active: 14, skipped: 0 });
+  assert.deepEqual(record?.scenarios, sourceScenarios);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 14, skipped: 0 });
+  assert.deepEqual(legacy?.scenarios, sourceScenarios);
+  assert.equal(group?.disposition, 'redesign');
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /51st user and navigating/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /permission\/action-visibility/.test(gap)));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'user list pages to the fifty-first user with exact bounds'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'pending invitation explains resend restrictions and hides permissions'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native suspend actions emit only the newly selected user in order'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'recreated suspend action emits the current user once on Space'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native reinvite actions emit once each without suspending a user'));
+});
+
+test('CommonLib Advanced Filter source cases map to exact required browser IDs with session work kept separate', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const source = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/advanced-filter.spec.ts');
+  const group = ledger.groups.find(item => item.id === 'common-advanced-filter-rendered-parity');
+  const sourceScenarios = group?.legacy[0].scenarios ?? [];
+  const mappings = group?.scenarioMappings ?? [];
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, '9204bd58b03bffb4e885257e5b550d43c4f7a3bb24924d58f6992730ef762511');
+  assert.deepEqual(source?.caseInventory, { active: 12, skipped: 0 });
+  assert.equal(sourceScenarios.length, 12);
+  assert.deepEqual(mappings.map(item => item.legacy), sourceScenarios);
+  assert.ok(mappings.some(item => item.legacy === 'conditional detail is shown only while its controlling radio enables it'
+    && item.core.id === 'advanced filter conditional detail follows its controlling radio visibility'));
+  assert.ok(mappings.some(item => item.legacy === 'conditional detail persists with its controlling value after submission'
+    && item.core.id === 'advanced filter conditional submission persists its controlling value with the detail'));
+  const session = mappings.find(item => item.legacy === 'session settings reload while another session or key inherits nothing');
+  assert.match(session?.coverage ?? '', /partial.*#269/);
+  assert.ok(group?.gaps.some(gap => /alternate key and independent context.*#269/.test(gap)));
+  for (const mapping of mappings) {
+    assert.ok(inventory.browser.required.some(item => item.title === mapping.core.id), mapping.legacy);
+  }
+});
+
 test('CommonLib lifecycle and session event mappings preserve pinned inventories and limits', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

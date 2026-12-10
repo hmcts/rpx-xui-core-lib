@@ -3936,6 +3936,26 @@
           },
           {
             "projectName": "chromium",
+            "title": "pending invitation explains resend restrictions and hides permissions",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "repeated native suspend actions emit only the newly selected user in order",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "recreated suspend action emits the current user once on Space",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "repeated native reinvite actions emit once each without suspending a user",
+            "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
             "title": "user details actions work from the keyboard and pass an axe scan",
             "feature": "user-details"
           }
@@ -3967,6 +3987,11 @@
           {
             "projectName": "chromium",
             "title": "user list pages through users and emits the chosen user",
+            "feature": "user-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "user list pages to the fifty-first user with exact bounds",
             "feature": "user-list"
           },
           {
@@ -6823,6 +6848,14 @@
           {
             "projectName": "chromium",
             "title": "advanced filter conditional detail becomes required only when enabled"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter conditional detail follows its controlling radio visibility"
+          },
+          {
+            "projectName": "chromium",
+            "title": "advanced filter conditional submission persists its controlling value with the detail"
           },
           {
             "projectName": "chromium",
