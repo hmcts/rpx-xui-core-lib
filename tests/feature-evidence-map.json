@@ -2316,6 +2316,7 @@
           "Event completion state-machine branch contracts routes a terminated task to the cancelled-task state without permitting completion",
           "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task",
           "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment",
+          "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed",
           "Event completion state-machine branch contracts does not allow assigned or unassigned transitions when the client context has no task",
           "Case edit task completion boundary contracts discards an unrelated task but preserves client language when its description does not identify this event",
           "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id",

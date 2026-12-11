@@ -8,7 +8,9 @@ import type { EventCompletionStateMachineContext } from '../../projects/core-lib
 
 export const registered = true;
 
-const currentTask = { id: 'task-1', assignee: 'user-1', task_state: 'assigned' };
+const currentTask: { id: string; assignee: string | null; task_state: string } = {
+  id: 'task-1', assignee: 'user-1', task_state: 'assigned'
+};
 
 function runCheck(options: {
   response?: unknown;
@@ -16,6 +18,7 @@ function runCheck(options: {
   failure?: unknown;
   assignNeeded?: string;
   sessionTask?: unknown;
+  task?: unknown;
 } = {}) {
   const values = new Map<string, string>();
   if (options.assignNeeded) values.set('assignNeeded', options.assignNeeded);
@@ -39,7 +42,7 @@ function runCheck(options: {
   const response = options.fails ? throwError(() => options.failure ?? new Error('task lookup failed')) : of(options.response);
   const service = new EventCompletionStateMachineService({ logMessage: vi.fn() } as never);
   const context = {
-    task: currentTask,
+    task: options.task ?? currentTask,
     caseId: '101',
     eventId: 'edit',
     reassignedTask: null,
@@ -103,6 +106,22 @@ describe('Event completion state-machine branch contracts', () => {
       expect(values.get('assignNeeded')).toBe('false');
       expect(alerts.warning).not.toHaveBeenCalled();
     }
+  });
+
+  it('allows an unassigned task with task data in client context and records assignment needed', () => {
+    const unassignedTask: typeof currentTask = { ...currentTask, assignee: null, task_state: 'unassigned' };
+    const { machine, canComplete, values, context, alerts } = runCheck({
+      response: { task: unassignedTask },
+      assignNeeded: 'false',
+      sessionTask: unassignedTask,
+      task: unassignedTask,
+    });
+
+    expect(machine.isComplete).toBe(true);
+    expect(canComplete).toEqual([true]);
+    expect(values.get('assignNeeded')).toBe('true');
+    expect(context.workAllocationService.getTask).toHaveBeenCalledOnce();
+    expect(alerts.warning).not.toHaveBeenCalled();
   });
 
   it('routes a reassigned task to its warning state unless the user explicitly overrides assignment', () => {

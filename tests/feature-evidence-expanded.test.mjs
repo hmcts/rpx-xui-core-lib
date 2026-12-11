@@ -2327,7 +2327,7 @@ test('Toolkit ConvertHrefToRouterService source cases map to required Core Route
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit event-completion state-machine inventory maps only initialized state identifiers', () => {
+test('Toolkit event-completion state-machine inventory maps behavioral cases and qualifies weak transition checks', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts';
   const sourceHash = 'ccaa37b4ff8a8b41213bf649dfd9a520ef9213d4abd5fabe027f83b53f28c05a';
@@ -2347,14 +2347,26 @@ test('Toolkit event-completion state-machine inventory maps only initialized sta
     'should add transition for state task unassigned'
   ];
   const id = 'Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers';
+  const mappedCoreIds = [
+    id,
+    id,
+    'Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task',
+    'Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task',
+    'Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment',
+    'Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment',
+    'Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed',
+    'Event completion state-machine branch contracts routes a completed task to the cancelled-task state without permitting completion'
+  ];
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-event-completion-state-machine-identifiers');
   assert.equal(source?.disposition, 'mapped');
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 13, skipped: 0 });
   assert.deepEqual(source?.scenarios, sourceCases);
-  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases.slice(0, 2));
-  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), [id, id]);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases.slice(0, 8));
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), mappedCoreIds);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.status), ['mapped', 'mapped', 'partial', 'mapped', 'mapped', 'mapped', 'mapped', 'partial']);
+  assert.match(group?.gaps[0] ?? '', /#9-#13.*truthiness-only.*do not assert transition registration or outcome/);
   assert.equal(group?.gaps.length, 2);
   assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
   assert.equal(group?.owner.acceptance, 'pending');

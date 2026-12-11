@@ -36275,7 +36275,7 @@
     {
       "id": "toolkit-event-completion-state-machine-identifiers",
       "family": "toolkit",
-      "contract": "Core creates the six public event-completion state identifiers used by the pinned Toolkit state machine.",
+      "contract": "Core preserves pinned Toolkit event-completion state identifiers and task-state outcomes, including unassigned tasks with task data in client context.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
@@ -36306,17 +36306,22 @@
         {
           "lane": "editorUnit",
           "id": "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The state machine is initialized and the six states asserted by the pinned source are checked directly. This is a partial crosswalk; other source setup, transition and task-state scenarios remain unreviewed here.",
+      "rationale": "Core directly proves the pinned state identifiers and the observable outcomes for assigned, reassigned, unassigned, and completed-task paths. Source transition setup spies and truthiness-only checks are not treated as behavioral parity evidence.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
         "tests/editor/event-completion-state-machine-branch-slice.spec.ts",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "tests/feature-evidence-expanded.test.mjs"
       ],
       "owner": {
         "role": "Toolkit case editor and Core maintainers",
@@ -36344,11 +36349,71 @@
           },
           "status": "mapped",
           "note": "Direct Core assertion initializes the machine and compares all six service state IDs to the pinned enum identifiers."
+        },
+        {
+          "legacy": "should add transitions",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task"
+          },
+          "status": "partial",
+          "note": "The source checks that transition methods were called; Core exercises public state-machine paths, but this is not a one-to-one transition-registration assertion."
+        },
+        {
+          "legacy": "should perform state task assigned to user",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task"
+          },
+          "status": "mapped",
+          "note": "Both exercise an assigned task owned by the current user with task data in client context and permit completion."
+        },
+        {
+          "legacy": "should perform state task assigned to another user",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment"
+          },
+          "status": "mapped",
+          "note": "Both exercise a task assigned to another user and route through reassignment handling."
+        },
+        {
+          "legacy": "should perform state task assigned to another user with override",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment"
+          },
+          "status": "mapped",
+          "note": "Core separately asserts explicit assignment override permits completion and normalizes assignNeeded."
+        },
+        {
+          "legacy": "should perform state task unassigned",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed"
+          },
+          "status": "mapped",
+          "note": "Core uses an unassigned task in both the response and client context, then asserts completion, getTask, and assignNeeded=true."
+        },
+        {
+          "legacy": "should perform state task completed or cancelled",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts routes a completed task to the cancelled-task state without permitting completion"
+          },
+          "status": "partial",
+          "note": "The pinned source executes only the completed state despite its title; Core additionally covers cancelled and terminated states."
         }
       ],
       "gaps": [
-        "Eleven additional active source scenarios in this spec are not crosswalked by this group. Existing task-state and lifecycle tests may cover some outcomes, but exact case-to-Core mapping remains pending.",
-        "Owner and consumer acceptance remain pending; state identifier parity does not prove consumer adoption or runtime equivalence."
+        "The five remaining source cases (#9-#13) are truthiness-only checks after invoking setup; they do not assert transition registration or outcome and provide no behavioral parity claim.",
+        "Owner and consumer acceptance remain pending; Core unit parity does not prove package adoption or runtime equivalence."
       ]
     },
     {

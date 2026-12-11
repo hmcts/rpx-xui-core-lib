@@ -1879,6 +1879,7 @@
   "Event completion state-machine branch contracts routes a terminated task to the cancelled-task state without permitting completion",
   "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task",
   "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment",
+  "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed",
   "Event completion state-machine branch contracts does not allow assigned or unassigned transitions when the client context has no task",
   "Specific access request branch contracts reports a blank reason once and clears the reason and title error when the form changes",
   "Specific access request branch contracts waits for the refreshed case before navigating after a valid request",
