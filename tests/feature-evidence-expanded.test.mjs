@@ -1004,9 +1004,9 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 67);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 58);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 1);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 57);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 65);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 4);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   const noFlagsMapping = noFlagsSource?.caseMappings.find(mapping => mapping.sourceScenario === 'should set an error condition if the case has no flags');
   assert.ok(noFlagsMapping?.status === 'partial' && noFlagsMapping.coreIds.includes(
@@ -1067,7 +1067,7 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
   assert.ok(group?.core.some(contract => contract.id === 'Case flag status confirmation contracts accepts a reason at exactly 200 characters'));
   assert.ok(group?.legacy.flatMap(source => source.skippedScenarios).some(title => /sign language/i.test(title)));
-  assert.ok(group?.gaps.some(gap => /67 active assertions/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /57 active assertions/.test(gap)));
   assert.ok(group?.gaps.some(gap => /release approval and human acceptance remain open/.test(gap)));
 });
 
@@ -1445,7 +1445,7 @@ test('Toolkit case-edit-submit evidence includes the new Core contracts and keep
   for (const [lane, id] of expected) {
     assert.ok(group?.core.some(contract => contract.lane === lane && JSON.stringify(contract.id) === JSON.stringify(id)));
   }
-  assert.ok(group?.gaps.some(gap => /55-case source review leaves partial or unverified evidence/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /55-case source review leaves exact placeholder helper delegation unverified/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
 

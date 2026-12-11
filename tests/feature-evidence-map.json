@@ -7153,6 +7153,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "case edit submit renders event notes only for enabled non-solicitor non-flag journeys",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
             "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
           }
@@ -7415,7 +7420,17 @@
           "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
           "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
           "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses",
-          "Case flag status confirmation contracts advances the child journey only when status validation succeeds"
+          "Case flag status confirmation contracts advances the child journey only when status validation succeeds",
+          "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group",
+          "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available",
+          "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes",
+          "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location",
+          "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected",
+          "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup",
+          "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code",
+          "Case flag location and reference-data contracts requests case-level flag types for the selected case collection",
+          "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded",
+          "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
         ]
       }
     },

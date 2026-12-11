@@ -4123,6 +4123,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "case edit submit renders event notes only for enabled non-solicitor non-flag journeys",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "renders the default Submit label when the event has no custom button label",
         "file": "tests/editor/runner.spec.mjs"
       },
@@ -6886,7 +6891,17 @@
       "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray",
       "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later",
       "Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists",
-      "Unlink case migration contract hydrates the unlink list from the CaseLink field when service state is empty"
+      "Unlink case migration contract hydrates the unlink list from the CaseLink field when service state is empty",
+      "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group",
+      "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available",
+      "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes",
+      "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location",
+      "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected",
+      "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup",
+      "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code",
+      "Case flag location and reference-data contracts requests case-level flag types for the selected case collection",
+      "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded",
+      "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
     ]
   },
   "cookieBannerUnit": {

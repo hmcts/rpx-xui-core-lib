@@ -20331,6 +20331,14 @@
             "title": "case edit submit renders enabled event notes and submits their values",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit submit renders event notes only for enabled non-solicitor non-flag journeys",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -20353,7 +20361,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves partial or unverified evidence for rendered null, undefined, solicitor and case-flag event-note suppression and exact placeholder helper delegation. The suppression conditions are checked at the showEventNotes() unit boundary. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
+        "The 55-case source review leaves exact placeholder helper delegation unverified. The new rendered event-note matrix covers the visibility states without claiming one-to-one parity for repeated source test titles.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -23230,33 +23238,43 @@
             },
             {
               "sourceScenario": "should set an error condition if the case has not been configured for flags",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the configuration error, its field target, and the blocked parent state."
             },
             {
               "sourceScenario": "should display a radio button for each party (no duplicates) and one for case level",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group"
+              ],
+              "status": "partial",
+              "note": "Core verifies eligible locations, party-group deduplication, and the case-level option in component state; rendered radio parity remains open."
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the selected location and emitted parent state after successful validation."
             },
             {
               "sourceScenario": "should fail validation and emit to parent if no flag location is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the required-location error and emitted parent state."
             },
             {
               "sourceScenario": "should set correct title",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+              ],
+              "status": "partial",
+              "note": "Core verifies the external-user title; other title contexts remain open."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
@@ -23360,7 +23378,7 @@
               "sourceScenario": "should emit to parent if the validation succeeds and a parent flag type is selected",
               "coreIds": [],
               "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "note": "No exact Core assertion mapping is recorded yet; location-selection event coverage does not establish flag-type parent emission."
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds and a non-parent flag type is selected",
@@ -23418,9 +23436,11 @@
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified HMCTS Service ID",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the explicit service ID is passed to reference-data lookup and skips service discovery."
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified case type ID",
@@ -23430,9 +23450,11 @@
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified jurisdiction if lookup by case type ID failed",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code"
+              ],
+              "status": "mapped",
+              "note": "Core verifies failed case-type lookup falls back to jurisdiction service details before loading flag types."
             },
             {
               "sourceScenario": "should retrieve the list of party-level flag types if selected flags location is of type \"Party\"",
@@ -23442,21 +23464,27 @@
             },
             {
               "sourceScenario": "should retrieve the list of case-level flag types if selected flags location is of type \"Case\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts requests case-level flag types for the selected case collection"
+              ],
+              "status": "mapped",
+              "note": "Core verifies case-level reference-data type and lookup arguments for the selected case collection."
             },
             {
               "sourceScenario": "should set an error condition if an error occurs retrieving the list of flag types",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the reference-data error, empty options, and blocked parent state."
             },
             {
               "sourceScenario": "should unsubscribe from any Observables when the component is destroyed",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
+              ],
+              "status": "partial",
+              "note": "Core verifies lookup subscription disposal; other source Observable and form-change subscription behavior is checked only where asserted by this test."
             },
             {
               "sourceScenario": "should subscribe to the valueChanges of flagTypeControlName control",
@@ -23794,6 +23822,50 @@
         {
           "lane": "editorUnit",
           "id": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts requests case-level flag types for the selected case collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
         }
       ],
       "entryPoints": [
@@ -23823,7 +23895,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 67 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 57 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
         "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven."

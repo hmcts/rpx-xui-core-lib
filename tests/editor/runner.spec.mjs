@@ -1617,6 +1617,29 @@ test.describe('Wizard page browser contract', () => {
     expect(errors).toEqual([]);
   });
 
+  test('case edit submit renders event notes only for enabled non-solicitor non-flag journeys', async ({ page }) => {
+    for (const { name, options, visible } of [
+      { name: 'enabled for a caseworker', options: { showEventNotes: true, profileRoles: ['caseworker-divorce'] }, visible: true },
+      { name: 'disabled by false', options: { showEventNotes: false }, visible: false },
+      { name: 'disabled by null', options: { showEventNotes: null }, visible: false },
+      { name: 'disabled when undefined', options: { showEventNotes: undefined }, visible: false },
+      { name: 'disabled for a solicitor', options: { showEventNotes: true, profileRoles: ['divorce-solicitor'] }, visible: false },
+      { name: 'disabled for a case-flag submission', options: { showEventNotes: true, profileRoles: ['caseworker-divorce'], caseFlagSubmission: true }, visible: false }
+    ]) {
+      const errors = await open(page, 'Send synthetic event', options);
+      await continueTo(page, 'Review details', 'review');
+      await page.getByRole('textbox', { name: /^Final note/ }).fill('Final value retained');
+      await page.getByRole('button', { name: 'Continue', exact: true }).click();
+      await expect.poll(() => page.evaluate(() => globalThis.readWizardSubmissionState().routerUrl))
+        .toMatch(/\/synthetic-wizard\/submit(?:\?|$)/);
+
+      const eventNotes = page.locator('#fieldset-event');
+      if (visible) await expect(eventNotes).toBeVisible();
+      else await expect(eventNotes, name).toHaveCount(0);
+      expect(errors, name).toEqual([]);
+    }
+  });
+
   test('renders the default Submit label when the event has no custom button label', async ({ page }) => {
     const errors = await open(page, null);
     await page.getByRole('radio', { name: 'No', exact: true }).check();
