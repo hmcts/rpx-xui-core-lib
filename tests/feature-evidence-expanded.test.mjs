@@ -8,6 +8,25 @@ const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.met
 const mapping = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
 const copy = value => structuredClone(value);
 test('every current required contract is explicitly mapped once', () => validateMapping(inventory, mapping));
+test('Multipage journey contracts are attributed to the Case editor journey-state feature', () => {
+  const ids = [
+    'Multipage journey state migration contract advances only the first unfinished journey',
+    'Multipage journey state migration contract exposes the at-start state to journey owners',
+    'Multipage journey state migration contract returns to the last journey that is not at its start',
+    'Multipage journey state migration contract routes Previous to the instigator when empty or at the start of every journey',
+    'Multipage journey state migration contract routes next to the instigator when no journey remains or every journey is finished',
+    'Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state'
+  ];
+  const feature = mapping.features.find(item => item.feature === 'Case editor: Multipage journey state');
+  const markdown = mapping.features.find(item => item.feature === 'Markdown instance rendering and service-owned policy');
+  assert.deepEqual(feature?.contracts.editorUnit, ids);
+  assert.ok(ids.every(id => inventory.editorUnit.required.includes(id)));
+  assert.ok(ids.every(id => !markdown?.contracts.editorUnit.includes(id)));
+  for (const id of ids) {
+    const assignments = mapping.features.flatMap(item => item.contracts.editorUnit ?? []).filter(candidate => candidate === id);
+    assert.equal(assignments.length, 1, `${id} must be assigned to exactly one feature`);
+  }
+});
 test('missing mapping fails closed', () => { const m = copy(mapping); Object.values(m.features[0].contracts)[0].pop(); assert.throws(() => validateMapping(inventory, m), /Missing|Invalid/); });
 test('duplicate mapping fails closed', () => { const m = copy(mapping); const ids = Object.values(m.features[0].contracts)[0]; ids.push(ids[0]); assert.throws(() => validateMapping(inventory, m), /Duplicate or ambiguous/); });
 test('unknown contract fails closed', () => { const m = copy(mapping); Object.values(m.features[0].contracts)[0][0] = 'unknown'; assert.throws(() => validateMapping(inventory, m), /Unknown/); });
@@ -1096,6 +1115,9 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     'Case flag selection parity filters Other and enforces party visibility checkbox rules',
     'Case flag selection parity resolves party flag types using the case-type service code',
     'Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading',
+    'Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen',
+    'Case flag writer rendered journey keeps the flag selection title unchanged until Next',
+    'Case flag writer rendered journey falls back to the English flag title when Welsh text is missing',
     'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
     'Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches',
     'Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters',
@@ -1110,9 +1132,25 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 40);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 40);
+  assert.equal(covered.length, 47);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 47);
   assert.equal(covered.filter(item => item.status === 'partial').length, 0);
+  const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
+  const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
+  const expectedSelectionMappings = [
+    ['should set selected flag type if radio button selected for "Other"', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
+    ['should set selected flag type if radio button selected but not for "Other"', 'Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags'],
+    ['should emit to parent if the validation succeeds and a non-parent flag type is selected', 'Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags'],
+    ['should retrieve the list of party-level flag types if selected flags location is of type "Party"', 'Case flag selection parity resolves party flag types using the case-type service code'],
+    ['should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh', 'Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen'],
+    ['should set flag selection title using the stored English value for a flag name if none is available in Welsh', 'Case flag writer rendered journey falls back to the English flag title when Welsh text is missing'],
+    ['should not change flag selection title if the user changes flag type selection but does not click "Next"', 'Case flag writer rendered journey keeps the flag selection title unchanged until Next']
+  ];
+  for (const [sourceScenario, coreId] of expectedSelectionMappings) {
+    const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
+    assert.equal(mapping?.status, 'mapped', `${sourceScenario} must be mapped`);
+    assert.equal(mapping?.coreId, coreId, `${sourceScenario} must point to its direct Core assertion`);
+  }
   const interpreterCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec.endsWith('search-language-interpreter.component.spec.ts'));
   assert.deepEqual(interpreterCases.slice(2, 10).map(item => item.coreId), [
     'Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh',
@@ -1136,9 +1174,9 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 63);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 70);
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 0);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 14);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 7);
   const pvpSource = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts';
   const pvpMappings = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === pvpSource);
   for (const [scenario, coreId] of [

@@ -29781,6 +29781,18 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey keeps the flag selection title unchanged until Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey falls back to the English flag title when Welsh text is missing"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag interpreter parity filters languages in source order and falls back between locales"
         },
         {
@@ -29859,7 +29871,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: radio selection outputs and other parent/leaf navigation branches remain gaps. Core now has rendered localized cached-title coverage across two parent selections; the source cached-title-on-next case remains skipped, and list-of-values emission remains untested.",
+        "SelectFlagType: parent/leaf navigation branches remain gaps. Core now asserts radio selection outputs for Other and non-Other flags, and has rendered localized cached-title coverage across two parent selections; the source cached-title-on-next case remains skipped, and list-of-values emission remains untested.",
         "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -29872,12 +29884,14 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set selected flag type if radio button selected for \"Other\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set selected flag type if radio button selected but not for \"Other\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29894,7 +29908,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should emit to parent if the validation succeeds and a non-parent flag type is selected",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29965,7 +29980,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should retrieve the list of party-level flag types if selected flags location is of type \"Party\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity resolves party flag types using the case-type service code"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29995,17 +30011,20 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set flag selection title using the stored English value for a flag name if none is available in Welsh",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey falls back to the English flag title when Welsh text is missing"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not change flag selection title if the user changes flag type selection but does not click \"Next\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey keeps the flag selection title unchanged until Next"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",

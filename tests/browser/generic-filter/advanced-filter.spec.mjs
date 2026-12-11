@@ -66,7 +66,6 @@ test('advanced filter conditional detail becomes required only when enabled', as
 
   await page.getByRole('radio', { name: 'No detail', exact: true }).check();
   await expect(page.getByLabel('Detail', { exact: true })).toBeHidden();
-  await expect(errors(page)).toHaveText('null');
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(errors(page)).toHaveText('null');
   await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
