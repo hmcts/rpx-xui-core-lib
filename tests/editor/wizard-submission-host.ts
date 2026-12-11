@@ -31,8 +31,9 @@ let pendingSubmission: Subject<object> | undefined;
 let syntheticProfileRoles: string[] = [];
 
 interface WizardSubmissionHostOptions {
-  showEventNotes?: boolean;
+  showEventNotes?: boolean | null;
   profileRoles?: string[];
+  caseFlagSubmission?: boolean;
 }
 
 function field(id: string, label: string, type: string, value: unknown): CaseField {
@@ -50,16 +51,17 @@ function page(id: string, label: string, order: number, fields: CaseField[], con
     parsedShowCondition: ShowCondition.getInstance(condition)
   });
 }
-function eventTrigger(endButtonLabel: string | null, showEventNotes: boolean): CaseEventTrigger {
+function eventTrigger(endButtonLabel: string | null, showEventNotes: boolean | null | undefined, caseFlagSubmission: boolean): CaseEventTrigger {
   const note = field('note', 'Unrelated note', 'Text', 'Saved note');
   const showExtra = field('showExtra', 'Show extra details', 'YesOrNo', 'No');
   const extra = field('extra', 'Extra detail', 'Text', '');
   const finalNote = field('finalNote', 'Final note', 'Text', '');
+  const flagLauncher = field('flagLauncher', 'Flag', 'FlagLauncher', '');
   return Object.assign(new CaseEventTrigger(), {
     id: 'update', name: 'Synthetic wizard event', event_token: 'synthetic-wizard-token',
     show_summary: true, show_event_notes: showEventNotes, can_save_draft: false,
     ...(endButtonLabel === null ? {} : { end_button_label: endButtonLabel }),
-    case_fields: [note, showExtra, extra, finalNote],
+    case_fields: [note, showExtra, extra, finalNote, ...(caseFlagSubmission ? [flagLauncher] : [])],
     wizard_pages: [page('details', 'Details', 1, [note, showExtra]),
       page('extra', 'Extra details', 2, [extra], 'showExtra="Yes"'),
       page('review', 'Review details', 3, [finalNote])]
@@ -134,7 +136,8 @@ export async function createWizardSubmissionHost(
   if (!document.querySelector('base')) {
     const base = document.createElement('base'); base.href = '/'; document.head.prepend(base);
   }
-  const trigger = eventTrigger(endButtonLabel, options.showEventNotes ?? false);
+  const showEventNotes = Object.hasOwn(options, 'showEventNotes') ? options.showEventNotes : false;
+  const trigger = eventTrigger(endButtonLabel, showEventNotes, options.caseFlagSubmission ?? false);
   await TestBed.configureTestingModule({
     imports: [CommonModule, MatDialogModule, StoreModule.forRoot({}), EffectsModule.forRoot([]), CaseEditorModule, SearchFiltersModule, LoadingModule,
       RpxTranslationModule.forRoot({ baseUrl: '/synthetic-translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false }),

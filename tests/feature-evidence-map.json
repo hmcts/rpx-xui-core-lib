@@ -3570,6 +3570,9 @@
           "Case flag writer rendered journey moves focus from the error summary to the location radios",
           "Case flag writer rendered journey moves focus from the error summary to the flag-type radios",
           "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading",
+          "Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen",
+          "Case flag writer rendered journey keeps the flag selection title unchanged until Next",
+          "Case flag writer rendered journey falls back to the English flag title when Welsh text is missing",
           "Manage case flags labels and keyboard selection keeps the manage-selection validation target programmatically focusable",
           "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates",
           "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent",
@@ -6068,12 +6071,6 @@
           "Markdown service-owned provider policy keeps inherited root policy despite child token overrides and gives a configured child its own service",
           "Markdown service-owned provider policy keeps an explicit custom parser factory authoritative after stock adapter registration",
           "Markdown explicit-link presence compatibility preserves legacy edge cases and scans long bracket-only content without backtracking",
-          "Multipage journey state migration contract advances only the first unfinished journey",
-          "Multipage journey state migration contract exposes the at-start state to journey owners",
-          "Multipage journey state migration contract returns to the last journey that is not at its start",
-          "Multipage journey state migration contract routes Previous to the instigator when empty or at the start of every journey",
-          "Multipage journey state migration contract routes next to the instigator when no journey remains or every journey is finished",
-          "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state",
           "Markdown service-owned provider policy fails during component initialization when stock Markdown lacks the Core adapter",
           "Markdown links in substituted case labels keeps template links but renders interpolated Markdown as literal text",
           "Markdown links in substituted case labels keeps interpolated link text inert when the label template is translated to Welsh",
@@ -6746,6 +6743,19 @@
       }
     },
     {
+      "feature": "Case editor: Multipage journey state",
+      "contracts": {
+        "editorUnit": [
+          "Multipage journey state migration contract advances only the first unfinished journey",
+          "Multipage journey state migration contract exposes the at-start state to journey owners",
+          "Multipage journey state migration contract returns to the last journey that is not at its start",
+          "Multipage journey state migration contract routes Previous to the instigator when empty or at the start of every journey",
+          "Multipage journey state migration contract routes next to the instigator when no journey remains or every journey is finished",
+          "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+        ]
+      }
+    },
+    {
       "feature": "Toolkit query management read field",
       "contracts": {
         "editorUnit": [
@@ -7153,6 +7163,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "case edit submit renders event notes only for enabled non-solicitor non-flag journeys",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
             "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
           }
@@ -7415,7 +7430,17 @@
           "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
           "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
           "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses",
-          "Case flag status confirmation contracts advances the child journey only when status validation succeeds"
+          "Case flag status confirmation contracts advances the child journey only when status validation succeeds",
+          "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group",
+          "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available",
+          "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes",
+          "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location",
+          "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected",
+          "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup",
+          "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code",
+          "Case flag location and reference-data contracts requests case-level flag types for the selected case collection",
+          "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded",
+          "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
         ]
       }
     },

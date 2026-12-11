@@ -14,6 +14,7 @@ describe('Case flag selection parity', () => {
     parentHost.component.flagCommentsOptionalEmitter.subscribe(parentOptionalEvents);
     (parentHost.fixture.nativeElement.querySelector('#flag-type-0') as HTMLInputElement).click();
     parentHost.fixture.detectChanges();
+    expect(parentHost.component.selectedFlagType?.name).toBe('Reasonable adjustment');
     parentHost.component.onNext();
     expect(parentHost.component.flagTypes.map(flag => flag.name)).toEqual(['Child']);
     expect(parentHost.component.cachedFlagType.name).toBe('Reasonable adjustment');
@@ -23,10 +24,14 @@ describe('Case flag selection parity', () => {
     parentHost.fixture.destroy();
 
     const optionalHost = await createFlagSelectionHost();
+    const optionalStateEvents: unknown[] = [];
     const optionalEvents = vi.fn();
+    optionalHost.component.caseFlagStateEmitter.subscribe(event => optionalStateEvents.push(event));
     optionalHost.component.flagCommentsOptionalEmitter.subscribe(optionalEvents);
     (optionalHost.fixture.nativeElement.querySelector('#flag-type-1') as HTMLInputElement).click();
+    expect(optionalHost.component.selectedFlagType?.name).toBe('Potentially suicidal');
     optionalHost.component.onNext();
+    expect(optionalStateEvents).toEqual([expect.objectContaining({ isParentFlagType: false })]);
     expect(optionalEvents).toHaveBeenCalledExactlyOnceWith(null);
     optionalHost.fixture.destroy();
 
@@ -48,6 +53,8 @@ describe('Case flag selection parity', () => {
     const supportedParty = await createFlagSelectionHost({ visibilityFeature: true });
     (supportedParty.fixture.nativeElement.querySelector('#flag-type-2') as HTMLInputElement).click();
     supportedParty.fixture.detectChanges();
+    expect(supportedParty.component.selectedFlagType?.flagCode).toBe('OT0001');
+    expect(supportedParty.component.otherFlagTypeSelected).toBe(true);
     const visibility = supportedParty.fixture.nativeElement.querySelector('#is-visible-externally') as HTMLInputElement;
     expect(visibility).not.toBeNull();
     visibility.click();

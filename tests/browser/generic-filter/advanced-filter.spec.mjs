@@ -21,6 +21,12 @@ test('advanced filter maximum selection reports a field error and does not persi
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(errors(page)).toContainText('Choose at most one category');
   await expect(result(page)).toHaveText('null');
+
+  await page.getByRole('checkbox', { name: 'Family category', exact: true }).uncheck();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(errors(page)).toHaveText('null');
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields)
+    .toEqual([{ name: 'categories', value: ['civil'] }]);
 });
 
 test('advanced filter required text and email reject invalid input before saving valid values', async ({ page }) => {
@@ -38,17 +44,47 @@ test('advanced filter required text and email reject invalid input before saving
     { name: 'name', value: ['Alex'] },
     { name: 'email', value: ['alex@example.test'] },
   ]);
-  await expect(result(page)).toContainText('alex@example.test');
+  await page.reload();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Alex');
+  await expect(page.getByLabel('Email', { exact: true })).toHaveValue('alex@example.test');
 });
 
 test('advanced filter conditional detail becomes required only when enabled', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=conditional');
+  await expect(page.getByLabel('Detail', { exact: true })).toBeHidden();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  const disabledFields = [
+    { name: 'include', value: ['no'] },
+    { name: 'detail', value: [''] },
+  ];
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
+
   await page.getByRole('radio', { name: 'Include detail', exact: true }).check();
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.locator('#detail-error')).toContainText('Enter a detail');
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
+
+  await page.getByRole('radio', { name: 'No detail', exact: true }).check();
+  await expect(page.getByLabel('Detail', { exact: true })).toBeHidden();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(errors(page)).toHaveText('null');
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
+
+  await page.getByRole('radio', { name: 'Include detail', exact: true }).check();
   await page.getByLabel('Detail', { exact: true }).fill('Demo hearing');
   await page.getByRole('button', { name: 'Apply' }).click();
-  await expect(result(page)).toContainText('Demo hearing');
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+    { name: 'include', value: ['yes'] },
+    { name: 'detail', value: ['Demo hearing'] },
+  ]);
+
+  await page.getByLabel('Detail', { exact: true }).fill('');
+  await page.getByRole('radio', { name: 'No detail', exact: true }).check();
+  await expect(page.getByLabel('Detail', { exact: true })).toBeHidden();
+  await expect(errors(page)).toHaveText('null');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(errors(page)).toHaveText('null');
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual(disabledFields);
 });
 
 test('advanced filter conditional detail follows its controlling radio visibility', async ({ page }) => {
@@ -79,6 +115,10 @@ test('advanced filter conditional submission persists its controlling value with
 
 test('advanced filter grouped skills are restricted to the selected service', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=groups');
+  await expect(page.locator('optgroup')).toHaveCount(2);
+  await expect(page.locator('optgroup').nth(0)).toHaveAttribute('label', 'Civil');
+  await expect(page.locator('optgroup').nth(1)).toHaveAttribute('label', 'Family');
+  await expect(page.locator('optgroup option')).toHaveText(['Appeals', 'Case preparation', 'Hearings']);
   await page.getByRole('checkbox', { name: 'Civil service', exact: true }).check();
   await expect(page.locator('optgroup option')).toHaveText(['Appeals', 'Case preparation']);
   await page.getByRole('combobox', { name: 'Skills', exact: true }).selectOption('101');
