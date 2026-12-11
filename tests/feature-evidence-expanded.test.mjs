@@ -158,6 +158,39 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
   }
 });
 
+test('Toolkit CaseEditDataService source cases map to direct required Core Editor contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts';
+  const sourceHash = '7af8516a6c21f0ac01f96fc52e78d355016e95b47479bf5e1b123c602d8da064';
+  const sourceCases = [
+    'setCaseTitle should update title',
+    'setCaseEventTriggerName should update eventTriggerName',
+    'setFormValidationErrors should update formValidationErrors',
+    'addFormValidationError should update formValidationErrors',
+    'setTriggerSubmitEvent should update triggerSubmitEvent',
+    'clearFormValidationErrors should clear formValidationErrors'
+  ];
+  const expectedCore = [
+    'CaseEditDataService Toolkit parity publishes the case title through the observable',
+    'CaseEditDataService Toolkit parity publishes the event trigger name through the observable',
+    'CaseEditDataService Toolkit parity publishes the supplied form validation errors',
+    'CaseEditDataService Toolkit parity adds a form validation error to the initially empty collection',
+    'CaseEditDataService Toolkit parity publishes the trigger submit event state',
+    'CaseEditDataService Toolkit parity clears previously published form validation errors'
+  ];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-data-service-parity');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 6, skipped: 0 });
+  assert.deepEqual(source?.scenarios, sourceCases);
+  assert.equal(group?.legacy[0].sourceSpecSha256, sourceHash);
+  assert.deepEqual(group?.legacy[0].scenarios, sourceCases);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), expectedCore);
+  assert.ok(group?.scenarioMappings.every(item => item.status === 'mapped' && item.core.lane === 'editorUnit'));
+  assert.ok(group?.owner.acceptance === 'pending' && group.consumerAcceptance === 'pending');
+});
+
 test('CommonLib lifecycle and session event mappings preserve pinned inventories and limits', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

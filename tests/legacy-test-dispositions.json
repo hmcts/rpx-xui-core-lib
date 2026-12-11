@@ -1526,8 +1526,21 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All six active service assertions map to direct required Core Editor contracts for title, trigger name, validation-error set/add/clear, and submit-event state.",
+          "sourceSpecSha256": "7af8516a6c21f0ac01f96fc52e78d355016e95b47479bf5e1b123c602d8da064",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "setCaseTitle should update title",
+            "setCaseEventTriggerName should update eventTriggerName",
+            "setFormValidationErrors should update formValidationErrors",
+            "addFormValidationError should update formValidationErrors",
+            "setTriggerSubmitEvent should update triggerSubmitEvent",
+            "clearFormValidationErrors should clear formValidationErrors"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/activity/activity.component.spec.ts",
@@ -34893,6 +34906,137 @@
       "gaps": [
         "Only six of the 24 active source assertions are mapped in this group; value, validation, formatting, touch and destruction behavior remain separately assessed.",
         "Synthetic Core tests do not prove consumer application adoption or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-case-edit-data-service-parity",
+      "family": "toolkit",
+      "contract": "CaseEditDataService publishes title, event-trigger, validation-error and trigger-submit state through its observable API.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts",
+          "runner": "Karma/Jasmine source assertions at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7af8516a6c21f0ac01f96fc52e78d355016e95b47479bf5e1b123c602d8da064",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "setCaseTitle should update title",
+            "setCaseEventTriggerName should update eventTriggerName",
+            "setFormValidationErrors should update formValidationErrors",
+            "addFormValidationError should update formValidationErrors",
+            "setTriggerSubmitEvent should update triggerSubmitEvent",
+            "clearFormValidationErrors should clear formValidationErrors"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditDataService Toolkit parity publishes the case title through the observable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditDataService Toolkit parity publishes the event trigger name through the observable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditDataService Toolkit parity publishes the supplied form validation errors"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditDataService Toolkit parity adds a form validation error to the initially empty collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditDataService Toolkit parity publishes the trigger submit event state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEditDataService Toolkit parity clears previously published form validation errors"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor"
+      ],
+      "disposition": "reuse",
+      "rationale": "Each active Toolkit service assertion is covered by a direct required Core Editor unit contract against the corresponding public observable and setter.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/commons/case-edit-data/case-edit-data.service.spec.ts",
+        "tests/editor/case-edit-data-service-parity.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case editor and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "setCaseTitle should update title",
+          "source": "case-edit-data.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEditDataService Toolkit parity publishes the case title through the observable"
+          },
+          "status": "mapped",
+          "note": "This pinned service assertion maps to the named required Core contract."
+        },
+        {
+          "legacy": "setCaseEventTriggerName should update eventTriggerName",
+          "source": "case-edit-data.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEditDataService Toolkit parity publishes the event trigger name through the observable"
+          },
+          "status": "mapped",
+          "note": "This pinned service assertion maps to the named required Core contract."
+        },
+        {
+          "legacy": "setFormValidationErrors should update formValidationErrors",
+          "source": "case-edit-data.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEditDataService Toolkit parity publishes the supplied form validation errors"
+          },
+          "status": "mapped",
+          "note": "This pinned service assertion maps to the named required Core contract."
+        },
+        {
+          "legacy": "addFormValidationError should update formValidationErrors",
+          "source": "case-edit-data.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEditDataService Toolkit parity adds a form validation error to the initially empty collection"
+          },
+          "status": "mapped",
+          "note": "This pinned service assertion maps to the named required Core contract."
+        },
+        {
+          "legacy": "setTriggerSubmitEvent should update triggerSubmitEvent",
+          "source": "case-edit-data.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEditDataService Toolkit parity publishes the trigger submit event state"
+          },
+          "status": "mapped",
+          "note": "This pinned service assertion maps to the named required Core contract."
+        },
+        {
+          "legacy": "clearFormValidationErrors should clear formValidationErrors",
+          "source": "case-edit-data.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEditDataService Toolkit parity clears previously published form validation errors"
+          },
+          "status": "mapped",
+          "note": "This pinned service assertion maps to the named required Core contract."
+        }
+      ],
+      "gaps": [
+        "Consumer provider wiring, runtime use and human acceptance remain open."
       ]
     }
   ]
