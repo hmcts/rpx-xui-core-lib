@@ -39,6 +39,7 @@ describe('Multipage journey state migration contract', () => {
     service.setInstigator({ onFinalNext, onFinalPrevious: vi.fn() });
 
     service.next();
+    expect(onFinalNext).toHaveBeenCalledTimes(1);
     service.setJourneyCollection([{ isFinished: () => true, next: vi.fn() }] as never);
     service.next();
 
@@ -67,6 +68,7 @@ describe('Multipage journey state migration contract', () => {
     service.setInstigator({ onFinalNext: vi.fn(), onFinalPrevious });
 
     service.previous();
+    expect(onFinalPrevious).toHaveBeenCalledTimes(1);
     service.setJourneyCollection([{ isStart: () => true, previous: vi.fn() }] as never);
     service.previous();
 

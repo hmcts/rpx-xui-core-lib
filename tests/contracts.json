@@ -518,6 +518,84 @@
       },
       {
         "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for caseworker-divorce",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for caseworker-probate",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for caseworker-civil",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 role filtering selects only eligible messages for none",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 a single wildcard message is eligible without user roles",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 date windows exclude future, expired and exact-start messages while including the exact end",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 dismissal cookies isolate message sets even when they contain the same message",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 service messages preserve safe bilingual markup and strip unsafe markup",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 standalone keyboard dismissal emits the complete supplied key exactly once",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 invalid-start configuration excludes the banner and shows its exact warning",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 invalid-end configuration excludes the banner and shows its exact warning",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "L1 inverted configuration excludes the banner and shows its exact warning",
+        "feature": "service-messages",
+        "file": "tests/browser/service-messages/service-messages.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "keyboard checkbox toggles update real FormGroup validity and submitted errors",
         "feature": "validation",
         "file": "tests/browser/validation/validation.spec.mjs"
@@ -848,7 +926,13 @@
       },
       {
         "projectName": "chromium",
-        "title": "session error page shows default content and supports custom messages",
+        "title": "session error page renders default content",
+        "feature": "session-error",
+        "file": "tests/browser/session-error/session-error.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "session error page renders provided input values",
         "feature": "session-error",
         "file": "tests/browser/session-error/session-error.spec.mjs"
       },
@@ -861,6 +945,24 @@
       {
         "projectName": "chromium",
         "title": "keyboard search presents and selects a location",
+        "feature": "search-location",
+        "file": "tests/browser/search-location/search-location.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "location empty results recover to a new keyboard selection",
+        "feature": "search-location",
+        "file": "tests/browser/search-location/search-location.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "location server failure clears stale results",
+        "feature": "search-location",
+        "file": "tests/browser/search-location/search-location.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "location cached lookup deduplicates matching site names and reuses one service request",
         "feature": "search-location",
         "file": "tests/browser/search-location/search-location.spec.mjs"
       },
@@ -1040,6 +1142,18 @@
       },
       {
         "projectName": "chromium",
+        "title": "resumed typing clears the selected person while retaining selection history",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "empty search preserves typed text and shows parent validation without selecting a person",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "a default lookup and explicitly identified instances keep input and description ids unique",
         "feature": "find-person",
         "file": "tests/browser/find-person/person.spec.mjs"
@@ -1199,6 +1313,12 @@
         "title": "task-name exposes the existing submitted control invalid state",
         "feature": "task-lookups",
         "file": "tests/browser/task-lookups/task-name-accessibility.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "task-name renders parent validation after an empty search without selecting a task",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
       },
       {
         "projectName": "chromium",
@@ -1694,6 +1814,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "venue filters selected, duplicate and nameless results, then recovers after empty results",
+        "feature": "hearing-lookups",
+        "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "case list renders configured columns and selects a case once with the keyboard",
         "feature": "case-list",
         "file": "tests/browser/case-list/case-list.spec.mjs"
@@ -1743,6 +1869,12 @@
       {
         "projectName": "chromium",
         "title": "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+        "feature": "filter-renderers",
+        "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "FindLocation parent clears unmatched draft on submit while retaining committed selection",
         "feature": "filter-renderers",
         "file": "tests/browser/filter-renderers/filter-renderers.spec.mjs"
       },
@@ -2624,6 +2756,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "work-type empty results recover to a new keyboard selection",
+        "feature": "task-lookups",
+        "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "SearchWorkType supports Home, End and Delete while editing",
         "feature": "task-lookups",
         "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
@@ -2777,6 +2915,12 @@
         "title": "case list without selection renders its configured rows and no selection controls",
         "feature": "case-list",
         "file": "tests/browser/case-list/case-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
+        "feature": "hearing-lookups",
+        "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
       }
     ]
   },
@@ -3554,6 +3698,11 @@
       },
       {
         "projectName": "chromium",
+        "title": "renders actionable move errors in the case-file error summary",
+        "file": "tests/editor/file-view-read.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "ambiguous event tasks render the accessible multiple-tasks page and return link",
         "file": "tests/editor/runner.spec.mjs"
       },
@@ -4249,7 +4398,7 @@
       "First error pipe validation message contracts translates the minlength error using the supplied field label",
       "First error pipe validation message contracts translates the maxlength error using the supplied field label",
       "First error pipe validation message contracts uses the default field label and date-parse message when another error key is first",
-      "First error pipe validation message contracts uses the first unrecognized validation message and treats an empty label as the default",
+      "First error pipe validation message contracts uses the first unrecognized validation message and defaults omitted or empty labels",
       "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens",
       "FormatTranslatorService migration contract removes time tokens while retaining the date portion",
       "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary",
@@ -4366,6 +4515,7 @@
       "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields",
       "Case event lifecycle reports task-completion, incomplete callback and successful outcomes",
       "Event completion migration contract initialises the state machine and emits only a non-completable result",
+      "Event completion migration contract sets the task state reported by the event completion state machine",
       "Search request options migration contract preserves nested collection values and omits blank criteria",
       "Search request options migration contract serializes primitive array case criteria as a bracketed list",
       "Search request options migration contract returns empty body-observed options when no criteria or view are supplied",
@@ -4435,6 +4585,15 @@
       "Case view alert migration contract shows a safe message for a case lookup failure and suppresses access errors",
       "Event trigger migration contract filters hidden triggers and selects the sole remaining event",
       "Callback errors lifecycle migration contract stops receiving callback errors when the component is destroyed",
+      "Migrated CallbackErrorsComponent Toolkit parity selects the ignore-warning action for warning-only responses",
+      "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action when warnings and callback errors are both present",
+      "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action for callback errors without warnings",
+      "Migrated CallbackErrorsComponent Toolkit parity renders each callback warning in the warning summary",
+      "Migrated CallbackErrorsComponent Toolkit parity renders each callback error in the error summary",
+      "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for field errors with empty callback lists",
+      "Migrated CallbackErrorsComponent Toolkit parity propagates the event ID from error details",
+      "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for invalid field data without callback messages",
+      "Migrated CallbackErrorsComponent Toolkit parity retains an empty response without emitting a callback context",
       "Page fields migration contract retains the legacy fallback for falsy top-level form values",
       "Tab fields migration contract retains values and field definitions in a readonly complex field",
       "Case link validation migration contract accepts formatted sixteen-digit references and rejects invalid values",
@@ -4463,6 +4622,10 @@
       "Toolkit HttpService parity routes DELETE failures through shared recovery and preserves caller-owned loading when requested",
       "Editor HTTP error contract uses the response status for forbidden errors",
       "Editor HTTP error contract provides the rate-limit message when no body overrides it",
+      "Editor HTTP error contract converts a JSON error response with a charset parameter",
+      "Editor HTTP error contract uses the message from an unknown object without an HTTP response",
+      "Editor HTTP error handler contract converts malformed JSON error bodies to the default HTTP error",
+      "Editor HTTP error handler contract returns the stored error once and clears it for subsequent removals",
       "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists",
       "Case flag writer migration contract restores matching flag statuses in root and nested details",
       "Case flag writer migration contract leaves primitive case-field values unchanged when formatted values are present",
@@ -5039,13 +5202,19 @@
       "Case event task reassignment renders a usable reassignment panel after staff-error",
       "Case event task reassignment renders a usable reassignment panel after judicial-error",
       "Case event task reassignment renders a usable reassignment panel after both-error",
+      "Case event task reassignment renders a usable reassignment panel after no-caseworker",
       "Case event task reassignment uses caseworker identity first, reassigns a valid task and releases the lookup on destroy",
+      "Case event task reassignment unsubscribes both lookup streams on destroy",
       "Case event task reassignment uses the other-user fallback when the judicial lookup has no response",
       "Case event task reassignment uses the safe other-user fallback and cannot continue without a task",
       "Case flag priority migration contract checks flags collections and ignores invalid collection values",
       "Case flag priority migration contract finds direct flags fields and excludes flag launchers and empty fields",
       "Case flag priority migration contract handles absent flag collections and detects active PVP details",
       "Case flag priority migration contract prioritises parties with active PVP flags and retains their original flag list",
+      "Case flag priority migration contract keeps stable order within the active-PVP and non-PVP party groups",
+      "Case flag priority migration contract preserves a single party when it has no flags",
+      "Case flag priority migration contract preserves party order when multiple parties have no flags",
+      "Case flag priority migration contract sorts each party flags by date without changing party order",
       "Case flag priority migration contract puts active PVP flags first and sorts all remaining flags newest first",
       "Case flag priority migration contract recognises only the configured PVP code and active status",
       "Case flag priority migration contract recurses into nested complex values and safely rejects empty or malformed complex data",
@@ -5208,6 +5377,8 @@
       "Migrated case-file folder sorts document names in the requested direction and preserves expanded categories",
       "Migrated case-file folder unsubscribes from category updates and search changes on destroy",
       "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context",
+      "Migrated case-file reader lifecycle defaults to no move permission when user details are malformed",
+      "Migrated case-file reader lifecycle allows ICP when the configured jurisdiction list is empty",
       "Migrated case-file reader lifecycle opens HTML directly and routes other documents through Media Viewer",
       "Migrated case-file reader lifecycle sends the current case version and unregisters the loading token after a successful move",
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 400",
@@ -5218,9 +5389,12 @@
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503",
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504",
       "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500",
+      "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 418",
+      "Migrated case-file reader lifecycle reports a generic move error and releases loading state for an untyped failure",
       "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
       "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
       "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
+      "Migrated CaseHistoryComponent forwards the complete case view to the case header",
       "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header",
       "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions",
       "Migrated CaseHistoryComponent uses the input event ID when the route has no event parameter and renders an empty case-history section",
@@ -5836,6 +6010,7 @@
       "Editor field utility branch contracts returns false for read-only checks when field metadata or field type is missing",
       "Editor field utility branch contracts excludes collections and applies case-field policy to other valid field types",
       "Editor field utility branch contracts returns no fields for an invalid parent or absent child metadata",
+      "Editor field utility branch contracts filters out a Complex field when its child metadata is explicitly empty",
       "Editor field utility branch contracts filters hidden conditional fields and retains visible and unconditional values",
       "Editor field utility branch contracts keeps requested empty fields and populated labels while filtering empty unlabeled fields",
       "Editor field utility branch contracts copies only a valid parent display context to fields without one",
@@ -5904,6 +6079,8 @@
       "migrated read-only identity fields does not request a judicial identity when no personal code exists",
       "migrated read-only identity fields renders nothing when the judicial lookup response is null",
       "migrated read-only identity fields renders nothing when the judicial lookup contains an empty entry",
+      "migrated read-only identity fields falls back to judicial full name when the staff lookup fails",
+      "migrated read-only identity fields does not request either identity service when the persisted staff value is null",
       "migrated read-only identity fields uses an empty label when a judicial identity has no full name or known-as value",
       "Case event lifecycle uses resolved case details when an event starts with no available tasks",
       "Event-start outcome rendering renders cancelled-task guidance with the selected case return link",
@@ -6126,6 +6303,8 @@
       "case sharing rendered components renders linked and unlinked error messages, then switches to a warning without a stale title",
       "case sharing rendered components releases the rendered share page subscription when its host is destroyed",
       "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection",
+      "case sharing rendered components shows default help and hides removal controls",
+      "case sharing rendered components displays removal controls and guidance when enabled",
       "CaseSharingStateService state contract keeps read state and observable state synchronized for share, unshare and cancel",
       "CaseSharingStateService state contract emits immutable removals while preserving the final case and ignoring missing ids",
       "Case view tabs migration contract scrolls a URL-selected tab into view after the initial visible tab set",
@@ -6232,6 +6411,7 @@
       "Flag update dynamic display text shows free-text flag descriptions without sending them through translation",
       "Case flag writer rendered journey moves focus from the error summary to the location radios",
       "Case flag writer rendered journey moves focus from the error summary to the flag-type radios",
+      "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading",
       "Manage case flags labels and keyboard selection keeps the manage-selection validation target programmatically focusable",
       "Linked case reasons migration contract reports a case-reference error when no Other reason is configured",
       "Date container public composition Datetime picker owns an isolated date-format object for each component",
@@ -6478,6 +6658,7 @@
       "First error pipe validation message contracts translates a date-parse error with the supplied field label",
       "First error pipe validation message contracts uses only the first of two unrecognized validation messages",
       "Document tree migration contract sorts upload timestamps recursively in both directions and keeps missing dates last",
+      "Document tree migration contract sorts Toolkit-formatted upload dates recursively in both directions and retains folder positions",
       "CaseFileViewService public migration contract creates the public case file view service",
       "CaseFileViewService public migration contract retrieves categories and documents from the configured case URL",
       "CaseFileViewService public migration contract returns null without a request when the category URL is not configured",
@@ -6576,11 +6757,18 @@
       "Editor field utility branch contracts uses the real read-only service to classify OPTIONAL fields",
       "Editor field utility branch contracts rejects unknown and MANDATORY contexts in the combined read-only pipe",
       "Case flag comments entry contracts accepts the exact 200-character boundary for required and optional comments",
+      "Case flag comments entry contracts renders the optional marker only for optional comments",
+      "Case flag comments entry contracts renders a character-limit error for comments over 200 characters whether they are required or optional",
+      "Case flag comments entry contracts uses the external support-request title in the rendered label",
+      "Case flag comments entry contracts shows the warning only for enabled internal case-worker views that are not internal-only Other flags",
+      "Case flag comments entry contracts advances the child journey only when comment validation succeeds",
+      "Case flag translation form renders all four translation fields and their character-limit errors at 201 but not 200",
       "Case flag status confirmation contracts preselects the Requested or Active workflow status",
       "Case flag status confirmation contracts requires a reason for Not approved",
       "Case flag status confirmation contracts allows an empty reason for a status that does not require one",
       "Case flag status confirmation contracts accepts a reason at exactly 200 characters",
       "Case flag status confirmation contracts rejects a reason over 200 characters for optional and mandatory statuses",
+      "Case flag status confirmation contracts advances the child journey only when status validation succeeds",
       "Toolkit Case Edit support parity CaseAccessUtils maps caseworker role categories",
       "Toolkit Case Edit support parity CaseAccessUtils maps solicitor role categories",
       "Toolkit Case Edit support parity CaseAccessUtils retains the legal operations default mapping",
@@ -6614,7 +6802,7 @@
       "Notifier CasesService behavior reports case creation failures and preserves the original error",
       "Notifier CasesService behavior reports print document failures and preserves the original error",
       "Case notifier migration contract leaves basic fields undefined when the case has no fields",
-      "Case notifier migration contract leaves basic fields undefined when the only tab contains an unrelated field",
+      "Case notifier migration contract leaves basic fields undefined when multiple tabs contain unrelated fields",
       "Case notifier migration contract sets case name and a null location when only the case name field exists",
       "Case notifier migration contract sets location and a null case name when only the location field exists",
       "Notifier CasesService behavior selects the true ignore-warning event-trigger request for case type with Toolkit headers",
@@ -6644,7 +6832,32 @@
       "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely",
       "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields",
       "Complex field form binding renders populated compound children in a single table row",
-      "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+      "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix",
+      "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags",
+      "Case flag selection parity filters Other and enforces party visibility checkbox rules",
+      "Case flag selection parity resolves party flag types using the case-type service code",
+      "Case flag interpreter parity filters languages in source order and falls back between locales",
+      "Case flag interpreter parity reports no matches in component state and suppresses filtered options below three characters",
+      "Case flag interpreter parity accepts 80 manual characters and rejects 81",
+      "Case flag interpreter parity renders matching English and Welsh options and keeps English-only values selectable in Welsh",
+      "Case flag interpreter parity renders disabled no-results options for unmatched English and Welsh searches",
+      "Case flag interpreter parity keeps the autocomplete panel hidden while the search is below three characters",
+      "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing",
+      "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden",
+      "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries",
+      "Case flag interpreter parity renders an error when no interpreter language is selected",
+      "SearchLocation rendered input contract updates the control and emits both public search events from a real input event",
+      "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids",
+      "CaseEditDataService Toolkit parity publishes the case title through the observable",
+      "CaseEditDataService Toolkit parity publishes the event trigger name through the observable",
+      "CaseEditDataService Toolkit parity publishes the supplied form validation errors",
+      "CaseEditDataService Toolkit parity adds a form validation error to the initially empty collection",
+      "CaseEditDataService Toolkit parity publishes the trigger submit event state",
+      "CaseEditDataService Toolkit parity clears previously published form validation errors",
+      "Editor link navigation publishes updated markdown link content through the observable",
+      "Editor link navigation parses a single query parameter",
+      "Editor link navigation treats an empty query delimiter as no query parameters",
+      "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
     ]
   },
   "cookieBannerUnit": {

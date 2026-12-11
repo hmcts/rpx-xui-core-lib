@@ -74,11 +74,18 @@ describe('First error pipe validation message contracts', () => {
     pipe.ngOnDestroy();
   });
 
-  it('uses the first unrecognized validation message and treats an empty label as the default', () => {
-    const { pipe, translation } = createPipe();
-    expect(pipe.transform({ customRule: 'Use the allowed format' }, '')).toBe('Use the allowed format');
-    expect(translation.getTranslation$).toHaveBeenCalledExactlyOnceWith('Field');
-    expect(translation.getTranslationWithReplacements$).toHaveBeenCalledExactlyOnceWith('Use the allowed format', { FIELDLABEL: 'Field' });
-    pipe.ngOnDestroy();
+  it('uses the first unrecognized validation message and defaults omitted or empty labels', () => {
+    for (const label of [undefined, ''] as const) {
+      const { pipe, translation } = createPipe();
+      const message = 'Use the allowed format';
+      const actual = label === undefined
+        ? pipe.transform({ customRule: message })
+        : pipe.transform({ customRule: message }, label);
+
+      expect(actual).toBe(message);
+      expect(translation.getTranslation$).toHaveBeenCalledExactlyOnceWith('Field');
+      expect(translation.getTranslationWithReplacements$).toHaveBeenCalledExactlyOnceWith(message, { FIELDLABEL: 'Field' });
+      pipe.ngOnDestroy();
+    }
   });
 });

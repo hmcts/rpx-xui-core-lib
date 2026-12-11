@@ -136,6 +136,38 @@ test('Work Allocation lookup uses scalar and positional codes with booking conte
   await expect(input).toBeEnabled();
 });
 
+test('FindLocation parent clears unmatched draft on submit while retaining committed selection', async ({ page }) => {
+  await page.goto('/filter-renderers?mode=work');
+  const renderer = page.locator('xuilib-find-location');
+  const input = renderer.locator('exui-search-location #inputLocationSearch');
+  const add = renderer.getByRole('link', { name: 'Add location' });
+  const tags = renderer.locator('.location-selection a');
+  const committed = [{ epimms_id: '1', site_name: 'Court Alpha', venue_name: 'Venue Alpha' }];
+
+  await input.fill('Nobody');
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+  await expect(input).toHaveValue('Nobody');
+  await page.getByRole('button', { name: 'Submit form' }).click();
+  await expect(input).toHaveValue('');
+  await expectValue(page, 'location-form', []);
+
+  await input.fill('Court Alpha');
+  await expect(page.getByRole('option', { name: 'Court Alpha', exact: true })).toBeVisible();
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await add.click();
+  await expect(tags).toHaveText(['Court Alpha']);
+  await expectValue(page, 'location-form', committed);
+
+  await input.fill('Unmatched draft');
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+  await input.press('Escape');
+  await page.getByRole('button', { name: 'Submit form' }).click();
+  await expect(input).toHaveValue('');
+  await expect(tags).toHaveText(['Court Alpha']);
+  await expectValue(page, 'location-form', committed);
+});
+
 test('Staff Admin lookup uses service option objects and displays venue names, then resets on submission', async ({ page }) => {
   await page.goto('/filter-renderers?mode=staff');
   const renderer = page.locator('xuilib-find-location');

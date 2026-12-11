@@ -88,6 +88,7 @@ test('case selection and select-all remain independent between list instances', 
   await page.goto('/case-list');
   const primary = page.getByRole('table', { name: 'Primary cases' });
   const secondary = page.getByRole('table', { name: 'Secondary cases' });
+  const pagination = page.getByRole('navigation', { name: 'Pagination' });
 
   await secondary.getByRole('checkbox', { name: 'Select case case-2001' }).check();
   await expect(page.getByTestId('secondary-selected-count')).toHaveText('1');
@@ -96,10 +97,22 @@ test('case selection and select-all remain independent between list instances', 
   await primary.getByRole('checkbox', { name: 'Select all cases in this list' }).check();
   await expect(page.getByTestId('selected-count')).toHaveText('3');
   await expect(page.getByTestId('secondary-selected-count')).toHaveText('1');
+  for (const caseId of ['case-1001', 'case-1002']) {
+    await expect(primary.getByRole('checkbox', { name: `Select case ${caseId}` })).toBeChecked();
+  }
+  await pagination.locator('[aria-label="Next page"]').click();
+  await expect(page.getByTestId('page')).toHaveText('2');
+  await expect(primary.getByRole('checkbox', { name: 'Select case case-1003' })).toBeChecked();
+  await pagination.locator('[aria-label="Previous page"]').click();
 
   await primary.getByRole('checkbox', { name: 'Select all cases in this list' }).uncheck();
   await expect(page.getByTestId('selected-count')).toHaveText('0');
   await expect(page.getByTestId('secondary-selected-count')).toHaveText('1');
+  for (const caseId of ['case-1001', 'case-1002']) {
+    await expect(primary.getByRole('checkbox', { name: `Select case ${caseId}` })).not.toBeChecked();
+  }
+  await pagination.locator('[aria-label="Next page"]').click();
+  await expect(primary.getByRole('checkbox', { name: 'Select case case-1003' })).not.toBeChecked();
 
   const empty = page.getByRole('table', { name: 'Empty cases' });
   await expect(empty.getByRole('checkbox', { name: 'Select all cases in this list' })).toBeDisabled();

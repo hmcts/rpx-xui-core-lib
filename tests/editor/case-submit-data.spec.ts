@@ -285,6 +285,8 @@ describe('Case editor submission data contract', () => {
 
   it('clears a previous event snapshot when a new case flag journey starts', () => {
     const caseFlagStateService = new CaseFlagStateService();
+    const previousForm = new FormGroup({ previousControl: new FormControl('previous') });
+    caseFlagStateService.formGroup = previousForm;
     caseFlagStateService.initialCaseFlags = { data: { previousCaseFlags: { details: [{ id: 'previous-event' }] } } };
     caseFlagStateService.fieldStateToNavigate = 5;
     caseFlagStateService.pageLocation = '/previous-event';
@@ -292,6 +294,8 @@ describe('Case editor submission data contract', () => {
     caseFlagStateService.resetCache('/new-event');
 
     expect(caseFlagStateService.initialCaseFlags).toBeUndefined();
+    expect(caseFlagStateService.formGroup).not.toBe(previousForm);
+    expect(caseFlagStateService.formGroup.contains('previousControl')).toBe(false);
     expect(caseFlagStateService.fieldStateToNavigate).toBeUndefined();
     expect(caseFlagStateService.pageLocation).toBe('/new-event');
   });

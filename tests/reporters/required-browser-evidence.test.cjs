@@ -69,6 +69,19 @@ service-messages|a corrupt dismissal cookie does not hide service messages
 service-messages|renders sanitized message and dismisses it with the keyboard across reloads
 service-messages|keyboard dismissal preserves a sibling service message until it is dismissed too
 service-messages|service messages have no automated accessibility violations
+service-messages|L1 role filtering selects only eligible messages for caseworker-divorce
+service-messages|L1 role filtering selects only eligible messages for caseworker-probate
+service-messages|L1 role filtering selects only eligible messages for caseworker-civil
+service-messages|L1 role filtering selects only eligible messages for none
+service-messages|L1 a single wildcard message is eligible without user roles
+service-messages|L1 date windows exclude future, expired and exact-start messages while including the exact end
+service-messages|L1 dismissal cookies isolate message sets even when they contain the same message
+service-messages|L1 service messages preserve safe bilingual markup and strip unsafe markup
+service-messages|L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs
+service-messages|L1 standalone keyboard dismissal emits the complete supplied key exactly once
+service-messages|L1 invalid-start configuration excludes the banner and shows its exact warning
+service-messages|L1 invalid-end configuration excludes the banner and shows its exact warning
+service-messages|L1 inverted configuration excludes the banner and shows its exact warning
 validation|keyboard checkbox toggles update real FormGroup validity and submitted errors
 validation|validation keyboard traversal toggles roles and submits with Enter and Space
 validation|validation initial exposes accessible roles and passes axe
@@ -129,9 +142,13 @@ date-input|Toolkit date input rejects partial and cleared input then accepts cor
 date-time-input|Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp
 date-time-input|Toolkit date-time field exposes its configured format in the accessible description
 date-time-input|Toolkit mandatory date-time rejects an empty value and accepts a valid correction
-session-error|session error page shows default content and supports custom messages
+session-error|session error page renders default content
+session-error|session error page renders provided input values
 session-error|session error page has an accessible main landmark and heading
 search-location|keyboard search presents and selects a location
+search-location|location empty results recover to a new keyboard selection
+search-location|location server failure clears stale results
+search-location|location cached lookup deduplicates matching site names and reuses one service request
 search-location|a caller supplied label gives the location search an accessible name
 search-location-accessibility-gap|unlabelled booking-style host exposes the existing accessible-name gap
 search-location|explicit labels preserve caller context and distinct input identifiers
@@ -161,6 +178,8 @@ gov-date-select|empty date and select messages never reference absent error elem
 checkbox-list|checkbox list instances keep labels and selections independent
 checkbox-list|checkbox list supports keyboard selection and select-all transitions
 find-person|new input suppresses stale response and keyboard selection keeps latest person
+find-person|resumed typing clears the selected person while retaining selection history
+find-person|empty search preserves typed text and shows parent validation without selecting a person
 find-person|a default lookup and explicitly identified instances keep input and description ids unique
 find-person|one default and two explicitly identified instances expose only their own live descriptions
 find-person|visible group error marks the input invalid even when not submitted
@@ -188,6 +207,7 @@ task-lookups|task-name uses its stable default and explicit ids while work-type 
 task-lookups|task-name exposes its hint as an accessible description
 task-lookups|task-name descriptions follow rendered group errors and hints
 task-lookups|task-name exposes the existing submitted control invalid state
+task-lookups|task-name renders parent validation after an empty search without selecting a task
 task-lookups|task-name accessible name follows the selected language
 task-lookups|task-name reports a malformed response and accepts a later valid result
 task-lookups|work-type default lookup reports error and recovers
@@ -262,11 +282,13 @@ invitation|permissions with an empty error never reference a missing message
 page-wrapper|page wrapper renders its translated shell and projected content
 page-wrapper|page wrapper omits unset shell elements and passes a scoped accessibility scan
 hearing-lookups|judicial lookup supports keyboard selection and an accessible name
+hearing-lookups|judicial lookup clears the selected control with the keyboard and retains selection history
 hearing-lookups|venue lookup supports keyboard selection and unique labelled instances
 hearing-lookups|an exact judicial name auto-selects while retaining its visible input label
 hearing-lookups|an exact venue name auto-selects while retaining its visible input label
 hearing-lookups|duplicate exact judicial names stay visible without auto-selecting either person
 hearing-lookups|duplicate exact venue names stay visible without auto-selecting either venue
+hearing-lookups|venue filters selected, duplicate and nameless results, then recovers after empty results
 case-list|case list renders configured columns and selects a case once with the keyboard
 case-list|case list without selection renders its configured rows and no selection controls
 case-list|case list emits the page selection and displays the requested page
@@ -277,6 +299,7 @@ filter-renderers|SearchService binds native disabled, two-way terms, visibility,
 filter-renderers|FindService exposes the service label, native disabling, Add and the Select All display tag
 filter-renderers|single service selection commits immediately and keeps its text on submission
 filter-renderers|Work Allocation lookup uses scalar and positional codes with booking context, then clears every location
+filter-renderers|FindLocation parent clears unmatched draft on submit while retaining committed selection
 filter-renderers|Staff Admin lookup uses service option objects and displays venue names, then resets on submission
 filter-renderers|single location selection keeps its committed text on submission
 generic-filter|Work Allocation composes scalar service, booking location, person, task and work-type fields
@@ -424,6 +447,7 @@ pagination|HMCTS contract pagination exposes first, middle and final ranges
 pagination|HMCTS contract display flags preserve multi-page navigation independently
 pagination|HMCTS contract pagination reports the corrected page after its list shrinks
 task-lookups|SearchWorkType waits for the minimum term and prevents numeric input
+task-lookups|work-type empty results recover to a new keyboard selection
 task-lookups|SearchWorkType supports Home, End and Delete while editing
 task-lookups|FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor
 task-lookups|FindWorkType parent clears unmatched draft on submit while retaining committed selection

@@ -133,9 +133,36 @@ async function createHost(response: CaseHistory | null = history([]), eventId: s
   return { fixture, caseView, caseHistoryService, alertService, route };
 }
 
-const caseView = Object.assign(new CaseView(), { case_id: 'CASE-456' });
+function createCaseView(): CaseView {
+  return Object.assign(new CaseView(), {
+    case_id: 'CASE-456',
+    case_type: {
+      id: 'AddressBookCase',
+      name: 'Address Book Case',
+      jurisdiction: { id: 'TEST', name: 'Test' }
+    },
+    channels: [],
+    state: { id: 'CaseCreated', name: 'Case created' },
+    tabs: [],
+    triggers: [],
+    events: []
+  });
+}
+
+const caseView = createCaseView();
 
 describe('Migrated CaseHistoryComponent', () => {
+  it('forwards the complete case view to the case header', async () => {
+    const host = await createHost(history([]));
+    const expectedCaseView = createCaseView();
+    host.caseView.next(createCaseView());
+    await host.fixture.whenStable();
+    host.fixture.changeDetectorRef.detectChanges();
+
+    const header = host.fixture.debugElement.query(By.directive(CaseHeaderStub)).componentInstance as CaseHeaderStub;
+    expect(header.caseDetails).toEqual(expectedCaseView);
+  });
+
   it('keeps history empty while loading, then renders event details and the case header', async () => {
     const host = await createHost(history([]));
     const { fixture, caseView: caseViewSource, caseHistoryService, route } = host;

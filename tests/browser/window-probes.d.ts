@@ -10,6 +10,7 @@ declare global {
     lookupHarness: {
       counts(): number[];
       taskServices(): string[];
+      workTypeTerms(): string[];
       taskOptions(): unknown[];
       answerTask(index: number, label: string): void;
       answerTaskRecord(index: number): void;
@@ -20,6 +21,10 @@ declare global {
       answerWorkChoices(index: number): void;
       emptyWork(index: number): void;
       failWork(index: number): void;
+    };
+    locationHarness: {
+      requests(): Array<{ serviceIds: string; locationType: string; searchTerm: string }>;
+      cachedRequests(): string[];
     };
     reuseProbe: { requestCount(): number };
     personHarness: { count(): number; answer(index: number, people: import('@hmcts/rpx-xui-core-lib/ui/find-person').Person[]): void };

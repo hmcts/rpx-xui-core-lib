@@ -104,6 +104,33 @@ describe('case sharing rendered components', () => {
     fixture.detectChanges();
   }
 
+  it('shows default help and hides removal controls', async () => {
+    await mount([sharedCase('case-1')]);
+
+    expect(fixture.nativeElement.querySelector('#share-add-user-hint')?.textContent)
+      .toContain('Search by name or email address. You can share access with as many people as you need.');
+    expect(fixture.nativeElement.querySelector('#share-btn-add-user')?.textContent).toContain('Add');
+    expect(fixture.nativeElement.querySelector('#share-content-why-can-not-find-email')?.textContent)
+      .toContain("Can't find an email address?");
+    expect(fixture.nativeElement.querySelector('#share-content-reason-can-not-find-email')?.textContent)
+      .toContain("If you can't find your colleague's email address, they will need to complete their registration. Contact your administrator for help.");
+    expect(fixture.nativeElement.querySelector('.govuk-form-group label[for="share-remove-user-input"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-remove-user-hint')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-remove-user-input')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-btn-remove-user')).toBeNull();
+  });
+
+  it('displays removal controls and guidance when enabled', async () => {
+    await mount([sharedCase('case-1')], [], true);
+
+    expect(fixture.nativeElement.querySelector('label[for="share-remove-user-input"]')?.textContent)
+      .toContain('Remove a person from all cases');
+    expect(fixture.nativeElement.querySelector('#share-remove-user-hint')?.textContent)
+      .toContain('Select a person to remove them from all selected cases.');
+    expect(fixture.nativeElement.querySelector('#share-remove-user-input')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-btn-remove-user')?.textContent).toContain('Remove');
+  });
+
   it('renders case access, rejects an unassigned removal, then adds a replacement through autocomplete', async () => {
     const existing = user('existing', 'Alex');
     const replacement = user('replacement', 'Bobby');
@@ -254,7 +281,9 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.textContent).toContain('Bobby User');
     expect(fixture.nativeElement.textContent).toContain('Casey User');
     expect(fixture.nativeElement.querySelectorAll('.hmcts-badge').length).toBe(2);
-    expect(fixture.nativeElement.querySelector('a.change-link, .case-share-confirm__change-link')?.getAttribute('href')).toBe('/change');
+    const changeLink = fixture.nativeElement.querySelector('a.change-link, .case-share-confirm__change-link') as HTMLAnchorElement;
+    expect(changeLink.getAttribute('href')).toBe('/change');
+    await expect.element(changeLink).toHaveAccessibleName('Change selected case');
     expect(fixture.nativeElement.querySelector('#share-case-nav button')?.textContent).toContain('Confirm');
 
     case$.next([sharedCase('case-confirm')]);

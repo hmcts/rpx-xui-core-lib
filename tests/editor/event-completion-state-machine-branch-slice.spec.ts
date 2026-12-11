@@ -59,6 +59,28 @@ function runCheck(options: {
 }
 
 describe('Event completion state-machine branch contracts', () => {
+  it('creates the six pinned Toolkit event-completion state identifiers', () => {
+    const service = new EventCompletionStateMachineService({ logMessage: vi.fn() } as never);
+    const machine = service.initialiseStateMachine({} as never);
+    service.createStates(machine);
+
+    expect([
+      service.stateCheckTasksCanBeCompleted.id,
+      service.stateCompleteEventAndTask.id,
+      service.stateTaskCompletedOrCancelled.id,
+      service.stateTaskAssignedToAnotherUser.id,
+      service.stateTaskUnassigned.id,
+      service.stateFinal.id,
+    ]).toEqual([
+      'check-tasks-can-be-completed',
+      'complete-event-and-task',
+      'task-completed-or-cancelled',
+      'task-assigned-to-another-user',
+      'task-unassigned',
+      'final',
+    ]);
+  });
+
   it.each(['completed', 'cancelled', 'terminated'])(
     'routes a %s task to the cancelled-task state without permitting completion', taskState => {
       const { machine, component, canComplete } = runCheck({ response: { task: { ...currentTask, task_state: taskState } } });

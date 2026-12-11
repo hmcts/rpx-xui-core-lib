@@ -1,31 +1,79 @@
+import { JsonPipe } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
 import { Component, importProvidersFrom } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { SearchLocationModule } from '@hmcts/rpx-xui-core-lib/ui/search-location';
 import { LocationService, LocationByEPIMMSModel } from '@hmcts/rpx-xui-core-lib/reference/locations';
-import { RefDataService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
+import { RefDataDataAccessService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
+import type { FilterFieldConfig } from '@hmcts/rpx-xui-core-lib/ui/search-location';
 import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
-@Component({ selector:'core-search-location-host', imports:[SearchLocationModule], template:`<main><h1>Location search</h1>
-@if (contract) {
+const locationRequests: Array<{ serviceIds: string; locationType: string; searchTerm: string }> = [];
+const cachedLocationRequests: string[] = [];
+const cachedLocations: LocationByEPIMMSModel[] = [
+  { site_name: 'Central London Hearing Centre', epimms_id: 'london-1' },
+  { site_name: 'Central London Hearing Centre', epimms_id: 'london-2' },
+  { site_name: 'Manchester Civil Justice Centre', epimms_id: 'manchester' },
+];
+declare global { interface Window { locationHarness: { requests(): Array<{ serviceIds: string; locationType: string; searchTerm: string }>; cachedRequests(): string[] } } }
+window.locationHarness = {
+  requests: () => locationRequests.map(request => ({ ...request })),
+  cachedRequests: () => [...cachedLocationRequests],
+};
+
+@Component({ selector:'core-search-location-host', imports:[JsonPipe, SearchLocationModule], template:`<main><h1>Location search</h1>
+@if (cacheMode) {
+<label for="cached-location">Cached location</label>
+<exui-search-location inputId="cached-location" accessibleLabel="Cached location" [form]="cacheForm" [field]="cacheField" [selectedLocations]="cachedSelection" (locationSelected)="pendingCachedLocation=$event"></exui-search-location>
+<button type="button" (click)="addCachedLocation()">Add cached location</button>
+<pre data-testid="cached-selection">{{cachedSelection | json}}</pre>
+} @else if (contract) {
 <button type="button" (click)="translation.language='cy'">Cymraeg</button><button type="button" (click)="name='Changed booking location'">Change name</button><button type="button" (click)="name=''">Clear name</button><button type="button" (click)="name=null">Remove name</button>
 <exui-search-location [accessibleLabel]="name" [disabled]="false" [singleMode]="true" (locationSelected)="selected=$event.site_name ?? ''; selectedId=$event.epimms_id"></exui-search-location>
 <exui-search-location inputId="work-location" accessibleLabel="Work location" [singleMode]="true"></exui-search-location>
 <button type="button" (click)="externalName='   '">Blank external name</button><button type="button" (click)="externalName='  Override location  '">Override external name</button><label for="external-location">External location</label><exui-search-location inputId="external-location" [accessibleLabel]="externalName" [singleMode]="true"></exui-search-location>
 } @else {
-@if (label) { <label for="inputLocationSearch">Find a location</label> }<exui-search-location [disabled]="false" [singleMode]="true" (locationSelected)="selected=$event.site_name ?? ''; selectedId=$event.epimms_id"></exui-search-location>
+@if (label) { <label for="inputLocationSearch">Find a location</label> }<exui-search-location [disabled]="false" [singleMode]="true" [serviceIds]="lookupRecovery ? 'SSCS,IA' : ''" [locationType]="lookupRecovery ? 'case-management' : ''" (locationSelected)="selected=$event.site_name ?? ''; selectedId=$event.epimms_id"></exui-search-location>
 }<p data-testid="selected">{{selected}}</p><p data-testid="selected-id">{{selectedId}}</p></main>` })
 class SearchGallery {
   selected = ''; selectedId = ''; label = new URLSearchParams(window.location.search).has('label'); contract = new URLSearchParams(window.location.search).has('contract');
+  readonly cacheMode = new URLSearchParams(window.location.search).has('cache');
+  readonly lookupRecovery = new URLSearchParams(window.location.search).has('lookup-recovery');
   name: string | null = 'Booking location';
   externalName: string | null = null;
+  readonly cacheForm = new FormGroup({ services: new FormControl([{ key: 'IA', label: 'Immigration' }]) });
+  readonly cacheField: FilterFieldConfig = { name: 'locations', type: 'find-location', minSelected: 0, maxSelected: 5, options: [], servicesField: 'services' };
+  cachedSelection: LocationByEPIMMSModel[] = [];
+  pendingCachedLocation?: LocationByEPIMMSModel;
   constructor(public translation: RpxTranslationService) {}
+  addCachedLocation() {
+    if (this.pendingCachedLocation) this.cachedSelection = [...this.cachedSelection, this.pendingCachedLocation];
+  }
 }
 export function startSearchLocationGallery() {
+  const useRealLocationService = new URLSearchParams(window.location.search).has('lookup-http-failure');
   return bootstrapApplication(SearchGallery, {providers:[
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
-    {provide:LocationService,useValue:{getAllLocations: () => of([{site_name:'Synthetic Court', epimms_id:'1'}] satisfies Partial<LocationByEPIMMSModel>[])}},
-    {provide:RefDataService,useValue:{}}, {provide:SessionStorageService,useValue:{getItem: () => null}}
+    ...(useRealLocationService ? [provideHttpClient()] : [{provide:LocationService,useValue:{getAllLocations: (_url: string, serviceIds: string, locationType: string, searchTerm: string) => {
+      if (!new URLSearchParams(window.location.search).has('lookup-recovery')) return of([{site_name:'Synthetic Court', epimms_id:'1'}] satisfies Partial<LocationByEPIMMSModel>[]);
+      locationRequests.push({ serviceIds, locationType, searchTerm });
+      const results: Record<string, Partial<LocationByEPIMMSModel>[]> = {
+        London: [{site_name:'Central London Hearing Centre', epimms_id:'london'}],
+        Manchester: [{site_name:'Manchester Civil Justice Centre', epimms_id:'manchester'}]
+      };
+      return of(results[searchTerm] ?? []);
+    }}}]),
+    {provide:RefDataDataAccessService,useValue:{
+      getRegions: () => of([]),
+      getServices: () => of([]),
+      getLocations: () => of([]),
+      getLocationsByServiceCode: (serviceCode: string) => {
+        cachedLocationRequests.push(serviceCode);
+        return of({ court_venues: cachedLocations });
+      },
+    }}, {provide:SessionStorageService,useValue:{getItem: () => null}}
   ]});
 }
