@@ -65,7 +65,8 @@ function archiveRunPath(archiveDir, run) {
 
 function odhinSourceFromArtifact(sourceDir) {
   const consolidated = path.join(sourceDir, 'evidence', 'build', 'test-results', 'odhin');
-  return fs.existsSync(path.join(consolidated, 'browser', 'index.html')) ? consolidated : sourceDir;
+  if (fs.existsSync(path.join(consolidated, 'browser', 'index.html'))) return consolidated;
+  return fs.existsSync(path.join(sourceDir, 'browser', 'index.html')) ? sourceDir : null;
 }
 
 function assertArchivedIdentity(archiveDir, run) {
@@ -126,7 +127,7 @@ function readRetryState(archiveDir) {
     throw new Error('Odhín reconciliation state has an invalid schema');
   }
   for (const [key, entry] of Object.entries(state.runs)) {
-    if (!/^\d+-attempt-\d+$/.test(key) || !entry || !Number.isSafeInteger(entry.checks) || entry.checks < 1 || !Number.isFinite(Date.parse(entry.nextCheckAt)) || (entry.terminal !== undefined && typeof entry.terminal !== 'boolean')) {
+    if (!/^\d+-attempt-\d+$/.test(key) || !entry || !Number.isSafeInteger(entry.checks) || entry.checks < 1 || !Number.isFinite(Date.parse(entry.nextCheckAt)) || (entry.terminal !== undefined && typeof entry.terminal !== 'boolean') || (entry.terminalReason !== undefined && entry.terminalReason !== 'invalid-report-artifact')) {
       throw new Error(`Odhín reconciliation state has an invalid run entry: ${key}`);
     }
   }
@@ -223,7 +224,7 @@ function reconcile({ repository, branch, workflowId, masterSha, serverUrl, archi
   if (!/^\d+$/.test(String(workflowId))) throw new Error('Source workflow ID must be numeric');
   if (!/^[^/]+\/[^/]+$/.test(repository)) throw new Error('Invalid source repository');
   const encodedBranch = encodeURIComponent(branch);
-  const outcomes = { archived: [], alreadyArchived: [], unavailable: [], deferred: [] };
+  const outcomes = { archived: [], alreadyArchived: [], unavailable: [], invalid: [], deferred: [] };
   const cachedByName = new Map();
   const retries = readRetryState(archiveDir);
   const oldState = JSON.stringify(retries);
@@ -244,7 +245,12 @@ function reconcile({ repository, branch, workflowId, masterSha, serverUrl, archi
             continue;
           }
           const previous = retries[attemptKey(run)];
-          if (previous?.terminal || (previous && Date.parse(previous.nextCheckAt) > now())) {
+          if (previous?.terminal) {
+            if (previous.terminalReason === 'invalid-report-artifact') outcomes.invalid.push(run);
+            else outcomes.deferred.push(run);
+            continue;
+          }
+          if (previous && Date.parse(previous.nextCheckAt) > now()) {
             outcomes.deferred.push(run);
             continue;
           }
@@ -265,8 +271,22 @@ function reconcile({ repository, branch, workflowId, masterSha, serverUrl, archi
           const sourceDir = path.join(tempRoot, `${run.id}-attempt-${run.attempt}`);
           fs.mkdirSync(sourceDir);
           downloadArtifact(repository, artifact, sourceDir, cwd, execute);
+          const reportSource = odhinSourceFromArtifact(sourceDir);
+          if (!reportSource) {
+            retries[attemptKey(run)] = {
+              runId: run.id,
+              attempt: run.attempt,
+              checks: previous?.checks ?? 1,
+              nextCheckAt: new Date(now() + MAX_RECHECK_MS).toISOString(),
+              terminal: true,
+              terminalReason: 'invalid-report-artifact'
+            };
+            outcomes.invalid.push(run);
+            fs.rmSync(sourceDir, { recursive: true, force: true });
+            continue;
+          }
           publishReport({
-            sourceDir: odhinSourceFromArtifact(sourceDir),
+            sourceDir: reportSource,
             siteDir: archiveDir,
             rawBranch: run.branch,
             runKey: `${run.id}-attempt-${run.attempt}`,
@@ -295,7 +315,9 @@ function reconcile({ repository, branch, workflowId, masterSha, serverUrl, archi
   const summary = [
     `Odhín reconciliation checked ${runsChecked} eligible completed master run attempts.`,
     `Archived now: ${outcomes.archived.length}; already archived: ${outcomes.alreadyArchived.length}; deferred for artifact recheck: ${outcomes.deferred.length}; no unexpired exact-attempt report artifact: ${outcomes.unavailable.length}.`,
+    `Report artifacts without a browser Odhín index: ${outcomes.invalid.length}.`,
     ...(outcomes.archived.length ? [`Newly archived run attempts: ${outcomes.archived.map(run => `${run.id} attempt ${run.attempt}`).join(', ')}.`] : []),
+    ...(outcomes.invalid.length ? [`Terminally skipped unusable artifacts: ${outcomes.invalid.slice(0, 20).map(run => `${run.id} attempt ${run.attempt}`).join(', ')}${outcomes.invalid.length > 20 ? ` and ${outcomes.invalid.length - 20} more` : ''}.`] : []),
     ...(outcomes.unavailable.length ? [`Runs without available report artifacts: ${outcomes.unavailable.slice(0, 20).map(run => `${run.id} attempt ${run.attempt}`).join(', ')}${outcomes.unavailable.length > 20 ? ` and ${outcomes.unavailable.length - 20} more` : ''}.`] : [])
   ].join('\n\n');
   if (summaryFile) fs.appendFileSync(summaryFile, `${summary}\n`);

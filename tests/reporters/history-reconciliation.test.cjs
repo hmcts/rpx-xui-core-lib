@@ -24,6 +24,11 @@ test('Pages reconciliation reads Odhín reports from the consolidated artifact a
     fs.mkdirSync(path.join(nested, 'browser'), { recursive: true });
     fs.writeFileSync(path.join(nested, 'browser', 'index.html'), '<html></html>');
     assert.equal(odhinSourceFromArtifact(consolidated), nested);
+
+    const validationOnly = path.join(root, 'validation-only');
+    fs.mkdirSync(path.join(validationOnly, 'evidence', 'build', 'test-results', 'odhin'), { recursive: true });
+    fs.writeFileSync(path.join(validationOnly, 'validation-report.html'), '<html>validation only</html>');
+    assert.equal(odhinSourceFromArtifact(validationOnly), null, 'a consolidated validation report without browser Odhín output is not a report artifact');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -194,9 +199,16 @@ test('a later reconciliation archives missing eligible reports from their exact 
     const zipResult = spawnSync('python3', ['-c', 'import os,sys,zipfile; root,out=sys.argv[1:]; z=zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED); [z.write(os.path.join(base,name),os.path.relpath(os.path.join(base,name),root)) for base,_,names in os.walk(root) for name in names]; z.close()', fixtureDir, artifactZip], { encoding: 'utf8' });
     assert.equal(zipResult.status, 0, zipResult.stderr);
     const artifactBytes = fs.readFileSync(artifactZip);
-    const artifactMetadata = (id, attempt, runId) => ({
-      id, name: `${ARTIFACT_PREFIX}${attempt}`, expired: false, size_in_bytes: artifactBytes.length,
-      digest: `sha256:${crypto.createHash('sha256').update(artifactBytes).digest('hex')}`,
+    const invalidArtifactDir = path.join(directory, 'validation-only-artifact');
+    fs.mkdirSync(path.join(invalidArtifactDir, 'evidence', 'build', 'test-results', 'odhin'), { recursive: true });
+    fs.writeFileSync(path.join(invalidArtifactDir, 'validation-report.html'), '<html>validation only</html>');
+    const invalidArtifactZip = path.join(directory, 'validation-only.zip');
+    const invalidZipResult = spawnSync('python3', ['-c', 'import os,sys,zipfile; root,out=sys.argv[1:]; z=zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED); [z.write(os.path.join(base,name),os.path.relpath(os.path.join(base,name),root)) for base,_,names in os.walk(root) for name in names]; z.close()', invalidArtifactDir, invalidArtifactZip], { encoding: 'utf8' });
+    assert.equal(invalidZipResult.status, 0, invalidZipResult.stderr);
+    const invalidArtifactBytes = fs.readFileSync(invalidArtifactZip);
+    const artifactMetadata = (id, attempt, runId, bytes = artifactBytes) => ({
+      id, name: `${ARTIFACT_PREFIX}${attempt}`, expired: false, size_in_bytes: bytes.length,
+      digest: `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`,
       workflow_run: { id: runId, head_sha: sha, head_branch: 'master' }
     });
 
@@ -207,13 +219,19 @@ test('a later reconciliation archives missing eligible reports from their exact 
       calls.push([command, args]);
       if (command === 'gh' && args[0] === 'api') {
         const apiPath = args[1];
-        if (apiPath.includes('/actions/workflows/')) return JSON.stringify({ workflow_runs: [run(51, 1), run(52, 2, 'failure'), run(53, 2)] });
+        if (apiPath.includes('/actions/workflows/')) return JSON.stringify({ workflow_runs: [run(51, 1), run(52, 2, 'failure'), run(53, 2), run(54, 1, 'failure'), run(55, 1)] });
         if (apiPath.includes('/actions/artifacts?name=core-lib-odhin-attempt-1')) return JSON.stringify({ artifacts: exposeLateAttempt ? [{ id: 531, name: `${ARTIFACT_PREFIX}1`, expired: false, workflow_run: { id: 53, head_sha: sha, head_branch: 'master' } }] : [] });
         if (apiPath.includes('/actions/artifacts?name=core-lib-odhin&')) return JSON.stringify({ artifacts: [] });
         if (apiPath.includes('/actions/runs/52/artifacts')) return JSON.stringify({ artifacts: [artifactMetadata(520, 2, 52)] });
         if (apiPath.includes('/actions/runs/53/artifacts')) return JSON.stringify({ artifacts: [] });
-        if (apiPath.endsWith('/actions/artifacts/520/zip') || apiPath.endsWith('/actions/artifacts/531/zip')) {
+        if (apiPath.includes('/actions/runs/54/artifacts')) return JSON.stringify({ artifacts: [artifactMetadata(540, 1, 54, invalidArtifactBytes)] });
+        if (apiPath.includes('/actions/runs/55/artifacts')) return JSON.stringify({ artifacts: [artifactMetadata(550, 1, 55)] });
+        if (apiPath.endsWith('/actions/artifacts/520/zip') || apiPath.endsWith('/actions/artifacts/531/zip') || apiPath.endsWith('/actions/artifacts/550/zip')) {
           fs.writeSync(options.stdio[1], artifactBytes);
+          return '';
+        }
+        if (apiPath.endsWith('/actions/artifacts/540/zip')) {
+          fs.writeSync(options.stdio[1], invalidArtifactBytes);
           return '';
         }
         throw new Error(`Unexpected GitHub API path: ${apiPath}`);
@@ -234,13 +252,19 @@ test('a later reconciliation archives missing eligible reports from their exact 
     };
     const result = reconcile(options);
 
-    assert.deepEqual(result.archived.map(run => [run.id, run.attempt]), [['52', '2']]);
+    assert.deepEqual(result.archived.map(run => [run.id, run.attempt]), [['52', '2'], ['55', '1']]);
     assert.deepEqual(result.alreadyArchived.map(run => run.id), ['51']);
     assert.deepEqual(result.unavailable.map(run => [run.id, run.attempt]), [['52', '1'], ['53', '1'], ['53', '2']]);
-    assert.equal(result.reportCount, 2);
+    assert.deepEqual(result.invalid.map(run => [run.id, run.attempt]), [['54', '1']]);
+    assert.equal(result.reportCount, 3);
     assert.ok(fs.existsSync(path.join(archiveDir, 'reports/master/runs/52-attempt-2/odhin-run.json')));
+    assert.ok(fs.existsSync(path.join(archiveDir, 'reports/master/runs/55-attempt-1/odhin-run.json')),
+      'a later valid run is archived after an unusable artifact is skipped');
     assert.match(fs.readFileSync(summaryFile, 'utf8'), /no unexpired exact-attempt report artifact: 3/);
     assert.match(fs.readFileSync(outputFile, 'utf8'), /publish=true/);
+    assert.match(fs.readFileSync(summaryFile, 'utf8'), /Report artifacts without a browser Odhín index: 1/);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(archiveDir, '.odhin-reconciliation-state.json'), 'utf8')).runs['54-attempt-1'].terminalReason, 'invalid-report-artifact',
+      'a complete validation-only artifact is terminal and will not abort future history scans');
     const artifactLookups = () => calls.filter(([command, args]) => command === 'gh' && args[0] === 'api' && /\/actions\/(runs\/\d+\/artifacts|artifacts\?name=)/.test(args[1])).length;
     const firstLookupCount = artifactLookups();
     // An archive push may have succeeded before Pages upload/deployment failed.
@@ -250,6 +274,8 @@ test('a later reconciliation archives missing eligible reports from their exact 
     assert.match(fs.readFileSync(retryOutput, 'utf8'), /archive_changed=false/);
     assert.match(fs.readFileSync(retryOutput, 'utf8'), /publish=true/, 'a durable archive must remain deployable on retry');
     assert.equal(sameWindow.deferred.length, 3);
+    assert.deepEqual(sameWindow.invalid.map(run => [run.id, run.attempt]), [['54', '1']],
+      'the terminally invalid artifact remains reported as invalid rather than falsely deferred for recheck');
     assert.equal(artifactLookups(), firstLookupCount, 'deferred run attempts must not be queried on every publisher run');
 
     exposeLateAttempt = true;
