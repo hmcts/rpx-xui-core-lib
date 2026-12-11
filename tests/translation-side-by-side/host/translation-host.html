@@ -1,0 +1,7 @@
+<main>
+  <h1>Translation comparison host</h1>
+  <p>Selected language: <span data-testid="language">{{ translation.language }}</span></p>
+  <button type="button" (click)="translation.language = 'cy'">Cymraeg</button>
+  <button type="button" (click)="translation.language = 'en'">English</button>
+  <p data-testid="translation">{{ 'Hello world' | rpxTranslate }}</p>
+</main>

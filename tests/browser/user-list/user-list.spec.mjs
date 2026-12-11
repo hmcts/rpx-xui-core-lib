@@ -16,6 +16,8 @@ test('users with a route retain a navigable link and emit selection', async ({ p
   const link = page.getByRole('link', { name: 'Synthetic User 2' });
   await expect(link).toHaveAttribute('href', '/user-list');
   await expect(link).toHaveAttribute('title', 'View user');
+  await link.click();
+  await expect(page.getByTestId('selected')).toHaveText('Synthetic User 2');
   await link.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('selected')).toHaveText('Synthetic User 2');

@@ -5,6 +5,8 @@ import { InviteUserFormComponent, InviteUserPermissionComponent } from '@hmcts/r
 
 test('invitation form defaults missing errors and emits a submit event', () => {
   const component = new InviteUserFormComponent();
+  component.errorMessages = undefined;
+  assert.deepEqual(component.isInvalid, {});
   component.errorMessages = null;
   assert.deepEqual(component.isInvalid, {});
   const submissions = [];
