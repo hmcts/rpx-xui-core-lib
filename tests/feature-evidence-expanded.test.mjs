@@ -145,9 +145,19 @@ test('CommonLib user-management e2e crosswalk retains exact cases and owner-gate
   assert.equal(group?.disposition, 'redesign');
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.ok(group?.gaps.some(gap => /51st user and navigating/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /51st user and navigating/.test(gap)));
   assert.ok(group?.gaps.some(gap => /permission\/action-visibility/.test(gap)));
   assert.ok(group?.core.some(ref => ref.id?.title === 'user list pages to the fifty-first user with exact bounds'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the fifty-first user navigates to and renders that user’s details'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the first user navigates to and renders that user’s details'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'user details route restores the selected record on direct entry'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'changing the details route to an unknown user clears the previous record'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'selecting a user emits its exact record and navigates to its demo route'
+    && item.core.id.title === 'selecting the fifty-first user navigates to and renders that user’s details'
+    && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'selecting the first user updates the detail view and emits the selected record'
+    && item.core.id.title === 'selecting the first user navigates to and renders that user’s details'
+    && item.status === 'mapped'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'pending invitation explains resend restrictions and hides permissions'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native suspend actions emit only the newly selected user in order'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'recreated suspend action emits the current user once on Space'));

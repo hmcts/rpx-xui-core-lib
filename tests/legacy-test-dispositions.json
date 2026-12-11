@@ -2332,7 +2332,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; toolkit-case-flag-summary-presentation maps 30 of 39 active assertions, with nine row, role and localization cases remaining partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; toolkit-case-flag-summary-presentation maps 36 of 39 active assertions, with three row and localization cases remaining partial.",
           "sourceSpecSha256": "f24ad8c1ae30467bda70db5ca3e7d3a4cf1fbb871ecf2299a2c2544384cba9f3",
           "caseInventory": {
             "active": 39,
@@ -28964,55 +28964,61 @@
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for this standard Create context."
             },
             {
               "sourceScenario": "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values and omission of the empty comment row."
             },
             {
               "sourceScenario": "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the Other description is included in the summary value."
             },
             {
               "sourceScenario": "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the subtype is included in the summary value."
             },
             {
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the external Create context."
             },
             {
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the v2.1 Create context."
             },
             {
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
@@ -29302,7 +29308,7 @@
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where existing native and rendered Core contracts prove the behavior. Partial row combinations stay visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -32176,7 +32182,7 @@
     {
       "id": "common-user-management-e2e-parity",
       "family": "common",
-      "contract": "The user-management gallery preserves the 51-result page bounds and Previous transition, announces pending-invitation resend restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
+      "contract": "The user-management gallery preserves the 51-result page bounds and Previous transition, routes first and 51st user selections with the exact selected record, restores details on direct route entry, announces pending-invitation resend restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
       "legacy": [
         {
           "path": "e2e/src/user-management.spec.ts",
@@ -32211,6 +32217,38 @@
           "id": {
             "projectName": "chromium",
             "title": "user list pages to the fifty-first user with exact bounds",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "selecting the fifty-first user navigates to and renders that user’s details",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "selecting the first user navigates to and renders that user’s details",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "user details route restores the selected record on direct entry",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "changing the details route to an unknown user clears the previous record",
             "file": "tests/browser/user-list/user-list.spec.mjs"
           }
         },
@@ -32256,7 +32294,7 @@
         "@hmcts/rpx-xui-core-lib/ui/user-details"
       ],
       "disposition": "redesign",
-      "rationale": "The focused journeys use the actual public Core user-list and user-details components in the existing browser gallery. They assert the source 51-record range and page sequence, exact pending-invitation guidance, and repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. This is partial source mapping: the route-selected user journeys and permission/action-visibility scenario are not inferred from similarly named gallery tests.",
+      "rationale": "The focused journeys use the actual public Core user-list and user-details components in the browser gallery. They assert both source list-to-detail routes with the complete selected record, restore the selected record on direct route entry, verify the source 51-record range and page sequence, check exact pending-invitation guidance, and cover repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. The permission/action-visibility redesign scenario remains separately unmapped.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/user-management.spec.ts",
         "apps/test-host/user-list.ts",
@@ -32276,9 +32314,34 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Selecting the 51st user and navigating to its detail route, and selecting the first user to render its detail page, remain unproven by this gallery tranche.",
         "The source permission/action-visibility case expects only granted roles and hides all account actions together; Core exposes configured access types and separate action inputs. Record the supported behavior and owner acceptance before claiming parity for that redesign boundary.",
         "Synthetic gallery proof does not establish consuming-application imports, backend persistence, deployed journeys or human acceptance."
+      ],
+      "scenarioMappings": [
+        {
+          "legacy": "selecting a user emits its exact record and navigates to its demo route",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "selecting the fifty-first user navigates to and renders that user’s details",
+              "file": "tests/browser/user-list/user-list.spec.mjs"
+            }
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "selecting the first user updates the detail view and emits the selected record",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "selecting the first user navigates to and renders that user’s details",
+              "file": "tests/browser/user-list/user-list.spec.mjs"
+            }
+          },
+          "status": "mapped"
+        }
       ]
     },
     {

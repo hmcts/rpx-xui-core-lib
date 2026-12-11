@@ -493,6 +493,10 @@ const primitiveJourneys = [
   "non-heading label preserves supplied text when language changes",
 ];
 const addedBrowserJourneys = [
+  "selecting the first user navigates to and renders that user’s details",
+  "selecting the fifty-first user navigates to and renders that user’s details",
+  "user details route restores the selected record on direct entry",
+  "changing the details route to an unknown user clears the previous record",
   "query qualification requires a choice and renders the selected detail",
   "query qualification renders Welsh content and falls back to English",
   "query qualification back navigation restores the saved selection",

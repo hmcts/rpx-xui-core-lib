@@ -1588,6 +1588,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "selecting the first user navigates to and renders that user’s details",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "selecting the fifty-first user navigates to and renders that user’s details",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "user details route restores the selected record on direct entry",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "changing the details route to an unknown user clears the previous record",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "user list pages through users and emits the chosen user",
         "feature": "user-list",
         "file": "tests/browser/user-list/user-list.spec.mjs"
@@ -6908,7 +6932,8 @@
       "Case flag location and reference-data contracts requests case-level flag types for the selected case collection",
       "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded",
       "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed",
-      "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+      "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary",
+      "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
     ]
   },
   "cookieBannerUnit": {
