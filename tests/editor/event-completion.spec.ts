@@ -6,6 +6,7 @@ import { CaseEditWizardGuard } from '../../projects/core-lib/case/editor-source/
 import { CaseEventCompletionComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-event-completion/case-event-completion.component';
 import { CaseEditComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit/case-edit.component';
 import { CLIENT_CONTEXT_KEY } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/client-context-key';
+import { EventCompletionTaskStates } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/event-completion-task-states.model';
 import { CaseEditUtils, removeTaskFromClientContext } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-edit-utils/case-edit.utils';
 
 export const registered = true;
@@ -41,16 +42,24 @@ describe('Event completion migration contract', () => {
     const machine = {};
     const service = { initialiseStateMachine: vi.fn().mockReturnValue(machine), createStates: vi.fn(), addTransitions: vi.fn(), startStateMachine: vi.fn() };
     const component = new CaseEventCompletionComponent(service as unknown as ConstructorParameters<typeof CaseEventCompletionComponent>[0], {} as unknown as ConstructorParameters<typeof CaseEventCompletionComponent>[1], {} as unknown as ConstructorParameters<typeof CaseEventCompletionComponent>[2], {} as unknown as ConstructorParameters<typeof CaseEventCompletionComponent>[3], {} as unknown as ConstructorParameters<typeof CaseEventCompletionComponent>[4], {} as unknown as ConstructorParameters<typeof CaseEventCompletionComponent>[5]);
-    component.eventCompletionParams = { task: {}, caseId: '123', eventId: 'event' } as unknown as typeof component.eventCompletionParams;
+    const task = { id: 'task-1' };
+    component.eventCompletionParams = { task, caseId: '123', eventId: 'event' } as unknown as typeof component.eventCompletionParams;
     const received: boolean[] = [];
     component.eventCanBeCompleted.subscribe(value => received.push(value));
     component.ngOnChanges({ eventCompletionParams: new SimpleChange(undefined, component.eventCompletionParams, true) });
+    expect(component.context).toMatchObject({ task, caseId: '123', eventId: 'event', reassignedTask: null });
     expect(service.createStates).toHaveBeenCalledWith(machine);
     expect(service.startStateMachine).toHaveBeenCalledWith(machine);
     component.setEventCanBeCompleted(true);
     component.setEventCanBeCompleted(false);
     expect(received).toEqual([false]);
   });
+  it('sets the task state reported by the event completion state machine', () => {
+    const component = new CaseEventCompletionComponent({} as never, {} as never, {} as never, {} as never, {} as never, {} as never);
+    component.setTaskState(EventCompletionTaskStates.TaskReassigned);
+    expect(component.taskState).toBe(EventCompletionTaskStates.TaskReassigned);
+  });
+
   it('reports a failed wizard redirect without delaying resolution', async () => {
     const failure = new Error('Synthetic navigation failure');
     const navigation = Promise.reject(failure);

@@ -1612,8 +1612,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The pinned component lifecycle assertions map to direct Core state-machine initialization, context, non-completable output, and task-state contracts.",
+          "sourceSpecSha256": "d009bf8cfcc819cbde123b6453743351eef1086bab2a7aa4c7054dddb393c3fd",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-cancelled/case-event-completion-task-cancelled.component.spec.ts",
@@ -1621,8 +1626,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-reassigned/case-event-completion-task-reassigned.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The pinned reassignment assertions map to direct Core rendered guidance, assignee lookup, continue/no-task handling, and subscription teardown contracts.",
+          "sourceSpecSha256": "39b21dfa760ece3e83a6a387d1ae47b3517766bd5f6fb81d8a9681b0c49ef106",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-progress/case-progress.component.spec.ts",
@@ -35928,6 +35938,190 @@
         }
       ],
       "gaps": []
+    },
+    {
+      "id": "toolkit-case-event-completion-component-parity",
+      "family": "toolkit",
+      "contract": "CaseEventCompletionComponent maps the pinned event context to its state machine and reports state/output callbacks.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d009bf8cfcc819cbde123b6453743351eef1086bab2a7aa4c7054dddb393c3fd",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should create context and start state machine",
+            "should emit false if there is now no task to complete in session storage",
+            "should set task state"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event completion migration contract initialises the state machine and emits only a non-completable result"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event completion migration contract sets the task state reported by the event completion state machine"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core component preserves the Toolkit case/event/task context, initializes and starts the state machine, emits the non-completable result, and stores the reported task state.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts",
+        "tests/editor/event-completion.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit event completion and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should create",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion migration contract initialises the state machine and emits only a non-completable result"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should create context and start state machine",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion migration contract initialises the state machine and emits only a non-completable result"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should emit false if there is now no task to complete in session storage",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion migration contract initialises the state machine and emits only a non-completable result"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should set task state",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion migration contract sets the task state reported by the event completion state machine"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit component behavior."
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "toolkit-case-event-completion-reassignment-parity",
+      "family": "toolkit",
+      "contract": "CaseEventCompletionTaskReassigned renders the assigned judicial user, continues only with a task, and unsubscribes both lookup streams on destroy.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-reassigned/case-event-completion-task-reassigned.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "39b21dfa760ece3e83a6a387d1ae47b3517766bd5f6fb81d8a9681b0c49ef106",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display error message task reassigned",
+            "should assign and complete task on continue event",
+            "should  task on continue event",
+            "should unsubscribe subscriptions"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case event task reassignment renders a usable reassignment panel after no-caseworker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event task reassignment uses caseworker identity first, reassigns a valid task and releases the lookup on destroy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event task reassignment uses the safe other-user fallback and cannot continue without a task"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event task reassignment unsubscribes both lookup streams on destroy"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core tests assert the exact reassigned heading and judicial identity after no caseworker is found, override assignment on Continue, refuse continuation without task context, and unsubscribe both live lookup streams on destroy. Error-recovery tests are additive.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-reassigned/case-event-completion-task-reassigned.component.spec.ts",
+        "tests/editor/case-event-completion-reassigned.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit event completion and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should display error message task reassigned",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case event task reassignment renders a usable reassignment panel after no-caseworker"
+          },
+          "status": "mapped",
+          "note": "Core renders and asserts the exact heading and resolved judicial user after the caseworker lookup returns no match."
+        },
+        {
+          "legacy": "should assign and complete task on continue event",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case event task reassignment uses caseworker identity first, reassigns a valid task and releases the lookup on destroy"
+          },
+          "status": "mapped",
+          "note": "Core continues a valid reassigned task through the session override and emits successful continuation."
+        },
+        {
+          "legacy": "should  task on continue event",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case event task reassignment uses the safe other-user fallback and cannot continue without a task"
+          },
+          "status": "mapped",
+          "note": "Core emits non-completable continuation and writes no reassignment override when task context is absent."
+        },
+        {
+          "legacy": "should unsubscribe subscriptions",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case event task reassignment unsubscribes both lookup streams on destroy"
+          },
+          "status": "mapped",
+          "note": "Core keeps both lookups active, destroys the component, and verifies that both subscriptions close."
+        }
+      ],
+      "gaps": [
+        "Toolkit source does not exercise lookup failures or alternate user fallbacks; Core-specific recovery tests are additive and not counted as source parity."
+      ]
     }
   ]
 }

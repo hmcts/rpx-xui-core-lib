@@ -191,6 +191,37 @@ test('Toolkit CaseEditDataService source cases map to direct required Core Edito
   assert.ok(group?.owner.acceptance === 'pending' && group.consumerAcceptance === 'pending');
 });
 
+test('Toolkit CaseEventCompletion component cases map to direct Core Editor contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/case-event-completion.component.spec.ts';
+  const sourceHash = 'd009bf8cfcc819cbde123b6453743351eef1086bab2a7aa4c7054dddb393c3fd';
+  const scenarios = ["should create", "should create context and start state machine", "should emit false if there is now no task to complete in session storage", "should set task state"];
+  const coreIds = ["Event completion migration contract initialises the state machine and emits only a non-completable result", "Event completion migration contract sets the task state reported by the event completion state machine"];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-event-completion-component-parity');
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['mapped', sourceHash, { active: 4, skipped: 0 }]);
+  assert.deepEqual(group?.legacy[0].scenarios, scenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), scenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), [coreIds[0], coreIds[0], coreIds[0], coreIds[1]]);
+  for (const id of coreIds) assert.ok(inventory.editorUnit.required.includes(id), `missing Core contract: ${id}`);
+});
+
+test('Toolkit reassigned-task component cases map to direct Core Editor contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-event-completion/components/case-event-completion-task-reassigned/case-event-completion-task-reassigned.component.spec.ts';
+  const sourceHash = '39b21dfa760ece3e83a6a387d1ae47b3517766bd5f6fb81d8a9681b0c49ef106';
+  const scenarios = ["should display error message task reassigned", "should assign and complete task on continue event", "should  task on continue event", "should unsubscribe subscriptions"];
+  const coreIds = ["Case event task reassignment renders a usable reassignment panel after no-caseworker", "Case event task reassignment uses caseworker identity first, reassigns a valid task and releases the lookup on destroy", "Case event task reassignment uses the safe other-user fallback and cannot continue without a task", "Case event task reassignment unsubscribes both lookup streams on destroy"];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-event-completion-reassignment-parity');
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['mapped', sourceHash, { active: 4, skipped: 0 }]);
+  assert.deepEqual(group?.legacy[0].scenarios, scenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), scenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), coreIds);
+  for (const id of coreIds) assert.ok(inventory.editorUnit.required.includes(id), `missing Core contract: ${id}`);
+  assert.ok(group?.gaps.some(gap => /lookup failures or alternate user fallbacks/i.test(gap)));
+});
+
 test('Toolkit SessionError page cases map to separate required Core browser contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/error/session-error-page.component.spec.ts';
