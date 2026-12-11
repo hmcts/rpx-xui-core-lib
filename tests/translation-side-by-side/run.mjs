@@ -61,7 +61,7 @@ async function availablePort() {
   const server = createServer();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen({ host: '127.0.0.1', port: 0 }, resolve);
+    server.listen({ host: '127.0.0.1', port: 0 }, () => resolve(undefined));
   });
   const address = server.address();
   assert.ok(address && typeof address === 'object');
