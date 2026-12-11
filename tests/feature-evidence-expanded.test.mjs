@@ -2025,3 +2025,36 @@ test('Toolkit palette registry crosswalk records only four pinned constructor sc
   assert.ok(group.gaps.some(gap => /52 remain unassessed/.test(gap)));
   assert.ok(inventory.editorUnit.required.includes(id));
 });
+
+test('Toolkit MultipageComponentStateService source cases map to required Core journey state contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/services/journey/multipage-component-state.service.spec.ts';
+  const sourceHash = '2ab98643ac57ed54576eec3b72e44e22dd09080a2677794f3cfc6336fb1969ae';
+  const sourceCases = [
+    'should be created',
+    'should set and get journey collection',
+    'should set and get instigator',
+    'should get and set the journey state',
+    'should reset journey state',
+    'should invoke next method of journey',
+    'should invoke previous method of journey',
+    'should call onFinalNext if journeyCollection is empty',
+    'should call next on the first unfinished journey',
+    'should call onFinalNext if all journeys are finished',
+    'should call onFinalPrevious if journeyCollection is empty',
+    'should call previous on the first journey not at start',
+    'should call onFinalPrevious if all journeys are at start'
+  ];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-multipage-component-state-parity');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 13, skipped: 0 });
+  assert.deepEqual(source?.scenarios, sourceCases);
+  assert.deepEqual(group?.legacy[0].scenarios, sourceCases);
+  assert.equal(group?.scenarioMappings.length, 13);
+  assert.ok(group?.scenarioMappings.every(item => item.status === 'mapped' && item.core.lane === 'editorUnit'));
+  assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});

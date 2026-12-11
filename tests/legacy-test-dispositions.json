@@ -3580,8 +3580,28 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/journey/multipage-component-state.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 13 active source cases map to required direct Core MultipageComponentStateService contracts for creation, collection and keyed state lifecycle, next/previous routing, first unfinished or last available journey selection, and at-start state.",
+          "sourceSpecSha256": "2ab98643ac57ed54576eec3b72e44e22dd09080a2677794f3cfc6336fb1969ae",
+          "caseInventory": {
+            "active": 13,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should set and get journey collection",
+            "should set and get instigator",
+            "should get and set the journey state",
+            "should reset journey state",
+            "should invoke next method of journey",
+            "should invoke previous method of journey",
+            "should call onFinalNext if journeyCollection is empty",
+            "should call next on the first unfinished journey",
+            "should call onFinalNext if all journeys are finished",
+            "should call onFinalPrevious if journeyCollection is empty",
+            "should call previous on the first journey not at start",
+            "should call onFinalPrevious if all journeys are at start"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/jurisdiction/jurisdiction.service.spec.ts",
@@ -35037,6 +35057,210 @@
       ],
       "gaps": [
         "Consumer provider wiring, runtime use and human acceptance remain open."
+      ]
+    },
+    {
+      "id": "toolkit-multipage-component-state-parity",
+      "family": "toolkit",
+      "contract": "MultipageComponentStateService state lifecycle and next/previous routing preserve the pinned Toolkit journey behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/journey/multipage-component-state.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "2ab98643ac57ed54576eec3b72e44e22dd09080a2677794f3cfc6336fb1969ae",
+          "caseInventory": {
+            "active": 13,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should set and get journey collection",
+            "should set and get instigator",
+            "should get and set the journey state",
+            "should reset journey state",
+            "should invoke next method of journey",
+            "should invoke previous method of journey",
+            "should call onFinalNext if journeyCollection is empty",
+            "should call next on the first unfinished journey",
+            "should call onFinalNext if all journeys are finished",
+            "should call onFinalPrevious if journeyCollection is empty",
+            "should call previous on the first journey not at start",
+            "should call onFinalPrevious if all journeys are at start"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multipage journey state migration contract advances only the first unfinished journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multipage journey state migration contract returns to the last journey that is not at its start"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multipage journey state migration contract routes next to the instigator when no journey remains or every journey is finished"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Multipage journey state migration contract routes Previous to the instigator when empty or at the start of every journey"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The required Core service tests assert the same public state and navigation outcomes; some Core tests intentionally combine multiple source setup/getter assertions into one contract.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/services/journey/multipage-component-state.service.spec.ts",
+        "tests/editor/multipage-state-service.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case editor and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should be created",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should set and get journey collection",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should set and get instigator",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should get and set the journey state",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should reset journey state",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract stores and resets journey collection, instigator and keyed journey state"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should invoke next method of journey",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract advances only the first unfinished journey"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should invoke previous method of journey",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract returns to the last journey that is not at its start"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should call onFinalNext if journeyCollection is empty",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract routes next to the instigator when no journey remains or every journey is finished"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should call next on the first unfinished journey",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract advances only the first unfinished journey"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should call onFinalNext if all journeys are finished",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract routes next to the instigator when no journey remains or every journey is finished"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should call onFinalPrevious if journeyCollection is empty",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract routes Previous to the instigator when empty or at the start of every journey"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should call previous on the first journey not at start",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract returns to the last journey that is not at its start"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        },
+        {
+          "legacy": "should call onFinalPrevious if all journeys are at start",
+          "source": "multipage-component-state.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Multipage journey state migration contract routes Previous to the instigator when empty or at the start of every journey"
+          },
+          "status": "mapped",
+          "note": "Mapped to the required Core service contract for the same public behavior."
+        }
+      ],
+      "gaps": [
+        "Human owner and consumer acceptance remain pending; service unit parity does not prove AO/MO/MC package adoption or runtime equivalence."
       ]
     }
   ]
