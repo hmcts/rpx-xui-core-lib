@@ -57,7 +57,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Two source cases are mapped in common-advanced-filter-rendered-parity. The pinned session-reload and isolation scenario is mapped in common-advanced-filter-session-isolation; the other nine source scenarios remain unreconciled. This branch does not duplicate the separate #269 GenericFilter session change."
+          "rationale": "All 12 active source scenarios are cross-referenced to Core browser contracts in common-advanced-filter-rendered-parity; the session persistence scenario is also tracked by the dedicated common-advanced-filter-session-isolation group. Scenario-level mappings retain explicit assertion-level partials."
         },
         {
           "path": "e2e/src/app.spec.ts",
@@ -3926,19 +3926,39 @@
       "testFiles": [
         {
           "path": "src/auth/models/strategy.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "5c81b584e171fece7788a87bb941c40f4d326a1a48d80c66231fe9133d749cd4",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "a63b6334e5c36bfb4f6c68f53fa8c05252928a700a78a1f23d3c82062cddc018",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "e261f12d1a4399de225815de4e8a32273166167507d3bb211193eb7b03ecc7d2",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          }
         },
         {
           "path": "src/auth/oidc/models/openid.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 29
+          }
         },
         {
           "path": "src/auth/s2s/s2s.class.spec.ts",
@@ -3962,48 +3982,103 @@
         },
         {
           "path": "src/common/util/arrayPatternMatch.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "5ab35e4f2badf7d771d8a2e43bf8f18df74b4cc7f1d857318a0955b8a46af65b",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/contentSecurityPolicy.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "242b4ed2e4417cdd06ffc939a2673d0b0827861e7e29d646051b9676fe82f5d4",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/csp.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "2312e47ed4fc6555a200af698eea9d0dd42b99e5b5f09ef7af3e46dad972da43",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/debug.logger.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "b24ad8274a3c5b2861cfa0703dba073e019dcb37fa4001a8dfa53a9ed592aa01",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/hasKey.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "c5e79806c2ec78ee50c5afc18805a9d7e4ce5124f00d9bab31e5f7a367f5ff45",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/sortArray.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "9c7de528cc137559d1bfc1ed23ee395935bc1e1d69f347edb8607b97b4877cb5",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/stringPatternMatch.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "249248dbeba99e6d9832a9b9b611f0fb27cf7cc8b52d592d24d4f1e8d1e852e5",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/userTimeout.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "1a7beec1c0757ba321e2a456fe1dd811be7530cec97e9cd7253cede4e868da91",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          }
         },
         {
           "path": "src/index.spec.ts",
           "disposition": "retired",
+          "sourceSpecSha256": "a408acfe97fcded92b077c73db0b9939d1f7c889853787d1f364e91fef8fee97",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
           "rationale": "The active assertion is expect(true); the only API import is commented out."
         },
         {
           "path": "src/session/models/fileSessionStore.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "f45e72d37f7b393e4912663fcf21de7679f82cd09aa3569c96810c0ba48d7a03",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/session/models/redisSessionStore.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868",
+          "caseInventory": {
+            "active": 19,
+            "skipped": 0
+          }
         }
       ]
     }
@@ -20331,6 +20406,14 @@
             "title": "case edit submit renders enabled event notes and submits their values",
             "file": "tests/editor/runner.spec.mjs"
           }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "case edit submit renders event notes only for enabled non-solicitor non-flag journeys",
+            "file": "tests/editor/runner.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -20353,7 +20436,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The 55-case source review leaves partial or unverified evidence for rendered null, undefined, solicitor and case-flag event-note suppression and exact placeholder helper delegation. The suppression conditions are checked at the showEventNotes() unit boundary. The source spec includes repeated event-note scenario titles; these remain represented without claiming one-to-one parity.",
+        "The 55-case source review leaves exact placeholder helper delegation unverified. The new rendered event-note matrix covers the visibility states without claiming one-to-one parity for repeated source test titles.",
         "Synthetic Core behavior does not replace consumer application integration, backend behavior or human accessibility acceptance."
       ]
     },
@@ -21505,7 +21588,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Eleven other pinned advanced-filter scenarios remain outside this mapping.",
+        "The other eleven pinned Advanced Filter scenarios are cross-referenced in common-advanced-filter-rendered-parity.",
         "The synthetic configuration does not exercise a deployed consumer or approve a provider cutover."
       ]
     },
@@ -23230,33 +23313,43 @@
             },
             {
               "sourceScenario": "should set an error condition if the case has not been configured for flags",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the configuration error, its field target, and the blocked parent state."
             },
             {
               "sourceScenario": "should display a radio button for each party (no duplicates) and one for case level",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group"
+              ],
+              "status": "partial",
+              "note": "Core verifies eligible locations, party-group deduplication, and the case-level option in component state; rendered radio parity remains open."
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the selected location and emitted parent state after successful validation."
             },
             {
               "sourceScenario": "should fail validation and emit to parent if no flag location is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the required-location error and emitted parent state."
             },
             {
               "sourceScenario": "should set correct title",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+              ],
+              "status": "partial",
+              "note": "Core verifies the external-user title; other title contexts remain open."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
@@ -23360,7 +23453,7 @@
               "sourceScenario": "should emit to parent if the validation succeeds and a parent flag type is selected",
               "coreIds": [],
               "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "note": "No exact Core assertion mapping is recorded yet; location-selection event coverage does not establish flag-type parent emission."
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds and a non-parent flag type is selected",
@@ -23418,9 +23511,11 @@
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified HMCTS Service ID",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the explicit service ID is passed to reference-data lookup and skips service discovery."
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified case type ID",
@@ -23430,9 +23525,11 @@
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified jurisdiction if lookup by case type ID failed",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code"
+              ],
+              "status": "mapped",
+              "note": "Core verifies failed case-type lookup falls back to jurisdiction service details before loading flag types."
             },
             {
               "sourceScenario": "should retrieve the list of party-level flag types if selected flags location is of type \"Party\"",
@@ -23442,21 +23539,27 @@
             },
             {
               "sourceScenario": "should retrieve the list of case-level flag types if selected flags location is of type \"Case\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts requests case-level flag types for the selected case collection"
+              ],
+              "status": "mapped",
+              "note": "Core verifies case-level reference-data type and lookup arguments for the selected case collection."
             },
             {
               "sourceScenario": "should set an error condition if an error occurs retrieving the list of flag types",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the reference-data error, empty options, and blocked parent state."
             },
             {
               "sourceScenario": "should unsubscribe from any Observables when the component is destroyed",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
+              ],
+              "status": "partial",
+              "note": "Core verifies lookup subscription disposal; other source Observable and form-change subscription behavior is checked only where asserted by this test."
             },
             {
               "sourceScenario": "should subscribe to the valueChanges of flagTypeControlName control",
@@ -23794,6 +23897,50 @@
         {
           "lane": "editorUnit",
           "id": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts requests case-level flag types for the selected case collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
         }
       ],
       "entryPoints": [
@@ -23823,7 +23970,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 67 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 57 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
         "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven."
@@ -29634,6 +29781,18 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey keeps the flag selection title unchanged until Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey falls back to the English flag title when Welsh text is missing"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag interpreter parity filters languages in source order and falls back between locales"
         },
         {
@@ -29712,7 +29871,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: radio selection outputs and other parent/leaf navigation branches remain gaps. Core now has rendered localized cached-title coverage across two parent selections; the source cached-title-on-next case remains skipped, and list-of-values emission remains untested.",
+        "SelectFlagType: parent/leaf navigation branches remain gaps. Core now asserts radio selection outputs for Other and non-Other flags, and has rendered localized cached-title coverage across two parent selections; the source cached-title-on-next case remains skipped, and list-of-values emission remains untested.",
         "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -29725,12 +29884,14 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set selected flag type if radio button selected for \"Other\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set selected flag type if radio button selected but not for \"Other\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29747,7 +29908,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should emit to parent if the validation succeeds and a non-parent flag type is selected",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29818,7 +29980,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should retrieve the list of party-level flag types if selected flags location is of type \"Party\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity resolves party flag types using the case-type service code"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29848,17 +30011,20 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set flag selection title using the stored English value for a flag name if none is available in Welsh",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey falls back to the English flag title when Welsh text is missing"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not change flag selection title if the user changes flag type selection but does not click \"Next\"",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey keeps the flag selection title unchanged until Next"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32135,8 +32301,7 @@
           "core": {
             "lane": "browser",
             "id": "advanced filter session persistence restores a changed selection after reload"
-          },
-          "coverage": "partial; alternate session key and independent browser context are covered by the separate #269 change, not this branch"
+          }
         },
         {
           "legacy": "advanced filter — conditional requiredness emits an error and blocks persistence until corrected or hidden",
@@ -32151,7 +32316,7 @@
             "lane": "browser",
             "id": "advanced filter local persistence is isolated when the owner changes"
           },
-          "coverage": "partial; Core checks owner separation but does not compare source localStorage payload shape"
+          "coverage": "partial; Core checks changed-owner isolation but not same-owner reload or the source ownerHash localStorage payload."
         },
         {
           "legacy": "advanced filter — select all persists its aggregate key and deselection leaves only the selected category",
@@ -32165,24 +32330,21 @@
           "core": {
             "lane": "browser",
             "id": "advanced filter maximum selection reports a field error and does not persist invalid values"
-          },
-          "coverage": "partial; correction after error is not asserted by the current Core contract"
+          }
         },
         {
           "legacy": "advanced filter — required text and email reject empty and malformed values before persisting valid input",
           "core": {
             "lane": "browser",
             "id": "advanced filter required text and email reject invalid input before saving valid values"
-          },
-          "coverage": "partial; source reloads and checks the valid values after persistence"
+          }
         },
         {
           "legacy": "advanced filter — grouped skills are sorted and filtered by the selected service",
           "core": {
             "lane": "browser",
             "id": "advanced filter grouped skills are restricted to the selected service"
-          },
-          "coverage": "partial; Core checks filtering and selected value but not initial group ordering"
+          }
         },
         {
           "legacy": "advanced filter — nested selected skill survives adding a service and reloading",
@@ -32212,7 +32374,7 @@
         "@hmcts/rpx-xui-core-lib/ui/filter-state"
       ],
       "disposition": "reuse",
-      "rationale": "This is behavior cross-reference evidence, not a count-based parity claim. The two conditional-field behaviors had no direct required browser contract and are added here. Session isolation is deliberately left to #269. Several other source scenarios remain partial as stated in scenarioMappings; they are not described as exact assertions.",
+      "rationale": "This is behavior cross-reference evidence, not a count-based parity claim. All 12 active source scenarios map to required Core browser contracts. Core now asserts conditional default/invalid/recovery persistence, maximum-selection recovery, post-persistence text/email reload, and the initial grouped option order. The local-storage owner scenario and text/email sequence retain the specific assertion-level partials recorded below.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
@@ -32226,8 +32388,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The session source scenario's alternate key and independent context checks are assigned to #269 and are not in this branch.",
-        "Source requires correction after max-selection validation, exact grouped option order, and valid text/email values after reload; the current Core contracts do not assert all those source details.",
+        "The text/email source journey starts with an empty submission and corrects the name while email remains invalid; Core verifies malformed input, valid submission, and post-reload values but not those intermediate states.",
         "This covers local gallery rendering only; CommonLib/Core token identity, MC query parameter wiring and application acceptance remain separate gates."
       ]
     },

@@ -46,6 +46,73 @@ describe('Case flag writer rendered journey', () => {
     fixture.destroy();
   });
 
+  it('renders the stored Welsh flag title when Welsh is selected before the flag is chosen', async () => {
+    const { fixture, refdata } = await createFlagWriterFixture('cy');
+    (fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    refdata.next([{ name: 'Root', childFlags: [{
+      name: 'Reasonable adjustment', name_cy: 'Addasiad rhesymol', flagCode: 'RA', isParent: true,
+      Path: ['Root'], childFlags: [{ name: 'Child', flagCode: 'CHILD', isParent: false, Path: ['Root', 'Reasonable adjustment'] }]
+    }] }]);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('ccd-select-flag-type input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+
+    const heading = fixture.nativeElement.querySelector('#flag-type-heading') as HTMLElement;
+    expect(heading.textContent).toContain('Addasiad rhesymol');
+    fixture.destroy();
+  });
+
+  it('keeps the flag selection title unchanged until Next', async () => {
+    const { fixture, refdata } = await createFlagWriterFixture();
+    (fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    refdata.next([{ name: 'Root', childFlags: [{
+      name: 'Reasonable adjustment', name_cy: 'Addasiad rhesymol', flagCode: 'RA', isParent: true,
+      Path: ['Root'], childFlags: [{ name: 'Child', flagCode: 'CHILD', isParent: false, Path: ['Root', 'Reasonable adjustment'] }]
+    }] }]);
+    fixture.detectChanges();
+
+    const heading = fixture.nativeElement.querySelector('#flag-type-heading') as HTMLElement;
+    const initialTitle = heading.textContent?.trim();
+    (fixture.nativeElement.querySelector('ccd-select-flag-type input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(heading.textContent?.trim()).toBe(initialTitle);
+
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    expect(heading.textContent).toContain('Reasonable adjustment');
+    fixture.destroy();
+  });
+
+  it('falls back to the English flag title when Welsh text is missing', async () => {
+    const { fixture, refdata } = await createFlagWriterFixture('cy');
+    (fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    refdata.next([{ name: 'Root', childFlags: [{
+      name: 'English only adjustment', name_cy: '', flagCode: 'RA-EN', isParent: true,
+      Path: ['Root'], childFlags: [{ name: 'Child', flagCode: 'CHILD', isParent: false, Path: ['Root', 'English only adjustment'] }]
+    }] }]);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('ccd-select-flag-type input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    fixture.componentInstance.next();
+    fixture.detectChanges();
+    const heading = fixture.nativeElement.querySelector('#flag-type-heading') as HTMLElement;
+    expect(heading.textContent).toContain('English only adjustment');
+    fixture.destroy();
+  });
+
   it('moves focus from the error summary to the location radios', async () => {
     const { fixture } = await createFlagWriterFixture();
     fixture.componentInstance.next();
