@@ -97,7 +97,7 @@ try {
   };
 
   const packageReport = JSON.parse(await readFile(join(root, 'test-results/package.json'), 'utf8'));
-  const sourceSha = execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', env: safeCommandEnv }).trim();
+  const sourceSha = execFileSync('/usr/bin/git', ['-c', `safe.directory=${root}`, 'rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', env: safeCommandEnv }).trim();
   assert.equal(packageReport.package.sourceSha, sourceSha, 'The packed Core candidate must come from this branch head');
   assert.ok(packageReport.tests.length > 0 && packageReport.tests.every(item => item.status === 'passed'),
     'A successful `yarn test:package` report is required before side-by-side browser validation');
