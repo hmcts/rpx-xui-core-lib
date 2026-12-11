@@ -230,6 +230,19 @@ try {
     acceptanceBoundary: 'Synthetic packed-consumer comparison only; does not prove registry publication, live endpoint, real application integration, document language, assistive-technology acceptance, or release approval.'
   };
   await writeFile(join(output, 'receipt.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+  const suiteIdentity = JSON.parse(await readFile(join(root, 'test-results/lane-provenance/run.json'), 'utf8'));
+  const browserBytes = await readFile(browserReport);
+  await mkdir(join(root, 'test-results/translation-side-by-side'), { recursive: true });
+  await writeFile(join(root, 'test-results/translation-side-by-side/comparison.json'), `${JSON.stringify({
+    schemaVersion: 1,
+    completed: true,
+    suiteIdentity,
+    receipt,
+    browserReport: `translation-side-by-side/${output.split('/').at(-1)}/playwright.json`,
+    browserReportSha256: digest(browserBytes),
+    executed: outcomes.length,
+    passed: outcomes.filter(item => item.results.some(result => result.status === 'passed')).length
+  }, null, 2)}\n`);
   assert.equal(sourceSnapshot(root), initialSource, 'Repository source changed during comparison');
   console.log(`Translation comparison passed: ${output}`);
 } finally {
