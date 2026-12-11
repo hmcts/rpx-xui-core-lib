@@ -11,8 +11,13 @@
     "name": "rpx-xui-translation",
     "version": "1.2.19",
     "archive": "legacy-translation-1.2.19.tgz",
-    "sha256": "ee09ab7d92c3bb3458916aa486c25f10fb4705d94c979fc2490de023c031d7a5",
-    "integrity": "sha512-0OcjN9nrQHXUS10+o7peeusO8Rk6LRb6oiSl80DrrOZ5rb7S0N1w4evqzx7n92zKIh5P56H+Z+LCR/NmMEX52A=="
+    "sha256": "3823e70359d640c90b5077d15cd1468a26684b23dd194070e97dc853020c4353",
+    "integrity": "sha512-DXwQNHa9f/YZojmHboQY6vkoS6P9fYtCb1SHrMi2PQhXQ+e9QmuOao8N/1mSZTgC3AwCN8iRoD90kJ33iRTLzw=="
+  },
+  "license": {
+    "sourcePath": "LICENCE",
+    "archivePath": "LICENCE",
+    "sha256": "2dfcf3934777a2c65fe3e19907ea91cdfacb28fca5d811bdd2032d82f958a460"
   },
   "runtimeSourceFiles": {
     "projects/rpx-xui-translation/src/lib/rpx-translation.module.ts": "e76fd9c46d9f4387e7265df4b1511018d72731c4826eea668406f6c226697cf3",
