@@ -2248,3 +2248,29 @@ test('Toolkit CaseHistoryComponent source cases map to exact Core component cont
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Toolkit CaseFileViewField source cases map individually to required Core contracts with additive status coverage explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts';
+  const sourceHash = '9a9f84f6699dc44d615e5b4291b5cfcd748a854f1b61d3dbf9fc27aa0ec07ac8';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-file-view-field-parity');
+  const mappings = group?.scenarioMappings ?? [];
+
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 22, skipped: 0 });
+  assert.equal(source?.scenarios.length, 22);
+  assert.deepEqual(mappings.map(item => item.legacy), source?.scenarios);
+  assert.ok(mappings.every(item => item.status === 'mapped'));
+  assert.ok(mappings.every(item => item.core.lane === 'editorUnit' || item.core.lane === 'editorDrivers'));
+  for (const item of group.core) {
+    if (item.lane === 'editorUnit') assert.ok(inventory.editorUnit.required.includes(item.id), `missing Editor contract: ${item.id}`);
+    if (item.lane === 'editorDrivers') assert.ok(inventory.editorDrivers.required.some(required =>
+      required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file
+    ), `missing browser contract: ${item.id.title}`);
+  }
+  assert.ok(group.gaps.some(gap => /unknown-status coverage only exercises the generic fallback at 500/i.test(gap)));
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+});

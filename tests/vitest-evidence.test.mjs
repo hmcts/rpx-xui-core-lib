@@ -75,6 +75,14 @@ test('native Vitest permits only the exact parse diagnostic bound to its reviewe
   assert.throws(() => vitestOutcomes(JSON.stringify(report)));
 });
 
+test('native Vitest permits the malformed-session diagnostic for the case-file permission contract', () => {
+  const report = passing();
+  report.tests[0].taskId = 'case-file-permission';
+  report.tests[0].fullName = 'Migrated case-file reader lifecycle defaults to no move permission when user details are malformed';
+  report.consoleErrors.push({ taskId: 'case-file-permission', content: parseDiagnostic });
+  assert.equal(vitestOutcomes(JSON.stringify(report)).length, 1);
+});
+
 // Failure screenshots must remain useful after the packed workspace is removed.
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, truncateSync, chmodSync } from 'node:fs';
 import { join, dirname } from 'node:path';

@@ -400,6 +400,8 @@ describe('Migrated case-file reader lifecycle', () => {
     const allowed = createCaseFileReader();
     allowed.component.ngOnInit();
     expect(allowed.component.caseId).toBe('case-1');
+    expect(allowed.caseFileViewService.getCategoriesAndDocuments).toHaveBeenCalledExactlyOnceWith('case-1');
+    expect(allowed.component.getCategoriesAndDocumentsError).toBe(false);
     expect(allowed.component.allowMoving).toBe(true);
     expect(allowed.component.isIcpEnabled()).toBe(true);
 
@@ -409,6 +411,24 @@ describe('Migrated case-file reader lifecycle', () => {
     denied.component.ngOnInit();
     expect(denied.component.allowMoving).toBe(false);
     expect(denied.component.isIcpEnabled()).toBe(false);
+  });
+
+  it('defaults to no move permission when user details are malformed', () => {
+    const { component, sessionStorageService } = createCaseFileReader();
+    sessionStorageService.getItem.mockReturnValue('{invalid-json');
+
+    component.ngOnInit();
+
+    expect(component.allowMoving).toBe(false);
+  });
+
+  it('allows ICP when the configured jurisdiction list is empty', () => {
+    const { component, abstractConfig } = createCaseFileReader();
+    abstractConfig.getIcpJurisdictions.mockReturnValue([]);
+
+    component.ngOnInit();
+
+    expect(component.isIcpEnabled()).toBe(true);
   });
 
   it('opens HTML directly and routes other documents through Media Viewer', () => {
@@ -436,6 +456,7 @@ describe('Migrated case-file reader lifecycle', () => {
   it('sends the current case version and unregisters the loading token after a successful move', () => {
     const { component, caseFileViewService, loadingService } = createCaseFileReader();
     component.ngOnInit();
+    component.errorMessages = ['previous move failure'];
     const reload = vi.spyOn(component, 'reloadPage').mockImplementation(() => undefined);
     const selected = new DocumentTreeNode();
     selected.attribute_path = 'case.documents[0]';
@@ -443,6 +464,7 @@ describe('Migrated case-file reader lifecycle', () => {
     component.moveDocument({ document: selected, newCategory: 'evidence' });
 
     expect(caseFileViewService.updateDocumentCategory).toHaveBeenCalledWith('case-1', 4, 'case.documents[0]', 'evidence');
+    expect(loadingService.register).toHaveBeenCalledExactlyOnceWith();
     expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
     expect(reload).toHaveBeenCalledOnce();
     expect(component.errorMessages).toEqual([]);
@@ -477,12 +499,23 @@ describe('Migrated case-file reader lifecycle', () => {
     [HttpStatusCode.Unauthorized, 'You do not have permission to move this document to the selected folder.'],
     [HttpStatusCode.ServiceUnavailable, 'The service is temporarily unavailable. Please try again in a moment.'],
     [HttpStatusCode.GatewayTimeout, 'The service is temporarily unavailable. Please try again in a moment.'],
-    [HttpStatusCode.InternalServerError, 'We couldn\'t move the document. Please try again.']
+    [HttpStatusCode.InternalServerError, 'We couldn\'t move the document. Please try again.'],
+    [418, 'We couldn\'t move the document. Please try again.']
   ])('reports an actionable message and releases loading state for move status %s', (status, message) => {
     const { component, loadingService } = createCaseFileReader(undefined, throwError(() => new HttpErrorResponse({ status })));
     component.ngOnInit();
     component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
     expect(component.errorMessages).toEqual([message]);
+    expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
+  });
+
+  it('reports a generic move error and releases loading state for an untyped failure', () => {
+    const { component, loadingService } = createCaseFileReader(undefined, throwError(() => new Error('move failed')));
+    component.ngOnInit();
+
+    component.moveDocument({ document: new DocumentTreeNode(), newCategory: 'evidence' });
+
+    expect(component.errorMessages).toEqual(['We couldn\'t move the document. Please try again.']);
     expect(loadingService.unregister).toHaveBeenCalledWith('loading-token');
   });
 

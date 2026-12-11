@@ -75,7 +75,8 @@ export function vitestOutcomes(text) {
     'FieldsUtils remaining behavior contracts finds user task context and returns null for absent or malformed data',
     'Case event task reassignment uses the safe other-user fallback and cannot continue without a task',
     'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection',
-    'SessionStorageGuard uses the configured error route and logger for malformed JSON'
+    'SessionStorageGuard uses the configured error route and logger for malformed JSON',
+    'Migrated case-file reader lifecycle defaults to no move permission when user details are malformed'
   ]);
   const expectedParseError = /^\{\n  "context": \{\n    "errorName": "SyntaxError",\n  \},\n  "level": "error",\n  "message": "safeJsonParse failed to parse JSON\.",\n  "timestamp": "\d{4}-\d{2}-\d{2}T[\d:.]+Z",\n\}$/;
 

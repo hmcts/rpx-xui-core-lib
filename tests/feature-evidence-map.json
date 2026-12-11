@@ -6499,6 +6499,8 @@
           "Migrated case-file folder sorts document names in the requested direction and preserves expanded categories",
           "Migrated case-file folder unsubscribes from category updates and search changes on destroy",
           "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context",
+          "Migrated case-file reader lifecycle defaults to no move permission when user details are malformed",
+          "Migrated case-file reader lifecycle allows ICP when the configured jurisdiction list is empty",
           "Migrated case-file reader lifecycle opens HTML directly and routes other documents through Media Viewer",
           "Migrated case-file reader lifecycle sends the current case version and unregisters the loading token after a successful move",
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 400",
@@ -6509,6 +6511,8 @@
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503",
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504",
           "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500",
+          "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 418",
+          "Migrated case-file reader lifecycle reports a generic move error and releases loading state for an untyped failure",
           "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
           "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
           "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
@@ -6535,6 +6539,10 @@
           {
             "projectName": "chromium",
             "title": "renders the service error page when case-file categories cannot be loaded"
+          },
+          {
+            "projectName": "chromium",
+            "title": "renders actionable move errors in the case-file error summary"
           },
           {
             "projectName": "chromium",

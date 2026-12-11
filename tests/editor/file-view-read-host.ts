@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, ViewContainerRef } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { MatDialogModule } from '@angular/material/dialog';
 import { ActivatedRoute, provideRouter } from '@angular/router';
@@ -136,6 +137,9 @@ export async function createFileViewReadHost(): Promise<void> {
       ? throwError(() => new Error('categories unavailable'))
       : of(state === 'empty' ? new CategoriesAndDocuments() : readDocuments()),
     updateDocumentCategory: (caseId: string, caseVersion: number, attributePath: string, newCategory: string) => {
+      if (state === 'move-conflict') {
+        return throwError(() => new HttpErrorResponse({ status: 409 }));
+      }
       const moves = JSON.parse(sessionStorage.getItem(DOCUMENT_MOVES_KEY) ?? '[]');
       moves.push({ caseId, caseVersion, attributePath, newCategory });
       sessionStorage.setItem(DOCUMENT_MOVES_KEY, JSON.stringify(moves));

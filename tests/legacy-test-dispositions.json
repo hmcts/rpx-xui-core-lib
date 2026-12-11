@@ -2179,8 +2179,37 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 22 pinned source scenarios are reconciled individually to Core Editor or rendered browser contracts; the 418 check remains Core-additional coverage.",
+          "sourceSpecSha256": "9a9f84f6699dc44d615e5b4291b5cfcd748a854f1b61d3dbf9fc27aa0ec07ac8",
+          "caseInventory": {
+            "active": 22,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should default to no permissions when userDetails is invalid",
+            "should display an error message if the service is unavailable to get categories and documents",
+            "should set currentDocument when calling setMediaViewerFile",
+            "should open HTML document in a new tab when calling setMediaViewerFile",
+            "should set allowMoving to true based on acl update being true",
+            "should set allowMoving to false based on acl update being false",
+            "should reset error messages when calling resetErrorMessages",
+            "should register loadingToken, call updateDocumentCategory and unregister loadingToken on finalize when calling moveDocument and successful",
+            "should set errorMessages after calling updateDocumentCategory and unregister loadingToken on finalize when calling moveDocument and it throws an error",
+            "should display the error messages",
+            "should enable icp when config contains true",
+            "should return false if jurisdiction value is not present",
+            "should return true if jurisdiction is empty",
+            "400 → default BadRequest message (no backend message)",
+            "409 → stale version guidance",
+            "404 → not found message",
+            "401 → permission message",
+            "403 → permission message",
+            "503 → temporary service issue message",
+            "504 → temporary service issue message",
+            "defaults to the generic message for unknown status codes (e.g. 500 or 418)"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder-selector/case-file-view-folder-selector.component.spec.ts",
@@ -36121,6 +36150,348 @@
       ],
       "gaps": [
         "Toolkit source does not exercise lookup failures or alternate user fallbacks; Core-specific recovery tests are additive and not counted as source parity."
+      ]
+    },
+    {
+      "id": "toolkit-case-file-view-field-parity",
+      "family": "toolkit",
+      "contract": "Case File View field preserves access, document routing, move lifecycle, service error rendering and status-specific messages.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "9a9f84f6699dc44d615e5b4291b5cfcd748a854f1b61d3dbf9fc27aa0ec07ac8",
+          "caseInventory": {
+            "active": 22,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should default to no permissions when userDetails is invalid",
+            "should display an error message if the service is unavailable to get categories and documents",
+            "should set currentDocument when calling setMediaViewerFile",
+            "should open HTML document in a new tab when calling setMediaViewerFile",
+            "should set allowMoving to true based on acl update being true",
+            "should set allowMoving to false based on acl update being false",
+            "should reset error messages when calling resetErrorMessages",
+            "should register loadingToken, call updateDocumentCategory and unregister loadingToken on finalize when calling moveDocument and successful",
+            "should set errorMessages after calling updateDocumentCategory and unregister loadingToken on finalize when calling moveDocument and it throws an error",
+            "should display the error messages",
+            "should enable icp when config contains true",
+            "should return false if jurisdiction value is not present",
+            "should return true if jurisdiction is empty",
+            "400 → default BadRequest message (no backend message)",
+            "409 → stale version guidance",
+            "404 → not found message",
+            "401 → permission message",
+            "403 → permission message",
+            "503 → temporary service issue message",
+            "504 → temporary service issue message",
+            "defaults to the generic message for unknown status codes (e.g. 500 or 418)"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle defaults to no move permission when user details are malformed"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders the service error page when case-file categories cannot be loaded",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle opens HTML directly and routes other documents through Media Viewer"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle sends the current case version and unregisters the loading token after a successful move"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports a generic move error and releases loading state for an untyped failure"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "renders actionable move errors in the case-file error summary",
+            "file": "tests/editor/file-view-read.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle allows ICP when the configured jurisdiction list is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 400"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 409"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 404"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 401"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 403"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/file-view-read"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core reader tests verify route/service initialization, malformed-session denial, HTML and Media Viewer paths, prior error reset on success, finalization for typed and untyped errors, ICP allow-list boundaries, and each pinned HTTP status. A real browser contract asserts move-error summary rendering.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/case-file-view-field.component.spec.ts",
+        "tests/editor/case-file-view-folder.spec.ts",
+        "tests/editor/file-view-read.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit File View and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should create component",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should default to no permissions when userDetails is invalid",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle defaults to no move permission when user details are malformed"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should display an error message if the service is unavailable to get categories and documents",
+          "core": {
+            "lane": "editorDrivers",
+            "id": {
+              "projectName": "chromium",
+              "title": "renders the service error page when case-file categories cannot be loaded",
+              "file": "tests/editor/file-view-read.spec.mjs"
+            }
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should set currentDocument when calling setMediaViewerFile",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle opens HTML directly and routes other documents through Media Viewer"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should open HTML document in a new tab when calling setMediaViewerFile",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle opens HTML directly and routes other documents through Media Viewer"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should set allowMoving to true based on acl update being true",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should set allowMoving to false based on acl update being false",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should reset error messages when calling resetErrorMessages",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle sends the current case version and unregisters the loading token after a successful move"
+          },
+          "status": "mapped",
+          "note": "The Core success contract starts with an existing error and proves it is cleared after the move succeeds."
+        },
+        {
+          "legacy": "should register loadingToken, call updateDocumentCategory and unregister loadingToken on finalize when calling moveDocument and successful",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle sends the current case version and unregisters the loading token after a successful move"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should set errorMessages after calling updateDocumentCategory and unregister loadingToken on finalize when calling moveDocument and it throws an error",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports a generic move error and releases loading state for an untyped failure"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should display the error messages",
+          "core": {
+            "lane": "editorDrivers",
+            "id": {
+              "projectName": "chromium",
+              "title": "renders actionable move errors in the case-file error summary",
+              "file": "tests/editor/file-view-read.spec.mjs"
+            }
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should enable icp when config contains true",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should return false if jurisdiction value is not present",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle sets move permission and jurisdiction eligibility from session and case context"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "should return true if jurisdiction is empty",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle allows ICP when the configured jurisdiction list is empty"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "400 → default BadRequest message (no backend message)",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 400"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "409 → stale version guidance",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 409"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "404 → not found message",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 404"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "401 → permission message",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 401"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "403 → permission message",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 403"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "503 → temporary service issue message",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 503"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "504 → temporary service issue message",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 504"
+          },
+          "status": "mapped",
+          "note": "The required Core contract asserts the corresponding pinned Toolkit behavior."
+        },
+        {
+          "legacy": "defaults to the generic message for unknown status codes (e.g. 500 or 418)",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated case-file reader lifecycle reports an actionable message and releases loading state for move status 500"
+          },
+          "status": "mapped",
+          "note": "The pinned 500 unknown-status result maps here; Core additionally checks 418, which is not attributed to the Toolkit case."
+        }
+      ],
+      "gaps": [
+        "Toolkit unknown-status coverage only exercises the generic fallback at 500; Core also tests 418 as additive behavior, not a source parity claim."
       ]
     }
   ]
