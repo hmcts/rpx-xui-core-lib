@@ -1285,6 +1285,42 @@ test('linked-case reader renders outgoing cases and reveals incoming cases on re
   await expect(incomingCases).toHaveCount(0);
 });
 
+test('linked-case reader renders multiple outgoing and incoming rows from separate lookups', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCasesHost('success-many'));
+
+  await expect.poll(async () => page.evaluate(() => globalThis.readLinkedCasesState().requests))
+    .toEqual({ to: 2, from: 1, refreshes: 0 });
+  const outgoing = page.locator('table[aria-label="table to display cases linked TO"]');
+  await expect(outgoing).toContainText('First linked case');
+  await expect(outgoing).toContainText('Second linked case');
+  await page.getByRole('button', { name: 'Show' }).click();
+  const incoming = page.locator('table[aria-label="table to display cases linked from"]');
+  await expect(incoming).toContainText('First incoming linked case');
+  await expect(incoming).toContainText('Second incoming linked case');
+});
+
+test('linked-case reader renders empty rows for both tables', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCasesHost('empty'));
+
+  await expect(page.locator('table[aria-label="table to display cases linked TO"]')).toContainText('None');
+  await expect(page.locator('table[aria-label="table to display cases linked from"]')).toContainText('None');
+});
+
+test('linked-case introduction renders lead-case and manage-links guidance', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => globalThis.createLinkedCasesBackHost('before-you-start-link-guidance'));
+
+  const linkGuidance = page.locator('#link-cases-journey');
+  await expect(linkGuidance).toContainText('you must start from the lead case');
+  await expect(linkGuidance).toContainText('start the linking journey from any of those cases');
+
+  await page.evaluate(() => globalThis.createLinkedCasesBackHost('before-you-start-manage-guidance'));
+  await expect(page.locator('#manage-link-cases-journey'))
+    .toHaveText('If there are linked hearings for the case you need to un-link then you must unlink the hearing first.');
+});
+
 test('linked-case before-you-start error returns to the case links tab', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => globalThis.createLinkedCasesBackHost('before-you-start'));

@@ -2904,53 +2904,103 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "15142c75bc4e36b8a9f791d378cad6ddcdf7a4c67f38287a90bc40e2117fb70e",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/check-your-answers/check-your-answers.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "8e61d134db91a3af73a3cbb1e1695154c1c0fa0121cc96923fc061e1e6aaf587",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "b38a6f305a42ad1673545323f49e446caabfbac4a65aea5047890c54036f773b",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-from-table.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "212633bb4c92cbb9e6faf83a4f5e42d107602d008a30af8a9a1e14c234f3e0b1",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "631d20dd778cc5eec3c9d52cb279891d5cf8b284e9af43339856ee712c2cd9da",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 1
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/no-linked-cases/no-linked-cases.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "788789c634ea15401969ad2e09d72bde10f1015d9eca5a24b1541d51863e5ef6",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "89bac82df84caba65fdcebbbc0ea389efba1da0f2df2c613692e63f5d974ea27",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/read-linked-cases-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "6c2d819b548aa43c4541f83cfe092e4ffa1b54904fc9c192844249cdd2291ba5",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services/linked-service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "f1e434a55e29f3ff8749aae41e23c219b862909230aae7c6231bdcafc3a1196b",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/utils/validators.utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Inventoried and linked to toolkit-linked-cases-editor-parity; scenario mapping remains explicitly partial where Core consolidates assertions or does not claim live CCD behavior.",
+          "sourceSpecSha256": "e6c7891dc6941eb55e07a258c00bd5617351a0c7a31b656d73f0dfe0b9217129",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/write-linked-cases-field.component.spec.ts",
@@ -36627,6 +36677,1037 @@
         "The exact child input configuration and validation-message forwarding is not asserted in Core.",
         "Roles FormGroup and role-error identity forwarding is not asserted in Core; preserve this as an explicit composition/configuration gap.",
         "Real consumer wiring, provider behavior and human acceptance remain pending."
+      ]
+    },
+    {
+      "id": "toolkit-linked-cases-editor-parity",
+      "family": "toolkit",
+      "contract": "Core Editor preserves the linked-cases reader, introduction, link/unlink journey, answers and validator behaviors represented by pinned Toolkit tests, with source-level gaps and non-production limits explicit.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "15142c75bc4e36b8a9f791d378cad6ddcdf7a4c67f38287a90bc40e2117fb70e",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should display correct text content for link cases journey",
+            "should display correct text content for manage link cases journey",
+            "should return to case details page",
+            "should emit linkedCasesStateEmitter when next is called",
+            "should call super.next when next is called and errorMessages is an empty array",
+            "should set the initialCaseLinkRefs when linkedCases is empty and caseFieldValue is not empty",
+            "should set the initialCaseLinkRefs when linkedCases is not empty and caseFieldValue is not empty"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should display correct text content for link cases journey",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case introduction renders lead-case and manage-links guidance"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should display correct text content for manage link cases journey",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case introduction renders lead-case and manage-links guidance"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should return to case details page",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case before-you-start error returns to the case links tab"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should emit linkedCasesStateEmitter when next is called",
+              "coreIds": [
+                "Linked cases introduction coverage contracts emits the before-you-start state and advances when validation is clear or not supplied"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should call super.next when next is called and errorMessages is an empty array",
+              "coreIds": [
+                "Linked cases navigation migration contract advances from before-you-start only when the error list is empty"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            },
+            {
+              "sourceScenario": "should set the initialCaseLinkRefs when linkedCases is empty and caseFieldValue is not empty",
+              "coreIds": [
+                "Linked cases introduction coverage contracts captures persisted field references when the server has no linked-case projection"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should set the initialCaseLinkRefs when linkedCases is not empty and caseFieldValue is not empty",
+              "coreIds": [
+                "Linked cases introduction coverage contracts captures persisted field references when the server has no linked-case projection"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/check-your-answers/check-your-answers.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "8e61d134db91a3af73a3cbb1e1695154c1c0fa0121cc96923fc061e1e6aaf587",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should display table if any data available for link cases",
+            "should emit linked cases state when change clicked",
+            "should set correct link cases table caption",
+            "should display change link for link cases",
+            "should change link not be visible for manage case links",
+            "should emit correct state and call super.next() when next is called",
+            "should call next method",
+            "should set unlink to true for matching case references",
+            "should not set unlink to true if no matching case references"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should display table if any data available for link cases",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers",
+                "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state",
+                "Linked-cases check-your-answers compatibility contract renders the manage-links table without a Change action on the linked rows"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            },
+            {
+              "sourceScenario": "should emit linked cases state when change clicked",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            },
+            {
+              "sourceScenario": "should set correct link cases table caption",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            },
+            {
+              "sourceScenario": "should display change link for link cases",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            },
+            {
+              "sourceScenario": "should change link not be visible for manage case links",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract renders the manage-links table without a Change action on the linked rows"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            },
+            {
+              "sourceScenario": "should emit correct state and call super.next() when next is called",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should call next method",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should set unlink to true for matching case references",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should not set unlink to true if no matching case references",
+              "coreIds": [
+                "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b38a6f305a42ad1673545323f49e446caabfbac4a65aea5047890c54036f773b",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should create UI with the case number error message ",
+            "should check submitCaseInfo",
+            "should check various error use cases",
+            "should get case info on error",
+            "should check onNext",
+            "should check isCaseSelected",
+            "should check showErrorInfo",
+            "should call onNext method when next is called",
+            "should call super next method when errorMessages length is 0",
+            "should not call super next method when errorMessages length is not 0",
+            "should return true if the proposed case link is in the initial case links",
+            "should return false if the proposed case link is not in the initial case links",
+            "should return false if the proposed case link is null or empty"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should create UI with the case number error message ",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should check submitCaseInfo",
+              "coreIds": [
+                "Linked case reasons migration contract submits a valid proposed case and serializes display and CCD reasons"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should check various error use cases",
+              "coreIds": [
+                "Linked case reasons migration contract submits a valid proposed case and serializes display and CCD reasons"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should get case info on error",
+              "coreIds": [
+                "Linked case reasons migration contract reports a failed case lookup without adding a proposal"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should check onNext",
+              "coreIds": [
+                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should check isCaseSelected",
+              "coreIds": [
+                "Linked case reasons migration contract does not treat another case reference as the selected case"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should check showErrorInfo",
+              "coreIds": [
+                "Linked case reasons migration contract reports a failed case lookup without adding a proposal"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should call onNext method when next is called",
+              "coreIds": [
+                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should call super next method when errorMessages length is 0",
+              "coreIds": [
+                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should not call super next method when errorMessages length is not 0",
+              "coreIds": [
+                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return true if the proposed case link is in the initial case links",
+              "coreIds": [
+                "Linked case reasons migration contract normalizes proposed and initial references before matching them"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return false if the proposed case link is not in the initial case links",
+              "coreIds": [
+                "Linked case reasons migration contract normalizes proposed and initial references before matching them"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return false if the proposed case link is null or empty",
+              "coreIds": [
+                "Linked case reasons migration contract does not treat another case reference as the selected case"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-from-table.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "212633bb4c92cbb9e6faf83a4f5e42d107602d008a30af8a9a1e14c234f3e0b1",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should have called getLinkedCases",
+            "should render linkedCases from table",
+            "should render the failure panel when api returns non 200",
+            "should verify show and hide working correctly",
+            "should render the none as table row when no linked cases to be displayed",
+            "should return the last 4 digits of the case reference",
+            "should return true for CASE_PROGRESS_REASON_CODE",
+            "should return true for CASE_CONSOLIDATED_REASON_CODE",
+            "should return false for any other reason code"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should have called getLinkedCases",
+              "coreIds": [
+                "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should render linkedCases from table",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case reader renders multiple outgoing and incoming rows from separate lookups"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should render the failure panel when api returns non 200",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case browser reports an incoming lookup failure without failing the outgoing table",
+                "linked-case browser reports an outgoing lookup failure without failing the incoming table"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should verify show and hide working correctly",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case reader renders outgoing cases and reveals incoming cases on request"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should render the none as table row when no linked cases to be displayed",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case reader renders empty rows for both tables"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should return the last 4 digits of the case reference",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return true for CASE_PROGRESS_REASON_CODE",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return true for CASE_CONSOLIDATED_REASON_CODE",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return false for any other reason code",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "631d20dd778cc5eec3c9d52cb279891d5cf8b284e9af43339856ee712c2cd9da",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should create component/headers",
+            "should call searchCasesByCaseIds by casetype",
+            "should has lead case or consolidated return correct value",
+            "should get case reference link return ",
+            "should get sort order based on reason code",
+            "should map api response",
+            "should render linkedcases top table",
+            "should render the failure panel when api returns non 200",
+            "should render the none as table row when no linked cases to be displayed"
+          ],
+          "skippedScenarios": [
+            "should find atleast one casename missing a tag in the table"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component/headers",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should call searchCasesByCaseIds by casetype",
+              "coreIds": [
+                "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should has lead case or consolidated return correct value",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should get case reference link return ",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should get sort order based on reason code",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should map api response",
+              "coreIds": [
+                "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should render linkedcases top table",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case reader renders multiple outgoing and incoming rows from separate lookups"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should render the failure panel when api returns non 200",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case browser reports an outgoing lookup failure without failing the incoming table"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            },
+            {
+              "sourceScenario": "should render the none as table row when no linked cases to be displayed",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case reader renders empty rows for both tables"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/no-linked-cases/no-linked-cases.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "788789c634ea15401969ad2e09d72bde10f1015d9eca5a24b1541d51863e5ef6",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should back button navigate to linked cases tab"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should back button navigate to linked cases tab",
+              "coreIds": [],
+              "coreDrivers": [
+                "linked-case empty state returns to the case links tab"
+              ],
+              "status": "mapped",
+              "note": "The registered browser driver directly checks the rendered/user-visible source behavior."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "89bac82df84caba65fdcebbbc0ea389efba1da0f2df2c613692e63f5d974ea27",
+          "caseInventory": {
+            "active": 11,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should next button emit linked cases state",
+            "should getLinkedCases populate linked cases",
+            "should getLinkedCases populate linked cases if there is challenged access cases",
+            "should fetch linked cases from case service when service is empty",
+            "should update the unlink property of linked case with correct value",
+            "should call onNext method when next is called",
+            "should call super next method when errorMessages length is 0",
+            "should not call super next method when errorMessages length is not 0",
+            "should not set the journeyPageNumber if the linkedCasePage is not less than the journeyPageNumber",
+            "should fetch and update linked case information"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should next button emit linked cases state",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should getLinkedCases populate linked cases",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should getLinkedCases populate linked cases if there is challenged access cases",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should fetch linked cases from case service when service is empty",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should update the unlink property of linked case with correct value",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should call onNext method when next is called",
+              "coreIds": [
+                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should call super next method when errorMessages length is 0",
+              "coreIds": [
+                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should not call super next method when errorMessages length is not 0",
+              "coreIds": [
+                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should not set the journeyPageNumber if the linkedCasePage is not less than the journeyPageNumber",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should fetch and update linked case information",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/read-linked-cases-field.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "6c2d819b548aa43c4541f83cfe092e4ffa1b54904fc9c192844249cdd2291ba5",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should map the linked cases reason for linked cases tab page",
+            "should trigger failure handler errors"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should map the linked cases reason for linked cases tab page",
+              "coreIds": [
+                "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should trigger failure handler errors",
+              "coreIds": [
+                "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services/linked-service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "f1e434a55e29f3ff8749aae41e23c219b862909230aae7c6231bdcafc3a1196b",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be mapped the linked cases",
+            "should return case name",
+            "should return case name as case name missing",
+            "should reset linked case data"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be mapped the linked cases",
+              "coreIds": [
+                "LinkedCasesService migration contract builds the exact multi-case search query and maps jurisdiction, case type and state lookups",
+                "LinkedCasesService migration contract loads grouped search results into linked and initial values and records API failure"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return case name",
+              "coreIds": [
+                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should return case name as case name missing",
+              "coreIds": [
+                "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            },
+            {
+              "sourceScenario": "should reset linked case data",
+              "coreIds": [
+                "LinkedCasesService migration contract groups case references and resets journey state"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/utils/validators.utils.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit spec at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e6c7891dc6941eb55e07a258c00bd5617351a0c7a31b656d73f0dfe0b9217129",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be created",
+            "should validate number length",
+            "should check formArraySelectedValidator"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be created",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "No required Core assertion directly proves this pinned source scenario."
+            },
+            {
+              "sourceScenario": "should validate number length",
+              "coreIds": [
+                "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            },
+            {
+              "sourceScenario": "should check formArraySelectedValidator",
+              "coreIds": [
+                "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The listed Core assertion directly checks the source scenario behavior."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case introduction renders lead-case and manage-links guidance",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case before-you-start error returns to the case links tab",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases introduction coverage contracts emits the before-you-start state and advances when validation is clear or not supplied"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases navigation migration contract advances from before-you-start only when the error list is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases introduction coverage contracts captures persisted field references when the server has no linked-case projection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked-cases check-your-answers compatibility contract renders the manage-links table without a Change action on the linked rows"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract submits a valid proposed case and serializes display and CCD reasons"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract reports a failed case lookup without adding a proposal"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract does not treat another case reference as the selected case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract normalizes proposed and initial references before matching them"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases from read table migration contract retries linked-case data through the current component after the refresh request"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case reader renders multiple outgoing and incoming rows from separate lookups",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case browser reports an incoming lookup failure without failing the outgoing table",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case browser reports an outgoing lookup failure without failing the incoming table",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case reader renders outgoing cases and reveals incoming cases on request",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case reader renders empty rows for both tables",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases from read table migration contract maps server fields and supplies the missing case-name fallback"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows"
+        },
+        {
+          "lane": "editorDrivers",
+          "id": {
+            "projectName": "chromium",
+            "title": "linked-case empty state returns to the case links tab",
+            "file": "tests/editor/runner.spec.mjs"
+          }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked cases from read table migration contract retries linked-case and reason-code requests without navigating to the same URL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LinkedCasesService migration contract builds the exact multi-case search query and maps jurisdiction, case type and state lookups"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LinkedCasesService migration contract loads grouped search results into linked and initial values and records API failure"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LinkedCasesService migration contract maps a linked search result to domain values and ignores results without a linked reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LinkedCasesService migration contract groups case references and resets journey state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/linked-cases-read",
+        "Core case editor linked-cases journey"
+      ],
+      "disposition": "redesign",
+      "rationale": "Each pinned active source scenario is mapped assertion-by-assertion to a required Core Editor unit or browser contract, marked partial where that assertion is only partly represented, or left as a gap when no direct assertion exists. This is library-level evidence only; it does not establish live CCD behavior or consumer parity.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/check-your-answers/check-your-answers.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-from-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/no-linked-cases/no-linked-cases.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/read-linked-cases-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services/linked-service.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/utils/validators.utils.spec.ts",
+        "tests/editor/linked-cases-host.ts",
+        "tests/editor/runner.spec.mjs",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "Toolkit linked-case maintainers and consumer owners",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The pinned source case \"should call super.next when errorMessages length is not 0\" in LinkCases has no equivalent Core assertion proving the blocked navigation path.",
+        "The exact hydration/fallback details and initial refdata failure behavior are only partially represented by listed Core assertions.",
+        "The pinned skipped third-party missing-tag scenario remains skipped and is not claimed as covered.",
+        "Real consumer wiring, live CCD provider behavior, release/adoption and human acceptance remain pending."
       ]
     }
   ]

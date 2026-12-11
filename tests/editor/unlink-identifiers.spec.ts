@@ -71,6 +71,47 @@ describe('Unlink case migration contract', () => {
     expect(getAllLinkedCaseInformation).not.toHaveBeenCalled();
   });
 
+  it('hydrates the unlink list from the CaseLink field when service state is empty', () => {
+    const component = Object.create(UnLinkCasesComponent.prototype);
+    const links = [
+      { id: 'CASE-1', value: { CaseReference: 'CASE-1' } },
+      { id: 'CASE-2', value: { CaseReference: 'CASE-2' } }
+    ];
+    const getAllLinkedCaseInformation = vi.fn();
+    const casesService = {
+      getCaseViewV2: vi.fn(() => of({ tabs: [{ id: 'caseLinksTab', fields: [{ id: 'caseLinks', value: links }] }] }))
+    };
+    component.linkedCasesService = { caseId: 'current-case', linkedCases: [], cachedFieldValues: null, caseFieldValue: [] };
+    component.casesService = casesService;
+    component.requests = new Subscription();
+    component.notifyAPIFailure = new EventEmitter();
+    component.getAllLinkedCaseInformation = getAllLinkedCaseInformation;
+    component.initForm = vi.fn();
+
+    component.getLinkedCases();
+
+    expect(casesService.getCaseViewV2).toHaveBeenCalledWith('current-case');
+    expect(component.linkedCases).toEqual(links);
+    expect(component.linkedCasesService.linkedCases).toEqual(links);
+    expect(getAllLinkedCaseInformation).toHaveBeenCalledOnce();
+  });
+
+  it('clamps a restored journey page to the unlink page only when the saved page is later', () => {
+    const component = Object.create(UnLinkCasesComponent.prototype);
+    const journey = { journeyPageNumber: 4, linkedCasesPage: 2 };
+    const getLinkedCases = vi.fn();
+    component.getLinkedCases = getLinkedCases;
+    component.getJourneyCollection = () => journey;
+
+    component.ngOnInit();
+    expect(getLinkedCases).toHaveBeenCalledOnce();
+    expect(journey.journeyPageNumber).toBe(2);
+
+    journey.journeyPageNumber = 1;
+    component.ngOnInit();
+    expect(journey.journeyPageNumber).toBe(1);
+  });
+
   it('renders an error when any linked-case lookup fails', async () => {
     const service = {
       linkedCases: [{ caseReference: 'CASE-1' }, { caseReference: 'CASE-2' }],

@@ -183,6 +183,7 @@ describe('Linked case reasons migration contract', () => {
     component.linkCaseForm.controls.caseNumber.setValue('1234-5678-1234-5678');
     expect(component.isCaseSelected([{ caseReference: '1234567812345678' } as never])).toBe(true);
     expect(component.isCaseInInitial(component.linkCaseForm.controls.caseNumber.value)).toBe(true);
+    expect(component.isCaseInInitial('9999999999999999')).toBe(false);
     expect(component.isCaseInInitial('')).toBe(false);
   });
 
@@ -238,13 +239,14 @@ describe('Linked case reasons migration contract', () => {
     const { component, casesService } = createLinkCases();
     casesService.getCaseViewV2.mockReturnValue(throwError(() => new Error('lookup failed')) as never);
     component.linkCaseForm.controls.caseNumber.setValue('1234567812345678');
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
     component.getCaseInfo();
 
     expect(component.caseNumberError).toBe(LinkedCasesErrorMessages.CaseCheckAgainError);
     expect(component.selectedCases).toEqual([]);
     expect(component.errorMessages[0]).toMatchObject({ fieldId: 'caseNumber', description: LinkedCasesErrorMessages.CaseCheckAgainError });
+    expect(scroll).toHaveBeenCalledWith(0, 0);
   });
 
   it('blocks advancing without a proposed case and persists selections when continuing', () => {
@@ -262,6 +264,28 @@ describe('Linked case reasons migration contract', () => {
     expect(service.linkedCases).toEqual([proposed]);
     expect(component.noSelectedCaseError).toBeNull();
     expect(emitted).toHaveBeenLastCalledWith(expect.objectContaining({ navigateToNextPage: true }));
+  });
+
+  it('keeps a direct Next action on the current page until the selection exists', () => {
+    const { component } = createLinkCases();
+    const continueJourney = vi.fn();
+    component.journeyPageNumber = 0;
+    component.journeyEndPageNumber = 1;
+    component.childJourney = { next: continueJourney } as never;
+
+    component.next();
+    expect(component.noSelectedCaseError).toBe(LinkedCasesErrorMessages.CaseSelectionError);
+    expect(continueJourney).not.toHaveBeenCalled();
+
+    component.selectedCases = [{ caseReference: '1234567812345678' } as never];
+    component.next();
+    expect(continueJourney).toHaveBeenCalledOnce();
+  });
+
+  it('does not treat another case reference as the selected case', () => {
+    const { component } = createLinkCases();
+    component.linkCaseForm.controls.caseNumber.setValue('8765432187654321');
+    expect(component.isCaseSelected([{ caseReference: '1234567812345678' } as never])).toBe(false);
   });
 
   it('retains selected cases on destroy and clears stale form errors before a new proposal', () => {

@@ -4160,6 +4160,21 @@
         "projectName": "chromium",
         "title": "renders primitive read fields through the Core registry and the TextArea component directly",
         "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "linked-case reader renders multiple outgoing and incoming rows from separate lookups",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "linked-case reader renders empty rows for both tables",
+        "file": "tests/editor/runner.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "linked-case introduction renders lead-case and manage-links guidance",
+        "file": "tests/editor/runner.spec.mjs"
       }
     ]
   },
@@ -6861,7 +6876,17 @@
       "Editor link navigation publishes updated markdown link content through the observable",
       "Editor link navigation parses a single query parameter",
       "Editor link navigation treats an empty query delimiter as no query parameters",
-      "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
+      "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers",
+      "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers",
+      "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state",
+      "Linked-cases check-your-answers compatibility contract renders the manage-links table without a Change action on the linked rows",
+      "Linked cases navigation migration contract advances from before-you-start only when the error list is empty",
+      "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows",
+      "Linked case reasons migration contract does not treat another case reference as the selected case",
+      "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray",
+      "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later",
+      "Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists",
+      "Unlink case migration contract hydrates the unlink list from the CaseLink field when service state is empty"
     ]
   },
   "cookieBannerUnit": {
