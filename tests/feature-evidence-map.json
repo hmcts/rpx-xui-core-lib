@@ -6733,6 +6733,17 @@
       }
     },
     {
+      "feature": "Toolkit query management list",
+      "contracts": {
+        "editorUnit": [
+          "QueryListComponent rendered contracts renders only parent queries with their visible values and emits the selected query",
+          "QueryListComponent rendered contracts sorts subject, submission and response dates, and submitter through rendered headers in both directions",
+          "QueryListComponent rendered contracts renders no rows when the initial collection input is undefined",
+          "QueryListComponent rendered contracts replaces rendered query rows when the collection input changes"
+        ]
+      }
+    },
+    {
       "feature": "Case editor: profile roles",
       "contracts": {
         "editorUnit": [

@@ -314,12 +314,37 @@
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "ab63fbc6166e154b2beed2c27231f4e14af682eb1394259297fa5cef1a5ac138",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should call on submit when the button clicked",
+            "passes the exact input configurations and validation messages to the child inputs",
+            "passes the roles form and role error to the permission child",
+            "uses an empty object when errorMessages is undefined",
+            "emits submitForm without adding an event payload"
+          ],
+          "rationale": "Pinned inventory of all six active source cases. Button submission, undefined-error fallback and no-payload notification have direct Core evidence; exact child input configuration and roles form/error forwarding remain unproven because Core uses a different composition."
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/invite-user-permissions/invite-user-permission.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Core covers the rendered role labels and submitted role keys, selected permission state, and accessible group errors. Direct wrapper-object identity and every boolean input binding remain unasserted implementation details, recorded as a mapping gap."
+          "rationale": "Pinned inventory of all four active source cases. Core maps rendered labels/values, selected state and accessible error behavior; wrapper object identity and every boolean input binding remain explicit gaps.",
+          "sourceSpecSha256": "7e5326cc2b31cc664673d62be7489ad1137f60197954bfbfbb23930f1415ba87",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "passes the permissions group configuration and error object to the wrapper",
+            "renders the three enabled permission choices with their exact values and labels",
+            "passes each role selection flag to the matching checkbox"
+          ]
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/loading-spinner/loading-spinner.component.spec.ts",
@@ -458,7 +483,16 @@
             "active": 7,
             "skipped": 0
           },
-          "rationale": "All seven pinned source cases map across Core role and direct event contracts, five rendered browser journeys and a rendered Angular contract that clicks both actions and asserts each emits the exact original user once. Real consumer wiring and owner acceptance remain pending."
+          "rationale": "All seven pinned source cases map across Core role and direct event contracts, five rendered browser journeys and a rendered Angular contract that clicks both actions and asserts each emits the exact original user once. Real consumer wiring and owner acceptance remain pending.",
+          "scenarios": [
+            "should create",
+            "should show warning Title when there is warning title",
+            "should show reinvite button as user.resendInvite is true",
+            "emits the exact invited user once on click",
+            "should show suspend user button when showSuspendUserButton is true",
+            "emits the exact suspended user once on click",
+            "should verify if user has specific role"
+          ]
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
@@ -468,7 +502,11 @@
             "active": 2,
             "skipped": 0
           },
-          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit."
+          "rationale": "All active source cases are cross-referenced to the named Core behavior group; source identity and owner/consumer gates remain explicit.",
+          "scenarios": [
+            "should create",
+            "should call onUserClick when the link clicked"
+          ]
         },
         {
           "path": "projects/exui-common-lib/src/lib/components/user-select/user-select.component.spec.ts",
@@ -14677,7 +14715,7 @@
         "@hmcts/rpx-xui-core-lib/ui/invitation"
       ],
       "disposition": "redesign",
-      "rationale": "Observe the public EventEmitter subscription and require exactly [undefined], while wrapping the public emit method to require one call with zero arguments as the original spy did. Production behavior is unchanged.",
+      "rationale": "Core unit evidence wraps the public emit method to require one call with zero arguments and observes exactly [undefined] from the public EventEmitter subscription, matching the source no-payload assertion. A separate direct unit assertion covers undefined errorMessages defaulting to an empty invalid-state map; composed browser submission and child wiring remain separate contracts.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
         "tests/organisation/invitation.test.mjs"
@@ -21268,7 +21306,7 @@
         "@hmcts/rpx-xui-core-lib/ui/user-list"
       ],
       "disposition": "redesign",
-      "rationale": "The source component renders an anchor for all rows, including an empty routerLink. Core renders an anchor for routed users and a button for route-less users, preserving selected-user output while giving the route-less action a keyboard-operable control. The source click test only spies on handler invocation; Core unit/browser assertions add exact output evidence. Page navigation and 50-item bounds are Core coverage beyond assertions in this source spec.",
+      "rationale": "The source component renders an anchor for all rows, including an empty routerLink. Core renders an anchor for routed users and a button for route-less users, preserving selected-user output while giving route-less actions a keyboard-operable control. The source click test spies on handler invocation; Core now directly proves routed click output and keyboard selection, while unit tests assert exact output. Page navigation and 50-item bounds are Core coverage beyond assertions in this source spec.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/user-list/user-list.component.spec.ts",
         "projects/core-lib/ui/user-list/user-list.component.ts",
@@ -30491,6 +30529,22 @@
         },
         {
           "lane": "editorUnit",
+          "id": "QueryListComponent rendered contracts renders only parent queries with their visible values and emits the selected query"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "QueryListComponent rendered contracts sorts subject, submission and response dates, and submitter through rendered headers in both directions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "QueryListComponent rendered contracts renders no rows when the initial collection input is undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "QueryListComponent rendered contracts replaces rendered query rows when the collection input changes"
+        },
+        {
+          "lane": "editorUnit",
           "id": "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups"
         },
         {
@@ -30540,6 +30594,7 @@
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
         "tests/editor/query-list-item-model.spec.ts",
         "tests/editor/query-list.spec.ts",
+        "tests/editor/query-list-rendered-coverage.spec.ts",
         "tests/editor/read-query-management-field.spec.ts",
         "tests/editor/query-confirmation-coverage.spec.ts",
         "tests/editor/query-qualification.spec.ts"
@@ -30551,7 +30606,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source list has 18 active cases, while the single Core sort contract proves only subject and submission-date ordering. Rendered row count/content, selection output, HMCTS suffix, response-date and author-column sorting remain unproved.",
+        "The pinned Toolkit test verifies that an initially undefined collection leaves queryListData unset; the Toolkit runtime preserves existing rows when a later input becomes undefined, so Core makes no populated-to-undefined clearing claim. Public Core tests now prove the initial undefined state, parent-only rows, visible values, selectedQuery output, sender/last-submitter HMCTS suffixes, truthy collection replacement, and header-driven subject, submission-date, response-date and submitter sorting in both directions. The source file contains 18 active cases; these direct tests do not claim one-to-one Core assertions for every source case.",
         "Query confirmation tests are class-level only. The Core contracts do not prove all six source-visible detail variants or full rendered confirmation content.",
         "The 32-case QueryListItem source matrix is only partially matched by the ten mapped Core contracts; some child-type permutations, nested closure and fallback branches remain unproved.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
@@ -30622,6 +30677,30 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
           "sourceScenario": "subject and last-submission-date sorting in both directions",
           "coreId": "Query list migration contract sorts text and dates in both directions",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
+          "sourceScenario": "visible parent rows, displayed values, staff suffix rules and selection output",
+          "coreId": "QueryListComponent rendered contracts renders only parent queries with their visible values and emits the selected query",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
+          "sourceScenario": "header-driven subject, submission date, response date and last-submitter sorting in both directions",
+          "coreId": "QueryListComponent rendered contracts sorts subject, submission and response dates, and submitter through rendered headers in both directions",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
+          "sourceScenario": "initially undefined collection leaves queryListData unset",
+          "coreId": "QueryListComponent rendered contracts renders no rows when the initial collection input is undefined",
+          "status": "mapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-list/query-list.component.spec.ts",
+          "sourceScenario": "a non-empty collection input change rebuilds list data and updates rendered rows",
+          "coreId": "QueryListComponent rendered contracts replaces rendered query rows when the collection input changes",
           "status": "mapped"
         },
         {
@@ -36492,6 +36571,58 @@
       ],
       "gaps": [
         "Toolkit unknown-status coverage only exercises the generic fallback at 500; Core also tests 418 as additive behavior, not a source parity claim."
+      ]
+    },
+    {
+      "id": "common-invitation-form-submit-and-error-defaults",
+      "family": "common",
+      "contract": "Invitation form button submission reaches validation, undefined errorMessages produce an empty invalid-state map, and submit notification has no payload.",
+      "legacy": [
+        {
+          "path": "projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
+          "runner": "Pinned CommonLib Jasmine/Karma baseline at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "scenarios": [
+            "should call on submit when the button clicked",
+            "uses an empty object when errorMessages is undefined",
+            "emits submitForm without adding an event payload"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "unit",
+          "id": "invitation form defaults missing errors and emits a submit event"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "invitation emits submit and displays parent validation",
+            "file": "tests/browser/invitation/invitation.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/invitation"
+      ],
+      "disposition": "redesign",
+      "rationale": "Direct Core assertions cover the undefined fallback and no-argument event output; the browser journey verifies the user-level submit action activates validation. This does not assert how a production application composes the child controls.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/invite-user-form/invite-user-form.component.spec.ts",
+        "tests/organisation/invitation.test.mjs",
+        "tests/browser/invitation/invitation.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib invitation capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The exact child input configuration and validation-message forwarding is not asserted in Core.",
+        "Roles FormGroup and role-error identity forwarding is not asserted in Core; preserve this as an explicit composition/configuration gap.",
+        "Real consumer wiring, provider behavior and human acceptance remain pending."
       ]
     }
   ]
