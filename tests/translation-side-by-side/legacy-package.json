@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "https://github.com/hmcts/rpx-xui-translation.git",
+    "commit": "674b66f3ee9f486e78e85f3463a5ffa9ba7b8549",
+    "build": "corepack yarn@4.5.3 build:library",
+    "node": "24.22.2",
+    "yarnLockSha256": "0d408b3304bfd069015ec42a70f2312593ba5654f98bc522162b972fcfa42129"
+  },
+  "package": {
+    "name": "rpx-xui-translation",
+    "version": "1.2.19",
+    "archive": "legacy-translation-1.2.19.tgz",
+    "sha256": "ee09ab7d92c3bb3458916aa486c25f10fb4705d94c979fc2490de023c031d7a5",
+    "integrity": "sha512-0OcjN9nrQHXUS10+o7peeusO8Rk6LRb6oiSl80DrrOZ5rb7S0N1w4evqzx7n92zKIh5P56H+Z+LCR/NmMEX52A=="
+  },
+  "runtimeSourceFiles": {
+    "projects/rpx-xui-translation/src/lib/rpx-translation.module.ts": "e76fd9c46d9f4387e7265df4b1511018d72731c4826eea668406f6c226697cf3",
+    "projects/rpx-xui-translation/src/lib/rpx-translation.service.ts": "dcf1f620c5fbbeee61e4e8a84f83e2a6ae4be057baf00778f65eff13c54fbc0d",
+    "projects/rpx-xui-translation/src/lib/db.ts": "4b0ab08afb2484f0539d6ddedda12015d666b13f48ca120bf7b0c135ff9a4143",
+    "projects/rpx-xui-translation/src/lib/rpx-translate.pipe.ts": "fe654208f8cba132e79b8791136cda35ca324c682e4e70e6051c355d90ce56b0",
+    "projects/rpx-xui-translation/src/lib/rpx-translation.config.ts": "7eb01d09ec0f731aaa00818c3ce0176d416204011a3ab7d772f0301450aafd7c"
+  },
+  "sourceScenarios": [
+    {
+      "path": "playwright_tests/smoke/translation-demo.spec.ts",
+      "sha256": "b202baf1981c3f6f1ba11a6caa3b07282955025ac63115c1d006da21931d5f37",
+      "active": 7,
+      "skipped": 0
+    },
+    {
+      "path": "playwright_tests/smoke/translation-language.spec.ts",
+      "sha256": "11ea635acfbf62212868e246988481b360052330aef48b7e0254e95e82ad65c8",
+      "active": 2,
+      "skipped": 0
+    }
+  ],
+  "limitations": [
+    "The selected source revision builds an actual legacy package; it is not the unpublished compatibility facade.",
+    "The harness compares package behavior in synthetic consumer apps and does not prove deployed endpoint, package publication, application document language, or assistive-technology acceptance."
+  ]
+}
