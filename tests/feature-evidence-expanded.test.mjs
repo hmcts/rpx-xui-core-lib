@@ -191,6 +191,45 @@ test('Toolkit CaseEditDataService source cases map to direct required Core Edito
   assert.ok(group?.owner.acceptance === 'pending' && group.consumerAcceptance === 'pending');
 });
 
+test('Toolkit CallbackErrorsComponent source cases map to required Core Editor contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/error/callback-errors.component.spec.ts';
+  const sourceHash = 'a09ff07b3709522a0a7b012f2fdac2d41e2d4a1a205018554468e93438b29a09';
+  const sourceScenarios = [
+    'should have ignore warning label if notified about error with warnings but no errors set',
+    'should not have ignore warning label if notified about error with warnings and errors set',
+    'should not have ignore warning label if notified about callback error and no warnings but errors set',
+    'should display callback warnings when warnings get set',
+    'should display callback errors when errors get set',
+    'should still notify about error details if error with field errors set',
+    'should build callback errors context with eventId if available',
+    'should handle errors with invalid data',
+    'should handle errors with no callbackErrors, callbackWarnings, or field_errors'
+  ];
+  const coreIds = [
+    'Migrated CallbackErrorsComponent Toolkit parity selects the ignore-warning action for warning-only responses',
+    'Migrated CallbackErrorsComponent Toolkit parity keeps the continue action when warnings and callback errors are both present',
+    'Migrated CallbackErrorsComponent Toolkit parity keeps the continue action for callback errors without warnings',
+    'Migrated CallbackErrorsComponent Toolkit parity renders each callback warning in the warning summary',
+    'Migrated CallbackErrorsComponent Toolkit parity renders each callback error in the error summary',
+    'Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for field errors with empty callback lists',
+    'Migrated CallbackErrorsComponent Toolkit parity propagates the event ID from error details',
+    'Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for invalid field data without callback messages',
+    'Migrated CallbackErrorsComponent Toolkit parity retains an empty response without emitting a callback context'
+  ];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-callback-errors-component-parity');
+
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], [
+    'mapped', sourceHash, { active: 9, skipped: 0 }
+  ]);
+  assert.deepEqual(group?.legacy[0].scenarios, sourceScenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceScenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), coreIds);
+  for (const id of coreIds) assert.ok(inventory.editorUnit.required.includes(id), `missing Core contract: ${id}`);
+  assert.ok(group?.gaps.some(gap => /Core intentionally unsubscribes its component on destroy/i.test(gap)));
+});
+
 test('CommonLib lifecycle and session event mappings preserve pinned inventories and limits', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = [

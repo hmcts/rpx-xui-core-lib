@@ -7390,6 +7390,22 @@
           "CaseEditDataService Toolkit parity clears previously published form validation errors"
         ]
       }
+    },
+    {
+      "feature": "Case editor: CallbackErrorsComponent",
+      "contracts": {
+        "editorUnit": [
+          "Migrated CallbackErrorsComponent Toolkit parity selects the ignore-warning action for warning-only responses",
+          "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action when warnings and callback errors are both present",
+          "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action for callback errors without warnings",
+          "Migrated CallbackErrorsComponent Toolkit parity renders each callback warning in the warning summary",
+          "Migrated CallbackErrorsComponent Toolkit parity renders each callback error in the error summary",
+          "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for field errors with empty callback lists",
+          "Migrated CallbackErrorsComponent Toolkit parity propagates the event ID from error details",
+          "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for invalid field data without callback messages",
+          "Migrated CallbackErrorsComponent Toolkit parity retains an empty response without emitting a callback context"
+        ]
+      }
     }
   ],
   "suiteGroups": [

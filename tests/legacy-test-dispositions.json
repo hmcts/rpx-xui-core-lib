@@ -2052,8 +2052,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/error/callback-errors.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "a09ff07b3709522a0a7b012f2fdac2d41e2d4a1a205018554468e93438b29a09",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should have ignore warning label if notified about error with warnings but no errors set",
+            "should not have ignore warning label if notified about error with warnings and errors set",
+            "should not have ignore warning label if notified about callback error and no warnings but errors set",
+            "should display callback warnings when warnings get set",
+            "should display callback errors when errors get set",
+            "should still notify about error details if error with field errors set",
+            "should build callback errors context with eventId if available",
+            "should handle errors with invalid data",
+            "should handle errors with no callbackErrors, callbackWarnings, or field_errors"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/error/session-error-page.component.spec.ts",
@@ -35661,6 +35676,174 @@
         }
       ],
       "gaps": []
+    },
+    {
+      "id": "toolkit-callback-errors-component-parity",
+      "family": "toolkit",
+      "contract": "CallbackErrorsComponent selects callback context, propagates event identity, and renders callback messages for the pinned Toolkit cases.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/error/callback-errors.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "a09ff07b3709522a0a7b012f2fdac2d41e2d4a1a205018554468e93438b29a09",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should have ignore warning label if notified about error with warnings but no errors set",
+            "should not have ignore warning label if notified about error with warnings and errors set",
+            "should not have ignore warning label if notified about callback error and no warnings but errors set",
+            "should display callback warnings when warnings get set",
+            "should display callback errors when errors get set",
+            "should still notify about error details if error with field errors set",
+            "should build callback errors context with eventId if available",
+            "should handle errors with invalid data",
+            "should handle errors with no callbackErrors, callbackWarnings, or field_errors"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity selects the ignore-warning action for warning-only responses"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action when warnings and callback errors are both present"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action for callback errors without warnings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity renders each callback warning in the warning summary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity renders each callback error in the error summary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for field errors with empty callback lists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity propagates the event ID from error details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for invalid field data without callback messages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CallbackErrorsComponent Toolkit parity retains an empty response without emitting a callback context"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "All nine active Toolkit component assertions map to direct required Core Editor contracts. Core subscription cleanup on destroy is an intentional additional lifecycle behavior documented separately.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/error/callback-errors.component.spec.ts",
+        "tests/editor/callback-errors-coverage.spec.ts",
+        "tests/editor/callback-lifecycle.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit error-component maintainer and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should have ignore warning label if notified about error with warnings but no errors set",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity selects the ignore-warning action for warning-only responses"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should not have ignore warning label if notified about error with warnings and errors set",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action when warnings and callback errors are both present"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should not have ignore warning label if notified about callback error and no warnings but errors set",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity keeps the continue action for callback errors without warnings"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should display callback warnings when warnings get set",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity renders each callback warning in the warning summary"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should display callback errors when errors get set",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity renders each callback error in the error summary"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should still notify about error details if error with field errors set",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for field errors with empty callback lists"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract checks field_errors as part of the callback-context decision."
+        },
+        {
+          "legacy": "should build callback errors context with eventId if available",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity propagates the event ID from error details"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract asserts the corresponding pinned Toolkit component behavior."
+        },
+        {
+          "legacy": "should handle errors with invalid data",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for invalid field data without callback messages"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract checks field_errors as part of the callback-context decision."
+        },
+        {
+          "legacy": "should handle errors with no callbackErrors, callbackWarnings, or field_errors",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CallbackErrorsComponent Toolkit parity retains an empty response without emitting a callback context"
+          },
+          "status": "mapped",
+          "note": "The direct Core contract asserts the corresponding pinned Toolkit component behavior."
+        }
+      ],
+      "gaps": [
+        "Toolkit does not assert destruction cleanup in this spec. Core intentionally unsubscribes its component on destroy; this added lifecycle behavior is covered separately and is not claimed as Toolkit parity."
+      ]
     }
   ]
 }
