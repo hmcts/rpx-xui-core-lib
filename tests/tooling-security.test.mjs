@@ -428,16 +428,12 @@ for (const scenario of ['advisory', 'deprecation']) {
     const retained = steps.find(step => step.name === 'Retain dependency audit');
     assert.match(retained.with.path, /dependency-maintenance/);
     assert.match(retained.with.path, /dependency-audit\.exit-code/);
-    const link = steps.find(step => step.name === 'Link dependency audit report');
-    assert.equal(link.env.AUDIT_URL, '${{ steps.' + retained.id + '.outputs.artifact-url }}');
-    assert.match(link.if, /always\(\)/);
-    const url = 'https://github.com/example/repo/actions/runs/42/artifacts/123';
-    const summary = join(root, 'summary');
-    const linked = spawnSync('/bin/bash', ['-e', '-c', link.run], {
-      cwd: root, encoding: 'utf8', env: { ...process.env, AUDIT_URL: url, GITHUB_STEP_SUMMARY: summary },
-    });
-    assert.equal(linked.status, 0, linked.stderr);
-    assert.ok((await readFile(summary, 'utf8')).includes('](' + url + ')'));
+    const standaloneLink = steps.find(step => step.name === 'Link dependency audit report');
+    assert.equal(standaloneLink, undefined, 'Audit evidence is linked through the consolidated report only');
+    const consolidatedLink = workflow.jobs['consolidated-report'].steps.find(step => step.name === 'Link the consolidated validation report');
+    assert.ok(consolidatedLink, 'The final report job provides the single human-facing artifact link');
+    assert.match(consolidatedLink.if, /always\(\)/);
+    assert.equal(consolidatedLink.env.REPORT_URL, '${{ steps.report.outputs.artifact-url }}');
   });
 }
 
