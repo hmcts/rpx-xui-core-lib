@@ -336,7 +336,9 @@
       "work-type keyboard guard allows normal editing and autocomplete navigation keys",
       "work-type keyboard guard falls back to alphabetic and numeric key codes",
       "terms display delegates HTML sanitization with the HTML security context",
-      "selected case cannot remove a user with a pending unshare when removal is enabled"
+      "selected case cannot remove a user with a pending unshare when removal is enabled",
+      "selected case removal uses the requested case and IDAM identity and respects pending unshares",
+      "selected case cancellation requires the matching IDAM user in that case pending changes"
     ]
   },
   "browser": {

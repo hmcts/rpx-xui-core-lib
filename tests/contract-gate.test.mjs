@@ -143,6 +143,8 @@ const unitNames = [
   "case sharing removes a pending share by user id only for the requested case",
   "case sharing cancels pending unshare by email and emits the updated state",
   "selected case cannot remove a user with a pending unshare when removal is enabled",
+  "selected case removal uses the requested case and IDAM identity and respects pending unshares",
+  "selected case cancellation requires the matching IDAM user in that case pending changes",
   "storage forwards set, get, remove and clear with exact values",
   "storage propagates read failures without removing data",
   "storage supports one DI instance with a synthetic token alias",

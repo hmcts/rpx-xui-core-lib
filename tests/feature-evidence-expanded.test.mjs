@@ -154,6 +154,34 @@ test('CommonLib user-management e2e crosswalk retains exact cases and owner-gate
   assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native reinvite actions emit once each without suspending a user'));
 });
 
+test('CommonLib selected-case crosswalk binds pinned cases to eligibility and rendered action evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts';
+  const group = ledger.groups.find(item => item.id === 'common-selected-case-scenario-parity');
+  const source = ledger.sources.common.testFiles.find(item => item.path === path);
+  const hash = '099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9';
+  const removal = 'selected case removal uses the requested case and IDAM identity and respects pending unshares';
+  const cancellation = 'selected case cancellation requires the matching IDAM user in that case pending changes';
+
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, { active: 23, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, hash);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 23, skipped: 0 });
+  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === removal));
+  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === cancellation));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'a user with a pending unshare cannot be removed again'
+    && item.core.id === removal && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'canCancel permits cancellation for a pending share'
+    && item.core.id === cancellation && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'case removal is cancelled and the existing user remains available'
+    && item.core.id.title === 'selected case removal can be cancelled and reflected in confirmation'
+    && item.status === 'partial-subscenario'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /23 active cases.*does not claim complete case-by-case parity/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Backend persistence, consumer wiring, and human acceptance remain open/i.test(gap)));
+});
+
 test('CommonLib Advanced Filter source cases map to exact required browser IDs with session work kept separate', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const source = ledger.sources.common.testFiles.find(item => item.path === 'e2e/src/advanced-filter.spec.ts');

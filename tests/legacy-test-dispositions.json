@@ -19969,6 +19969,14 @@
         },
         {
           "lane": "unit",
+          "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
+        },
+        {
+          "lane": "unit",
+          "id": "selected case removal uses the requested case and IDAM identity and respects pending unshares"
+        },
+        {
+          "lane": "unit",
           "id": "case sharing cancels pending unshare by email and emits the updated state"
         },
         {
@@ -20021,7 +20029,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Access-summary assertions cover the source-backed shared-user, empty-list and all-pending-unshare branches, including table visibility. Direct unit contracts cover canCancel for pending shares and unshares; the pending-unshare eligibility test strengthens the source case by proving the guard takes precedence over shared membership with removal enabled. This mapping is scenario-level and does not assert one-to-one file parity.",
+      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Access-summary assertions cover the source-backed shared-user, empty-list and all-pending-unshare branches, including table visibility. Direct unit contracts cover canCancel for pending shares and unshares; the pending-unshare eligibility test strengthens the source case by proving the guard takes precedence over shared membership with removal enabled. This mapping is scenario-level and does not assert one-to-one file parity. New IDAM identity and case-eligibility assertions directly exercise canRemove and canCancel; rendered editor/browser assertions now check per-user action names and access-summary transitions. These additions map the cited subscenarios only; the 23-case source file remains partially reconciled.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -20037,8 +20045,54 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Remaining canRemove identity/toggle edge cases, exact per-user canCancel eligibility beyond pending cases, source template assertions and direct action details are not fully reconciled against source assertions",
-        "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
+        "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance.",
+        "The source file has 23 active cases; this crosswalk remains summary-level and does not claim complete case-by-case parity. Backend persistence, consumer wiring, and human acceptance remain open."
+      ],
+      "scenarioMappings": [
+        {
+          "legacy": "a user with a pending unshare cannot be removed again",
+          "core": {
+            "lane": "unit",
+            "id": "selected case removal uses the requested case and IDAM identity and respects pending unshares"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "canCancel permits cancellation for a pending unshare",
+          "core": {
+            "lane": "unit",
+            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "canCancel permits cancellation for a pending share",
+          "core": {
+            "lane": "unit",
+            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "case removal is cancelled and the existing user remains available",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "selected case removal can be cancelled and reflected in confirmation",
+              "file": "tests/browser/selected-cases/selected-cases.spec.mjs"
+            }
+          },
+          "status": "partial-subscenario"
+        },
+        {
+          "legacy": "pending additions and removals render their respective status labels",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "partial-subscenario"
+        }
       ]
     },
     {

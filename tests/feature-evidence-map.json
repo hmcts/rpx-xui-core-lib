@@ -3915,7 +3915,9 @@
           "selected case shows has-access information and the table when a shared user remains",
           "selected case canCancel allows cancelling a pending share",
           "selected case canCancel allows cancelling a pending unshare",
-          "list forwards selection and confirmation displays pending changes only"
+          "list forwards selection and confirmation displays pending changes only",
+          "selected case removal uses the requested case and IDAM identity and respects pending unshares",
+          "selected case cancellation requires the matching IDAM user in that case pending changes"
         ],
         "browser": [
           {
