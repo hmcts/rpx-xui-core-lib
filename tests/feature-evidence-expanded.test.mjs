@@ -2274,3 +2274,51 @@ test('Toolkit CaseFileViewField source cases map individually to required Core c
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
 });
+
+test('Toolkit linked-cases inventory preserves pinned source counts and assertion-accurate Core mappings', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-linked-cases-editor-parity');
+  const expected = [
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/before-you-start/before-you-start.component.spec.ts', '15142c75bc4e36b8a9f791d378cad6ddcdf7a4c67f38287a90bc40e2117fb70e', 8, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/check-your-answers/check-your-answers.component.spec.ts', '8e61d134db91a3af73a3cbb1e1695154c1c0fa0121cc96923fc061e1e6aaf587', 10, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/link-cases/link-cases.component.spec.ts', 'b38a6f305a42ad1673545323f49e446caabfbac4a65aea5047890c54036f773b', 14, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-from-table.component.spec.ts', '212633bb4c92cbb9e6faf83a4f5e42d107602d008a30af8a9a1e14c234f3e0b1', 10, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/linked-cases-table/linked-cases-to-table.component.spec.ts', '631d20dd778cc5eec3c9d52cb279891d5cf8b284e9af43339856ee712c2cd9da', 9, 1],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/no-linked-cases/no-linked-cases.component.spec.ts', '788789c634ea15401969ad2e09d72bde10f1015d9eca5a24b1541d51863e5ef6', 2, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/components/unlink-cases/unlink-cases.component.spec.ts', '89bac82df84caba65fdcebbbc0ea389efba1da0f2df2c613692e63f5d974ea27', 11, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/read-linked-cases-field.component.spec.ts', '6c2d819b548aa43c4541f83cfe092e4ffa1b54904fc9c192844249cdd2291ba5', 2, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/services/linked-service.spec.ts', 'f1e434a55e29f3ff8749aae41e23c219b862909230aae7c6231bdcafc3a1196b', 4, 0],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/utils/validators.utils.spec.ts', 'e6c7891dc6941eb55e07a258c00bd5617351a0c7a31b656d73f0dfe0b9217129', 3, 0]
+  ];
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(group?.legacy.length, expected.length);
+  assert.deepEqual(group?.legacy.map(item => [item.path, item.sourceSpecSha256, item.caseInventory.active, item.caseInventory.skipped]), expected);
+  assert.equal(group?.legacy.reduce((total, item) => total + item.caseInventory.active, 0), 73);
+  assert.equal(group?.legacy.reduce((total, item) => total + item.caseInventory.skipped, 0), 1);
+  const skipped = group?.legacy.find(item => item.caseInventory.skipped === 1);
+  assert.deepEqual(skipped?.skippedScenarios, ['should find atleast one casename missing a tag in the table']);
+  const mapped = [];
+  for (const source of group?.legacy ?? []) {
+    assert.deepEqual(source.caseMappings.map(item => item.sourceScenario), source.scenarios, `${source.path}: source mapping order`);
+    for (const item of source.caseMappings) {
+      assert.ok(['mapped', 'partial', 'gap'].includes(item.status), `${source.path}: ${item.sourceScenario}`);
+      assert.ok(Array.isArray(item.coreIds) && Array.isArray(item.coreDrivers), `${source.path}: explicit Core references`);
+      if (item.status === 'gap') assert.deepEqual([item.coreIds, item.coreDrivers], [[], []], `${source.path}: uncovered scenario has no claimed contracts`);
+      assert.ok(item.status !== 'mapped' || item.coreIds.length + item.coreDrivers.length > 0, `${source.path}: mapped scenario has evidence`);
+      for (const id of item.coreIds) assert.ok(inventory.editorUnit.required.includes(id), `${source.path}: unknown Editor unit contract ${id}`);
+      for (const title of item.coreDrivers) assert.ok(inventory.editorDrivers.required.some(required => required.title === title), `${source.path}: unknown Editor driver ${title}`);
+      mapped.push(...item.coreIds.map(id => ({ lane: 'editorUnit', id })), ...item.coreDrivers.map(title => ({ lane: 'editorDrivers', id: { projectName: 'chromium', title, file: 'tests/editor/runner.spec.mjs' } })));
+    }
+  }
+  const unique = new Map(mapped.map(item => [JSON.stringify(item), item]));
+  assert.deepEqual(new Map((group?.core ?? []).map(item => [JSON.stringify(item), item])), unique, 'group Core inventory contains only directly referenced contracts');
+  for (const item of group?.core ?? []) {
+    if (item.lane === 'editorUnit') assert.ok(inventory.editorUnit.required.includes(item.id), `missing Editor contract: ${item.id}`);
+    if (item.lane === 'editorDrivers') assert.ok(inventory.editorDrivers.required.some(required =>
+      required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file
+    ), `missing browser contract: ${item.id.title}`);
+  }
+  assert.ok(group?.gaps.some(gap => /skipped third-party missing-tag scenario remains skipped/i.test(gap)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});

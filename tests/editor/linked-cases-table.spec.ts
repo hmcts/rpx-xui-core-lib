@@ -112,6 +112,23 @@ describe('Linked cases table migration contract', () => {
     expect(linkedCasesService.linkedCases).toEqual(linkedCasesService.initialCaseLinks);
   });
 
+  it('loads each outgoing case reference and retains both rendered rows', () => {
+    const { component, casesService } = makeTable({ id: 'caseLinks', value: [
+      { id: 'first', value: { CaseReference: 'first' } },
+      { id: 'second', value: { CaseReference: 'second' } }
+    ] });
+    casesService.getCaseViewV2.mockImplementation((reference: string) => of({
+      case_id: reference, case_type: { name: `${reference} case`, description: 'Civil cases', jurisdiction: { description: 'Civil' } },
+      state: { name: 'Open', description: 'In progress' }
+    }));
+
+    component.getAllLinkedCaseInformation();
+
+    expect(casesService.getCaseViewV2.mock.calls.map(([reference]) => reference)).toEqual(['first', 'second']);
+    expect(component.linkedCasesFromResponse.map(link => link.caseReference)).toEqual(['first', 'second']);
+    expect(component.linkedCasesFromResponse.map(link => link.caseName)).toEqual(['first case', 'second case']);
+  });
+
   it('signals a failed linked-case request and skips empty or unrelated case fields', () => {
     const { component, casesService } = makeTable({
       id: 'caseLinks', value: [{ id: 'child', value: { CaseReference: 'child' } }]
@@ -299,6 +316,10 @@ describe('Linked cases from read table migration contract', () => {
     component.getFailureLinkedToNotification(true);
     component.getFailureLinkedFromNotification(true);
     expect(component.isServerReasonCodeError).toBe(true);
+    expect(component.serverError.id).toBe('backendError');
+    expect(component.serverLinkedApiError.id).toBe('backendError');
+    expect(component.isServerLinkedToError).toBe(true);
+    expect(component.isServerLinkedFromError).toBe(true);
     expect(getRefData).toHaveBeenCalledTimes(1);
 
     component.reloadCurrentRoute();

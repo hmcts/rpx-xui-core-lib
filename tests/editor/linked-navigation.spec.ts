@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { EventEmitter } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { of } from 'rxjs';
 import { WriteLinkedCasesFieldComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/palette/linked-cases/write-linked-cases-field.component';
@@ -28,6 +29,31 @@ describe('Linked cases navigation migration contract', () => {
     };
     component.onBack();
     expect(router.navigate).toHaveBeenCalledWith(['cases', 'case-details', 'jurisdiction', 'type', '123'], { fragment: 'Linked cases' });
+  });
+
+  it('advances from before-you-start only when the error list is empty', () => {
+    const component = Object.create(BeforeYouStartComponent.prototype);
+    const continueJourney = vi.fn();
+    component.linkedCasesStateEmitter = new EventEmitter();
+    const emit = vi.spyOn(component.linkedCasesStateEmitter, 'emit');
+    component.linkedCasesService = { hasContinuedFromStart: false };
+    component.errorMessages = [{ fieldId: 'case', description: 'Cannot continue' }];
+    component.journeyPageNumber = 0;
+    component.journeyEndPageNumber = 1;
+    component.childJourney = { next: continueJourney };
+
+    component.next();
+
+    expect(component.linkedCasesService.hasContinuedFromStart).toBe(true);
+    expect(emit).toHaveBeenCalledWith(expect.objectContaining({
+      currentLinkedCasesPage: LinkedCasesPages.BEFORE_YOU_START,
+      navigateToNextPage: true
+    }));
+    expect(continueJourney).not.toHaveBeenCalled();
+
+    component.errorMessages = [];
+    component.next();
+    expect(continueJourney).toHaveBeenCalledOnce();
   });
 
   it('routes from the introduction to link or unlink and returns to the matching action from answers', () => {

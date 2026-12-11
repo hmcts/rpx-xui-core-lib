@@ -3709,7 +3709,17 @@
           "Linked-case host heading ownership preserves all host headings when incoming table initializes its view",
           "Linked-cases check-your-answers compatibility contract reconciles pending case references and separates linked and unlink rows",
           "Linked-cases check-your-answers compatibility contract uses the manage-links caption and keeps only selected unlink rows",
-          "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state"
+          "Linked-cases check-your-answers compatibility contract marks edit mode and emits the previous-page navigation state",
+          "Linked-cases check-your-answers compatibility contract keeps unmatched pending unlink references out of the rendered answers",
+          "Linked-cases check-your-answers compatibility contract renders the link journey caption and Change action and emits the gated next state",
+          "Linked-cases check-your-answers compatibility contract renders the manage-links table without a Change action on the linked rows",
+          "Linked cases navigation migration contract advances from before-you-start only when the error list is empty",
+          "Linked cases table migration contract loads each outgoing case reference and retains both rendered rows",
+          "Linked case reasons migration contract does not treat another case reference as the selected case",
+          "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray",
+          "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later",
+          "Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists",
+          "Unlink case migration contract hydrates the unlink list from the CaseLink field when service state is empty"
         ],
         "editorDrivers": [
           {
@@ -3755,6 +3765,21 @@
           {
             "projectName": "chromium",
             "title": "rejects self links and duplicate links without changing the proposed case payload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "linked-case reader renders multiple outgoing and incoming rows from separate lookups",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "linked-case reader renders empty rows for both tables",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "linked-case introduction renders lead-case and manage-links guidance",
+            "file": "tests/editor/runner.spec.mjs"
           }
         ]
       }
@@ -6729,6 +6754,17 @@
           "ReadQueryManagementFieldComponent migrated contracts leaves collection data unset when the route has no case tabs and ignores notifier updates after destroy",
           "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list",
           "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit query management list",
+      "contracts": {
+        "editorUnit": [
+          "QueryListComponent rendered contracts renders only parent queries with their visible values and emits the selected query",
+          "QueryListComponent rendered contracts sorts subject, submission and response dates, and submitter through rendered headers in both directions",
+          "QueryListComponent rendered contracts renders no rows when the initial collection input is undefined",
+          "QueryListComponent rendered contracts replaces rendered query rows when the collection input changes"
         ]
       }
     },

@@ -54,13 +54,19 @@ let unlinkJourneyService: {
   getCaseName: (response: { case_id: string }) => string;
 };
 
-export async function createLinkedCasesHost(scenario: 'to' | 'from' | 'both' | 'success') {
+export async function createLinkedCasesHost(scenario: 'to' | 'from' | 'both' | 'success' | 'success-many' | 'empty') {
   TestBed.resetTestingModule();
   navigation = [];
   linkedCaseRequests = { to: 0, from: 0, refreshes: 0 };
+  const linkedCaseValues = scenario === 'success-many' ? [
+    { id: 'CASE-456', value: { CaseReference: 'CASE-456', ReasonForLink: [] as unknown[] } },
+    { id: 'CASE-457', value: { CaseReference: 'CASE-457', ReasonForLink: [] as unknown[] } }
+  ] : scenario === 'empty' ? [] : [
+    { id: 'CASE-456', value: { CaseReference: 'CASE-456', ReasonForLink: [] as unknown[] } }
+  ];
   const caseField = {
     id: 'caseLinks',
-    value: [{ id: 'CASE-456', value: { CaseReference: 'CASE-456', ReasonForLink: [] as unknown[] } }]
+    value: linkedCaseValues
   };
   const caseDetails = {
     case_id: 'CASE-123',
@@ -76,15 +82,17 @@ export async function createLinkedCasesHost(scenario: 'to' | 'from' | 'both' | '
     refreshRequests: refreshRequests.asObservable(),
     requestRefresh: () => { linkedCaseRequests.refreshes += 1; refreshRequests.next(); },
     mapLookupIDToValueFromJurisdictions: (_field: string, value: string) => value,
-    getCaseName: () => 'Linked case'
+    getCaseName: (caseView: { case_id: string }) => scenario === 'success-many'
+      ? caseView.case_id === 'CASE-456' ? 'First linked case' : 'Second linked case'
+      : 'Linked case'
   };
   const casesService = {
-    getCaseViewV2: () => {
+    getCaseViewV2: (caseReference: string) => {
       linkedCaseRequests.to += 1;
       return scenario === 'to' || scenario === 'both'
         ? throwError(() => new Error('linked-to unavailable'))
         : of({
-          case_id: 'CASE-456',
+          case_id: caseReference,
           case_type: { id: 'civil', name: 'civil', description: 'Civil', jurisdiction: { id: 'family', description: 'Family' } },
           state: { name: 'Open', description: 'Open' }
         });
@@ -96,7 +104,10 @@ export async function createLinkedCasesHost(scenario: 'to' | 'from' | 'both' | '
         : of({ linkedCases: scenario === 'success' ? [{
           ccdCaseType: 'civil', state: 'Open', ccdJurisdiction: 'family',
           caseNameHmctsInternal: 'Incoming linked case', caseReference: 'CASE-789'
-        }] : [] });
+        }] : scenario === 'success-many' ? [
+          { ccdCaseType: 'civil', state: 'Open', ccdJurisdiction: 'family', caseNameHmctsInternal: 'First incoming linked case', caseReference: 'CASE-789' },
+          { ccdCaseType: 'civil', state: 'Open', ccdJurisdiction: 'family', caseNameHmctsInternal: 'Second incoming linked case', caseReference: 'CASE-790' }
+        ] : [] });
     }
   };
 
@@ -153,7 +164,7 @@ export function reloadLinkedCases() {
   return navigation;
 }
 
-export async function createLinkedCasesBackHost(target: 'before-you-start' | 'no-linked-cases') {
+export async function createLinkedCasesBackHost(target: 'before-you-start' | 'before-you-start-link-guidance' | 'before-you-start-manage-guidance' | 'no-linked-cases') {
   TestBed.resetTestingModule();
   backNavigation = [];
   const linkedCases = {
@@ -162,8 +173,9 @@ export async function createLinkedCasesBackHost(target: 'before-you-start' | 'no
       case_type: { id: 'civil', name: 'civil', description: 'Civil', jurisdiction: { id: 'family', description: 'Family' } }
     },
     caseId: 'CASE-123',
-    isLinkedCasesEventTrigger: false,
-    serverLinkedApiError: { id: 'linked-cases-error', message: 'Linked cases are unavailable' },
+    isLinkedCasesEventTrigger: target === 'before-you-start-link-guidance',
+    serverLinkedApiError: target === 'before-you-start-link-guidance' || target === 'before-you-start-manage-guidance'
+      ? null : { id: 'linked-cases-error', message: 'Linked cases are unavailable' },
     caseFieldValue: [] as unknown[],
     initialCaseLinks: [] as unknown[],
     casesToUnlink: [] as unknown[],
@@ -181,7 +193,7 @@ export async function createLinkedCasesBackHost(target: 'before-you-start' | 'no
     ]
   }).compileComponents();
 
-  if (target === 'before-you-start') {
+  if (target === 'before-you-start' || target === 'before-you-start-link-guidance' || target === 'before-you-start-manage-guidance') {
     backNavigationFixture = TestBed.createComponent(BeforeYouStartComponent);
   } else {
     backNavigationFixture = TestBed.createComponent(NoLinkedCasesComponent);
