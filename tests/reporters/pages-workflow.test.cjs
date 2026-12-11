@@ -26,8 +26,16 @@ test('Pages publisher is limited to master and excludes cancelled source runs', 
   assert.ok(workflow.jobs.publish['timeout-minutes'] >= 60, 'catch-up may need to reconcile several lost pending runs');
 });
 
+test('Pages job summary links to the consolidated report index once', () => {
+  const linkStep = workflow.jobs.publish.steps.find(step => step.name === 'Link published reports');
+  assert.ok(linkStep);
+  assert.match(linkStep.run, /\[Odhín report index\]/);
+  assert.doesNotMatch(linkStep.run, /Source CI run and downloadable evidence/);
+  assert.equal((linkStep.run.match(/printf '\[/g) ?? []).length, 1);
+});
+
 test('source Odhín artifacts record the workflow attempt in the artifact name', () => {
-  const upload = ciSteps.find((candidate) => candidate.name === 'Retain Odhín reports, including failed tests');
+  const upload = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
   assert.ok(upload);
   assert.equal(upload.with.name, 'core-lib-odhin-attempt-${{ github.run_attempt }}');
   assert.match(reconcile.env.SOURCE_WORKFLOW_ID, /workflow_run\.workflow_id/);
@@ -35,12 +43,16 @@ test('source Odhín artifacts record the workflow attempt in the artifact name',
 });
 
 test('source CI validates and retains browser reports after the contract command fails', () => {
-  for (const name of ['Validate available Odhín reports', 'Retain Odhín reports, including failed tests']) {
+  for (const name of ['Validate available Odhín reports', 'Retain test evidence']) {
     const step = ciSteps.find((candidate) => candidate.name === name);
     assert.ok(step, `CI needs the ${name} step`);
     assert.match(step.if, /always\(\)/, `${name} must run after a failed test command`);
-    assert.match(step.if, /hashFiles\('test-results\/odhin\/\*\/index\.html'\)/);
+    if (name === 'Validate available Odhín reports') assert.match(step.if, /hashFiles\('test-results\/odhin\/\*\/index\.html'\)/);
+    else assert.match(step.with.path, /test-results\//, 'the build evidence artifact contains Odhín reports');
   }
+  const finalBundle = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
+  assert.ok(finalBundle, 'the final report artifact is retained after a failed build or audit');
+  assert.match(finalBundle.if, /always\(\)/);
 });
 
 test('CI allows final required-report verification to finish before the build job expires', () => {

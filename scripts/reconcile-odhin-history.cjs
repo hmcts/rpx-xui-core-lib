@@ -63,6 +63,11 @@ function archiveRunPath(archiveDir, run) {
   return path.join(archiveDir, 'reports', slugifyBranch(run.branch), 'runs', `${run.id}-attempt-${run.attempt}`);
 }
 
+function odhinSourceFromArtifact(sourceDir) {
+  const consolidated = path.join(sourceDir, 'evidence', 'build', 'test-results', 'odhin');
+  return fs.existsSync(path.join(consolidated, 'browser', 'index.html')) ? consolidated : sourceDir;
+}
+
 function assertArchivedIdentity(archiveDir, run) {
   const identityFile = path.join(archiveRunPath(archiveDir, run), 'odhin-run.json');
   if (!fs.existsSync(identityFile)) return false;
@@ -261,7 +266,7 @@ function reconcile({ repository, branch, workflowId, masterSha, serverUrl, archi
           fs.mkdirSync(sourceDir);
           downloadArtifact(repository, artifact, sourceDir, cwd, execute);
           publishReport({
-            sourceDir,
+            sourceDir: odhinSourceFromArtifact(sourceDir),
             siteDir: archiveDir,
             rawBranch: run.branch,
             runKey: `${run.id}-attempt-${run.attempt}`,
@@ -317,4 +322,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { eligibleWorkflowRuns, exactAttemptArtifact, hasExpiredAttemptArtifact, forEachJsonPage, archiveRunPath, assertArchivedIdentity, isAncestorOfMaster, reconcile, downloadArtifact, ARTIFACT_PREFIX, LEGACY_ARTIFACT_NAME, STATE_FILE };
+module.exports = { eligibleWorkflowRuns, exactAttemptArtifact, hasExpiredAttemptArtifact, forEachJsonPage, archiveRunPath, assertArchivedIdentity, isAncestorOfMaster, reconcile, downloadArtifact, odhinSourceFromArtifact, ARTIFACT_PREFIX, LEGACY_ARTIFACT_NAME, STATE_FILE };

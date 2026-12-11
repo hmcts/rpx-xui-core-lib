@@ -5,11 +5,29 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { eligibleWorkflowRuns, exactAttemptArtifact, hasExpiredAttemptArtifact, forEachJsonPage, isAncestorOfMaster, downloadArtifact, ARTIFACT_PREFIX } = require('../../scripts/reconcile-odhin-history.cjs');
+const { eligibleWorkflowRuns, exactAttemptArtifact, hasExpiredAttemptArtifact, forEachJsonPage, isAncestorOfMaster, downloadArtifact, odhinSourceFromArtifact, ARTIFACT_PREFIX } = require('../../scripts/reconcile-odhin-history.cjs');
 const { publishReport } = require('./odhin-site-publisher.cjs');
 
 const masterSha = 'a'.repeat(40);
 const priorSha = 'b'.repeat(40);
+
+test('Pages reconciliation reads Odhín reports from the consolidated artifact and legacy artifacts', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'odhin-artifact-layout-'));
+  try {
+    const legacy = path.join(root, 'legacy');
+    fs.mkdirSync(path.join(legacy, 'browser'), { recursive: true });
+    fs.writeFileSync(path.join(legacy, 'browser', 'index.html'), '<html></html>');
+    assert.equal(odhinSourceFromArtifact(legacy), legacy);
+
+    const consolidated = path.join(root, 'consolidated');
+    const nested = path.join(consolidated, 'evidence', 'build', 'test-results', 'odhin');
+    fs.mkdirSync(path.join(nested, 'browser'), { recursive: true });
+    fs.writeFileSync(path.join(nested, 'browser', 'index.html'), '<html></html>');
+    assert.equal(odhinSourceFromArtifact(consolidated), nested);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 function sourceRun(overrides = {}) {
   return {

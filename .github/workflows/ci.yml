@@ -42,41 +42,24 @@ jobs:
           node scripts/native-dependency-integrity.mjs
           node .yarn/releases/yarn-4.19.0.cjs rebuild
       - name: Build and verify required contracts
+        id: validation
+        if: ${{ github.event_name != 'schedule' }}
         timeout-minutes: 70
         run: node .yarn/releases/yarn-4.19.0.cjs test:all
+      - name: Validate available Odhín reports
+        id: odhin_check
+        if: ${{ always() && !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
+        run: node tests/reporters/odhin-site-publisher.cjs --check-source test-results/odhin
       - name: Retain test evidence
         id: evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: validation-foundation-evidence
+          name: validation-foundation-evidence-attempt-${{ github.run_attempt }}
           path: |
             playwright-report/
             test-results/
           if-no-files-found: error
-      - name: Validate available Odhín reports
-        if: ${{ always() && !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
-        run: node tests/reporters/odhin-site-publisher.cjs --check-source test-results/odhin
-      - name: Retain Odhín reports, including failed tests
-        id: odhin
-        if: ${{ always() && !cancelled() && hashFiles('test-results/odhin/*/index.html') != '' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: core-lib-odhin-attempt-${{ github.run_attempt }}
-          path: test-results/odhin/
-          if-no-files-found: error
-      - name: Link this run's report artifacts
-        if: ${{ !cancelled() }}
-        env:
-          NATIVE_URL: ${{ steps.evidence.outputs.artifact-url }}
-          ODHIN_URL: ${{ steps.odhin.outputs.artifact-url }}
-        run: |
-          if [ -n "$ODHIN_URL" ]; then
-            printf '[Download Odhín browser reports](%s)\n\n' "$ODHIN_URL" >> "$GITHUB_STEP_SUMMARY"
-          fi
-          if [ -n "$NATIVE_URL" ]; then
-            printf '[Download all native validation evidence](%s)\n' "$NATIVE_URL" >> "$GITHUB_STEP_SUMMARY"
-          fi
 
   dependency-audit:
     runs-on: ubuntu-24.04
@@ -94,6 +77,11 @@ jobs:
           node scripts/verify-yarn-release.mjs
           node .yarn/releases/yarn-4.19.0.cjs install --immutable --mode=skip-build
           node scripts/native-dependency-integrity.mjs
+      - name: Record dependency audit identity
+        if: always()
+        run: |
+          mkdir -p test-results
+          printf '{"sourceSha":"%s","runId":"%s","attempt":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > test-results/audit-identity.json
       - name: Audit runtime and development vulnerabilities
         run: |
           mkdir -p test-results
@@ -115,16 +103,65 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dependency-audit-evidence
+          name: dependency-audit-evidence-attempt-${{ github.run_attempt }}
           path: |
+            test-results/audit-identity.json
             test-results/dependency-audit.jsonl
             test-results/dependency-audit.exit-code
             test-results/dependency-maintenance.jsonl
             test-results/dependency-maintenance.exit-code
           if-no-files-found: error
-      - name: Link dependency audit report
-        if: ${{ always() && steps.audit.outputs.artifact-url != '' }}
+
+  consolidated-report:
+    needs: [build, dependency-audit]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Download available build and audit evidence
+        id: evidence_download
+        if: ${{ always() && !cancelled() }}
+        continue-on-error: true
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: '*-evidence-attempt-${{ github.run_attempt }}'
+          path: evidence-downloads
+          merge-multiple: false
+      - name: Assemble the consolidated validation bundle
+        id: consolidated
+        if: ${{ always() && !cancelled() }}
         env:
-          AUDIT_URL: ${{ steps.audit.outputs.artifact-url }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          AUDIT_RESULT: ${{ needs.dependency-audit.result }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
-          printf '[Download dependency audit report](%s)\n' "$AUDIT_URL" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p validation-bundle/evidence/build validation-bundle/evidence/audit
+          if [ -d "evidence-downloads/validation-foundation-evidence-attempt-$RUN_ATTEMPT" ]; then cp -a "evidence-downloads/validation-foundation-evidence-attempt-$RUN_ATTEMPT/." validation-bundle/evidence/build/; fi
+          if [ -d "evidence-downloads/dependency-audit-evidence-attempt-$RUN_ATTEMPT" ]; then cp -a "evidence-downloads/dependency-audit-evidence-attempt-$RUN_ATTEMPT/." validation-bundle/evidence/audit/; fi
+          node scripts/consolidated-validation-report.cjs | tee validation-report-summary.txt
+          cat validation-report-summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain the single consolidated report and its raw evidence
+        id: report
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-lib-odhin-attempt-${{ github.run_attempt }}
+          path: validation-bundle/
+          if-no-files-found: error
+      - name: Link the consolidated validation report
+        if: ${{ always() && !cancelled() && steps.report.outputs.artifact-url != '' }}
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: printf '[Download consolidated validation report and evidence](%s)\n' "$REPORT_URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Enforce consolidated report status
+        if: ${{ always() && !cancelled() }}
+        env:
+          REPORT_STATUS: ${{ steps.consolidated.outputs.status }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            test "${{ needs.dependency-audit.result }}" = success
+          else
+            test "$REPORT_STATUS" = PASS
+          fi

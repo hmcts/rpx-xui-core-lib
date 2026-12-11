@@ -132,8 +132,5 @@ jobs:
         if: steps.report.outputs.publish == 'true'
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
-          SOURCE_RUN: ${{ github.event.workflow_run.id }}
-          SOURCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          printf '[Odhín report index](%s)\n\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
-          printf '[Source CI run and downloadable evidence](%s/actions/runs/%s/attempts/%s)\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$SOURCE_RUN" "$SOURCE_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          printf '[Odhín report index](%s)\n' "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"
