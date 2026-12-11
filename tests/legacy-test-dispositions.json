@@ -57,7 +57,7 @@
             "active": 12,
             "skipped": 0
           },
-          "rationale": "Two source cases are mapped in common-advanced-filter-rendered-parity. The pinned session-reload and isolation scenario is mapped in common-advanced-filter-session-isolation; the other nine source scenarios remain unreconciled. This branch does not duplicate the separate #269 GenericFilter session change."
+          "rationale": "All 12 active source scenarios are cross-referenced to Core browser contracts in common-advanced-filter-rendered-parity; the session persistence scenario is also tracked by the dedicated common-advanced-filter-session-isolation group. Scenario-level mappings retain explicit assertion-level partials."
         },
         {
           "path": "e2e/src/app.spec.ts",
@@ -3926,19 +3926,39 @@
       "testFiles": [
         {
           "path": "src/auth/models/strategy.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "5c81b584e171fece7788a87bb941c40f4d326a1a48d80c66231fe9133d749cd4",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "a63b6334e5c36bfb4f6c68f53fa8c05252928a700a78a1f23d3c82062cddc018",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "e261f12d1a4399de225815de4e8a32273166167507d3bb211193eb7b03ecc7d2",
+          "caseInventory": {
+            "active": 14,
+            "skipped": 0
+          }
         },
         {
           "path": "src/auth/oidc/models/openid.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 29
+          }
         },
         {
           "path": "src/auth/s2s/s2s.class.spec.ts",
@@ -3962,48 +3982,103 @@
         },
         {
           "path": "src/common/util/arrayPatternMatch.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "5ab35e4f2badf7d771d8a2e43bf8f18df74b4cc7f1d857318a0955b8a46af65b",
+          "caseInventory": {
+            "active": 3,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/contentSecurityPolicy.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "242b4ed2e4417cdd06ffc939a2673d0b0827861e7e29d646051b9676fe82f5d4",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/csp.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "2312e47ed4fc6555a200af698eea9d0dd42b99e5b5f09ef7af3e46dad972da43",
+          "caseInventory": {
+            "active": 6,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/debug.logger.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "b24ad8274a3c5b2861cfa0703dba073e019dcb37fa4001a8dfa53a9ed592aa01",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/hasKey.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "c5e79806c2ec78ee50c5afc18805a9d7e4ce5124f00d9bab31e5f7a367f5ff45",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/sortArray.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "9c7de528cc137559d1bfc1ed23ee395935bc1e1d69f347edb8607b97b4877cb5",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/stringPatternMatch.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "249248dbeba99e6d9832a9b9b611f0fb27cf7cc8b52d592d24d4f1e8d1e852e5",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "src/common/util/userTimeout.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "1a7beec1c0757ba321e2a456fe1dd811be7530cec97e9cd7253cede4e868da91",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          }
         },
         {
           "path": "src/index.spec.ts",
           "disposition": "retired",
+          "sourceSpecSha256": "a408acfe97fcded92b077c73db0b9939d1f7c889853787d1f364e91fef8fee97",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          },
           "rationale": "The active assertion is expect(true); the only API import is commented out."
         },
         {
           "path": "src/session/models/fileSessionStore.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "f45e72d37f7b393e4912663fcf21de7679f82cd09aa3569c96810c0ba48d7a03",
+          "caseInventory": {
+            "active": 1,
+            "skipped": 0
+          }
         },
         {
           "path": "src/session/models/redisSessionStore.class.spec.ts",
-          "disposition": "mapped"
+          "disposition": "mapped",
+          "sourceSpecSha256": "0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868",
+          "caseInventory": {
+            "active": 19,
+            "skipped": 0
+          }
         }
       ]
     }
@@ -21513,7 +21588,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Eleven other pinned advanced-filter scenarios remain outside this mapping.",
+        "The other eleven pinned Advanced Filter scenarios are cross-referenced in common-advanced-filter-rendered-parity.",
         "The synthetic configuration does not exercise a deployed consumer or approve a provider cutover."
       ]
     },
@@ -32207,8 +32282,7 @@
           "core": {
             "lane": "browser",
             "id": "advanced filter session persistence restores a changed selection after reload"
-          },
-          "coverage": "partial; alternate session key and independent browser context are covered by the separate #269 change, not this branch"
+          }
         },
         {
           "legacy": "advanced filter — conditional requiredness emits an error and blocks persistence until corrected or hidden",
@@ -32223,7 +32297,7 @@
             "lane": "browser",
             "id": "advanced filter local persistence is isolated when the owner changes"
           },
-          "coverage": "partial; Core checks owner separation but does not compare source localStorage payload shape"
+          "coverage": "partial; Core checks changed-owner isolation but not same-owner reload or the source ownerHash localStorage payload."
         },
         {
           "legacy": "advanced filter — select all persists its aggregate key and deselection leaves only the selected category",
@@ -32237,24 +32311,21 @@
           "core": {
             "lane": "browser",
             "id": "advanced filter maximum selection reports a field error and does not persist invalid values"
-          },
-          "coverage": "partial; correction after error is not asserted by the current Core contract"
+          }
         },
         {
           "legacy": "advanced filter — required text and email reject empty and malformed values before persisting valid input",
           "core": {
             "lane": "browser",
             "id": "advanced filter required text and email reject invalid input before saving valid values"
-          },
-          "coverage": "partial; source reloads and checks the valid values after persistence"
+          }
         },
         {
           "legacy": "advanced filter — grouped skills are sorted and filtered by the selected service",
           "core": {
             "lane": "browser",
             "id": "advanced filter grouped skills are restricted to the selected service"
-          },
-          "coverage": "partial; Core checks filtering and selected value but not initial group ordering"
+          }
         },
         {
           "legacy": "advanced filter — nested selected skill survives adding a service and reloading",
@@ -32284,7 +32355,7 @@
         "@hmcts/rpx-xui-core-lib/ui/filter-state"
       ],
       "disposition": "reuse",
-      "rationale": "This is behavior cross-reference evidence, not a count-based parity claim. The two conditional-field behaviors had no direct required browser contract and are added here. Session isolation is deliberately left to #269. Several other source scenarios remain partial as stated in scenarioMappings; they are not described as exact assertions.",
+      "rationale": "This is behavior cross-reference evidence, not a count-based parity claim. All 12 active source scenarios map to required Core browser contracts. Core now asserts conditional default/invalid/recovery persistence, maximum-selection recovery, post-persistence text/email reload, and the initial grouped option order. The local-storage owner scenario and text/email sequence retain the specific assertion-level partials recorded below.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/advanced-filter.spec.ts",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
@@ -32298,8 +32369,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The session source scenario's alternate key and independent context checks are assigned to #269 and are not in this branch.",
-        "Source requires correction after max-selection validation, exact grouped option order, and valid text/email values after reload; the current Core contracts do not assert all those source details.",
+        "The text/email source journey starts with an empty submission and corrects the name while email remains invalid; Core verifies malformed input, valid submission, and post-reload values but not those intermediate states.",
         "This covers local gallery rendering only; CommonLib/Core token identity, MC query parameter wiring and application acceptance remain separate gates."
       ]
     },

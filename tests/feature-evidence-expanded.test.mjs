@@ -150,9 +150,20 @@ test('CommonLib Advanced Filter source cases map to exact required browser IDs w
     && item.core.id === 'advanced filter conditional detail follows its controlling radio visibility'));
   assert.ok(mappings.some(item => item.legacy === 'conditional detail persists with its controlling value after submission'
     && item.core.id === 'advanced filter conditional submission persists its controlling value with the detail'));
+  for (const [source, contract] of [
+    ['advanced filter — exceeding one selected category displays an error and blocks persistence until corrected', 'advanced filter maximum selection reports a field error and does not persist invalid values'],
+    ['advanced filter — required text and email reject empty and malformed values before persisting valid input', 'advanced filter required text and email reject invalid input before saving valid values'],
+    ['advanced filter — grouped skills are sorted and filtered by the selected service', 'advanced filter grouped skills are restricted to the selected service'],
+    ['advanced filter — conditional requiredness emits an error and blocks persistence until corrected or hidden', 'advanced filter conditional detail becomes required only when enabled'],
+  ]) {
+    const mapping = mappings.find(item => item.legacy === source);
+    assert.equal(mapping?.core.id, contract, source);
+    assert.ok(!mapping?.coverage?.includes('partial'), `${source} should have no stale partial marker`);
+  }
   const session = mappings.find(item => item.legacy === 'session settings reload while another session or key inherits nothing');
-  assert.match(session?.coverage ?? '', /partial.*#269/);
-  assert.ok(group?.gaps.some(gap => /alternate key and independent context.*#269/.test(gap)));
+  assert.ok(!session?.coverage?.includes('partial'));
+  assert.ok(!group?.gaps.some(gap => /alternate key and independent context/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /text\/email.*empty submission.*corrects the name while email remains invalid/.test(gap)));
   for (const mapping of mappings) {
     assert.ok(inventory.browser.required.some(item => item.title === mapping.core.id), mapping.legacy);
   }
@@ -736,42 +747,48 @@ test('CommonLib GOV date and field controls map every pinned source case to requ
 
 test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
-  const expectedFiles = [
-    'src/auth/models/strategy.class.spec.ts',
-    'src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts',
-    'src/auth/oauth2/models/oauth2.class.spec.ts',
-    'src/auth/oidc/models/openid.class.spec.ts',
-    'src/auth/s2s/s2s.class.spec.ts',
-    'src/common/models/xuiNode.class.spec.ts',
-    'src/common/util/arrayPatternMatch.spec.ts',
-    'src/common/util/contentSecurityPolicy.spec.ts',
-    'src/common/util/csp.spec.ts',
-    'src/common/util/debug.logger.spec.ts',
-    'src/common/util/hasKey.spec.ts',
-    'src/common/util/sortArray.spec.ts',
-    'src/common/util/stringPatternMatch.spec.ts',
-    'src/common/util/userTimeout.spec.ts',
-    'src/index.spec.ts',
-    'src/session/models/fileSessionStore.class.spec.ts',
-    'src/session/models/redisSessionStore.class.spec.ts',
-  ];
+  const expected = /** @type {Array<[string, string, number, number, 'mapped' | 'retired']>} */ ([
+    ['src/auth/models/strategy.class.spec.ts', '5c81b584e171fece7788a87bb941c40f4d326a1a48d80c66231fe9133d749cd4', 4, 0, 'mapped'],
+    ['src/auth/oauth2/models/XUIOAuth2Strategy.class.spec.ts', 'a63b6334e5c36bfb4f6c68f53fa8c05252928a700a78a1f23d3c82062cddc018', 1, 0, 'mapped'],
+    ['src/auth/oauth2/models/oauth2.class.spec.ts', 'e261f12d1a4399de225815de4e8a32273166167507d3bb211193eb7b03ecc7d2', 14, 0, 'mapped'],
+    ['src/auth/oidc/models/openid.class.spec.ts', '26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7', 20, 29, 'mapped'],
+    ['src/auth/s2s/s2s.class.spec.ts', '2308e598a9398b2a63bcf72e684019d73eddf005576e2ae46b816a93f538140f', 11, 0, 'mapped'],
+    ['src/common/models/xuiNode.class.spec.ts', 'fea0cb970d75338308e90f237f5cfcce10acd47ed0d0cacdfc67992efc49f8c8', 9, 0, 'mapped'],
+    ['src/common/util/arrayPatternMatch.spec.ts', '5ab35e4f2badf7d771d8a2e43bf8f18df74b4cc7f1d857318a0955b8a46af65b', 3, 0, 'mapped'],
+    ['src/common/util/contentSecurityPolicy.spec.ts', '242b4ed2e4417cdd06ffc939a2673d0b0827861e7e29d646051b9676fe82f5d4', 1, 0, 'mapped'],
+    ['src/common/util/csp.spec.ts', '2312e47ed4fc6555a200af698eea9d0dd42b99e5b5f09ef7af3e46dad972da43', 6, 0, 'mapped'],
+    ['src/common/util/debug.logger.spec.ts', 'b24ad8274a3c5b2861cfa0703dba073e019dcb37fa4001a8dfa53a9ed592aa01', 1, 0, 'mapped'],
+    ['src/common/util/hasKey.spec.ts', 'c5e79806c2ec78ee50c5afc18805a9d7e4ce5124f00d9bab31e5f7a367f5ff45', 1, 0, 'mapped'],
+    ['src/common/util/sortArray.spec.ts', '9c7de528cc137559d1bfc1ed23ee395935bc1e1d69f347edb8607b97b4877cb5', 1, 0, 'mapped'],
+    ['src/common/util/stringPatternMatch.spec.ts', '249248dbeba99e6d9832a9b9b611f0fb27cf7cc8b52d592d24d4f1e8d1e852e5', 4, 0, 'mapped'],
+    ['src/common/util/userTimeout.spec.ts', '1a7beec1c0757ba321e2a456fe1dd811be7530cec97e9cd7253cede4e868da91', 8, 0, 'mapped'],
+    ['src/index.spec.ts', 'a408acfe97fcded92b077c73db0b9939d1f7c889853787d1f364e91fef8fee97', 1, 0, 'retired'],
+    ['src/session/models/fileSessionStore.class.spec.ts', 'f45e72d37f7b393e4912663fcf21de7679f82cd09aa3569c96810c0ba48d7a03', 1, 0, 'mapped'],
+    ['src/session/models/redisSessionStore.class.spec.ts', '0c6081167144725fac68bd6cd8d1ce9178b40cb2295c12d7344afff19390e868', 19, 0, 'mapped'],
+  ]);
   const records = ledger.sources.node.testFiles;
   assert.ok(Array.isArray(records), 'Node source inventory must be recorded');
-  assert.deepEqual(records.map(record => record.path).sort(), expectedFiles.sort());
+  assert.equal(ledger.sources.node.revision, 'ebcdb88c8d8fdb819d035d1942d380ea0b647ec9');
+  assert.deepEqual(records.map(record => record.path).sort(), expected.map(([path]) => path).sort());
 
   const nodeGroups = ledger.groups.filter(group => group.family === 'node');
   const behaviorMapped = new Set(nodeGroups
     .filter(group => group.disposition !== 'retire')
     .flatMap(group => group.legacy.map(legacy => legacy.path)));
   const dispositions = new Map(nodeGroups.flatMap(group => group.legacy.map(legacy => [legacy.path, group.disposition])));
-  for (const record of records) {
-    if (record.disposition === 'mapped') assert.ok(behaviorMapped.has(record.path), `${record.path}: missing behavior group`);
+  for (const [path, sourceSpecSha256, active, skipped, disposition] of expected) {
+    const record = records.find(candidate => candidate.path === path);
+    assert.equal(record?.sourceSpecSha256, sourceSpecSha256, `${path}: pinned source hash`);
+    assert.deepEqual(record?.caseInventory, { active, skipped }, `${path}: pinned active/skipped case count`);
+    assert.equal(record?.disposition, disposition, `${path}: inventory disposition`);
+    if (disposition === 'mapped') assert.ok(behaviorMapped.has(path), `${path}: missing behavior group`);
     else {
-      assert.equal(record.disposition, 'retired', `${record.path}: unsupported inventory disposition`);
-      assert.ok(record.rationale?.trim(), `${record.path}: retirement rationale`);
-      assert.equal(dispositions.get(record.path), 'retire', `${record.path}: retirement must have a ledger disposition`);
+      assert.ok(record?.rationale?.trim(), `${path}: retirement rationale`);
+      assert.equal(dispositions.get(path), 'retire', `${path}: retirement must have a ledger disposition`);
     }
   }
+  assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 105, 'all active pinned Node test cases are counted');
+  assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 29, 'all skipped pinned Node test cases are counted separately');
   for (const group of nodeGroups) {
     for (const legacy of group.legacy) assert.ok(records.some(record => record.path === legacy.path), `${legacy.path}: missing from pinned inventory`);
   }
