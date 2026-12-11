@@ -974,8 +974,8 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 37);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 37);
+  assert.equal(covered.length, 38);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 38);
   assert.equal(covered.filter(item => item.status === 'partial').length, 0);
   const interpreterCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec.endsWith('search-language-interpreter.component.spec.ts'));
   assert.deepEqual(interpreterCases.slice(2, 10).map(item => item.coreId), [
@@ -1000,9 +1000,9 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 60);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 61);
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 0);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 16);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 15);
   const pvpSource = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts';
   const pvpMappings = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === pvpSource);
   for (const [scenario, coreId] of [

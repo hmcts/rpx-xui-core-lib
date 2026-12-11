@@ -38,15 +38,37 @@ test('location empty results recover to a new keyboard selection', async ({page}
 });
 
 test('location server failure clears stale results', async ({page}) => {
-  await page.goto('/search-location?label=1&lookup-recovery=1&lookup-failure=1');
+  const requests = [];
+  await page.route('**/api/locations/getLocations', async route => {
+    const { serviceIds, locationType, searchTerm } = route.request().postDataJSON();
+    requests.push({ serviceIds, locationType, searchTerm });
+    if (searchTerm === 'London') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([{ site_name: 'Central London Hearing Centre', epimms_id: 'london' }])
+      });
+      return;
+    }
+    await route.fulfill({ status: 500, body: 'controlled location failure' });
+  });
+  await page.goto('/search-location?label=1&lookup-recovery=1&lookup-http-failure=1');
   const input = page.getByRole('combobox', {name:'Find a location'});
   await input.fill('London');
   await expect(page.getByRole('option', {name:'Central London Hearing Centre'})).toBeVisible();
 
+  const failedResponse = page.waitForResponse(response => {
+    const body = response.request().postDataJSON();
+    return new URL(response.url()).pathname === '/api/locations/getLocations' && body?.searchTerm === 'Nobody';
+  });
   await input.fill('Nobody');
+  expect((await failedResponse).status()).toBe(500);
   await expect(page.getByRole('option', {name:'Central London Hearing Centre'})).toHaveCount(0);
   await expect(page.getByRole('option', {name:'No results found'})).toHaveCount(0);
-  await expect.poll(() => page.evaluate(() => window.locationHarness.requests().map(request => request.searchTerm))).toEqual(['London', 'Nobody']);
+  expect(requests).toEqual([
+    { serviceIds: 'SSCS,IA', locationType: 'case-management', searchTerm: 'London' },
+    { serviceIds: 'SSCS,IA', locationType: 'case-management', searchTerm: 'Nobody' }
+  ]);
 });
 
 test('location cached lookup deduplicates matching site names and reuses one service request', async ({page}) => {

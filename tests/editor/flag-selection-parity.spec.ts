@@ -9,7 +9,9 @@ describe('Case flag selection parity', () => {
   it('emits parent state and optional-comment decisions for eligible selected flags', async () => {
     const parentHost = await createFlagSelectionHost();
     const parentEvents: unknown[] = [];
+    const parentOptionalEvents = vi.fn();
     parentHost.component.caseFlagStateEmitter.subscribe(event => parentEvents.push(event));
+    parentHost.component.flagCommentsOptionalEmitter.subscribe(parentOptionalEvents);
     (parentHost.fixture.nativeElement.querySelector('#flag-type-0') as HTMLInputElement).click();
     parentHost.fixture.detectChanges();
     parentHost.component.onNext();
@@ -17,6 +19,7 @@ describe('Case flag selection parity', () => {
     expect(parentHost.component.cachedFlagType.name).toBe('Reasonable adjustment');
     expect(parentHost.component.subJourneyIndex).toBe(1);
     expect(parentEvents).toEqual([expect.objectContaining({ isParentFlagType: true })]);
+    expect(parentOptionalEvents).not.toHaveBeenCalled();
     parentHost.fixture.destroy();
 
     const optionalHost = await createFlagSelectionHost();

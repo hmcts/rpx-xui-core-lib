@@ -29470,7 +29470,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: remaining gaps cover radio rendering/selection outputs not directly exercised, mandatory/intermediate comment-event variants, bilingual title updates and parent/leaf navigation branches. Two upstream cases remain skipped: list-of-values emission and cached-title-on-next.",
+        "SelectFlagType: remaining gaps cover radio rendering/selection outputs not directly exercised, bilingual title updates and parent/leaf navigation branches. Two upstream cases remain skipped: list-of-values emission and cached-title-on-next.",
         "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -29516,7 +29516,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not emit \"flag comments optional\" event to parent if an intermediate (non-child) flag type is selected",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -31261,7 +31262,7 @@
                 "location server failure clears stale results"
               ],
               "status": "mapped",
-              "note": "The browser journey first renders London results, then returns a controlled service error for Nobody and verifies neither stale options nor a false no-results option remain."
+              "note": "The browser journey exercises the real Core LocationService and HttpClient: it serves London results, returns an actual HTTP 500 for Nobody, asserts the response status and verifies stale options and false no-results UI are cleared."
             },
             {
               "sourceScenario": "venue filters selected, duplicate and nameless records, then recovers from empty results",

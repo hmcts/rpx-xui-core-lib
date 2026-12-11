@@ -1,8 +1,9 @@
 import { JsonPipe } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
 import { Component, importProvidersFrom } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { SearchLocationModule } from '@hmcts/rpx-xui-core-lib/ui/search-location';
 import { LocationService, LocationByEPIMMSModel } from '@hmcts/rpx-xui-core-lib/reference/locations';
 import { RefDataDataAccessService } from '@hmcts/rpx-xui-core-lib/reference/ref-data';
@@ -41,7 +42,6 @@ class SearchGallery {
   selected = ''; selectedId = ''; label = new URLSearchParams(window.location.search).has('label'); contract = new URLSearchParams(window.location.search).has('contract');
   readonly cacheMode = new URLSearchParams(window.location.search).has('cache');
   readonly lookupRecovery = new URLSearchParams(window.location.search).has('lookup-recovery');
-  readonly lookupFailure = new URLSearchParams(window.location.search).has('lookup-failure');
   name: string | null = 'Booking location';
   externalName: string | null = null;
   readonly cacheForm = new FormGroup({ services: new FormControl([{ key: 'IA', label: 'Immigration' }]) });
@@ -54,18 +54,18 @@ class SearchGallery {
   }
 }
 export function startSearchLocationGallery() {
+  const useRealLocationService = new URLSearchParams(window.location.search).has('lookup-http-failure');
   return bootstrapApplication(SearchGallery, {providers:[
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
-    {provide:LocationService,useValue:{getAllLocations: (_url: string, serviceIds: string, locationType: string, searchTerm: string) => {
+    ...(useRealLocationService ? [provideHttpClient()] : [{provide:LocationService,useValue:{getAllLocations: (_url: string, serviceIds: string, locationType: string, searchTerm: string) => {
       if (!new URLSearchParams(window.location.search).has('lookup-recovery')) return of([{site_name:'Synthetic Court', epimms_id:'1'}] satisfies Partial<LocationByEPIMMSModel>[]);
       locationRequests.push({ serviceIds, locationType, searchTerm });
-      if (new URLSearchParams(window.location.search).has('lookup-failure') && searchTerm === 'Nobody') return throwError(() => new Error('controlled location failure'));
       const results: Record<string, Partial<LocationByEPIMMSModel>[]> = {
         London: [{site_name:'Central London Hearing Centre', epimms_id:'london'}],
         Manchester: [{site_name:'Manchester Civil Justice Centre', epimms_id:'manchester'}]
       };
       return of(results[searchTerm] ?? []);
-    }}},
+    }}}]),
     {provide:RefDataDataAccessService,useValue:{
       getRegions: () => of([]),
       getServices: () => of([]),
