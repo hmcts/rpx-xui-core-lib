@@ -12,6 +12,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fixture = join(root, 'tests/translation-side-by-side');
 const output = join(root, 'test-results/translation-side-by-side', `${new Date().toISOString().replaceAll(':', '-')}-${process.pid}`);
 const yarn = join(root, '.yarn/releases/yarn-4.19.0.cjs');
+const safePath = '/usr/bin:/bin:/usr/sbin:/sbin';
+const safeCommandEnv = { PATH: safePath };
 const packageEvidence = join(root, 'test-results/package-evidence');
 const provenance = JSON.parse(await readFile(join(fixture, 'legacy-package.json'), 'utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -83,6 +85,7 @@ try {
   const yarnGlobal = join(scratch, 'yarn-global');
   const env = {
     ...process.env,
+    PATH: safePath,
     YARN_IGNORE_PATH: '1',
     YARN_ENABLE_TELEMETRY: '0',
     YARN_ENABLE_GLOBAL_CACHE: 'false',
@@ -94,7 +97,7 @@ try {
   };
 
   const packageReport = JSON.parse(await readFile(join(root, 'test-results/package.json'), 'utf8'));
-  const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  const sourceSha = execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', env: safeCommandEnv }).trim();
   assert.equal(packageReport.package.sourceSha, sourceSha, 'The packed Core candidate must come from this branch head');
   assert.ok(packageReport.tests.length > 0 && packageReport.tests.every(item => item.status === 'passed'),
     'A successful `yarn test:package` report is required before side-by-side browser validation');
@@ -102,7 +105,7 @@ try {
   assert.equal(digest(coreBytes), packageReport.package.sha256, 'Packed Core bytes differ from their package report');
   const coreArchive = join(scratch, 'core-candidate.tgz');
   await writeFile(coreArchive, coreBytes);
-  const coreManifest = JSON.parse(execFileSync('tar', ['-xOzf', coreArchive, 'package/package.json'], { encoding: 'utf8' }));
+  const coreManifest = JSON.parse(execFileSync('/usr/bin/tar', ['-xOzf', coreArchive, 'package/package.json'], { encoding: 'utf8', env: safeCommandEnv }));
   assert.equal(coreManifest.name, '@hmcts/rpx-xui-core-lib');
   const coreI18nEntry = coreManifest.exports?.['./i18n']?.default;
   assert.ok(coreI18nEntry, 'Packed Core must export its canonical i18n entry');
@@ -134,10 +137,10 @@ try {
   assert.equal(installedCoreManifest.name, '@hmcts/rpx-xui-core-lib');
   assert.equal(installedLegacyManifest.name, 'rpx-xui-translation');
   assert.equal(installedLegacyManifest.version, provenance.package.version);
-  const packedCoreI18nBytes = execFileSync('tar', ['-xOzf', coreArchive, `package/${packedCoreI18nPath}`]);
+  const packedCoreI18nBytes = execFileSync('/usr/bin/tar', ['-xOzf', coreArchive, `package/${packedCoreI18nPath}`], { env: safeCommandEnv });
   assert.equal(digest(await readFile(join(installedCore, packedCoreI18nPath))), digest(packedCoreI18nBytes));
   const legacyEntry = installedLegacyManifest.exports['.'].default.replace(/^\.\//, '');
-  const packedLegacyEntry = execFileSync('tar', ['-xOzf', join(fixture, provenance.package.archive), `package/${legacyEntry}`]);
+  const packedLegacyEntry = execFileSync('/usr/bin/tar', ['-xOzf', join(fixture, provenance.package.archive), `package/${legacyEntry}`], { env: safeCommandEnv });
   assert.equal(digest(await readFile(join(installedLegacy, legacyEntry))), digest(packedLegacyEntry));
 
   await linkMissingModules(join(root, 'node_modules'), join(consumer, 'node_modules'));
