@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { EventCompletionStateMachineService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/event-completion-state-machine.service';
 import { EventCompletionTaskStates } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/event-completion-task-states.model';
+import { EventCompletionStates } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/event-completion-states.enum.model';
 import type { EventCompletionStateMachineContext } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/event-completion-state-machine-context.model';
 
 export const registered = true;
@@ -59,6 +60,28 @@ function runCheck(options: {
 }
 
 describe('Event completion state-machine branch contracts', () => {
+  it('creates the six pinned Toolkit event-completion state identifiers', () => {
+    const service = new EventCompletionStateMachineService({ logMessage: vi.fn() } as never);
+    const machine = service.initialiseStateMachine({} as never);
+    service.createStates(machine);
+
+    expect([
+      service.stateCheckTasksCanBeCompleted.id,
+      service.stateCompleteEventAndTask.id,
+      service.stateTaskCompletedOrCancelled.id,
+      service.stateTaskAssignedToAnotherUser.id,
+      service.stateTaskUnassigned.id,
+      service.stateFinal.id,
+    ]).toEqual([
+      EventCompletionStates.CheckTasksCanBeCompleted,
+      EventCompletionStates.CompleteEventAndTask,
+      EventCompletionStates.TaskCompetedOrCancelled,
+      EventCompletionStates.TaskAssignedToAnotherUser,
+      EventCompletionStates.TaskUnassigned,
+      EventCompletionStates.Final,
+    ]);
+  });
+
   it.each(['completed', 'cancelled', 'terminated'])(
     'routes a %s task to the cancelled-task state without permitting completion', taskState => {
       const { machine, component, canComplete } = runCheck({ response: { task: { ...currentTask, task_state: taskState } } });

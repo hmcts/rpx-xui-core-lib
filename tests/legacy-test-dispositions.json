@@ -1754,8 +1754,28 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Pinned inventory recorded; the state-machine initialization and six state-ID cases now have direct Core evidence. Eleven additional source cases remain to be crosswalked.",
+          "sourceSpecSha256": "ccaa37b4ff8a8b41213bf649dfd9a520ef9213d4abd5fabe027f83b53f28c05a",
+          "caseInventory": {
+            "active": 13,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should initialise state machine",
+            "should create states",
+            "should add transitions",
+            "should perform state task assigned to user",
+            "should perform state task assigned to another user",
+            "should perform state task assigned to another user with override",
+            "should perform state task unassigned",
+            "should perform state task completed or cancelled",
+            "should add transition for state check taks can be completed",
+            "should add transition for state complete event and task",
+            "should add transition for state task completed or cancelled",
+            "should add transition for state task assigned to another user",
+            "should add transition for state task unassigned"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/judicial-worker.service.spec.ts",
@@ -35389,6 +35409,85 @@
       ],
       "gaps": [
         "Owner and consumer acceptance remain pending; unit parity does not prove package adoption or runtime integration."
+      ]
+    },
+    {
+      "id": "toolkit-event-completion-state-machine-identifiers",
+      "family": "toolkit",
+      "contract": "Core creates the six public event-completion state identifiers used by the pinned Toolkit state machine.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ccaa37b4ff8a8b41213bf649dfd9a520ef9213d4abd5fabe027f83b53f28c05a",
+          "caseInventory": {
+            "active": 13,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should initialise state machine",
+            "should create states",
+            "should add transitions",
+            "should perform state task assigned to user",
+            "should perform state task assigned to another user",
+            "should perform state task assigned to another user with override",
+            "should perform state task unassigned",
+            "should perform state task completed or cancelled",
+            "should add transition for state check taks can be completed",
+            "should add transition for state complete event and task",
+            "should add transition for state task completed or cancelled",
+            "should add transition for state task assigned to another user",
+            "should add transition for state task unassigned"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The state machine is initialized and the six states asserted by the pinned source are checked directly. This is a partial crosswalk; other source setup, transition and task-state scenarios remain unreviewed here.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
+        "tests/editor/event-completion-state-machine-branch-slice.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case editor and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should initialise state machine",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
+          },
+          "status": "mapped",
+          "note": "Direct Core assertion initializes the machine and compares all six service state IDs to the pinned enum identifiers."
+        },
+        {
+          "legacy": "should create states",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
+          },
+          "status": "mapped",
+          "note": "Direct Core assertion initializes the machine and compares all six service state IDs to the pinned enum identifiers."
+        }
+      ],
+      "gaps": [
+        "Eleven additional active source scenarios in this spec are not crosswalked by this group. Existing task-state and lifecycle tests may cover some outcomes, but exact case-to-Core mapping remains pending.",
+        "Owner and consumer acceptance remain pending; state identifier parity does not prove consumer adoption or runtime equivalence."
       ]
     }
   ]

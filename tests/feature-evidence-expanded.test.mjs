@@ -2092,3 +2092,37 @@ test('Toolkit ConvertHrefToRouterService source cases map to required Core Route
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Toolkit event-completion state-machine inventory maps only initialized state identifiers', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts';
+  const sourceHash = 'ccaa37b4ff8a8b41213bf649dfd9a520ef9213d4abd5fabe027f83b53f28c05a';
+  const sourceCases = [
+    'should initialise state machine',
+    'should create states',
+    'should add transitions',
+    'should perform state task assigned to user',
+    'should perform state task assigned to another user',
+    'should perform state task assigned to another user with override',
+    'should perform state task unassigned',
+    'should perform state task completed or cancelled',
+    'should add transition for state check taks can be completed',
+    'should add transition for state complete event and task',
+    'should add transition for state task completed or cancelled',
+    'should add transition for state task assigned to another user',
+    'should add transition for state task unassigned'
+  ];
+  const id = 'Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-event-completion-state-machine-identifiers');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 13, skipped: 0 });
+  assert.deepEqual(source?.scenarios, sourceCases);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases.slice(0, 2));
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), [id, id]);
+  assert.equal(group?.gaps.length, 2);
+  assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});

@@ -2672,5 +2672,6 @@
   "CaseEditDataService Toolkit parity clears previously published form validation errors",
   "Editor link navigation publishes updated markdown link content through the observable",
   "Editor link navigation parses a single query parameter",
-  "Editor link navigation treats an empty query delimiter as no query parameters"
+  "Editor link navigation treats an empty query delimiter as no query parameters",
+  "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
 ]
