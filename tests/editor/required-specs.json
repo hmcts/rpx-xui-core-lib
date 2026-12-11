@@ -2717,5 +2717,6 @@
   "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code",
   "Case flag location and reference-data contracts requests case-level flag types for the selected case collection",
   "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded",
-  "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
+  "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed",
+  "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
 ]

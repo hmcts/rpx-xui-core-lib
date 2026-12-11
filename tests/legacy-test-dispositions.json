@@ -3110,12 +3110,70 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts",
           "disposition": "mapped",
-          "rationale": "Four constructor-selection scenarios are crosswalked in the Core registry contract. The remaining 52 active source cases are not mapped yet; file-level parity is unassessed.",
+          "rationale": "All 56 pinned constructor-selection scenarios are crosswalked in order to required Core registry assertions, including exact complex, nested collection and bare CaseFileView launcher inputs.",
           "sourceSpecSha256": "85f95c2facb1c8c174cf27e2694b0b8f9f1bfaaea580ba69f28c66ead1cb3779",
           "caseInventory": {
             "active": 56,
             "skipped": 0
-          }
+          },
+          "scenarios": [
+            "should get UnsupportedField component class for unknown input",
+            "should get ReadTextField component class for Text input",
+            "should get WriteTextField component class for Text input",
+            "should get ReadTextField component class for Postcode input",
+            "should get WriteTextField component class for Postcode input",
+            "should get ReadComplexField component class for ComplexType input",
+            "should get WriteComplexField component class for Complex input",
+            "should get ReadNumberField component class for Number input",
+            "should get WriteNumberField component class for Number input",
+            "should get ReadYesNoField component class for YesOrNo input",
+            "should get WriteYesNoField component class for Text input",
+            "should get ReadEmailField component class for Email input",
+            "should get WriteEmailField component class for Email input",
+            "should get ReadPhoneUKField component class for Phone UK input",
+            "should get WritePhoneUKField component class for Phone UK input",
+            "should get ReadDateField component class for Date input",
+            "should get WriteDateContainer component class for Date input",
+            "should get ReadDateTimeField component class for DateTime input",
+            "should get WriteDateTimeContainer component class for DateTime input",
+            "should get ReadFixedListField component class for FixedList input",
+            "should get WriteFixedListField component class for FixedList input",
+            "should get ReadMoneyGbpField component class for MoneyGBP input",
+            "should get WriteMoneyGbpField component class for MoneyGBP input",
+            "should get ReadCollectionField component class for Collection input",
+            "should get WriteCollectionField component class for Collection input",
+            "should get ReadTextAreaField component class for TextArea input",
+            "should get WriteTextAreaField component class for TextArea input",
+            "should get ReadRichTextAreaField component class for RichTextArea input",
+            "should get WriteRichTextAreaField component class for RichTextArea input",
+            "should get ReadMultiSelectListField component class for MultiSelectList input",
+            "should get WriteMultiSelectListField component class for MultiSelectList input",
+            "should get ReadDocumentField component class for Document input",
+            "should get WriteDocumentField component class for Document input",
+            "should get ReadComplexFieldComponent component class for Complex field with AddressUK complex type",
+            "should get WriteAddressFieldComponent component class for Complex field with AddressUK complex type",
+            "should get ReadComplexFieldComponent component class for Complex field with AddressGlobalUK complex type",
+            "should get WriteAddressFieldComponent component class for Complex field with AddressGlobalUK complex type",
+            "should get ReadOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type",
+            "should get WriteOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type",
+            "should get ReadCaseLinkFieldComponent component class for Complex field with CaseLink complex type",
+            "should get WriteCaseLinkFieldComponent component class for Complex field with CaseLink complex type",
+            "should get ReadJudicialUserFieldComponent component class for Complex field with JudicialUser complex type",
+            "should get WriteJudicialUserFieldComponent component class for Complex field with JudicialUser complex type",
+            "should get ReadStaffUserFieldComponent component class for Complex field with StaffUser complex type",
+            "should get WriteStaffUserFieldComponent component class for Complex field with StaffUser complex type",
+            "should get CasePaymentHistoryViewerFieldComponent component class for CasePaymentHistoryViewer regardless of read/write",
+            "should get WriteDynamicMultiSelectList component class for input",
+            "should get ReadDynamicMultiSelectList component class for input",
+            "should get LabelFieldComponent component class for Label regardless of read/write",
+            "should get WaysToPayFieldComponent component class for WaysToPayFieldComponent regardless of read/write",
+            "should get CaseFileViewFieldComponent component class for ComponentLauncher field with argument of \"CaseFileView\"",
+            "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
+            "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
+            "should get UnsupportedFieldComponent component class for ComponentLauncher field with unknown argument",
+            "should get WriteCaseFlagFieldComponent component class for FlagLauncher input",
+            "should get ReadCaseFlagFieldComponent component class for FlagLauncher input"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/payment/case-payment-history-viewer-field.component.spec.ts",
@@ -29846,6 +29904,14 @@
         {
           "lane": "editorUnit",
           "id": "Case flag priority migration contract sorts each party flags by date without changing party order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
         }
       ],
       "entryPoints": [
@@ -29853,7 +29919,7 @@
         "@hmcts/rpx-xui-core-lib/case/flags-read"
       ],
       "disposition": "redesign",
-      "rationale": "Cross-reference of three Toolkit native specs pinned at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a. Exact source case names are recorded; the remaining SelectFlagType and sign-language-specific gaps stay explicit. PVP priority now maps stable party ordering, no-flag order and per-party date sorting as well as active-flag ordering and field discovery. This does not prove consumer wiring or owner acceptance.",
+      "rationale": "Cross-reference of three Toolkit native specs pinned at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a. Exact source case names are recorded; the two skipped SelectFlagType and sign-language-specific cases remain explicit. PVP priority now maps stable party ordering, no-flag order and per-party date sorting as well as active-flag ordering and field discovery. This does not prove consumer wiring or owner acceptance.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
@@ -29871,7 +29937,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: parent/leaf navigation branches remain gaps. Core now asserts radio selection outputs for Other and non-Other flags, and has rendered localized cached-title coverage across two parent selections; the source cached-title-on-next case remains skipped, and list-of-values emission remains untested.",
+        "SelectFlagType: every active pinned source case has a direct Core contract mapping. Two source cases are skipped in Toolkit and remain recorded as skipped; the partial cached-title Core case is only analogous evidence. Service/provider and consumer acceptance remain external.",
         "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -29879,7 +29945,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should create component",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -30065,22 +30132,26 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should call super next method when errorMessages length is 0",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not call super next method when errorMessages length is not 0",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should call super.previous when subJourneyIndex is less than or equal to 0",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not call super.previous when subJourneyIndex is greater than 0",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -30097,17 +30168,19 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set the flagTypes property correctly",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set the cachedFlagType property correctly",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently",
-          "status": "mapped",
+          "status": "partial",
           "coreId": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
         },
         {
@@ -35161,7 +35234,7 @@
     {
       "id": "toolkit-palette-registry-source-cases",
       "family": "toolkit",
-      "contract": "Core palette constructor selection matches pinned Toolkit null field and exact launcher source cases.",
+      "contract": "Core palette constructors match the pinned Toolkit field and launcher cases for the exact source inputs.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts",
@@ -35173,15 +35246,417 @@
           },
           "scenarios": [
             "should get UnsupportedField component class for unknown input",
+            "should get ReadTextField component class for Text input",
+            "should get WriteTextField component class for Text input",
+            "should get ReadTextField component class for Postcode input",
+            "should get WriteTextField component class for Postcode input",
+            "should get ReadComplexField component class for ComplexType input",
+            "should get WriteComplexField component class for Complex input",
+            "should get ReadNumberField component class for Number input",
+            "should get WriteNumberField component class for Number input",
+            "should get ReadYesNoField component class for YesOrNo input",
+            "should get WriteYesNoField component class for Text input",
+            "should get ReadEmailField component class for Email input",
+            "should get WriteEmailField component class for Email input",
+            "should get ReadPhoneUKField component class for Phone UK input",
+            "should get WritePhoneUKField component class for Phone UK input",
+            "should get ReadDateField component class for Date input",
+            "should get WriteDateContainer component class for Date input",
+            "should get ReadDateTimeField component class for DateTime input",
+            "should get WriteDateTimeContainer component class for DateTime input",
+            "should get ReadFixedListField component class for FixedList input",
+            "should get WriteFixedListField component class for FixedList input",
+            "should get ReadMoneyGbpField component class for MoneyGBP input",
+            "should get WriteMoneyGbpField component class for MoneyGBP input",
+            "should get ReadCollectionField component class for Collection input",
+            "should get WriteCollectionField component class for Collection input",
+            "should get ReadTextAreaField component class for TextArea input",
+            "should get WriteTextAreaField component class for TextArea input",
+            "should get ReadRichTextAreaField component class for RichTextArea input",
+            "should get WriteRichTextAreaField component class for RichTextArea input",
+            "should get ReadMultiSelectListField component class for MultiSelectList input",
+            "should get WriteMultiSelectListField component class for MultiSelectList input",
+            "should get ReadDocumentField component class for Document input",
+            "should get WriteDocumentField component class for Document input",
+            "should get ReadComplexFieldComponent component class for Complex field with AddressUK complex type",
+            "should get WriteAddressFieldComponent component class for Complex field with AddressUK complex type",
+            "should get ReadComplexFieldComponent component class for Complex field with AddressGlobalUK complex type",
+            "should get WriteAddressFieldComponent component class for Complex field with AddressGlobalUK complex type",
+            "should get ReadOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type",
+            "should get WriteOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type",
+            "should get ReadCaseLinkFieldComponent component class for Complex field with CaseLink complex type",
+            "should get WriteCaseLinkFieldComponent component class for Complex field with CaseLink complex type",
+            "should get ReadJudicialUserFieldComponent component class for Complex field with JudicialUser complex type",
+            "should get WriteJudicialUserFieldComponent component class for Complex field with JudicialUser complex type",
+            "should get ReadStaffUserFieldComponent component class for Complex field with StaffUser complex type",
+            "should get WriteStaffUserFieldComponent component class for Complex field with StaffUser complex type",
+            "should get CasePaymentHistoryViewerFieldComponent component class for CasePaymentHistoryViewer regardless of read/write",
+            "should get WriteDynamicMultiSelectList component class for input",
+            "should get ReadDynamicMultiSelectList component class for input",
+            "should get LabelFieldComponent component class for Label regardless of read/write",
+            "should get WaysToPayFieldComponent component class for WaysToPayFieldComponent regardless of read/write",
+            "should get CaseFileViewFieldComponent component class for ComponentLauncher field with argument of \"CaseFileView\"",
             "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
             "should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of \"LinkedCases\"",
-            "should get UnsupportedFieldComponent component class for ComponentLauncher field with unknown argument"
+            "should get UnsupportedFieldComponent component class for ComponentLauncher field with unknown argument",
+            "should get WriteCaseFlagFieldComponent component class for FlagLauncher input",
+            "should get ReadCaseFlagFieldComponent component class for FlagLauncher input"
           ],
           "caseMappings": [
             {
               "sourceScenario": "should get UnsupportedField component class for unknown input",
               "coreIds": [
                 "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadTextField component class for Text input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteTextField component class for Text input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadTextField component class for Postcode input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteTextField component class for Postcode input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadComplexField component class for ComplexType input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteComplexField component class for Complex input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadNumberField component class for Number input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteNumberField component class for Number input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadYesNoField component class for YesOrNo input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteYesNoField component class for Text input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadEmailField component class for Email input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteEmailField component class for Email input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadPhoneUKField component class for Phone UK input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WritePhoneUKField component class for Phone UK input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadDateField component class for Date input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteDateContainer component class for Date input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadDateTimeField component class for DateTime input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteDateTimeContainer component class for DateTime input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadFixedListField component class for FixedList input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteFixedListField component class for FixedList input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadMoneyGbpField component class for MoneyGBP input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteMoneyGbpField component class for MoneyGBP input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadCollectionField component class for Collection input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteCollectionField component class for Collection input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadTextAreaField component class for TextArea input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteTextAreaField component class for TextArea input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadRichTextAreaField component class for RichTextArea input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteRichTextAreaField component class for RichTextArea input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadMultiSelectListField component class for MultiSelectList input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteMultiSelectListField component class for MultiSelectList input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadDocumentField component class for Document input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteDocumentField component class for Document input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadComplexFieldComponent component class for Complex field with AddressUK complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteAddressFieldComponent component class for Complex field with AddressUK complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadComplexFieldComponent component class for Complex field with AddressGlobalUK complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteAddressFieldComponent component class for Complex field with AddressGlobalUK complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadCaseLinkFieldComponent component class for Complex field with CaseLink complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteCaseLinkFieldComponent component class for Complex field with CaseLink complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadJudicialUserFieldComponent component class for Complex field with JudicialUser complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteJudicialUserFieldComponent component class for Complex field with JudicialUser complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadStaffUserFieldComponent component class for Complex field with StaffUser complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteStaffUserFieldComponent component class for Complex field with StaffUser complex type",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get CasePaymentHistoryViewerFieldComponent component class for CasePaymentHistoryViewer regardless of read/write",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteDynamicMultiSelectList component class for input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadDynamicMultiSelectList component class for input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get LabelFieldComponent component class for Label regardless of read/write",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WaysToPayFieldComponent component class for WaysToPayFieldComponent regardless of read/write",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get CaseFileViewFieldComponent component class for ComponentLauncher field with argument of \"CaseFileView\"",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
               ],
               "status": "mapped"
             },
@@ -35205,11 +35680,29 @@
                 "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
               ],
               "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get WriteCaseFlagFieldComponent component class for FlagLauncher input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should get ReadCaseFlagFieldComponent component class for FlagLauncher input",
+              "coreIds": [
+                "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+              ],
+              "status": "mapped"
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor"
+        },
         {
           "lane": "editorUnit",
           "id": "Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments"
@@ -35219,7 +35712,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The Core registry contract proves the exact null field, CREATE LinkedCases and unknown abc launcher cases from the pinned Toolkit suite. Other constructor mappings exist in the broader Core registry test but have not yet been case-level crosswalked to this source file.",
+      "rationale": "Every pinned PaletteService constructor case is directly asserted by required Core registry contracts. Both identical LinkedCases source rows are preserved in order and map to the same exact launcher-argument assertion.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts",
         "tests/editor/search-read-registry.spec.ts"
@@ -35231,7 +35724,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Only 4 of 56 active source scenarios are explicitly crosswalked here; 52 remain unassessed.",
         "Toolkit owner and consumer acceptance remain pending."
       ]
     },
