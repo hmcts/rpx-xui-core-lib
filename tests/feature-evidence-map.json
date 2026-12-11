@@ -2627,7 +2627,10 @@
           "Migrated Toolkit component parity passes completion parameters to the child and forwards its callback to the handler",
           "Migrated Toolkit component parity maps attachment documents, filters incomplete rows, emits uploaded documents and unsubscribes on destroy",
           "Document upload migration contract enforces a literal extension list for compound extension",
-          "Document upload migration contract enforces a literal extension list for compound extension separators"
+          "Document upload migration contract enforces a literal extension list for compound extension separators",
+          "Editor link navigation publishes updated markdown link content through the observable",
+          "Editor link navigation parses a single query parameter",
+          "Editor link navigation treats an empty query delimiter as no query parameters"
         ],
         "editorDrivers": [
           {

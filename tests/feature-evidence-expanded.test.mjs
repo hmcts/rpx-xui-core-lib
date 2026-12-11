@@ -2058,3 +2058,37 @@ test('Toolkit MultipageComponentStateService source cases map to required Core j
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Toolkit ConvertHrefToRouterService source cases map to required Core Router-link contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/convert-href-to-router.service.spec.ts';
+  const sourceHash = 'a8e0b656ebd5554f84ba11fd97e446d6f7db3286f6199dd4163a5826aaa69a55';
+  const sourceCases = [
+    'get href markdown link',
+    'should call callAngularRouter() without queryParams',
+    'should call callAngularRouter() with multiple queryParams',
+    'should call callAngularRouter() with single queryParams',
+    'should call callAngularRouter() with no queryParams'
+  ];
+  const expectedCoreIds = [
+    'Editor link navigation publishes updated markdown link content through the observable',
+    'Editor link navigation preserves the legacy no-query navigation argument',
+    'Editor link navigation preserves parsed query parameters',
+    'Editor link navigation parses a single query parameter',
+    'Editor link navigation treats an empty query delimiter as no query parameters'
+  ];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-convert-href-to-router-parity');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(source?.scenarios, sourceCases);
+  assert.deepEqual(group?.legacy[0].scenarios, sourceCases);
+  assert.equal(group?.scenarioMappings.length, 5);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), expectedCoreIds);
+  assert.ok(group?.scenarioMappings.every(item => item.status === 'mapped' && item.core.lane === 'editorUnit'));
+  assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});

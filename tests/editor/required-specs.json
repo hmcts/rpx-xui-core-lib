@@ -2669,5 +2669,8 @@
   "CaseEditDataService Toolkit parity publishes the supplied form validation errors",
   "CaseEditDataService Toolkit parity adds a form validation error to the initially empty collection",
   "CaseEditDataService Toolkit parity publishes the trigger submit event state",
-  "CaseEditDataService Toolkit parity clears previously published form validation errors"
+  "CaseEditDataService Toolkit parity clears previously published form validation errors",
+  "Editor link navigation publishes updated markdown link content through the observable",
+  "Editor link navigation parses a single query parameter",
+  "Editor link navigation treats an empty query delimiter as no query parameters"
 ]

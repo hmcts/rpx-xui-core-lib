@@ -1737,8 +1737,20 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/convert-href-to-router.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All five pinned Toolkit assertions map to direct required Core Router-link service contracts for observable content, no-query navigation, multiple and single query parameters, and an empty query delimiter.",
+          "sourceSpecSha256": "a8e0b656ebd5554f84ba11fd97e446d6f7db3286f6199dd4163a5826aaa69a55",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "get href markdown link",
+            "should call callAngularRouter() without queryParams",
+            "should call callAngularRouter() with multiple queryParams",
+            "should call callAngularRouter() with single queryParams",
+            "should call callAngularRouter() with no queryParams"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
@@ -35261,6 +35273,122 @@
       ],
       "gaps": [
         "Human owner and consumer acceptance remain pending; service unit parity does not prove AO/MO/MC package adoption or runtime equivalence."
+      ]
+    },
+    {
+      "id": "toolkit-convert-href-to-router-parity",
+      "family": "toolkit",
+      "contract": "ConvertHrefToRouterService publishes markdown link content and preserves query parsing and navigation fallback behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/convert-href-to-router.service.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "a8e0b656ebd5554f84ba11fd97e446d6f7db3286f6199dd4163a5826aaa69a55",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "get href markdown link",
+            "should call callAngularRouter() without queryParams",
+            "should call callAngularRouter() with multiple queryParams",
+            "should call callAngularRouter() with single queryParams",
+            "should call callAngularRouter() with no queryParams"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor link navigation publishes updated markdown link content through the observable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor link navigation preserves the legacy no-query navigation argument"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor link navigation preserves parsed query parameters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor link navigation parses a single query parameter"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor link navigation treats an empty query delimiter as no query parameters"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "Direct Core unit contracts cover every active source scenario, including the Toolkit empty `?&` query-string case.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/convert-href-to-router.service.spec.ts",
+        "tests/editor/router-link.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit case editor and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "get href markdown link",
+          "source": "convert-href-to-router.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Editor link navigation publishes updated markdown link content through the observable"
+          },
+          "status": "mapped",
+          "note": "Direct Core contract asserts the same public service behavior."
+        },
+        {
+          "legacy": "should call callAngularRouter() without queryParams",
+          "source": "convert-href-to-router.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Editor link navigation preserves the legacy no-query navigation argument"
+          },
+          "status": "mapped",
+          "note": "Direct Core contract asserts the same public service behavior."
+        },
+        {
+          "legacy": "should call callAngularRouter() with multiple queryParams",
+          "source": "convert-href-to-router.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Editor link navigation preserves parsed query parameters"
+          },
+          "status": "mapped",
+          "note": "Direct Core contract asserts the same public service behavior."
+        },
+        {
+          "legacy": "should call callAngularRouter() with single queryParams",
+          "source": "convert-href-to-router.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Editor link navigation parses a single query parameter"
+          },
+          "status": "mapped",
+          "note": "Direct Core contract asserts the same public service behavior."
+        },
+        {
+          "legacy": "should call callAngularRouter() with no queryParams",
+          "source": "convert-href-to-router.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Editor link navigation treats an empty query delimiter as no query parameters"
+          },
+          "status": "mapped",
+          "note": "Direct Core contract asserts the same public service behavior."
+        }
+      ],
+      "gaps": [
+        "Owner and consumer acceptance remain pending; unit parity does not prove package adoption or runtime integration."
       ]
     }
   ]
