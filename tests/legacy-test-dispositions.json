@@ -1850,8 +1850,24 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/case-history.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "e0d8fbf71493b1c04eb64d4f4b89f05bceb5094293138fc2febe2933155f6c6b",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a case header",
+            "should render the correct case details based on show_condition",
+            "should render the event details first followed by case details",
+            "should render the field labels based on show_condition",
+            "should render a row for each rendered field in a given section",
+            "should render each simple field label as a table header",
+            "should render each compound field without label as a cell spanning 2 columns",
+            "should render each field value using FieldReadComponent",
+            "should render fields in ascending order",
+            "should render case history sections in ascending order of tabs"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/services/case-history.service.spec.ts",
@@ -35489,6 +35505,162 @@
         "Eleven additional active source scenarios in this spec are not crosswalked by this group. Existing task-state and lifecycle tests may cover some outcomes, but exact case-to-Core mapping remains pending.",
         "Owner and consumer acceptance remain pending; state identifier parity does not prove consumer adoption or runtime equivalence."
       ]
+    },
+    {
+      "id": "toolkit-case-history-component-parity",
+      "family": "toolkit",
+      "contract": "CaseHistoryComponent forwards the complete case view and renders the event details and case tabs according to the pinned Toolkit cases.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/case-history.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "e0d8fbf71493b1c04eb64d4f4b89f05bceb5094293138fc2febe2933155f6c6b",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render a case header",
+            "should render the correct case details based on show_condition",
+            "should render the event details first followed by case details",
+            "should render the field labels based on show_condition",
+            "should render a row for each rendered field in a given section",
+            "should render each simple field label as a table header",
+            "should render each compound field without label as a cell spanning 2 columns",
+            "should render each field value using FieldReadComponent",
+            "should render fields in ascending order",
+            "should render case history sections in ascending order of tabs"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CaseHistoryComponent forwards the complete case view to the case header"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Migrated CaseHistoryComponent uses the input event ID when the route has no event parameter and renders an empty case-history section"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "The Core component suite renders the event and case details, filtering and ordering while passing the complete CaseView to the header input. All ten pinned source assertions have explicit Core contract links; consumer and owner acceptance remain separate gates.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/case-history.component.spec.ts",
+        "tests/editor/case-history-coverage.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit case-history maintainer and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should render a case header",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent forwards the complete case view to the case header"
+          },
+          "status": "mapped",
+          "note": "The Core header input receives a structurally complete CaseView matching the pinned source contract."
+        },
+        {
+          "legacy": "should render the correct case details based on show_condition",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render the event details first followed by case details",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render the field labels based on show_condition",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render a row for each rendered field in a given section",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render each simple field label as a table header",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render each compound field without label as a cell spanning 2 columns",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render each field value using FieldReadComponent",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render fields in ascending order",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        },
+        {
+          "legacy": "should render case history sections in ascending order of tabs",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions"
+          },
+          "status": "mapped",
+          "note": "The required Core CaseHistory component contract asserts the rendered behavior for this pinned scenario."
+        }
+      ],
+      "gaps": []
     }
   ]
 }

@@ -2289,6 +2289,7 @@
           "Editor low-coverage behavior contracts resolves assigned user names through caseworker, judicial and fallback paths and cleans subscriptions",
           "Editor low-coverage behavior contracts wires case creation submit, validation, optional draft and completion outputs",
           "Editor low-coverage behavior contracts wires case progress loading, submit, validation and output states",
+          "Migrated CaseHistoryComponent forwards the complete case view to the case header",
           "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header",
           "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions",
           "Migrated CaseHistoryComponent uses the input event ID when the route has no event parameter and renders an empty case-history section",

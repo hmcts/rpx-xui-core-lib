@@ -2126,3 +2126,40 @@ test('Toolkit event-completion state-machine inventory maps only initialized sta
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Toolkit CaseHistoryComponent source cases map to exact Core component contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-history/case-history.component.spec.ts';
+  const sourceHash = 'e0d8fbf71493b1c04eb64d4f4b89f05bceb5094293138fc2febe2933155f6c6b';
+  const sourceCases = [
+    'should render a case header',
+    'should render the correct case details based on show_condition',
+    'should render the event details first followed by case details',
+    'should render the field labels based on show_condition',
+    'should render a row for each rendered field in a given section',
+    'should render each simple field label as a table header',
+    'should render each compound field without label as a cell spanning 2 columns',
+    'should render each field value using FieldReadComponent',
+    'should render fields in ascending order',
+    'should render case history sections in ascending order of tabs'
+  ];
+  const completeViewId = 'Migrated CaseHistoryComponent forwards the complete case view to the case header';
+  const tabsId = 'Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions';
+  const detailsId = 'Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header';
+  const inputEventId = 'Migrated CaseHistoryComponent uses the input event ID when the route has no event parameter and renders an empty case-history section';
+  const expectedCoreIds = [completeViewId, tabsId, detailsId, tabsId, tabsId, tabsId, tabsId, tabsId, tabsId, tabsId];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-history-component-parity');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 10, skipped: 0 });
+  assert.deepEqual(source?.scenarios, sourceCases);
+  assert.deepEqual(group?.legacy[0].scenarios, sourceCases);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), expectedCoreIds);
+  assert.ok(group?.scenarioMappings.every(item => item.status === 'mapped' && item.core.lane === 'editorUnit'));
+  assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
+  assert.ok(inventory.editorUnit.required.includes(inputEventId));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});

@@ -1211,6 +1211,7 @@
   "Migrated case-file reader lifecycle reports the case-file service error without leaving a stale success state",
   "Migrated case-file reader lifecycle renders an empty case-file tree when the service returns no categories or documents",
   "Migrated case-file reader lifecycle releases document drag listeners when the component is destroyed",
+  "Migrated CaseHistoryComponent forwards the complete case view to the case header",
   "Migrated CaseHistoryComponent keeps history empty while loading, then renders event details and the case header",
   "Migrated CaseHistoryComponent renders tabs and fields in ascending order while omitting tabs and compound fields that fail their conditions",
   "Migrated CaseHistoryComponent uses the input event ID when the route has no event parameter and renders an empty case-history section",
