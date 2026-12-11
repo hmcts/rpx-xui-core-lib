@@ -4,7 +4,6 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { EventCompletionStateMachineService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/event-completion-state-machine.service';
 import { EventCompletionTaskStates } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/event-completion-task-states.model';
-import { EventCompletionStates } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/event-completion-states.enum.model';
 import type { EventCompletionStateMachineContext } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/domain/event-completion-state-machine-context.model';
 
 export const registered = true;
@@ -73,12 +72,12 @@ describe('Event completion state-machine branch contracts', () => {
       service.stateTaskUnassigned.id,
       service.stateFinal.id,
     ]).toEqual([
-      EventCompletionStates.CheckTasksCanBeCompleted,
-      EventCompletionStates.CompleteEventAndTask,
-      EventCompletionStates.TaskCompetedOrCancelled,
-      EventCompletionStates.TaskAssignedToAnotherUser,
-      EventCompletionStates.TaskUnassigned,
-      EventCompletionStates.Final,
+      'check-tasks-can-be-completed',
+      'complete-event-and-task',
+      'task-completed-or-cancelled',
+      'task-assigned-to-another-user',
+      'task-unassigned',
+      'final',
     ]);
   });
 
