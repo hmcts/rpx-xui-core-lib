@@ -36,25 +36,20 @@ class UserDetailsGallery {
   reinviteEventsText = '[]';
   private userFixture(): User {
     const record = new URLSearchParams(window.location.search).get('record');
-    if (record === 'source-parity') return {
-      fullName: 'Demo User 51', email: 'user51@example.test', status: 'Active',
-      routerLink: '/coverage/users/user-51', routerLinkTitle: 'View Demo User 51',
-      manageOrganisations: 'No', manageUsers: 'Yes', manageCases: 'Yes', roles: ['pui-caa'], resendInvite: false
-    };
-    if (record === 'first') return {
-      fullName: 'Demo User 1', email: 'user1@example.test', status: 'Active',
-      routerLink: '/coverage/users/user-1', routerLinkTitle: 'View Demo User 1',
-      manageOrganisations: 'No', manageUsers: 'Yes', manageCases: 'Yes', roles: ['pui-caa'], resendInvite: false
-    };
-    if (record === 'selected') return {
-      fullName: 'Demo User 51', email: 'user51@example.test', status: 'Active',
-      routerLink: '/coverage/users/user-51', routerLinkTitle: 'View Demo User 51',
-      manageOrganisations: 'No', manageUsers: 'Yes', manageCases: 'Yes', roles: ['pui-caa'], resendInvite: false
-    };
+    if (record === 'source-parity') return this.activeUserFixture(51);
+    if (record === 'first') return this.activeUserFixture(1);
+    if (record === 'selected') return this.activeUserFixture(51);
     if (record === 'invited') return {
       fullName: 'Invited Demo User', email: 'invited@example.test', status: 'Pending', resendInvite: true
     };
     return { fullName: 'Synthetic User', email: 'user@example.invalid', manageOrganisations: 'Yes', manageUsers: 'Yes', manageCases: 'Yes', roles: ['pui-caa', 'pui-finance-manager'] };
+  }
+  private activeUserFixture(index: number): User {
+    return {
+      fullName: `Demo User ${index}`, email: `user${index}@example.test`, status: 'Active',
+      routerLink: `/coverage/users/user-${index}`, routerLinkTitle: `View Demo User ${index}`,
+      manageOrganisations: 'No', manageUsers: 'Yes', manageCases: 'Yes', roles: ['pui-caa'], resendInvite: false
+    };
   }
   pending() { this.user = { ...this.user, resendInvite: true }; }
   active() { this.user = { ...this.user, resendInvite: false }; }
