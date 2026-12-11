@@ -2072,8 +2072,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/error/session-error-page.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both pinned rendered input scenarios map to separate required Core browser contracts.",
+          "sourceSpecSha256": "8b06a7e54c16413bbc94e3a85c444e3f2f626f18ab042f9908385a657eec60fd",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/event-start/components/multiple-tasks-exist/multiple-tasks-exist.component.spec.ts",
@@ -35844,6 +35849,85 @@
       "gaps": [
         "Toolkit does not assert destruction cleanup in this spec. Core intentionally unsubscribes its component on destroy; this added lifecycle behavior is covered separately and is not claimed as Toolkit parity."
       ]
+    },
+    {
+      "id": "toolkit-session-error-page-render-parity",
+      "family": "toolkit",
+      "contract": "SessionErrorPageComponent renders default and supplied title/message inputs for the pinned Toolkit cases.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/error/session-error-page.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "8b06a7e54c16413bbc94e3a85c444e3f2f626f18ab042f9908385a657eec60fd",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render default content",
+            "should render provided input values"
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session error page renders default content"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session error page renders provided input values"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/session-error"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core already exposes the same standalone SessionError page and behavior; this increment splits the existing combined rendered browser check into exact source-mapped cases.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/error/session-error-page.component.spec.ts",
+        "tests/browser/session-error/session-error.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit session-error and Core maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should render default content",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "session error page renders default content"
+            }
+          },
+          "status": "mapped",
+          "note": "The Core browser contract independently asserts the pinned rendered SessionError behavior."
+        },
+        {
+          "legacy": "should render provided input values",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "session error page renders provided input values"
+            }
+          },
+          "status": "mapped",
+          "note": "The Core browser contract independently asserts the pinned rendered SessionError behavior."
+        }
+      ],
+      "gaps": []
     }
   ]
 }

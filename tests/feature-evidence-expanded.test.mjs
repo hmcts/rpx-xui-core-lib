@@ -191,6 +191,21 @@ test('Toolkit CaseEditDataService source cases map to direct required Core Edito
   assert.ok(group?.owner.acceptance === 'pending' && group.consumerAcceptance === 'pending');
 });
 
+test('Toolkit SessionError page cases map to separate required Core browser contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/error/session-error-page.component.spec.ts';
+  const sourceHash = '8b06a7e54c16413bbc94e3a85c444e3f2f626f18ab042f9908385a657eec60fd';
+  const sourceScenarios = ["should render default content", "should render provided input values"];
+  const coreTitles = ["session error page renders default content", "session error page renders provided input values"];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-session-error-page-render-parity');
+  assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['mapped', sourceHash, { active: 2, skipped: 0 }]);
+  assert.deepEqual(group?.legacy[0].scenarios, sourceScenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceScenarios);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id.title), coreTitles);
+  for (const title of coreTitles) assert.ok(inventory.browser.required.some(item => item.title === title), `missing Core browser contract: ${title}`);
+});
+
 test('Toolkit CallbackErrorsComponent source cases map to required Core Editor contracts', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/error/callback-errors.component.spec.ts';

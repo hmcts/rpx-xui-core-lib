@@ -1506,7 +1506,12 @@
         "browser": [
           {
             "projectName": "chromium",
-            "title": "session error page shows default content and supports custom messages",
+            "title": "session error page renders default content",
+            "feature": "session-error"
+          },
+          {
+            "projectName": "chromium",
+            "title": "session error page renders provided input values",
             "feature": "session-error"
           },
           {
