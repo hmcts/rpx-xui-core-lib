@@ -3556,6 +3556,7 @@
           "Flag update dynamic display text shows free-text flag descriptions without sending them through translation",
           "Case flag writer rendered journey moves focus from the error summary to the location radios",
           "Case flag writer rendered journey moves focus from the error summary to the flag-type radios",
+          "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading",
           "Manage case flags labels and keyboard selection keeps the manage-selection validation target programmatically focusable",
           "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates",
           "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent",

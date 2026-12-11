@@ -23252,9 +23252,11 @@
             },
             {
               "sourceScenario": "should change flag selection title if the user has previously selected a flag type and changes the page language",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
+              ],
+              "status": "mapped",
+              "note": "Pinned Toolkit source case is not executed in this Core check; the rendered Core writer test advances through nested selections and verifies the selected heading updates after Welsh and English locale changes."
             },
             {
               "sourceScenario": "should not display flag visibility checkbox for support request (external user)",
@@ -23556,6 +23558,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag interpreter parity renders an error when no interpreter language is selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
         }
       ],
       "entryPoints": [
@@ -23585,7 +23591,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining 68 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
+        "The remaining 67 active assertions do not yet have reviewed one-to-one mappings; current Core tests provide partial neighboring coverage, which is not counted as exact parity here.",
         "Three source xit cases remain skipped in the pinned Toolkit suite and are not promoted to passing parity.",
         "Angular fixture/browser behavior, consumer adoption, release approval and human acceptance remain open.",
         "The parent wizard is not rendered by this unit contract, so the source Next-button absence assertion remains unproven."
@@ -29392,6 +29398,10 @@
         },
         {
           "lane": "editorUnit",
+          "id": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case flag interpreter parity filters languages in source order and falls back between locales"
         },
         {
@@ -29470,7 +29480,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: remaining gaps cover radio rendering/selection outputs not directly exercised, bilingual title updates and parent/leaf navigation branches. Two upstream cases remain skipped: list-of-values emission and cached-title-on-next.",
+        "SelectFlagType: radio selection outputs and other parent/leaf navigation branches remain gaps. Core now has rendered localized cached-title coverage across two parent selections; the source cached-title-on-next case remains skipped, and list-of-values emission remains untested.",
         "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -29600,7 +29610,8 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should subscribe to the valueChanges of flagTypeControlName controland on new value it should clear descriptionControl value,clear languageSearchTerm, clear manualLanguageEntry and empty cachedPath",
           "status": "mapped",
-          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions",
+          "note": "Core seeds a non-empty cached path, changes the flag-type control, and asserts the path is cleared alongside the description and interpreter controls."
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29620,7 +29631,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should change flag selection title if the user has previously selected a flag type and changes the page language",
-          "status": "unmapped"
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -29693,6 +29705,12 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set the cachedFlagType property correctly",
           "status": "unmapped"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently",
+          "status": "mapped",
+          "coreId": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",

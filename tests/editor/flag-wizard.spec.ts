@@ -2,6 +2,50 @@ import { describe, expect, it } from 'vitest';
 import { createFlagWriterFixture, interpreterFlagTypes } from './flag-writer-host';
 
 describe('Case flag writer rendered journey', () => {
+  it('uses each previously selected nested flag as the localized next-step heading', async () => {
+    const { fixture, refdata, locale } = await createFlagWriterFixture();
+    const next = (): void => {
+      fixture.componentInstance.next();
+      fixture.detectChanges();
+    };
+    const selectFlag = (): void => {
+      const input = fixture.nativeElement.querySelector('ccd-select-flag-type input[type="radio"]') as HTMLInputElement;
+      expect(input).not.toBeNull();
+      input.click();
+      fixture.detectChanges();
+    };
+
+    (fixture.nativeElement.querySelector('input[type="radio"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    next();
+    refdata.next([{ name: 'Root', childFlags: [{
+      name: 'Reasonable adjustment', name_cy: 'Addasiad rhesymol', flagCode: 'RA', isParent: true, Path: ['Root'], childFlags: [{
+        name: 'Language interpreter', name_cy: 'Dehonglydd iaith', flagCode: 'LI', isParent: true,
+        Path: ['Root', 'Reasonable adjustment'], childFlags: [{
+          name: 'I need help with forms', name_cy: 'Mae angen help gyda ffurflenni', flagCode: 'FORM-HELP', isParent: false,
+          Path: ['Root', 'Reasonable adjustment', 'Language interpreter']
+        }]
+      }]
+    }] }]);
+    fixture.detectChanges();
+
+    selectFlag();
+    next();
+    const heading = fixture.nativeElement.querySelector('#flag-type-heading') as HTMLElement;
+    expect(heading.textContent).toContain('Reasonable adjustment');
+    locale.next('cy');
+    fixture.detectChanges();
+    expect(heading.textContent).toContain('Addasiad rhesymol');
+
+    selectFlag();
+    next();
+    expect(heading.textContent).toContain('Dehonglydd iaith');
+    locale.next('en');
+    fixture.detectChanges();
+    expect(heading.textContent).toContain('Language interpreter');
+    fixture.destroy();
+  });
+
   it('moves focus from the error summary to the location radios', async () => {
     const { fixture } = await createFlagWriterFixture();
     fixture.componentInstance.next();

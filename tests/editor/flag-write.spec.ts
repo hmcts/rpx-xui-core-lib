@@ -185,10 +185,13 @@ describe('Case flag writer migration contract', () => {
     component.formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)?.setValue('old description');
     component.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM)?.setValue('old search');
     component.formGroup.get(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY)?.setValue('old manual');
+    component.cachedPath = [{ flagCode: 'STALE' } as never];
+    expect(component.cachedPath).toHaveLength(1);
     component.formGroup.get(CaseFlagFormFields.FLAG_TYPE)?.setValue({ flagCode: 'VISIBLE' });
     expect(component.formGroup.get(CaseFlagFormFields.OTHER_FLAG_DESCRIPTION)?.value).toBe('');
     expect(component.formGroup.get(SearchLanguageInterpreterControlNames.LANGUAGE_SEARCH_TERM)?.value).toBe('');
     expect(component.formGroup.get(SearchLanguageInterpreterControlNames.MANUAL_LANGUAGE_ENTRY)?.value).toBe('');
+    expect(component.cachedPath).toEqual([]);
     expect(emitSubjourney).toHaveBeenCalled();
 
     component.ngOnDestroy();
