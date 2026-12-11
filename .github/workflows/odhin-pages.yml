@@ -129,6 +129,8 @@ jobs:
         if: steps.report.outputs.publish == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          timeout: 1800000
       - name: Link published reports
         if: steps.report.outputs.publish == 'true'
         env:
