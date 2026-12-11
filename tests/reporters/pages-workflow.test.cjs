@@ -34,10 +34,25 @@ test('Pages job summary links to the consolidated report index once', () => {
   assert.equal((linkStep.run.match(/printf '\[/g) ?? []).length, 1);
 });
 
-test('source Odhín artifacts record the workflow attempt in the artifact name', () => {
-  const upload = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
-  assert.ok(upload);
-  assert.equal(upload.with.name, 'core-lib-odhin-attempt-${{ github.run_attempt }}');
+test('Pages retries deployment from a saved archive even when reconciliation has no new changes', () => {
+  const archiveChangedGate = reconcile.run.indexOf("if grep -qx 'archive_changed=true' \"$GITHUB_OUTPUT\"");
+  const publishGate = reconcile.run.indexOf("if ! grep -qx 'publish=true' \"$GITHUB_OUTPUT\"");
+  assert.ok(archiveChangedGate >= 0, 'archive writes stay conditional on actual reconciliation changes');
+  assert.ok(publishGate > archiveChangedGate, 'the durable report-count gate runs after the optional archive push');
+  assert.doesNotMatch(reconcile.run, /if ! grep -qx 'archive_changed=true' "\$GITHUB_OUTPUT"; then exit 0; fi/,
+    'an unchanged archive must not short-circuit a retry deploy');
+  assert.equal(stagePages.if, "steps.report.outputs.publish == 'true'", 'saved reports are staged whenever the publisher requests a deploy');
+});
+
+test('browser Odhín reports and consolidated validation bundles use distinct attempt-bound artifact names', () => {
+  const reportUpload = ciSteps.find((candidate) => candidate.name === 'Retain Odhín browser reports');
+  const validationUpload = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
+  assert.ok(reportUpload);
+  assert.equal(reportUpload.with.name, 'core-lib-odhin-attempt-${{ github.run_attempt }}');
+  assert.match(reportUpload.if, /hashFiles\('test-results\/odhin\/\*\/index\.html'\)/);
+  assert.equal(reportUpload.with.path, 'test-results/odhin/');
+  assert.ok(validationUpload);
+  assert.equal(validationUpload.with.name, 'core-lib-validation-attempt-${{ github.run_attempt }}');
   assert.match(reconcile.env.SOURCE_WORKFLOW_ID, /workflow_run\.workflow_id/);
   assert.match(reconcile.run, /reconcile-odhin-history/);
 });
@@ -53,6 +68,9 @@ test('source CI validates and retains browser reports after the contract command
   const finalBundle = ciWorkflow.jobs['consolidated-report'].steps.find((candidate) => candidate.name === 'Retain the single consolidated report and its raw evidence');
   assert.ok(finalBundle, 'the final report artifact is retained after a failed build or audit');
   assert.match(finalBundle.if, /always\(\)/);
+  const browserReport = ciSteps.find((candidate) => candidate.name === 'Retain Odhín browser reports');
+  assert.ok(browserReport, 'browser reports need a dedicated artifact for Pages reconciliation');
+  assert.match(browserReport.if, /always\(\)/);
 });
 
 test('CI allows final required-report verification to finish before the build job expires', () => {
