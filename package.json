@@ -127,15 +127,15 @@
     "semver": "7.8.6",
     "tslib": "^2.8.1",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.72.2",
+    "typescript-eslint": "8.75.0",
     "underscore": "1.13.8",
     "uuid": "11.1.1",
     "vitest": "4.1.12",
-    "zone.js": "0.15.1"
+    "zone.js": "0.16.4"
   },
   "resolutions": {
     "prosemirror-history": "1.5.3",
-    "tar": "npm:8.0.4",
+    "tar": "npm:tar@8.1.7",
     "cross-spawn": "7.1.2",
     "engine.io-client@npm:6.6.8/ws": "8.23.2",
     "@hmcts/media-viewer@npm:4.2.49": "patch:@hmcts/media-viewer@npm%3A4.2.49#~/.yarn/patches/hmcts-media-viewer-4.2.49-date-pipe-types.patch",
