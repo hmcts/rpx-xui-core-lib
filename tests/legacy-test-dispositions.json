@@ -7842,7 +7842,9 @@
         "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
         "tests/cache-upgrade/cache.spec.mjs",
         "tests/feature-evidence-map.json",
-        "tests/browser/i18n/parity.spec.mjs"
+        "tests/browser/i18n/parity.spec.mjs",
+        "tests/translation-side-by-side/comparison.spec.mjs",
+        "tests/translation-side-by-side/run.mjs"
       ],
       "owner": {
         "role": "Translation capability maintainer and SDET",
@@ -12910,7 +12912,9 @@
       "disposition": "redesign",
       "rationale": "Retain meaningful original observable assertions through controlled Core contracts. Test and gallery-fixture changes do not change the library implementation. Execution and source identity are checked separately from this mapping.",
       "evidence": [
-        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts"
+        "https://github.com/hmcts/rpx-xui-translation/blob/674b66f3ee9f486e78e85f3463a5ffa9ba7b8549/playwright_tests/smoke/translation-demo.spec.ts",
+        "tests/translation-side-by-side/comparison.spec.mjs",
+        "tests/translation-side-by-side/run.mjs"
       ],
       "owner": {
         "role": "translation capability maintainer and SDET",

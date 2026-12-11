@@ -36,6 +36,21 @@ function createValidationReport({ evidenceRoot, output, expected, buildResult, a
     lanes.push(`<tr><th>${esc(lane)}</th><td>${state}</td><td>${config.required.length}</td></tr>`);
   }
 
+  let translationComparison = 'MISSING';
+  try {
+    const comparison = JSON.parse(readFileSync(join(testResults, 'translation-side-by-side/comparison.json'), 'utf8'));
+    const browserPath = join(testResults, comparison.browserReport);
+    const browserBytes = readFileSync(browserPath);
+    if (comparison.schemaVersion === 1 && comparison.completed === true && run &&
+      ['sourceSha', 'runId', 'attempt', 'invocationId', 'sourceSnapshot', 'dirty'].every(key => comparison.suiteIdentity?.[key] === run[key]) &&
+      comparison.browserReportSha256 === hash(browserBytes) && comparison.executed === 2 && comparison.passed === 2 &&
+      comparison.receipt?.acceptanceBoundary?.startsWith('Synthetic packed-consumer comparison only;')) {
+      translationComparison = 'PASS';
+    } else translationComparison = 'INVALID';
+  } catch { /* Keep the comparison gate visible when evidence is absent. */ }
+  if (translationComparison !== 'PASS') issues.push(`Translation side-by-side evidence is ${translationComparison.toLowerCase()}.`);
+  lanes.push(`<tr><th>translationSideBySide</th><td>${translationComparison}</td><td>2</td></tr>`);
+
   const browser = 'evidence/build/test-results/odhin/browser/index.html';
   const cache = 'evidence/build/test-results/odhin/cache-upgrade/index.html';
   for (const [path, title] of [[browser, 'Browser feature report'], [cache, 'Cache-upgrade report']]) {
@@ -75,7 +90,7 @@ function createValidationReport({ evidenceRoot, output, expected, buildResult, a
   const maintenancePath = existsSync(join(auditBase, 'dependency-maintenance.exit-code')) ? 'evidence/audit/dependency-maintenance.exit-code' : 'evidence/audit/test-results/dependency-maintenance.exit-code';
   let maintenanceCode = 'unavailable';
   try { maintenanceCode = readFileSync(join(root, maintenancePath), 'utf8').trim(); } catch { /* Keep missing maintenance evidence visible. */ }
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Core library validation report</title><style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#18212b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:.4rem;text-align:left}iframe{width:100%;height:70vh;border:1px solid #bbb}code{overflow-wrap:anywhere}.status{padding:.75rem;background:#eee;font-weight:bold}</style><h1>Core library validation report</h1><p class="status">Overall: ${status}</p><p>Commit <code>${esc(expected.sourceSha)}</code> · run ${esc(expected.runId)} · attempt ${esc(expected.attempt)}</p><h2>Validation lanes</h2><p>Build job: ${esc(buildResult)}. Dependency audit job: ${esc(auditResult)}.</p><table><thead><tr><th>Lane</th><th>Evidence status</th><th>Required checks</th></tr></thead><tbody>${lanes.join('')}</tbody></table><h2>Browser validation: 61 feature groups</h2>${browserFrame}<h2>Cache-upgrade browser validation</h2>${cacheFrame}<h2>Dependency audit</h2><p>${esc(auditSummary)} Security audit exit code: ${auditCode === null ? 'unavailable' : esc(auditCode)}. Maintenance scan exit code: ${esc(maintenanceCode)}.</p><h2>Assessment details</h2>${issues.length ? `<ul>${issues.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : '<p>All required reports are bound to this source and workflow run, and both jobs succeeded.</p>'}<p>Raw receipts, reports, traces and audit files are retained in this artifact under <code>evidence/</code>.</p></html>`;
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Core library validation report</title><style>body{font:16px system-ui,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#18212b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:.4rem;text-align:left}iframe{width:100%;height:70vh;border:1px solid #bbb}code{overflow-wrap:anywhere}.status{padding:.75rem;background:#eee;font-weight:bold}</style><h1>Core library validation report</h1><p class="status">Overall: ${status}</p><p>Commit <code>${esc(expected.sourceSha)}</code> · run ${esc(expected.runId)} · attempt ${esc(expected.attempt)}</p><h2>Validation lanes</h2><p>Build job: ${esc(buildResult)}. Dependency audit job: ${esc(auditResult)}.</p><table><thead><tr><th>Lane</th><th>Evidence status</th><th>Required checks</th></tr></thead><tbody>${lanes.join('')}</tbody></table><h2>Translation side-by-side comparison</h2><p>Status: ${translationComparison}. This is a synthetic packed-consumer comparison; it does not establish registry publication, live endpoint behavior, real application integration, document language behavior, assistive-technology acceptance or release approval.</p><h2>Browser validation: 61 feature groups</h2>${browserFrame}<h2>Cache-upgrade browser validation</h2>${cacheFrame}<h2>Dependency audit</h2><p>${esc(auditSummary)} Security audit exit code: ${auditCode === null ? 'unavailable' : esc(auditCode)}. Maintenance scan exit code: ${esc(maintenanceCode)}.</p><h2>Assessment details</h2>${issues.length ? `<ul>${issues.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : '<p>All required reports are bound to this source and workflow run, and both jobs succeeded.</p>'}<p>Raw receipts, reports, traces and audit files are retained in this artifact under <code>evidence/</code>.</p></html>`;
   writeFileSync(output, html);
   return { status, issues };
 }

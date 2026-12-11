@@ -5,6 +5,7 @@ coverage/
 !.yarn/releases/
 !.yarn/patches/
 *.tgz
+!tests/translation-side-by-side/legacy-translation-1.2.19.tgz
 !.yarn/patches/odhin-reports-playwright-1.1.8-core.tgz
 !.yarn/patches/odhin-reports-playwright-1.1.8-upstream.tgz
 .env
