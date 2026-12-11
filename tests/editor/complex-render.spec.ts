@@ -15,13 +15,11 @@ import { PlaceholderService } from '../../projects/core-lib/case/editor-source/l
 import { FieldsUtils } from '../../projects/core-lib/case/editor-source/lib/shared/services/fields/fields.utils';
 import { ReadFieldsFilterPipe } from '../../projects/core-lib/case/editor-source/lib/shared/pipes/complex/ccd-read-fields-filter.pipe';
 import { CaseField } from '../../projects/core-lib/case/editor-source/lib/shared/domain/definition/case-field.model';
+import { IsCompoundPipe } from '../../projects/core-lib/case/read-fields/lib/shared/components/palette/utils/is-compound.pipe';
 
 export const registered = true;
 @Component({ selector: 'ccd-field-read', template: '', standalone: false })
 class FieldStub { @Input() caseField: unknown; @Input() context: unknown; @Input() caseFields: unknown; @Input() topLevelFormGroup: unknown; @Input() idPrefix: unknown; }
-@Pipe({ name: 'ccdIsCompound', standalone: false }) class CompoundStub implements PipeTransform {
-  transform(field: CaseField) { return ['Complex', 'Collection'].includes(field.field_type?.type); }
-}
 @Pipe({ name: 'rpxTranslate', standalone: false }) class TranslationStub implements PipeTransform { transform(value: string) { return value; } }
 
 function configureComplexFieldTest() {
@@ -29,7 +27,7 @@ function configureComplexFieldTest() {
   return TestBed.configureTestingModule({
     imports: [CommonModule, ReactiveFormsModule],
     declarations: [ReadComplexFieldRawComponent, ReadComplexFieldTableComponent, LabelSubstitutorDirective,
-      FieldStub, ReadFieldsFilterPipe, CompoundStub, TranslationStub],
+      FieldStub, ReadFieldsFilterPipe, IsCompoundPipe, TranslationStub],
     providers: [FieldsUtils, PlaceholderService,
       { provide: RpxTranslatePipe, useValue: { transform: (value: string) => value } },
       { provide: RpxTranslationService, useValue: { language$, language: 'en' } }]

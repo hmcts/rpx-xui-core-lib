@@ -74,6 +74,21 @@ test('FindTaskName parent selects and emits the exact nested task record', async
   await expect(input).toHaveValue('Review Hearing bundle');
 });
 
+test('task-name renders parent validation after an empty search without selecting a task', async ({ page }) => {
+  await page.goto('/task-lookups?taskA11y');
+  const input = page.locator('#inputSelectTaskName');
+  await input.fill('unknown');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[0])).toBe(1);
+  await page.evaluate(() => window.lookupHarness.emptyTask(0));
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+  await expect(page.getByTestId('task-selected-record')).toHaveText('"null"');
+  await expect(input).not.toHaveAccessibleDescription(/Select a valid task name/);
+
+  await page.getByRole('button', { name: 'Show task error' }).click();
+  await expect(input).toHaveAccessibleDescription(/Select a valid task name/);
+  await expect(page.getByTestId('task-selected-record')).toHaveText('"null"');
+});
+
 test('task-name lookup rejects an old response after input changes', async ({ page }) => {
   await page.goto('/task-lookups');
   const input = page.locator('#inputSelectTaskName');
@@ -115,6 +130,32 @@ test('SearchWorkType waits for the minimum term and prevents numeric input', asy
   await expect(input).toHaveValue('Review case');
   await input.press('1');
   await expect(input).toHaveValue('Review case');
+});
+
+test('work-type empty results recover to a new keyboard selection', async ({ page }) => {
+  await page.goto('/task-lookups');
+  const input = page.locator('#inputWorkTypeSearch');
+
+  await input.fill('Review');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(1);
+  await page.evaluate(() => window.lookupHarness.answerWork(0, 'Review case'));
+  await expect(page.getByRole('option', { name: 'Review case', exact: true })).toBeVisible();
+
+  await input.fill('Nobody');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(2);
+  await page.evaluate(() => window.lookupHarness.emptyWork(1));
+  await expect(page.getByRole('option', { name: 'No results found', exact: true })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Review case', exact: true })).toHaveCount(0);
+
+  await input.fill('Create');
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(3);
+  await page.evaluate(() => window.lookupHarness.answerWork(2, 'Create task'));
+  await expect(page.getByRole('option', { name: 'Create task', exact: true })).toBeVisible();
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(input).toHaveValue('Create task');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-work-type').innerText())).toEqual({ key: 'Create task', label: 'Create task' });
+  await expect.poll(() => page.evaluate(() => window.lookupHarness.workTypeTerms())).toEqual(['Review', 'Nobody', 'Create']);
 });
 
 test('SearchWorkType supports Home, End and Delete while editing', async ({ page }) => {

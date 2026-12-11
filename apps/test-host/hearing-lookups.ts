@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { JsonPipe } from '@angular/common';
 import { importProvidersFrom } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of } from 'rxjs';
@@ -24,10 +25,15 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
   { epimms_id: 'shared-venue-1', court_name: 'Shared Venue', site_name: 'First Shared Venue' },
   { epimms_id: 'shared-venue-2', court_name: 'Shared Venue', site_name: 'Second Shared Venue' },
 ];
+const filteredVenues: LocationByEPIMMSModel[] = [
+  venues[0],
+  ...duplicateVenues,
+  { epimms_id: 'nameless-venue', site_name: 'Nameless Venue' },
+];
 
 @Component({
   selector: 'core-hearing-lookups-host',
-  imports: [SearchJudicialsModule, SearchVenueModule],
+  imports: [JsonPipe, SearchJudicialsModule, SearchVenueModule],
   template: `<main>
     <h1>Hearing lookups</h1>
     <button type="button" (click)="lookupsDisabled = !lookupsDisabled">Toggle lookup availability</button>
@@ -46,6 +52,8 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
       <button type="button" (click)="judgeControl.reset()">Reset judge</button>
       <p data-testid="judge-validation">{{ judgeControl.hasError('required') ? 'Select a judge' : '' }}</p>
       <p data-testid="selected-judge">{{ selectedJudge }}</p>
+      <pre data-testid="judge-control">{{ judgeControl.value | json }}</pre>
+      <pre data-testid="selected-judge-history">{{ selectedJudgeHistory | json }}</pre>
     </section>
     <section aria-labelledby="venue-heading">
       <h2 id="venue-heading">Venue</h2>
@@ -54,9 +62,11 @@ const duplicateVenues: LocationByEPIMMSModel[] = [
         accessibleLabel="Find a venue"
         locationType="hearing"
         serviceIds="SYNTHETIC"
+        [selectedLocations]="selectedLocations"
         [control]="venueControl"
         [disabled]="lookupsDisabled"
         (locationChanged)="onVenueChanged($event)"></xuilib-search-venue>
+      <button type="button" (click)="selectExistingVenue()">Select existing venue</button>
       <button type="button" (click)="venueControl.reset()">Add venue</button>
       <button type="button" (click)="validateVenue()">Validate venue</button>
       <p data-testid="venue-validation">{{ venueControl.hasError('required') ? 'Select a venue' : '' }}</p>
@@ -70,8 +80,10 @@ class HearingLookupsGallery {
   public selectedJudicials: JudicialUserModel[] = [];
   public judgeControl = new FormControl<JudicialUserModel | null>(null);
   public venueControl = new FormControl<LocationByEPIMMSModel | null>(null);
+  public selectedLocations: LocationByEPIMMSModel[] = [];
   public lookupsDisabled = false;
   public selectedJudge = '';
+  public selectedJudgeHistory: JudicialUserModel[] = [];
   public selectedVenue = '';
 
   public validateJudge(): void {
@@ -84,8 +96,15 @@ class HearingLookupsGallery {
     this.venueControl.updateValueAndValidity();
   }
 
+  public selectExistingVenue(): void {
+    this.selectedLocations = [venues[0]];
+  }
+
   public onJudgeChanged(judicial?: JudicialUserModel): void {
-    if (judicial) this.selectedJudge = judicial.fullName;
+    if (judicial) {
+      this.selectedJudge = judicial.fullName;
+      this.selectedJudgeHistory.push(judicial);
+    }
   }
 
   public onVenueChanged(location?: LocationByEPIMMSModel): void {
@@ -98,7 +117,7 @@ export function startHearingLookupsGallery() {
     providers: [
       importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })),
       { provide: FindAPersonService, useValue: { searchJudicial: (term: string) => of(term === 'Shared Judge' ? duplicateJudges : term.length >= 3 ? judges : []) } },
-      { provide: LocationService, useValue: { searchLocations: (serviceIds: string, locationType: string, term: string) => of(serviceIds && locationType && term.length >= 3 ? term === 'Shared Venue' ? duplicateVenues : venues.filter(venue => venue.court_name?.toLowerCase().includes(term.toLowerCase()) || term.toLowerCase() === 'court') : []) } },
+      { provide: LocationService, useValue: { searchLocations: (serviceIds: string, locationType: string, term: string) => of(serviceIds && locationType && term.length >= 3 ? term === 'filtered' ? filteredVenues : term === 'Shared Venue' ? duplicateVenues : term === 'recover' ? [{ epimms_id: 'recovered-venue', court_name: 'Recovered Venue', site_name: 'Recovered Venue' }] : venues.filter(venue => venue.court_name?.toLowerCase().includes(term.toLowerCase()) || term.toLowerCase() === 'court') : []) } },
     ],
   });
 }

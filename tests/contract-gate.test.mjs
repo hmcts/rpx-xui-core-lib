@@ -509,7 +509,8 @@ const addedBrowserJourneys = [
   "registration routes follow reciprocal feature expectations without a redirect loop",
   "role guard waits for initialized roles and redirects routes without a match",
   "role guard ALL mode requires every configured role",
-  "case list without selection renders its configured rows and no selection controls"
+  "case list without selection renders its configured rows and no selection controls",
+  "empty search preserves typed text and shows parent validation without selecting a person"
 ];
 addedBrowserJourneys.push(
   'typed dynamic choices bind source options and preserve selected option objects',
@@ -582,6 +583,21 @@ packageIds.push('package.toolkit-shell-types', 'package.toolkit-shell-selective-
 packageIds.push("package.session-storage-behavior", "package.session-storage-graph", "package.task-data-behavior", "package.task-data-graph", "package.case-sharing-state-graph", "package.case-sharing-state-behavior", "package.cookie-behavior", "package.cookie-graph", "package.cookie-banner-behavior", "package.cookie-banner-graph", "package.terms-type", "package.terms-graph", "package.window-behavior", "package.window-graph", "package.locations-behavior", "package.locations-graph", "package.ref-data-behavior", "package.ref-data-graph");
 
 packageIds.push("package.service-messages-graph", "package.service-messages-behavior");
+addedBrowserJourneys.push(...[
+  'L1 role filtering selects only eligible messages for caseworker-divorce',
+  'L1 role filtering selects only eligible messages for caseworker-probate',
+  'L1 role filtering selects only eligible messages for caseworker-civil',
+  'L1 role filtering selects only eligible messages for none',
+  'L1 a single wildcard message is eligible without user roles',
+  'L1 date windows exclude future, expired and exact-start messages while including the exact end',
+  'L1 dismissal cookies isolate message sets even when they contain the same message',
+  'L1 service messages preserve safe bilingual markup and strip unsafe markup',
+  'L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs',
+  'L1 standalone keyboard dismissal emits the complete supplied key exactly once',
+  'L1 invalid-start configuration excludes the banner and shows its exact warning',
+  'L1 invalid-end configuration excludes the banner and shows its exact warning',
+  'L1 inverted configuration excludes the banner and shows its exact warning'
+]);
 
 packageIds.push("package.feature-toggle-graph", "package.feature-toggle-guard-graph", "package.feature-directive-graph", "package.role-state-graph", "package.role-guard-graph", "package.feature-toggle-behavior", "package.feature-toggle-guard-behavior", "package.role-state-behavior", "package.role-guard-behavior");
 
@@ -596,12 +612,13 @@ addedBrowserJourneys.push(
 );
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
-addedBrowserJourneys.push("session error page shows default content and supports custom messages", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
+addedBrowserJourneys.push("session error page renders default content", "session error page renders provided input values", "session error page has an accessible main landmark and heading", "terms display renders sanitized HTML and excludes unsafe attributes", "terms display treats plain text as text and handles unsupported MIME types", "terms display uses the shared translation service for language changes", "translated HTML is rendered through Angular sanitization");
 
 unitNames.push('search requires three characters and cancels previous in-flight request', 'lookup failure emits null and selection retains object identity',  'service-code filtering excludes selected and duplicate locations', 'reset and booking session inputs retain source behavior');
 unitNames.push('constructor uses the supplied location and session instances without copying', 'BOOKINGS_AND_BASE forwards the stored IA and CIVIL locations to the lookup');
 unitNames.push('input change emits both source events with the entered term', 'lookup uses configured arguments and excludes previously selected locations', 'service lookup handles empty search and filters by configured property', );
 addedBrowserJourneys.push('keyboard search presents and selects a location', 'a caller supplied label gives the location search an accessible name');
+addedBrowserJourneys.push('location empty results recover to a new keyboard selection', 'location server failure clears stale results', 'location cached lookup deduplicates matching site names and reuses one service request');
 addedBrowserJourneys.push('address lookup recovers after an unavailable service and a later successful lookup');
 addedBrowserJourneys.push('unlabelled booking-style host exposes the existing accessible-name gap');
 addedBrowserJourneys.push('explicit labels preserve caller context and distinct input identifiers', 'changing, clearing and removing a supplied label updates the input name', 'synthetic Welsh responses update explicit names without replacing an external label');
@@ -652,6 +669,7 @@ addedBrowserJourneys.push(
   'an exact venue name auto-selects while retaining its visible input label',
   'duplicate exact judicial names stay visible without auto-selecting either person',
   'duplicate exact venue names stay visible without auto-selecting either venue',
+  'venue filters selected, duplicate and nameless results, then recovers after empty results',
 );
 
 packageIds.push('package.loading-angular-build', 'package.loading-eager-fault', 'package.runtime-services-selective-entries', 'package.launch-darkly-selective-entry');
@@ -696,7 +714,7 @@ addedBrowserJourneys.push("retained parent control drives lookup before and afte
 
 unitNames.push(...["let directive exposes and updates both template context aliases", "task-name selection preserves the source control and event contract", "task-name cancels earlier response when input changes", "work-type cancels earlier response when input changes", "disabling work-type clears all selected values", "disabling work-type resets search and clears the disabled state", "task-name reports request failure and can search again", "task-name reuses an existing parent control on recreation", "task-name handles synchronous malformed cache and recovers on next input", "task-name handles synchronous storage exception and recovers on next input", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers", "task-name reports malformed task payload and accepts a later valid response"]);
 unitNames.push(...["work-type keyboard guard allows letters and blocks numeric input", "work-type keyboard guard allows normal editing and autocomplete navigation keys", "work-type keyboard guard falls back to alphabetic and numeric key codes"]);
-addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "task-name uses its stable default and explicit ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
+addedBrowserJourneys.push(...["task-name lookup rejects an old response after input changes", "work-type lookup rejects an old response after input changes", "task-name shows no-results only after an empty successful response", "task-name reports a service failure and recovers on later input", "work-type parent initializes disabled without an Angular error", "task-name retained parent control emits after recreation", "task-name uses its stable default and explicit ids while work-type retains legacy IDs", "task-name exposes its hint as an accessible description", "task-name descriptions follow rendered group errors and hints", "task-name exposes the existing submitted control invalid state", "task-name renders parent validation after an empty search without selecting a task", "task-name accessible name follows the selected language", "task-name reports a malformed response and accepts a later valid result", "work-type default lookup reports error and recovers", "work-type cached-service lookup reports error and recovers"]);
 addedBrowserJourneys.push("FindWorkType parent adds multiple selections, excludes them from results, removes one and submits the survivor", "FindWorkType parent clears unmatched draft on submit while retaining committed selection", "FindTaskName parent selects and emits the exact nested task record");
 addedBrowserJourneys.push('SearchWorkType waits for the minimum term and prevents numeric input', 'SearchWorkType supports Home, End and Delete while editing', 'GOV.UK form-group wrapper exposes its group and described-by contract');
 packageIds.push(...["package.task-lookups-behavior", "package.find-task-name-graph", "package.search-work-type-graph", "package.find-work-type-graph"]);
@@ -911,6 +929,7 @@ const filterFeatureContracts = [
       "FindService exposes the service label, native disabling, Add and the Select All display tag",
       "single service selection commits immediately and keeps its text on submission",
       "Work Allocation lookup uses scalar and positional codes with booking context, then clears every location",
+      "FindLocation parent clears unmatched draft on submit while retaining committed selection",
       "Staff Admin lookup uses service option objects and displays venue names, then resets on submission",
       "single location selection keeps its committed text on submission",
       "service selection filters mixed case and adds the keyboard-selected service",
@@ -1206,7 +1225,10 @@ unitNames.push(...[
 ]);
 addedBrowserJourneys.push(...[
   "judge lookup retains unselected text during parent validation and clears on reset",
-  "venue lookup retains unselected text during parent validation and clears on reset"
+  "venue lookup retains unselected text during parent validation and clears on reset",
+  "judicial lookup clears the selected control with the keyboard and retains selection history",
+  "resumed typing clears the selected person while retaining selection history",
+  "work-type empty results recover to a new keyboard selection"
 ]);
 
 unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
@@ -1291,7 +1313,7 @@ function reports() {
     'i18n/vitest.json': nativeVitest(),
     'editor/vitest.json': nativeVitest(contractInventory.editorUnit.required),
     'editor/driver.json': { errors: [], suites: [{ specs: contractInventory.editorDrivers.required.map(({ title, projectName }) => ({ title, tests: [{ projectName, expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
-    'browser.json': { errors: [], suites: [{ specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys, ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({ title, tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
+    'browser.json': { errors: [], suites: [{ specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys, ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({ title, ...(title === 'empty search preserves typed text and shows parent validation without selecting a person' ? { file: 'tests/browser/find-person/person.spec.mjs' } : {}), tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'cache-upgrade-report.json': { errors: [], suites: [{ specs: cacheJourneys.map((title) => ({ title, tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'package.json': { schemaVersion: 1, package: { sha256: createHash('sha256').update(candidate).digest('hex'), ...identity, dirty: false, translationCounterpart: counterpartProof() }, tests: packageIds.map((id) => ({ id, status: 'passed' })) },
   };

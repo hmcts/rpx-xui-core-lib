@@ -427,6 +427,12 @@ test('matrix CLI rejects invalid decisions and profiles before any host install'
     writeFileSync(join(dir, 'projects/core-lib/ng-package.json'), JSON.stringify(fixture('core-current-contract.json').ngPackage));
     cpSync(new URL('../scripts/check-compatibility.mjs', import.meta.url), join(dir, 'scripts/check-compatibility.mjs'));
     cpSync(new URL('./fixtures/compatibility', import.meta.url), join(dir, 'tests/fixtures/compatibility'), { recursive: true });
+    const prospective = fixture('prospective-package.json');
+    prospective.dependencies['reflect-metadata'] = '0.2.2';
+    writeFileSync(join(dir, 'tests/fixtures/compatibility/prospective-package.json'), JSON.stringify(prospective));
+    const dependencyLedger = fixture('dependency-ledger.json');
+    dependencyLedger.modules.find(({ name }) => name === 'reflect-metadata').selection = '0.2.2';
+    writeFileSync(join(dir, 'tests/fixtures/compatibility/dependency-ledger.json'), JSON.stringify(dependencyLedger));
     writeFileSync(join(dir, 'dist/core-lib/package.json'), '{}');
     writeFileSync(join(dir, '.yarn/releases/yarn-4.19.0.cjs'), "require('fs').writeFileSync(process.argv[process.argv.indexOf('--out') + 1], 'candidate');\n");
     const coreHash = createHash('sha256').update(readFileSync(join(dir, '.yarn/releases/yarn-4.19.0.cjs'))).digest('hex');
@@ -631,9 +637,12 @@ test('prospective exact dependency must satisfy the declared current core range'
   const current = fixture('core-current-contract.json');
   const actual = structuredClone(current);
   delete actual.scope;
-  compatibility.validateCurrentCore(actual, current, manifest);
+  const supported = structuredClone(manifest);
+  supported.dependencies['reflect-metadata'] = '0.2.2';
+  compatibility.validateCurrentCore(actual, current, supported);
+  assert.throws(() => compatibility.validateCurrentCore(actual, current, manifest), /Prospective dependency.*reflect-metadata/);
   for (const version of ['1.19.99', '2.0.0', '1.21.0-beta.1', 'latest', '^1.20.0']) {
-    const incompatible = structuredClone(manifest);
+    const incompatible = structuredClone(supported);
     incompatible.dependencies.axios = version;
     assert.throws(() => compatibility.validateCurrentCore(actual, current, incompatible), /Prospective dependency/);
   }
@@ -694,11 +703,13 @@ test('prospective concrete peer selections must satisfy the current declared ran
   delete actual.scope;
   for (const version of ['8.1.0', '8.2.0', '8.3.0']) {
     const proposal = structuredClone(manifest);
+    proposal.dependencies['reflect-metadata'] = '0.2.2';
     proposal.peerDependencies.helmet = version;
     compatibility.validateCurrentCore(actual, current, proposal);
   }
   for (const version of ['7.0.0', '9.0.0', '8.3.1-beta.1', '^8.3.0', 'latest']) {
     const proposal = structuredClone(manifest);
+    proposal.dependencies['reflect-metadata'] = '0.2.2';
     proposal.peerDependencies.helmet = version;
     assert.throws(() => compatibility.validateCurrentCore(actual, current, proposal), /Prospective peer/);
   }
@@ -756,5 +767,5 @@ test('the current Core contract matches its actual source manifests, lock and bu
     json('package.json'), json('projects/core-lib/package.json'), json('projects/core-lib/ng-package.json'),
     yaml.load(read('.yarnrc.yml')), yaml.load(read('yarn.lock')), json('projects/core-lib/node/package.json')
   );
-  compatibility.validateCurrentCore(actual, fixture('core-current-contract.json'), manifest);
+  compatibility.validateCurrentCore(actual, fixture('core-current-contract.json'));
 });

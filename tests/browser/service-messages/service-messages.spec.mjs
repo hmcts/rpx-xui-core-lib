@@ -67,3 +67,103 @@ test('a corrupt dismissal cookie does not hide service messages', async ({ page,
   await page.reload();
   await expect(page.locator('xuilib-service-message')).toHaveCount(0);
 });
+
+for (const scenario of [
+  { role: 'caseworker-divorce', headings: ['Divorce service notice', 'Shared service notice'] },
+  { role: 'caseworker-probate', headings: ['Probate service notice', 'Shared service notice'] },
+  { role: 'caseworker-civil', headings: [] },
+  { role: 'none', headings: [] }
+]) {
+  test(`L1 role filtering selects only eligible messages for ${scenario.role}`, async ({ page }) => {
+    await page.goto(`/service-messages?set=roles&role=${scenario.role}`);
+    await expect(page.locator('xuilib-service-message h2')).toHaveText(scenario.headings);
+    await expect(page.locator('xuilib-service-message')).toHaveCount(scenario.headings.length);
+  });
+}
+
+test('L1 a single wildcard message is eligible without user roles', async ({ page }) => {
+  await page.goto('/service-messages?set=wildcard&role=none');
+  await expect(page.locator('xuilib-service-message h2')).toHaveText('Notice for everyone');
+  await expect(page.locator('xuilib-service-message')).toHaveCount(1);
+});
+
+test('L1 date windows exclude future, expired and exact-start messages while including the exact end', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-13T12:00:00Z'));
+  await page.goto('/service-messages?set=dates');
+  await expect(page.locator('xuilib-service-message h2')).toHaveText([
+    'Active dated notice', 'Undated notice', 'No start date notice', 'No end date notice', 'Ends exactly now'
+  ]);
+  await expect(page.locator('xuilib-service-message')).toHaveCount(5);
+});
+
+test('L1 dismissal cookies isolate message sets even when they contain the same message', async ({ page, context }) => {
+  await page.goto('/service-messages?set=multi');
+  const first = page.locator('xuilib-service-message').filter({ hasText: 'Primary maintenance notice' });
+  const sibling = page.locator('xuilib-service-message').filter({ hasText: 'Sibling service notice' });
+  await first.getByRole('button', { name: 'Hide message' }).click();
+  const dismissedValue = encodeURIComponent(JSON.stringify(['Primary maintenance notice']));
+  await expect.poll(async () => (await context.cookies()).find(cookie => cookie.name === 'core-test-hidden')?.value)
+    .toBe(dismissedValue);
+
+  await page.goto('/service-messages?set=isolated');
+  const isolated = page.locator('xuilib-service-message');
+  await expect(isolated).toHaveCount(1);
+  await isolated.getByRole('button', { name: 'Hide message' }).click();
+  await expect.poll(async () => (await context.cookies()).find(cookie => cookie.name === 'core-test-hidden-isolated')?.value)
+    .toBe(dismissedValue);
+  await page.reload();
+  await expect(isolated).toHaveCount(0);
+
+  await page.goto('/service-messages?set=multi');
+  await expect(first).toHaveCount(0);
+  await expect(sibling).toBeVisible();
+});
+
+test('L1 service messages preserve safe bilingual markup and strip unsafe markup', async ({ page }) => {
+  await page.goto('/service-messages?set=bilingual');
+  const messages = page.locator('xuilib-service-message');
+  await expect(messages).toHaveCount(2);
+  await expect(messages.nth(0).locator('h2').nth(0).locator('strong')).toHaveText('planned maintenance');
+  await expect(messages.nth(0).locator('h2').nth(1)).toHaveText('Mae gwaith cynnal a chadw ar gael.');
+  await expect(messages.locator('script, [onerror]')).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, '__unsafeEnglish'))).toBeUndefined();
+});
+
+test('L1 standalone messages retain safe bilingual HTML and sanitize scripts, event handlers and javascript URLs', async ({ page }) => {
+  await page.goto('/service-messages?fixture=standalone');
+  const message = page.locator('xuilib-service-message');
+  await expect(message.locator('h2').nth(0).locator('strong')).toHaveText('Safe English notice');
+  await expect(message.locator('h2').nth(1).locator('em')).toHaveText('Hysbysiad Cymraeg');
+  await expect(message.getByRole('link', { name: 'Read service details' })).toHaveAttribute('href', '/coverage');
+  await expect(message.locator('script, [onclick]')).toHaveCount(0);
+  await expect(message.getByRole('link', { name: 'Unsafe link fixture' })).not.toHaveAttribute('href', /^javascript:/i);
+});
+
+test('L1 standalone keyboard dismissal emits the complete supplied key exactly once', async ({ page }) => {
+  await page.goto('/service-messages?fixture=standalone');
+  const hide = page.locator('xuilib-service-message').getByRole('button', { name: 'Hide message' });
+  await hide.focus();
+  await expect(hide).toBeFocused();
+  await hide.press('Enter');
+  await expect(page.locator('xuilib-service-message')).toHaveCount(0);
+  await expect(page.getByTestId('hide-events')).toHaveText('1');
+  await expect(page.getByTestId('hidden-message-key')).toHaveText(JSON.stringify({
+    index: 40,
+    roles: '.+',
+    message_en: '<strong>Safe English notice</strong> <a href="/coverage">Read service details</a><script>void 0</script><a href="javascript:void(0)" onclick="void 0">Unsafe link fixture</a>',
+    message_cy: '<em>Hysbysiad Cymraeg</em><script>void 0</script>'
+  }));
+});
+
+for (const scenario of [
+  { set: 'invalid-start', message: 'Invalid start date. Message index: 30' },
+  { set: 'invalid-end', message: 'Invalid end date. Message index: 31' },
+  { set: 'inverted', message: 'The start date is greater than the end date. Message index: 32' }
+]) {
+  test(`L1 ${scenario.set} configuration excludes the banner and shows its exact warning`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-10-13T12:00:00Z'));
+    await page.goto(`/service-messages?set=${scenario.set}`);
+    await expect(page.locator('.hmcts-banner__message p')).toHaveText(scenario.message);
+    await expect(page.locator('xuilib-service-message')).toHaveCount(0);
+  });
+}

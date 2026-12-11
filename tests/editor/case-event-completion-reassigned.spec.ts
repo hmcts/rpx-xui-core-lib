@@ -29,7 +29,7 @@ describe('Case event task reassignment', () => {
     return { component, sessionStorageService, caseworkerService, judicialworkerService, caseworkerStream, judicialworkerStream };
   };
 
-  it.each(['staff-error', 'judicial-error', 'both-error'])('renders a usable reassignment panel after %s', async failure => {
+  it.each(['staff-error', 'judicial-error', 'both-error', 'no-caseworker'])('renders a usable reassignment panel after %s', async failure => {
     const h = makeComponent();
     h.sessionStorageService.getItem.mockReturnValue(JSON.stringify({ client_context: { user_task: { task_data: { id: 'task-1' } } } }));
     await TestBed.configureTestingModule({
@@ -45,16 +45,21 @@ describe('Case event task reassignment', () => {
     const fixture = TestBed.createComponent(CaseEventCompletionTaskReassignedComponent);
     fixture.componentRef.setInput('context', h.component.context);
     fixture.detectChanges();
-    if (failure === 'judicial-error') h.caseworkerStream.next(null);
+    if (failure === 'judicial-error' || failure === 'no-caseworker') h.caseworkerStream.next(null);
     else h.caseworkerStream.error(new Error('Synthetic staff lookup failure'));
-    if (failure === 'staff-error') h.judicialworkerStream.next([{ sidam_id: 'user-1', full_name: 'Judge Example' }]);
+    if (failure === 'staff-error' || failure === 'no-caseworker') h.judicialworkerStream.next([{ sidam_id: 'user-1', full_name: 'Judge Example' }]);
     else h.judicialworkerStream.error(new Error('Synthetic judicial lookup failure'));
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('[role="alert"]')).not.toBeNull();
-    expect(root.textContent).toContain(failure === 'staff-error' ? 'Judge Example' : 'another user');
+    expect(root.querySelector('.govuk-heading-m')?.textContent?.trim()).toBe('Task reassigned');
+    expect(root.textContent).toContain(failure === 'staff-error' || failure === 'no-caseworker' ? 'Judge Example' : 'another user');
+    if (failure === 'staff-error') {
+      expect(h.caseworkerService.getUserByIdamId).toHaveBeenCalledExactlyOnceWith('user-1');
+      expect(h.judicialworkerService.getJudicialworkers).toHaveBeenCalledExactlyOnceWith(['user-1'], 'DIVORCE');
+    }
     let preventedByComponent = false;
     root.addEventListener('click', event => {
       preventedByComponent = event.defaultPrevented;
@@ -100,6 +105,18 @@ describe('Case event task reassignment', () => {
     expect(h.judicialworkerService.getJudicialworkers).toHaveBeenCalledWith(['user-1'], 'DIVORCE');
     h.judicialworkerStream.next([{ sidam_id: 'user-1', full_name: 'Judge Example' }]);
     expect(h.component.assignedUserName).toBe('Judge Example');
+
+    h.component.ngOnDestroy();
+    expect(h.caseworkerStream.observed).toBe(false);
+    expect(h.judicialworkerStream.observed).toBe(false);
+  });
+
+  it('unsubscribes both lookup streams on destroy', () => {
+    const h = makeComponent();
+    h.component.ngOnInit();
+    h.caseworkerStream.next(null);
+    expect(h.caseworkerStream.observed).toBe(true);
+    expect(h.judicialworkerStream.observed).toBe(true);
 
     h.component.ngOnDestroy();
     expect(h.caseworkerStream.observed).toBe(false);

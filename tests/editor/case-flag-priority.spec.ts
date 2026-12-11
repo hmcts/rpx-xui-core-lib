@@ -25,6 +25,10 @@ function flagValue(details: unknown[]): FlagsWithFormGroupPath {
   return { flags: { details } } as unknown as FlagsWithFormGroupPath;
 }
 
+function partyFlags(name: string, details?: FlagDetail[]): FlagsWithFormGroupPath {
+  return { flags: { partyName: name, details } } as unknown as FlagsWithFormGroupPath;
+}
+
 describe('Case flag priority migration contract', () => {
   it('recognises only the configured PVP code and active status', () => {
     expect(isPvpFlag(flag())).toBe(true);
@@ -67,6 +71,52 @@ describe('Case flag priority migration contract', () => {
     expect(result[2].flags.details).toBeUndefined();
     expect(activeParty.flags.details).toBe(originalDetails);
     expect(prioritisePvpParties()).toEqual([]);
+  });
+
+  it('keeps stable order within the active-PVP and non-PVP party groups', () => {
+    const result = prioritisePvpParties([
+      partyFlags('PartyA', [flag()]),
+      partyFlags('PartyB', [flag({ flagCode: 'OTHER' })]),
+      partyFlags('PartyC', [flag()]),
+      partyFlags('PartyD', [flag({ flagCode: 'OTHER' })])
+    ]);
+    expect(result.map(party => party.flags.partyName)).toEqual(['PartyA', 'PartyC', 'PartyB', 'PartyD']);
+  });
+
+  it('preserves a single party when it has no flags', () => {
+    const input = [partyFlags('PartyA', [])];
+    const result = prioritisePvpParties(input);
+    expect(result.map(party => party.flags.partyName)).toEqual(['PartyA']);
+    expect(result[0].flags.details).toEqual([]);
+  });
+
+  it('preserves party order when multiple parties have no flags', () => {
+    const result = prioritisePvpParties([
+      partyFlags('PartyA', []), partyFlags('PartyB'), partyFlags('PartyC', [])
+    ]);
+    expect(result.map(party => party.flags.partyName)).toEqual(['PartyA', 'PartyB', 'PartyC']);
+    expect(result.map(party => party.flags.details)).toEqual([[], undefined, []]);
+  });
+
+  it('sorts each party flags by date without changing party order', () => {
+    const result = prioritisePvpParties([
+      partyFlags('PartyA', [
+        flag({ flagCode: 'OTHER', dateTimeCreated: '2022-01-01T00:00:00Z' }),
+        flag({ flagCode: 'OTHER', dateTimeCreated: '2024-01-01T00:00:00Z' })
+      ]),
+      partyFlags('PartyB', [flag({ flagCode: 'OTHER' })]),
+      partyFlags('PartyC', [
+        flag({ flagCode: 'OTHER', dateTimeCreated: '2021-01-01T00:00:00Z' }),
+        flag({ flagCode: 'OTHER', dateTimeCreated: '2023-01-01T00:00:00Z' })
+      ])
+    ]);
+    expect(result.map(party => party.flags.partyName)).toEqual(['PartyA', 'PartyB', 'PartyC']);
+    expect(result[0].flags.details?.map(item => item.dateTimeCreated)).toEqual([
+      '2024-01-01T00:00:00Z', '2022-01-01T00:00:00Z'
+    ]);
+    expect(result[2].flags.details?.map(item => item.dateTimeCreated)).toEqual([
+      '2023-01-01T00:00:00Z', '2021-01-01T00:00:00Z'
+    ]);
   });
 
   it('finds direct flags fields and excludes flag launchers and empty fields', () => {

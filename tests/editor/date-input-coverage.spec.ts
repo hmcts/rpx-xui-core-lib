@@ -85,4 +85,17 @@ describe('Editor date input legacy contracts', () => {
     component.ngOnDestroy();
     expect(component.validate(new FormControl('invalid'))).toBeUndefined();
   });
+
+  it('Toolkit date input produces stable field part ids for date and non-date parent ids', () => {
+    const component = new DateInputComponent();
+    component.id = 'startDate';
+    expect([component.dayId(), component.monthId(), component.yearId()]).toEqual([
+      'startDate-day', 'startDate-month', 'startDate-year'
+    ]);
+
+    component.id = 'start';
+    expect([component.dayId(), component.monthId(), component.yearId()]).toEqual([
+      'start-day', 'start-month', 'start-year'
+    ]);
+  });
 });

@@ -60,12 +60,18 @@ test('a failed lookup clears results and a later input still works', async t => 
   const { component, requests } = setup(t);
   component.findPersonControl.setValue('alice');
   await wait();
-  requests[0].error(new Error('synthetic lookup failure'));
-  assert.deepEqual(component.filteredOptions, []);
+  requests[0].next([{ id: 'old', name: 'Alice', domain: PersonRole.ADMIN }]);
+  assert.deepEqual(component.filteredOptions.map(person => person.id), ['old']);
+
   component.findPersonControl.setValue('bob');
   await wait();
   assert.equal(requests.length, 2);
-  requests[1].next([{ id: 'new', name: 'Bob', domain: PersonRole.ADMIN }]);
+  requests[1].error(new Error('synthetic lookup failure'));
+  assert.deepEqual(component.filteredOptions, []);
+  component.findPersonControl.setValue('carol');
+  await wait();
+  assert.equal(requests.length, 3);
+  requests[2].next([{ id: 'new', name: 'Carol', domain: PersonRole.ADMIN }]);
   assert.deepEqual(component.filteredOptions.map(person => person.id), ['new']);
 });
 

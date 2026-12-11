@@ -158,6 +158,21 @@ test('moves the selected document to its destination folder after the reader rel
   await expect(winesFolder.getByRole('button', movedDocument)).toBeVisible();
 });
 
+test('renders actionable move errors in the case-file error summary', async ({ page }) => {
+  await openDocumentActions(page, 'Lager encyclopedia\\.pdf', '&case-file=move-conflict');
+  await page.getByText('Change folder', { exact: true }).click();
+
+  const dialog = page.locator('mat-dialog-container');
+  await dialog.getByText('Wines', { exact: true }).click();
+  await dialog.getByRole('button', { name: 'Save' }).click();
+
+  const errors = page.locator('#case-file-view-field-errors');
+  await expect(errors.getByRole('alert')).toContainText('There is a problem');
+  await expect(errors).toContainText('This case changed since you opened it. Refresh and try again.');
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem('core-file-view-moves') ?? '[]')))
+    .toEqual([]);
+});
+
 test('hides Change folder for a read-only document', async ({ page }) => {
   await openDocumentActions(page, 'Lager encyclopedia\\.pdf', '&read-only');
 
