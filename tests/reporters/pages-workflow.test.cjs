@@ -11,6 +11,7 @@ const ciWorkflow = yaml.load(readFileSync(join(__dirname, '../../.github/workflo
 const reconcile = workflow.jobs.publish.steps.find((step) => step.id === 'report');
 const stagePages = workflow.jobs.publish.steps.find((step) => step.name === 'Stage bounded Pages report view');
 const pagesUpload = workflow.jobs.publish.steps.find((step) => step.name === 'Upload report site');
+const pagesDeploy = workflow.jobs.publish.steps.find((step) => step.name === 'Deploy report site');
 const wait = workflow.jobs.publish.steps.find((step) => step.name === 'Wait for Pages artifact visibility');
 const ciSteps = ciWorkflow.jobs.build.steps;
 
@@ -24,6 +25,15 @@ test('Pages publisher is limited to master and excludes cancelled source runs', 
   assert.match(stagePages.run, /--max-runs 20 --max-bytes 786432000/);
   assert.equal(pagesUpload.with.path, 'odhin-pages', 'Pages deploys the bounded snapshot, not the full archive branch');
   assert.ok(workflow.jobs.publish['timeout-minutes'] >= 60, 'catch-up may need to reconcile several lost pending runs');
+});
+
+test('Pages deployment has enough time to finish syncing the report site', () => {
+  assert.ok(pagesDeploy, 'Pages workflow needs a deployment step');
+  assert.ok(pagesDeploy.with, 'Pages deployment needs explicit inputs');
+  assert.equal(pagesDeploy.with.timeout, 1_800_000,
+    'the deploy action timeout is independent of the workflow job timeout');
+  assert.ok(pagesDeploy.with.timeout < workflow.jobs.publish['timeout-minutes'] * 60_000,
+    'the job timeout must leave room to report a deployment failure');
 });
 
 test('Pages job summary links to the consolidated report index once', () => {
