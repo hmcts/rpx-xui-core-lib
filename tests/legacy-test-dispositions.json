@@ -91,7 +91,10 @@
           "path": "e2e/src/coverage.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "5548a56bc08221876b55876667f3d236b1c7a89403f09cf4a2aebe5584acd562",
-          "caseInventory": { "active": 22, "skipped": 0 },
+          "caseInventory": {
+            "active": 22,
+            "skipped": 0
+          },
           "rationale": "All 22 active scenarios are individually reconciled in commonlib-coverage-spec-parity with full rendered Core browser equivalents; synthetic-host and consumer acceptance remain separate gates."
         },
         {
@@ -257,7 +260,7 @@
             "suspend emits the exact user once on Space",
             "reinvite emits the exact user once on Space"
           ],
-          "rationale": "The Common user-management journeys are partially mapped in common-user-management-e2e-parity. Exact 51-result pagination bounds and Previous transitions, pending-invitation resend warnings, and repeated native action emissions are covered; selection routes and permission/action-visibility differences remain explicit gaps."
+          "rationale": "The Common user-management journeys are mapped to cited Core browser evidence in common-user-management-e2e-parity. Pagination and Previous bounds, selected-user route results, granted-permission display, combined edit/suspend visibility, pending-invitation guidance, and repeated action emissions have source-linked assertions; owner and real-consumer acceptance remain pending."
         },
         {
           "path": "e2e/src/validator-contracts.spec.ts",
@@ -8052,7 +8055,7 @@
     {
       "id": "node-login-state-persistence-boundary",
       "family": "node",
-      "contract": "OAuth2 and OIDC login preserve saved state and forward only single-string login_hint values; the upstream no-sessionKey case is a weak Passport-call smoke check.",
+      "contract": "OAuth2 and OIDC login persist state before starting Passport and preserve single-string login_hint behavior; failed state persistence stops authentication, while the upstream no-sessionKey case remains a weak Passport-call smoke check.",
       "legacy": [
         {
           "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
@@ -8125,13 +8128,21 @@
         {
           "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler waits for session persistence and sends the exact saved state"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts loginHandler stops OAuth authentication when session state persistence fails"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication when session state persistence fails"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/node/server/auth"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. Core-only safe error handling is additional security coverage, not source-equivalent behavior. Live IdAM and real session-store acceptance remain open.",
+      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. New Core-only failure-path cases prove Passport does not start when state persistence fails and the OIDC public error remains sanitized; these are additional security regression checks, not upstream parity evidence. Live IdAM and real session-store acceptance remain open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/oauth2.class.spec.ts",
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
@@ -16845,13 +16856,17 @@
           "caseMappings": [
             {
               "sourceScenario": "remaining terms states expose the selected content in the browser accessibility tree",
-              "coreIds": ["terms display renders sanitized HTML and excludes unsafe attributes"],
+              "coreIds": [
+                "terms display renders sanitized HTML and excludes unsafe attributes"
+              ],
               "status": "partial",
               "note": "Core asserts that the selected HTML terms heading is inside the rendered terms component and runs full-page default Axe. The source also requires WAVE-like and screen-reader-like audit outcomes."
             },
             {
               "sourceScenario": "form-group wrapper exposes its group name, descriptions and keyboard target",
-              "coreIds": ["GOV.UK form-group wrapper exposes its group and described-by contract"],
+              "coreIds": [
+                "GOV.UK form-group wrapper exposes its group and described-by contract"
+              ],
               "status": "partial",
               "note": "Core checks the accessible name and description, focus, Space activation and full-page default Axe; the source's additional WAVE-like and screen-reader-like results are not reproduced."
             },
@@ -16866,7 +16881,9 @@
             },
             {
               "sourceScenario": "validator states retain semantic headings and keyboard-accessible transitions",
-              "coreIds": ["validator states retain semantic headings and keyboard-accessible transitions"],
+              "coreIds": [
+                "validator states retain semantic headings and keyboard-accessible transitions"
+              ],
               "status": "partial",
               "note": "Core checks the three semantic headings, date invalid-to-valid keyboard transition and full-page default Axe. The source's WAVE-like and screen-reader-like outcomes are not reproduced."
             },
@@ -16883,13 +16900,69 @@
         }
       ],
       "core": [
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "terms display renders sanitized HTML and excludes unsafe attributes", "feature": "terms-display", "file": "tests/browser/terms-display/terms-display.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "GOV.UK form-group wrapper exposes its group and described-by contract", "feature": "ui-primitives", "file": "tests/browser/primitives/primitives.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "SearchWorkType waits for the minimum term and prevents numeric input", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "work-type empty results recover to a new keyboard selection", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "validator states retain semantic headings and keyboard-accessible transitions", "feature": "validation", "file": "tests/browser/validation/accessibility.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "session dialog is modal and keeps keyboard focus away from background", "feature": "session-dialog", "file": "tests/browser/session-dialog/session-dialog.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "session dialog passes serious accessibility checks", "feature": "session-dialog", "file": "tests/browser/session-dialog/session-dialog.spec.mjs"}}
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "terms display renders sanitized HTML and excludes unsafe attributes",
+            "feature": "terms-display",
+            "file": "tests/browser/terms-display/terms-display.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "work-type empty results recover to a new keyboard selection",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "validator states retain semantic headings and keyboard-accessible transitions",
+            "feature": "validation",
+            "file": "tests/browser/validation/accessibility.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session dialog is modal and keeps keyboard focus away from background",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session dialog passes serious accessibility checks",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/terms/display",
@@ -16950,49 +17023,65 @@
           "caseMappings": [
             {
               "sourceScenario": "renders the page wrapper content and follows its back link",
-              "coreIds": ["page wrapper renders its translated shell and projected content"],
+              "coreIds": [
+                "page wrapper renders its translated shell and projected content"
+              ],
               "status": "full",
               "note": "Core verifies the rendered title, caption, projected content, back-link target and navigation after activation."
             },
             {
               "sourceScenario": "removes the page wrapper heading, caption and back link when inputs are cleared",
-              "coreIds": ["page wrapper omits unset shell elements and passes a scoped accessibility scan"],
+              "coreIds": [
+                "page wrapper omits unset shell elements and passes a scoped accessibility scan"
+              ],
               "status": "full",
               "note": "Core checks that the heading, caption and back link are absent while projected content remains."
             },
             {
               "sourceScenario": "selects each radio option and updates the parent form value",
-              "coreIds": ["standalone radios update the parent form value"],
+              "coreIds": [
+                "standalone radios update the parent form value"
+              ],
               "status": "full",
               "note": "The Core browser journey checks the initially selected first route and the parent value after selecting the second route."
             },
             {
               "sourceScenario": "renders and clears the radio group error with its fieldset association",
-              "coreIds": ["radio errors use the fieldset association and clear with the error state"],
+              "coreIds": [
+                "radio errors use the fieldset association and clear with the error state"
+              ],
               "status": "full",
               "note": "The Core browser journey checks error class, message and fieldset described-by association on display and clear."
             },
             {
               "sourceScenario": "renders the standalone checkbox label and returns its parent value to false with Space",
-              "coreIds": ["standalone checkbox exposes optional label and hint and returns false with Space"],
+              "coreIds": [
+                "standalone checkbox exposes optional label and hint and returns false with Space"
+              ],
               "status": "full",
               "note": "The Core browser journey checks the input id, visible label, optional marker, hint, parent value and Space uncheck."
             },
             {
               "sourceScenario": "preserves disabled checkbox and radio values and allows edits after re-enabling",
-              "coreIds": ["disabled checkbox and radio values persist and controls remain editable after re-enabling"],
+              "coreIds": [
+                "disabled checkbox and radio values persist and controls remain editable after re-enabling"
+              ],
               "status": "full",
               "note": "The Core browser journey checks both controls disabled, selected values retained, enabled again, then keyboard-editable."
             },
             {
               "sourceScenario": "renders the organisation accessibility statement with service links and contact details",
-              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "coreIds": [
+                "accessibility statement selects the application context and exposes service links"
+              ],
               "status": "full",
               "note": "Core checks the organisation heading and service link, email mailto target, Adoption heading and the source staff-guidance paragraph count."
             },
             {
               "sourceScenario": "renders the Manage Cases accessibility variant with the staff guidance",
-              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "coreIds": [
+                "accessibility statement selects the application context and exposes service links"
+              ],
               "status": "full",
               "note": "Core checks the Manage Cases heading and AbilityNet link, both staff-guidance paragraphs, and the EASS link target."
             }
@@ -17000,13 +17089,69 @@
         }
       ],
       "core": [
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper renders its translated shell and projected content", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper omits unset shell elements and passes a scoped accessibility scan", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone radios update the parent form value", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "radio errors use the fieldset association and clear with the error state", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone checkbox exposes optional label and hint and returns false with Space", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "accessibility statement selects the application context and exposes service links", "feature": "accessibility", "file": "tests/browser/accessibility/accessibility.spec.mjs"}}
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "page wrapper renders its translated shell and projected content",
+            "feature": "page-wrapper",
+            "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "page wrapper omits unset shell elements and passes a scoped accessibility scan",
+            "feature": "page-wrapper",
+            "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "standalone radios update the parent form value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "radio errors use the fieldset association and clear with the error state",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "standalone checkbox exposes optional label and hint and returns false with Space",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accessibility statement selects the application context and exposes service links",
+            "feature": "accessibility",
+            "file": "tests/browser/accessibility/accessibility.spec.mjs"
+          }
+        }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/page-wrapper",
@@ -21848,7 +21993,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The route-less anchor-to-button change is an intentional markup/accessibility redesign; CommonLib owner acceptance and real consumer wiring remain pending. The broader e2e/src/user-management.spec.ts journey is only partly mapped in common-user-management-e2e-parity; selected-user route outcomes and the permission/action-visibility scenario remain unresolved there."
+        "The route-less anchor-to-button change is an intentional markup/accessibility redesign; CommonLib owner acceptance and real consumer wiring remain pending. The broader e2e/src/user-management.spec.ts journey is mapped to source-linked Core gallery cases in common-user-management-e2e-parity; consumer route wiring and owner acceptance remain open."
       ]
     },
     {
@@ -32945,7 +33090,7 @@
     {
       "id": "common-user-management-e2e-parity",
       "family": "common",
-      "contract": "The user-management gallery preserves the 51-result page bounds and Previous transition, routes first and 51st user selections with the exact selected record, restores details on direct route entry, announces pending-invitation resend restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
+      "contract": "The user-management gallery preserves 51-result page bounds and Previous transitions, routes first and 51st selections with exact records, restores direct detail routes, renders only granted permissions, hides edit and suspend actions together when the caller disables them, announces pending-invitation restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
       "legacy": [
         {
           "path": "e2e/src/user-management.spec.ts",
@@ -33050,6 +33195,14 @@
         {
           "lane": "unit",
           "id": "user details emits the original user for suspend and reinvite actions"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "details show only granted permissions and respect action visibility inputs",
+            "file": "tests/browser/user-details/user-details.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -33057,7 +33210,7 @@
         "@hmcts/rpx-xui-core-lib/ui/user-details"
       ],
       "disposition": "redesign",
-      "rationale": "The focused journeys use the actual public Core user-list and user-details components in the browser gallery. They assert both source list-to-detail routes with the complete selected record, restore the selected record on direct route entry, verify the source 51-record range and page sequence, check exact pending-invitation guidance, and cover repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. The permission/action-visibility redesign scenario remains separately unmapped.",
+      "rationale": "The focused journeys use the public Core user-list and user-details components in the browser gallery. They assert the source list-to-detail routes with complete selected records, restore direct detail routes, verify 51-result pagination, render only granted permissions, hide edit and suspend actions together when their caller-controlled inputs are disabled, check pending-invitation guidance, and cover repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. The route-less anchor-to-button redesign and consumer wiring remain open pending CommonLib owner acceptance; gallery evidence does not establish a live application integration.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/user-management.spec.ts",
         "apps/test-host/user-list.ts",
@@ -33077,7 +33230,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source permission/action-visibility case expects only granted roles and hides all account actions together; Core exposes configured access types and separate action inputs. Record the supported behavior and owner acceptance before claiming parity for that redesign boundary.",
+        "CommonLib owner acceptance of the route-less anchor-to-button redesign and consumer acceptance of the separate Core permission/action inputs remain pending; gallery behavior does not prove application-level wiring.",
         "Synthetic gallery proof does not establish consuming-application imports, backend persistence, deployed journeys or human acceptance."
       ],
       "scenarioMappings": [
@@ -33101,6 +33254,18 @@
               "projectName": "chromium",
               "title": "selecting the first user navigates to and renders that user’s details",
               "file": "tests/browser/user-list/user-list.spec.mjs"
+            }
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "details show only granted permissions and respect action visibility inputs",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "details show only granted permissions and respect action visibility inputs",
+              "file": "tests/browser/user-details/user-details.spec.mjs"
             }
           },
           "status": "mapped"
@@ -34562,15 +34727,6 @@
                   }
                 },
                 {
-                  "lane": "browser",
-                  "id": {
-                    "projectName": "chromium",
-                    "title": "reference writers submit UK and global addresses together through real complex child controls",
-                    "feature": "reference-writers",
-                    "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
-                  }
-                },
-                {
                   "lane": "editorUnit",
                   "id": "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
                 },
@@ -34580,11 +34736,12 @@
                 }
               ],
               "coveredAssertions": [
-                "The Core rendered writer submits the UK postcode-selected address and a manually entered AddressGlobalUK in the same form, preserving both serialized values and an unrelated sibling."
+                "The Core browser writer exercises a rendered AddressUK child through manual entry and postcode lookup, and checks serialized case values.",
+                "The new Core rendered contract dispatches AddressGlobalUK through FieldWriteComponent and serializes AddressLine1, PostTown and Country without a postcode lookup."
               ],
               "unprovenAssertions": [
-                "Core uses a synthetic address lookup service and does not reproduce the Toolkit endpoint, consumer configuration, or exact shared address-document route wiring.",
-                "The Core rendered assertion does not verify the source's exact empty-string AddressLine2, AddressLine3, County, and PostCode values for AddressGlobalUK."
+                "The source combines both address variants in one page journey; Core splits them across the browser and TestBed host.",
+                "The source's exact shared address-document host configuration and route wiring are not reproduced in Core."
               ]
             },
             {
@@ -34751,22 +34908,13 @@
                     "feature": "reference-writers",
                     "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
                   }
-                },
-                {
-                  "lane": "browser",
-                  "id": {
-                    "projectName": "chromium",
-                    "title": "reference writers recover from invalid and empty postcode searches before submitting a valid address",
-                    "feature": "reference-writers",
-                    "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
-                  }
                 }
               ],
               "coveredAssertions": [
-                "The rendered Core case-field writer rejects blank and malformed postcodes without a lookup, displays the empty-result state, then clears the error and submits a later selected address with its sibling preserved."
+                "Core required coverage checks blank and malformed postcodes, empty-result non-selection, postcode lookup recovery, successful address selection and real AddressUK writer serialization."
               ],
               "unprovenAssertions": [
-                "The rendered lookup uses a synthetic local service response rather than the Toolkit endpoint and consumer configuration.",
+                "The Core browser address page is the UI address component; the malformed and valid case-writer behaviors use separate editor tests rather than reproducing this exact combined sequence with the Toolkit case field writer.",
                 "The source has no scenario that cancels or aborts an address lookup. Core cancellation and stale-response protections are additional contracts, not source parity claims."
               ]
             }
@@ -34779,24 +34927,6 @@
           "id": {
             "projectName": "chromium",
             "title": "reference writers preserve manual and looked-up address values through the real complex child controls",
-            "feature": "reference-writers",
-            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "reference writers submit UK and global addresses together through real complex child controls",
-            "feature": "reference-writers",
-            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "reference writers recover from invalid and empty postcode searches before submitting a valid address",
             "feature": "reference-writers",
             "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
           }

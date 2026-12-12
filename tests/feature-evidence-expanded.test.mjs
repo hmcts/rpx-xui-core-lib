@@ -146,7 +146,10 @@ test('CommonLib user-management e2e crosswalk retains exact cases and owner-gate
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
   assert.ok(!group?.gaps.some(gap => /51st user and navigating/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /permission\/action-visibility/.test(gap)));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'details show only granted permissions and respect action visibility inputs'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'details show only granted permissions and respect action visibility inputs'
+    && item.core.id.title === 'details show only granted permissions and respect action visibility inputs'
+    && item.status === 'mapped'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'user list pages to the fifty-first user with exact bounds'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the fifty-first user navigates to and renders that user’s details'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the first user navigates to and renders that user’s details'));
@@ -692,7 +695,7 @@ test('Toolkit profile and staff-search configuration crosswalk maps the pinned s
 });
 
 test('all migrated Node server cases have named feature groups', () => {
-  assert.equal(inventory.nodeServerUnit.required.length, 252);
+  assert.equal(inventory.nodeServerUnit.required.length, 254);
   assert.equal(mapping.suiteGroups.filter(group => group.lane === 'nodeServerUnit').length, 10);
   const html = renderMatrix('verified', mapping, {}, inventory);
   for (const feature of ['Node logger namespaces', 'Node HTTP session middleware', 'Node content security policy', 'Node authentication strategy', 'Node login handler failure completion', 'Node OIDC authentication', 'Node token refresh integration',
@@ -700,10 +703,10 @@ test('all migrated Node server cases have named feature groups', () => {
     assert.ok(html.includes(feature));
   }
   assert.match(html, /<th scope="col">nodeServerUnit<\/th>/);
-  assert.match(html, /61 required cases passed/);
+  assert.match(html, /62 required cases passed/);
   assert.match(html, /21 required cases passed/);
   const auth = parse(html).querySelectorAll('tbody tr').find(row => row.querySelector('th')?.text === 'Node authentication strategy');
-  assert.match(auth.text, /30 required cases passed/);
+  assert.match(auth.text, /31 required cases passed/);
 });
 
 
