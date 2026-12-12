@@ -21,12 +21,12 @@ test('rejects an incomplete aggregate and an empty group inventory', () => {
   assert.throws(() => assertFeatureDrilldowns(rows(),2,4), /every rendered/);
   assert.throws(() => assertFeatureDrilldowns([],0,0), /feature group/);
 });
-test('clicks every real toggle in order without force and reads the summary once', async () => {
-  const clicks=[];let counts=0;let reads=0;let inFlight=0;let maximumInFlight=0;
+test('clicks each real toggle in order, inspects and collapses its row, then leaves the first row open', async () => {
+  const clicks=[];const expanded=new Set();let counts=0;let reads=0;let inFlight=0;let maximumInFlight=0;
   const page={locator:selector=>{
-    if(selector==='#odhin-feature-summary .feature-toggle')return{count:async()=>{counts++;return 2;},nth:index=>({click:async options=>{assert.equal(options,undefined);inFlight++;maximumInFlight=Math.max(maximumInFlight,inFlight);await Promise.resolve();clicks.push(index);inFlight--;}})};
-    assert.equal(selector,'#odhin-feature-summary tbody > tr.feature-tests');return{evaluateAll:async callback=>{assert.equal(typeof callback,'function');reads++;return rows();}};
+    if(selector==='#odhin-feature-summary .feature-toggle')return{count:async()=>{counts++;return 2;},nth:index=>({click:async options=>{assert.equal(options,undefined);inFlight++;maximumInFlight=Math.max(maximumInFlight,inFlight);await Promise.resolve();if(expanded.has(index))expanded.delete(index);else expanded.add(index);clicks.push(index);inFlight--;}})};
+    const match=selector.match(/^#feature-tests-(\d)$/);assert.ok(match,`unexpected row selector ${selector}`);const index=Number(match[1]);return{evaluate:async callback=>{assert.equal(typeof callback,'function');reads++;return {...rows()[index],visible:expanded.has(index)};}};
   }};
   await verifyFeatureDrilldowns(page,3);
-  assert.deepEqual(clicks,[0,1]);assert.equal(counts,1);assert.equal(reads,1);assert.equal(maximumInFlight,1);assert.equal(inFlight,0);
+  assert.deepEqual(clicks,[0,0,1,1,0]);assert.deepEqual([...expanded],[0]);assert.equal(counts,1);assert.equal(reads,2);assert.equal(maximumInFlight,1);assert.equal(inFlight,0);
 });
