@@ -167,32 +167,69 @@ test('CommonLib user-management e2e crosswalk retains exact cases and owner-gate
   assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native reinvite actions emit once each without suspending a user'));
 });
 
-test('CommonLib selected-case crosswalk binds pinned cases to eligibility and rendered action evidence', () => {
+test('CommonLib selected-case crosswalk maps all 23 pinned scenarios to registered Core evidence', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const path = 'projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts';
+  const sourceCommit = '880125eec3a561ba5e4938a4fed8a6077688fb0e';
+  const hash = '099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9';
+  const sourceCases = [
+    'should create',
+    'should see page elements',
+    'should track by user id',
+    'should deselect',
+    'remove case is toggled off',
+    'case cannot be removed',
+    'case can be removed',
+    'case cannot be cancelled',
+    'case can be cancelled',
+    'checking for isToBeRemoved',
+    'should display Remove link to already shared user',
+    'should display Cancel link to pending unshare user',
+    'should call onCancel when when html link cancel clicked',
+    'should display Cancel link to pending share user',
+    'should call onRemove when when html link Remove clicked',
+    'should display label to be added for pending share user',
+    'should display label to be Removed for pending unshare user',
+    'should show "All users with access to this case" when a user is added to the case',
+    'should show "No users currently have access to this case" when no user is assigned to the case',
+    'should show "No users currently have access to this case" when all users are to be removed',
+    'should return a combined and sorted array',
+    'should set the correct id when pending',
+    'should set the correct id when not pending'
+  ];
   const group = ledger.groups.find(item => item.id === 'common-selected-case-scenario-parity');
   const source = ledger.sources.common.testFiles.find(item => item.path === path);
-  const hash = '099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9';
-  const removal = 'selected case removal uses the requested case and IDAM identity and respects pending unshares';
-  const cancellation = 'selected case cancellation requires the matching IDAM user in that case pending changes';
+  const mappings = group?.scenarioMappings ?? [];
+  const featureContracts = featureMap.features.flatMap(feature => Object.entries(feature.contracts ?? {}).flatMap(([lane, ids]) =>
+    (ids ?? []).map(id => ({ lane, id: typeof id === 'object' ? id : { title: id } }))));
 
   assert.equal(source?.sourceSpecSha256, hash);
   assert.deepEqual(source?.caseInventory, { active: 23, skipped: 0 });
   assert.equal(group?.legacy[0]?.sourceSpecSha256, hash);
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 23, skipped: 0 });
-  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === removal));
-  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === cancellation));
-  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'a user with a pending unshare cannot be removed again'
-    && item.core.id === removal && item.status === 'mapped'));
-  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'canCancel permits cancellation for a pending share'
-    && item.core.id === cancellation && item.status === 'mapped'));
-  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'case removal is cancelled and the existing user remains available'
-    && item.core.id.title === 'selected case removal can be cancelled and reflected in confirmation'
-    && item.status === 'partial-subscenario'));
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceCases);
+  assert.equal(mappings.length, 23);
+  assert.deepEqual(mappings.map(item => item.legacy), sourceCases);
+  assert.ok(mappings.every(item => item.sourcePath === path && item.sourceCommit === sourceCommit && item.status === 'mapped'));
+  assert.equal(mappings.find(item => item.legacy === 'case cannot be cancelled')?.core.id,
+    'selected case canCancel allows cancelling a pending unshare');
+  assert.match(mappings.find(item => item.legacy === 'case cannot be cancelled')?.note ?? '',
+    /test title says cannot be cancelled.*assertion expects true for a pending unshare/i);
+  assert.equal(mappings.find(item => item.legacy === 'case can be cancelled')?.core.id,
+    'selected case canCancel allows cancelling a pending share');
+  for (const mapping of mappings) {
+    const { lane, id } = mapping.core;
+    assert.ok(group.core.some(item => item.lane === lane && item.id === id),
+      `Core evidence is included in the group: ${mapping.legacy}`);
+    assert.ok(contracts[lane]?.required?.includes(id), `Core evidence is required: ${mapping.legacy}`);
+    assert.ok(featureContracts.some(item => item.lane === lane && item.id.title === id),
+      `Core evidence is in the feature map: ${mapping.legacy}`);
+  }
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.ok(group?.gaps.some(gap => /23 active cases.*does not claim complete case-by-case parity/i.test(gap)));
-  assert.ok(group?.gaps.some(gap => /Backend persistence, consumer wiring, and human acceptance remain open/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Synthetic Core tests do not establish consumer imports\/provider wiring, backend persistence, deployed journeys or human accessibility acceptance/i.test(gap)));
 });
 
 test('CommonLib Advanced Filter source cases map to exact required browser IDs with session work kept separate', () => {
