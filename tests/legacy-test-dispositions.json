@@ -1480,7 +1480,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Six stable day/month/year ID assertions are individually mapped to a required Core contract. The other 18 active assertions in this file remain outside this bounded parity slice and are not claimed equivalent.",
+          "rationale": "All 24 active assertions are accounted for across the six-ID helper group and the DateInput component parity group. Fifteen of the 18 non-ID assertions map to required Core contracts; three null display-value assertions remain partial because Core change handlers do not assign display fields and empty browser input is not null.",
           "sourceSpecSha256": "ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47",
           "caseInventory": {
             "active": 24,
@@ -1998,7 +1998,7 @@
             "active": 16,
             "skipped": 0
           },
-          "rationale": "Three source assertions now have explicit Core mappings for parent-case navigation after submission, validation when case_fields is null, and validation when eventTrigger is null. Other source assertions are cross-referenced in existing Core groups or remain incomplete; this row does not claim full spec parity."
+          "rationale": "Fourteen of 16 active assertions map to required Core contracts; the linked-cases test is vacuous/duplicative and global spinner cleanup is an owner-gated redesign."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
@@ -23739,57 +23739,75 @@
             },
             {
               "sourceScenario": "should map flag details to display model",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists"
+              ],
+              "status": "mapped",
+              "note": "Core checks the party, flag detail, path, field ID, visibility and case role when no persisted status overrides the selected detail."
             },
             {
               "sourceScenario": "should map all parties and their flags to a single array for display purposes, excluding \"Inactive\" and \"Not approved\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+              ],
+              "status": "mapped",
+              "note": "Core flattens Applicant and Respondent details in source order, restores persisted values and excludes Inactive and Not approved statuses."
             },
             {
               "sourceScenario": "should map a flag instance for display, where the parent Flags object is a sub-field of a Complex type",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+              ],
+              "status": "mapped",
+              "note": "Core resolves the Complex sub-field path and checks the mapped party, role, visibility, source field, flag detail and persisted text."
             },
             {
               "sourceScenario": "should not cache any changes to the comments and description fields (English and Welsh) if the user starts over",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores persisted bilingual comments and descriptions for root flags when starting over"
+              ],
+              "status": "mapped",
+              "note": "Core restores all four persisted text fields for a root Flags field."
             },
             {
               "sourceScenario": "should not cache changes to comments and description fields where flag is within a Complex type, if the user starts over",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+              ],
+              "status": "mapped",
+              "note": "Core restores all four persisted text fields from the matching flag inside a Complex sub-field."
             },
             {
               "sourceScenario": "should emit to parent with the selected party and flag details if the validation succeeds",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core emits the selected party and flag detail in the parent state when selection validates."
             },
             {
               "sourceScenario": "should fail validation and emit to parent if no flag is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core emits a null selected flag and the context-specific validation error when selection is absent."
             },
             {
               "sourceScenario": "should show the right validation message based on displayContextParameter",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the internal and external selection error messages."
             },
             {
               "sourceScenario": "should set Manage Case Flags component title correctly",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the manage and support title for each display context."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
@@ -23811,33 +23829,43 @@
             },
             {
               "sourceScenario": "should return the correct flag ID when all properties are present",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing"
+              ],
+              "status": "mapped",
+              "note": "Core returns the exact nested flag ID when all identity fields are present."
             },
             {
               "sourceScenario": "should return an empty string when any property is missing",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing"
+              ],
+              "status": "mapped",
+              "note": "Core returns an empty ID for absent display, detail or ID fields."
             },
             {
               "sourceScenario": "should call reapplyCachedControls when cached control flag ID matches form group selected control flag ID",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+              ],
+              "status": "mapped",
+              "note": "Core restores the cached controls and advances when the selected flag identity is unchanged."
             },
             {
               "sourceScenario": "should not call reapplyCachedControls when cached control flag ID does not match form group selected control flag ID",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+              ],
+              "status": "mapped",
+              "note": "Core does not restore controls from a different selected flag."
             },
             {
               "sourceScenario": "should reapply cachedcontrols if user does not change selection",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+              ],
+              "status": "mapped",
+              "note": "Core retains and reapplies saved controls when the selected flag is unchanged."
             }
           ]
         },
@@ -24721,6 +24749,30 @@
         {
           "lane": "editorUnit",
           "id": "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores persisted bilingual comments and descriptions for root flags when starting over"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
         }
       ],
       "entryPoints": [
@@ -35026,16 +35078,134 @@
             "skipped": 0
           },
           "scenarios": [
+            "should edit case with sanitised data when form submitted",
+            "should edit case with sanitised data when form validated",
             "should navigate to case view upon successful event creation",
+            "should alert success message after navigation upon successful event creation",
+            "should alert success message after navigation upon successful event creation and call back",
+            "should alert warning message after task completion error available and set to true in session storage",
+            "should alert warning message after navigation upon successful event creation but incomplete call back",
+            "should verify cancel navigate to the correct url",
+            "should bypass validation if the eventTrigger case fields contain a FlagLauncher field",
+            "should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field",
             "should not bypass validation if the eventTrigger has no case fields",
-            "should not bypass validation if the eventTrigger is falsy"
+            "should not bypass validation if the eventTrigger is falsy",
+            "should cancel navigate to linked cases tab",
+            "should call unregisterStoredSpinner if there is a stored spinnter",
+            "cancel should navigate to url with fragment if previousUrl contains #",
+            "getNavigationUrl should transform url if it matches /case-details/:id"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should edit case with sanitised data when form submitted",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped",
+              "note": "Maps DTO forwarding to createEvent. The source and Core contracts do not prove sanitization itself."
+            },
+            {
+              "sourceScenario": "should edit case with sanitised data when form validated",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped",
+              "note": "Maps DTO forwarding and the page ID to validateCase. The source and Core contracts do not prove sanitization itself."
+            },
+            {
+              "sourceScenario": "should navigate to case view upon successful event creation",
+              "coreIds": ["Case event lifecycle navigates to the parent case after a successful event submission"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should alert success message after navigation upon successful event creation",
+              "coreIds": [
+                "Case event lifecycle navigates to the parent case after a successful event submission",
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
+              "status": "mapped",
+              "note": "Maps the submitted callback and verifies that the success alert waits for navigation."
+            },
+            {
+              "sourceScenario": "should alert success message after navigation upon successful event creation and call back",
+              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "status": "mapped",
+              "note": "The Core outcome contract exercises the same non-incomplete branch with status happy; the source test does not invoke its createEvent spy or a callback."
+            },
+            {
+              "sourceScenario": "should alert warning message after task completion error available and set to true in session storage",
+              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should alert warning message after navigation upon successful event creation but incomplete call back",
+              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should verify cancel navigate to the correct url",
+              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should bypass validation if the eventTrigger case fields contain a FlagLauncher field",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not bypass validation if the eventTrigger has no case fields",
+              "coreIds": ["Case event lifecycle validates the case when the event trigger has no case fields"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not bypass validation if the eventTrigger is falsy",
+              "coreIds": ["Case event lifecycle validates the case when the event trigger is absent"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should cancel navigate to linked cases tab",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The source stubs router.url, which cancel() does not read, and asserts the same destination as the ordinary cancellation case."
+            },
+            {
+              "sourceScenario": "should call unregisterStoredSpinner if there is a stored spinnter",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Core's global shared-spinner behavior is an intentional redesign that preserves operation ownership; owner approval is pending."
+            },
+            {
+              "sourceScenario": "cancel should navigate to url with fragment if previousUrl contains #",
+              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "status": "mapped",
+              "note": "Maps the same previous-URL fragment behavior already asserted by the ordinary cancel scenario; no additional behavior is counted."
+            },
+            {
+              "sourceScenario": "getNavigationUrl should transform url if it matches /case-details/:id",
+              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "status": "mapped",
+              "note": "The public cancel path proves route normalization from /case-details/:id without testing the private helper directly."
+            }
           ]
         }
       ],
       "core": [
         {
           "lane": "editorUnit",
+          "id": "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case event lifecycle navigates to the parent case after a successful event submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
         },
         {
           "lane": "editorUnit",
@@ -35050,7 +35220,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The Toolkit checks the parent route after submitting and normal validation for null case_fields or a null trigger. Core invokes the real CaseEventTriggerComponent public methods with controlled dependencies and asserts the exact navigation target and validateCase arguments. The pinned cancel-to-linked-cases test stubs router.url but asserts the same destination/fragment already covered by the existing cancellation test; no distinct mapping is claimed. The legacy global spinner unregister expectation is an owner-isolated cleanup redesign in Core and requires capability-owner acceptance rather than a parity assertion.",
+      "rationale": "Core covers 14 source assertions that exercise DTO forwarding, validation routing, callback outcomes and cancellation through required public-method tests. The supplied DTO is forwarded; sanitization itself is not claimed. The source success tests call submitted() directly and do not invoke createEvent; the Core contracts likewise claim callback handling rather than an end-to-end write. The linked-cases case stubs router.url even though cancel() reads previousNavigation.finalUrl, so it is not a distinct behavior. The global spinner-unregister expectation conflicts with Core operation ownership and remains an owner-approved redesign, not parity.",
       "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
       "owner": {
         "role": "CCD Toolkit capability maintainer and SDET",
@@ -35059,10 +35229,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Only the three listed source cases are mapped by this group; the remaining active assertions are not established by these tests.",
-        "The legacy spinner test expects global unregisterStoredSpinner behavior; Core preserves independent operation ownership and needs owner review for this redesign.",
-        "The linked-cases scenario's router.url stub is not read by cancel() and duplicates the existing target/fragment assertions, so it remains weak and is not counted as separate parity evidence.",
-        "Current Webapp master imports Toolkit viewerRouting and CaseViewerModule; production Core adoption and human acceptance remain pending."
+        "The linked-cases cancel assertion is not distinct: it stubs router.url, which cancel() does not read, and duplicates the ordinary cancel destination; it remains explicitly unmapped.",
+        "The legacy test expects global spinner unregister behavior. Core's shared-spinner behavior is an intentional operation-ownership redesign that requires capability-owner acceptance.",
+        "Core method tests do not establish consumer application routing, live CCD services, package adoption or human acceptance."
       ]
     },
     {
@@ -37234,7 +37403,239 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Only six of the 24 active source assertions are mapped in this group; value, validation, formatting, touch and destruction behavior remain separately assessed.",
+        "This group maps only the six ID helper assertions; the other 18 active assertions are tracked in toolkit-date-input-component-parity.",
+        "Synthetic Core tests do not prove consumer application adoption or human accessibility acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-date-input-component-parity",
+      "family": "toolkit",
+      "contract": "Core DateInput preserves the pinned Toolkit date initialization, date-part projection, validation boundaries and editable part behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true",
+            "should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false",
+            "should verify day, month, year value from date",
+            "should verify day, month, year value from date",
+            "should be valid when the date is in correct format",
+            "should be valid when the date is in correct format after 1900",
+            "should be invalid when the date is before 1900",
+            "should be invalid when the date is after 2099",
+            "should be invalid when invalid date pattern",
+            "should not valid when empty string and mandatory",
+            "should be valid when null",
+            "should not valid when null and mandatory",
+            "day input should valid for a string value",
+            "day input should null for a null value",
+            "month input should valid for a string value",
+            "month input should null for a null value",
+            "year input should null for a null value",
+            "year input should null for a null value"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true",
+              "coreIds": [
+                "Toolkit date input initializes time parts only when mandatory and date-time are both enabled"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false",
+              "coreIds": [
+                "Toolkit date input initializes time parts only when mandatory and date-time are both enabled"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should verify day, month, year value from date",
+              "coreIds": [
+                "Toolkit date input displays exact date parts from valid and malformed initial values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should verify day, month, year value from date",
+              "coreIds": [
+                "Toolkit date input displays exact date parts from valid and malformed initial values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be valid when the date is in correct format",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be valid when the date is in correct format after 1900",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+                "Toolkit date input renders the supported year bounds in the actual form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be invalid when the date is before 1900",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+                "Toolkit date input renders the supported year bounds in the actual form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be invalid when the date is after 2099",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+                "Toolkit date input renders the supported year bounds in the actual form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be invalid when invalid date pattern",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not valid when empty string and mandatory",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be valid when null",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not valid when null and mandatory",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "day input should valid for a string value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "day input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "partial-subscenario",
+              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
+            },
+            {
+              "sourceScenario": "month input should valid for a string value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "month input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "partial-subscenario",
+              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
+            },
+            {
+              "sourceScenario": "year input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "year input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "partial-subscenario",
+              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input displays exact date parts from valid and malformed initial values",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input renders string and cleared day, month and year values",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input initializes time parts only when mandatory and date-time are both enabled",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input renders the supported year bounds in the actual form",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-date"
+      ],
+      "disposition": "redesign",
+      "rationale": "Native Core contracts check Toolkit date format and validation; browser contracts exercise rendered projection, conditional time initialization and year bounds. Three source null display-value assertions remain partial because Core handlers do not assign display fields and empty HTML input values are not null.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
+        "tests/editor/date-input-coverage.spec.ts",
+        "tests/browser/editor-date/date.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit DateInput and Core editor-date maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Three source null display-value assertions are partial; no Core UI assertion equates empty HTML input values with null.",
         "Synthetic Core tests do not prove consumer application adoption or human accessibility acceptance."
       ]
     },

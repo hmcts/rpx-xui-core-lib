@@ -98,4 +98,25 @@ describe('Editor date input legacy contracts', () => {
       'start-day', 'start-month', 'start-year'
     ]);
   });
+
+  it('Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range', () => {
+    const component = new DateInputComponent();
+    component.mandatory = false;
+
+    expect(component.validate(new FormControl('2018-04-09T08:02:27.542'))).toBeUndefined();
+    expect(component.validate(new FormControl('1900-01-01T00:00:00.000'))).toBeUndefined();
+    expect(component.validate(new FormControl('1891-12-31T12:59:59.999'))).toEqual({ pattern: 'Date is not valid' });
+    expect(component.validate(new FormControl('2100-01-01T00:00:00.000'))).toEqual({ pattern: 'Date is not valid' });
+    expect(component.validate(new FormControl('x'))).toEqual({ pattern: 'Date is not valid' });
+  });
+
+  it('Toolkit DateInput distinguishes optional null from mandatory null validation', () => {
+    const component = new DateInputComponent();
+    component.mandatory = false;
+    expect(component.validate(new FormControl(null))).toBeUndefined();
+
+    component.mandatory = true;
+    expect(component.validate(new FormControl(null))).toEqual({ required: 'This field is required' });
+    expect(component.validate(new FormControl(''))).toEqual({ required: 'This field is required' });
+  });
 });

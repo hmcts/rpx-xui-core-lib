@@ -1216,10 +1216,22 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 57);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 65);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 43);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 79);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 4);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 14);
+  for (const [scenario, coreId] of [
+    ['should map all parties and their flags to a single array for display purposes, excluding "Inactive" and "Not approved"', 'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain'],
+    ['should map a flag instance for display, where the parent Flags object is a sub-field of a Complex type', 'Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status'],
+    ['should not cache any changes to the comments and description fields (English and Welsh) if the user starts over', 'Case flag writer migration contract restores persisted bilingual comments and descriptions for root flags when starting over'],
+    ['should return the correct flag ID when all properties are present', 'Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing']
+  ]) {
+    const mapping = noFlagsSource?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual(mapping && { status: mapping.status, coreIds: mapping.coreIds }, { status: 'mapped', coreIds: [coreId] });
+    assert.ok(inventory.editorUnit.required.includes(coreId));
+  }
   const noFlagsMapping = noFlagsSource?.caseMappings.find(mapping => mapping.sourceScenario === 'should set an error condition if the case has no flags');
   assert.ok(noFlagsMapping?.status === 'partial' && noFlagsMapping.coreIds.includes(
     'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain'));
@@ -2846,6 +2858,130 @@ test('CommonLib coverage cases 7, 9–12, 17, 20 and 22 map to required rendered
     assert.ok(mappedFeature?.contracts.browser.some(item => item.title === coreTitle));
   }
   assert.ok(source?.caseMappings.every(mapping => mapping.status === 'full'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit DateInput maps its pinned non-ID assertions with null display gaps explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-date-input-component-parity');
+  const legacy = group?.legacy[0];
+  const idGroup = ledger.groups.find(item => item.id === 'toolkit-date-input-id-contract');
+  assert.equal(legacy?.sourceSpecSha256, 'ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47');
+  assert.deepEqual(legacy?.caseInventory, { active: 24, skipped: 0 });
+  const expectedMappings = [
+    ['should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true', ['Toolkit date input initializes time parts only when mandatory and date-time are both enabled'], 'mapped'],
+    ['should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false', ['Toolkit date input initializes time parts only when mandatory and date-time are both enabled'], 'mapped'],
+    ['should verify day, month, year value from date', ['Toolkit date input displays exact date parts from valid and malformed initial values'], 'mapped'],
+    ['should verify day, month, year value from date', ['Toolkit date input displays exact date parts from valid and malformed initial values'], 'mapped'],
+    ['should be valid when the date is in correct format', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range'], 'mapped'],
+    ['should be valid when the date is in correct format after 1900', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range', 'Toolkit date input renders the supported year bounds in the actual form'], 'mapped'],
+    ['should be invalid when the date is before 1900', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range', 'Toolkit date input renders the supported year bounds in the actual form'], 'mapped'],
+    ['should be invalid when the date is after 2099', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range', 'Toolkit date input renders the supported year bounds in the actual form'], 'mapped'],
+    ['should be invalid when invalid date pattern', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range'], 'mapped'],
+    ['should not valid when empty string and mandatory', ['Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation'], 'mapped'],
+    ['should be valid when null', ['Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation'], 'mapped'],
+    ['should not valid when null and mandatory', ['Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation'], 'mapped'],
+    ['day input should valid for a string value', ['Toolkit date input renders string and cleared day, month and year values'], 'mapped'],
+    ['day input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'partial-subscenario'],
+    ['month input should valid for a string value', ['Toolkit date input renders string and cleared day, month and year values'], 'mapped'],
+    ['month input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'partial-subscenario'],
+    ['year input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'mapped'],
+    ['year input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'partial-subscenario'],
+  ];
+  assert.deepEqual(legacy?.scenarios, expectedMappings.map(([scenario]) => scenario));
+  assert.deepEqual(legacy?.caseMappings.map(({ sourceScenario, coreIds, status }) => [sourceScenario, coreIds, status]), expectedMappings);
+  assert.ok(legacy?.caseMappings.filter(item => item.status === 'partial-subscenario').every(item => /do not assign displayDay\/displayMonth\/displayYear/.test(item.note)));
+  for (const ref of group?.core ?? []) {
+    if (ref.lane === 'browser') assert.ok(inventory.browser.required.some(item => item.title === ref.id.title && item.file === ref.id.file));
+    if (ref.lane === 'editorUnit') assert.ok(inventory.editorUnit.required.includes(ref.id));
+  }
+  assert.equal(idGroup?.legacy[0].scenarios.length, 6);
+  assert.ok(idGroup?.gaps.some(gap => /other 18 active assertions are tracked in toolkit-date-input-component-parity/.test(gap)));
+});
+
+test('Toolkit CaseEventTrigger crosswalk accounts for each source assertion and preserves its redesign gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-event-trigger/case-event-trigger.component.spec.ts';
+  const sourceHash = 'a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a';
+  const revision = ledger.sources.toolkit.revision;
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-event-trigger-validation-navigation');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const scenarios = [
+    'should edit case with sanitised data when form submitted',
+    'should edit case with sanitised data when form validated',
+    'should navigate to case view upon successful event creation',
+    'should alert success message after navigation upon successful event creation',
+    'should alert success message after navigation upon successful event creation and call back',
+    'should alert warning message after task completion error available and set to true in session storage',
+    'should alert warning message after navigation upon successful event creation but incomplete call back',
+    'should verify cancel navigate to the correct url',
+    'should bypass validation if the eventTrigger case fields contain a FlagLauncher field',
+    'should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field',
+    'should not bypass validation if the eventTrigger has no case fields',
+    'should not bypass validation if the eventTrigger is falsy',
+    'should cancel navigate to linked cases tab',
+    'should call unregisterStoredSpinner if there is a stored spinnter',
+    'cancel should navigate to url with fragment if previousUrl contains #',
+    'getNavigationUrl should transform url if it matches /case-details/:id'
+  ];
+  const expectedMappings = [
+    [scenarios[0], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[1], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[2], 'mapped', ['Case event lifecycle navigates to the parent case after a successful event submission']],
+    [scenarios[3], 'mapped', [
+      'Case event lifecycle navigates to the parent case after a successful event submission',
+      'Case event lifecycle reports task-completion, incomplete callback and successful outcomes'
+    ]],
+    [scenarios[4], 'mapped', ['Case event lifecycle reports task-completion, incomplete callback and successful outcomes']],
+    [scenarios[5], 'mapped', ['Case event lifecycle reports task-completion, incomplete callback and successful outcomes']],
+    [scenarios[6], 'mapped', ['Case event lifecycle reports task-completion, incomplete callback and successful outcomes']],
+    [scenarios[7], 'mapped', ['Case event lifecycle preserves prior query parameters and fragments when cancelling an event']],
+    [scenarios[8], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[9], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[10], 'mapped', ['Case event lifecycle validates the case when the event trigger has no case fields']],
+    [scenarios[11], 'mapped', ['Case event lifecycle validates the case when the event trigger is absent']],
+    [scenarios[12], 'unmapped', []],
+    [scenarios[13], 'unmapped', []],
+    [scenarios[14], 'mapped', ['Case event lifecycle preserves prior query parameters and fragments when cancelling an event']],
+    [scenarios[15], 'mapped', ['Case event lifecycle preserves prior query parameters and fragments when cancelling an event']]
+  ];
+  const contractIds = [
+    'Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields',
+    'Case event lifecycle navigates to the parent case after a successful event submission',
+    'Case event lifecycle reports task-completion, incomplete callback and successful outcomes',
+    'Case event lifecycle preserves prior query parameters and fragments when cancelling an event',
+    'Case event lifecycle validates the case when the event trigger has no case fields',
+    'Case event lifecycle validates the case when the event trigger is absent'
+  ];
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.equal(source?.caseInventory?.active, scenarios.length);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 16, skipped: 0 });
+  assert.match(legacy?.runner ?? '', new RegExp(revision));
+  assert.deepEqual(legacy?.scenarios, scenarios);
+  assert.deepEqual(
+    legacy?.caseMappings.map(({ sourceScenario, status, coreIds }) => [sourceScenario, status, coreIds]),
+    expectedMappings
+  );
+  for (const item of legacy?.caseMappings ?? []) {
+    assert.ok(['mapped', 'unmapped'].includes(item.status), item.sourceScenario);
+    if (item.status === 'unmapped') assert.deepEqual(item.coreIds, [], item.sourceScenario);
+    for (const id of item.coreIds) {
+      assert.ok(contractIds.includes(id), `${item.sourceScenario}: unexpected Core contract ${id}`);
+      assert.ok(group?.core.some(contract => contract.id === id), `${item.sourceScenario}: missing group contract ${id}`);
+      assert.ok(inventory.editorUnit.required.includes(id), `${item.sourceScenario}: unregistered Core contract ${id}`);
+    }
+  }
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[0])?.note.includes('DTO forwarding'));
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[4])?.coreIds.includes(contractIds[2]));
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[12])?.note.match(/router\.url.*not read/i));
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[13])?.note.match(/redesign.*owner/i));
+  assert.ok(group?.gaps.some(gap => /linked-cases.*duplicate|duplicate.*linked-cases/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /shared-spinner.*owner/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

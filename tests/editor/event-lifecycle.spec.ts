@@ -7,7 +7,7 @@ import { BehaviorSubject, firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { DraftService } from '../../projects/core-lib/case/editor-source/lib/shared/services/draft/draft.service';
 import { AlertService } from '../../projects/core-lib/case/editor-source/lib/shared/services/alert/alert.service';
-import { HttpErrorService, HttpService, LoadingService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { FieldsUtils, HttpErrorService, HttpService, LoadingService, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
 import { CaseEditComponent, CaseEventTriggerComponent, CaseFullAccessViewComponent, EventCompletionStateMachineService, EventStatusService, viewerRouting } from '@hmcts/rpx-xui-core-lib/case/editor-source';
 import { WorkAllocationService } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/services/work-allocation.service';
 import { CaseEventCompletionComponent } from '../../projects/core-lib/case/editor-source/lib/shared/components/case-editor/case-event-completion/case-event-completion.component';
@@ -623,6 +623,7 @@ describe('Case event lifecycle', () => {
   });
 
   it('validates the case when the event trigger has no case fields', async () => {
+    const classifyField = vi.spyOn(FieldsUtils, 'isCaseFieldOfType');
     const validateCase = vi.fn(() => of({ valid: true }));
     const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
       caseDetails,
@@ -633,19 +634,24 @@ describe('Case event lifecycle', () => {
 
     await expect(firstValueFrom(component.validate()(payload as never, 'page-3'))).resolves.toEqual({ valid: true });
     expect(validateCase).toHaveBeenCalledExactlyOnceWith('T', payload, 'page-3');
+    expect(classifyField).not.toHaveBeenCalled();
+    classifyField.mockRestore();
   });
 
   it('validates the case when the event trigger is absent', async () => {
+    const classifyField = vi.spyOn(FieldsUtils, 'isCaseFieldOfType');
     const validateCase = vi.fn(() => of({ valid: true }));
     const component = Object.assign(Object.create(CaseEventTriggerComponent.prototype), {
       caseDetails,
       casesService: { validateCase },
-      eventTrigger: undefined
+      eventTrigger: null
     }) as CaseEventTriggerComponent;
     const payload = { data: { note: 'value' }, event: { id: 'Update' } };
 
     await expect(firstValueFrom(component.validate()(payload as never, 'page-4'))).resolves.toEqual({ valid: true });
     expect(validateCase).toHaveBeenCalledExactlyOnceWith('T', payload, 'page-4');
+    expect(classifyField).not.toHaveBeenCalled();
+    classifyField.mockRestore();
   });
 
   it('navigates to the parent case after a successful event submission', async () => {
@@ -698,6 +704,9 @@ describe('Case event lifecycle', () => {
     component.submitted({ status: EventStatusService.CALLBACK_STATUS_COMPLETE });
     await Promise.resolve();
     expect(alertService.success).toHaveBeenCalledOnce();
-    expect(alertService.setPreserveAlerts).toHaveBeenCalledTimes(3);
+    component.submitted({ caseId: 123, status: 'happy' });
+    await Promise.resolve();
+    expect(alertService.success).toHaveBeenCalledTimes(2);
+    expect(alertService.setPreserveAlerts).toHaveBeenCalledTimes(4);
   });
 });

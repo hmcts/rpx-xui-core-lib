@@ -127,3 +127,68 @@ test('Toolkit date input rejects partial and cleared input then accepts correcti
   await expect(page.getByTestId('valid')).toHaveText('true');
   await expect(page.getByTestId('errors')).toHaveText('null');
 });
+
+test('Toolkit date input displays exact date parts from valid and malformed initial values', async ({ page }) => {
+  await page.goto('/editor-date?value=2021-04-09T08%3A02%3A27.542');
+  await expect(page.getByRole('textbox', { name: 'Day' })).toHaveValue('09');
+  await expect(page.getByRole('textbox', { name: 'Month' })).toHaveValue('04');
+  await expect(page.getByRole('textbox', { name: 'Year' })).toHaveValue('2021');
+
+  await page.goto('/editor-date?value=someRandomValue');
+  await expect(page.getByRole('textbox', { name: 'Day' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Month' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Year' })).toHaveValue('someRandomValue');
+});
+
+test('Toolkit date input renders string and cleared day, month and year values', async ({ page }) => {
+  await page.goto('/editor-date?source=toolkit');
+  const day = page.getByRole('textbox', { name: 'Day' });
+  const month = page.getByRole('textbox', { name: 'Month' });
+  const year = page.getByRole('textbox', { name: 'Year' });
+
+  await expect(day).toHaveValue('09');
+  await expect(month).toHaveValue('04');
+  await expect(year).toHaveValue('2021');
+  await day.fill('');
+  await expect(day).toHaveValue('');
+  await month.fill('');
+  await expect(month).toHaveValue('');
+  await year.fill('');
+  await expect(year).toHaveValue('');
+});
+
+test('Toolkit date input initializes time parts only when mandatory and date-time are both enabled', async ({ page }) => {
+  await page.goto('/editor-date?dateTime=true&mandatory=true&value=null');
+  await expect(page.getByRole('textbox', { name: 'Day' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Month' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Year' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Hour' })).toHaveValue('00');
+  await expect(page.getByRole('textbox', { name: 'Minute' })).toHaveValue('00');
+  await expect(page.getByRole('textbox', { name: 'Second' })).toHaveValue('00');
+
+  await page.goto('/editor-date?dateTime=true&mandatory=false&value=null');
+  await expect(page.getByRole('textbox', { name: 'Day' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Month' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Year' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Hour' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Minute' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Second' })).toHaveValue('');
+});
+
+test('Toolkit date input renders the supported year bounds in the actual form', async ({ page }) => {
+  await page.goto('/editor-date?source=toolkit');
+  const day = page.getByRole('textbox', { name: 'Day' });
+  const month = page.getByRole('textbox', { name: 'Month' });
+  const year = page.getByRole('textbox', { name: 'Year' });
+  const validate = page.getByRole('button', { name: 'Validate' });
+
+  await day.fill('01'); await month.fill('01'); await year.fill('1900'); await year.press('Tab');
+  await validate.click();
+  await expect(page.getByTestId('valid')).toHaveText('true');
+  await year.fill('1899'); await year.press('Tab'); await validate.click();
+  await expect(page.getByTestId('valid')).toHaveText('false');
+  await year.fill('2099'); await year.press('Tab'); await validate.click();
+  await expect(page.getByTestId('valid')).toHaveText('true');
+  await year.fill('2100'); await year.press('Tab'); await validate.click();
+  await expect(page.getByTestId('valid')).toHaveText('false');
+});
