@@ -91,12 +91,77 @@ describe('Collection writer branch contracts', () => {
 
   it('safely leaves focus unchanged when a scroll target is not mounted', () => {
     const component = createComponent();
-    component.caseField.value = [{ value: 'First' }];
-    component.buildCaseField(component.caseField.value[0], 0);
-    component.addItem(true);
+    const getElementById = vi.spyOn(document, 'getElementById').mockReturnValue(null);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    try {
+      component.caseField.value = [{ value: 'First' }];
+      component.buildCaseField(component.caseField.value[0], 0);
+      component.addItem(true);
 
-    expect(component.caseField.value).toEqual([{ value: 'First' }, { value: null }]);
-    expect(component.formArray.length).toBe(2);
+      expect(component.caseField.value).toEqual([{ value: 'First' }, { value: null }]);
+      expect(component.formArray.length).toBe(2);
+      expect(getElementById).toHaveBeenCalledWith('items_1_1_collection');
+      expect(scroll).not.toHaveBeenCalled();
+    } finally {
+      getElementById.mockRestore();
+      scroll.mockRestore();
+    }
+  });
+
+  it('focuses the first non-radio control in the last collection item', () => {
+    const component = createComponent();
+    const earlierRoot = document.createElement('div');
+    const earlierText = document.createElement('input');
+    earlierText.type = 'text';
+    earlierText.className = 'form-control';
+    earlierRoot.append(earlierText);
+
+    const lastRoot = document.createElement('div');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.className = 'form-control';
+    const text = document.createElement('input');
+    text.type = 'text';
+    text.className = 'form-control';
+    lastRoot.append(radio, text);
+    document.body.append(earlierRoot, lastRoot);
+    (component as unknown as { items: QueryList<ElementRef> }).items.reset([
+      new ElementRef(earlierRoot), new ElementRef(lastRoot)
+    ]);
+
+    try {
+      (component as unknown as { focusLastItem: () => void }).focusLastItem();
+      expect(document.activeElement).toBe(text);
+    } finally {
+      earlierRoot.remove();
+      lastRoot.remove();
+    }
+  });
+
+  it('focuses an earlier non-input control before a later input', () => {
+    const component = createComponent();
+    const root = document.createElement('div');
+    const select = document.createElement('select');
+    select.className = 'form-control';
+    const text = document.createElement('input');
+    text.type = 'text';
+    text.className = 'form-control';
+    root.append(select, text);
+    document.body.appendChild(root);
+    (component as unknown as { items: QueryList<ElementRef> }).items.reset([new ElementRef(root)]);
+
+    try {
+      (component as unknown as { focusLastItem: () => void }).focusLastItem();
+      expect(document.activeElement).toBe(select);
+    } finally {
+      root.remove();
+    }
+  });
+
+  it('does not throw when focus is requested without collection items', () => {
+    const component = createComponent();
+
+    expect(() => (component as unknown as { focusLastItem: () => void }).focusLastItem()).not.toThrow();
   });
 
   it('does not throw when collection permissions have no COLLECTION parameter', () => {

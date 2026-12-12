@@ -3362,7 +3362,12 @@
           "Read field filtering migration contract Core read field pipe combines nested values with collection row context and falls back safely",
           "Complex field form binding renders populated table rows in source order, omits empty rows, and passes context to child fields",
           "Complex field form binding renders populated compound children in a single table row",
-          "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+          "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix",
+          "Collection field migration contract adds an item from the bottom button without scrolling",
+          "Collection writer branch contracts focuses the first non-radio control in the last collection item",
+          "Collection writer branch contracts focuses an earlier non-input control before a later input",
+          "Collection writer branch contracts does not throw when focus is requested without collection items",
+          "Collection real child form contracts normalizes a null initial collection value to an empty collection"
         ]
       }
     },

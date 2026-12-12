@@ -31199,6 +31199,398 @@
             "should remove item from collection when remove button is clicked and update the index",
             "should add dynamic item to collection when add button is clicked",
             "should add dynamic item to collection when add button is clicked"
+          ],
+          "scenarioMappings": [
+            {
+              "sourceCase": "should render a row with a write field for each items",
+              "disposition": "partial",
+              "rationale": "Two row wrappers and fieldsets are asserted with a child stub; real child projection and serialization are in a separate composition test, not the exact simple two-row source setup.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
+                  "file": "tests/editor/collection-write.spec.ts"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts hydrates real nested text and dynamic children into the owning form and exact serialized rows",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 153
+            },
+            {
+              "sourceCase": "should pass ID, type and value to child field",
+              "disposition": "partial",
+              "rationale": "Real child values and field families render and serialize, but Core does not assert source id, FieldType instance/id/type and value as one tuple.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts hydrates real nested text and dynamic children into the owning form and exact serialized rows",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 159
+            },
+            {
+              "sourceCase": "should pass ID prefix without index when simple type",
+              "disposition": "partial",
+              "rationale": "Rendered simple IDs and labels are unique and bound after removal; Core does not compare the child internal idPrefix directly.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts keeps simple collection inputs uniquely labelled and bound to surviving payload rows after removal",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 169
+            },
+            {
+              "sourceCase": "should pass ID prefix with index when Complex type",
+              "disposition": "mapped",
+              "rationale": "Directly checks generated complex prefixes for rows zero and one.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract preserves distinct prefixes for complex items and labels",
+                  "file": "tests/editor/collection-write.spec.ts"
+                }
+              ],
+              "sourceLine": 177
+            },
+            {
+              "sourceCase": "should assign stable unique uid values to collection items",
+              "disposition": "partial",
+              "rationale": "Core proves survivor UID stability after removal but not that initial generated UIDs are defined and pairwise unique.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract removes only the confirmed item and keeps remaining control identity",
+                  "file": "tests/editor/collection-write.spec.ts"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts removes only the confirmed middle row while keeping surviving controls, DOM and payload values",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 189
+            },
+            {
+              "sourceCase": "should add empty item to collection when add button is clicked",
+              "disposition": "partial",
+              "rationale": "Top add creates a row and preserves siblings; Core does not assert the cloned child CaseField id/type/value immediately after add.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
+                  "file": "tests/editor/collection-write.spec.ts"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 197
+            },
+            {
+              "sourceCase": "should scroll when item added with top button",
+              "disposition": "partial",
+              "rationale": "Core proves top-add scroll and focus but not the source target ID and exact smooth-scroll options/position.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 217
+            },
+            {
+              "sourceCase": "should not scroll when the collection item target cannot be found",
+              "disposition": "mapped",
+              "rationale": "Core forces target lookup to return null, asserts the exact generated target ID, and confirms window.scrollTo is not called.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection writer branch contracts safely leaves focus unchanged when a scroll target is not mounted",
+                  "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+                }
+              ],
+              "sourceLine": 235
+            },
+            {
+              "sourceCase": "should NOT scroll when item added with bottom button",
+              "disposition": "mapped",
+              "rationale": "Core clicks the rendered bottom Add button and verifies a row is added without window.scrollTo.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract adds an item from the bottom button without scrolling",
+                  "file": "tests/editor/collection-write.spec.ts"
+                }
+              ],
+              "sourceLine": 245
+            },
+            {
+              "sourceCase": "should have 1 Remove button per item",
+              "disposition": "mapped",
+              "rationale": "Rendered gallery checks remove-button counts before and after adding a draft row.",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "collection permissions allow insertion independently and keep saved rows protected",
+                    "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+                  }
+                },
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "collection editing adds and removes a draft without changing saved or restricted rows",
+                    "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+                  }
+                }
+              ],
+              "sourceLine": 255
+            },
+            {
+              "sourceCase": "should display removal confirmation dialog when remove button is clicked",
+              "disposition": "mapped",
+              "rationale": "The real composition test opens the dialog and checks its accessible heading/layout.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts names the real remove dialog from its question and uses viewport bounded layout",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 261
+            },
+            {
+              "sourceCase": "should remove item from collection when remove button is clicked and confirmed",
+              "disposition": "mapped",
+              "rationale": "Real dialog journey confirms middle-row removal and checks surviving data, controls, DOM and serialized payload.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts removes only the confirmed middle row while keeping surviving controls, DOM and payload values",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 279
+            },
+            {
+              "sourceCase": "should keep the surviving item uid stable after a removal",
+              "disposition": "mapped",
+              "rationale": "Directly checks remaining UID and updated index after first-row removal.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract removes only the confirmed item and keeps remaining control identity",
+                  "file": "tests/editor/collection-write.spec.ts"
+                }
+              ],
+              "sourceLine": 303
+            },
+            {
+              "sourceCase": "should NOT remove item from collection when remove button is clicked and declined",
+              "disposition": "mapped",
+              "rationale": "Unit and real-dialog tests preserve rows/controls on cancel.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract keeps all items when removal is cancelled",
+                  "file": "tests/editor/collection-write.spec.ts"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts keeps actual child edits and control identity when the real remove dialog is cancelled",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 323
+            },
+            {
+              "sourceCase": "should handle null or undefined values as empty array",
+              "disposition": "partial",
+              "rationale": "Pinned test body sets null only, and Core asserts null initialization. It does not prove undefined despite the test title.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts normalizes a null initial collection value to an empty collection",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 337
+            },
+            {
+              "sourceCase": "should focus first non-radio control in last collection item",
+              "disposition": "mapped",
+              "rationale": "With two item roots, Core confirms focus is selected from the last root and skips that root's leading radio control.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection writer branch contracts focuses the first non-radio control in the last collection item",
+                  "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+                }
+              ],
+              "sourceLine": 346
+            },
+            {
+              "sourceCase": "should focus a non-input form control if it appears first",
+              "disposition": "mapped",
+              "rationale": "Select precedes a text input and Core confirms the select is focused.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection writer branch contracts focuses an earlier non-input control before a later input",
+                  "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+                }
+              ],
+              "sourceLine": 368
+            },
+            {
+              "sourceCase": "should not throw when no collection items exist",
+              "disposition": "mapped",
+              "rationale": "Core calls focusLastItem directly with an empty QueryList and asserts no throw.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection writer branch contracts does not throw when focus is requested without collection items",
+                  "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+                }
+              ],
+              "sourceLine": 389
+            },
+            {
+              "sourceCase": "should disable remove buttons when user does not have DELETE right",
+              "disposition": "mapped",
+              "rationale": "Rendered gallery confirms saved-row delete is disabled without access.",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "collection permissions without create or delete access disable both actions",
+                    "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+                  }
+                }
+              ],
+              "sourceLine": 484
+            },
+            {
+              "sourceCase": "should not disable remove buttons for newly added items even when user does not have DELETE right",
+              "disposition": "mapped",
+              "rationale": "Real composition verifies saved rows disabled and the new row enabled.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts respects existing persisted-row delete affordances while keeping a new row removable",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 490
+            },
+            {
+              "sourceCase": "should disable add button when user does not have CREATE right",
+              "disposition": "mapped",
+              "rationale": "Rendered gallery verifies Add is disabled without create access.",
+              "core": [
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "collection permissions without create or delete access disable both actions",
+                    "file": "tests/browser/collection-editor/collection-permissions.spec.mjs"
+                  }
+                }
+              ],
+              "sourceLine": 496
+            },
+            {
+              "sourceCase": "should render a row with a write field for each items",
+              "disposition": "partial",
+              "rationale": "Same row-shape limitation as the first duplicate: stub rows plus separate child composition, not the exact repeated ACL fixture.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
+                  "file": "tests/editor/collection-write.spec.ts"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts hydrates real nested text and dynamic children into the owning form and exact serialized rows",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 502
+            },
+            {
+              "sourceCase": "should change the displayContext to READONLY when user does not have update right",
+              "disposition": "mapped",
+              "rationale": "Changing the profile role from editor to other and remounting proves each row becomes READONLY; this corrects the stale gap.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts releases only its profile subscription on removal and remounts with the current profile",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 597
+            },
+            {
+              "sourceCase": "should remove item from collection when remove button is clicked and update the index",
+              "disposition": "partial",
+              "rationale": "Core checks survivor index, identity, labels and regenerated IDs, but not exact child CaseField id and internal prefix values.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract removes only the confirmed item and keeps remaining control identity",
+                  "file": "tests/editor/collection-write.spec.ts"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts keeps simple collection inputs uniquely labelled and bound to surviving payload rows after removal",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 683
+            },
+            {
+              "sourceCase": "should add dynamic item to collection when add button is clicked",
+              "disposition": "partial",
+              "rationale": "Core checks generated option identity and independent binding, not the pinned top-button FieldType metadata flow end-to-end.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection writer branch contracts increments a dynamic option id when adding an item without DOM focus",
+                  "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+                },
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection real child form contracts keeps dynamic radio collection options uniquely labelled and independently bound to their row",
+                  "file": "tests/editor/collection-composition.spec.ts"
+                }
+              ],
+              "sourceLine": 791
+            },
+            {
+              "sourceCase": "should add dynamic item to collection when add button is clicked",
+              "disposition": "mapped",
+              "rationale": "The duplicate resets its fixture to Text and asserts generic row count; Core generic top-add covers that assertion.",
+              "core": [
+                {
+                  "lane": "editorUnit",
+                  "id": "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
+                  "file": "tests/editor/collection-write.spec.ts"
+                }
+              ],
+              "sourceLine": 890
+            }
           ]
         }
       ],
@@ -31254,13 +31646,108 @@
         {
           "lane": "editorUnit",
           "id": "Collection real child form contracts respects existing persisted-row delete affordances while keeping a new row removable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection field migration contract groups each rendered item while preserving add, focus, scroll and removal",
+          "file": "tests/editor/collection-write.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts hydrates real nested text and dynamic children into the owning form and exact serialized rows",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts keeps simple collection inputs uniquely labelled and bound to surviving payload rows after removal",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection field migration contract preserves distinct prefixes for complex items and labels",
+          "file": "tests/editor/collection-write.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection field migration contract removes only the confirmed item and keeps remaining control identity",
+          "file": "tests/editor/collection-write.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts removes only the confirmed middle row while keeping surviving controls, DOM and payload values",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts adds a real child row, focuses its text input and serializes edits without changing persisted siblings",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer branch contracts safely leaves focus unchanged when a scroll target is not mounted",
+          "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection field migration contract adds an item from the bottom button without scrolling",
+          "file": "tests/editor/collection-write.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts names the real remove dialog from its question and uses viewport bounded layout",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection field migration contract keeps all items when removal is cancelled",
+          "file": "tests/editor/collection-write.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts keeps actual child edits and control identity when the real remove dialog is cancelled",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts normalizes a null initial collection value to an empty collection",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer branch contracts focuses the first non-radio control in the last collection item",
+          "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer branch contracts focuses an earlier non-input control before a later input",
+          "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer branch contracts does not throw when focus is requested without collection items",
+          "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts releases only its profile subscription on removal and remounts with the current profile",
+          "file": "tests/editor/collection-composition.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection writer branch contracts increments a dynamic option id when adding an item without DOM focus",
+          "file": "tests/editor/collection-writer-branch-slice.spec.ts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Collection real child form contracts keeps dynamic radio collection options uniquely labelled and independently bound to their row",
+          "file": "tests/editor/collection-composition.spec.ts"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "Core retains exact rendered permission and form-value evidence in the public collection writer plus focused native nested-create checks. The four new browser journeys are synthetic Core gallery evidence; the pinned writer-component inventory is explicitly partial because several low-level focus, scroll, initialization and update-right assertions are not proven one-to-one.",
+      "rationale": "The pinned 26-case Toolkit writer spec is reconciled assertion by assertion at source lines in scenarioMappings. Core tests directly cover target-missing and bottom-add scroll behavior, null initialization (the source body exercises null only), focus target priority and empty-QueryList focus no-throw. Remaining source assertions stay partial where identical internal child metadata is not asserted; the synthetic host and consumer acceptance boundaries remain separate.",
       "evidence": [
         "playwright_tests/tests/collection-field.positive.spec.ts",
         "playwright_tests/tests/collection-field.negative.spec.ts",
@@ -31277,10 +31764,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The Core browser gallery proves collection permissions and retained values with synthetic data, not the consuming application's profile and form composition.",
-        "The 26-case Toolkit writer unit file remains partially mapped: bottom-add scroll behavior, focus target priority/fallback, null/undefined initialization, and update-right READONLY behavior are not all proven by the cited Core assertions.",
-        "The full Toolkit native writer test file needs a future case-by-case crosswalk before it can be marked mapped.",
-        "The synthetic test host does not replace consumer application integration or release acceptance."
+        "Partial assertions remain for exact child ID/type/value pass-through, internal simple-row idPrefix equivalence, initial UID uniqueness, cloned child metadata immediately after add, exact top-scroll target/options, undefined initial value (not exercised by the pinned source test body), and exact internal child id/prefix updates after removal.",
+        "The Core gallery and composition harness use synthetic profile and form data; they do not prove a live consuming application’s route, profile or provider wiring.",
+        "The synthetic test host does not replace consumer application integration, approved package release, rollback rehearsal or owner/human acceptance."
       ]
     },
     {

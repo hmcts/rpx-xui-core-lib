@@ -1372,10 +1372,23 @@ test('Toolkit collection writer maps permission journeys and leaves native-only 
     assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, sourcePath);
   }
   assert.equal(ledger.sources.toolkit.testFiles.find(item => item.path === expected[3][0])?.disposition, 'mapped');
-  assert.ok(group?.gaps.some(gap => /bottom-add scroll/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /focus target priority/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /null\/undefined initialization/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /update-right READONLY/.test(gap)));
+  const writer = group?.legacy.find(item => item.path === expected[3][0]);
+  assert.equal(writer?.scenarioMappings?.length, 26);
+  assert.deepEqual(writer?.scenarioMappings.map(item => item.sourceLine), [153, 159, 169, 177, 189, 197, 217, 235, 245, 255, 261, 279, 303, 323, 337, 346, 368, 389, 484, 490, 496, 502, 597, 683, 791, 890]);
+  const mappingAt = line => writer?.scenarioMappings.find(item => item.sourceLine === line);
+  assert.equal(mappingAt(245)?.disposition, 'mapped', 'bottom Add does not scroll');
+  assert.equal(mappingAt(235)?.disposition, 'mapped', 'missing scroll target is guarded');
+  assert.equal(mappingAt(337)?.disposition, 'partial', 'pinned setup exercises null only, not undefined');
+  assert.equal(mappingAt(346)?.disposition, 'mapped', 'radio is skipped when selecting focus target');
+  assert.equal(mappingAt(368)?.disposition, 'mapped', 'first non-input form control receives focus');
+  assert.equal(mappingAt(389)?.disposition, 'mapped', 'empty focus query does not throw');
+  assert.equal(mappingAt(597)?.disposition, 'mapped', 'profile change makes rows readonly without update access');
+  assert.ok(writer?.scenarioMappings.some(item => item.sourceLine === 502 && item.sourceCase === 'should render a row with a write field for each items'));
+  assert.ok(writer?.scenarioMappings.some(item => item.sourceLine === 890 && item.sourceCase === 'should add dynamic item to collection when add button is clicked'));
+  const coreKeys = group?.core.map(contract => `${contract.lane}:${JSON.stringify(contract.id)}`) ?? [];
+  assert.equal(new Set(coreKeys).size, coreKeys.length, 'Core contract references are unique by lane and ID');
+  assert.ok(group?.gaps.some(gap => /undefined initial value/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /bottom-add scroll|focus target priority|update-right READONLY/.test(gap)));
   assert.ok(group?.gaps.some(gap => /consumer application integration/.test(gap)));
 });
 
