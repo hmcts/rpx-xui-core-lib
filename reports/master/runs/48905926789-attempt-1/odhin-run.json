@@ -1,0 +1,13 @@
+{
+  "rawBranch": "master",
+  "runKey": "48905926789-attempt-1",
+  "runId": "48905926789",
+  "runAttempt": "1",
+  "sha": "e4c4ef2afe2c6cb72b843f466e04849ecb6590ab",
+  "runUrl": "https://github.com/hmcts/rpx-xui-core-lib/actions/runs/48905926789/attempts/1",
+  "sourceDigest": "17f9fb873d8bdd5385e64e9a8fb0c789808e054ef1332a46147ff620914a3d91",
+  "available": [
+    "browser",
+    "cache-upgrade"
+  ]
+}
