@@ -4012,6 +4012,9 @@
         ],
         "editorUnit": [
           "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
+          "case sharing rendered components respects the removal toggle for an assigned user while preserving access details",
+          "case sharing rendered components cancels a pending share from its rendered case row",
+          "case sharing rendered components tracks selected-case users by their IDAM identity",
           "case sharing rendered components renders and removes a deselected case through the host state contract",
           "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection",
           "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
@@ -4332,6 +4335,36 @@
             "projectName": "chromium",
             "title": "CCD pagination has no automated accessibility violations",
             "feature": "pagination"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CCD pagination tracks growing results and externally changed current pages",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CCD pagination works before PaginatePipe and keeps multiple instances independent",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CCD pagination places custom labels and screen-reader names in Toolkit locations",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
           },
           {
             "projectName": "chromium",

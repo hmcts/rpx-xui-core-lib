@@ -2204,8 +2204,39 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 24 pinned active assertions are mapped to required rendered Core CCD pagination browser contracts; consumer wiring and release acceptance remain separate.",
+          "sourceSpecSha256": "07c6cbbf62652507355ff403df7a55d403426469b42d589862fa2f7488785e4a",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display the correct page links (simple)",
+            "should display the correct page links (formatted numbers over 1000) with comma",
+            "should display the correct page links (formatted numbers over 1000) with dot",
+            "should display the correct page links (end ellipsis)",
+            "should display the correct page links (start ellipsis)",
+            "should display the correct page links (double ellipsis)",
+            "should add \"ellipsis\" class to ellipsis links",
+            "should update links when collection size changes",
+            "should update the currently-active page when currentPage changes",
+            "should highlight the currently-active page when currentPage is passed as a numeric string",
+            "should allow the pagination-controls to come before the PaginatePipe",
+            "should allow multiple independent instances (controller test)",
+            "should allow multiple independent instances (template test)",
+            "\"autoHide\" should be boolean",
+            "\"autoHide\" should work with non-data-bound values",
+            "\"autoHide\" state should be reflected in default template",
+            "\"directionLinks\" should be boolean",
+            "\"directionLinks\" should work with non-data-bound values",
+            "\"responsive\" should work with non-data-bound values",
+            "previousLabel should bind in correct locations",
+            "nextLabel should bind in correct locations",
+            "screenReaderPaginationLabel should bind in correct locations",
+            "screenReaderPageLabel should bind in correct locations",
+            "screenReaderCurrentLabel should bind in correct locations"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/address/write-address-field.component.spec.ts",
@@ -20293,24 +20324,36 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine via ng test at CommonLib source commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
           "caseInventory": {
             "active": 23,
             "skipped": 0
           },
           "scenarios": [
-            "case removal is cancelled and the existing user remains available",
-            "a user with a pending unshare cannot be removed again",
-            "pending additions and removals render their respective status labels",
-            "a shared user shows has-access information and the access table",
-            "an empty shared-user list shows no-user access information and hides the access table",
-            "all users pending unshare shows no-user access information while keeping the access table",
-            "an empty case shows no-user access information and an existing case renders its user row",
-            "canCancel permits cancellation for a pending unshare",
-            "canCancel permits cancellation for a pending share",
-            "shared and pending users are combined and sorted by first name",
-            "pending and existing users receive distinct generated row IDs"
+            "should create",
+            "should see page elements",
+            "should track by user id",
+            "should deselect",
+            "remove case is toggled off",
+            "case cannot be removed",
+            "case can be removed",
+            "case cannot be cancelled",
+            "case can be cancelled",
+            "checking for isToBeRemoved",
+            "should display Remove link to already shared user",
+            "should display Cancel link to pending unshare user",
+            "should call onCancel when when html link cancel clicked",
+            "should display Cancel link to pending share user",
+            "should call onRemove when when html link Remove clicked",
+            "should display label to be added for pending share user",
+            "should display label to be Removed for pending unshare user",
+            "should show \"All users with access to this case\" when a user is added to the case",
+            "should show \"No users currently have access to this case\" when no user is assigned to the case",
+            "should show \"No users currently have access to this case\" when all users are to be removed",
+            "should return a combined and sorted array",
+            "should set the correct id when pending",
+            "should set the correct id when not pending"
           ]
         }
       ],
@@ -20398,6 +20441,18 @@
         {
           "lane": "editorUnit",
           "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components cancels a pending share from its rendered case row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components tracks selected-case users by their IDAM identity"
         }
       ],
       "entryPoints": [
@@ -20405,7 +20460,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Access-summary assertions cover the source-backed shared-user, empty-list and all-pending-unshare branches, including table visibility. Direct unit contracts cover canCancel for pending shares and unshares; the pending-unshare eligibility test strengthens the source case by proving the guard takes precedence over shared membership with removal enabled. This mapping is scenario-level and does not assert one-to-one file parity. New IDAM identity and case-eligibility assertions directly exercise canRemove and canCancel; rendered editor/browser assertions now check per-user action names and access-summary transitions. These additions map the cited subscenarios only; the 23-case source file remains partially reconciled.",
+      "rationale": "Core splits selected-case state, eligibility, rendering and confirmation across registered unit and rendered Editor contracts. All 23 active assertions from the pinned CommonLib component spec now have an explicit Core mapping. The rendered host verifies removal-toggle visibility, pending-share and pending-unshare actions and labels, access summaries, and user identity in row tracking; unit contracts cover eligibility and access-state branches. The source case 'case cannot be removed' sets removeUserFromCaseToggleOn=false and expects canRemove=false for a pending-unshare user; it maps to the rendered disabled-toggle contract, while the separate enabled-toggle pending-unshare guard proves a different rejection condition. This synthetic coverage does not establish consumer provider wiring, backend persistence, deployed behavior or human acceptance.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -20421,53 +20476,240 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance.",
-        "The source file has 23 active cases; this crosswalk remains summary-level and does not claim complete case-by-case parity. Backend persistence, consumer wiring, and human acceptance remain open."
+        "Synthetic Core tests do not establish consumer imports/provider wiring, backend persistence, deployed journeys or human accessibility acceptance; these remain separate adoption and acceptance gates."
       ],
       "scenarioMappings": [
         {
-          "legacy": "a user with a pending unshare cannot be removed again",
-          "core": {
-            "lane": "unit",
-            "id": "selected case removal uses the requested case and IDAM identity and respects pending unshares"
-          },
-          "status": "mapped"
-        },
-        {
-          "legacy": "canCancel permits cancellation for a pending unshare",
-          "core": {
-            "lane": "unit",
-            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
-          },
-          "status": "mapped"
-        },
-        {
-          "legacy": "canCancel permits cancellation for a pending share",
-          "core": {
-            "lane": "unit",
-            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
-          },
-          "status": "mapped"
-        },
-        {
-          "legacy": "case removal is cancelled and the existing user remains available",
-          "core": {
-            "lane": "browser",
-            "id": {
-              "projectName": "chromium",
-              "title": "selected case removal can be cancelled and reflected in confirmation",
-              "file": "tests/browser/selected-cases/selected-cases.spec.mjs"
-            }
-          },
-          "status": "partial-subscenario"
-        },
-        {
-          "legacy": "pending additions and removals render their respective status labels",
+          "legacy": "should create",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "editorUnit",
             "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
           },
-          "status": "partial-subscenario"
+          "status": "mapped"
+        },
+        {
+          "legacy": "should see page elements",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should track by user id",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components tracks selected-case users by their IDAM identity"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should deselect",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders and removes a deselected case through the host state contract"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "remove case is toggled off",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "case cannot be removed",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
+          },
+          "note": "The pinned source sets removeUserFromCaseToggleOn=false and expects canRemove=false for a pending-unshare user. The rendered Core contract proves that the disabled removal toggle suppresses removal for an assigned user while preserving access details; the enabled-toggle pending-unshare guard is a separate condition.",
+          "status": "mapped"
+        },
+        {
+          "legacy": "case can be removed",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "case cannot be cancelled",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "unit",
+            "id": "selected case canCancel allows cancelling a pending unshare"
+          },
+          "status": "mapped",
+          "note": "The pinned test title says cannot be cancelled, but its assertion expects true for a pending unshare; map the executable assertion, not the misleading title."
+        },
+        {
+          "legacy": "case can be cancelled",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "unit",
+            "id": "selected case canCancel allows cancelling a pending share"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "checking for isToBeRemoved",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display Remove link to already shared user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display Cancel link to pending unshare user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should call onCancel when when html link cancel clicked",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display Cancel link to pending share user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components cancels a pending share from its rendered case row"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should call onRemove when when html link Remove clicked",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display label to be added for pending share user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display label to be Removed for pending unshare user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should show \"All users with access to this case\" when a user is added to the case",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should show \"No users currently have access to this case\" when no user is assigned to the case",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders and removes a deselected case through the host state contract"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should show \"No users currently have access to this case\" when all users are to be removed",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "unit",
+            "id": "selected case shows no-user access information but keeps the table when all users are pending unshare"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should return a combined and sorted array",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should set the correct id when pending",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should set the correct id when not pending",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+          },
+          "status": "mapped"
         }
       ]
     },
@@ -40373,6 +40615,306 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The gallery is synthetic. Consumer wiring, adoption, release, owner review and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-ccd-pagination-parity",
+      "family": "toolkit",
+      "contract": "CCD pagination renders locale-aware page windows, updates with collection/page state, isolates instances, preserves boolean inputs and exposes accessible configured labels.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "07c6cbbf62652507355ff403df7a55d403426469b42d589862fa2f7488785e4a",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display the correct page links (simple)",
+            "should display the correct page links (formatted numbers over 1000) with comma",
+            "should display the correct page links (formatted numbers over 1000) with dot",
+            "should display the correct page links (end ellipsis)",
+            "should display the correct page links (start ellipsis)",
+            "should display the correct page links (double ellipsis)",
+            "should add \"ellipsis\" class to ellipsis links",
+            "should update links when collection size changes",
+            "should update the currently-active page when currentPage changes",
+            "should highlight the currently-active page when currentPage is passed as a numeric string",
+            "should allow the pagination-controls to come before the PaginatePipe",
+            "should allow multiple independent instances (controller test)",
+            "should allow multiple independent instances (template test)",
+            "\"autoHide\" should be boolean",
+            "\"autoHide\" should work with non-data-bound values",
+            "\"autoHide\" state should be reflected in default template",
+            "\"directionLinks\" should be boolean",
+            "\"directionLinks\" should work with non-data-bound values",
+            "\"responsive\" should work with non-data-bound values",
+            "previousLabel should bind in correct locations",
+            "nextLabel should bind in correct locations",
+            "screenReaderPaginationLabel should bind in correct locations",
+            "screenReaderPageLabel should bind in correct locations",
+            "screenReaderCurrentLabel should bind in correct locations"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should display the correct page links (simple)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The real Core CCD pagination control renders the same four page links for the pinned 100-item source fixture."
+            },
+            {
+              "sourceScenario": "should display the correct page links (formatted numbers over 1000) with comma",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The pinned 1,000-page range displays its final page with en-US comma grouping."
+            },
+            {
+              "sourceScenario": "should display the correct page links (formatted numbers over 1000) with dot",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "A child fixture with registered de-DE locale displays the pinned 1,000-page range with dot grouping."
+            },
+            {
+              "sourceScenario": "should display the correct page links (end ellipsis)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The first page displays the seven-page window, an end ellipsis and the final page."
+            },
+            {
+              "sourceScenario": "should display the correct page links (start ellipsis)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The final page displays the first-page link, start ellipsis and trailing page window."
+            },
+            {
+              "sourceScenario": "should display the correct page links (double ellipsis)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The middle page displays both ellipses around the current five-page window."
+            },
+            {
+              "sourceScenario": "should add \"ellipsis\" class to ellipsis links",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "Both middle-window ellipsis list items carry the ellipsis class."
+            },
+            {
+              "sourceScenario": "should update links when collection size changes",
+              "coreIds": [
+                "CCD pagination tracks growing results and externally changed current pages"
+              ],
+              "status": "mapped",
+              "note": "Adding the 101st record recalculates the last page from 10 to 11."
+            },
+            {
+              "sourceScenario": "should update the currently-active page when currentPage changes",
+              "coreIds": [
+                "CCD pagination tracks growing results and externally changed current pages"
+              ],
+              "status": "mapped",
+              "note": "Changing the caller-owned current page updates the active page and output."
+            },
+            {
+              "sourceScenario": "should highlight the currently-active page when currentPage is passed as a numeric string",
+              "coreIds": [
+                "CCD pagination tracks growing results and externally changed current pages"
+              ],
+              "status": "mapped",
+              "note": "The active-page contract accepts the pinned numeric-string input."
+            },
+            {
+              "sourceScenario": "should allow the pagination-controls to come before the PaginatePipe",
+              "coreIds": [
+                "CCD pagination works before PaginatePipe and keeps multiple instances independent"
+              ],
+              "status": "mapped",
+              "note": "The real controls component is rendered before the matching PaginatePipe list and changes its current page."
+            },
+            {
+              "sourceScenario": "should allow multiple independent instances (controller test)",
+              "coreIds": [
+                "CCD pagination works before PaginatePipe and keeps multiple instances independent"
+              ],
+              "status": "mapped",
+              "note": "The first independent paginator changes its own current page without mutating the sibling."
+            },
+            {
+              "sourceScenario": "should allow multiple independent instances (template test)",
+              "coreIds": [
+                "CCD pagination works before PaginatePipe and keeps multiple instances independent"
+              ],
+              "status": "mapped",
+              "note": "Two rendered controls emit independently to their owning page values."
+            },
+            {
+              "sourceScenario": "\"autoHide\" should be boolean",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "With no autoHide input, the default single-page controls remain visible and directions default on."
+            },
+            {
+              "sourceScenario": "\"autoHide\" should work with non-data-bound values",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "The non-bound autoHide=\"false\" attribute keeps a one-page control visible."
+            },
+            {
+              "sourceScenario": "\"autoHide\" state should be reflected in default template",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "Toggling autoHide updates the default controls template for a one-page collection."
+            },
+            {
+              "sourceScenario": "\"directionLinks\" should be boolean",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "Direction links are enabled by default."
+            },
+            {
+              "sourceScenario": "\"directionLinks\" should work with non-data-bound values",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "The non-bound directionLinks=\"false\" attribute removes both direction controls."
+            },
+            {
+              "sourceScenario": "\"responsive\" should work with non-data-bound values",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "The non-bound responsive=\"true\" attribute adds the responsive class."
+            },
+            {
+              "sourceScenario": "previousLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom previous label and screen-reader page label render on the disabled and enabled previous control."
+            },
+            {
+              "sourceScenario": "nextLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom next label and screen-reader page label render on the enabled and disabled next control."
+            },
+            {
+              "sourceScenario": "screenReaderPaginationLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom screen-reader pagination label names the page list."
+            },
+            {
+              "sourceScenario": "screenReaderPageLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom screen-reader page label accompanies page links and direction labels."
+            },
+            {
+              "sourceScenario": "screenReaderCurrentLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The current page uses the configured screen-reader current label."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination tracks growing results and externally changed current pages",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination works before PaginatePipe and keeps multiple instances independent",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination places custom labels and screen-reader names in Toolkit locations",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/ccd-pagination"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core test host exercises the shipped CCD pagination entry through real browser rendering. Required assertions are mapped individually to locale, page-window, state, instance, input-coercion and accessible-label contracts; no shipped implementation change is proposed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
+        "apps/test-host/pagination.ts",
+        "tests/browser/pagination/pagination.spec.mjs",
+        "tests/browser/pagination/contract-helpers.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic host evidence does not prove consumer routing, package adoption, release, deployment or human acceptance."
       ]
     }
   ]
