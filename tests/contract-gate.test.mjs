@@ -619,7 +619,11 @@ addedBrowserJourneys.push(
   'Toolkit date input rejects partial and cleared input then accepts correction',
   'Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp',
   'Toolkit date-time field exposes its configured format in the accessible description',
-  'Toolkit mandatory date-time rejects an empty value and accepts a valid correction'
+  'Toolkit mandatory date-time rejects an empty value and accepts a valid correction',
+  'Toolkit date input displays exact date parts from valid and malformed initial values',
+  'Toolkit date input renders string and cleared day, month and year values',
+  'Toolkit date input initializes time parts only when mandatory and date-time are both enabled',
+  'Toolkit date input renders the supported year bounds in the actual form'
 );
 
 packageIds.push('package.session-error-graph', 'package.terms-display-graph');
@@ -2102,7 +2106,7 @@ test('the single-entry Yarn replay command forwards the complete artifact identi
   const manifest = { name: 'core-replay-fixture', private: true, packageManager: 'yarn@4.19.0', scripts: { 'check:contracts': `node ${quotedCli}` } };
   writeFileSync(join(project, 'package.json'), JSON.stringify(manifest));
   const yarn = fileURLToPath(new URL('../.yarn/releases/yarn-4.19.0.cjs', import.meta.url));
-  const env = { ...process.env, YARN_ENABLE_NETWORK: '0', YARN_ENABLE_TELEMETRY: '0', YARN_ENABLE_IMMUTABLE_INSTALLS: 'false', YARN_ENABLE_SCRIPTS: 'false' };
+  const env = { ...process.env, YARN_NODE_LINKER: 'node-modules', YARN_ENABLE_NETWORK: '0', YARN_ENABLE_TELEMETRY: '0', YARN_ENABLE_IMMUTABLE_INSTALLS: 'false', YARN_ENABLE_SCRIPTS: 'false' };
   const installed = spawnSync(process.execPath, [yarn, 'install', '--mode=skip-build'], { cwd: project, env, encoding: 'utf8' });
   assert.equal(installed.status, 0, installed.stderr + installed.stdout);
   const args = ['check:contracts', '--report-root', check.root, '--source-sha', identity.sourceSha, '--run-id', identity.runId, '--attempt', identity.attempt];

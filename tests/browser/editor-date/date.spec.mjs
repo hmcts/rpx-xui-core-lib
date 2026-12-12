@@ -159,11 +159,17 @@ test('Toolkit date input renders string and cleared day, month and year values',
 
 test('Toolkit date input initializes time parts only when mandatory and date-time are both enabled', async ({ page }) => {
   await page.goto('/editor-date?dateTime=true&mandatory=true&value=null');
+  await expect(page.getByRole('textbox', { name: 'Day' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Month' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Year' })).toHaveValue('');
   await expect(page.getByRole('textbox', { name: 'Hour' })).toHaveValue('00');
   await expect(page.getByRole('textbox', { name: 'Minute' })).toHaveValue('00');
   await expect(page.getByRole('textbox', { name: 'Second' })).toHaveValue('00');
 
   await page.goto('/editor-date?dateTime=true&mandatory=false&value=null');
+  await expect(page.getByRole('textbox', { name: 'Day' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Month' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Year' })).toHaveValue('');
   await expect(page.getByRole('textbox', { name: 'Hour' })).toHaveValue('');
   await expect(page.getByRole('textbox', { name: 'Minute' })).toHaveValue('');
   await expect(page.getByRole('textbox', { name: 'Second' })).toHaveValue('');

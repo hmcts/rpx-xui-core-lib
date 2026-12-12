@@ -23739,57 +23739,75 @@
             },
             {
               "sourceScenario": "should map flag details to display model",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists"
+              ],
+              "status": "mapped",
+              "note": "Core checks the party, flag detail, path, field ID, visibility and case role when no persisted status overrides the selected detail."
             },
             {
               "sourceScenario": "should map all parties and their flags to a single array for display purposes, excluding \"Inactive\" and \"Not approved\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain"
+              ],
+              "status": "mapped",
+              "note": "Core flattens Applicant and Respondent details in source order, restores persisted values and excludes Inactive and Not approved statuses."
             },
             {
               "sourceScenario": "should map a flag instance for display, where the parent Flags object is a sub-field of a Complex type",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+              ],
+              "status": "mapped",
+              "note": "Core resolves the Complex sub-field path and checks the mapped party, role, visibility, source field, flag detail and persisted text."
             },
             {
               "sourceScenario": "should not cache any changes to the comments and description fields (English and Welsh) if the user starts over",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores persisted bilingual comments and descriptions for root flags when starting over"
+              ],
+              "status": "mapped",
+              "note": "Core restores all four persisted text fields for a root Flags field."
             },
             {
               "sourceScenario": "should not cache changes to comments and description fields where flag is within a Complex type, if the user starts over",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+              ],
+              "status": "mapped",
+              "note": "Core restores all four persisted text fields from the matching flag inside a Complex sub-field."
             },
             {
               "sourceScenario": "should emit to parent with the selected party and flag details if the validation succeeds",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core emits the selected party and flag detail in the parent state when selection validates."
             },
             {
               "sourceScenario": "should fail validation and emit to parent if no flag is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core emits a null selected flag and the context-specific validation error when selection is absent."
             },
             {
               "sourceScenario": "should show the right validation message based on displayContextParameter",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the internal and external selection error messages."
             },
             {
               "sourceScenario": "should set Manage Case Flags component title correctly",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+              ],
+              "status": "mapped",
+              "note": "Core verifies the manage and support title for each display context."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
@@ -23811,33 +23829,43 @@
             },
             {
               "sourceScenario": "should return the correct flag ID when all properties are present",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing"
+              ],
+              "status": "mapped",
+              "note": "Core returns the exact nested flag ID when all identity fields are present."
             },
             {
               "sourceScenario": "should return an empty string when any property is missing",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing"
+              ],
+              "status": "mapped",
+              "note": "Core returns an empty ID for absent display, detail or ID fields."
             },
             {
               "sourceScenario": "should call reapplyCachedControls when cached control flag ID matches form group selected control flag ID",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+              ],
+              "status": "mapped",
+              "note": "Core restores the cached controls and advances when the selected flag identity is unchanged."
             },
             {
               "sourceScenario": "should not call reapplyCachedControls when cached control flag ID does not match form group selected control flag ID",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+              ],
+              "status": "mapped",
+              "note": "Core does not restore controls from a different selected flag."
             },
             {
               "sourceScenario": "should reapply cachedcontrols if user does not change selection",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+              ],
+              "status": "mapped",
+              "note": "Core retains and reapplies saved controls when the selected flag is unchanged."
             }
           ]
         },
@@ -24721,6 +24749,30 @@
         {
           "lane": "editorUnit",
           "id": "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract keeps a new flag available when no persisted matching detail exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores persisted bilingual comments and descriptions for root flags when starting over"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a selected flag and uses context-specific manage titles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
         }
       ],
       "entryPoints": [

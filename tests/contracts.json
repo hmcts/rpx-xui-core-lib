@@ -5535,6 +5535,8 @@
       "Case flag writer migration contract selects the manage-flag final page from the Welsh translation requirement",
       "Case flag writer migration contract skips the language-interpreter page and stops when the journey is final",
       "Case flag writer migration contract uses the matching state transition when adding or managing a flag",
+      "Case flag writer migration contract restores persisted bilingual comments and descriptions for root flags when starting over",
+      "Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing",
       "Case view tabs migration contract announces an ordinary event with the ignore-warning query and guards duplicate clicks",
       "Case view tabs migration contract builds the cross-tab form value and clears existing errors when case triggers change",
       "Case view tabs migration contract chooses a rendered default-focus tab when a regular route has no additional tab match",

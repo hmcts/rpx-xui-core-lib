@@ -318,26 +318,40 @@ describe('Case flag writer migration contract', () => {
       formGroup, selectedControlName: 'selectedManageCaseLocation',
       excludedFlagStatuses: [CaseFlagStatus.INACTIVE, CaseFlagStatus.NOT_APPROVED],
       displayContextParameter: CaseFlagDisplayContextParameter.UPDATE,
-      flagsData: [{
-        pathToFlagsFormGroup: 'flags',
-        flags: { details: [
-          { id: 'active', value: { status: 'Active', flagComment: 'edited' } },
-          { id: 'inactive', value: { status: 'Inactive' } },
-          { id: 'not-approved', value: { status: 'Not approved' } }
-        ] },
-        caseField: { id: 'flags', formatted_value: { details: [
-          { id: 'active', value: { status: 'Active', flagComment: 'saved' } },
-          { id: 'inactive', value: { status: 'Inactive' } },
-          { id: 'not-approved', value: { status: 'Not approved' } }
-        ] } }
-      }],
+      flagsData: [
+        {
+          pathToFlagsFormGroup: 'applicantFlags',
+          flags: { partyName: 'Applicant', details: [
+            { id: 'active', name: 'Applicant active', value: { status: 'Active', flagComment: 'edited' } },
+            { id: 'inactive', value: { status: 'Inactive' } }
+          ] },
+          caseField: { id: 'applicantFlags', formatted_value: { details: [
+            { id: 'active', value: { status: 'Active', flagComment: 'saved' } },
+            { id: 'inactive', value: { status: 'Inactive' } }
+          ] } }
+        },
+        {
+          pathToFlagsFormGroup: 'respondentFlags',
+          flags: { partyName: 'Respondent', details: [
+            { id: 'respondent-active', name: 'Respondent active', value: { status: 'Requested' } },
+            { id: 'not-approved', value: { status: 'Not approved' } }
+          ] },
+          caseField: { id: 'respondentFlags', formatted_value: { details: [
+            { id: 'respondent-active', value: { status: 'Requested' } },
+            { id: 'not-approved', value: { status: 'Not approved' } }
+          ] } }
+        }
+      ],
       caseFlagStateEmitter: { emit: stateEmit }
     });
 
     component.ngOnInit();
 
-    expect(component.flagsDisplayData.map((item) => item.flagDetailDisplay.flagDetail.id)).toEqual(['active']);
+    expect(component.flagsDisplayData.map((item) => item.flagDetailDisplay.flagDetail.id)).toEqual(['active', 'respondent-active']);
     expect(component.flagsDisplayData[0].flagDetailDisplay.flagDetail.flagComment).toBe('saved');
+    expect(component.flagsDisplayData.map((item) => item.flagDetailDisplay.partyName)).toEqual(['Applicant', 'Respondent']);
+    expect(component.flagsDisplayData.map((item) => item.pathToFlagsFormGroup)).toEqual(['applicantFlags', 'respondentFlags']);
+    expect(component.flagsDisplayData.map((item) => item.originalStatus)).toEqual(['Active', 'Requested']);
     expect(formGroup.contains('comments')).toBe(false);
     expect(formGroup.contains('selectedManageCaseLocation')).toBe(true);
 
@@ -357,24 +371,89 @@ describe('Case flag writer migration contract', () => {
 
   it('resolves nested persisted flag details and retains a changed selected status', () => {
     const component = Object.create(ManageCaseFlagsComponent.prototype) as ManageCaseFlagsComponent;
-    const detail = { id: 'flag-1', status: 'Active', flagComment: 'edited' };
-    const original = { id: 'flag-1', value: { status: 'Active', flagComment: 'saved' } };
+    const detail = {
+      id: 'flag-1', status: 'Active', flagComment: 'edited', flagComment_cy: 'edited cy',
+      otherDescription: 'edited description', otherDescription_cy: 'edited description cy'
+    };
+    const original = { id: 'flag-1', value: {
+      status: 'Active', flagComment: 'saved', flagComment_cy: 'saved cy',
+      otherDescription: 'saved description', otherDescription_cy: 'saved description cy'
+    } };
+    const caseField = { id: 'Witness1', formatted_value: { partyFlags: { details: [original] } } };
     const flagsInstance = {
-      pathToFlagsFormGroup: 'caseField.flags',
-      flags: { partyName: 'Applicant' },
-      caseField: { id: 'partyFlags', formatted_value: { flags: { details: [original] } } }
-    } as never;
+      pathToFlagsFormGroup: 'Witness1.partyFlags',
+      flags: { partyName: 'Applicant', visibility: 'External', roleOnCase: 'Witness', flagsCaseFieldId: 'Witness1' },
+      caseField
+    } as unknown as Parameters<ManageCaseFlagsComponent['mapFlagDetailForDisplay']>[1];
 
     const result = component.mapFlagDetailForDisplay(detail as never, flagsInstance, 'Inactive', 'flag-1');
 
     expect(result.originalStatus).toBe('Inactive');
     expect(detail.flagComment).toBe('saved');
+    expect(detail.flagComment_cy).toBe('saved cy');
+    expect(detail.otherDescription).toBe('saved description');
+    expect(detail.otherDescription_cy).toBe('saved description cy');
     expect(result.flagDetailDisplay.partyName).toBe('Applicant');
+    expect(result.flagDetailDisplay.visibility).toBe('External');
+    expect(result.flagDetailDisplay.flagsCaseFieldId).toBe('Witness1');
+    expect(result.pathToFlagsFormGroup).toBe('Witness1.partyFlags');
+    expect(result.roleOnCase).toBe('Witness');
+    expect(result.caseField).toBe(caseField);
+  });
+
+  it('restores persisted bilingual comments and descriptions for root flags when starting over', () => {
+    const component = Object.create(ManageCaseFlagsComponent.prototype) as ManageCaseFlagsComponent;
+    const detail = {
+      id: 'root-flag', flagComment: 'changed', flagComment_cy: 'changed cy',
+      otherDescription: 'changed description', otherDescription_cy: 'changed description cy'
+    };
+    const original = { id: 'root-flag', value: {
+      flagComment: 'saved', flagComment_cy: 'saved cy',
+      otherDescription: 'saved description', otherDescription_cy: 'saved description cy'
+    } };
+    const flagsInstance = {
+      pathToFlagsFormGroup: 'flags',
+      flags: {},
+      caseField: { id: 'flags', formatted_value: { details: [original] } }
+    } as never;
+
+    component.mapFlagDetailForDisplay(detail as never, flagsInstance, '', '');
+
+    expect(detail).toMatchObject({
+      flagComment: 'saved', flagComment_cy: 'saved cy',
+      otherDescription: 'saved description', otherDescription_cy: 'saved description cy'
+    });
+  });
+
+  it('returns an exact flag identity or an empty value when a part is missing', () => {
+    const component = Object.create(ManageCaseFlagsComponent.prototype) as ManageCaseFlagsComponent;
+    const complete = { flagDetailDisplay: { flagDetail: { id: 'flag-123' } } };
+    const incompleteFlags = [
+      undefined,
+      {},
+      { flagDetailDisplay: {} },
+      { flagDetailDisplay: { flagDetail: {} } },
+      { flagDetailDisplay: { flagDetail: { id: '' } } }
+    ];
+
+    expect(component.getFlagID(complete as never)).toBe('flag-123');
+    expect(incompleteFlags.map((flag) => component.getFlagID(flag as never))).toEqual(Array(incompleteFlags.length).fill(''));
   });
 
   it('requires a selected flag and uses context-specific manage titles', () => {
     const component = Object.create(ManageCaseFlagsComponent.prototype) as ManageCaseFlagsComponent;
-    const selected = { flagDetailDisplay: { flagDetail: { id: 'flag-1' } } } as never;
+    const selected = {
+      flagDetailDisplay: {
+        partyName: 'Applicant',
+        flagDetail: { id: 'flag-1', name: 'Interpreter' },
+        flagsCaseFieldId: 'ApplicantFlags',
+        visibility: 'Internal'
+      },
+      pathToFlagsFormGroup: 'ApplicantFlags',
+      caseField: { id: 'ApplicantFlags' },
+      roleOnCase: 'Applicant',
+      originalStatus: 'Active'
+    } as never;
     const emitted = vi.fn();
     Object.assign(component, {
       selectedControlName: 'selectedManageCaseLocation',
@@ -391,7 +470,11 @@ describe('Case flag writer migration contract', () => {
     component.formGroup.get('selectedManageCaseLocation').setValue(selected);
     component.onNext();
     expect(component.errorMessages).toEqual([]);
-    expect(emitted).toHaveBeenLastCalledWith(expect.objectContaining({ selectedFlag: selected, errorMessages: [] }));
+    expect(emitted).toHaveBeenLastCalledWith({
+      currentCaseFlagFieldState: CaseFlagFieldState.FLAG_MANAGE_CASE_FLAGS,
+      errorMessages: [],
+      selectedFlag: selected
+    });
     expect(component.setManageCaseFlagTitle(CaseFlagDisplayContextParameter.UPDATE)).toBe(CaseFlagWizardStepTitle.MANAGE_CASE_FLAGS);
     expect(component.setManageCaseFlagTitle(CaseFlagDisplayContextParameter.UPDATE_2_POINT_1)).toBe(CaseFlagWizardStepTitle.MANAGE_CASE_FLAGS);
     expect(component.setManageCaseFlagTitle(CaseFlagDisplayContextParameter.UPDATE_EXTERNAL)).toBe(CaseFlagWizardStepTitle.MANAGE_SUPPORT);
@@ -434,11 +517,18 @@ describe('Case flag writer migration contract', () => {
 
   it('keeps a new flag available when no persisted matching detail exists', () => {
     const component = Object.create(ManageCaseFlagsComponent.prototype) as ManageCaseFlagsComponent;
-    const detail = { id: 'new-flag', status: 'Requested' } as unknown as Parameters<ManageCaseFlagsComponent['mapFlagDetailForDisplay']>[0];
-    const flags = { flags: {}, pathToFlagsFormGroup: 'flags', caseField: { id: 'flags', formatted_value: { details: [] } } } as unknown as Parameters<ManageCaseFlagsComponent['mapFlagDetailForDisplay']>[1];
+    const detail = { id: 'new-flag', name: 'Interpreter', flagCode: 'OT0001', status: 'Requested', flagComment: 'comment' } as unknown as Parameters<ManageCaseFlagsComponent['mapFlagDetailForDisplay']>[0];
+    const flags = {
+      flags: { partyName: 'Applicant', visibility: 'External', roleOnCase: 'Applicant' },
+      pathToFlagsFormGroup: 'flags',
+      caseField: { id: 'flags', formatted_value: { details: [] } }
+    } as unknown as Parameters<ManageCaseFlagsComponent['mapFlagDetailForDisplay']>[1];
     const result = component.mapFlagDetailForDisplay(detail, flags, undefined, undefined);
     expect(result.flagDetailDisplay.flagDetail).toBe(detail);
     expect(result.originalStatus).toBeUndefined();
+    expect(result.flagDetailDisplay).toMatchObject({ partyName: 'Applicant', flagsCaseFieldId: 'flags', visibility: 'External' });
+    expect(result.pathToFlagsFormGroup).toBe('flags');
+    expect(result.roleOnCase).toBe('Applicant');
   });
   it('copies formatted values while retaining other case-field values', () => {
     const component = Object.create(WriteCaseFlagFieldComponent.prototype);

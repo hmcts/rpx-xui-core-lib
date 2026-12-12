@@ -1216,10 +1216,22 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 57);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 65);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 43);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 79);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 4);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
+  assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 14);
+  for (const [scenario, coreId] of [
+    ['should map all parties and their flags to a single array for display purposes, excluding "Inactive" and "Not approved"', 'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain'],
+    ['should map a flag instance for display, where the parent Flags object is a sub-field of a Complex type', 'Case flag writer migration contract resolves nested persisted flag details and retains a changed selected status'],
+    ['should not cache any changes to the comments and description fields (English and Welsh) if the user starts over', 'Case flag writer migration contract restores persisted bilingual comments and descriptions for root flags when starting over'],
+    ['should return the correct flag ID when all properties are present', 'Case flag writer migration contract returns an exact flag identity or an empty value when a part is missing']
+  ]) {
+    const mapping = noFlagsSource?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual(mapping && { status: mapping.status, coreIds: mapping.coreIds }, { status: 'mapped', coreIds: [coreId] });
+    assert.ok(inventory.editorUnit.required.includes(coreId));
+  }
   const noFlagsMapping = noFlagsSource?.caseMappings.find(mapping => mapping.sourceScenario === 'should set an error condition if the case has no flags');
   assert.ok(noFlagsMapping?.status === 'partial' && noFlagsMapping.coreIds.includes(
     'Case flag writer migration contract filters persisted inactive flags and reports when no selectable flags remain'));
@@ -2858,11 +2870,28 @@ test('Toolkit DateInput maps its pinned non-ID assertions with null display gaps
   const idGroup = ledger.groups.find(item => item.id === 'toolkit-date-input-id-contract');
   assert.equal(legacy?.sourceSpecSha256, 'ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47');
   assert.deepEqual(legacy?.caseInventory, { active: 24, skipped: 0 });
-  assert.equal(legacy?.scenarios.length, 18);
-  assert.equal(legacy?.caseMappings.length, 18);
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 15);
-  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial-subscenario').length, 3);
-  assert.deepEqual(legacy?.caseMappings.slice(-6).map(item => item.status), ['mapped', 'partial-subscenario', 'mapped', 'partial-subscenario', 'mapped', 'partial-subscenario']);
+  const expectedMappings = [
+    ['should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true', ['Toolkit date input initializes time parts only when mandatory and date-time are both enabled'], 'mapped'],
+    ['should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false', ['Toolkit date input initializes time parts only when mandatory and date-time are both enabled'], 'mapped'],
+    ['should verify day, month, year value from date', ['Toolkit date input displays exact date parts from valid and malformed initial values'], 'mapped'],
+    ['should verify day, month, year value from date', ['Toolkit date input displays exact date parts from valid and malformed initial values'], 'mapped'],
+    ['should be valid when the date is in correct format', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range'], 'mapped'],
+    ['should be valid when the date is in correct format after 1900', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range', 'Toolkit date input renders the supported year bounds in the actual form'], 'mapped'],
+    ['should be invalid when the date is before 1900', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range', 'Toolkit date input renders the supported year bounds in the actual form'], 'mapped'],
+    ['should be invalid when the date is after 2099', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range', 'Toolkit date input renders the supported year bounds in the actual form'], 'mapped'],
+    ['should be invalid when invalid date pattern', ['Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range'], 'mapped'],
+    ['should not valid when empty string and mandatory', ['Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation'], 'mapped'],
+    ['should be valid when null', ['Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation'], 'mapped'],
+    ['should not valid when null and mandatory', ['Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation'], 'mapped'],
+    ['day input should valid for a string value', ['Toolkit date input renders string and cleared day, month and year values'], 'mapped'],
+    ['day input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'partial-subscenario'],
+    ['month input should valid for a string value', ['Toolkit date input renders string and cleared day, month and year values'], 'mapped'],
+    ['month input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'partial-subscenario'],
+    ['year input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'mapped'],
+    ['year input should null for a null value', ['Toolkit date input renders string and cleared day, month and year values'], 'partial-subscenario'],
+  ];
+  assert.deepEqual(legacy?.scenarios, expectedMappings.map(([scenario]) => scenario));
+  assert.deepEqual(legacy?.caseMappings.map(({ sourceScenario, coreIds, status }) => [sourceScenario, coreIds, status]), expectedMappings);
   assert.ok(legacy?.caseMappings.filter(item => item.status === 'partial-subscenario').every(item => /do not assign displayDay\/displayMonth\/displayYear/.test(item.note)));
   for (const ref of group?.core ?? []) {
     if (ref.lane === 'browser') assert.ok(inventory.browser.required.some(item => item.title === ref.id.title && item.file === ref.id.file));
