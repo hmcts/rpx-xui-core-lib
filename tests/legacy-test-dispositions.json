@@ -2204,8 +2204,39 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 24 pinned active assertions are mapped to required rendered Core CCD pagination browser contracts; consumer wiring and release acceptance remain separate.",
+          "sourceSpecSha256": "07c6cbbf62652507355ff403df7a55d403426469b42d589862fa2f7488785e4a",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display the correct page links (simple)",
+            "should display the correct page links (formatted numbers over 1000) with comma",
+            "should display the correct page links (formatted numbers over 1000) with dot",
+            "should display the correct page links (end ellipsis)",
+            "should display the correct page links (start ellipsis)",
+            "should display the correct page links (double ellipsis)",
+            "should add \"ellipsis\" class to ellipsis links",
+            "should update links when collection size changes",
+            "should update the currently-active page when currentPage changes",
+            "should highlight the currently-active page when currentPage is passed as a numeric string",
+            "should allow the pagination-controls to come before the PaginatePipe",
+            "should allow multiple independent instances (controller test)",
+            "should allow multiple independent instances (template test)",
+            "\"autoHide\" should be boolean",
+            "\"autoHide\" should work with non-data-bound values",
+            "\"autoHide\" state should be reflected in default template",
+            "\"directionLinks\" should be boolean",
+            "\"directionLinks\" should work with non-data-bound values",
+            "\"responsive\" should work with non-data-bound values",
+            "previousLabel should bind in correct locations",
+            "nextLabel should bind in correct locations",
+            "screenReaderPaginationLabel should bind in correct locations",
+            "screenReaderPageLabel should bind in correct locations",
+            "screenReaderCurrentLabel should bind in correct locations"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/address/write-address-field.component.spec.ts",
@@ -40373,6 +40404,306 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The gallery is synthetic. Consumer wiring, adoption, release, owner review and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-ccd-pagination-parity",
+      "family": "toolkit",
+      "contract": "CCD pagination renders locale-aware page windows, updates with collection/page state, isolates instances, preserves boolean inputs and exposes accessible configured labels.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at pinned Toolkit commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "07c6cbbf62652507355ff403df7a55d403426469b42d589862fa2f7488785e4a",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should display the correct page links (simple)",
+            "should display the correct page links (formatted numbers over 1000) with comma",
+            "should display the correct page links (formatted numbers over 1000) with dot",
+            "should display the correct page links (end ellipsis)",
+            "should display the correct page links (start ellipsis)",
+            "should display the correct page links (double ellipsis)",
+            "should add \"ellipsis\" class to ellipsis links",
+            "should update links when collection size changes",
+            "should update the currently-active page when currentPage changes",
+            "should highlight the currently-active page when currentPage is passed as a numeric string",
+            "should allow the pagination-controls to come before the PaginatePipe",
+            "should allow multiple independent instances (controller test)",
+            "should allow multiple independent instances (template test)",
+            "\"autoHide\" should be boolean",
+            "\"autoHide\" should work with non-data-bound values",
+            "\"autoHide\" state should be reflected in default template",
+            "\"directionLinks\" should be boolean",
+            "\"directionLinks\" should work with non-data-bound values",
+            "\"responsive\" should work with non-data-bound values",
+            "previousLabel should bind in correct locations",
+            "nextLabel should bind in correct locations",
+            "screenReaderPaginationLabel should bind in correct locations",
+            "screenReaderPageLabel should bind in correct locations",
+            "screenReaderCurrentLabel should bind in correct locations"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should display the correct page links (simple)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The real Core CCD pagination control renders the same four page links for the pinned 100-item source fixture."
+            },
+            {
+              "sourceScenario": "should display the correct page links (formatted numbers over 1000) with comma",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The pinned 1,000-page range displays its final page with en-US comma grouping."
+            },
+            {
+              "sourceScenario": "should display the correct page links (formatted numbers over 1000) with dot",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "A child fixture with registered de-DE locale displays the pinned 1,000-page range with dot grouping."
+            },
+            {
+              "sourceScenario": "should display the correct page links (end ellipsis)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The first page displays the seven-page window, an end ellipsis and the final page."
+            },
+            {
+              "sourceScenario": "should display the correct page links (start ellipsis)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The final page displays the first-page link, start ellipsis and trailing page window."
+            },
+            {
+              "sourceScenario": "should display the correct page links (double ellipsis)",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "The middle page displays both ellipses around the current five-page window."
+            },
+            {
+              "sourceScenario": "should add \"ellipsis\" class to ellipsis links",
+              "coreIds": [
+                "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes"
+              ],
+              "status": "mapped",
+              "note": "Both middle-window ellipsis list items carry the ellipsis class."
+            },
+            {
+              "sourceScenario": "should update links when collection size changes",
+              "coreIds": [
+                "CCD pagination tracks growing results and externally changed current pages"
+              ],
+              "status": "mapped",
+              "note": "Adding the 101st record recalculates the last page from 10 to 11."
+            },
+            {
+              "sourceScenario": "should update the currently-active page when currentPage changes",
+              "coreIds": [
+                "CCD pagination tracks growing results and externally changed current pages"
+              ],
+              "status": "mapped",
+              "note": "Changing the caller-owned current page updates the active page and output."
+            },
+            {
+              "sourceScenario": "should highlight the currently-active page when currentPage is passed as a numeric string",
+              "coreIds": [
+                "CCD pagination tracks growing results and externally changed current pages"
+              ],
+              "status": "mapped",
+              "note": "The active-page contract accepts the pinned numeric-string input."
+            },
+            {
+              "sourceScenario": "should allow the pagination-controls to come before the PaginatePipe",
+              "coreIds": [
+                "CCD pagination works before PaginatePipe and keeps multiple instances independent"
+              ],
+              "status": "mapped",
+              "note": "The real controls component is rendered before the matching PaginatePipe list and changes its current page."
+            },
+            {
+              "sourceScenario": "should allow multiple independent instances (controller test)",
+              "coreIds": [
+                "CCD pagination works before PaginatePipe and keeps multiple instances independent"
+              ],
+              "status": "mapped",
+              "note": "The first independent paginator changes its own current page without mutating the sibling."
+            },
+            {
+              "sourceScenario": "should allow multiple independent instances (template test)",
+              "coreIds": [
+                "CCD pagination works before PaginatePipe and keeps multiple instances independent"
+              ],
+              "status": "mapped",
+              "note": "Two rendered controls emit independently to their owning page values."
+            },
+            {
+              "sourceScenario": "\"autoHide\" should be boolean",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "With no autoHide input, the default single-page controls remain visible and directions default on."
+            },
+            {
+              "sourceScenario": "\"autoHide\" should work with non-data-bound values",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "The non-bound autoHide=\"false\" attribute keeps a one-page control visible."
+            },
+            {
+              "sourceScenario": "\"autoHide\" state should be reflected in default template",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "Toggling autoHide updates the default controls template for a one-page collection."
+            },
+            {
+              "sourceScenario": "\"directionLinks\" should be boolean",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "Direction links are enabled by default."
+            },
+            {
+              "sourceScenario": "\"directionLinks\" should work with non-data-bound values",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "The non-bound directionLinks=\"false\" attribute removes both direction controls."
+            },
+            {
+              "sourceScenario": "\"responsive\" should work with non-data-bound values",
+              "coreIds": [
+                "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state"
+              ],
+              "status": "mapped",
+              "note": "The non-bound responsive=\"true\" attribute adds the responsive class."
+            },
+            {
+              "sourceScenario": "previousLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom previous label and screen-reader page label render on the disabled and enabled previous control."
+            },
+            {
+              "sourceScenario": "nextLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom next label and screen-reader page label render on the enabled and disabled next control."
+            },
+            {
+              "sourceScenario": "screenReaderPaginationLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom screen-reader pagination label names the page list."
+            },
+            {
+              "sourceScenario": "screenReaderPageLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The custom screen-reader page label accompanies page links and direction labels."
+            },
+            {
+              "sourceScenario": "screenReaderCurrentLabel should bind in correct locations",
+              "coreIds": [
+                "CCD pagination places custom labels and screen-reader names in Toolkit locations"
+              ],
+              "status": "mapped",
+              "note": "The current page uses the configured screen-reader current label."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination tracks growing results and externally changed current pages",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination works before PaginatePipe and keeps multiple instances independent",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CCD pagination places custom labels and screen-reader names in Toolkit locations",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/ccd-pagination"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core test host exercises the shipped CCD pagination entry through real browser rendering. Required assertions are mapped individually to locale, page-window, state, instance, input-coercion and accessible-label contracts; no shipped implementation change is proposed.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts",
+        "apps/test-host/pagination.ts",
+        "tests/browser/pagination/pagination.spec.mjs",
+        "tests/browser/pagination/contract-helpers.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic host evidence does not prove consumer routing, package adoption, release, deployment or human acceptance."
       ]
     }
   ]

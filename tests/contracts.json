@@ -1721,6 +1721,36 @@
       },
       {
         "projectName": "chromium",
+        "title": "CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CCD pagination tracks growing results and externally changed current pages",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CCD pagination works before PaginatePipe and keeps multiple instances independent",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CCD pagination places custom labels and screen-reader names in Toolkit locations",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "generic pagination preserves null events and exposes keyboard-operable page actions",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"

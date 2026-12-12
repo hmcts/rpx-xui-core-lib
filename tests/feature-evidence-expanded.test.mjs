@@ -1076,6 +1076,64 @@ test('Toolkit CaseList eight-column rendering source cases map to required Core 
   assert.ok(feature?.contracts.browser.some(item => item.title === title && item.feature === 'case-list'));
 });
 
+test('Toolkit CCD pagination maps all 24 pinned source cases to required Core browser evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/pagination/pagination.component.spec.ts';
+  const sourceHash = '07c6cbbf62652507355ff403df7a55d403426469b42d589862fa2f7488785e4a';
+  const expectedTitles = [
+    'CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes',
+    'CCD pagination tracks growing results and externally changed current pages',
+    'CCD pagination works before PaginatePipe and keeps multiple instances independent',
+    'CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state',
+    'CCD pagination places custom labels and screen-reader names in Toolkit locations',
+  ];
+  const sourceScenarios = [
+    'should display the correct page links (simple)',
+    'should display the correct page links (formatted numbers over 1000) with comma',
+    'should display the correct page links (formatted numbers over 1000) with dot',
+    'should display the correct page links (end ellipsis)',
+    'should display the correct page links (start ellipsis)',
+    'should display the correct page links (double ellipsis)',
+    'should add "ellipsis" class to ellipsis links',
+    'should update links when collection size changes',
+    'should update the currently-active page when currentPage changes',
+    'should highlight the currently-active page when currentPage is passed as a numeric string',
+    'should allow the pagination-controls to come before the PaginatePipe',
+    'should allow multiple independent instances (controller test)',
+    'should allow multiple independent instances (template test)',
+    '"autoHide" should be boolean',
+    '"autoHide" should work with non-data-bound values',
+    '"autoHide" state should be reflected in default template',
+    '"directionLinks" should be boolean',
+    '"directionLinks" should work with non-data-bound values',
+    '"responsive" should work with non-data-bound values',
+    'previousLabel should bind in correct locations',
+    'nextLabel should bind in correct locations',
+    'screenReaderPaginationLabel should bind in correct locations',
+    'screenReaderPageLabel should bind in correct locations',
+    'screenReaderCurrentLabel should bind in correct locations',
+  ];
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-ccd-pagination-parity');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 24, skipped: 0 });
+  assert.deepEqual(source?.scenarios, sourceScenarios);
+  assert.equal(group?.legacy[0]?.path, sourcePath);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 24, skipped: 0 });
+  const caseMappings = group?.legacy[0]?.caseMappings ?? [];
+  assert.deepEqual(caseMappings.map(item => item.sourceScenario), sourceScenarios);
+  assert.ok(caseMappings.every(item => item.status === 'mapped' && item.coreIds.length === 1));
+  assert.deepEqual(group?.core.map(item => item.id.title), expectedTitles);
+  assert.ok(group?.core.every(item => item.lane === 'browser' && inventory.browser.required.some(required =>
+    required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file
+  )));
+  const feature = mapping.features.find(item => item.feature === 'Pagination controls');
+  assert.ok(expectedTitles.every(title => feature?.contracts.browser.some(item => item.title === title && item.feature === 'pagination')));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';
