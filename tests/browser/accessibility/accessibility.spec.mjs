@@ -2,14 +2,31 @@ import { expect, test } from '@playwright/test';
 
 test('accessibility statement selects the application context and exposes service links', async ({ page }) => {
   for (const [query, expected] of [
-    ['', 'Manage Organisation'],
-    ['?manage-case', 'Manage Cases'],
-    ['?xui-webapp', 'Manage Cases'],
-    ['?xui-mo-webapp', 'Manage Organisation'],
-    ['?manage-case&xui-mo-webapp', 'Manage Cases'],
+    ['', 'Accessibility statement for MyHMCTS Manage Organisation'],
+    ['?manage-case', 'Accessibility statement for MyHMCTS Manage Cases'],
+    ['?xui-webapp', 'Accessibility statement for MyHMCTS Manage Cases'],
+    ['?xui-mo-webapp', 'Accessibility statement for MyHMCTS Manage Organisation'],
+    ['?manage-case&xui-mo-webapp', 'Accessibility statement for MyHMCTS Manage Cases'],
   ]) {
     await page.goto(`/accessibility${query}`);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(expected);
+    await expect(page.getByRole('heading', { level: 1, name: expected, exact: true })).toBeVisible();
+
+    if (query === '') {
+      await expect(page.getByRole('link', { name: 'Immigration and Asylum', exact: true }))
+        .toHaveAttribute('href', 'accessibility#immigration');
+      await expect(page.getByRole('link', { name: 'HMCTSforms@justice.gov.uk', exact: true }))
+        .toHaveAttribute('href', 'mailto:HMCTSforms@justice.gov.uk');
+      await expect(page.getByRole('heading', { name: 'Adoption', exact: true })).toBeVisible();
+      await expect(page.getByText('If you are member of HMCTS staff or the Judiciary speak to your line manager or equivalent in the first instance.', { exact: true }))
+        .toHaveCount(1);
+    }
+
+    if (query === '?manage-case') {
+      await expect(page.getByText('If you are member of HMCTS staff or the Judiciary speak to your line manager or equivalent in the first instance.', { exact: true }))
+        .toHaveCount(2);
+      await expect(page.getByRole('link', { name: /Equality Advisory and Support Service \(EASS\)/ }))
+        .toHaveAttribute('target', '_blank');
+    }
   }
   await expect(page.getByRole('link', { name: 'Immigration and Asylum', exact: true })).toHaveAttribute('href', 'accessibility#immigration');
   await expect(page.locator('#immigration')).toBeVisible();

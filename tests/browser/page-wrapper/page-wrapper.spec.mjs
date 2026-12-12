@@ -29,6 +29,7 @@ test('page wrapper omits unset shell elements and passes a scoped accessibility 
   const wrapper = page.locator('exui-page-wrapper');
   await expect(wrapper.getByRole('heading', { level: 1 })).toHaveCount(0);
   await expect(wrapper.getByRole('link', { name: 'Back' })).toHaveCount(0);
+  await expect(wrapper.locator('.govuk-caption-xl')).toHaveCount(0);
   await expect(wrapper.getByText('Projected page content')).toBeVisible();
 
   const result = await new AxeBuilder({ page }).include('core-page-wrapper-host').analyze();

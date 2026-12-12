@@ -53,7 +53,7 @@
             "active": 8,
             "skipped": 0
           },
-          "rationale": "All eight active scenarios are cross-referenced to Core browser contracts. Four standalone radio/checkbox cases now have source-equivalent rendered assertions; wrapper caption absence and exact accessibility-statement content remain partial."
+          "rationale": "All eight active scenarios are cross-referenced to Core browser contracts. The rendered tests assert wrapper caption absence, source service/contact/staff content, and standalone radio/checkbox behavior."
         },
         {
           "path": "e2e/src/address.spec.ts",
@@ -16955,8 +16955,8 @@
             {
               "sourceScenario": "removes the page wrapper heading, caption and back link when inputs are cleared",
               "coreIds": ["page wrapper omits unset shell elements and passes a scoped accessibility scan"],
-              "status": "partial",
-              "note": "Core checks that the heading and back link are absent and projected content remains, but does not assert caption absence."
+              "status": "full",
+              "note": "Core checks that the heading, caption and back link are absent while projected content remains."
             },
             {
               "sourceScenario": "selects each radio option and updates the parent form value",
@@ -16985,14 +16985,14 @@
             {
               "sourceScenario": "renders the organisation accessibility statement with service links and contact details",
               "coreIds": ["accessibility statement selects the application context and exposes service links"],
-              "status": "partial",
-              "note": "Core verifies application context and the Immigration and Asylum link; exact contact details, Adoption heading and staff guidance from the source are not all asserted."
+              "status": "full",
+              "note": "Core checks the organisation heading and service link, email mailto target, Adoption heading and the source staff-guidance paragraph count."
             },
             {
               "sourceScenario": "renders the Manage Cases accessibility variant with the staff guidance",
               "coreIds": ["accessibility statement selects the application context and exposes service links"],
-              "status": "partial",
-              "note": "Core verifies the Manage Cases heading and AbilityNet link, but not the source's exact staff-guidance count and EASS target."
+              "status": "full",
+              "note": "Core checks the Manage Cases heading and AbilityNet link, both staff-guidance paragraphs, and the EASS link target."
             }
           ]
         }
@@ -17014,7 +17014,7 @@
         "@hmcts/rpx-xui-core-lib/ui/accessibility"
       ],
       "disposition": "redesign",
-      "rationale": "All eight pinned source scenarios now have explicit Core mappings. The four standalone control cases have source-equivalent rendered contracts in a dedicated synthetic host. Page-wrapper caption absence and exact accessibility-statement content remain partial; consumer applications and owner acceptance are not claimed.",
+      "rationale": "All eight pinned source scenarios have source-equivalent rendered Core browser mappings, including page-wrapper shell omission, accessibility-statement content, and standalone reactive-control behavior. Consumer applications, owner acceptance, and human review remain separate gates.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/additional-coverage.spec.ts",
         "apps/test-host/gov-controls-parity.ts",
@@ -17032,8 +17032,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core does not yet assert page-wrapper caption absence when all inputs are cleared.",
-        "Core does not reproduce every exact heading, contact detail, staff-guidance count and EASS target assertion from both accessibility-statement source scenarios.",
         "The Core browser host is synthetic; Approve Org, Manage Organisations and Manage Cases wiring and human acceptance remain separate gates."
       ]
     },
