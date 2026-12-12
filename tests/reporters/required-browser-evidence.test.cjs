@@ -181,6 +181,8 @@ checkbox-list|checkbox list supports keyboard selection and select-all transitio
 find-person|new input suppresses stale response and keyboard selection keeps latest person
 find-person|resumed typing clears the selected person while retaining selection history
 find-person|empty search preserves typed text and shows parent validation without selecting a person
+find-person|FindPerson empty results recover to a new selection
+find-person|FindPerson HTTP 500 replaces stale results with the empty contract
 find-person|a default lookup and explicitly identified instances keep input and description ids unique
 find-person|one default and two explicitly identified instances expose only their own live descriptions
 find-person|visible group error marks the input invalid even when not submitted
@@ -288,6 +290,7 @@ page-wrapper|page wrapper renders its translated shell and projected content
 page-wrapper|page wrapper omits unset shell elements and passes a scoped accessibility scan
 hearing-lookups|judicial lookup supports keyboard selection and an accessible name
 hearing-lookups|judicial lookup clears the selected control with the keyboard and retains selection history
+hearing-lookups|SearchJudicials selects the visible result with a pointer action and records the exact model
 hearing-lookups|venue lookup supports keyboard selection and unique labelled instances
 hearing-lookups|an exact judicial name auto-selects while retaining its visible input label
 hearing-lookups|an exact venue name auto-selects while retaining its visible input label

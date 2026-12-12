@@ -1,13 +1,16 @@
 import { JsonPipe } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
 import { Component, importProvidersFrom } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of, Subject } from 'rxjs';
+import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { RpxTranslationModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { FindAPersonService, FindPersonModule, Person, PersonRole } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 
 const pending: Subject<Person[]>[] = [];
 const judicialMode = new URLSearchParams(window.location.search).has('judicial');
+const httpMode = new URLSearchParams(window.location.search).has('http');
 declare global { interface Window { personHarness: { count(): number; answer(index: number, people: Person[]): void } } }
 window.personHarness = { count: () => pending.length, answer: (index, people) => pending[index].next(people) };
 @Component({
@@ -22,7 +25,7 @@ window.personHarness = { count: () => pending.length, answer: (index, people) =>
       <button type="button" (click)="focusLegacyPersonField()">Focus person field</button>
     </main>
   } @else { <main><h1>Find person</h1>
-    <xuilib-find-person [idValue]="firstId" [disabled]="false" [submitted]="false" [subTitle]="hint" [domain]="role" [findPersonGroup]="first" (personSelected)="select($event)"></xuilib-find-person>
+    <xuilib-find-person [idValue]="firstId" [disabled]="false" [submitted]="false" [subTitle]="hint" [domain]="role" [assignedUser]="httpMode ? 'demo-assigned' : undefined" [findPersonGroup]="first" (personSelected)="select($event)"></xuilib-find-person>
     <xuilib-find-person idValue="second" [subTitle]="hint" [domain]="role" [findPersonGroup]="second"></xuilib-find-person>
     <xuilib-find-person title="First default" [idValue]="singleDefault ? '' : 'third'" [subTitle]="hint" [domain]="role" [findPersonGroup]="third"></xuilib-find-person>
     @if (!singleDefault) { <xuilib-find-person title="Additional picker" idValue="fourth" [subTitle]="hint" [domain]="role" [findPersonGroup]="fourth"></xuilib-find-person> }
@@ -60,6 +63,7 @@ class FindPersonGallery {
   clearErrors() { for (const group of [this.first, this.second, this.third, this.fourth]) group.setErrors(null); }
   focusLegacyPersonField() { document.getElementById('inputSelectPerson')?.focus(); }
   readonly role = judicialMode ? PersonRole.JUDICIAL : PersonRole.ADMIN;
+  readonly httpMode = httpMode;
   selected = '';
   selectedPerson: Person | null = null;
   selectedHistory: Person[] = [];
@@ -74,6 +78,8 @@ export function startFindPersonGallery() {
   const ignore = () => of([]);
   return bootstrapApplication(FindPersonGallery, { providers: [
     importProvidersFrom(RpxTranslationModule.forRoot({baseUrl:'/translations', debounceTimeMs:20, validity:{days:1}, testMode:false})),
-    {provide:FindAPersonService, useValue:{find:judicialMode ? request : ignore, findCaseworkers:judicialMode ? ignore : request}}
+    ...(httpMode ? [provideHttpClient(), SessionStorageService] : [
+      {provide:FindAPersonService, useValue:{find:judicialMode ? request : ignore, findCaseworkers:judicialMode ? ignore : request}}
+    ])
   ] });
 }

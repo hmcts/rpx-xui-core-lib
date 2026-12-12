@@ -601,6 +601,7 @@ test('CommonLib negative search and selected-case mappings retain exact source i
       mapped: [
         'FindPerson renders parent validation after an empty search without selecting a person',
         'FindPerson empty results recover to a new selection',
+        'SearchJudicials selects the visible result with a pointer action and records the exact model',
         'FindPerson HTTP 500 replaces stale results with the empty contract',
         'SearchJudicials does not query or show suggestions below the minimum search length'
       ]
@@ -641,12 +642,13 @@ test('CommonLib negative search and selected-case mappings retain exact source i
   }
 
   const negative = ledger.groups.find(item => item.id === 'common-find-person-negative-search-recovery');
-  const findPersonError = negative.legacy[0].caseMappings.find(mapping =>
-    mapping.sourceScenario === 'FindPerson HTTP 500 replaces stale results with the empty contract');
-  assert.ok(findPersonError?.status === 'partial' && findPersonError.coreIds.includes(
-    'a failed lookup clears results and a later input still works'));
-  assert.ok(negative.gaps.some(gap => /HTTP 500-to-error mapping/.test(gap)));
-  assert.ok(negative.gaps.some(gap => /One of five/.test(gap)));
+  assert.equal(negative.legacy[0].caseMappings.length, 5);
+  assert.ok(negative.legacy[0].caseMappings.every(mapping => mapping.status === 'mapped'));
+  assert.ok(negative.core.some(contract => contract.id?.title === 'FindPerson empty results recover to a new selection'));
+  assert.ok(negative.core.some(contract => contract.id?.title === 'SearchJudicials selects the visible result with a pointer action and records the exact model'));
+  assert.ok(negative.core.some(contract => contract.id?.title === 'FindPerson HTTP 500 replaces stale results with the empty contract'));
+  assert.ok(negative.gaps.some(gap => /Real consumer parent-form and endpoint\/interceptor wiring/.test(gap)));
+  assert.equal(negative.consumerAcceptance, 'pending');
   const selected = ledger.groups.find(item => item.id === 'common-selected-case-e2e-selection-contract');
   assert.ok(selected.gaps.some(gap => /Real consumer routing/.test(gap)));
 });
