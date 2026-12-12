@@ -181,6 +181,8 @@ checkbox-list|checkbox list supports keyboard selection and select-all transitio
 find-person|new input suppresses stale response and keyboard selection keeps latest person
 find-person|resumed typing clears the selected person while retaining selection history
 find-person|empty search preserves typed text and shows parent validation without selecting a person
+find-person|FindPerson empty results recover to a new selection
+find-person|FindPerson HTTP 500 replaces stale results with the empty contract
 find-person|a default lookup and explicitly identified instances keep input and description ids unique
 find-person|one default and two explicitly identified instances expose only their own live descriptions
 find-person|visible group error marks the input invalid even when not submitted
@@ -289,6 +291,7 @@ page-wrapper|page wrapper renders its translated shell and projected content
 page-wrapper|page wrapper omits unset shell elements and passes a scoped accessibility scan
 hearing-lookups|judicial lookup supports keyboard selection and an accessible name
 hearing-lookups|judicial lookup clears the selected control with the keyboard and retains selection history
+hearing-lookups|SearchJudicials selects the visible result with a pointer action and records the exact model
 hearing-lookups|venue lookup supports keyboard selection and unique labelled instances
 hearing-lookups|an exact judicial name auto-selects while retaining its visible input label
 hearing-lookups|an exact venue name auto-selects while retaining its visible input label
@@ -340,6 +343,10 @@ gov-controls|migrated controls expose errors and remove missing error descriptio
 gov-controls|migrated controls support form reset and have no automated accessibility violations
 gov-controls|the standalone GOV.UK radio entry binds the configured radio to its reactive control
 gov-controls|radio group error descriptions follow the rendered error message state
+gov-controls|standalone radios update the parent form value
+gov-controls|radio errors use the fieldset association and clear with the error state
+gov-controls|standalone checkbox exposes optional label and hint and returns false with Space
+gov-controls|disabled checkbox and radio values persist and controls remain editable after re-enabling
 pagination|generic pagination disables next after the final result page
 pagination|HMCTS paginator reflects the final page and its visible result range
 pagination|HMCTS paginator hides page controls and result count for a single-page list
@@ -479,6 +486,14 @@ filter-renderers|multiple service selections survive disabling and re-enabling w
   const [feature, title] = row.split('|');
   return ['chromium', title, feature];
 });
+
+reviewedContracts.push(...[
+  ['chromium', 'CommonLib coverage filter requires a service before persisting to session storage', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter persists its selected service, urgency and region together', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter persists the maximum allowed service selection after reload', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter keeps the last valid filter when an empty submission fails validation', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter cancel restores the last applied selection', 'advanced-filter']
+]);
 
 test('all required browser contracts are independently mapped', () => {
   const inventory = require('../contracts.json').browser.required;

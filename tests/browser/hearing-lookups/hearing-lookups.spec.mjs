@@ -146,3 +146,32 @@ test('lookup disabled inputs lock the native fields and can be enabled again', a
   await venue.fill('synthetic');
   await expect(page.getByRole('option', { name: 'Synthetic Hearing Centre' })).toBeVisible();
 });
+
+test('SearchJudicials selects the visible result with a pointer action and records the exact model', async ({ page }) => {
+  const selected = {
+    idamId: 'demo-judge',
+    fullName: 'Judge Alex Taylor',
+    emailId: 'alex@example.test',
+    isJudge: 'Y',
+    isMagistrate: 'N',
+    isPanelMember: 'N',
+    knownAs: 'Alex',
+    personalCode: 'demo-code',
+    surname: 'Taylor',
+    title: 'Judge'
+  };
+  await page.route('**/api/prd/judicial/getJudicialUsersSearch', route =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([selected]) }));
+  await page.goto('/hearing-lookups?http');
+  const input = page.getByRole('combobox', { name: 'Find a judge' });
+  const response = page.waitForResponse('**/api/prd/judicial/getJudicialUsersSearch');
+  await input.fill('Alex');
+  expect((await response).status()).toBe(200);
+  const option = page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' });
+  await expect(option).toBeVisible();
+  await expect(option).toBeEnabled();
+  await option.click();
+
+  await expect.poll(async () => JSON.parse(await page.getByTestId('judge-control').innerText())).toEqual(selected);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-judge-history').innerText())).toEqual([selected]);
+});

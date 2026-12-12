@@ -29,6 +29,101 @@ test('advanced filter maximum selection reports a field error and does not persi
     .toEqual([{ name: 'categories', value: ['civil'] }]);
 });
 
+test('CommonLib coverage filter requires a service before persisting to session storage', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=coverage&persistence=session');
+  const civil = page.getByRole('checkbox', { name: 'Civil', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family', exact: true });
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+
+  await expect(page.locator('#services-error')).toHaveText(/Select a service/);
+  await expect(result(page)).toHaveText('null');
+  await expect.poll(() => page.evaluate(key => sessionStorage.getItem(key), 'core-generic-filter-advanced-coverage'))
+    .toBeNull();
+
+  await page.reload();
+  await expect(civil).not.toBeChecked();
+  await expect(family).not.toBeChecked();
+  await expect(result(page)).toHaveText('null');
+  await expect.poll(() => page.evaluate(key => sessionStorage.getItem(key), 'core-generic-filter-advanced-coverage'))
+    .toBeNull();
+});
+
+test('CommonLib coverage filter persists its selected service, urgency and region together', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=coverage&persistence=session');
+  const civil = page.getByRole('checkbox', { name: 'Civil', exact: true });
+  const urgent = page.getByRole('radio', { name: 'Urgent', exact: true });
+  const region = page.getByLabel('Region', { exact: true });
+  await civil.check();
+  await urgent.check();
+  await region.selectOption('london');
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+    { name: 'services', value: ['civil'] },
+    { name: 'urgency', value: ['urgent'] },
+    { name: 'region', value: ['london'] },
+  ]);
+  await expect.poll(() => page.evaluate(key => sessionStorage.getItem(key), 'core-generic-filter-advanced-coverage'))
+    .toContain('civil');
+
+  await page.reload();
+  await expect(civil).toBeChecked();
+  await expect(urgent).toBeChecked();
+  await expect(region).toHaveValue('london');
+  await expect.poll(async () => JSON.parse(await result(page).innerText()).fields).toEqual([
+    { name: 'services', value: ['civil'] },
+    { name: 'urgency', value: ['urgent'] },
+    { name: 'region', value: ['london'] },
+  ]);
+});
+
+test('CommonLib coverage filter persists the maximum allowed service selection after reload', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=coverage&persistence=session');
+  const civil = page.getByRole('checkbox', { name: 'Civil', exact: true });
+  const family = page.getByRole('checkbox', { name: 'Family', exact: true });
+  await civil.check();
+  await family.check();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(result(page)).toContainText('civil');
+  await expect(result(page)).toContainText('family');
+
+  await page.reload();
+  await expect(civil).toBeChecked();
+  await expect(family).toBeChecked();
+  await expect(result(page)).toContainText('civil');
+  await expect(result(page)).toContainText('family');
+});
+
+test('CommonLib coverage filter keeps the last valid filter when an empty submission fails validation', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=coverage&persistence=session');
+  const family = page.getByRole('checkbox', { name: 'Family', exact: true });
+  await family.check();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(result(page)).toContainText('family');
+
+  await family.uncheck();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(page.locator('#services-error')).toHaveText(/Select a service/);
+  await expect(result(page)).toContainText('family');
+
+  await page.reload();
+  await expect(family).toBeChecked();
+  await expect(result(page)).toContainText('family');
+});
+
+test('CommonLib coverage filter cancel restores the last applied selection', async ({ page }) => {
+  await page.goto('/generic-filter?mode=advanced&feature=coverage&persistence=session');
+  await page.getByRole('checkbox', { name: 'Family', exact: true }).check();
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(result(page)).toContainText('family');
+
+  await page.getByRole('checkbox', { name: 'Civil', exact: true }).check();
+  await page.getByRole('button', { name: 'Cancel changes' }).click();
+  await expect(page.getByRole('checkbox', { name: 'Family', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Civil', exact: true })).not.toBeChecked();
+  await expect(result(page)).toContainText('family');
+});
+
 test('advanced filter required text and email reject invalid input before saving valid values', async ({ page }) => {
   await page.goto('/generic-filter?mode=advanced&feature=text');
   await page.getByLabel('Name', { exact: true }).fill('Al');
