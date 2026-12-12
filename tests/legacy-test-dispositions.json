@@ -37291,6 +37291,238 @@
       ]
     },
     {
+      "id": "toolkit-date-input-component-parity",
+      "family": "toolkit",
+      "contract": "Core DateInput preserves the pinned Toolkit date initialization, date-part projection, validation boundaries and editable part behavior.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true",
+            "should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false",
+            "should verify day, month, year value from date",
+            "should verify day, month, year value from date",
+            "should be valid when the date is in correct format",
+            "should be valid when the date is in correct format after 1900",
+            "should be invalid when the date is before 1900",
+            "should be invalid when the date is after 2099",
+            "should be invalid when invalid date pattern",
+            "should not valid when empty string and mandatory",
+            "should be valid when null",
+            "should not valid when null and mandatory",
+            "day input should valid for a string value",
+            "day input should null for a null value",
+            "month input should valid for a string value",
+            "month input should null for a null value",
+            "year input should null for a null value",
+            "year input should null for a null value"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true",
+              "coreIds": [
+                "Toolkit date input initializes time parts only when mandatory and date-time are both enabled"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false",
+              "coreIds": [
+                "Toolkit date input initializes time parts only when mandatory and date-time are both enabled"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should verify day, month, year value from date",
+              "coreIds": [
+                "Toolkit date input displays exact date parts from valid and malformed initial values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should verify day, month, year value from date",
+              "coreIds": [
+                "Toolkit date input displays exact date parts from valid and malformed initial values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be valid when the date is in correct format",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be valid when the date is in correct format after 1900",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+                "Toolkit date input renders the supported year bounds in the actual form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be invalid when the date is before 1900",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+                "Toolkit date input renders the supported year bounds in the actual form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be invalid when the date is after 2099",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+                "Toolkit date input renders the supported year bounds in the actual form"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be invalid when invalid date pattern",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not valid when empty string and mandatory",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be valid when null",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not valid when null and mandatory",
+              "coreIds": [
+                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "day input should valid for a string value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "day input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "partial-subscenario",
+              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
+            },
+            {
+              "sourceScenario": "month input should valid for a string value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "month input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "partial-subscenario",
+              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
+            },
+            {
+              "sourceScenario": "year input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "year input should null for a null value",
+              "coreIds": [
+                "Toolkit date input renders string and cleared day, month and year values"
+              ],
+              "status": "partial-subscenario",
+              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input displays exact date parts from valid and malformed initial values",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input renders string and cleared day, month and year values",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input initializes time parts only when mandatory and date-time are both enabled",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "Toolkit date input renders the supported year bounds in the actual form",
+            "file": "tests/browser/editor-date/date.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-date"
+      ],
+      "disposition": "redesign",
+      "rationale": "Native Core contracts check Toolkit date format and validation; browser contracts exercise rendered projection, conditional time initialization and year bounds. Three source null display-value assertions remain partial because Core handlers do not assign display fields and empty HTML input values are not null.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
+        "tests/editor/date-input-coverage.spec.ts",
+        "tests/browser/editor-date/date.spec.mjs"
+      ],
+      "owner": {
+        "role": "Toolkit DateInput and Core editor-date maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Three source null display-value assertions are partial; no Core UI assertion equates empty HTML input values with null.",
+        "Synthetic Core tests do not prove consumer application adoption or human accessibility acceptance."
+      ]
+    },
+    {
       "id": "toolkit-case-edit-data-service-parity",
       "family": "toolkit",
       "contract": "CaseEditDataService publishes title, event-trigger, validation-error and trigger-submit state through its observable API.",
@@ -40968,238 +41200,6 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Synthetic host evidence does not prove consumer routing, package adoption, release, deployment or human acceptance."
-      ]
-    },
-    {
-      "id": "toolkit-date-input-component-parity",
-      "family": "toolkit",
-      "contract": "Core DateInput preserves the pinned Toolkit date initialization, date-part projection, validation boundaries and editable part behavior.",
-      "legacy": [
-        {
-          "path": "projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
-          "runner": "CCD Toolkit Angular/Jasmine unit suite at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "sourceSpecSha256": "ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47",
-          "caseInventory": {
-            "active": 24,
-            "skipped": 0
-          },
-          "scenarios": [
-            "should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true",
-            "should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false",
-            "should verify day, month, year value from date",
-            "should verify day, month, year value from date",
-            "should be valid when the date is in correct format",
-            "should be valid when the date is in correct format after 1900",
-            "should be invalid when the date is before 1900",
-            "should be invalid when the date is after 2099",
-            "should be invalid when invalid date pattern",
-            "should not valid when empty string and mandatory",
-            "should be valid when null",
-            "should not valid when null and mandatory",
-            "day input should valid for a string value",
-            "day input should null for a null value",
-            "month input should valid for a string value",
-            "month input should null for a null value",
-            "year input should null for a null value",
-            "year input should null for a null value"
-          ],
-          "caseMappings": [
-            {
-              "sourceScenario": "should initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory and isDateTime are true",
-              "coreIds": [
-                "Toolkit date input initializes time parts only when mandatory and date-time are both enabled"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should not initialize displayHour, displayMinute, displaySecond, hour, minute, and second if mandatory or isDateTime are false",
-              "coreIds": [
-                "Toolkit date input initializes time parts only when mandatory and date-time are both enabled"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should verify day, month, year value from date",
-              "coreIds": [
-                "Toolkit date input displays exact date parts from valid and malformed initial values"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should verify day, month, year value from date",
-              "coreIds": [
-                "Toolkit date input displays exact date parts from valid and malformed initial values"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should be valid when the date is in correct format",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should be valid when the date is in correct format after 1900",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
-                "Toolkit date input renders the supported year bounds in the actual form"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should be invalid when the date is before 1900",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
-                "Toolkit date input renders the supported year bounds in the actual form"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should be invalid when the date is after 2099",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
-                "Toolkit date input renders the supported year bounds in the actual form"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should be invalid when invalid date pattern",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should not valid when empty string and mandatory",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should be valid when null",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "should not valid when null and mandatory",
-              "coreIds": [
-                "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "day input should valid for a string value",
-              "coreIds": [
-                "Toolkit date input renders string and cleared day, month and year values"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "day input should null for a null value",
-              "coreIds": [
-                "Toolkit date input renders string and cleared day, month and year values"
-              ],
-              "status": "partial-subscenario",
-              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
-            },
-            {
-              "sourceScenario": "month input should valid for a string value",
-              "coreIds": [
-                "Toolkit date input renders string and cleared day, month and year values"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "month input should null for a null value",
-              "coreIds": [
-                "Toolkit date input renders string and cleared day, month and year values"
-              ],
-              "status": "partial-subscenario",
-              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
-            },
-            {
-              "sourceScenario": "year input should null for a null value",
-              "coreIds": [
-                "Toolkit date input renders string and cleared day, month and year values"
-              ],
-              "status": "mapped"
-            },
-            {
-              "sourceScenario": "year input should null for a null value",
-              "coreIds": [
-                "Toolkit date input renders string and cleared day, month and year values"
-              ],
-              "status": "partial-subscenario",
-              "note": "The source manually assigns null to the display field after invoking the change handler. Core handlers do not assign displayDay/displayMonth/displayYear; the rendered empty input value is an empty string, not null, so this source assertion remains partial."
-            }
-          ]
-        }
-      ],
-      "core": [
-        {
-          "lane": "editorUnit",
-          "id": "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "Toolkit date input displays exact date parts from valid and malformed initial values",
-            "file": "tests/browser/editor-date/date.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "Toolkit date input renders string and cleared day, month and year values",
-            "file": "tests/browser/editor-date/date.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "Toolkit date input initializes time parts only when mandatory and date-time are both enabled",
-            "file": "tests/browser/editor-date/date.spec.mjs"
-          }
-        },
-        {
-          "lane": "browser",
-          "id": {
-            "projectName": "chromium",
-            "title": "Toolkit date input renders the supported year bounds in the actual form",
-            "file": "tests/browser/editor-date/date.spec.mjs"
-          }
-        }
-      ],
-      "entryPoints": [
-        "@hmcts/rpx-xui-core-lib/case/editor-date"
-      ],
-      "disposition": "redesign",
-      "rationale": "Native Core contracts check Toolkit date format and validation; browser contracts exercise rendered projection, conditional time initialization and year bounds. Three source null display-value assertions remain partial because Core handlers do not assign display fields and empty HTML input values are not null.",
-      "evidence": [
-        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/components/form/date-input/date-input-component.spec.ts",
-        "tests/editor/date-input-coverage.spec.ts",
-        "tests/browser/editor-date/date.spec.mjs"
-      ],
-      "owner": {
-        "role": "Toolkit DateInput and Core editor-date maintainers",
-        "acceptance": "pending",
-        "reference": null
-      },
-      "consumerAcceptance": "pending",
-      "gaps": [
-        "Three source null display-value assertions are partial; no Core UI assertion equates empty HTML input values with null.",
-        "Synthetic Core tests do not prove consumer application adoption or human accessibility acceptance."
       ]
     }
   ]
