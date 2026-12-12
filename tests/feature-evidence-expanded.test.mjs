@@ -1104,7 +1104,10 @@ test('Toolkit CaseList eight-column rendering source cases map to required Core 
   for (const scenario of sourceScenarios) {
     const item = source?.caseMappings.find(mappingCase => mappingCase.sourceScenario === scenario);
     assert.equal(item?.status, 'mapped', `eight-column browser contract closes ${scenario}`);
-    assert.deepEqual(item?.coreIds, scenario === 'should render required columns for each Case row, with a checkbox in the first column' ? [title, dateTitle] : [title]);
+    const expectedCoreIds = scenario === 'should render required columns for each Case row, with a checkbox in the first column'
+      ? [title, 'case list renders configured columns and selects a case once with the keyboard', dateTitle]
+      : [title];
+    assert.deepEqual(item?.coreIds, expectedCoreIds);
   }
   assert.ok(group?.core.some(item => item.lane === 'browser' && typeof item.id === 'object' && item.id.title === title));
   assert.ok(group?.core.some(item => item.lane === 'browser' && typeof item.id === 'object' && item.id.title === dateTitle));
