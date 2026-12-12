@@ -2625,3 +2625,45 @@ test('CommonLib additional coverage pins all eight source cases and locks the co
   assert.ok(group?.gaps.some(gap => /synthetic/.test(gap)));
   assert.ok(group?.legacy[0].caseMappings.every(mapping => mapping.status === 'full'));
 });
+
+test('CommonLib coverage UserSelect cases 13–16 map to required rendered Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'e2e/src/coverage.spec.ts';
+  const hash = '5548a56bc08221876b55876667f3d236b1c7a89403f09cf4a2aebe5584acd562';
+  const expected = [
+    ['filters and selects a user by name', 'CommonLib user selection selects a matching user by name and renders the selected email'],
+    ['clears the selection when the input is emptied', 'CommonLib user selection clears the selected user when the input is emptied'],
+    ['does not offer unrelated users for an unmatched query', 'CommonLib user selection offers no users for an unmatched query'],
+    ['selects the filtered user with keyboard actions', 'CommonLib user selection selects the filtered user with keyboard actions']
+  ];
+  const group = ledger.groups.find(item => item.id === 'commonlib-coverage-spec-parity');
+  const sourceRecord = ledger.sources.common.testFiles.find(item => item.path === path);
+  const source = group?.legacy.find(item => item.path === path);
+  const mappings = source?.caseMappings ?? [];
+  const summaryMappings = group?.scenarioMappings ?? [];
+
+  assert.equal(sourceRecord?.sourceSpecSha256, hash);
+  assert.deepEqual(sourceRecord?.caseInventory, { active: 22, skipped: 0 });
+  assert.equal(source?.runner, 'Pinned CommonLib Playwright suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e');
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, { active: 22, skipped: 0 });
+  for (const [title, coreTitle] of expected) {
+    const mapping = mappings.find(item => item.sourceScenario === title);
+    assert.equal(mapping?.sourcePath, path);
+    assert.equal(mapping?.sourceCommit, '880125eec3a561ba5e4938a4fed8a6077688fb0e');
+    assert.equal(mapping?.status, 'full', `source case is fully rendered: ${title}`);
+    assert.deepEqual(mapping?.coreIds, [coreTitle]);
+    const summary = summaryMappings.find(item => item.legacy === title);
+    assert.equal(summary?.sourcePath, path);
+    assert.equal(summary?.sourceCommit, '880125eec3a561ba5e4938a4fed8a6077688fb0e');
+    assert.equal(summary?.coverage, 'full');
+    assert.equal(summary?.core.id, coreTitle);
+    assert.ok(group?.core.some(item => item.lane === 'browser' && item.id.title === coreTitle && item.id.file === 'tests/browser/user-select/user-select.spec.mjs'));
+    assert.ok(contracts.browser.required.some(item => item.projectName === 'chromium' && item.title === coreTitle && item.feature === 'user-select' && item.file === 'tests/browser/user-select/user-select.spec.mjs'));
+    assert.ok(featureMap.features.find(item => item.feature === 'CommonLib UserSelect rendered behavior')?.contracts.browser.some(item => item.title === coreTitle));
+  }
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});

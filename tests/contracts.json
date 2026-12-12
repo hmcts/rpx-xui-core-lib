@@ -1540,6 +1540,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "CommonLib user selection selects a matching user by name and renders the selected email",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib user selection clears the selected user when the input is emptied",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib user selection offers no users for an unmatched query",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib user selection selects the filtered user with keyboard actions",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "user details shows roles and emits a suspend action",
         "feature": "user-details",
         "file": "tests/browser/user-details/user-details.spec.mjs"

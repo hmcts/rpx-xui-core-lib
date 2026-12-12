@@ -494,6 +494,13 @@ reviewedContracts.push(...[
   ['chromium', 'CommonLib coverage filter cancel restores the last applied selection', 'advanced-filter']
 ]);
 
+reviewedContracts.push(...[
+  ['chromium', 'CommonLib user selection selects a matching user by name and renders the selected email', 'user-select'],
+  ['chromium', 'CommonLib user selection clears the selected user when the input is emptied', 'user-select'],
+  ['chromium', 'CommonLib user selection offers no users for an unmatched query', 'user-select'],
+  ['chromium', 'CommonLib user selection selects the filtered user with keyboard actions', 'user-select']
+]);
+
 test('all required browser contracts are independently mapped', () => {
   const inventory = require('../contracts.json').browser.required;
   const triples = inventory.map(({projectName, title, feature}) => [projectName, title, feature]);

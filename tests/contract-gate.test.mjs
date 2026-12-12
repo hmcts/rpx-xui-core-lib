@@ -1281,6 +1281,10 @@ addedBrowserJourneys.push(
   "date input accepts leap day only in a leap year",
   "sharing cancellation preserves a pending addition on another case",
   "sharing confirmation shows an empty-state message and hides the case list and confirm action",
+  "CommonLib user selection selects a matching user by name and renders the selected email",
+  "CommonLib user selection clears the selected user when the input is emptied",
+  "CommonLib user selection offers no users for an unmatched query",
+  "CommonLib user selection selects the filtered user with keyboard actions",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

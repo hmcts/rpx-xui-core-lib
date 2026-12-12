@@ -39416,6 +39416,42 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "CommonLib user selection selects a matching user by name and renders the selected email",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection clears the selected user when the input is emptied",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection offers no users for an unmatched query",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection selects the filtered user with keyboard actions",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "terms confirmation keeps its translation, review link and confirm event contract",
             "feature": "terms-confirmation",
             "file": "tests/browser/terms-confirmation/terms-confirmation.spec.mjs"
@@ -39593,11 +39629,43 @@
         },
         {
           "legacy": "filters and selects a user by name",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "sharing requires a change and adds a selected user"
+            "id": "CommonLib user selection selects a matching user by name and renders the selected email"
           },
-          "coverage": "partial"
+          "coverage": "full"
+        },
+        {
+          "legacy": "clears the selection when the input is emptied",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib user selection clears the selected user when the input is emptied"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "does not offer unrelated users for an unmatched query",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib user selection offers no users for an unmatched query"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "selects the filtered user with keyboard actions",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib user selection selects the filtered user with keyboard actions"
+          },
+          "coverage": "full"
         },
         {
           "legacy": "emits confirmation when the user accepts the terms",
@@ -39781,31 +39849,43 @@
             },
             {
               "sourceScenario": "filters and selects a user by name",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "sharing requires a change and adds a selected user"
+                "CommonLib user selection selects a matching user by name and renders the selected email"
               ],
-              "status": "partial",
-              "note": "Core selects a matching user through the share flow, but does not assert the standalone UserSelect output."
+              "status": "full",
+              "note": "The rendered public UserSelect component filters by name, emits the selected record, and the synthetic host renders its email."
             },
             {
               "sourceScenario": "clears the selection when the input is emptied",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection"
+                "CommonLib user selection clears the selected user when the input is emptied"
               ],
-              "status": "partial",
-              "note": "Rendered editor coverage checks clearing, but it is not a required browser contract."
+              "status": "full",
+              "note": "After a rendered selection, clearing the input emits an empty selection and the host shows the no-user state."
             },
             {
               "sourceScenario": "does not offer unrelated users for an unmatched query",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No required browser contract proves an unmatched typed query shows no unrelated users and leaves selection empty."
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+              "coreIds": [
+                "CommonLib user selection offers no users for an unmatched query"
+              ],
+              "status": "full",
+              "note": "The rendered autocomplete contains no options for an unmatched query and keeps the selected-user output empty."
             },
             {
               "sourceScenario": "selects the filtered user with keyboard actions",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No required browser contract proves keyboard selection in the standalone UserSelect journey."
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+              "coreIds": [
+                "CommonLib user selection selects the filtered user with keyboard actions"
+              ],
+              "status": "full",
+              "note": "ArrowDown and Enter choose the filtered autocomplete option; Core verifies both the displayed value and emitted selected email."
             },
             {
               "sourceScenario": "emits confirmation when the user accepts the terms",
@@ -39866,17 +39946,19 @@
         "@hmcts/rpx-xui-core-lib/ui/generic-filter",
         "@hmcts/rpx-xui-core-lib/ui/pagination",
         "@hmcts/rpx-xui-core-lib/ui/cookie-banner",
-        "@hmcts/rpx-xui-core-lib/ui/share-case",
+        "@hmcts/rpx-xui-core-lib/case/share-case",
         "@hmcts/rpx-xui-core-lib/terms/confirmation",
         "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation",
         "@hmcts/rpx-xui-core-lib/ui/hmcts-sub-navigation",
         "@hmcts/rpx-xui-core-lib/ui/session-dialog"
       ],
       "disposition": "reuse",
-      "rationale": "The five generic-filter source scenarios are now covered by required Core Chromium contracts. The other 17 scenarios are mapped to existing Core contracts where possible; cases 9–17, 20 and 22 retain explicit assertion gaps, with cases 15–16 unmapped in required browser coverage.",
+      "rationale": "The five generic-filter source scenarios and four standalone UserSelect scenarios have required Core Chromium contracts. Other scenarios remain partial where exact source state or copy is not asserted; the crosswalk records each assertion gap and the synthetic-host and consumer acceptance limits.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/coverage.spec.ts",
         "apps/test-host/generic-filter.ts",
+        "apps/test-host/user-select-parity.ts",
+        "tests/browser/user-select/user-select.spec.mjs",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -39888,7 +39970,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Partial source cases: 7, 9–14, 17, 20 and 22; required-browser cases 15–16 remain unmapped. Their exact assertion gaps are recorded in caseMappings.",
+        "Partial source cases: 7, 9–12, 17, 20 and 22; see caseMappings for the assertion-level gaps.",
         "The gallery is synthetic. Consumer wiring, adoption, release, owner review and human acceptance remain separate gates."
       ]
     }
