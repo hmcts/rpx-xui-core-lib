@@ -32,8 +32,13 @@
         },
         {
           "path": "e2e/accessibility/remaining-states.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "2e8817b6a504760b4973f63c57282f4fb8a8d2681b59d222c0d9df256b9925d8",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "rationale": "All five active scenarios are cross-referenced to rendered Core browser contracts with full-page default Axe checks. Scenario mappings remain partial because CommonLib also runs WAVE-like and screen-reader-like heuristics that Core does not reproduce; synthetic-host and consumer acceptance limits stay explicit."
         },
         {
           "path": "e2e/accessibility/self-check/scanner.spec.ts",
@@ -16816,6 +16821,108 @@
       "gaps": [
         "The original also runs WAVE-like and screen-reader-like checks. Their outcomes and the original accessibility report attachments remain unverified in Core.",
         "Consumer application accessibility acceptance remains pending."
+      ]
+    },
+    {
+      "id": "common-accessibility-remaining-states",
+      "family": "common",
+      "contract": "Terms display exposes its selected content in the accessibility tree; form-group wrappers retain their accessible names, descriptions and keyboard behavior; SearchWorkType exposes selectable options; validators retain semantic headings and keyboard transitions; and the session dialog remains modal and keyboard-accessible.",
+      "legacy": [
+        {
+          "path": "e2e/accessibility/remaining-states.spec.ts",
+          "runner": "Pinned CommonLib Playwright accessibility suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "2e8817b6a504760b4973f63c57282f4fb8a8d2681b59d222c0d9df256b9925d8",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "remaining terms states expose the selected content in the browser accessibility tree",
+            "form-group wrapper exposes its group name, descriptions and keyboard target",
+            "direct SearchWorkType exposes options and a keyboard selection contract",
+            "validator states retain semantic headings and keyboard-accessible transitions",
+            "session dialog exposes a modal dialog and accepts keyboard focus"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "remaining terms states expose the selected content in the browser accessibility tree",
+              "coreIds": ["terms display renders sanitized HTML and excludes unsafe attributes"],
+              "status": "partial",
+              "note": "Core asserts that the selected HTML terms heading is inside the rendered terms component and runs full-page default Axe. The source also requires WAVE-like and screen-reader-like audit outcomes."
+            },
+            {
+              "sourceScenario": "form-group wrapper exposes its group name, descriptions and keyboard target",
+              "coreIds": ["GOV.UK form-group wrapper exposes its group and described-by contract"],
+              "status": "partial",
+              "note": "Core checks the accessible name and description, focus, Space activation and full-page default Axe; the source's additional WAVE-like and screen-reader-like results are not reproduced."
+            },
+            {
+              "sourceScenario": "direct SearchWorkType exposes options and a keyboard selection contract",
+              "coreIds": [
+                "SearchWorkType waits for the minimum term and prevents numeric input",
+                "work-type empty results recover to a new keyboard selection"
+              ],
+              "status": "partial",
+              "note": "Core checks the rendered option in the accessibility tree, keyboard selection, emitted value and default full-page Axe after selection, matching the pinned source order. Source WAVE-like and screen-reader-like outcomes are not reproduced."
+            },
+            {
+              "sourceScenario": "validator states retain semantic headings and keyboard-accessible transitions",
+              "coreIds": ["validator states retain semantic headings and keyboard-accessible transitions"],
+              "status": "partial",
+              "note": "Core checks the three semantic headings, date invalid-to-valid keyboard transition and full-page default Axe. The source's WAVE-like and screen-reader-like outcomes are not reproduced."
+            },
+            {
+              "sourceScenario": "session dialog exposes a modal dialog and accepts keyboard focus",
+              "coreIds": [
+                "session dialog is modal and keeps keyboard focus away from background",
+                "session dialog passes serious accessibility checks"
+              ],
+              "status": "partial",
+              "note": "Core has stronger modal focus management and full-page default Axe assertions, but does not reproduce the source's WAVE-like and screen-reader-like outcomes."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "terms display renders sanitized HTML and excludes unsafe attributes", "feature": "terms-display", "file": "tests/browser/terms-display/terms-display.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "GOV.UK form-group wrapper exposes its group and described-by contract", "feature": "ui-primitives", "file": "tests/browser/primitives/primitives.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "SearchWorkType waits for the minimum term and prevents numeric input", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "work-type empty results recover to a new keyboard selection", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "validator states retain semantic headings and keyboard-accessible transitions", "feature": "validation", "file": "tests/browser/validation/accessibility.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "session dialog is modal and keeps keyboard focus away from background", "feature": "session-dialog", "file": "tests/browser/session-dialog/session-dialog.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "session dialog passes serious accessibility checks", "feature": "session-dialog", "file": "tests/browser/session-dialog/session-dialog.spec.mjs"}}
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/terms/display",
+        "@hmcts/rpx-xui-core-lib/ui/form-group",
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type",
+        "@hmcts/rpx-xui-core-lib/forms/validation",
+        "@hmcts/rpx-xui-core-lib/ui/manage-session"
+      ],
+      "disposition": "redesign",
+      "rationale": "Core maps the five pinned browser scenarios to rendered package behavior and user-visible accessibility assertions using its synthetic gallery, including full-page default Axe checks. The crosswalk remains partial for audit-tool parity because the source helper includes WAVE-like and screen-reader-like heuristics beyond Axe.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/accessibility/remaining-states.spec.ts",
+        "apps/test-host/terms-display.ts",
+        "apps/test-host/main.ts",
+        "apps/test-host/validation.html",
+        "tests/browser/terms-display/terms-display.spec.mjs",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/browser/task-lookups/task-lookups.spec.mjs",
+        "tests/browser/validation/accessibility.spec.mjs",
+        "tests/browser/session-dialog/session-dialog.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib accessibility maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The pinned source helper asserts default full-page Axe plus WAVE-like and screen-reader-like outcomes; Core now matches the default Axe scope but does not reproduce the other two audit engines, so audit-tool parity remains partial.",
+        "An exploratory full-page Axe scan while the SearchWorkType CDK option popup remains open reports a moderate region violation because the overlay is attached outside the synthetic host's main landmark. The pinned source scan runs after keyboard selection closes the popup; this additional open-popup state remains a separate finding for consumer review.",
+        "Core routes use synthetic test hosts. Consumer wiring, assistive-technology acceptance and owner sign-off remain pending."
       ]
     },
     {

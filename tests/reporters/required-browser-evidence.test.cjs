@@ -88,6 +88,7 @@ validation|validation initial exposes accessible roles and passes axe
 validation|validation invalid-submit exposes accessible roles and passes axe
 validation|validation valid exposes accessible roles and passes axe
 validation|validation axe detects the label rule when a checkbox label is removed
+validation|validator states retain semantic headings and keyboard-accessible transitions
 validation|nested checkbox validator updates the diagnostic parent form validity and submitted errors
 i18n|defaults to English and switches to Welsh with one translation request
 i18n|locale switches reuse persisted translations across English and page reloads

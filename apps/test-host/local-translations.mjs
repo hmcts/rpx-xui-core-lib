@@ -8,6 +8,7 @@ const welsh = new Map([
   ['Synthetic hint', 'Awgrym synthetig'],
   ['Synthetic error', 'Gwall synthetig'],
   ['<strong>Synthetic terms</strong><a href="javascript:alert(1)">Link</a><script>ignored</script>', '<strong>Telerau synthetig</strong><script>ignored</script>'],
+  ['<h2>HTML terms</h2><strong>Synthetic terms</strong><a href="javascript:alert(1)">Link</a><script>ignored</script>', '<h2>HTML terms</h2><strong>Telerau synthetig</strong><script>ignored</script>'],
   ['<strong>Synthetic text</strong>', 'Testun synthetig'],
   ['Accessibility statement for MyHMCTS', 'Datganiad hygyrchedd MyHMCTS'],
   ['We are about to sign you out', 'Rydym ar fin eich allgofnodi'],

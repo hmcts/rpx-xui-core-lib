@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('session dialog displays projected content and preserves close output', async ({ page }) => {
   await page.goto('/session-dialog');
@@ -71,6 +72,7 @@ test('session dialog is modal and keeps keyboard focus away from background', as
   await expect(opener).toBeFocused();
   await opener.click();
   await expect(page.getByRole('dialog', { name: 'We are about to sign you out' })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 

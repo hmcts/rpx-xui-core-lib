@@ -1,6 +1,7 @@
 import { readJsonOutput } from '../read-json-output.mjs';
 import { collectPageDiagnostics, finishPageDiagnostics } from '../diagnostics/font-diagnostics.mjs';
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.afterEach(finishPageDiagnostics);
 
@@ -150,10 +151,14 @@ test('work-type empty results recover to a new keyboard selection', async ({ pag
   await input.fill('Create');
   await expect.poll(() => page.evaluate(() => window.lookupHarness.counts()[1])).toBe(3);
   await page.evaluate(() => window.lookupHarness.answerWork(2, 'Create task'));
-  await expect(page.getByRole('option', { name: 'Create task', exact: true })).toBeVisible();
+  const option = page.getByRole('option', { name: 'Create task', exact: true });
+  await expect(option).toBeVisible();
+  expect(await page.locator('body').ariaSnapshot()).toContain('option "Create task"');
   await input.press('ArrowDown');
   await input.press('Enter');
   await expect(input).toHaveValue('Create task');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations, `Axe violations: ${JSON.stringify(violations, null, 2)}`).toEqual([]);
   await expect.poll(async () => JSON.parse(await page.getByTestId('selected-work-type').innerText())).toEqual({ key: 'Create task', label: 'Create task' });
   await expect.poll(() => page.evaluate(() => window.lookupHarness.workTypeTerms())).toEqual(['Review', 'Nobody', 'Create']);
 });

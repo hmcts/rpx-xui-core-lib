@@ -2537,3 +2537,44 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('CommonLib remaining accessibility states map every pinned scenario and retain scanner parity gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'e2e/accessibility/remaining-states.spec.ts';
+  const hash = '2e8817b6a504760b4973f63c57282f4fb8a8d2681b59d222c0d9df256b9925d8';
+  const scenarios = [
+    'remaining terms states expose the selected content in the browser accessibility tree',
+    'form-group wrapper exposes its group name, descriptions and keyboard target',
+    'direct SearchWorkType exposes options and a keyboard selection contract',
+    'validator states retain semantic headings and keyboard-accessible transitions',
+    'session dialog exposes a modal dialog and accepts keyboard focus'
+  ];
+  const group = ledger.groups.find(item => item.id === 'common-accessibility-remaining-states');
+  const sourceInventory = ledger.sources.common.testFiles.find(item => item.path === path);
+  const source = group?.legacy.find(item => item.path === path);
+
+  assert.equal(sourceInventory?.disposition, 'mapped');
+  assert.equal(sourceInventory?.sourceSpecSha256, hash);
+  assert.deepEqual(sourceInventory?.caseInventory, { active: 5, skipped: 0 });
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.deepEqual(source?.caseMappings.map(mapping => mapping.sourceScenario), scenarios);
+  assert.ok(source?.caseMappings.every(mapping => mapping.status === 'partial' && mapping.coreIds.length > 0));
+
+  const groupCoreIds = new Set(group?.core.map(item => typeof item.id === 'string' ? item.id : item.id.title));
+  for (const mapping of source?.caseMappings ?? []) {
+    for (const id of mapping.coreIds) assert.ok(groupCoreIds.has(id), `${mapping.sourceScenario}: mapped Core ID is listed`);
+  }
+  for (const item of group?.core ?? []) {
+    if (item.lane === 'browser') {
+      assert.ok(contracts.browser.required.some(testCase => testCase.projectName === item.id.projectName && testCase.title === item.id.title && testCase.file === item.id.file), `required browser case exists: ${item.id.title}`);
+    }
+  }
+  assert.ok(featureMap.features.find(item => item.feature === 'validation')?.contracts.browser.some(item => item.title === 'validator states retain semantic headings and keyboard-accessible transitions'));
+  assert.ok(group?.gaps.some(gap => /WAVE-like and screen-reader-like/.test(gap)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});

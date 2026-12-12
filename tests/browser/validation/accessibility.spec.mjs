@@ -2,12 +2,28 @@ import { tabKey } from '../keyboard.mjs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
 const permissionNames = ['Manage cases', 'Manage users', 'Manage organisations', 'Manage finances'];
+const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'];
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Validation diagnostic pilot' })).toBeVisible();
+});
+
+test('validator states retain semantic headings and keyboard-accessible transitions', async ({ page }) => {
+  await expect(page.getByRole('heading', { name: 'Date validator', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Radio-group validator', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Checkbox validator', exact: true })).toBeVisible();
+
+  const dateStatus = page.getByTestId('date-validator-status');
+  await expect(dateStatus).toHaveText('invalid');
+  const setValidDate = page.getByRole('button', { name: 'Set valid date', exact: true });
+  await setValidDate.focus();
+  await expect(setValidDate).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dateStatus).toHaveText('valid');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations, `Axe violations: ${JSON.stringify(violations, null, 2)}`).toEqual([]);
 });
 
 test('validation keyboard traversal toggles roles and submits with Enter and Space', async ({ page, browserName }) => {
