@@ -92,7 +92,7 @@
           "disposition": "mapped",
           "sourceSpecSha256": "5548a56bc08221876b55876667f3d236b1c7a89403f09cf4a2aebe5584acd562",
           "caseInventory": { "active": 22, "skipped": 0 },
-          "rationale": "All 22 active scenarios are individually reconciled in commonlib-coverage-spec-parity. The five generic-filter scenarios have full Core browser equivalents; other scenarios remain explicitly partial or unmapped, so this is not a full-file parity claim."
+          "rationale": "All 22 active scenarios are individually reconciled in commonlib-coverage-spec-parity with full rendered Core browser equivalents; synthetic-host and consumer acceptance remain separate gates."
         },
         {
           "path": "e2e/src/extended-coverage.spec.ts",
@@ -39371,6 +39371,15 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "generic pagination restores next navigation after leaving the final page",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "generic pagination disables next after the final result page",
             "feature": "pagination",
             "file": "tests/browser/pagination/pagination.spec.mjs"
@@ -39488,6 +39497,15 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "success and warning banners render distinct messages and assistive labels",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "warning state does not expose an error summary or change the page title",
             "feature": "hmcts-shell",
             "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"
@@ -39516,6 +39534,15 @@
           "id": {
             "projectName": "chromium",
             "title": "session dialog displays projected content and preserves close output",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage session dialog presents the source timeout content and offset",
             "feature": "session-dialog",
             "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
           }
@@ -39581,11 +39608,13 @@
         },
         {
           "legacy": "moves forward and back through emitted page events",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "generic pagination preserves null events and exposes keyboard-operable page actions"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "removes the next link at the last page",
@@ -39597,35 +39626,43 @@
         },
         {
           "legacy": "restores the next link after leaving the final page",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "generic pagination disables next after the final result page"
+            "id": "generic pagination restores next navigation after leaving the final page"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "accepts analytics cookies and hides the banner after reload",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "rejects analytics cookies and hides the banner after reload",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "rejecting analytics consent persists false and does not enable Dynatrace"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "renders the cookie choice region and policy link before a decision",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "cookie consent banner has a translated accessible name and a working details link"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "filters and selects a user by name",
@@ -39669,11 +39706,13 @@
         },
         {
           "legacy": "emits confirmation when the user accepts the terms",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "terms confirmation keeps its translation, review link and confirm event contract"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "shows the active primary and secondary destinations",
@@ -39693,11 +39732,13 @@
         },
         {
           "legacy": "renders success and warning banners with distinct messages",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "banner renders and removes the configured success message and icon"
+            "id": "success and warning banners render distinct messages and assistive labels"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "links the error summary to its field and prefixes the page title",
@@ -39709,11 +39750,13 @@
         },
         {
           "legacy": "presents the dialog and projected timeout content",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "session dialog displays projected content and preserves close output"
+            "id": "CommonLib coverage session dialog presents the source timeout content and offset"
           },
-          "coverage": "partial"
+          "coverage": "full"
         }
       ],
       "legacy": [
@@ -39800,11 +39843,13 @@
             },
             {
               "sourceScenario": "moves forward and back through emitted page events",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "generic pagination preserves null events and exposes keyboard-operable page actions"
               ],
-              "status": "partial",
-              "note": "Core checks null navigation events, but does not assert a rendered 1-to-2-to-1 page indicator sequence."
+              "status": "full",
+              "note": "Keyboard activation emits the legacy null payload and the synthetic caller visibly advances from page 1 to page 2 and back to page 1."
             },
             {
               "sourceScenario": "removes the next link at the last page",
@@ -39816,36 +39861,43 @@
             },
             {
               "sourceScenario": "restores the next link after leaving the final page",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "generic pagination disables next after the final result page",
-                "generic pagination preserves null events and exposes keyboard-operable page actions"
+                "generic pagination restores next navigation after leaving the final page"
               ],
-              "status": "partial",
-              "note": "Final-page and backward navigation are covered separately; one journey does not verify that Next returns after leaving the final page."
+              "status": "full",
+              "note": "One rendered journey advances to page 3, verifies Next is absent, returns to page 2, and verifies Next is restored."
             },
             {
               "sourceScenario": "accepts analytics cookies and hides the banner after reload",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
               ],
-              "status": "partial",
-              "note": "Core checks the accepted cookie and immediate banner dismissal, but not reload restoration."
+              "status": "full",
+              "note": "Accept stores true in the CommonLib-named consent cookie and, after reload, the rendered consent region stays absent."
             },
             {
               "sourceScenario": "rejects analytics cookies and hides the banner after reload",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "rejecting analytics consent persists false and does not enable Dynatrace"
               ],
-              "status": "partial",
-              "note": "Core checks the rejected cookie and immediate banner dismissal, but not reload restoration."
+              "status": "full",
+              "note": "Reject stores false in the CommonLib-named consent cookie and, after reload, the rendered consent region stays absent."
             },
             {
               "sourceScenario": "renders the cookie choice region and policy link before a decision",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "cookie consent banner has a translated accessible name and a working details link"
               ],
-              "status": "partial",
-              "note": "Core checks the region, buttons and policy link, but not the source essential-cookie explanatory text."
+              "status": "full",
+              "note": "The undecided rendered region is named Cookies on CommonLib demo and includes the exact essential-cookie text, accept and reject buttons, and a working cookie-policy link."
             },
             {
               "sourceScenario": "filters and selects a user by name",
@@ -39889,11 +39941,13 @@
             },
             {
               "sourceScenario": "emits confirmation when the user accepts the terms",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "terms confirmation keeps its translation, review link and confirm event contract"
               ],
-              "status": "partial",
-              "note": "Core proves the confirm event, but not the parent rendered Terms accepted state."
+              "status": "full",
+              "note": "The rendered public component emits confirmation and the synthetic parent updates its visible state from Terms not accepted to Terms accepted."
             },
             {
               "sourceScenario": "shows the active primary and secondary destinations",
@@ -39914,12 +39968,13 @@
             },
             {
               "sourceScenario": "renders success and warning banners with distinct messages",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "banner renders and removes the configured success message and icon",
-                "warning state does not expose an error summary or change the page title"
+                "success and warning banners render distinct messages and assistive labels"
               ],
-              "status": "partial",
-              "note": "Success and warning are tested separately; standalone warning assistive text and the combined distinct-message assertion remain uncovered."
+              "status": "full",
+              "note": "The rendered success and warning variants expose distinct messages and their matching assistive labels in one assertion journey."
             },
             {
               "sourceScenario": "links the error summary to its field and prefixes the page title",
@@ -39932,12 +39987,13 @@
             },
             {
               "sourceScenario": "presents the dialog and projected timeout content",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "session dialog displays projected content and preserves close output",
-                "session dialog with a large top offset remains usable in a short viewport"
+                "CommonLib coverage session dialog presents the source timeout content and offset"
               ],
-              "status": "partial",
-              "note": "Core uses different projected content and offsets of 30px and 150px; it does not verify the source 40px offset and exact content together."
+              "status": "full",
+              "note": "The rendered public dialog receives the exact source timeout copy and asserts its 40px top offset together in the synthetic gallery."
             }
           ]
         }
@@ -39946,6 +40002,7 @@
         "@hmcts/rpx-xui-core-lib/ui/generic-filter",
         "@hmcts/rpx-xui-core-lib/ui/pagination",
         "@hmcts/rpx-xui-core-lib/ui/cookie-banner",
+        "@hmcts/rpx-xui-core-lib/ui/banner",
         "@hmcts/rpx-xui-core-lib/case/share-case",
         "@hmcts/rpx-xui-core-lib/terms/confirmation",
         "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation",
@@ -39953,11 +40010,21 @@
         "@hmcts/rpx-xui-core-lib/ui/session-dialog"
       ],
       "disposition": "reuse",
-      "rationale": "The five generic-filter source scenarios and four standalone UserSelect scenarios have required Core Chromium contracts. Other scenarios remain partial where exact source state or copy is not asserted; the crosswalk records each assertion gap and the synthetic-host and consumer acceptance limits.",
+      "rationale": "All 22 pinned CommonLib coverage scenarios have required Core Chromium contracts, including caller-visible pagination state, persisted cookie decisions, terms confirmation state, distinct banner variants and the source dialog content/offset. The gallery is synthetic, so consumer wiring, adoption, release, owner review and human acceptance remain separate gates.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/coverage.spec.ts",
         "apps/test-host/generic-filter.ts",
+        "apps/test-host/pagination.ts",
+        "apps/test-host/cookie-banner.ts",
+        "apps/test-host/terms-confirmation.ts",
+        "apps/test-host/primitives.ts",
+        "apps/test-host/session-dialog.ts",
         "apps/test-host/user-select-parity.ts",
+        "tests/browser/pagination/pagination.spec.mjs",
+        "tests/browser/cookie-banner/cookie-banner.spec.mjs",
+        "tests/browser/terms-confirmation/terms-confirmation.spec.mjs",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/browser/session-dialog/session-dialog.spec.mjs",
         "tests/browser/user-select/user-select.spec.mjs",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
         "tests/contracts.json",
@@ -39970,7 +40037,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Partial source cases: 7, 9–12, 17, 20 and 22; see caseMappings for the assertion-level gaps.",
         "The gallery is synthetic. Consumer wiring, adoption, release, owner review and human acceptance remain separate gates."
       ]
     }

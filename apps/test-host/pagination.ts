@@ -41,6 +41,7 @@ import { PaginationModule as CcdPaginationModule } from '@hmcts/rpx-xui-core-lib
       <xuilib-pagination [paginationId]="'search-pagination'" [navigationLabel]="'Search results pagination'" [moreItems]="moreItems" [firstRecord]="firstRecord"
         (previousPage)="record('previous', $event)" (nextPage)="record('next', $event)" />
       <output data-testid="generic-event">{{ lastEvent }}</output>
+      <output data-testid="generic-page">{{ genericPage }}</output>
     </section>
     <section aria-label="HMCTS list paging">
       <p *ngFor="let item of items | paginate: { itemsPerPage: 10, currentPage: firstPage, id: 'first-list' }">{{ item }}</p>
@@ -103,10 +104,12 @@ class PaginationGallery {
   hmctsContractShowPageNumbers = true;
   hmctsContractShowResultCount = true;
   lastEvent = 'none';
+  genericPage = 1;
 
   record(action: 'next' | 'previous', payload: unknown): void {
     this.lastEvent = `${action}:${payload === null ? 'null' : 'unexpected'}`;
     this.firstRecord = action === 'next' ? this.firstRecord + 10 : Math.max(1, this.firstRecord - 10);
+    this.genericPage = action === 'next' ? this.genericPage + 1 : Math.max(1, this.genericPage - 1);
     this.moreItems = this.firstRecord + 9 < this.items.length;
   }
 

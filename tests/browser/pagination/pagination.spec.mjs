@@ -68,13 +68,30 @@ test('generic pagination preserves null events and exposes keyboard-operable pag
   await next.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('generic-event')).toHaveText('next:null');
+  await expect(page.getByTestId('generic-page')).toHaveText('2');
 
   const previous = navigation.getByRole('link', { name: 'Previous page' });
   await previous.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('generic-event')).toHaveText('previous:null');
+  await expect(page.getByTestId('generic-page')).toHaveText('1');
   await expect(navigation.getByRole('link', { name: 'Previous page' })).toHaveCount(0);
   await expect(navigation.locator('.hmcts-pagination__item--prev > span')).toHaveText('Previous page');
+});
+
+test('generic pagination restores next navigation after leaving the final page', async ({ page }) => {
+  await page.goto('/pagination');
+  const navigation = page.getByRole('navigation', { name: 'Search results pagination' });
+  const next = navigation.getByRole('link', { name: 'Next page' });
+
+  await next.click();
+  await expect(page.getByTestId('generic-page')).toHaveText('2');
+  await next.click();
+  await expect(page.getByTestId('generic-page')).toHaveText('3');
+  await expect(next).toHaveCount(0);
+  await navigation.getByRole('link', { name: 'Previous page' }).click();
+  await expect(page.getByTestId('generic-page')).toHaveText('2');
+  await expect(next).toBeVisible();
 });
 
 test('generic pagination disables next after the final result page', async ({ page }) => {

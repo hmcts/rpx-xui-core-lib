@@ -23,6 +23,21 @@ test('banner renders and removes the configured success message and icon', async
   await expect(banner.locator('.hmcts-banner')).toHaveCount(0);
 });
 
+test('success and warning banners render distinct messages and assistive labels', async ({ page }) => {
+  await page.goto('/primitives?commonlibCoverage=true');
+  const success = page.getByTestId('feedback-success').locator('.hmcts-banner--success');
+  const warning = page.getByTestId('feedback-warning').locator('.hmcts-banner--warning');
+
+  await expect(success).toContainText('The action was saved');
+  await expect(warning).toContainText('Action needs attention');
+  await expect(page.getByTestId('feedback-success').locator('.hmcts-banner-title--success')).toHaveText('Completed');
+  await expect(success.locator('.hmcts-banner__assistive')).toHaveText('success');
+  await expect(warning.locator('.hmcts-banner__assistive')).toHaveText('warning');
+  await expect(success.locator('.hmcts-banner__icon--success')).toHaveCount(1);
+  await expect(success).not.toContainText('Action needs attention');
+  await expect(warning).not.toContainText('The action was saved');
+});
+
 test('form label associates the field and retains optional heading variants', async ({ page }) => {
   const field = page.getByRole('textbox', { name: /Case name/ });
   await expect(field).toBeVisible();

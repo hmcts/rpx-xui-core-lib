@@ -15,8 +15,10 @@ test('terms confirmation keeps its translation, review link and confirm event co
 
   const confirmButton = confirmation.getByRole('button', { name: 'Confirm' });
   await expect(confirmButton).toHaveJSProperty('type', 'submit');
+  await expect(page.getByTestId('terms-result')).toHaveText('Terms not accepted');
   await confirmButton.click();
   await expect(page.getByTestId('confirm-event-count')).toHaveText('1');
+  await expect(page.getByTestId('terms-result')).toHaveText('Terms accepted');
 });
 
 test('terms confirmation translates content and passes an accessibility scan', async ({ page }) => {

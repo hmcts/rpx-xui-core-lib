@@ -11,15 +11,18 @@ import { TermsConfirmationModule } from '@hmcts/rpx-xui-core-lib/terms/confirmat
     <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
     <xuilib-tc-confirm buttonText="Confirm" (confirm)="onConfirm()" />
     <output data-testid="confirm-event-count">{{ confirmCount }}</output>
+    <output data-testid="terms-result">{{ confirmed ? 'Terms accepted' : 'Terms not accepted' }}</output>
   `,
 })
 class TermsConfirmationGallery {
   confirmCount = 0;
+  confirmed = false;
 
   constructor(public translations: RpxTranslationService) {}
 
   onConfirm(): void {
     this.confirmCount += 1;
+    this.confirmed = true;
   }
 }
 

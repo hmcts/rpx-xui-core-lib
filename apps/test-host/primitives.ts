@@ -17,6 +17,10 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
     <button type="button" (click)="showBanner = !showBanner">Toggle banner</button>
     <button type="button" (click)="showBannerTitle = !showBannerTitle">Toggle banner title</button>
     <xuilib-hmcts-banner [message]="showBanner ? 'Saved' : ''" type="success" [title]="showBannerTitle ? 'Update' : ''" [showMessageIcon]="true" [messageBoldText]="true" />
+    @if (commonlibCoverageMode) {
+      <div data-testid="feedback-success"><xuilib-hmcts-banner message="The action was saved" type="success" title="Completed" [showMessageIcon]="true" /></div>
+      <div data-testid="feedback-warning"><xuilib-hmcts-banner message="Action needs attention" type="warning" /></div>
+    }
     <xuilib-gov-label [config]="{label:'Case name', name:'caseName', id:'caseName', isPageHeading:heading, classes:'govuk-label--m', optional:'yes'}" />
     <input id="caseName" />
     <xuilib-gov-uk-fieldset [config]="{legend:'Shared choices', id:'shared-choices', isPageHeading:false, classes:'govuk-fieldset__legend--m'}">
@@ -34,6 +38,7 @@ import { GovInputModule } from '@hmcts/rpx-xui-core-lib/ui/gov-input';
   </main>`,
 })
 class PrimitivesGallery {
+  readonly commonlibCoverageMode = new URL(window.location.href).searchParams.has('commonlibCoverage');
   heading = true;
   showBanner = true;
   showBannerTitle = true;

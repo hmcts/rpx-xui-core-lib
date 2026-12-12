@@ -2667,3 +2667,49 @@ test('CommonLib coverage UserSelect cases 13–16 map to required rendered Core 
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('CommonLib coverage cases 7, 9–12, 17, 20 and 22 map to required rendered Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'e2e/src/coverage.spec.ts';
+  const hash = '5548a56bc08221876b55876667f3d236b1c7a89403f09cf4a2aebe5584acd562';
+  const sourceCommit = '880125eec3a561ba5e4938a4fed8a6077688fb0e';
+  const expected = [
+    ['moves forward and back through emitted page events', 'generic pagination preserves null events and exposes keyboard-operable page actions', 'pagination', 'tests/browser/pagination/pagination.spec.mjs'],
+    ['restores the next link after leaving the final page', 'generic pagination restores next navigation after leaving the final page', 'pagination', 'tests/browser/pagination/pagination.spec.mjs'],
+    ['accepts analytics cookies and hides the banner after reload', 'accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent', 'cookie-banner', 'tests/browser/cookie-banner/cookie-banner.spec.mjs'],
+    ['rejects analytics cookies and hides the banner after reload', 'rejecting analytics consent persists false and does not enable Dynatrace', 'cookie-banner', 'tests/browser/cookie-banner/cookie-banner.spec.mjs'],
+    ['renders the cookie choice region and policy link before a decision', 'cookie consent banner has a translated accessible name and a working details link', 'cookie-banner', 'tests/browser/cookie-banner/cookie-banner.spec.mjs'],
+    ['emits confirmation when the user accepts the terms', 'terms confirmation keeps its translation, review link and confirm event contract', 'terms-confirmation', 'tests/browser/terms-confirmation/terms-confirmation.spec.mjs'],
+    ['renders success and warning banners with distinct messages', 'success and warning banners render distinct messages and assistive labels', 'ui-primitives', 'tests/browser/primitives/primitives.spec.mjs'],
+    ['presents the dialog and projected timeout content', 'CommonLib coverage session dialog presents the source timeout content and offset', 'session-dialog', 'tests/browser/session-dialog/session-dialog.spec.mjs']
+  ];
+  const group = ledger.groups.find(item => item.id === 'commonlib-coverage-spec-parity');
+  const sourceRecord = ledger.sources.common.testFiles.find(item => item.path === path);
+  const source = group?.legacy.find(item => item.path === path);
+
+  assert.equal(sourceRecord?.sourceSpecSha256, hash);
+  assert.deepEqual(sourceRecord?.caseInventory, { active: 22, skipped: 0 });
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, { active: 22, skipped: 0 });
+  for (const [sourceTitle, coreTitle, feature, file] of expected) {
+    const mapping = source?.caseMappings.find(item => item.sourceScenario === sourceTitle);
+    assert.equal(mapping?.sourcePath, path);
+    assert.equal(mapping?.sourceCommit, sourceCommit);
+    assert.equal(mapping?.status, 'full', `source case is fully rendered: ${sourceTitle}`);
+    assert.deepEqual(mapping?.coreIds, [coreTitle]);
+    const summary = group?.scenarioMappings.find(item => item.legacy === sourceTitle);
+    assert.equal(summary?.sourcePath, path);
+    assert.equal(summary?.sourceCommit, sourceCommit);
+    assert.equal(summary?.coverage, 'full');
+    assert.equal(summary?.core.id, coreTitle);
+    assert.ok(group?.core.some(item => item.lane === 'browser' && item.id.title === coreTitle && item.id.file === file));
+    assert.ok(contracts.browser.required.some(item => item.projectName === 'chromium' && item.title === coreTitle && item.feature === feature && item.file === file));
+    const mappedFeature = featureMap.features.find(item => item.contracts?.browser?.some(contract => contract.title === coreTitle));
+    assert.ok(mappedFeature?.contracts.browser.some(item => item.title === coreTitle));
+  }
+  assert.ok(source?.caseMappings.every(mapping => mapping.status === 'full'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
