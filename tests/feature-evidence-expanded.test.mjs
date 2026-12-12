@@ -2681,6 +2681,21 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
     ), `missing browser contract: ${item.id.title}`);
   }
   assert.ok(group?.gaps.some(gap => /skipped third-party missing-tag scenario remains skipped/i.test(gap)));
+  const linkCases = group?.legacy.find(source => source.path.endsWith('/link-cases/link-cases.component.spec.ts'));
+  const caseNumberError = linkCases?.caseMappings.find(item => item.sourceScenario === 'should create UI with the case number error message ');
+  assert.deepEqual([caseNumberError?.status, caseNumberError?.coreIds], ['mapped', [
+    'Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference'
+  ]]);
+  for (const scenario of [
+    'should call super next method when errorMessages length is 0',
+    'should not call super next method when errorMessages length is not 0'
+  ]) {
+    const mapping = linkCases?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [
+      'Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists'
+    ]]);
+  }
+  assert.ok(!group?.gaps.some(gap => gap.includes('should call super.next when errorMessages length is not 0')));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
