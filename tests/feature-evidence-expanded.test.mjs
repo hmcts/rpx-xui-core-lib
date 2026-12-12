@@ -1043,6 +1043,39 @@ test('Toolkit case-list specs retain pinned source hashes and exact mapped case 
   }
 });
 
+test('Toolkit CaseList eight-column rendering source cases map to required Core browser evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts';
+  const sourceHash = '782a9c655e79fbde63922e91b22bf511904768d859aea088958f723a0f073713';
+  const title = 'case list renders the pinned eight-column Toolkit fixture with first-column selection';
+  const dateTitle = 'case list renders Toolkit en-GB dates and null fallbacks';
+  const sourceScenarios = [
+    'should render a table <thead> and <tbody>',
+    'should render columns based on TableConfig',
+    'should render one row for each Case',
+    'should render required columns for each Case row, with a checkbox in the first column',
+    'should select a Case',
+    'should unselect a Case',
+    'should render a table <thead> and <tbody> without selection',
+    'should render columns based on TableConfig without selection',
+    'should not render a "select all" checkbox element',
+    'should not render a checkbox selection element for a data row'
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-list-selection-rendering');
+  const source = group?.legacy.find(item => item.path === sourcePath);
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  for (const scenario of sourceScenarios) {
+    const item = source?.caseMappings.find(mappingCase => mappingCase.sourceScenario === scenario);
+    assert.equal(item?.status, 'mapped', `eight-column browser contract closes ${scenario}`);
+    assert.deepEqual(item?.coreIds, scenario === 'should render required columns for each Case row, with a checkbox in the first column' ? [title, dateTitle] : [title]);
+  }
+  assert.ok(group?.core.some(item => item.lane === 'browser' && typeof item.id === 'object' && item.id.title === title));
+  assert.ok(group?.core.some(item => item.lane === 'browser' && typeof item.id === 'object' && item.id.title === dateTitle));
+  assert.ok(inventory.browser.required.some(item => item.projectName === 'chromium' && item.title === title && item.feature === 'case-list'));
+  const feature = mapping.features.find(item => item.feature === 'Case list and numbered pagination');
+  assert.ok(feature?.contracts.browser.some(item => item.title === title && item.feature === 'case-list'));
+});
+
 test('Toolkit case-flag writer inventory records its partial scenario cross-reference without claiming one-to-one parity', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/write-case-flag-field.component.spec.ts';

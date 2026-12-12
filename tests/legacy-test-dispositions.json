@@ -25719,35 +25719,35 @@
             {
               "sourceScenario": "should render a table <thead> and <tbody>",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "Exact pinned eight-column selectable fixture renders the semantic table, header and body rows."
             },
             {
               "sourceScenario": "should render columns based on TableConfig",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "All eight pinned Toolkit headers are asserted in their configured order."
             },
             {
               "sourceScenario": "should render one row for each Case",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "The exact two-row Toolkit data fixture is rendered and counted."
             },
             {
               "sourceScenario": "should render required columns for each Case row, with a checkbox in the first column",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard",
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection",
                 "case list renders Toolkit en-GB dates and null fallbacks"
               ],
-              "status": "partial",
-              "note": "Core verifies the first-column selection control and rendered configured values, including exact en-GB date/time output and null fallbacks. Its three-column synthetic fixture is not a one-for-one copy of the eight-column Toolkit fixture."
+              "status": "mapped",
+              "note": "The pinned eight-column fixture asserts the first-column selection and first three values; the linked date-format contract also verifies the second source date-time instant, including the exact en-GB time output."
             },
             {
               "sourceScenario": "should allow a Case to be shared",
@@ -25782,18 +25782,18 @@
             {
               "sourceScenario": "should check the checkbox if a Case is selected",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "The pinned eight-column fixture preselects the first case and asserts its row checkbox renders checked."
             },
             {
               "sourceScenario": "should not check the checkbox if a Case is not selected",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "A second case absent from selectedCases is asserted unchecked in the pinned eight-column fixture."
             },
             {
               "sourceScenario": "should select all Cases",
@@ -25814,50 +25814,50 @@
             {
               "sourceScenario": "should select a Case",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "A user check selects the pinned first case and updates the selected output."
             },
             {
               "sourceScenario": "should unselect a Case",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "A user uncheck clears the pinned first case and updates the selected output."
             },
             {
               "sourceScenario": "should render a table <thead> and <tbody> without selection",
               "coreIds": [
-                "case list without selection renders its configured rows and no selection controls"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "The same pinned eight-column data renders in a read-only semantic table with header and body rows."
             },
             {
               "sourceScenario": "should render columns based on TableConfig without selection",
               "coreIds": [
-                "case list without selection renders its configured rows and no selection controls"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "All eight pinned Toolkit headers are asserted in order on the read-only table."
             },
             {
               "sourceScenario": "should not render a \"select all\" checkbox element",
               "coreIds": [
-                "case list without selection renders its configured rows and no selection controls"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "The read-only pinned fixture contains no checkbox controls."
             },
             {
               "sourceScenario": "should not render a checkbox selection element for a data row",
               "coreIds": [
-                "case list without selection renders its configured rows and no selection controls"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "The read-only pinned fixture contains no row checkbox controls."
             },
             {
               "sourceScenario": "should emit correct page if go to page triggered",
@@ -25930,13 +25930,21 @@
             "title": "case list renders Toolkit en-GB dates and null fallbacks",
             "file": "tests/browser/case-list/case-list.spec.mjs"
           }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list renders the pinned eight-column Toolkit fixture with first-column selection",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/case-list"
       ],
       "disposition": "redesign",
-      "rationale": "Pinned Toolkit inventory is cross-referenced to existing Core unit/browser behavior, with a new rendered selection-disabled case and explicit select/unselect assertions. This is behavior-level cross-reference evidence, not one-to-one TestBed reproduction.",
+      "rationale": "The pinned eight-column Toolkit fixture is rendered in both selectable and read-only Core tables. Required browser evidence asserts exact header order, row count, first-column selection, source date/null/reference values, selection and its reversal. This is behavior-level evidence rather than one-to-one TestBed reproduction.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-list/case-list.component.spec.ts",
         "tests/case-list/case-list.test.mjs",
