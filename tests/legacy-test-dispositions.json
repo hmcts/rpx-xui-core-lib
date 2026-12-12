@@ -1998,7 +1998,7 @@
             "active": 16,
             "skipped": 0
           },
-          "rationale": "Three source assertions now have explicit Core mappings for parent-case navigation after submission, validation when case_fields is null, and validation when eventTrigger is null. Other source assertions are cross-referenced in existing Core groups or remain incomplete; this row does not claim full spec parity."
+          "rationale": "Fourteen of 16 active assertions map to required Core contracts; the linked-cases test is vacuous/duplicative and global spinner cleanup is an owner-gated redesign."
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-full-access-view/case-full-access-view.component.spec.ts",
@@ -35078,16 +35078,134 @@
             "skipped": 0
           },
           "scenarios": [
+            "should edit case with sanitised data when form submitted",
+            "should edit case with sanitised data when form validated",
             "should navigate to case view upon successful event creation",
+            "should alert success message after navigation upon successful event creation",
+            "should alert success message after navigation upon successful event creation and call back",
+            "should alert warning message after task completion error available and set to true in session storage",
+            "should alert warning message after navigation upon successful event creation but incomplete call back",
+            "should verify cancel navigate to the correct url",
+            "should bypass validation if the eventTrigger case fields contain a FlagLauncher field",
+            "should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field",
             "should not bypass validation if the eventTrigger has no case fields",
-            "should not bypass validation if the eventTrigger is falsy"
+            "should not bypass validation if the eventTrigger is falsy",
+            "should cancel navigate to linked cases tab",
+            "should call unregisterStoredSpinner if there is a stored spinnter",
+            "cancel should navigate to url with fragment if previousUrl contains #",
+            "getNavigationUrl should transform url if it matches /case-details/:id"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should edit case with sanitised data when form submitted",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped",
+              "note": "Maps DTO forwarding to createEvent. The source and Core contracts do not prove sanitization itself."
+            },
+            {
+              "sourceScenario": "should edit case with sanitised data when form validated",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped",
+              "note": "Maps DTO forwarding and the page ID to validateCase. The source and Core contracts do not prove sanitization itself."
+            },
+            {
+              "sourceScenario": "should navigate to case view upon successful event creation",
+              "coreIds": ["Case event lifecycle navigates to the parent case after a successful event submission"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should alert success message after navigation upon successful event creation",
+              "coreIds": [
+                "Case event lifecycle navigates to the parent case after a successful event submission",
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
+              "status": "mapped",
+              "note": "Maps the submitted callback and verifies that the success alert waits for navigation."
+            },
+            {
+              "sourceScenario": "should alert success message after navigation upon successful event creation and call back",
+              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "status": "mapped",
+              "note": "The Core outcome contract exercises the same non-incomplete branch with status happy; the source test does not invoke its createEvent spy or a callback."
+            },
+            {
+              "sourceScenario": "should alert warning message after task completion error available and set to true in session storage",
+              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should alert warning message after navigation upon successful event creation but incomplete call back",
+              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should verify cancel navigate to the correct url",
+              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should bypass validation if the eventTrigger case fields contain a FlagLauncher field",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field",
+              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not bypass validation if the eventTrigger has no case fields",
+              "coreIds": ["Case event lifecycle validates the case when the event trigger has no case fields"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should not bypass validation if the eventTrigger is falsy",
+              "coreIds": ["Case event lifecycle validates the case when the event trigger is absent"],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should cancel navigate to linked cases tab",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "The source stubs router.url, which cancel() does not read, and asserts the same destination as the ordinary cancellation case."
+            },
+            {
+              "sourceScenario": "should call unregisterStoredSpinner if there is a stored spinnter",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Core's global shared-spinner behavior is an intentional redesign that preserves operation ownership; owner approval is pending."
+            },
+            {
+              "sourceScenario": "cancel should navigate to url with fragment if previousUrl contains #",
+              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "status": "mapped",
+              "note": "Maps the same previous-URL fragment behavior already asserted by the ordinary cancel scenario; no additional behavior is counted."
+            },
+            {
+              "sourceScenario": "getNavigationUrl should transform url if it matches /case-details/:id",
+              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "status": "mapped",
+              "note": "The public cancel path proves route normalization from /case-details/:id without testing the private helper directly."
+            }
           ]
         }
       ],
       "core": [
         {
           "lane": "editorUnit",
+          "id": "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Case event lifecycle navigates to the parent case after a successful event submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
         },
         {
           "lane": "editorUnit",
@@ -35102,7 +35220,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The Toolkit checks the parent route after submitting and normal validation for null case_fields or a null trigger. Core invokes the real CaseEventTriggerComponent public methods with controlled dependencies and asserts the exact navigation target and validateCase arguments. The pinned cancel-to-linked-cases test stubs router.url but asserts the same destination/fragment already covered by the existing cancellation test; no distinct mapping is claimed. The legacy global spinner unregister expectation is an owner-isolated cleanup redesign in Core and requires capability-owner acceptance rather than a parity assertion.",
+      "rationale": "Core covers 14 source assertions that exercise DTO forwarding, validation routing, callback outcomes and cancellation through required public-method tests. The supplied DTO is forwarded; sanitization itself is not claimed. The source success tests call submitted() directly and do not invoke createEvent; the Core contracts likewise claim callback handling rather than an end-to-end write. The linked-cases case stubs router.url even though cancel() reads previousNavigation.finalUrl, so it is not a distinct behavior. The global spinner-unregister expectation conflicts with Core operation ownership and remains an owner-approved redesign, not parity.",
       "sourceSpecSha256": "a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a",
       "owner": {
         "role": "CCD Toolkit capability maintainer and SDET",
@@ -35111,10 +35229,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Only the three listed source cases are mapped by this group; the remaining active assertions are not established by these tests.",
-        "The legacy spinner test expects global unregisterStoredSpinner behavior; Core preserves independent operation ownership and needs owner review for this redesign.",
-        "The linked-cases scenario's router.url stub is not read by cancel() and duplicates the existing target/fragment assertions, so it remains weak and is not counted as separate parity evidence.",
-        "Current Webapp master imports Toolkit viewerRouting and CaseViewerModule; production Core adoption and human acceptance remain pending."
+        "The linked-cases cancel assertion is not distinct: it stubs router.url, which cancel() does not read, and duplicates the ordinary cancel destination; it remains explicitly unmapped.",
+        "The legacy test expects global spinner unregister behavior. Core's shared-spinner behavior is an intentional operation-ownership redesign that requires capability-owner acceptance.",
+        "Core method tests do not establish consumer application routing, live CCD services, package adoption or human acceptance."
       ]
     },
     {

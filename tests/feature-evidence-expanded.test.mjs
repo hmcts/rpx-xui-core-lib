@@ -2900,3 +2900,88 @@ test('Toolkit DateInput maps its pinned non-ID assertions with null display gaps
   assert.equal(idGroup?.legacy[0].scenarios.length, 6);
   assert.ok(idGroup?.gaps.some(gap => /other 18 active assertions are tracked in toolkit-date-input-component-parity/.test(gap)));
 });
+
+test('Toolkit CaseEventTrigger crosswalk accounts for each source assertion and preserves its redesign gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-viewer/case-event-trigger/case-event-trigger.component.spec.ts';
+  const sourceHash = 'a2913e0843c2e9a274dfe7292aadf15f218cefbdcdc2084438bc4f9b0fa2d02a';
+  const revision = ledger.sources.toolkit.revision;
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-event-trigger-validation-navigation');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const scenarios = [
+    'should edit case with sanitised data when form submitted',
+    'should edit case with sanitised data when form validated',
+    'should navigate to case view upon successful event creation',
+    'should alert success message after navigation upon successful event creation',
+    'should alert success message after navigation upon successful event creation and call back',
+    'should alert warning message after task completion error available and set to true in session storage',
+    'should alert warning message after navigation upon successful event creation but incomplete call back',
+    'should verify cancel navigate to the correct url',
+    'should bypass validation if the eventTrigger case fields contain a FlagLauncher field',
+    'should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field',
+    'should not bypass validation if the eventTrigger has no case fields',
+    'should not bypass validation if the eventTrigger is falsy',
+    'should cancel navigate to linked cases tab',
+    'should call unregisterStoredSpinner if there is a stored spinnter',
+    'cancel should navigate to url with fragment if previousUrl contains #',
+    'getNavigationUrl should transform url if it matches /case-details/:id'
+  ];
+  const expectedMappings = [
+    [scenarios[0], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[1], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[2], 'mapped', ['Case event lifecycle navigates to the parent case after a successful event submission']],
+    [scenarios[3], 'mapped', [
+      'Case event lifecycle navigates to the parent case after a successful event submission',
+      'Case event lifecycle reports task-completion, incomplete callback and successful outcomes'
+    ]],
+    [scenarios[4], 'mapped', ['Case event lifecycle reports task-completion, incomplete callback and successful outcomes']],
+    [scenarios[5], 'mapped', ['Case event lifecycle reports task-completion, incomplete callback and successful outcomes']],
+    [scenarios[6], 'mapped', ['Case event lifecycle reports task-completion, incomplete callback and successful outcomes']],
+    [scenarios[7], 'mapped', ['Case event lifecycle preserves prior query parameters and fragments when cancelling an event']],
+    [scenarios[8], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[9], 'mapped', ['Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields']],
+    [scenarios[10], 'mapped', ['Case event lifecycle validates the case when the event trigger has no case fields']],
+    [scenarios[11], 'mapped', ['Case event lifecycle validates the case when the event trigger is absent']],
+    [scenarios[12], 'unmapped', []],
+    [scenarios[13], 'unmapped', []],
+    [scenarios[14], 'mapped', ['Case event lifecycle preserves prior query parameters and fragments when cancelling an event']],
+    [scenarios[15], 'mapped', ['Case event lifecycle preserves prior query parameters and fragments when cancelling an event']]
+  ];
+  const contractIds = [
+    'Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields',
+    'Case event lifecycle navigates to the parent case after a successful event submission',
+    'Case event lifecycle reports task-completion, incomplete callback and successful outcomes',
+    'Case event lifecycle preserves prior query parameters and fragments when cancelling an event',
+    'Case event lifecycle validates the case when the event trigger has no case fields',
+    'Case event lifecycle validates the case when the event trigger is absent'
+  ];
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.equal(source?.caseInventory?.active, scenarios.length);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 16, skipped: 0 });
+  assert.match(legacy?.runner ?? '', new RegExp(revision));
+  assert.deepEqual(legacy?.scenarios, scenarios);
+  assert.deepEqual(
+    legacy?.caseMappings.map(({ sourceScenario, status, coreIds }) => [sourceScenario, status, coreIds]),
+    expectedMappings
+  );
+  for (const item of legacy?.caseMappings ?? []) {
+    assert.ok(['mapped', 'unmapped'].includes(item.status), item.sourceScenario);
+    if (item.status === 'unmapped') assert.deepEqual(item.coreIds, [], item.sourceScenario);
+    for (const id of item.coreIds) {
+      assert.ok(contractIds.includes(id), `${item.sourceScenario}: unexpected Core contract ${id}`);
+      assert.ok(group?.core.some(contract => contract.id === id), `${item.sourceScenario}: missing group contract ${id}`);
+      assert.ok(inventory.editorUnit.required.includes(id), `${item.sourceScenario}: unregistered Core contract ${id}`);
+    }
+  }
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[0])?.note.includes('DTO forwarding'));
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[4])?.coreIds.includes(contractIds[2]));
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[12])?.note.match(/router\.url.*not read/i));
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[13])?.note.match(/redesign.*owner/i));
+  assert.ok(group?.gaps.some(gap => /linked-cases.*duplicate|duplicate.*linked-cases/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /shared-spinner.*owner/i.test(gap)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
