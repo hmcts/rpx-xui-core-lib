@@ -1031,6 +1031,12 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
       else if (record.disposition === 'unassessed') {
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it remains unassessed`);
         assert.ok(!mapped.has(record.path), `${family}/${record.path}: mapped file cannot be marked unassessed`);
+      } else if (record.disposition === 'partial') {
+        const partialMappings = groups.flatMap(group => group.legacy
+          .filter(legacy => legacy.path === record.path)
+          .flatMap(legacy => legacy.caseMappings ?? []));
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain partial coverage`);
+        assert.ok(partialMappings.some(mapping => mapping.status === 'partial'), `${family}/${record.path}: partial file needs an explicitly partial scenario mapping`);
       } else {
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
         assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);

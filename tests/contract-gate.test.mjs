@@ -202,7 +202,9 @@ const addedLaneNames = {
   "refDataUnit": [
     "reference data preserves GET endpoints, populated responses and encoded service-code parameters",
     "reference data shares duplicate codes, retains input order and reuses successful cache",
-    "reference data service-code errors return an empty fallback and retry on next use",
+    "reference data location cache resets for a new service instance",
+    "reference data caches a failed-code fallback and keeps successful locations when another code returns 4xx",
+    "reference data service-code errors cache the empty fallback for the service instance",
     "reference data direct region stream propagates errors and retries on a later subscription",
     "reference data empty service codes emit an empty list without a request",
     "reference data shared request survives one consumer cancellation and populates the cache",
