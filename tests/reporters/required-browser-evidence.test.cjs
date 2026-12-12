@@ -498,7 +498,10 @@ reviewedContracts.push(...[
   ['chromium', 'CommonLib user selection selects a matching user by name and renders the selected email', 'user-select'],
   ['chromium', 'CommonLib user selection clears the selected user when the input is emptied', 'user-select'],
   ['chromium', 'CommonLib user selection offers no users for an unmatched query', 'user-select'],
-  ['chromium', 'CommonLib user selection selects the filtered user with keyboard actions', 'user-select']
+  ['chromium', 'CommonLib user selection selects the filtered user with keyboard actions', 'user-select'],
+  ['chromium', 'generic pagination restores next navigation after leaving the final page', 'pagination'],
+  ['chromium', 'success and warning banners render distinct messages and assistive labels', 'ui-primitives'],
+  ['chromium', 'CommonLib coverage session dialog presents the source timeout content and offset', 'session-dialog']
 ]);
 
 test('all required browser contracts are independently mapped', () => {

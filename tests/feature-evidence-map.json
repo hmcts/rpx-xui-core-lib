@@ -911,6 +911,11 @@
           },
           {
             "projectName": "chromium",
+            "title": "CommonLib coverage session dialog presents the source timeout content and offset",
+            "feature": "session-dialog"
+          },
+          {
+            "projectName": "chromium",
             "title": "session dialog translates the sign-out message",
             "feature": "session-dialog"
           },
@@ -964,6 +969,11 @@
           {
             "projectName": "chromium",
             "title": "banner renders and removes the configured success message and icon",
+            "feature": "ui-primitives"
+          },
+          {
+            "projectName": "chromium",
+            "title": "success and warning banners render distinct messages and assistive labels",
             "feature": "ui-primitives"
           },
           {
@@ -4301,6 +4311,11 @@
           {
             "projectName": "chromium",
             "title": "generic pagination preserves null events and exposes keyboard-operable page actions",
+            "feature": "pagination"
+          },
+          {
+            "projectName": "chromium",
+            "title": "generic pagination restores next navigation after leaving the final page",
             "feature": "pagination"
           },
           {

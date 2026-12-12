@@ -10,13 +10,13 @@ import { SessionDialogModule } from '@hmcts/rpx-xui-core-lib/ui/session-dialog';
     <button type="button" (click)="backgroundClicks = backgroundClicks + 1">Background action</button>
     <button type="button" (click)="positionTop = '300px'">Use large top offset</button>
     <p>Background clicks: {{ backgroundClicks }}</p>
-    @if (visible) {<xuilib-session-dialog #dialog [positionTop]="positionTop" (close)="closed = closed + 1">
+    @if (visible) {<xuilib-session-dialog #dialog [positionTop]="commonlibCoverageMode ? '40px' : positionTop" (close)="closed = closed + 1">
       <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
       <button type="button" (click)="dialog.onClose()">Invoke close</button>
       <button type="button" (click)="secondVisible = true">Open second dialog</button>
       <button type="button" (click)="showOpener = false; visible = false">Remove opener and close</button>
       <p>Close events: {{ closed }}</p>
-      <p>For your security, sign out in 30 seconds.</p>
+      @if (commonlibCoverageMode) {<p>Your session will end soon.</p>} @else {<p>For your security, sign out in 30 seconds.</p>}
       <button type="button" (click)="stayed = true; visible = false">Stay signed in</button>
       <p>Stay signed in selected: {{ stayed }}</p>
     </xuilib-session-dialog>}
@@ -24,6 +24,7 @@ import { SessionDialogModule } from '@hmcts/rpx-xui-core-lib/ui/session-dialog';
   </main>`,
 })
 class SessionDialogGallery {
+  readonly commonlibCoverageMode = new URL(window.location.href).searchParams.has('commonlibCoverage');
   positionTop = '30px';
   visible = false;
   secondVisible = false;

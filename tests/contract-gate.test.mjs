@@ -1285,6 +1285,9 @@ addedBrowserJourneys.push(
   "CommonLib user selection clears the selected user when the input is emptied",
   "CommonLib user selection offers no users for an unmatched query",
   "CommonLib user selection selects the filtered user with keyboard actions",
+  "generic pagination restores next navigation after leaving the final page",
+  "success and warning banners render distinct messages and assistive labels",
+  "CommonLib coverage session dialog presents the source timeout content and offset",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;
