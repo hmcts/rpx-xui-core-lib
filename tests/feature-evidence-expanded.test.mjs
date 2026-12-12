@@ -2849,3 +2849,25 @@ test('CommonLib coverage cases 7, 9–12, 17, 20 and 22 map to required rendered
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Toolkit DateInput maps its pinned non-ID assertions with null display gaps explicit', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-date-input-component-parity');
+  const legacy = group?.legacy[0];
+  const idGroup = ledger.groups.find(item => item.id === 'toolkit-date-input-id-contract');
+  assert.equal(legacy?.sourceSpecSha256, 'ae2e869b3569de938885325debc6f1dcb456f798ab03b9639845d37e7765ba47');
+  assert.deepEqual(legacy?.caseInventory, { active: 24, skipped: 0 });
+  assert.equal(legacy?.scenarios.length, 18);
+  assert.equal(legacy?.caseMappings.length, 18);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 15);
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'partial-subscenario').length, 3);
+  assert.deepEqual(legacy?.caseMappings.slice(-6).map(item => item.status), ['mapped', 'partial-subscenario', 'mapped', 'partial-subscenario', 'mapped', 'partial-subscenario']);
+  assert.ok(legacy?.caseMappings.filter(item => item.status === 'partial-subscenario').every(item => /do not assign displayDay\/displayMonth\/displayYear/.test(item.note)));
+  for (const ref of group?.core ?? []) {
+    if (ref.lane === 'browser') assert.ok(inventory.browser.required.some(item => item.title === ref.id.title && item.file === ref.id.file));
+    if (ref.lane === 'editorUnit') assert.ok(inventory.editorUnit.required.includes(ref.id));
+  }
+  assert.equal(idGroup?.legacy[0].scenarios.length, 6);
+  assert.ok(idGroup?.gaps.some(gap => /other 18 active assertions are tracked in toolkit-date-input-component-parity/.test(gap)));
+});

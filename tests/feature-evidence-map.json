@@ -1497,6 +1497,26 @@
             "projectName": "chromium",
             "title": "Toolkit date input rejects partial and cleared input then accepts correction",
             "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input displays exact date parts from valid and malformed initial values",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input renders string and cleared day, month and year values",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input initializes time parts only when mandatory and date-time are both enabled",
+            "feature": "date-input"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Toolkit date input renders the supported year bounds in the actual form",
+            "feature": "date-input"
           }
         ],
         "package": [
@@ -1506,7 +1526,9 @@
           "Editor date input legacy contracts date input reports mandatory and partial values through the legacy validator",
           "Editor date input legacy contracts date input write and callback preserve the legacy padded value",
           "Editor date input legacy contracts date input retains legacy touched callback and destruction behavior",
-          "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids"
+          "Editor date input legacy contracts Toolkit date input produces stable field part ids for date and non-date parent ids",
+          "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+          "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
         ],
         "unit": [
           "date input reports mandatory and partial values through the legacy validator",

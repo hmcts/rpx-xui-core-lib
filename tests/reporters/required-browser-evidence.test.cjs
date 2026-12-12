@@ -140,6 +140,10 @@ date-input|date input preserves validation and values across translations
 date-input|date input has accessible keyboard reachable date fields
 date-input|Toolkit date input preserves its initial ISO value and binds an edited ISO date
 date-input|Toolkit date input rejects partial and cleared input then accepts correction
+date-input|Toolkit date input displays exact date parts from valid and malformed initial values
+date-input|Toolkit date input renders string and cleared day, month and year values
+date-input|Toolkit date input initializes time parts only when mandatory and date-time are both enabled
+date-input|Toolkit date input renders the supported year bounds in the actual form
 date-time-input|Toolkit date-time field renders its mandatory value and propagates the edited ISO timestamp
 date-time-input|Toolkit date-time field exposes its configured format in the accessible description
 date-time-input|Toolkit mandatory date-time rejects an empty value and accepts a valid correction

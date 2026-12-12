@@ -2747,5 +2747,7 @@
   "Collection writer branch contracts focuses the first non-radio control in the last collection item",
   "Collection writer branch contracts focuses an earlier non-input control before a later input",
   "Collection writer branch contracts does not throw when focus is requested without collection items",
-  "Collection real child form contracts normalizes a null initial collection value to an empty collection"
+  "Collection real child form contracts normalizes a null initial collection value to an empty collection",
+  "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
+  "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation"
 ]
