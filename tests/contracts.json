@@ -1984,6 +1984,36 @@
       },
       {
         "projectName": "chromium",
+        "title": "CommonLib coverage filter requires a service before persisting to session storage",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter persists its selected service, urgency and region together",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter persists the maximum allowed service selection after reload",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter keeps the last valid filter when an empty submission fails validation",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter cancel restores the last applied selection",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "advanced filter required text and email reject invalid input before saving valid values",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
