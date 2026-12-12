@@ -486,6 +486,14 @@ filter-renderers|multiple service selections survive disabling and re-enabling w
   return ['chromium', title, feature];
 });
 
+reviewedContracts.push(...[
+  ['chromium', 'CommonLib coverage filter requires a service before persisting to session storage', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter persists its selected service, urgency and region together', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter persists the maximum allowed service selection after reload', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter keeps the last valid filter when an empty submission fails validation', 'advanced-filter'],
+  ['chromium', 'CommonLib coverage filter cancel restores the last applied selection', 'advanced-filter']
+]);
+
 test('all required browser contracts are independently mapped', () => {
   const inventory = require('../contracts.json').browser.required;
   const triples = inventory.map(({projectName, title, feature}) => [projectName, title, feature]);
