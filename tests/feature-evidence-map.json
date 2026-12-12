@@ -4853,6 +4853,12 @@
             "projectName": "chromium",
             "title": "case list renders Toolkit en-GB dates and null fallbacks",
             "feature": "case-list"
+          },
+          {
+            "title": "case list renders the pinned eight-column Toolkit fixture with first-column selection",
+            "feature": "case-list",
+            "file": "tests/browser/case-list/case-list.spec.mjs",
+            "projectName": "chromium"
           }
         ],
         "package": [

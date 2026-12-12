@@ -3092,6 +3092,12 @@
         "title": "reference writers recover from invalid and empty postcode searches before submitting a valid address",
         "feature": "reference-writers",
         "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "case list renders the pinned eight-column Toolkit fixture with first-column selection",
+        "feature": "case-list",
+        "file": "tests/browser/case-list/case-list.spec.mjs"
       }
     ]
   },

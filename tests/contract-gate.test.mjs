@@ -805,6 +805,7 @@ addedBrowserJourneys.push(
   'case list preserves legacy checkbox selectors and namespaces IDs across instances',
   'case identifiers stay local when translating accessible selection labels',
   'case selection and select-all remain independent between list instances',
+  'case list renders the pinned eight-column Toolkit fixture with first-column selection',
   'case list renders Toolkit en-GB dates and null fallbacks',
 );
 addedBrowserJourneys.push('page wrapper renders its translated shell and projected content', 'page wrapper omits unset shell elements and passes a scoped accessibility scan');
