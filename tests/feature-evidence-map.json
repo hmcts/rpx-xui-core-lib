@@ -5215,6 +5215,26 @@
           },
           {
             "projectName": "chromium",
+            "title": "standalone radios update the parent form value",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "radio errors use the fieldset association and clear with the error state",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "standalone checkbox exposes optional label and hint and returns false with Space",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
+            "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling",
+            "feature": "gov-controls"
+          },
+          {
+            "projectName": "chromium",
             "title": "radio controls with equal configured keys retain independent ownership forms",
             "feature": "gov-controls"
           },

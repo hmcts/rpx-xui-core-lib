@@ -1240,6 +1240,12 @@ addedBrowserJourneys.push(...[
 
 unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
 addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
+addedBrowserJourneys.push(...[
+  'standalone radios update the parent form value',
+  'radio errors use the fieldset association and clear with the error state',
+  'standalone checkbox exposes optional label and hint and returns false with Space',
+  'disabled checkbox and radio values persist and controls remain editable after re-enabling'
+]);
 
 addedBrowserJourneys.push(
   'HMCTS contract pagination caps the visible page window at maxSize',

@@ -47,8 +47,13 @@
         },
         {
           "path": "e2e/src/additional-coverage.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "6e1073510571cde2fcd9a31005cc8e1cf3a3d519bffc428d4454f5c369935122",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "rationale": "All eight active scenarios are cross-referenced to Core browser contracts. Four standalone radio/checkbox cases now have source-equivalent rendered assertions; wrapper caption absence and exact accessibility-statement content remain partial."
         },
         {
           "path": "e2e/src/address.spec.ts",
@@ -16915,6 +16920,121 @@
         "The pinned source helper asserts default full-page Axe plus WAVE-like and screen-reader-like outcomes; Core now matches the default Axe scope but does not reproduce the other two audit engines, so audit-tool parity remains partial.",
         "An exploratory full-page Axe scan while the SearchWorkType CDK option popup remains open reports a moderate region violation because the overlay is attached outside the synthetic host's main landmark. The pinned source scan runs after keyboard selection closes the popup; this additional open-popup state remains a separate finding for consumer review.",
         "Core routes use synthetic test hosts. Consumer wiring, assistive-technology acceptance and owner sign-off remain pending."
+      ]
+    },
+    {
+      "id": "commonlib-additional-coverage-controls",
+      "family": "common",
+      "contract": "Page-wrapper shell states, standalone reactive radio/checkbox values, fieldset error association, optional checkbox label/hint, disabled-state preservation and accessibility-statement variants are mapped to rendered Core behavior.",
+      "legacy": [
+        {
+          "path": "e2e/src/additional-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "6e1073510571cde2fcd9a31005cc8e1cf3a3d519bffc428d4454f5c369935122",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders the page wrapper content and follows its back link",
+            "removes the page wrapper heading, caption and back link when inputs are cleared",
+            "selects each radio option and updates the parent form value",
+            "renders and clears the radio group error with its fieldset association",
+            "renders the standalone checkbox label and returns its parent value to false with Space",
+            "preserves disabled checkbox and radio values and allows edits after re-enabling",
+            "renders the organisation accessibility statement with service links and contact details",
+            "renders the Manage Cases accessibility variant with the staff guidance"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders the page wrapper content and follows its back link",
+              "coreIds": ["page wrapper renders its translated shell and projected content"],
+              "status": "full",
+              "note": "Core verifies the rendered title, caption, projected content, back-link target and navigation after activation."
+            },
+            {
+              "sourceScenario": "removes the page wrapper heading, caption and back link when inputs are cleared",
+              "coreIds": ["page wrapper omits unset shell elements and passes a scoped accessibility scan"],
+              "status": "partial",
+              "note": "Core checks that the heading and back link are absent and projected content remains, but does not assert caption absence."
+            },
+            {
+              "sourceScenario": "selects each radio option and updates the parent form value",
+              "coreIds": ["standalone radios update the parent form value"],
+              "status": "full",
+              "note": "The Core browser journey checks the initially selected first route and the parent value after selecting the second route."
+            },
+            {
+              "sourceScenario": "renders and clears the radio group error with its fieldset association",
+              "coreIds": ["radio errors use the fieldset association and clear with the error state"],
+              "status": "full",
+              "note": "The Core browser journey checks error class, message and fieldset described-by association on display and clear."
+            },
+            {
+              "sourceScenario": "renders the standalone checkbox label and returns its parent value to false with Space",
+              "coreIds": ["standalone checkbox exposes optional label and hint and returns false with Space"],
+              "status": "full",
+              "note": "The Core browser journey checks the input id, visible label, optional marker, hint, parent value and Space uncheck."
+            },
+            {
+              "sourceScenario": "preserves disabled checkbox and radio values and allows edits after re-enabling",
+              "coreIds": ["disabled checkbox and radio values persist and controls remain editable after re-enabling"],
+              "status": "full",
+              "note": "The Core browser journey checks both controls disabled, selected values retained, enabled again, then keyboard-editable."
+            },
+            {
+              "sourceScenario": "renders the organisation accessibility statement with service links and contact details",
+              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "status": "partial",
+              "note": "Core verifies application context and the Immigration and Asylum link; exact contact details, Adoption heading and staff guidance from the source are not all asserted."
+            },
+            {
+              "sourceScenario": "renders the Manage Cases accessibility variant with the staff guidance",
+              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "status": "partial",
+              "note": "Core verifies the Manage Cases heading and AbilityNet link, but not the source's exact staff-guidance count and EASS target."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper renders its translated shell and projected content", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper omits unset shell elements and passes a scoped accessibility scan", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone radios update the parent form value", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "radio errors use the fieldset association and clear with the error state", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone checkbox exposes optional label and hint and returns false with Space", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "accessibility statement selects the application context and exposes service links", "feature": "accessibility", "file": "tests/browser/accessibility/accessibility.spec.mjs"}}
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/page-wrapper",
+        "@hmcts/rpx-xui-core-lib/ui/gov-radio",
+        "@hmcts/rpx-xui-core-lib/ui/gov-radios",
+        "@hmcts/rpx-xui-core-lib/ui/gov-checkbox",
+        "@hmcts/rpx-xui-core-lib/ui/accessibility"
+      ],
+      "disposition": "redesign",
+      "rationale": "All eight pinned source scenarios now have explicit Core mappings. The four standalone control cases have source-equivalent rendered contracts in a dedicated synthetic host. Page-wrapper caption absence and exact accessibility-statement content remain partial; consumer applications and owner acceptance are not claimed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/additional-coverage.spec.ts",
+        "apps/test-host/gov-controls-parity.ts",
+        "apps/test-host/main.ts",
+        "tests/browser/gov-controls/additional-coverage.spec.mjs",
+        "tests/browser/page-wrapper/page-wrapper.spec.mjs",
+        "tests/browser/accessibility/accessibility.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Core does not yet assert page-wrapper caption absence when all inputs are cleared.",
+        "Core does not reproduce every exact heading, contact detail, staff-guidance count and EASS target assertion from both accessibility-statement source scenarios.",
+        "The Core browser host is synthetic; Approve Org, Manage Organisations and Manage Cases wiring and human acceptance remain separate gates."
       ]
     },
     {

@@ -2575,3 +2575,50 @@ test('CommonLib remaining accessibility states map every pinned scenario and ret
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('CommonLib additional coverage pins all eight source cases and locks the control parity mappings', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const path = 'e2e/src/additional-coverage.spec.ts';
+  const hash = '6e1073510571cde2fcd9a31005cc8e1cf3a3d519bffc428d4454f5c369935122';
+  const scenarios = [
+    ['renders the page wrapper content and follows its back link', 'full', ['page wrapper renders its translated shell and projected content']],
+    ['removes the page wrapper heading, caption and back link when inputs are cleared', 'partial', ['page wrapper omits unset shell elements and passes a scoped accessibility scan']],
+    ['selects each radio option and updates the parent form value', 'full', ['standalone radios update the parent form value']],
+    ['renders and clears the radio group error with its fieldset association', 'full', ['radio errors use the fieldset association and clear with the error state']],
+    ['renders the standalone checkbox label and returns its parent value to false with Space', 'full', ['standalone checkbox exposes optional label and hint and returns false with Space']],
+    ['preserves disabled checkbox and radio values and allows edits after re-enabling', 'full', ['disabled checkbox and radio values persist and controls remain editable after re-enabling']],
+    ['renders the organisation accessibility statement with service links and contact details', 'partial', ['accessibility statement selects the application context and exposes service links']],
+    ['renders the Manage Cases accessibility variant with the staff guidance', 'partial', ['accessibility statement selects the application context and exposes service links']]
+  ];
+  const group = ledger.groups.find(item => item.id === 'commonlib-additional-coverage-controls');
+  const sourceInventory = ledger.sources.common.testFiles.find(item => item.path === path);
+  const source = group?.legacy.find(item => item.path === path);
+
+  assert.equal(sourceInventory?.disposition, 'mapped');
+  assert.equal(sourceInventory?.sourceSpecSha256, hash);
+  assert.deepEqual(sourceInventory?.caseInventory, { active: 8, skipped: 0 });
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, { active: 8, skipped: 0 });
+  assert.deepEqual(source?.caseMappings.map(mapping => [mapping.sourceScenario, mapping.status, mapping.coreIds]), scenarios);
+  assert.equal(group?.disposition, 'redesign');
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+
+  const groupCoreIds = new Set(group?.core.map(item => typeof item.id === 'string' ? item.id : item.id.title));
+  for (const [, , coreIds] of scenarios) {
+    for (const coreId of coreIds) assert.ok(groupCoreIds.has(coreId), `mapped Core ID is listed: ${coreId}`);
+  }
+  for (const item of group?.core ?? []) {
+    if (item.lane !== 'browser') continue;
+    const required = contracts.browser.required.some(testCase => testCase.projectName === item.id.projectName && testCase.title === item.id.title && testCase.file === item.id.file);
+    assert.ok(required, `required browser case exists: ${item.id.title}`);
+  }
+  const mappedTitles = new Set(featureMap.features.flatMap(feature => (feature.contracts?.browser ?? []).map(item => item.title)));
+  for (const [, , coreIds] of scenarios) {
+    for (const coreId of coreIds) assert.ok(mappedTitles.has(coreId), `feature evidence entry exists: ${coreId}`);
+  }
+  assert.ok(group?.gaps.some(gap => /caption absence/.test(gap)));
+  assert.ok(group?.gaps.some(gap => /EASS target/.test(gap)));
+});

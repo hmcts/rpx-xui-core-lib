@@ -339,6 +339,10 @@ gov-controls|migrated controls expose errors and remove missing error descriptio
 gov-controls|migrated controls support form reset and have no automated accessibility violations
 gov-controls|the standalone GOV.UK radio entry binds the configured radio to its reactive control
 gov-controls|radio group error descriptions follow the rendered error message state
+gov-controls|standalone radios update the parent form value
+gov-controls|radio errors use the fieldset association and clear with the error state
+gov-controls|standalone checkbox exposes optional label and hint and returns false with Space
+gov-controls|disabled checkbox and radio values persist and controls remain editable after re-enabling
 pagination|generic pagination disables next after the final result page
 pagination|HMCTS paginator reflects the final page and its visible result range
 pagination|HMCTS paginator hides page controls and result count for a single-page list
