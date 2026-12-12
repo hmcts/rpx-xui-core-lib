@@ -211,6 +211,141 @@ describe('Placeholder migration contract', () => {
     const service = new PlaceholderService();
     expect(service.resolvePlaceholders({ name: 'Alex', age: 34, loop: '${loop}' }, '${name} ${age} ${name} ${loop}')).toBe('Alex 34 Alex ');
   });
+  it('substitutes matched null, empty, unmatched and object fields as empty values', () => {
+    const fields: Record<string, unknown> = { Age: null, Markdownlabel: null, Empty: '', PersonAddress: {}, D8Document: 'photo.jpg' };
+    const template = 'First Name is ${Age} years old ${Age} and markdown is ${Markdownlabel} and address is ${Address} and document ${D8Document} and empty ${Empty}';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template))
+      .toBe('First Name is  years old  and markdown is  and address is  and document photo.jpg and empty ');
+  });
+  it('substitutes several distinct fields more than once in source order', () => {
+    const fields = { PersonFirstName: 'John', PersonLastName: 'Smith' };
+    const template = 'Email for ${PersonFirstName} ${PersonLastName} is ${PersonFirstName}.${PersonLastName}@gmail.com';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template))
+      .toBe('Email for John Smith is John.Smith@gmail.com');
+  });
+  it('does not resolve placeholder IDs containing unsupported special characters', () => {
+    const fields = { _1: 'one', '%2': 'two', '?3': { field: 'value' }, $4: 'four', _5: 'five' };
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, '${_1} ${%2} ${?3} ${$4} {_5}')).toBe('one    {_5}');
+  });
+  it('clears nested placeholders while resolving their valid neighboring placeholder', () => {
+    const fields = { _1_one: 'one' };
+    const template = 'This ${_1_one} but not this ${${_1_one}} and not this ${field${_1_one}field} but this ${_1_one} too';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template))
+      .toBe('This one but not this  and not this  but this one too');
+  });
+  it('preserves an incomplete placeholder and resolves a complete neighboring placeholder', () => {
+    const fields = { _1_one: '${_1_one}', _2_two: 'two', three: 'three' };
+    const template = '${_1_one ${_2_two} {three}';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe('${_1_one two {three}');
+  });
+  it('substitutes multi-select codes with their display labels', () => {
+    const fields = { _1_one: ['code1', 'code2'], '_1_one---LABEL': ['label1', 'label2'], _3_three: 'simpleValue' };
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, '${_1_one} ${_3_three}')).toBe('label1, label2 simpleValue');
+  });
+  it('resolves nested complex leaf values and leaves non-leaf values empty', () => {
+    const fields = {
+      complex: {
+        nested: 'nested value', nested2: 'nested value2', nested3: { doubleNested: 'double nested' }
+      }
+    };
+    const template = '${complex.nested} and ${complex.nested2} and ${complex.nested3} and ${complex.nested3.doubleNested}';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template))
+      .toBe('nested value and nested value2 and  and double nested');
+  });
+  it('does not resolve complex objects or incomplete dotted paths as leaf values', () => {
+    const fields = { complex: { nested: { doubleNested: 'double nested' } } };
+    const template = '${complex} and ${complex.nested} and ${complex.nested.} and ${complex.nested.double} and ${complex.nested.doubleNested}';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe(' and  and  and  and double nested');
+  });
+  it('resolves each nested complex collection row in order', () => {
+    const fields = { topComplex: { field: 'value', collection: [
+      { value: { complex: { nested: 'nested value1', nested2: { doubleNested: { trippleNested: 'tripple nested7' } } } } },
+      { value: { complex: { nested: 'nested value2', nested2: { doubleNested: { trippleNested: 'tripple nested8' } } } } },
+      { value: { complex: { nested: 'nested value3', nested2: { doubleNested: { trippleNested: 'tripple nested9' } } } } }
+    ] } };
+    const template = '${topComplex.field} and ${topComplex.collection.complex.nested} and ${topComplex.collection.complex.nested2.doubleNested.trippleNested}';
+    const expected = ['value and nested value1 and tripple nested7', 'value and nested value2 and tripple nested8', 'value and nested value3 and tripple nested9'].join('\n___\n');
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe(expected);
+  });
+  it('keeps null nested collection leaves empty without dropping the other row values', () => {
+    const fields = { topComplex: { field: 'value', collection: [
+      { value: { complex: { nested: 'nested value1', nested2: { doubleNested: { trippleNested: 'tripple nested7' } } } } },
+      { value: { complex: { nested2: { doubleNested: { trippleNested: 'tripple nested8' } } } } },
+      { value: { complex: { nested: 'nested value3', nested2: { doubleNested: { trippleNested: 'tripple nested9' } } } } }
+    ] } };
+    const template = '${topComplex.field} and ${topComplex.collection.complex.nested} and ${topComplex.collection.complex.nested2.doubleNested.trippleNested}';
+    const expected = ['value and nested value1 and tripple nested7', 'value and  and tripple nested8', 'value and nested value3 and tripple nested9'].join('\n___\n');
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe(expected);
+  });
+  it('does not substitute nested collection placeholders that stop before a leaf', () => {
+    const fields = { topComplex: { collection: [
+      { value: { complex: { nested: 'nested value1', nested2: { doubleNested: { trippleNested: 'tripple nested7' } } } } },
+      { value: { complex: { nested: 'nested value2', nested2: { doubleNested: { trippleNested: 'tripple nested8' } } } } },
+      { value: { complex: { nested: 'nested value3', nested2: { doubleNested: { trippleNested: 'tripple nested9' } } } } }
+    ] } };
+    const template = '${topComplex.collection.complex} and ${topComplex.collection.complex.nested2.doubleNested}';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe(' and ');
+  });
+  it('substitutes simple text and number collection values', () => {
+    const textFields = { _1_one: [{ value: 'value1' }, { value: 'value2' }], _3_three: 'simpleValue' };
+    const numberFields = { _1_one: [{ value: 35 }, { value: 45 }], _3_three: 'simpleValue' };
+
+    expect(new PlaceholderService().resolvePlaceholders(textFields, '${_1_one} ${_3_three}')).toBe('value1, value2 simpleValue');
+    expect(new PlaceholderService().resolvePlaceholders(numberFields, '${_1_one} ${_3_three}')).toBe('35, 45 simpleValue');
+  });
+  it('leaves complex and nested collection values empty while resolving simple siblings', () => {
+    const fields = {
+      complex: [{ value: { id: 'complex1' } }, { value: { id: 'complex2' } }],
+      nested: [{ value: [{ value: { id: 'nested1' } }] }, { value: [{ value: { id: 'nested2' } }] }],
+      simple: 'simpleValue'
+    };
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, '${complex} ${simple}')).toBe(' simpleValue');
+    expect(new PlaceholderService().resolvePlaceholders(fields, '${nested} ${simple}')).toBe(' simpleValue');
+  });
+  it('resolves direct collection-of-complex leaves in row order', () => {
+    const fields = { collection: [
+      { value: { complex: { nested: 'nested value1', nested2: { doubleNested: { trippleNested: 'tripple nested7' } } } } },
+      { value: { complex: { nested: 'nested value2', nested2: { doubleNested: { trippleNested: 'tripple nested8' } } } } },
+      { value: { complex: { nested: 'nested value3', nested2: { doubleNested: { trippleNested: 'tripple nested9' } } } } }
+    ] };
+    const template = '${collection.complex.nested} and ${collection.complex.nested2.doubleNested.trippleNested}';
+    const expected = ['nested value1 and tripple nested7', 'nested value2 and tripple nested8', 'nested value3 and tripple nested9'].join('\n___\n');
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe(expected);
+  });
+  it('preserves empty direct collection leaves while keeping populated siblings', () => {
+    const fields = { collection: [
+      { value: { complex: { nested: 'nested value1', nested2: { doubleNested: { trippleNested: 'tripple nested7' } } } } },
+      { value: { complex: { nested2: { doubleNested: { trippleNested: 'tripple nested8' } } } } },
+      { value: { complex: { nested: 'nested value3', nested2: { doubleNested: { trippleNested: 'tripple nested9' } } } } }
+    ] };
+    const template = '${collection.complex.nested} and ${collection.complex.nested2.doubleNested.trippleNested}';
+    const expected = ['nested value1 and tripple nested7', ' and tripple nested8', 'nested value3 and tripple nested9'].join('\n___\n');
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe(expected);
+  });
+  it('does not resolve direct collection paths that end before a leaf value', () => {
+    const fields = { collection: [
+      { value: { complex: { nested: 'nested value1', nested2: { doubleNested: { trippleNested: 'tripple nested7' } } } } },
+      { value: { complex: { nested: 'nested value2', nested2: { doubleNested: { trippleNested: 'tripple nested8' } } } } },
+      { value: { complex: { nested: 'nested value3', nested2: { doubleNested: { trippleNested: 'tripple nested9' } } } } }
+    ] };
+    const template = '${collection.complex} and ${collection.complex.nested2.doubleNested}';
+
+    expect(new PlaceholderService().resolvePlaceholders(fields, template)).toBe(' and ');
+  });
   it('resets the work budget between successful calls on the same substitutor', () => {
     const value = 'x'.repeat(260000);
     const substitutor = new PlaceholderService.PlaceholderSubstitutor({ pageFormFields: { label: value }, stringToResolve: '${label}' });

@@ -96,20 +96,143 @@ describe('Unlink case migration contract', () => {
     expect(getAllLinkedCaseInformation).toHaveBeenCalledOnce();
   });
 
-  it('clamps a restored journey page to the unlink page only when the saved page is later', () => {
-    const component = Object.create(UnLinkCasesComponent.prototype);
-    const journey = { journeyPageNumber: 4, linkedCasesPage: 2 };
-    const getLinkedCases = vi.fn();
-    component.getLinkedCases = getLinkedCases;
-    component.getJourneyCollection = () => journey;
+  it('renders service-provided linked cases after loading their details', async () => {
+    type LinkedCaseDetails = { caseReference: string; reasons: unknown[]; caseName?: string };
+    const service = {
+      caseId: 'CURRENT-CASE',
+      linkedCases: [
+        { caseReference: '1111222233334444', reasons: [] },
+        { caseReference: '5555666677778888', reasons: [] }
+      ] as LinkedCaseDetails[],
+      casesToUnlink: [] as string[],
+      caseFieldValue: [] as unknown[],
+      getCaseName: (response: { case_id: string }) => response.case_id.startsWith('1') ? 'First linked case' : 'Second linked case'
+    };
+    const casesService = {
+      getCaseViewV2: vi.fn((caseReference: string) => of({ case_id: caseReference }))
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: casesService },
+        { provide: LinkedCasesService, useValue: service },
+        MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
 
-    component.ngOnInit();
-    expect(getLinkedCases).toHaveBeenCalledOnce();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(casesService.getCaseViewV2.mock.calls).toEqual([
+      ['1111222233334444'], ['5555666677778888']
+    ]);
+    expect(root.querySelector('h1')?.textContent).toContain('Select the cases you want to unlink');
+    expect(Array.from(root.querySelectorAll('label')).map(label => label.textContent.trim())).toEqual([
+      'First linked case 1111-2222-3333-4444', 'Second linked case 5555-6666-7777-8888'
+    ]);
+    expect(service.linkedCases.map(link => link.caseName)).toEqual(['First linked case', 'Second linked case']);
+    fixture.destroy();
+  });
+
+  it('hydrates and renders linked cases from the CaseLink field when service state is empty', async () => {
+    const links: { caseReference: string; reasons: unknown[] }[] = [
+      { caseReference: '1111222233334444', reasons: [] },
+      { caseReference: '5555666677778888', reasons: [] }
+    ];
+    const service: {
+      caseId: string; linkedCases: typeof links; casesToUnlink: string[]; caseFieldValue: unknown[];
+      getCaseName: (response: { case_id: string }) => string;
+    } = {
+      caseId: 'CURRENT-CASE', linkedCases: [], casesToUnlink: [], caseFieldValue: [],
+      getCaseName: (response: { case_id: string }) => response.case_id.startsWith('1') ? 'First linked case' : 'Second linked case'
+    };
+    const caseView = {
+      tabs: [{ id: 'caseLinksTab', fields: [
+        { id: 'unrelatedField', value: [{ caseReference: '9999000011112222' }] },
+        { id: 'caseLinks', value: links }
+      ] }]
+    };
+    const casesService = {
+      getCaseViewV2: vi.fn((caseReference: string) => of(caseReference === 'CURRENT-CASE' ? caseView : { case_id: caseReference }))
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: casesService },
+        { provide: LinkedCasesService, useValue: service },
+        MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(casesService.getCaseViewV2.mock.calls).toEqual([
+      ['CURRENT-CASE'], ['1111222233334444'], ['5555666677778888']
+    ]);
+    expect(Array.from(root.querySelectorAll('label')).map(label => label.textContent.trim())).toEqual([
+      'First linked case 1111-2222-3333-4444', 'Second linked case 5555-6666-7777-8888'
+    ]);
+    expect(service.linkedCases).toHaveLength(2);
+    expect(service.linkedCases[0].caseReference).toBe('1111222233334444');
+    fixture.destroy();
+  });
+
+  it('normalizes challenged-access IDs before rendering the linked cases', async () => {
+    const service = {
+      caseId: 'CURRENT-CASE', linkedCases: [{ id: '1111222233334444' }], casesToUnlink: [] as string[], caseFieldValue: [] as unknown[],
+      getCaseName: () => 'Challenged access case'
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: (caseReference: string) => of({ case_id: caseReference }) } },
+        { provide: LinkedCasesService, useValue: service },
+        MultipageComponentStateService
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('input[type="checkbox"]')?.getAttribute('value')).toBe('1111222233334444');
+    expect(root.querySelector('label')?.textContent.trim()).toBe('Challenged access case 1111-2222-3333-4444');
+    expect(service.linkedCases[0]).toMatchObject({ id: '1111222233334444', caseReference: '1111222233334444' });
+    fixture.destroy();
+  });
+
+  it('clamps a restored journey page to the unlink page only when the saved page is later', async () => {
+    const journey = { journeyId: 'writer', journeyPageNumber: 4, linkedCasesPage: 2 };
+    const multipage = new MultipageComponentStateService();
+    multipage.setJourneyCollection([journey as unknown as import('../../projects/core-lib/case/editor-source/lib/shared/domain').Journey]);
+    const service = {
+      caseId: 'CURRENT-CASE', linkedCases: [] as { caseReference: string }[], casesToUnlink: [] as string[],
+      caseFieldValue: [] as unknown[], getCaseName: () => ''
+    };
+    await TestBed.configureTestingModule({
+      imports: [CommonModule, ReactiveFormsModule, CaseReferenceModule],
+      declarations: [UnLinkCasesComponent],
+      providers: [
+        { provide: CasesService, useValue: { getCaseViewV2: () => of({ tabs: [{ id: 'caseLinksTab', fields: [{ id: 'caseLinks', value: [] }] }] }) } },
+        { provide: LinkedCasesService, useValue: service },
+        { provide: MultipageComponentStateService, useValue: multipage }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(UnLinkCasesComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(journey.journeyPageNumber).toBe(2);
-
     journey.journeyPageNumber = 1;
     component.ngOnInit();
     expect(journey.journeyPageNumber).toBe(1);
+    fixture.destroy();
   });
 
   it('renders an error when any linked-case lookup fails', async () => {

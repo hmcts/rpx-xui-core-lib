@@ -190,6 +190,7 @@ unitNames.push('postcode parser preserves RD06 address line placement and countr
 unitNames.push('invitation form defaults missing errors and emits a submit event', 'invitation permissions retain legacy default flags');
 unitNames.push(
   'case list retains its public table configuration and date formatting contract',
+  'case sharing preserves the pinned Toolkit availability contract',
 
 
   'an empty case list is not reported as fully selected',
@@ -804,6 +805,7 @@ addedBrowserJourneys.push(
   'case list preserves legacy checkbox selectors and namespaces IDs across instances',
   'case identifiers stay local when translating accessible selection labels',
   'case selection and select-all remain independent between list instances',
+  'case list renders Toolkit en-GB dates and null fallbacks',
 );
 addedBrowserJourneys.push('page wrapper renders its translated shell and projected content', 'page wrapper omits unset shell elements and passes a scoped accessibility scan');
 const hmctsMainWrapperBrowserJourneys = [
@@ -1193,6 +1195,8 @@ addedBrowserJourneys.push(
   'reference writers submit the replacement staff identity after real Material reselection',
   'reference writers recover a judicial lookup error and submit both selected identity fields',
   'reference writers preserve manual and looked-up address values through the real complex child controls',
+  'reference writers submit UK and global addresses together through real complex child controls',
+  'reference writers recover from invalid and empty postcode searches before submitting a valid address',
   'collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits',
   'collection editing adds and removes simple rows with unique input identities and exact submitted values',
   'collection permissions without create or delete access disable both actions',
@@ -1281,6 +1285,13 @@ addedBrowserJourneys.push(
   "date input accepts leap day only in a leap year",
   "sharing cancellation preserves a pending addition on another case",
   "sharing confirmation shows an empty-state message and hides the case list and confirm action",
+  "CommonLib user selection selects a matching user by name and renders the selected email",
+  "CommonLib user selection clears the selected user when the input is emptied",
+  "CommonLib user selection offers no users for an unmatched query",
+  "CommonLib user selection selects the filtered user with keyboard actions",
+  "generic pagination restores next navigation after leaving the final page",
+  "success and warning banners render distinct messages and assistive labels",
+  "CommonLib coverage session dialog presents the source timeout content and offset",
 );
 
 const expectedContracts = addedBrowserJourneys.length + Object.values(addedLaneNames).reduce((sum, names) => sum + names.length, 0) + unitNames.length + nodeNames.length + i18nNames.length + i18nJourneys.length + dueDateJourneys.length + accessibilityJourneys.length + sessionDialogJourneys.length + primitiveJourneys.length + cacheJourneys.length + validationJourneys.length + packageIds.length + 1 + contractInventory.nodeServerUnit.required.length + contractInventory.editorUnit.required.length + contractInventory.editorDrivers.required.length;

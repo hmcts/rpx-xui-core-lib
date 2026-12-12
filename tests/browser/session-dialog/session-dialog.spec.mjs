@@ -22,6 +22,16 @@ test('session dialog displays projected content and preserves close output', asy
   await expect(page.getByRole('button', { name: 'Open session dialog' })).toBeFocused();
 });
 
+test('CommonLib coverage session dialog presents the source timeout content and offset', async ({ page }) => {
+  await page.goto('/session-dialog?commonlibCoverage=true');
+  await page.getByRole('button', { name: 'Open session dialog' }).click();
+  const dialog = page.getByRole('dialog', { name: 'We are about to sign you out' });
+
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(dialog).toHaveCSS('margin-top', '40px');
+  await expect(dialog).toContainText('Your session will end soon.');
+});
+
 test('session dialog translates the sign-out message', async ({ page }) => {
   await page.goto('/session-dialog');
   await page.getByRole('button', { name: 'Open session dialog' }).click();

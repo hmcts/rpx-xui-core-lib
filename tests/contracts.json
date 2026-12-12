@@ -209,6 +209,7 @@
       "duplicate exact venue names remain available for explicit selection",
       "new raw venue input cancels before debounce and destruction prevents its pending search",
       "case list retains its public table configuration and date formatting contract",
+      "case sharing preserves the pinned Toolkit availability contract",
       "an empty case list is not reported as fully selected",
       "an undefined cases input is normalized before selection and rendering",
       "case list emits the requested current page",
@@ -760,6 +761,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "CommonLib coverage session dialog presents the source timeout content and offset",
+        "feature": "session-dialog",
+        "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "session dialog translates the sign-out message",
         "feature": "session-dialog",
         "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
@@ -791,6 +798,12 @@
       {
         "projectName": "chromium",
         "title": "banner renders and removes the configured success message and icon",
+        "feature": "ui-primitives",
+        "file": "tests/browser/primitives/primitives.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "success and warning banners render distinct messages and assistive labels",
         "feature": "ui-primitives",
         "file": "tests/browser/primitives/primitives.spec.mjs"
       },
@@ -1540,6 +1553,30 @@
       },
       {
         "projectName": "chromium",
+        "title": "CommonLib user selection selects a matching user by name and renders the selected email",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib user selection clears the selected user when the input is emptied",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib user selection offers no users for an unmatched query",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib user selection selects the filtered user with keyboard actions",
+        "feature": "user-select",
+        "file": "tests/browser/user-select/user-select.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "user details shows roles and emits a suspend action",
         "feature": "user-details",
         "file": "tests/browser/user-details/user-details.spec.mjs"
@@ -1685,6 +1722,12 @@
       {
         "projectName": "chromium",
         "title": "generic pagination preserves null events and exposes keyboard-operable page actions",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "generic pagination restores next navigation after leaving the final page",
         "feature": "pagination",
         "file": "tests/browser/pagination/pagination.spec.mjs"
       },
@@ -3022,6 +3065,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "case list renders Toolkit en-GB dates and null fallbacks",
+        "feature": "case-list",
+        "file": "tests/browser/case-list/case-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
         "feature": "hearing-lookups",
         "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
@@ -3031,6 +3080,18 @@
         "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
         "feature": "hearing-lookups",
         "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference writers submit UK and global addresses together through real complex child controls",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference writers recover from invalid and empty postcode searches before submitting a valid address",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
       }
     ]
   },
@@ -4787,6 +4848,22 @@
       "Placeholder migration contract allows one finite dotted lookup on a wide form",
       "Complex field form binding keeps the original raw label intact when expansion exceeds the text limit",
       "Placeholder migration contract preserves null input and treats missing fields as empty",
+      "Placeholder migration contract does not resolve direct collection paths that end before a leaf value",
+      "Placeholder migration contract preserves empty direct collection leaves while keeping populated siblings",
+      "Placeholder migration contract resolves direct collection-of-complex leaves in row order",
+      "Placeholder migration contract leaves complex and nested collection values empty while resolving simple siblings",
+      "Placeholder migration contract substitutes simple text and number collection values",
+      "Placeholder migration contract does not substitute nested collection placeholders that stop before a leaf",
+      "Placeholder migration contract keeps null nested collection leaves empty without dropping the other row values",
+      "Placeholder migration contract resolves each nested complex collection row in order",
+      "Placeholder migration contract does not resolve complex objects or incomplete dotted paths as leaf values",
+      "Placeholder migration contract resolves nested complex leaf values and leaves non-leaf values empty",
+      "Placeholder migration contract substitutes multi-select codes with their display labels",
+      "Placeholder migration contract preserves an incomplete placeholder and resolves a complete neighboring placeholder",
+      "Placeholder migration contract clears nested placeholders while resolving their valid neighboring placeholder",
+      "Placeholder migration contract does not resolve placeholder IDs containing unsupported special characters",
+      "Placeholder migration contract substitutes several distinct fields more than once in source order",
+      "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values",
       "Case title migration contract resolves disabled form values and falls back to case fields",
       "Installed payment component input contract retains ways-to-pay inputs and configures the real payment component",
       "Event completion migration contract retains the existing client context storage key",
@@ -7009,6 +7086,9 @@
       "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later",
       "Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists",
       "Unlink case migration contract hydrates the unlink list from the CaseLink field when service state is empty",
+      "Unlink case migration contract renders service-provided linked cases after loading their details",
+      "Unlink case migration contract hydrates and renders linked cases from the CaseLink field when service state is empty",
+      "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases",
       "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group",
       "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available",
       "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes",

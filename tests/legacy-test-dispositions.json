@@ -91,8 +91,11 @@
           "path": "e2e/src/coverage.spec.ts",
           "disposition": "mapped",
           "sourceSpecSha256": "5548a56bc08221876b55876667f3d236b1c7a89403f09cf4a2aebe5584acd562",
-          "caseInventory": { "active": 22, "skipped": 0 },
-          "rationale": "All 22 active scenarios are individually reconciled in commonlib-coverage-spec-parity. The five generic-filter scenarios have full Core browser equivalents; other scenarios remain explicitly partial or unmapped, so this is not a full-file parity claim."
+          "caseInventory": {
+            "active": 22,
+            "skipped": 0
+          },
+          "rationale": "All 22 active scenarios are individually reconciled in commonlib-coverage-spec-parity with full rendered Core browser equivalents; synthetic-host and consumer acceptance remain separate gates."
         },
         {
           "path": "e2e/src/extended-coverage.spec.ts",
@@ -16857,13 +16860,17 @@
           "caseMappings": [
             {
               "sourceScenario": "remaining terms states expose the selected content in the browser accessibility tree",
-              "coreIds": ["terms display renders sanitized HTML and excludes unsafe attributes"],
+              "coreIds": [
+                "terms display renders sanitized HTML and excludes unsafe attributes"
+              ],
               "status": "partial",
               "note": "Core asserts that the selected HTML terms heading is inside the rendered terms component and runs full-page default Axe. The source also requires WAVE-like and screen-reader-like audit outcomes."
             },
             {
               "sourceScenario": "form-group wrapper exposes its group name, descriptions and keyboard target",
-              "coreIds": ["GOV.UK form-group wrapper exposes its group and described-by contract"],
+              "coreIds": [
+                "GOV.UK form-group wrapper exposes its group and described-by contract"
+              ],
               "status": "partial",
               "note": "Core checks the accessible name and description, focus, Space activation and full-page default Axe; the source's additional WAVE-like and screen-reader-like results are not reproduced."
             },
@@ -16878,7 +16885,9 @@
             },
             {
               "sourceScenario": "validator states retain semantic headings and keyboard-accessible transitions",
-              "coreIds": ["validator states retain semantic headings and keyboard-accessible transitions"],
+              "coreIds": [
+                "validator states retain semantic headings and keyboard-accessible transitions"
+              ],
               "status": "partial",
               "note": "Core checks the three semantic headings, date invalid-to-valid keyboard transition and full-page default Axe. The source's WAVE-like and screen-reader-like outcomes are not reproduced."
             },
@@ -16895,13 +16904,69 @@
         }
       ],
       "core": [
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "terms display renders sanitized HTML and excludes unsafe attributes", "feature": "terms-display", "file": "tests/browser/terms-display/terms-display.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "GOV.UK form-group wrapper exposes its group and described-by contract", "feature": "ui-primitives", "file": "tests/browser/primitives/primitives.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "SearchWorkType waits for the minimum term and prevents numeric input", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "work-type empty results recover to a new keyboard selection", "feature": "task-lookups", "file": "tests/browser/task-lookups/task-lookups.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "validator states retain semantic headings and keyboard-accessible transitions", "feature": "validation", "file": "tests/browser/validation/accessibility.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "session dialog is modal and keeps keyboard focus away from background", "feature": "session-dialog", "file": "tests/browser/session-dialog/session-dialog.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "session dialog passes serious accessibility checks", "feature": "session-dialog", "file": "tests/browser/session-dialog/session-dialog.spec.mjs"}}
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "terms display renders sanitized HTML and excludes unsafe attributes",
+            "feature": "terms-display",
+            "file": "tests/browser/terms-display/terms-display.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "work-type empty results recover to a new keyboard selection",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "validator states retain semantic headings and keyboard-accessible transitions",
+            "feature": "validation",
+            "file": "tests/browser/validation/accessibility.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session dialog is modal and keeps keyboard focus away from background",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session dialog passes serious accessibility checks",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/terms/display",
@@ -16962,49 +17027,65 @@
           "caseMappings": [
             {
               "sourceScenario": "renders the page wrapper content and follows its back link",
-              "coreIds": ["page wrapper renders its translated shell and projected content"],
+              "coreIds": [
+                "page wrapper renders its translated shell and projected content"
+              ],
               "status": "full",
               "note": "Core verifies the rendered title, caption, projected content, back-link target and navigation after activation."
             },
             {
               "sourceScenario": "removes the page wrapper heading, caption and back link when inputs are cleared",
-              "coreIds": ["page wrapper omits unset shell elements and passes a scoped accessibility scan"],
+              "coreIds": [
+                "page wrapper omits unset shell elements and passes a scoped accessibility scan"
+              ],
               "status": "full",
               "note": "Core checks that the heading, caption and back link are absent while projected content remains."
             },
             {
               "sourceScenario": "selects each radio option and updates the parent form value",
-              "coreIds": ["standalone radios update the parent form value"],
+              "coreIds": [
+                "standalone radios update the parent form value"
+              ],
               "status": "full",
               "note": "The Core browser journey checks the initially selected first route and the parent value after selecting the second route."
             },
             {
               "sourceScenario": "renders and clears the radio group error with its fieldset association",
-              "coreIds": ["radio errors use the fieldset association and clear with the error state"],
+              "coreIds": [
+                "radio errors use the fieldset association and clear with the error state"
+              ],
               "status": "full",
               "note": "The Core browser journey checks error class, message and fieldset described-by association on display and clear."
             },
             {
               "sourceScenario": "renders the standalone checkbox label and returns its parent value to false with Space",
-              "coreIds": ["standalone checkbox exposes optional label and hint and returns false with Space"],
+              "coreIds": [
+                "standalone checkbox exposes optional label and hint and returns false with Space"
+              ],
               "status": "full",
               "note": "The Core browser journey checks the input id, visible label, optional marker, hint, parent value and Space uncheck."
             },
             {
               "sourceScenario": "preserves disabled checkbox and radio values and allows edits after re-enabling",
-              "coreIds": ["disabled checkbox and radio values persist and controls remain editable after re-enabling"],
+              "coreIds": [
+                "disabled checkbox and radio values persist and controls remain editable after re-enabling"
+              ],
               "status": "full",
               "note": "The Core browser journey checks both controls disabled, selected values retained, enabled again, then keyboard-editable."
             },
             {
               "sourceScenario": "renders the organisation accessibility statement with service links and contact details",
-              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "coreIds": [
+                "accessibility statement selects the application context and exposes service links"
+              ],
               "status": "full",
               "note": "Core checks the organisation heading and service link, email mailto target, Adoption heading and the source staff-guidance paragraph count."
             },
             {
               "sourceScenario": "renders the Manage Cases accessibility variant with the staff guidance",
-              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "coreIds": [
+                "accessibility statement selects the application context and exposes service links"
+              ],
               "status": "full",
               "note": "Core checks the Manage Cases heading and AbilityNet link, both staff-guidance paragraphs, and the EASS link target."
             }
@@ -17012,13 +17093,69 @@
         }
       ],
       "core": [
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper renders its translated shell and projected content", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper omits unset shell elements and passes a scoped accessibility scan", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone radios update the parent form value", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "radio errors use the fieldset association and clear with the error state", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone checkbox exposes optional label and hint and returns false with Space", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
-        {"lane": "browser", "id": {"projectName": "chromium", "title": "accessibility statement selects the application context and exposes service links", "feature": "accessibility", "file": "tests/browser/accessibility/accessibility.spec.mjs"}}
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "page wrapper renders its translated shell and projected content",
+            "feature": "page-wrapper",
+            "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "page wrapper omits unset shell elements and passes a scoped accessibility scan",
+            "feature": "page-wrapper",
+            "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "standalone radios update the parent form value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "radio errors use the fieldset association and clear with the error state",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "standalone checkbox exposes optional label and hint and returns false with Space",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accessibility statement selects the application context and exposes service links",
+            "feature": "accessibility",
+            "file": "tests/browser/accessibility/accessibility.spec.mjs"
+          }
+        }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/ui/page-wrapper",
@@ -25606,18 +25743,20 @@
             {
               "sourceScenario": "should render required columns for each Case row, with a checkbox in the first column",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders configured columns and selects a case once with the keyboard",
+                "case list renders Toolkit en-GB dates and null fallbacks"
               ],
               "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "note": "Core verifies the first-column selection control and rendered configured values, including exact en-GB date/time output and null fallbacks. Its three-column synthetic fixture is not a one-for-one copy of the eight-column Toolkit fixture."
             },
             {
               "sourceScenario": "should allow a Case to be shared",
               "coreIds": [
+                "case sharing preserves the pinned Toolkit availability contract",
                 "case list renders configured columns and selects a case once with the keyboard"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "Core asserts the pinned canBeShared result directly and the rendered selection contract verifies the row checkbox is enabled. This preserves the API behavior without implying an authorization policy."
             },
             {
               "sourceScenario": "should enable the \"select all\" checkbox when there is at least one shareable Case",
@@ -25630,10 +25769,15 @@
             {
               "sourceScenario": "should disable the \"select all\" checkbox when there are no shareable Cases",
               "coreIds": [
-                "an empty case list is not reported as fully selected"
+                "an empty case list is not reported as fully selected",
+                {
+                  "projectName": "chromium",
+                  "title": "case selection and select-all remain independent between list instances",
+                  "file": "tests/browser/case-list/case-list.spec.mjs"
+                }
               ],
               "status": "mapped",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "note": "Core directly checks the empty-list shareability result and rendered disabled select-all control."
             },
             {
               "sourceScenario": "should check the checkbox if a Case is selected",
@@ -25774,6 +25918,18 @@
         {
           "lane": "unit",
           "id": "case list emits the requested current page"
+        },
+        {
+          "lane": "unit",
+          "id": "case sharing preserves the pinned Toolkit availability contract"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list renders Toolkit en-GB dates and null fallbacks",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -25795,8 +25951,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Toolkit canBeShared permission semantics are not independently represented; current coverage proves the rendered selection path.",
-        "Exact source en-GB date/time and null fallback assertions need stronger exact-value coverage; this slice checks one rendered date.",
         "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open."
       ]
     },
@@ -27576,15 +27730,19 @@
             },
             {
               "sourceScenario": "should substitute with empty value if page form field is matched and has null value",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+              ],
+              "status": "mapped",
+              "note": "Core directly proves a matched null value resolves empty alongside matched empty, unmatched, object and valid fields."
             },
             {
               "sourceScenario": "should substitute with empty value if page form field is matched and has empty value",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+              ],
+              "status": "mapped",
+              "note": "Core directly proves a matched empty string resolves empty alongside matched null, unmatched, object and valid fields."
             },
             {
               "sourceScenario": "should substitute with value if page form field is matched and has value",
@@ -27597,28 +27755,34 @@
             {
               "sourceScenario": "should substitute with multiple values multiple times if page form field is matched and has value",
               "coreIds": [
-                "Placeholder migration contract substitutes repeated values while leaving self-references empty"
+                "Placeholder migration contract substitutes several distinct fields more than once in source order"
               ],
               "status": "mapped",
-              "note": "Core uses the same value for repeated placeholders."
+              "note": "The exact two-field template proves distinct values resolve repeatedly in source order."
             },
             {
               "sourceScenario": "should only substitute with the values that are matched from page form fields",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+              ],
+              "status": "mapped",
+              "note": "The fixture distinguishes null and unmatched keys, a non-leaf object, and a valid document value."
             },
             {
               "sourceScenario": "should not substitute fields ids with special characters but _",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not resolve placeholder IDs containing unsupported special characters"
+              ],
+              "status": "mapped",
+              "note": "The exact placeholder IDs prove underscore is accepted while percent, question mark and dollar forms resolve empty."
             },
             {
               "sourceScenario": "should not substitute nested fields",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract clears nested placeholders while resolving their valid neighboring placeholder"
+              ],
+              "status": "mapped",
+              "note": "The exact nested-token template proves malformed nested placeholders clear while adjacent valid placeholders resolve."
             },
             {
               "sourceScenario": "should not substitute if value of a field to substitute refers itself",
@@ -27630,89 +27794,115 @@
             },
             {
               "sourceScenario": "should not substitute if placeholder is missing characters",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract preserves an incomplete placeholder and resolves a complete neighboring placeholder"
+              ],
+              "status": "mapped",
+              "note": "The exact malformed template preserves its incomplete token while resolving the complete neighboring token."
             },
             {
               "sourceScenario": "should substitute fields with multi select values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes multi-select codes with their display labels"
+              ],
+              "status": "mapped",
+              "note": "The exact code and -LABEL arrays produce the source display-label list."
             },
             {
               "sourceScenario": "should substitute complex nested field with simple type leaf value",
               "coreIds": [
-                "Placeholder migration contract allows one finite dotted lookup on a wide form"
+                "Placeholder migration contract resolves nested complex leaf values and leaves non-leaf values empty"
               ],
-              "status": "partial",
-              "note": "A dotted scalar resolves from a nested form value. The pinned complex fixture has a different depth and path."
+              "status": "mapped",
+              "note": "The exact nested fixture resolves scalar leaves and returns empty for the intermediate object."
             },
             {
               "sourceScenario": "should substitute if complex nested field refers existent field",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not resolve complex objects or incomplete dotted paths as leaf values"
+              ],
+              "status": "mapped",
+              "note": "The exact dotted-path matrix leaves object values and incomplete paths empty while resolving the complete leaf."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items (source line 148)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract resolves each nested complex collection row in order"
+              ],
+              "status": "mapped",
+              "note": "The exact topComplex.collection fixture renders all three rows in source order."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items with null values (source line 168)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract keeps null nested collection leaves empty without dropping the other row values"
+              ],
+              "status": "mapped",
+              "note": "The exact topComplex.collection fixture preserves row order and leaves the absent nested value empty."
             },
             {
               "sourceScenario": "should not resolve placeholders that do not point to a leaf value (source line 188)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not substitute nested collection placeholders that stop before a leaf"
+              ],
+              "status": "mapped",
+              "note": "The exact nested collection paths stop before a leaf and resolve empty."
             },
             {
               "sourceScenario": "should substitute fields with text collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes simple text and number collection values"
+              ],
+              "status": "mapped",
+              "note": "The source text-collection and number-collection fixtures are both exercised directly."
             },
             {
               "sourceScenario": "should substitute fields with number collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes simple text and number collection values"
+              ],
+              "status": "mapped",
+              "note": "The source text-collection and number-collection fixtures are both exercised directly."
             },
             {
               "sourceScenario": "should not substitute fields with complex collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract leaves complex and nested collection values empty while resolving simple siblings"
+              ],
+              "status": "mapped",
+              "note": "Complex-object collection values resolve empty while a simple sibling remains."
             },
             {
               "sourceScenario": "should not substitute fields with collection of collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract leaves complex and nested collection values empty while resolving simple siblings"
+              ],
+              "status": "mapped",
+              "note": "Nested collection values resolve empty while a simple sibling remains."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items (source line 247)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract resolves direct collection-of-complex leaves in row order"
+              ],
+              "status": "mapped",
+              "note": "The exact root collection fixture renders all three complex rows in source order."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items with null values (source line 264)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract preserves empty direct collection leaves while keeping populated siblings"
+              ],
+              "status": "mapped",
+              "note": "The exact root collection fixture preserves rows and leaves the missing nested value empty."
             },
             {
               "sourceScenario": "should not resolve placeholders that do not point to a leaf value (source line 281)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not resolve direct collection paths that end before a leaf value"
+              ],
+              "status": "mapped",
+              "note": "The exact root collection paths stop before a leaf and resolve empty."
             }
           ]
         },
@@ -28481,6 +28671,70 @@
         {
           "lane": "editorUnit",
           "id": "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes several distinct fields more than once in source order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not resolve placeholder IDs containing unsupported special characters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract clears nested placeholders while resolving their valid neighboring placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract preserves an incomplete placeholder and resolves a complete neighboring placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes multi-select codes with their display labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract resolves nested complex leaf values and leaves non-leaf values empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not resolve complex objects or incomplete dotted paths as leaf values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract resolves each nested complex collection row in order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract keeps null nested collection leaves empty without dropping the other row values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not substitute nested collection placeholders that stop before a leaf"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes simple text and number collection values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract leaves complex and nested collection values empty while resolving simple siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract resolves direct collection-of-complex leaves in row order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract preserves empty direct collection leaves while keeping populated siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not resolve direct collection paths that end before a leaf value"
         }
       ],
       "entryPoints": [
@@ -38944,45 +39198,57 @@
           "caseMappings": [
             {
               "sourceScenario": "should create component",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract renders service-provided linked cases after loading their details"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted Core component renders its heading and hydrated linked-case rows from the service-provided list."
             },
             {
               "sourceScenario": "should next button emit linked cases state",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The rendered host clicks Next with and without a selection and asserts the emitted blocked and advancing states."
             },
             {
               "sourceScenario": "should getLinkedCases populate linked cases",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract renders service-provided linked cases after loading their details"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component loads details for service-provided links, enriches both records, and renders their labels."
             },
             {
               "sourceScenario": "should getLinkedCases populate linked cases if there is challenged access cases",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component resolves the challenged-access id fallback, normalizes caseReference, and renders the linked case."
             },
             {
               "sourceScenario": "should fetch linked cases from case service when service is empty",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract hydrates and renders linked cases from the CaseLink field when service state is empty"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component selects the exact CaseLink field among sibling fields, fetches its linked details, updates service state, and renders the rows."
             },
             {
               "sourceScenario": "should update the unlink property of linked case with correct value",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract selects and clears the intended unlink case by its label or keyboard"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "Rendered user-level checkbox and keyboard interactions update only the selected linked case and the unlink selection."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
@@ -39013,17 +39279,21 @@
             },
             {
               "sourceScenario": "should not set the journeyPageNumber if the linkedCasePage is not less than the journeyPageNumber",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The real component and MultipageComponentStateService clamp a later restored page but retain an earlier page."
             },
             {
               "sourceScenario": "should fetch and update linked case information",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract renders service-provided linked cases after loading their details"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component fetches details for each existing linked case, enriches the list, and stores the updated records on LinkedCasesService."
             }
           ]
         },
@@ -39303,6 +39573,30 @@
         {
           "lane": "editorUnit",
           "id": "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract selects and clears the intended unlink case by its label or keyboard"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract renders service-provided linked cases after loading their details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract hydrates and renders linked cases from the CaseLink field when service state is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases"
         }
       ],
       "entryPoints": [
@@ -39324,6 +39618,7 @@
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/utils/validators.utils.spec.ts",
         "tests/editor/linked-cases-host.ts",
         "tests/editor/runner.spec.mjs",
+        "tests/editor/unlink-identifiers.spec.ts",
         "tests/contracts.json",
         "tests/editor/required-specs.json"
       ],
@@ -39403,6 +39698,15 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "generic pagination restores next navigation after leaving the final page",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "generic pagination disables next after the final result page",
             "feature": "pagination",
             "file": "tests/browser/pagination/pagination.spec.mjs"
@@ -39448,6 +39752,42 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "CommonLib user selection selects a matching user by name and renders the selected email",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection clears the selected user when the input is emptied",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection offers no users for an unmatched query",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib user selection selects the filtered user with keyboard actions",
+            "feature": "user-select",
+            "file": "tests/browser/user-select/user-select.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "terms confirmation keeps its translation, review link and confirm event contract",
             "feature": "terms-confirmation",
             "file": "tests/browser/terms-confirmation/terms-confirmation.spec.mjs"
@@ -39484,6 +39824,15 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
+            "title": "success and warning banners render distinct messages and assistive labels",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
             "title": "warning state does not expose an error summary or change the page title",
             "feature": "hmcts-shell",
             "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"
@@ -39512,6 +39861,15 @@
           "id": {
             "projectName": "chromium",
             "title": "session dialog displays projected content and preserves close output",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage session dialog presents the source timeout content and offset",
             "feature": "session-dialog",
             "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
           }
@@ -39577,11 +39935,13 @@
         },
         {
           "legacy": "moves forward and back through emitted page events",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "generic pagination preserves null events and exposes keyboard-operable page actions"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "removes the next link at the last page",
@@ -39593,51 +39953,93 @@
         },
         {
           "legacy": "restores the next link after leaving the final page",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "generic pagination disables next after the final result page"
+            "id": "generic pagination restores next navigation after leaving the final page"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "accepts analytics cookies and hides the banner after reload",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "rejects analytics cookies and hides the banner after reload",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "rejecting analytics consent persists false and does not enable Dynatrace"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "renders the cookie choice region and policy link before a decision",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "cookie consent banner has a translated accessible name and a working details link"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "filters and selects a user by name",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "sharing requires a change and adds a selected user"
+            "id": "CommonLib user selection selects a matching user by name and renders the selected email"
           },
-          "coverage": "partial"
+          "coverage": "full"
+        },
+        {
+          "legacy": "clears the selection when the input is emptied",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib user selection clears the selected user when the input is emptied"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "does not offer unrelated users for an unmatched query",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib user selection offers no users for an unmatched query"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "selects the filtered user with keyboard actions",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib user selection selects the filtered user with keyboard actions"
+          },
+          "coverage": "full"
         },
         {
           "legacy": "emits confirmation when the user accepts the terms",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
             "id": "terms confirmation keeps its translation, review link and confirm event contract"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "shows the active primary and secondary destinations",
@@ -39657,11 +40059,13 @@
         },
         {
           "legacy": "renders success and warning banners with distinct messages",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "banner renders and removes the configured success message and icon"
+            "id": "success and warning banners render distinct messages and assistive labels"
           },
-          "coverage": "partial"
+          "coverage": "full"
         },
         {
           "legacy": "links the error summary to its field and prefixes the page title",
@@ -39673,11 +40077,13 @@
         },
         {
           "legacy": "presents the dialog and projected timeout content",
+          "sourcePath": "e2e/src/coverage.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "browser",
-            "id": "session dialog displays projected content and preserves close output"
+            "id": "CommonLib coverage session dialog presents the source timeout content and offset"
           },
-          "coverage": "partial"
+          "coverage": "full"
         }
       ],
       "legacy": [
@@ -39764,11 +40170,13 @@
             },
             {
               "sourceScenario": "moves forward and back through emitted page events",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "generic pagination preserves null events and exposes keyboard-operable page actions"
               ],
-              "status": "partial",
-              "note": "Core checks null navigation events, but does not assert a rendered 1-to-2-to-1 page indicator sequence."
+              "status": "full",
+              "note": "Keyboard activation emits the legacy null payload and the synthetic caller visibly advances from page 1 to page 2 and back to page 1."
             },
             {
               "sourceScenario": "removes the next link at the last page",
@@ -39780,72 +40188,93 @@
             },
             {
               "sourceScenario": "restores the next link after leaving the final page",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "generic pagination disables next after the final result page",
-                "generic pagination preserves null events and exposes keyboard-operable page actions"
+                "generic pagination restores next navigation after leaving the final page"
               ],
-              "status": "partial",
-              "note": "Final-page and backward navigation are covered separately; one journey does not verify that Next returns after leaving the final page."
+              "status": "full",
+              "note": "One rendered journey advances to page 3, verifies Next is absent, returns to page 2, and verifies Next is restored."
             },
             {
               "sourceScenario": "accepts analytics cookies and hides the banner after reload",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
               ],
-              "status": "partial",
-              "note": "Core checks the accepted cookie and immediate banner dismissal, but not reload restoration."
+              "status": "full",
+              "note": "Accept stores true in the CommonLib-named consent cookie and, after reload, the rendered consent region stays absent."
             },
             {
               "sourceScenario": "rejects analytics cookies and hides the banner after reload",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "rejecting analytics consent persists false and does not enable Dynatrace"
               ],
-              "status": "partial",
-              "note": "Core checks the rejected cookie and immediate banner dismissal, but not reload restoration."
+              "status": "full",
+              "note": "Reject stores false in the CommonLib-named consent cookie and, after reload, the rendered consent region stays absent."
             },
             {
               "sourceScenario": "renders the cookie choice region and policy link before a decision",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "cookie consent banner has a translated accessible name and a working details link"
               ],
-              "status": "partial",
-              "note": "Core checks the region, buttons and policy link, but not the source essential-cookie explanatory text."
+              "status": "full",
+              "note": "The undecided rendered region is named Cookies on CommonLib demo and includes the exact essential-cookie text, accept and reject buttons, and a working cookie-policy link."
             },
             {
               "sourceScenario": "filters and selects a user by name",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "sharing requires a change and adds a selected user"
+                "CommonLib user selection selects a matching user by name and renders the selected email"
               ],
-              "status": "partial",
-              "note": "Core selects a matching user through the share flow, but does not assert the standalone UserSelect output."
+              "status": "full",
+              "note": "The rendered public UserSelect component filters by name, emits the selected record, and the synthetic host renders its email."
             },
             {
               "sourceScenario": "clears the selection when the input is emptied",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection"
+                "CommonLib user selection clears the selected user when the input is emptied"
               ],
-              "status": "partial",
-              "note": "Rendered editor coverage checks clearing, but it is not a required browser contract."
+              "status": "full",
+              "note": "After a rendered selection, clearing the input emits an empty selection and the host shows the no-user state."
             },
             {
               "sourceScenario": "does not offer unrelated users for an unmatched query",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No required browser contract proves an unmatched typed query shows no unrelated users and leaves selection empty."
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+              "coreIds": [
+                "CommonLib user selection offers no users for an unmatched query"
+              ],
+              "status": "full",
+              "note": "The rendered autocomplete contains no options for an unmatched query and keeps the selected-user output empty."
             },
             {
               "sourceScenario": "selects the filtered user with keyboard actions",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "No required browser contract proves keyboard selection in the standalone UserSelect journey."
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+              "coreIds": [
+                "CommonLib user selection selects the filtered user with keyboard actions"
+              ],
+              "status": "full",
+              "note": "ArrowDown and Enter choose the filtered autocomplete option; Core verifies both the displayed value and emitted selected email."
             },
             {
               "sourceScenario": "emits confirmation when the user accepts the terms",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
                 "terms confirmation keeps its translation, review link and confirm event contract"
               ],
-              "status": "partial",
-              "note": "Core proves the confirm event, but not the parent rendered Terms accepted state."
+              "status": "full",
+              "note": "The rendered public component emits confirmation and the synthetic parent updates its visible state from Terms not accepted to Terms accepted."
             },
             {
               "sourceScenario": "shows the active primary and secondary destinations",
@@ -39866,12 +40295,13 @@
             },
             {
               "sourceScenario": "renders success and warning banners with distinct messages",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "banner renders and removes the configured success message and icon",
-                "warning state does not expose an error summary or change the page title"
+                "success and warning banners render distinct messages and assistive labels"
               ],
-              "status": "partial",
-              "note": "Success and warning are tested separately; standalone warning assistive text and the combined distinct-message assertion remain uncovered."
+              "status": "full",
+              "note": "The rendered success and warning variants expose distinct messages and their matching assistive labels in one assertion journey."
             },
             {
               "sourceScenario": "links the error summary to its field and prefixes the page title",
@@ -39884,12 +40314,13 @@
             },
             {
               "sourceScenario": "presents the dialog and projected timeout content",
+              "sourcePath": "e2e/src/coverage.spec.ts",
+              "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
               "coreIds": [
-                "session dialog displays projected content and preserves close output",
-                "session dialog with a large top offset remains usable in a short viewport"
+                "CommonLib coverage session dialog presents the source timeout content and offset"
               ],
-              "status": "partial",
-              "note": "Core uses different projected content and offsets of 30px and 150px; it does not verify the source 40px offset and exact content together."
+              "status": "full",
+              "note": "The rendered public dialog receives the exact source timeout copy and asserts its 40px top offset together in the synthetic gallery."
             }
           ]
         }
@@ -39898,17 +40329,30 @@
         "@hmcts/rpx-xui-core-lib/ui/generic-filter",
         "@hmcts/rpx-xui-core-lib/ui/pagination",
         "@hmcts/rpx-xui-core-lib/ui/cookie-banner",
-        "@hmcts/rpx-xui-core-lib/ui/share-case",
+        "@hmcts/rpx-xui-core-lib/ui/banner",
+        "@hmcts/rpx-xui-core-lib/case/share-case",
         "@hmcts/rpx-xui-core-lib/terms/confirmation",
         "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation",
         "@hmcts/rpx-xui-core-lib/ui/hmcts-sub-navigation",
         "@hmcts/rpx-xui-core-lib/ui/session-dialog"
       ],
       "disposition": "reuse",
-      "rationale": "The five generic-filter source scenarios are now covered by required Core Chromium contracts. The other 17 scenarios are mapped to existing Core contracts where possible; cases 9–17, 20 and 22 retain explicit assertion gaps, with cases 15–16 unmapped in required browser coverage.",
+      "rationale": "All 22 pinned CommonLib coverage scenarios have required Core Chromium contracts, including caller-visible pagination state, persisted cookie decisions, terms confirmation state, distinct banner variants and the source dialog content/offset. The gallery is synthetic, so consumer wiring, adoption, release, owner review and human acceptance remain separate gates.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/coverage.spec.ts",
         "apps/test-host/generic-filter.ts",
+        "apps/test-host/pagination.ts",
+        "apps/test-host/cookie-banner.ts",
+        "apps/test-host/terms-confirmation.ts",
+        "apps/test-host/primitives.ts",
+        "apps/test-host/session-dialog.ts",
+        "apps/test-host/user-select-parity.ts",
+        "tests/browser/pagination/pagination.spec.mjs",
+        "tests/browser/cookie-banner/cookie-banner.spec.mjs",
+        "tests/browser/terms-confirmation/terms-confirmation.spec.mjs",
+        "tests/browser/primitives/primitives.spec.mjs",
+        "tests/browser/session-dialog/session-dialog.spec.mjs",
+        "tests/browser/user-select/user-select.spec.mjs",
         "tests/browser/generic-filter/advanced-filter.spec.mjs",
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
@@ -39920,7 +40364,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Partial source cases: 7, 9–14, 17, 20 and 22; required-browser cases 15–16 remain unmapped. Their exact assertion gaps are recorded in caseMappings.",
         "The gallery is synthetic. Consumer wiring, adoption, release, owner review and human acceptance remain separate gates."
       ]
     }

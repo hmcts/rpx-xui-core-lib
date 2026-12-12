@@ -55,6 +55,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/terms-confirmation', start: () => import('./terms-confirmation').then(({ startTermsConfirmationGallery }) => startTermsConfirmationGallery()) },
   { matches: path => path === '/invitation', start: () => import('./invitation').then(({ startInvitationGallery }) => startInvitationGallery()) },
   { matches: path => path === '/user-list' || /^\/coverage\/users\/user-\d+$/.test(path), start: () => import('./user-list').then(({ startUserListGallery }) => startUserListGallery()) },
+  { matches: path => path === '/user-select-parity', start: () => import('./user-select-parity').then(({ startUserSelectParityGallery }) => startUserSelectParityGallery()) },
   { matches: path => path === '/user-details', start: () => import('./user-details').then(({ startUserDetailsGallery }) => startUserDetailsGallery()) },
   { matches: path => path === '/case-list', start: () => import('./case-list').then(({ startCaseListGallery }) => startCaseListGallery()) },
   { matches: path => path === '/query-qualification', start: () => import('./query-qualification').then(({ startQualificationGallery }) => startQualificationGallery()) },

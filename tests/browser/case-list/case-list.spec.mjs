@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.use({ timezoneId: 'Europe/London' });
+
 test('case list renders configured columns and selects a case once with the keyboard', async ({ page }) => {
   await page.goto('/case-list');
   const table = page.getByRole('table', { name: 'Primary cases' });
@@ -30,6 +32,21 @@ test('case list without selection renders its configured rows and no selection c
   await expect(table.getByText('Synthetic Case One', { exact: true })).toBeVisible();
   await expect(table.getByRole('checkbox')).toHaveCount(0);
   await expect(table.getByRole('cell', { name: '10 Jan 2024' })).toBeVisible();
+});
+
+test('case list renders Toolkit en-GB dates and null fallbacks', async ({ page }) => {
+  await page.goto('/case-list');
+  const table = page.getByRole('table', { name: 'Toolkit date formats' });
+  const nullDateRow = table.getByRole('row').nth(1);
+  const formattedDateRow = table.getByRole('row').nth(2);
+
+  await expect(table.getByRole('columnheader', { name: 'Case created date' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Case submitted time' })).toBeVisible();
+  await expect(table.getByRole('row')).toHaveCount(3);
+  await expect(nullDateRow.getByRole('cell').nth(0)).toHaveText('-');
+  await expect(nullDateRow.getByRole('cell').nth(1)).toHaveText('-');
+  await expect(formattedDateRow.getByRole('cell').nth(0)).toHaveText('17 Apr 2021');
+  await expect(formattedDateRow.getByRole('cell').nth(1)).toHaveText('14 Dec 2019 at 4:19 pm');
 });
 
 test('case list emits the page selection and displays the requested page', async ({ page }) => {

@@ -10,8 +10,8 @@ import { CookieBannerModule } from '@hmcts/rpx-xui-core-lib/ui/cookie-banner';
   template: `<main>
     <button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
     <xuilib-cookie-banner
-      identifier="core-cookie-banner-consent"
-      appName="Case service"
+      [identifier]="identifier"
+      [appName]="appName"
       [enableDynatrace]="true"
       (acceptanceNotifier)="decision = 'accepted'"
       (rejectionNotifier)="decision = 'rejected'"
@@ -22,6 +22,9 @@ import { CookieBannerModule } from '@hmcts/rpx-xui-core-lib/ui/cookie-banner';
 })
 class CookieBannerGallery {
   decision = '';
+  readonly commonlibCoverageMode = new URL(window.location.href).searchParams.has('commonlibCoverage');
+  readonly identifier = this.commonlibCoverageMode ? 'commonlib-coverage-cookie' : 'core-cookie-banner-consent';
+  readonly appName = this.commonlibCoverageMode ? 'CommonLib demo' : 'Case service';
 
   constructor(public translations: RpxTranslationService) {}
 }

@@ -299,6 +299,7 @@ hearing-lookups|duplicate exact judicial names stay visible without auto-selecti
 hearing-lookups|duplicate exact venue names stay visible without auto-selecting either venue
 hearing-lookups|venue filters selected, duplicate and nameless results, then recovers after empty results
 case-list|case list renders configured columns and selects a case once with the keyboard
+case-list|case list renders Toolkit en-GB dates and null fallbacks
 case-list|case list without selection renders its configured rows and no selection controls
 case-list|case list emits the page selection and displays the requested page
 case-list|case list preserves legacy checkbox selectors and namespaces IDs across instances
@@ -404,6 +405,8 @@ reference-writers|reference writers restore formatted dynamic choices and submit
 reference-writers|reference writers submit the replacement staff identity after real Material reselection
 reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
+reference-writers|reference writers submit UK and global addresses together through real complex child controls
+reference-writers|reference writers recover from invalid and empty postcode searches before submitting a valid address
 collection-editor|collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 collection-editor|collection permissions without create or delete access disable both actions
@@ -493,6 +496,16 @@ reviewedContracts.push(...[
   ['chromium', 'CommonLib coverage filter persists the maximum allowed service selection after reload', 'advanced-filter'],
   ['chromium', 'CommonLib coverage filter keeps the last valid filter when an empty submission fails validation', 'advanced-filter'],
   ['chromium', 'CommonLib coverage filter cancel restores the last applied selection', 'advanced-filter']
+]);
+
+reviewedContracts.push(...[
+  ['chromium', 'CommonLib user selection selects a matching user by name and renders the selected email', 'user-select'],
+  ['chromium', 'CommonLib user selection clears the selected user when the input is emptied', 'user-select'],
+  ['chromium', 'CommonLib user selection offers no users for an unmatched query', 'user-select'],
+  ['chromium', 'CommonLib user selection selects the filtered user with keyboard actions', 'user-select'],
+  ['chromium', 'generic pagination restores next navigation after leaving the final page', 'pagination'],
+  ['chromium', 'success and warning banners render distinct messages and assistive labels', 'ui-primitives'],
+  ['chromium', 'CommonLib coverage session dialog presents the source timeout content and offset', 'session-dialog']
 ]);
 
 test('all required browser contracts are independently mapped', () => {
