@@ -105,6 +105,21 @@ function advancedFields(feature: string): FilterFieldConfig[] {
     { group: 'family', options: [{ key: '201', label: 'Hearings' }] },
     { group: 'civil', options: [{ key: '102', label: 'Case preparation' }, { key: '101', label: 'Appeals' }] },
   ];
+  if (feature === 'coverage') return [
+    field('checkbox', 'services', 'Services', {
+      minSelected: 1,
+      maxSelected: 2,
+      displayMinSelectedError: true,
+      minSelectedError: 'Select a service',
+      options: [{ key: 'civil', label: 'Civil' }, { key: 'family', label: 'Family' }],
+    }),
+    field('radio', 'urgency', 'Urgency', {
+      options: [{ key: 'standard', label: 'Standard' }, { key: 'urgent', label: 'Urgent' }],
+    }),
+    field('select', 'region', 'Region', {
+      options: [{ key: 'london', label: 'London' }, { key: 'south-west', label: 'South West' }],
+    }),
+  ];
   if (feature === 'text' || feature === 'text-defaults') return [
     field('text-input', 'name', 'Name', { minSelected: 3, displayMinSelectedError: true, minSelectedError: 'Enter at least three characters' }),
     field('email-input', 'email', 'Email', { minSelected: 1, emailError: 'Enter a valid email' }),
@@ -209,8 +224,10 @@ class GenericFilterGallery {
       ] : staff ? staffFields() : validation ? validationFields() : workFields(checkbox),
       persistence: advanced ? (query.get('persistence') as FilterConfig['persistence'] ?? 'local')
         : staff ? 'session' : validation ? 'memory' : 'local',
-      applyButtonText: staff ? 'Search' : 'Apply', cancelButtonText: 'Reset to default',
-      cancelSetting: setting(id, defaults), showCancelFilterButton: !staff,
+      applyButtonText: staff ? 'Search' : advanced && feature === 'coverage' ? 'Apply filters' : 'Apply',
+      cancelButtonText: advanced && feature === 'coverage' ? 'Cancel changes' : 'Reset to default',
+      ...(advanced && feature === 'coverage' ? {} : { cancelSetting: setting(id, defaults) }),
+      showCancelFilterButton: !staff,
       applyButtonCallback: () => this.applyCount.update(count => count + 1),
       cancelButtonCallback: () => this.cancelCount.update(count => count + 1),
     };

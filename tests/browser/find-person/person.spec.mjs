@@ -54,12 +54,19 @@ test('empty search preserves typed text and shows parent validation without sele
   await expect.poll(() => page.evaluate(() => window.personHarness.count())).toBe(1);
   await page.evaluate(() => window.personHarness.answer(0, []));
   await expect(page.getByRole('option', { name: 'No results found' })).toBeVisible();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([]);
+  await expect(page.getByTestId('selected-person')).toHaveText('null');
+  await expect(page.getByText('Choose a demo person', { exact: true })).toHaveCount(0);
   await input.press('Escape');
+  await expect(page.getByRole('option', { name: 'No results found' })).toBeHidden();
+  await expect(input).toHaveValue('Nobody');
+  await expect(page.getByTestId('selected-person')).toHaveText('null');
   await page.getByRole('button', { name: 'Submit person form' }).click();
   await expect(input).toHaveValue('Nobody');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('Choose a demo person')).toBeVisible();
   await expect(page.getByTestId('selected-person')).toHaveText('null');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([]);
 });
 
 test('a default lookup and explicitly identified instances keep input and description ids unique', async ({ page }) => {
@@ -93,4 +100,87 @@ test('legacy error-summary focus id remains stable after a previous picker is re
   await expect(input).toHaveCount(1);
   await page.getByRole('button', { name: 'Focus person field' }).click();
   await expect(input).toBeFocused();
+});
+
+test('FindPerson empty results recover to a new selection', async ({ page }) => {
+  const alex = { id: 'demo-judge', name: 'Alex Taylor', fullName: 'Judge Alex Taylor', email: 'alex@example.test', domain: 'Judicial' };
+  const morgan = { id: 'demo-recovery', name: 'Sam Morgan', fullName: 'Judge Sam Morgan', email: 'sam.morgan@example.test', domain: 'Judicial' };
+  await page.route('**/workallocation/findPerson', route => {
+    const searchTerm = route.request().postDataJSON().searchOptions.searchTerm;
+    const people = searchTerm === 'Taylor' ? [alex] : searchTerm === 'Morgan' ? [morgan] : [];
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(people) });
+  });
+  await page.goto('/find-person?judicial&http');
+  const input = page.locator('#inputSelectPersonfirst');
+  const expectedRequest = searchTerm => ({
+    searchOptions: { searchTerm, userRole: 'Judicial', services: ['IA'], userIncluded: false, assignedUser: 'demo-assigned' }
+  });
+  const submitSearch = async searchTerm => {
+    const request = page.waitForRequest(candidate =>
+      new URL(candidate.url()).pathname === '/workallocation/findPerson' &&
+      candidate.method() === 'POST' && candidate.postDataJSON().searchOptions.searchTerm === searchTerm);
+    const response = page.waitForResponse(candidate =>
+      new URL(candidate.url()).pathname === '/workallocation/findPerson' &&
+      candidate.request().postDataJSON().searchOptions.searchTerm === searchTerm);
+    await input.fill(searchTerm);
+    const submitted = await request;
+    expect(submitted.postDataJSON()).toEqual(expectedRequest(searchTerm));
+    const received = await response;
+    expect(received.status()).toBe(200);
+    return received;
+  };
+
+  await expect(page.getByRole('heading', { name: 'Find person' })).toBeVisible();
+  await submitSearch('Taylor');
+  await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toBeVisible();
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([]);
+
+  const emptyResponse = await submitSearch('Nobody');
+  await expect(page.getByRole('option', { name: 'No results found' })).toBeVisible();
+  await expect(page.getByRole('option')).toHaveText(['No results found']);
+  await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toHaveCount(0);
+  expect(await emptyResponse.json()).toEqual([]);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([]);
+
+  await submitSearch('Morgan');
+  const recovered = page.getByRole('option', { name: 'Judge Sam Morgan (sam.morgan@example.test)' });
+  await expect(recovered).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toHaveCount(0);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([]);
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect.poll(() => input.inputValue()).toBe('Judge Sam Morgan (sam.morgan@example.test)');
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-person').innerText())).toEqual(morgan);
+  await expect.poll(async () => JSON.parse(await page.getByTestId('selected-history').innerText())).toEqual([morgan]);
+});
+
+test('FindPerson HTTP 500 replaces stale results with the empty contract', async ({ page }) => {
+  await page.route('**/workallocation/findPerson', async route => {
+    const searchTerm = route.request().postDataJSON().searchOptions.searchTerm;
+    if (searchTerm === 'Taylor') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([{ id: 'demo-judge', name: 'Alex Taylor', fullName: 'Judge Alex Taylor', email: 'alex@example.test', domain: 'Judicial' }])
+      });
+      return;
+    }
+    await route.fulfill({ status: 500, body: 'controlled failure' });
+  });
+  await page.goto('/find-person?judicial&http');
+  const input = page.locator('#inputSelectPersonfirst');
+  const successfulResponse = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/workallocation/findPerson' &&
+    response.request().postDataJSON().searchOptions.searchTerm === 'Taylor');
+  await input.fill('Taylor');
+  expect((await successfulResponse).status()).toBe(200);
+  await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toBeVisible();
+
+  const failedResponse = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/workallocation/findPerson' &&
+    response.request().postDataJSON().searchOptions.searchTerm === 'Nobody');
+  await input.fill('Nobody');
+  expect((await failedResponse).status()).toBe(500);
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(page.getByRole('option', { name: 'Judge Alex Taylor (alex@example.test)' })).toHaveCount(0);
 });

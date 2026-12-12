@@ -1162,6 +1162,18 @@
       },
       {
         "projectName": "chromium",
+        "title": "FindPerson empty results recover to a new selection",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "FindPerson HTTP 500 replaces stale results with the empty contract",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "a default lookup and explicitly identified instances keep input and description ids unique",
         "feature": "find-person",
         "file": "tests/browser/find-person/person.spec.mjs"
@@ -1978,6 +1990,36 @@
       },
       {
         "projectName": "chromium",
+        "title": "CommonLib coverage filter requires a service before persisting to session storage",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter persists its selected service, urgency and region together",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter persists the maximum allowed service selection after reload",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter keeps the last valid filter when an empty submission fails validation",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "CommonLib coverage filter cancel restores the last applied selection",
+        "feature": "advanced-filter",
+        "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "advanced filter required text and email reject invalid input before saving valid values",
         "feature": "advanced-filter",
         "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
@@ -2119,6 +2161,30 @@
         "title": "radio group error descriptions follow the rendered error message state",
         "feature": "gov-controls",
         "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "standalone radios update the parent form value",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "radio errors use the fieldset association and clear with the error state",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "standalone checkbox exposes optional label and hint and returns false with Space",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
       },
       {
         "projectName": "chromium",
@@ -2957,6 +3023,12 @@
       {
         "projectName": "chromium",
         "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
+        "feature": "hearing-lookups",
+        "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
         "feature": "hearing-lookups",
         "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
       }

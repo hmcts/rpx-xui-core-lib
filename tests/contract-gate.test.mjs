@@ -516,7 +516,10 @@ const addedBrowserJourneys = [
   "role guard waits for initialized roles and redirects routes without a match",
   "role guard ALL mode requires every configured role",
   "case list without selection renders its configured rows and no selection controls",
-  "empty search preserves typed text and shows parent validation without selecting a person"
+  "empty search preserves typed text and shows parent validation without selecting a person",
+  "FindPerson empty results recover to a new selection",
+  "FindPerson HTTP 500 replaces stale results with the empty contract",
+  "SearchJudicials selects the visible result with a pointer action and records the exact model"
 ];
 addedBrowserJourneys.push(
   'typed dynamic choices bind source options and preserve selected option objects',
@@ -1240,6 +1243,12 @@ addedBrowserJourneys.push(...[
 
 unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
 addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
+addedBrowserJourneys.push(...[
+  'standalone radios update the parent form value',
+  'radio errors use the fieldset association and clear with the error state',
+  'standalone checkbox exposes optional label and hint and returns false with Space',
+  'disabled checkbox and radio values persist and controls remain editable after re-enabling'
+]);
 
 addedBrowserJourneys.push(
   'HMCTS contract pagination caps the visible page window at maxSize',
@@ -1248,6 +1257,11 @@ addedBrowserJourneys.push(
   'HMCTS contract pagination reports the corrected page after its list shrinks',
   'advanced filter select-all persists concrete keys and supports deselection',
   'advanced filter maximum selection reports a field error and does not persist invalid values',
+  'CommonLib coverage filter requires a service before persisting to session storage',
+  'CommonLib coverage filter persists its selected service, urgency and region together',
+  'CommonLib coverage filter persists the maximum allowed service selection after reload',
+  'CommonLib coverage filter keeps the last valid filter when an empty submission fails validation',
+  'CommonLib coverage filter cancel restores the last applied selection',
   'advanced filter required text and email reject invalid input before saving valid values',
   'advanced filter conditional detail becomes required only when enabled',
   'advanced filter conditional detail follows its controlling radio visibility',
@@ -1320,7 +1334,7 @@ function reports() {
     'i18n/vitest.json': nativeVitest(),
     'editor/vitest.json': nativeVitest(contractInventory.editorUnit.required),
     'editor/driver.json': { errors: [], suites: [{ specs: contractInventory.editorDrivers.required.map(({ title, projectName }) => ({ title, tests: [{ projectName, expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
-    'browser.json': { errors: [], suites: [{ specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys, ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({ title, ...(title === 'empty search preserves typed text and shows parent validation without selecting a person' ? { file: 'tests/browser/find-person/person.spec.mjs' } : {}), tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
+    'browser.json': { errors: [], suites: [{ specs: [journey, ...validationJourneys, ...i18nJourneys, ...dueDateJourneys, ...accessibilityJourneys, ...sessionDialogJourneys, ...primitiveJourneys, ...addedBrowserJourneys].map((title) => ({ title, ...(title === 'empty search preserves typed text and shows parent validation without selecting a person' || title === 'FindPerson empty results recover to a new selection' || title === 'FindPerson HTTP 500 replaces stale results with the empty contract' ? { file: 'tests/browser/find-person/person.spec.mjs' } : title === 'SearchJudicials selects the visible result with a pointer action and records the exact model' ? { file: 'tests/browser/hearing-lookups/hearing-lookups.spec.mjs' } : {}), tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'cache-upgrade-report.json': { errors: [], suites: [{ specs: cacheJourneys.map((title) => ({ title, tests: [{ projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ status: 'passed' }] }] })) }] },
     'package.json': { schemaVersion: 1, package: { sha256: createHash('sha256').update(candidate).digest('hex'), ...identity, dirty: false, translationCounterpart: counterpartProof() }, tests: packageIds.map((id) => ({ id, status: 'passed' })) },
   };

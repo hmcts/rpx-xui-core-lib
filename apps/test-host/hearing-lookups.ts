@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { importProvidersFrom } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { FormControl, Validators } from '@angular/forms';
+import { SessionStorageService } from '@hmcts/rpx-xui-core-lib/browser/session-storage';
 import { FindAPersonService, JudicialUserModel } from '@hmcts/rpx-xui-core-lib/ui/find-person';
 import { LocationByEPIMMSModel, LocationService } from '@hmcts/rpx-xui-core-lib/reference/locations';
 import { SearchJudicialsModule } from '@hmcts/rpx-xui-core-lib/ui/search-judicials';
@@ -17,6 +19,7 @@ const duplicateJudges: JudicialUserModel[] = [
   { idamId: 'shared-judge-1', fullName: 'Shared Judge', emailId: 'first@example.test', isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', knownAs: '', personalCode: 'SJ1', surname: 'Judge', title: 'Judge' },
   { idamId: 'shared-judge-2', fullName: 'Shared Judge', emailId: 'second@example.test', isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', knownAs: '', personalCode: 'SJ2', surname: 'Judge', title: 'Judge' },
 ];
+const httpMode = new URLSearchParams(window.location.search).has('http');
 const venues: LocationByEPIMMSModel[] = [
   { epimms_id: 'venue-1', court_name: 'Synthetic Hearing Centre', site_name: 'Synthetic Hearing Centre' },
   { epimms_id: 'venue-postcode', court_name: 'SW1A Postcode Court', site_name: 'SW1A Postcode Court' },
@@ -116,7 +119,9 @@ export function startHearingLookupsGallery() {
   return bootstrapApplication(HearingLookupsGallery, {
     providers: [
       importProvidersFrom(RpxTranslationModule.forRoot({ baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })),
-      { provide: FindAPersonService, useValue: { searchJudicial: (term: string) => of(term === 'Shared Judge' ? duplicateJudges : term.length >= 3 ? judges : []) } },
+      ...(httpMode ? [provideHttpClient(), SessionStorageService] : [
+        { provide: FindAPersonService, useValue: { searchJudicial: (term: string) => of(term === 'Shared Judge' ? duplicateJudges : term.length >= 3 ? judges : []) } }
+      ]),
       { provide: LocationService, useValue: { searchLocations: (serviceIds: string, locationType: string, term: string) => of(serviceIds && locationType && term.length >= 3 ? term === 'filtered' ? filteredVenues : term === 'Shared Venue' ? duplicateVenues : term === 'recover' ? [{ epimms_id: 'recovered-venue', court_name: 'Recovered Venue', site_name: 'Recovered Venue' }] : venues.filter(venue => venue.court_name?.toLowerCase().includes(term.toLowerCase()) || term.toLowerCase() === 'court') : []) } },
     ],
   });

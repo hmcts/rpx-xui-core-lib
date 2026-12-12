@@ -47,8 +47,13 @@
         },
         {
           "path": "e2e/src/additional-coverage.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "6e1073510571cde2fcd9a31005cc8e1cf3a3d519bffc428d4454f5c369935122",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "rationale": "All eight active scenarios are cross-referenced to Core browser contracts. The rendered tests assert wrapper caption absence, source service/contact/staff content, and standalone radio/checkbox behavior."
         },
         {
           "path": "e2e/src/address.spec.ts",
@@ -84,8 +89,10 @@
         },
         {
           "path": "e2e/src/coverage.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "sourceSpecSha256": "5548a56bc08221876b55876667f3d236b1c7a89403f09cf4a2aebe5584acd562",
+          "caseInventory": { "active": 22, "skipped": 0 },
+          "rationale": "All 22 active scenarios are individually reconciled in commonlib-coverage-spec-parity. The five generic-filter scenarios have full Core browser equivalents; other scenarios remain explicitly partial or unmapped, so this is not a full-file parity claim."
         },
         {
           "path": "e2e/src/extended-coverage.spec.ts",
@@ -16930,6 +16937,119 @@
       ]
     },
     {
+      "id": "commonlib-additional-coverage-controls",
+      "family": "common",
+      "contract": "Page-wrapper shell states, standalone reactive radio/checkbox values, fieldset error association, optional checkbox label/hint, disabled-state preservation and accessibility-statement variants are mapped to rendered Core behavior.",
+      "legacy": [
+        {
+          "path": "e2e/src/additional-coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "6e1073510571cde2fcd9a31005cc8e1cf3a3d519bffc428d4454f5c369935122",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
+          "scenarios": [
+            "renders the page wrapper content and follows its back link",
+            "removes the page wrapper heading, caption and back link when inputs are cleared",
+            "selects each radio option and updates the parent form value",
+            "renders and clears the radio group error with its fieldset association",
+            "renders the standalone checkbox label and returns its parent value to false with Space",
+            "preserves disabled checkbox and radio values and allows edits after re-enabling",
+            "renders the organisation accessibility statement with service links and contact details",
+            "renders the Manage Cases accessibility variant with the staff guidance"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "renders the page wrapper content and follows its back link",
+              "coreIds": ["page wrapper renders its translated shell and projected content"],
+              "status": "full",
+              "note": "Core verifies the rendered title, caption, projected content, back-link target and navigation after activation."
+            },
+            {
+              "sourceScenario": "removes the page wrapper heading, caption and back link when inputs are cleared",
+              "coreIds": ["page wrapper omits unset shell elements and passes a scoped accessibility scan"],
+              "status": "full",
+              "note": "Core checks that the heading, caption and back link are absent while projected content remains."
+            },
+            {
+              "sourceScenario": "selects each radio option and updates the parent form value",
+              "coreIds": ["standalone radios update the parent form value"],
+              "status": "full",
+              "note": "The Core browser journey checks the initially selected first route and the parent value after selecting the second route."
+            },
+            {
+              "sourceScenario": "renders and clears the radio group error with its fieldset association",
+              "coreIds": ["radio errors use the fieldset association and clear with the error state"],
+              "status": "full",
+              "note": "The Core browser journey checks error class, message and fieldset described-by association on display and clear."
+            },
+            {
+              "sourceScenario": "renders the standalone checkbox label and returns its parent value to false with Space",
+              "coreIds": ["standalone checkbox exposes optional label and hint and returns false with Space"],
+              "status": "full",
+              "note": "The Core browser journey checks the input id, visible label, optional marker, hint, parent value and Space uncheck."
+            },
+            {
+              "sourceScenario": "preserves disabled checkbox and radio values and allows edits after re-enabling",
+              "coreIds": ["disabled checkbox and radio values persist and controls remain editable after re-enabling"],
+              "status": "full",
+              "note": "The Core browser journey checks both controls disabled, selected values retained, enabled again, then keyboard-editable."
+            },
+            {
+              "sourceScenario": "renders the organisation accessibility statement with service links and contact details",
+              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "status": "full",
+              "note": "Core checks the organisation heading and service link, email mailto target, Adoption heading and the source staff-guidance paragraph count."
+            },
+            {
+              "sourceScenario": "renders the Manage Cases accessibility variant with the staff guidance",
+              "coreIds": ["accessibility statement selects the application context and exposes service links"],
+              "status": "full",
+              "note": "Core checks the Manage Cases heading and AbilityNet link, both staff-guidance paragraphs, and the EASS link target."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper renders its translated shell and projected content", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "page wrapper omits unset shell elements and passes a scoped accessibility scan", "feature": "page-wrapper", "file": "tests/browser/page-wrapper/page-wrapper.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone radios update the parent form value", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "radio errors use the fieldset association and clear with the error state", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "standalone checkbox exposes optional label and hint and returns false with Space", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling", "feature": "gov-controls", "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"}},
+        {"lane": "browser", "id": {"projectName": "chromium", "title": "accessibility statement selects the application context and exposes service links", "feature": "accessibility", "file": "tests/browser/accessibility/accessibility.spec.mjs"}}
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/page-wrapper",
+        "@hmcts/rpx-xui-core-lib/ui/gov-radio",
+        "@hmcts/rpx-xui-core-lib/ui/gov-radios",
+        "@hmcts/rpx-xui-core-lib/ui/gov-checkbox",
+        "@hmcts/rpx-xui-core-lib/ui/accessibility"
+      ],
+      "disposition": "redesign",
+      "rationale": "All eight pinned source scenarios have source-equivalent rendered Core browser mappings, including page-wrapper shell omission, accessibility-statement content, and standalone reactive-control behavior. Consumer applications, owner acceptance, and human review remain separate gates.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/additional-coverage.spec.ts",
+        "apps/test-host/gov-controls-parity.ts",
+        "apps/test-host/main.ts",
+        "tests/browser/gov-controls/additional-coverage.spec.mjs",
+        "tests/browser/page-wrapper/page-wrapper.spec.mjs",
+        "tests/browser/accessibility/accessibility.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI capability and CommonLib maintainers",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The Core browser host is synthetic; Approve Org, Manage Organisations and Manage Cases wiring and human acceptance remain separate gates."
+      ]
+    },
+    {
       "id": "toolkit-document-upload-status-fallbacks",
       "family": "toolkit",
       "contract": "Document upload status 502 reports the unavailable-service message, leaves the field invalid and clears the active-upload state.",
@@ -21092,24 +21212,49 @@
                   "file": "tests/browser/find-person/person.spec.mjs"
                 }
               ],
-              "status": "partial",
-              "note": "The rendered Core gallery proves an empty response leaves typed text and no selection, then its parent-form fixture supplies validation and the component renders the error and aria-invalid state. Consumer form wiring is not proven by this gallery."
+              "status": "mapped",
+              "note": "The rendered Core gallery proves the empty-result option, Escape dismissal, retained input, no selection history, no pre-submit error and parent-supplied validation after submit. Real consumer form wiring remains a separate adoption gate."
             },
             {
               "sourceScenario": "FindPerson empty results recover to a new selection",
               "coreIds": [
-                "an empty lookup clears previous results and a later input still works"
+                "an empty lookup clears previous results and a later input still works",
+                {
+                  "projectName": "chromium",
+                  "title": "FindPerson empty results recover to a new selection",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
               ],
               "status": "mapped",
-              "note": "The native component contract proves a successful empty response clears old options and a later successful response restores options. It does not assert rendered validation or selection emission."
+              "note": "The browser route returns Taylor, an empty response and Morgan through the real Core FindAPersonService; it asserts each exact request payload, stale-option removal, recovery, keyboard selection and emitted selection history."
+            },
+            {
+              "sourceScenario": "SearchJudicials selects the visible result with a pointer action and records the exact model",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
+                  "feature": "hearing-lookups",
+                  "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The browser route returns a pinned judicial model through the real Core service; a user pointer action selects it and the parent control and output history retain the exact object."
             },
             {
               "sourceScenario": "FindPerson HTTP 500 replaces stale results with the empty contract",
               "coreIds": [
-                "a failed lookup clears results and a later input still works"
+                "a failed lookup clears results and a later input still works",
+                {
+                  "projectName": "chromium",
+                  "title": "FindPerson HTTP 500 replaces stale results with the empty contract",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
               ],
-              "status": "partial",
-              "note": "The Core native test now starts with a prior result, errors the next request observable and proves stale options clear before later recovery. It does not prove HTTP 500-to-error transport or rendered consumer behavior."
+              "status": "mapped",
+              "note": "The browser route returns Taylor through the real Core HttpClient service, then returns HTTP 500 for Nobody and verifies that the rendered list contains no stale or replacement option. Consumer endpoint/interceptor wiring remains an adoption gate."
             },
             {
               "sourceScenario": "SearchJudicials does not query or show suggestions below the minimum search length",
@@ -21133,6 +21278,33 @@
           }
         },
         {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindPerson empty results recover to a new selection",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
+            "feature": "hearing-lookups",
+            "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindPerson HTTP 500 replaces stale results with the empty contract",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        },
+        {
           "lane": "unit",
           "id": "an empty lookup clears previous results and a later input still works"
         },
@@ -21150,7 +21322,7 @@
         "@hmcts/rpx-xui-core-lib/ui/search-judicials"
       ],
       "disposition": "reuse",
-      "rationale": "Core has a rendered fixture for empty-search validation plus native successful-empty and observable-error-after-stale-result transitions and the no-request short-query guard. The parent-form fixture does not prove real consumer wiring, and the HTTP 500 source case remains partial component evidence.",
+      "rationale": "Core maps all five pinned scenarios with browser-level parent validation, real-service HTTP empty/recovery and HTTP 500 behavior, pointer selection of the exact judicial model, and the native short-query no-request guard. The test-host routes and parent form prove Core behavior only; consumer configuration, routing and human acceptance remain separate gates.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.negative.spec.ts",
         "tests/find-person-component/stale.test.mjs",
@@ -21164,9 +21336,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Consumer parent-form wiring and pointer-based selection are not established by the Core gallery.",
-        "The Core native test errors a component request after a previously loaded result; HTTP 500-to-error mapping and rendered consumer behavior remain unproven.",
-        "One of five source cases remains unmapped (pointer-based selection); real consumer integration and human acceptance remain open."
+        "Real consumer parent-form and endpoint/interceptor wiring, consumer integration and human acceptance remain open."
       ]
     },
     {
@@ -39168,6 +39338,590 @@
         "The exact hydration/fallback details and initial refdata failure behavior are only partially represented by listed Core assertions.",
         "The pinned skipped third-party missing-tag scenario remains skipped and is not claimed as covered.",
         "Real consumer wiring, live CCD provider behavior, release/adoption and human acceptance remain pending."
+      ]
+    },
+    {
+      "id": "commonlib-coverage-spec-parity",
+      "family": "common",
+      "contract": "The pinned CommonLib coverage demo scenarios are individually reconciled with Core browser behavior, with assertion-level parity and remaining gaps recorded per case.",
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter requires a service before persisting to session storage",
+            "feature": "advanced-filter",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter persists its selected service, urgency and region together",
+            "feature": "advanced-filter",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter persists the maximum allowed service selection after reload",
+            "feature": "advanced-filter",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter keeps the last valid filter when an empty submission fails validation",
+            "feature": "advanced-filter",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter cancel restores the last applied selection",
+            "feature": "advanced-filter",
+            "file": "tests/browser/generic-filter/advanced-filter.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "generic pagination preserves null events and exposes keyboard-operable page actions",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "generic pagination disables next after the final result page",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent",
+            "feature": "cookie-banner",
+            "file": "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "rejecting analytics consent persists false and does not enable Dynatrace",
+            "feature": "cookie-banner",
+            "file": "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "cookie consent banner has a translated accessible name and a working details link",
+            "feature": "cookie-banner",
+            "file": "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "sharing requires a change and adds a selected user",
+            "feature": "selected-cases",
+            "file": "tests/browser/selected-cases/share-case.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "terms confirmation keeps its translation, review link and confirm event contract",
+            "feature": "terms-confirmation",
+            "file": "tests/browser/terms-confirmation/terms-confirmation.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "primary navigation is login-gated, labelled, translated and route-aware",
+            "feature": "commonlib-shell",
+            "file": "tests/browser/commonlib-shell/commonlib-shell.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "sub-navigation exposes its label, active page, item links and roundel",
+            "feature": "hmcts-shell",
+            "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "banner renders and removes the configured success message and icon",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "warning state does not expose an error summary or change the page title",
+            "feature": "hmcts-shell",
+            "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "error summary focuses the summary, links to a present field and reports missing targets as text",
+            "feature": "hmcts-shell",
+            "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "clearing errors hides the summary and removes only the error title prefix",
+            "feature": "hmcts-shell",
+            "file": "tests/browser/hmcts-shell/hmcts-shell.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session dialog displays projected content and preserves close output",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session dialog with a large top offset remains usable in a short viewport",
+            "feature": "session-dialog",
+            "file": "tests/browser/session-dialog/session-dialog.spec.mjs"
+          }
+        }
+      ],
+      "scenarioMappings": [
+        {
+          "legacy": "requires a service before persisting a filter",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib coverage filter requires a service before persisting to session storage"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "persists the selected checkbox, radio and region",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib coverage filter persists its selected service, urgency and region together"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "persists the maximum allowed service selection after reload",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib coverage filter persists the maximum allowed service selection after reload"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "keeps the last valid filter when an empty submission fails validation",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib coverage filter keeps the last valid filter when an empty submission fails validation"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "cancel restores the last applied filter",
+          "core": {
+            "lane": "browser",
+            "id": "CommonLib coverage filter cancel restores the last applied selection"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "starts at the first page with no previous link",
+          "core": {
+            "lane": "browser",
+            "id": "generic pagination preserves null events and exposes keyboard-operable page actions"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "moves forward and back through emitted page events",
+          "core": {
+            "lane": "browser",
+            "id": "generic pagination preserves null events and exposes keyboard-operable page actions"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "removes the next link at the last page",
+          "core": {
+            "lane": "browser",
+            "id": "generic pagination disables next after the final result page"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "restores the next link after leaving the final page",
+          "core": {
+            "lane": "browser",
+            "id": "generic pagination disables next after the final result page"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "accepts analytics cookies and hides the banner after reload",
+          "core": {
+            "lane": "browser",
+            "id": "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "rejects analytics cookies and hides the banner after reload",
+          "core": {
+            "lane": "browser",
+            "id": "rejecting analytics consent persists false and does not enable Dynatrace"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "renders the cookie choice region and policy link before a decision",
+          "core": {
+            "lane": "browser",
+            "id": "cookie consent banner has a translated accessible name and a working details link"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "filters and selects a user by name",
+          "core": {
+            "lane": "browser",
+            "id": "sharing requires a change and adds a selected user"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "emits confirmation when the user accepts the terms",
+          "core": {
+            "lane": "browser",
+            "id": "terms confirmation keeps its translation, review link and confirm event contract"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "shows the active primary and secondary destinations",
+          "core": {
+            "lane": "browser",
+            "id": "primary navigation is login-gated, labelled, translated and route-aware"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "navigates to the existing home demo",
+          "core": {
+            "lane": "browser",
+            "id": "primary navigation is login-gated, labelled, translated and route-aware"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "renders success and warning banners with distinct messages",
+          "core": {
+            "lane": "browser",
+            "id": "banner renders and removes the configured success message and icon"
+          },
+          "coverage": "partial"
+        },
+        {
+          "legacy": "links the error summary to its field and prefixes the page title",
+          "core": {
+            "lane": "browser",
+            "id": "error summary focuses the summary, links to a present field and reports missing targets as text"
+          },
+          "coverage": "full"
+        },
+        {
+          "legacy": "presents the dialog and projected timeout content",
+          "core": {
+            "lane": "browser",
+            "id": "session dialog displays projected content and preserves close output"
+          },
+          "coverage": "partial"
+        }
+      ],
+      "legacy": [
+        {
+          "path": "e2e/src/coverage.spec.ts",
+          "runner": "Pinned CommonLib Playwright suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "5548a56bc08221876b55876667f3d236b1c7a89403f09cf4a2aebe5584acd562",
+          "caseInventory": {
+            "active": 22,
+            "skipped": 0
+          },
+          "scenarios": [
+            "requires a service before persisting a filter",
+            "persists the selected checkbox, radio and region",
+            "persists the maximum allowed service selection after reload",
+            "keeps the last valid filter when an empty submission fails validation",
+            "cancel restores the last applied filter",
+            "starts at the first page with no previous link",
+            "moves forward and back through emitted page events",
+            "removes the next link at the last page",
+            "restores the next link after leaving the final page",
+            "accepts analytics cookies and hides the banner after reload",
+            "rejects analytics cookies and hides the banner after reload",
+            "renders the cookie choice region and policy link before a decision",
+            "filters and selects a user by name",
+            "clears the selection when the input is emptied",
+            "does not offer unrelated users for an unmatched query",
+            "selects the filtered user with keyboard actions",
+            "emits confirmation when the user accepts the terms",
+            "shows the active primary and secondary destinations",
+            "navigates to the existing home demo",
+            "renders success and warning banners with distinct messages",
+            "links the error summary to its field and prefixes the page title",
+            "presents the dialog and projected timeout content"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "requires a service before persisting a filter",
+              "coreIds": [
+                "CommonLib coverage filter requires a service before persisting to session storage"
+              ],
+              "status": "full",
+              "note": "Empty service selection raises the required field error, leaves the result null and does not write session state."
+            },
+            {
+              "sourceScenario": "persists the selected checkbox, radio and region",
+              "coreIds": [
+                "CommonLib coverage filter persists its selected service, urgency and region together"
+              ],
+              "status": "full",
+              "note": "The rendered checkbox, radio and select values are saved together to the session-backed filter."
+            },
+            {
+              "sourceScenario": "persists the maximum allowed service selection after reload",
+              "coreIds": [
+                "CommonLib coverage filter persists the maximum allowed service selection after reload"
+              ],
+              "status": "full",
+              "note": "Both allowed services remain selected and visible after reload."
+            },
+            {
+              "sourceScenario": "keeps the last valid filter when an empty submission fails validation",
+              "coreIds": [
+                "CommonLib coverage filter keeps the last valid filter when an empty submission fails validation"
+              ],
+              "status": "full",
+              "note": "An invalid empty submission preserves the prior result and restores that value after reload."
+            },
+            {
+              "sourceScenario": "cancel restores the last applied filter",
+              "coreIds": [
+                "CommonLib coverage filter cancel restores the last applied selection"
+              ],
+              "status": "full",
+              "note": "Cancel restores the last applied checkbox and result state."
+            },
+            {
+              "sourceScenario": "starts at the first page with no previous link",
+              "coreIds": [
+                "generic pagination preserves null events and exposes keyboard-operable page actions"
+              ],
+              "status": "full",
+              "note": "Core proves first-page state and absence of a Previous control."
+            },
+            {
+              "sourceScenario": "moves forward and back through emitted page events",
+              "coreIds": [
+                "generic pagination preserves null events and exposes keyboard-operable page actions"
+              ],
+              "status": "partial",
+              "note": "Core checks null navigation events, but does not assert a rendered 1-to-2-to-1 page indicator sequence."
+            },
+            {
+              "sourceScenario": "removes the next link at the last page",
+              "coreIds": [
+                "generic pagination disables next after the final result page"
+              ],
+              "status": "full",
+              "note": "Next is absent after reaching the final result page."
+            },
+            {
+              "sourceScenario": "restores the next link after leaving the final page",
+              "coreIds": [
+                "generic pagination disables next after the final result page",
+                "generic pagination preserves null events and exposes keyboard-operable page actions"
+              ],
+              "status": "partial",
+              "note": "Final-page and backward navigation are covered separately; one journey does not verify that Next returns after leaving the final page."
+            },
+            {
+              "sourceScenario": "accepts analytics cookies and hides the banner after reload",
+              "coreIds": [
+                "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
+              ],
+              "status": "partial",
+              "note": "Core checks the accepted cookie and immediate banner dismissal, but not reload restoration."
+            },
+            {
+              "sourceScenario": "rejects analytics cookies and hides the banner after reload",
+              "coreIds": [
+                "rejecting analytics consent persists false and does not enable Dynatrace"
+              ],
+              "status": "partial",
+              "note": "Core checks the rejected cookie and immediate banner dismissal, but not reload restoration."
+            },
+            {
+              "sourceScenario": "renders the cookie choice region and policy link before a decision",
+              "coreIds": [
+                "cookie consent banner has a translated accessible name and a working details link"
+              ],
+              "status": "partial",
+              "note": "Core checks the region, buttons and policy link, but not the source essential-cookie explanatory text."
+            },
+            {
+              "sourceScenario": "filters and selects a user by name",
+              "coreIds": [
+                "sharing requires a change and adds a selected user"
+              ],
+              "status": "partial",
+              "note": "Core selects a matching user through the share flow, but does not assert the standalone UserSelect output."
+            },
+            {
+              "sourceScenario": "clears the selection when the input is emptied",
+              "coreIds": [
+                "case sharing rendered components filters the rendered user list when users arrive after the search starts and clears selection"
+              ],
+              "status": "partial",
+              "note": "Rendered editor coverage checks clearing, but it is not a required browser contract."
+            },
+            {
+              "sourceScenario": "does not offer unrelated users for an unmatched query",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No required browser contract proves an unmatched typed query shows no unrelated users and leaves selection empty."
+            },
+            {
+              "sourceScenario": "selects the filtered user with keyboard actions",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "No required browser contract proves keyboard selection in the standalone UserSelect journey."
+            },
+            {
+              "sourceScenario": "emits confirmation when the user accepts the terms",
+              "coreIds": [
+                "terms confirmation keeps its translation, review link and confirm event contract"
+              ],
+              "status": "partial",
+              "note": "Core proves the confirm event, but not the parent rendered Terms accepted state."
+            },
+            {
+              "sourceScenario": "shows the active primary and secondary destinations",
+              "coreIds": [
+                "primary navigation is login-gated, labelled, translated and route-aware",
+                "sub-navigation exposes its label, active page, item links and roundel"
+              ],
+              "status": "full",
+              "note": "Primary and secondary active destinations are asserted by separate rendered browser journeys."
+            },
+            {
+              "sourceScenario": "navigates to the existing home demo",
+              "coreIds": [
+                "primary navigation is login-gated, labelled, translated and route-aware"
+              ],
+              "status": "full",
+              "note": "Core follows the configured home navigation destination and verifies the rendered route."
+            },
+            {
+              "sourceScenario": "renders success and warning banners with distinct messages",
+              "coreIds": [
+                "banner renders and removes the configured success message and icon",
+                "warning state does not expose an error summary or change the page title"
+              ],
+              "status": "partial",
+              "note": "Success and warning are tested separately; standalone warning assistive text and the combined distinct-message assertion remain uncovered."
+            },
+            {
+              "sourceScenario": "links the error summary to its field and prefixes the page title",
+              "coreIds": [
+                "error summary focuses the summary, links to a present field and reports missing targets as text",
+                "clearing errors hides the summary and removes only the error title prefix"
+              ],
+              "status": "full",
+              "note": "Core verifies the linked field and error summary/title behavior across rendered browser contracts."
+            },
+            {
+              "sourceScenario": "presents the dialog and projected timeout content",
+              "coreIds": [
+                "session dialog displays projected content and preserves close output",
+                "session dialog with a large top offset remains usable in a short viewport"
+              ],
+              "status": "partial",
+              "note": "Core uses different projected content and offsets of 30px and 150px; it does not verify the source 40px offset and exact content together."
+            }
+          ]
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/generic-filter",
+        "@hmcts/rpx-xui-core-lib/ui/pagination",
+        "@hmcts/rpx-xui-core-lib/ui/cookie-banner",
+        "@hmcts/rpx-xui-core-lib/ui/share-case",
+        "@hmcts/rpx-xui-core-lib/terms/confirmation",
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-primary-navigation",
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-sub-navigation",
+        "@hmcts/rpx-xui-core-lib/ui/session-dialog"
+      ],
+      "disposition": "reuse",
+      "rationale": "The five generic-filter source scenarios are now covered by required Core Chromium contracts. The other 17 scenarios are mapped to existing Core contracts where possible; cases 9–17, 20 and 22 retain explicit assertion gaps, with cases 15–16 unmapped in required browser coverage.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/coverage.spec.ts",
+        "apps/test-host/generic-filter.ts",
+        "tests/browser/generic-filter/advanced-filter.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI/CommonLib maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Partial source cases: 7, 9–14, 17, 20 and 22; required-browser cases 15–16 remain unmapped. Their exact assertion gaps are recorded in caseMappings.",
+        "The gallery is synthetic. Consumer wiring, adoption, release, owner review and human acceptance remain separate gates."
       ]
     }
   ]
