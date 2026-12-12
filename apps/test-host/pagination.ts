@@ -90,16 +90,16 @@ class GermanCcdPaginationFixture {
       <ul><li *ngFor="let item of oneItem | paginate: { itemsPerPage: 10, currentPage: 1, id: 'toolkit-auto-default' }">{{ item }}</li></ul>
       <ccd-pagination id="toolkit-auto-default" [navigationLabel]="'Toolkit auto-hide default'" />
       <ul><li *ngFor="let item of oneItem | paginate: { itemsPerPage: 10, currentPage: 1, id: 'toolkit-auto-literal' }">{{ item }}</li></ul>
-      <ccd-pagination id="toolkit-auto-literal" [autoHide]="$any('false')" [navigationLabel]="'Toolkit auto-hide literal false'" />
+      <ccd-pagination id="toolkit-auto-literal" autoHide="false" [navigationLabel]="'Toolkit auto-hide literal false'" />
       <ul><li *ngFor="let item of oneItem | paginate: { itemsPerPage: 10, currentPage: 1, id: 'toolkit-auto-state' }">{{ item }}</li></ul>
       <ccd-pagination id="toolkit-auto-state" [autoHide]="autoHideState" [navigationLabel]="'Toolkit auto-hide state'" />
       <button type="button" (click)="autoHideState = !autoHideState">Toggle Toolkit auto-hide</button>
       <ul><li *ngFor="let item of hundredItems | paginate: { itemsPerPage: 10, currentPage: 1, id: 'toolkit-direction-default' }">{{ item }}</li></ul>
       <ccd-pagination id="toolkit-direction-default" [navigationLabel]="'Toolkit direction default'" />
       <ul><li *ngFor="let item of hundredItems | paginate: { itemsPerPage: 10, currentPage: 1, id: 'toolkit-direction-literal' }">{{ item }}</li></ul>
-      <ccd-pagination id="toolkit-direction-literal" [directionLinks]="$any('false')" [navigationLabel]="'Toolkit direction literal false'" />
+      <ccd-pagination id="toolkit-direction-literal" directionLinks="false" [navigationLabel]="'Toolkit direction literal false'" />
       <ul><li *ngFor="let item of hundredItems | paginate: { itemsPerPage: 10, currentPage: 1, id: 'toolkit-responsive-literal' }">{{ item }}</li></ul>
-      <ccd-pagination id="toolkit-responsive-literal" [responsive]="$any('true')" [navigationLabel]="'Toolkit responsive literal true'" />
+      <ccd-pagination id="toolkit-responsive-literal" responsive="true" [navigationLabel]="'Toolkit responsive literal true'" />
     </section>
     <section aria-label="Toolkit custom pagination labels">
       <ul><li *ngFor="let item of hundredItems | paginate: { itemsPerPage: 10, currentPage: labelsPage, id: 'toolkit-custom-labels' }">{{ item }}</li></ul>
