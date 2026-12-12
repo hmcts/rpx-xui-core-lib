@@ -8132,6 +8132,10 @@
         },
         {
           "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/login-handler-failures.integration.spec.ts OAuth login session-store failures expose only a generic error to the consumer"
+        },
+        {
+          "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication when session state persistence fails"
         }
       ],
@@ -8139,7 +8143,7 @@
         "@hmcts/rpx-xui-core-lib/node/server/auth"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. New Core-only failure-path cases prove Passport does not start when state persistence fails and the OIDC public error remains sanitized; these are additional security regression checks, not upstream parity evidence. Live IdAM and real session-store acceptance remain open.",
+      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. Core-only failure-path tests prove Passport does not start when state persistence fails and OAuth and OIDC forward only a generic error; these are additional security regression checks, not upstream parity evidence. The pinned Node implementation ignores save-callback errors, so Core's generic failure handling is a deliberate safety improvement rather than full Node parity. Live IdAM and real session-store acceptance remain open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/oauth2.class.spec.ts",
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
