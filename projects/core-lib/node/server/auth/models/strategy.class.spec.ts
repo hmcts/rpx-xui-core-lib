@@ -60,7 +60,12 @@ test('loginHandler stops OAuth authentication when session state persistence fai
         await strategy.loginHandler(request, {} as Response, next)
 
         expect(authenticate).not.toHaveBeenCalled()
-        expect(next).toHaveBeenCalledWith(saveError)
+        expect(next).toHaveBeenCalledTimes(1)
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({
+            message: 'Authentication service error',
+        }))
+        expect(next.mock.calls[0][0]).not.toBe(saveError)
+        expect(JSON.stringify(next.mock.calls)).not.toContain(saveError.message)
         expect(JSON.stringify((logger.error as jest.Mock).mock.calls)).not.toContain(saveError.message)
     } finally {
         authenticate.mockRestore()

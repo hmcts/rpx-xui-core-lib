@@ -180,6 +180,12 @@ export abstract class Strategy extends events.EventEmitter {
         const { promise, state } = this.saveStateInSession(reqSession)
         try {
             await promise
+        } catch (error) {
+            this.logger.error('session state persistence failed', this.getSafeErrorName(error), this.strategyName)
+            next(new Error('Authentication service error'))
+            return
+        }
+        try {
             this.logger.log('calling passport authenticate')
             const loginHint = this.getLoginHint(req)
             return passport.authenticate(

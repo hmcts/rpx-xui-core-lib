@@ -3678,6 +3678,7 @@
       "projects/core-lib/node/server/auth/oidc/models/refresh-recovery.contract.spec.ts an untyped invalid_grant lookalike retains the host error path",
       "projects/core-lib/node/server/auth/models/login-handler-failures.integration.spec.ts OAuth2 loginHandler completes Passport error results",
       "projects/core-lib/node/server/auth/models/login-handler-failures.integration.spec.ts OAuth2 loginHandler completes Passport no-user results",
+      "projects/core-lib/node/server/auth/models/login-handler-failures.integration.spec.ts OAuth login session-store failures expose only a generic error to the consumer",
       "projects/core-lib/node/server/auth/models/login-handler-failures.integration.spec.ts OIDC loginHandler completes Passport error results",
       "projects/core-lib/node/server/auth/models/login-handler-failures.integration.spec.ts OIDC loginHandler completes Passport no-user results",
       "projects/core-lib/node/server/auth/oidc/models/keep-alive-refresh.spec.ts inactive token refreshes and invokes listener with replaced tokens once",
