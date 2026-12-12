@@ -3427,7 +3427,7 @@
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler with session",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler waits for session persistence and sends the exact saved state",
-      "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication and hides session persistence errors",
+      "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication when session state persistence fails",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler reports safe error details without returning raw credentials",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler passes single-string login_hint with generated state",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler ignores non-string login_hint values",

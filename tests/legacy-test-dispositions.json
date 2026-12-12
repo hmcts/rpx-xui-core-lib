@@ -8120,7 +8120,7 @@
         },
         {
           "lane": "nodeServerUnit",
-          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication and hides session persistence errors"
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication when session state persistence fails"
         }
       ],
       "entryPoints": [
