@@ -40,6 +40,25 @@ test('user details shows edit and help links independently', async ({ page }) =>
   await expect(page.getByRole('link', { name: 'Get help' })).toHaveCount(0);
 });
 
+test('details show only granted permissions and respect action visibility inputs', async ({ page }) => {
+  await page.goto('/user-details?record=source-parity');
+
+  const details = page.locator('xuilib-user-details');
+  await expect(details.locator('dd').filter({ hasText: 'Manage users' }).locator('div'))
+    .toHaveText(['Manage users', 'Manage cases', 'Case access administrator']);
+  await expect(details).not.toContainText('Manage organisations');
+  await expect(details).not.toContainText('Manage fee accounts');
+
+  await page.getByRole('button', { name: 'Enable edit link' }).click();
+  await expect(details.getByRole('link', { name: 'Change roles', exact: true })).toBeVisible();
+  await expect(details.getByRole('button', { name: 'Suspend account' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Toggle account actions', exact: true }).click();
+  await expect(details.getByRole('link', { name: 'Change roles', exact: true })).toHaveCount(0);
+  await expect(details.getByRole('button', { name: 'Suspend account' })).toHaveCount(0);
+  await expect(page.getByTestId('suspend-events')).toHaveText('[]');
+});
+
 test('pending user hides permissions and emits a reinvite action', async ({ page }) => {
   await page.goto('/user-details');
   await page.getByRole('button', { name: 'Pending user' }).click();
