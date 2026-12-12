@@ -634,6 +634,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "validator states retain semantic headings and keyboard-accessible transitions",
+        "feature": "validation",
+        "file": "tests/browser/validation/accessibility.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "nested checkbox validator updates the diagnostic parent form validity and submitted errors",
         "feature": "validation",
         "file": "tests/browser/validation/ao-reinvite.spec.mjs"

@@ -560,6 +560,7 @@ const validationJourneys = [
   'validation invalid-submit exposes accessible roles and passes axe',
   'validation valid exposes accessible roles and passes axe',
   'validation axe detects the label rule when a checkbox label is removed',
+  'validator states retain semantic headings and keyboard-accessible transitions',
 ];
 addedBrowserJourneys.push('nested checkbox validator updates the diagnostic parent form validity and submitted errors');
 const packageIds = [

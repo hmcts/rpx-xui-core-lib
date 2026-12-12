@@ -1,15 +1,20 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('terms display renders sanitized HTML and excludes unsafe attributes', async ({page}) => {
   await page.goto('/terms-display');
+  const terms = page.locator('xuilib-terms-and-conditions');
+  await expect(terms.getByRole('heading', { name: 'HTML terms', exact: true })).toBeVisible();
+  expect(await terms.ariaSnapshot()).toContain('heading "HTML terms"');
   const projection = page.locator('xuilib-tc-display-html > p[data-testid="projected-html"]');
   await expect(projection).toHaveText('Projected terms');
   await expect(projection.locator('strong')).toHaveText('Projected terms');
-  const content = page.locator('xuilib-terms-and-conditions');
+  const content = terms;
   await expect(content.getByText('Synthetic terms', { exact: true })).toBeVisible();
   await expect(content.locator('strong')).toHaveText('Synthetic terms');
   await expect(content.locator('a')).toHaveAttribute('href', /^unsafe:/);
   await expect(content.locator('script')).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('terms display treats plain text as text and handles unsupported MIME types', async ({page}) => {

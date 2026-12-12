@@ -39,10 +39,18 @@ test('GOV.UK form-group wrapper exposes its group and described-by contract', as
   const fieldset = wrapper.getByRole('group', { name: 'Wrapped options' });
 
   await expect(group).toHaveAttribute('formgroupname', 'wrapped-options');
+  await expect(fieldset).toHaveAccessibleName('Wrapped options');
+  await expect(fieldset).toHaveAccessibleDescription(/The wrapper owns this hint/);
   await expect(fieldset).toHaveAttribute('aria-describedby', 'wrapped-options-hint wrapped-options-error');
   await expect(wrapper.getByText('The wrapper owns this hint.', { exact: true })).toBeVisible();
-  await expect(wrapper.getByRole('checkbox', { name: 'Wrapped option' })).toBeVisible();
+  const checkbox = wrapper.getByRole('checkbox', { name: 'Wrapped option' });
+  await expect(checkbox).toBeVisible();
   await expect(wrapper.locator('#wrapped-options-error')).toContainText('Choose at least one option');
+  await checkbox.focus();
+  await expect(checkbox).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(checkbox).toBeChecked();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test('heading label and banner use translated messages', async ({ page }) => {

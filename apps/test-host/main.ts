@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
+import { checkboxesBeCheckedValidator, dateValidator, radioGroupValidator } from '@hmcts/rpx-xui-core-lib/forms/validation';
 
 @Component({
   selector: 'core-test-host',
@@ -10,6 +10,14 @@ import { checkboxesBeCheckedValidator } from '@hmcts/rpx-xui-core-lib/forms/vali
   styleUrl: './validation.css',
 })
 class ValidationGallery {
+  readonly accessibilityDate = new FormGroup({
+    day: new FormControl(''),
+    month: new FormControl(''),
+    year: new FormControl(''),
+  }, dateValidator());
+  readonly accessibilityRadio = new FormGroup({
+    selected: new FormControl('', Validators.required),
+  }, radioGroupValidator());
   readonly form = new FormGroup({
     firstName: new FormControl('Alex', Validators.required),
     lastName: new FormControl('Example', Validators.required),
@@ -22,6 +30,10 @@ class ValidationGallery {
     }, checkboxesBeCheckedValidator()),
   });
   submitted = false;
+
+  setValidDate(): void {
+    this.accessibilityDate.setValue({ day: '1', month: '1', year: '2026' });
+  }
 }
 
 const galleries: Array<{ matches: (path: string) => boolean; start: () => Promise<unknown> }> = [
