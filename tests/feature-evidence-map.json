@@ -7258,6 +7258,26 @@
           },
           {
             "projectName": "chromium",
+            "title": "CommonLib coverage filter requires a service before persisting to session storage"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter persists its selected service, urgency and region together"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter persists the maximum allowed service selection after reload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter keeps the last valid filter when an empty submission fails validation"
+          },
+          {
+            "projectName": "chromium",
+            "title": "CommonLib coverage filter cancel restores the last applied selection"
+          },
+          {
+            "projectName": "chromium",
             "title": "advanced filter required text and email reject invalid input before saving valid values"
           },
           {
