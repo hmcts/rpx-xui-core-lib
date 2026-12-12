@@ -153,6 +153,13 @@ describe('Collection real child form contracts', () => {
     vi.restoreAllMocks();
   });
 
+  it('normalizes a null initial collection value to an empty collection', async () => {
+    const { fixture, writer } = await mount(host => { host.field.value = null as never; });
+
+    expect(writer.caseField.value).toEqual([]);
+    expect(rows(fixture)).toHaveLength(0);
+  });
+
   it('hydrates real nested text and dynamic children into the owning form and exact serialized rows', async () => {
     const { fixture, writer } = await mount();
     const host = fixture.componentInstance;

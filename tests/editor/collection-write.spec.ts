@@ -73,6 +73,38 @@ describe('Collection field migration contract', () => {
       fixture.nativeElement.remove();
     }
   });
+  it('adds an item from the bottom button without scrolling', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [CommonModule],
+      declarations: [WriteCollectionFieldComponent, FieldWriteStub, TranslateStub, FieldLabelStub, FirstErrorStub],
+      providers: [
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of('Remove') }) } },
+        { provide: ProfileNotifier, useValue: {} }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(WriteCollectionFieldComponent);
+    const component = fixture.componentInstance;
+    component.idPrefix = 'parent_';
+    component.isExpanded = true;
+    component.formGroup = new FormGroup({});
+    component.caseField = { id: 'items', label: 'Item', display_context: 'OPTIONAL', acls: [], field_type: { type: 'Collection', collection_field_type: { id: 'Text', type: 'Text' } }, value: [{ value: 'one' }, { value: 'two' }] } as unknown as CaseField;
+    document.body.appendChild(fixture.nativeElement);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    try {
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      (root.querySelector('.write-collection-add-item__bottom') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(component.caseField.value).toEqual([{ value: 'one' }, { value: 'two' }, { value: null }]);
+      expect(scroll).not.toHaveBeenCalled();
+    } finally {
+      fixture.destroy();
+      fixture.nativeElement.remove();
+      scroll.mockRestore();
+    }
+  });
   it('renders an accessible close button for each migrated dialog', async () => {
     for (let index = 0; index < dialogs.length; index++) {
       const dialog = await createDialog(index);
