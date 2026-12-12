@@ -299,6 +299,7 @@ hearing-lookups|duplicate exact judicial names stay visible without auto-selecti
 hearing-lookups|duplicate exact venue names stay visible without auto-selecting either venue
 hearing-lookups|venue filters selected, duplicate and nameless results, then recovers after empty results
 case-list|case list renders configured columns and selects a case once with the keyboard
+case-list|case list renders Toolkit en-GB dates and null fallbacks
 case-list|case list without selection renders its configured rows and no selection controls
 case-list|case list emits the page selection and displays the requested page
 case-list|case list preserves legacy checkbox selectors and namespaces IDs across instances
