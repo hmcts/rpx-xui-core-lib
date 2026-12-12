@@ -142,12 +142,18 @@ describe('case sharing rendered components', () => {
     expect(fixture.nativeElement.querySelector('#share-user-full-name-0-case-1')?.textContent).toContain('Alex User');
     expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-1')).not.toBeNull();
 
-    const remove = Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
+    const existingRow = fixture.nativeElement.querySelector('#share-user-full-name-0-case-1')?.closest('tr') as HTMLTableRowElement;
+    expect(existingRow.textContent).toContain('existing@example.test');
+    const remove = Array.from(existingRow.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
       .find(anchor => anchor.textContent?.includes('Remove')) as HTMLAnchorElement;
     expect(remove).toBeTruthy();
+    expect(remove.textContent?.replace(/\s+/g, ' ').trim()).toBe('Remove Alex User from case');
     await userEvent.click(remove);
     await settle();
-    expect(fixture.nativeElement.querySelector('.hmcts-badge--red')?.textContent).toContain('To be removed');
+    expect(existingRow.querySelector('.hmcts-badge--red')?.textContent).toContain('To be removed');
+    expect(existingRow.textContent).toContain('existing@example.test');
+    expect(Array.from(existingRow.querySelectorAll('a')).some(anchor => anchor.textContent?.includes('Remove'))).toBe(false);
+    expect(fixture.nativeElement.querySelector('#share-access-info-no-user-case-1')).not.toBeNull();
 
     await userEvent.click(fixture.nativeElement.querySelector('#share-btn-continue') as HTMLButtonElement);
     await settle();
@@ -155,13 +161,14 @@ describe('case sharing rendered components', () => {
     expect(document.activeElement).toBe(fixture.nativeElement.querySelector('#share-errorSummary'));
     expect(navigate).not.toHaveBeenCalled();
 
-    const cancelRemoval = Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
+    const cancelRemoval = Array.from(existingRow.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
       .find(anchor => anchor.textContent?.includes('Cancel')) as HTMLAnchorElement;
+    expect(cancelRemoval.textContent?.replace(/\s+/g, ' ').trim()).toBe('Cancel adding Alex User to case');
     await userEvent.click(cancelRemoval);
     await settle();
-    expect(fixture.nativeElement.querySelector('.hmcts-badge--red')).toBeNull();
-    expect(Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
-      .some(anchor => anchor.textContent?.includes('Remove'))).toBe(true);
+    expect(existingRow.querySelector('.hmcts-badge--red')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-1')).not.toBeNull();
+    expect(Array.from(existingRow.querySelectorAll('a')).some(anchor => anchor.textContent?.includes('Remove'))).toBe(true);
 
     const removeAgain = Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
       .find(anchor => anchor.textContent?.includes('Remove')) as HTMLAnchorElement;

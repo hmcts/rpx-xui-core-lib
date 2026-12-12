@@ -2332,7 +2332,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-summary-list/case-flag-summary-list.component.spec.ts",
           "disposition": "mapped",
-          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; toolkit-case-flag-summary-presentation maps 30 of 39 active assertions, with nine row, role and localization cases remaining partial.",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; toolkit-case-flag-summary-presentation maps 36 of 39 active assertions, with three row and localization cases remaining partial.",
           "sourceSpecSha256": "f24ad8c1ae30467bda70db5ca3e7d3a4cf1fbb871ecf2299a2c2544384cba9f3",
           "caseInventory": {
             "active": 39,
@@ -19969,6 +19969,14 @@
         },
         {
           "lane": "unit",
+          "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
+        },
+        {
+          "lane": "unit",
+          "id": "selected case removal uses the requested case and IDAM identity and respects pending unshares"
+        },
+        {
+          "lane": "unit",
           "id": "case sharing cancels pending unshare by email and emits the updated state"
         },
         {
@@ -20021,7 +20029,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Access-summary assertions cover the source-backed shared-user, empty-list and all-pending-unshare branches, including table visibility. Direct unit contracts cover canCancel for pending shares and unshares; the pending-unshare eligibility test strengthens the source case by proving the guard takes precedence over shared membership with removal enabled. This mapping is scenario-level and does not assert one-to-one file parity.",
+      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Access-summary assertions cover the source-backed shared-user, empty-list and all-pending-unshare branches, including table visibility. Direct unit contracts cover canCancel for pending shares and unshares; the pending-unshare eligibility test strengthens the source case by proving the guard takes precedence over shared membership with removal enabled. This mapping is scenario-level and does not assert one-to-one file parity. New IDAM identity and case-eligibility assertions directly exercise canRemove and canCancel; rendered editor/browser assertions now check per-user action names and access-summary transitions. These additions map the cited subscenarios only; the 23-case source file remains partially reconciled.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -20037,8 +20045,54 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Remaining canRemove identity/toggle edge cases, exact per-user canCancel eligibility beyond pending cases, source template assertions and direct action details are not fully reconciled against source assertions",
-        "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance."
+        "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance.",
+        "The source file has 23 active cases; this crosswalk remains summary-level and does not claim complete case-by-case parity. Backend persistence, consumer wiring, and human acceptance remain open."
+      ],
+      "scenarioMappings": [
+        {
+          "legacy": "a user with a pending unshare cannot be removed again",
+          "core": {
+            "lane": "unit",
+            "id": "selected case removal uses the requested case and IDAM identity and respects pending unshares"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "canCancel permits cancellation for a pending unshare",
+          "core": {
+            "lane": "unit",
+            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "canCancel permits cancellation for a pending share",
+          "core": {
+            "lane": "unit",
+            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "case removal is cancelled and the existing user remains available",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "selected case removal can be cancelled and reflected in confirmation",
+              "file": "tests/browser/selected-cases/selected-cases.spec.mjs"
+            }
+          },
+          "status": "partial-subscenario"
+        },
+        {
+          "legacy": "pending additions and removals render their respective status labels",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "partial-subscenario"
+        }
       ]
     },
     {
@@ -28910,55 +28964,61 @@
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for this standard Create context."
             },
             {
               "sourceScenario": "should display the flag summary for a flag without comments, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values and omission of the empty comment row."
             },
             {
               "sourceScenario": "should display the flag summary for the \"Other\" flag type with a description, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the Other description is included in the summary value."
             },
             {
               "sourceScenario": "should display the flag summary for a flag that has a sub-type value, as part of the Create Case Flag journey",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the subtype is included in the summary value."
             },
             {
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey for an external user",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the external Create context."
             },
             {
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Create Case Flag journey with v2.1 enabled",
               "coreIds": [
                 "Case flag summary migration contract formats English and Welsh flag descriptions with language-specific fallbacks",
-                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions"
+                "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+                "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
               ],
-              "status": "partial",
-              "note": "Rendered links and native values provide split evidence; this exact initial row and context combination is not asserted."
+              "status": "mapped",
+              "note": "Rendered row assertions verify the ordered values for the v2.1 Create context."
             },
             {
               "sourceScenario": "should display the flag summary for a flag with comments, as part of the Manage Case Flags journey",
@@ -29248,7 +29308,7 @@
         }
       ],
       "disposition": "reuse",
-      "rationale": "The 39 pinned cases are reconciled individually where existing native and rendered Core contracts prove the behavior. Partial row combinations stay visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
+      "rationale": "The 39 pinned cases are reconciled individually where native and rendered Core contracts prove the behavior. Six Create Case Flag source scenarios have rendered row-value and order assertions for standard, optional-comment, Other, subtype, external and v2.1 cases; partial row combinations outside these direct assertions remain visible. The exact click outputs are checked against the pinned template and supersede two cumulative spy outcomes.",
       "owner": {
         "role": "Toolkit case flags maintainer and SDET",
         "acceptance": "pending",
@@ -32122,7 +32182,7 @@
     {
       "id": "common-user-management-e2e-parity",
       "family": "common",
-      "contract": "The user-management gallery preserves the 51-result page bounds and Previous transition, announces pending-invitation resend restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
+      "contract": "The user-management gallery preserves the 51-result page bounds and Previous transition, routes first and 51st user selections with the exact selected record, restores details on direct route entry, announces pending-invitation resend restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
       "legacy": [
         {
           "path": "e2e/src/user-management.spec.ts",
@@ -32157,6 +32217,38 @@
           "id": {
             "projectName": "chromium",
             "title": "user list pages to the fifty-first user with exact bounds",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "selecting the fifty-first user navigates to and renders that user’s details",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "selecting the first user navigates to and renders that user’s details",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "user details route restores the selected record on direct entry",
+            "file": "tests/browser/user-list/user-list.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "changing the details route to an unknown user clears the previous record",
             "file": "tests/browser/user-list/user-list.spec.mjs"
           }
         },
@@ -32202,7 +32294,7 @@
         "@hmcts/rpx-xui-core-lib/ui/user-details"
       ],
       "disposition": "redesign",
-      "rationale": "The focused journeys use the actual public Core user-list and user-details components in the existing browser gallery. They assert the source 51-record range and page sequence, exact pending-invitation guidance, and repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. This is partial source mapping: the route-selected user journeys and permission/action-visibility scenario are not inferred from similarly named gallery tests.",
+      "rationale": "The focused journeys use the actual public Core user-list and user-details components in the browser gallery. They assert both source list-to-detail routes with the complete selected record, restore the selected record on direct route entry, verify the source 51-record range and page sequence, check exact pending-invitation guidance, and cover repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. The permission/action-visibility redesign scenario remains separately unmapped.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/user-management.spec.ts",
         "apps/test-host/user-list.ts",
@@ -32222,9 +32314,34 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Selecting the 51st user and navigating to its detail route, and selecting the first user to render its detail page, remain unproven by this gallery tranche.",
         "The source permission/action-visibility case expects only granted roles and hides all account actions together; Core exposes configured access types and separate action inputs. Record the supported behavior and owner acceptance before claiming parity for that redesign boundary.",
         "Synthetic gallery proof does not establish consuming-application imports, backend persistence, deployed journeys or human acceptance."
+      ],
+      "scenarioMappings": [
+        {
+          "legacy": "selecting a user emits its exact record and navigates to its demo route",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "selecting the fifty-first user navigates to and renders that user’s details",
+              "file": "tests/browser/user-list/user-list.spec.mjs"
+            }
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "selecting the first user updates the detail view and emits the selected record",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "selecting the first user navigates to and renders that user’s details",
+              "file": "tests/browser/user-list/user-list.spec.mjs"
+            }
+          },
+          "status": "mapped"
+        }
       ]
     },
     {
@@ -36275,7 +36392,7 @@
     {
       "id": "toolkit-event-completion-state-machine-identifiers",
       "family": "toolkit",
-      "contract": "Core creates the six public event-completion state identifiers used by the pinned Toolkit state machine.",
+      "contract": "Core preserves pinned Toolkit event-completion state identifiers and task-state outcomes, including unassigned tasks with task data in client context.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
@@ -36306,17 +36423,22 @@
         {
           "lane": "editorUnit",
           "id": "Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The state machine is initialized and the six states asserted by the pinned source are checked directly. This is a partial crosswalk; other source setup, transition and task-state scenarios remain unreviewed here.",
+      "rationale": "Core directly proves the pinned state identifiers and the observable outcomes for assigned, reassigned, unassigned, and completed-task paths. Source transition setup spies and truthiness-only checks are not treated as behavioral parity evidence.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts",
         "tests/editor/event-completion-state-machine-branch-slice.spec.ts",
-        "tests/contracts.json"
+        "tests/contracts.json",
+        "tests/feature-evidence-expanded.test.mjs"
       ],
       "owner": {
         "role": "Toolkit case editor and Core maintainers",
@@ -36344,11 +36466,71 @@
           },
           "status": "mapped",
           "note": "Direct Core assertion initializes the machine and compares all six service state IDs to the pinned enum identifiers."
+        },
+        {
+          "legacy": "should add transitions",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task"
+          },
+          "status": "partial",
+          "note": "The source checks that transition methods were called; Core exercises public state-machine paths, but this is not a one-to-one transition-registration assertion."
+        },
+        {
+          "legacy": "should perform state task assigned to user",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task"
+          },
+          "status": "mapped",
+          "note": "Both exercise an assigned task owned by the current user with task data in client context and permit completion."
+        },
+        {
+          "legacy": "should perform state task assigned to another user",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment"
+          },
+          "status": "mapped",
+          "note": "Both exercise a task assigned to another user and route through reassignment handling."
+        },
+        {
+          "legacy": "should perform state task assigned to another user with override",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment"
+          },
+          "status": "mapped",
+          "note": "Core separately asserts explicit assignment override permits completion and normalizes assignNeeded."
+        },
+        {
+          "legacy": "should perform state task unassigned",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed"
+          },
+          "status": "mapped",
+          "note": "Core uses an unassigned task in both the response and client context, then asserts completion, getTask, and assignNeeded=true."
+        },
+        {
+          "legacy": "should perform state task completed or cancelled",
+          "source": "event-completion-state-machine.service.spec.ts",
+          "core": {
+            "lane": "editorUnit",
+            "id": "Event completion state-machine branch contracts routes a completed task to the cancelled-task state without permitting completion"
+          },
+          "status": "partial",
+          "note": "The pinned source executes only the completed state despite its title; Core additionally covers cancelled and terminated states."
         }
       ],
       "gaps": [
-        "Eleven additional active source scenarios in this spec are not crosswalked by this group. Existing task-state and lifecycle tests may cover some outcomes, but exact case-to-Core mapping remains pending.",
-        "Owner and consumer acceptance remain pending; state identifier parity does not prove consumer adoption or runtime equivalence."
+        "The five remaining source cases (#9-#13) are truthiness-only checks after invoking setup; they do not assert transition registration or outcome and provide no behavioral parity claim.",
+        "Owner and consumer acceptance remain pending; Core unit parity does not prove package adoption or runtime equivalence."
       ]
     },
     {

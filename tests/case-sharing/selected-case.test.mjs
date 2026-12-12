@@ -96,6 +96,49 @@ test('selected case cannot remove a user with a pending unshare when removal is 
   component.ngOnDestroy();
 });
 
+test('selected case removal uses the requested case and IDAM identity and respects pending unshares', async () => {
+  const state = new CaseSharingStateService();
+  const sharedUser = { idamId: 'shared-user', email: 'shared@example.invalid', firstName: 'Shared', lastName: 'User' };
+  const sameIdentityDifferentEmail = { ...sharedUser, email: 'updated@example.invalid' };
+  const sameEmailDifferentIdentity = { ...sharedUser, idamId: 'different-user' };
+  state.setCases([
+    { caseId: 'case-available', caseTitle: 'Available', sharedWith: [sharedUser] },
+    { caseId: 'case-pending-removal', caseTitle: 'Pending removal', sharedWith: [sharedUser], pendingUnshares: [sharedUser] }
+  ]);
+  const component = new SelectedCaseComponent(state);
+  component.ngOnInit();
+  component.removeUserFromCaseToggleOn = true;
+
+  assert.equal(await firstValueFrom(component.canRemove('case-available', sameIdentityDifferentEmail)), true);
+  assert.equal(await firstValueFrom(component.canRemove('case-available', sameEmailDifferentIdentity)), false);
+  assert.equal(await firstValueFrom(component.canRemove('case-pending-removal', sameIdentityDifferentEmail)), false);
+  component.removeUserFromCaseToggleOn = false;
+  assert.equal(await firstValueFrom(component.canRemove('case-available', sameIdentityDifferentEmail)), false);
+
+  component.ngOnDestroy();
+});
+
+test('selected case cancellation requires the matching IDAM user in that case pending changes', async () => {
+  const state = new CaseSharingStateService();
+  const pendingUser = { idamId: 'pending-user', email: 'pending@example.invalid', firstName: 'Pending', lastName: 'User' };
+  const sameIdentityDifferentEmail = { ...pendingUser, email: 'updated@example.invalid' };
+  const sameEmailDifferentIdentity = { ...pendingUser, idamId: 'different-user' };
+  state.setCases([
+    { caseId: 'case-pending-share', caseTitle: 'Pending share', pendingShares: [pendingUser] },
+    { caseId: 'case-pending-unshare', caseTitle: 'Pending unshare', pendingUnshares: [pendingUser] },
+    { caseId: 'case-without-pending-change', caseTitle: 'No pending change', sharedWith: [pendingUser] }
+  ]);
+  const component = new SelectedCaseComponent(state);
+  component.ngOnInit();
+
+  assert.equal(await firstValueFrom(component.canCancel('case-pending-share', sameIdentityDifferentEmail)), true);
+  assert.equal(await firstValueFrom(component.canCancel('case-pending-unshare', sameIdentityDifferentEmail)), true);
+  assert.equal(await firstValueFrom(component.canCancel('case-pending-share', sameEmailDifferentIdentity)), false);
+  assert.equal(await firstValueFrom(component.canCancel('case-without-pending-change', pendingUser)), false);
+
+  component.ngOnDestroy();
+});
+
 test('selected case shows no-user access information and hides the table for an empty shared-user list', () => {
   const component = new SelectedCaseComponent(new CaseSharingStateService());
   component.sharedCase = { caseId: 'case-one', caseTitle: 'Case', sharedWith: [] };

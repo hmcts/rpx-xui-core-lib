@@ -145,13 +145,51 @@ test('CommonLib user-management e2e crosswalk retains exact cases and owner-gate
   assert.equal(group?.disposition, 'redesign');
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.ok(group?.gaps.some(gap => /51st user and navigating/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /51st user and navigating/.test(gap)));
   assert.ok(group?.gaps.some(gap => /permission\/action-visibility/.test(gap)));
   assert.ok(group?.core.some(ref => ref.id?.title === 'user list pages to the fifty-first user with exact bounds'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the fifty-first user navigates to and renders that user’s details'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the first user navigates to and renders that user’s details'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'user details route restores the selected record on direct entry'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'changing the details route to an unknown user clears the previous record'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'selecting a user emits its exact record and navigates to its demo route'
+    && item.core.id.title === 'selecting the fifty-first user navigates to and renders that user’s details'
+    && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'selecting the first user updates the detail view and emits the selected record'
+    && item.core.id.title === 'selecting the first user navigates to and renders that user’s details'
+    && item.status === 'mapped'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'pending invitation explains resend restrictions and hides permissions'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native suspend actions emit only the newly selected user in order'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'recreated suspend action emits the current user once on Space'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native reinvite actions emit once each without suspending a user'));
+});
+
+test('CommonLib selected-case crosswalk binds pinned cases to eligibility and rendered action evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts';
+  const group = ledger.groups.find(item => item.id === 'common-selected-case-scenario-parity');
+  const source = ledger.sources.common.testFiles.find(item => item.path === path);
+  const hash = '099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9';
+  const removal = 'selected case removal uses the requested case and IDAM identity and respects pending unshares';
+  const cancellation = 'selected case cancellation requires the matching IDAM user in that case pending changes';
+
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, { active: 23, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, hash);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 23, skipped: 0 });
+  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === removal));
+  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === cancellation));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'a user with a pending unshare cannot be removed again'
+    && item.core.id === removal && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'canCancel permits cancellation for a pending share'
+    && item.core.id === cancellation && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'case removal is cancelled and the existing user remains available'
+    && item.core.id.title === 'selected case removal can be cancelled and reflected in confirmation'
+    && item.status === 'partial-subscenario'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /23 active cases.*does not claim complete case-by-case parity/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Backend persistence, consumer wiring, and human acceptance remain open/i.test(gap)));
 });
 
 test('CommonLib Advanced Filter source cases map to exact required browser IDs with session work kept separate', () => {
@@ -2327,7 +2365,7 @@ test('Toolkit ConvertHrefToRouterService source cases map to required Core Route
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit event-completion state-machine inventory maps only initialized state identifiers', () => {
+test('Toolkit event-completion state-machine inventory maps behavioral cases and qualifies weak transition checks', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts';
   const sourceHash = 'ccaa37b4ff8a8b41213bf649dfd9a520ef9213d4abd5fabe027f83b53f28c05a';
@@ -2347,14 +2385,26 @@ test('Toolkit event-completion state-machine inventory maps only initialized sta
     'should add transition for state task unassigned'
   ];
   const id = 'Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers';
+  const mappedCoreIds = [
+    id,
+    id,
+    'Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task',
+    'Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task',
+    'Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment',
+    'Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment',
+    'Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed',
+    'Event completion state-machine branch contracts routes a completed task to the cancelled-task state without permitting completion'
+  ];
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-event-completion-state-machine-identifiers');
   assert.equal(source?.disposition, 'mapped');
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 13, skipped: 0 });
   assert.deepEqual(source?.scenarios, sourceCases);
-  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases.slice(0, 2));
-  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), [id, id]);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases.slice(0, 8));
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), mappedCoreIds);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.status), ['mapped', 'mapped', 'partial', 'mapped', 'mapped', 'mapped', 'mapped', 'partial']);
+  assert.match(group?.gaps[0] ?? '', /#9-#13.*truthiness-only.*do not assert transition registration or outcome/);
   assert.equal(group?.gaps.length, 2);
   assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
   assert.equal(group?.owner.acceptance, 'pending');
