@@ -1162,6 +1162,18 @@
       },
       {
         "projectName": "chromium",
+        "title": "FindPerson empty results recover to a new selection",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "FindPerson HTTP 500 replaces stale results with the empty contract",
+        "feature": "find-person",
+        "file": "tests/browser/find-person/person.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "a default lookup and explicitly identified instances keep input and description ids unique",
         "feature": "find-person",
         "file": "tests/browser/find-person/person.spec.mjs"
@@ -2975,6 +2987,12 @@
       {
         "projectName": "chromium",
         "title": "judicial lookup clears the selected control with the keyboard and retains selection history",
+        "feature": "hearing-lookups",
+        "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
         "feature": "hearing-lookups",
         "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
       }

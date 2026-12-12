@@ -21198,24 +21198,49 @@
                   "file": "tests/browser/find-person/person.spec.mjs"
                 }
               ],
-              "status": "partial",
-              "note": "The rendered Core gallery proves an empty response leaves typed text and no selection, then its parent-form fixture supplies validation and the component renders the error and aria-invalid state. Consumer form wiring is not proven by this gallery."
+              "status": "mapped",
+              "note": "The rendered Core gallery proves the empty-result option, Escape dismissal, retained input, no selection history, no pre-submit error and parent-supplied validation after submit. Real consumer form wiring remains a separate adoption gate."
             },
             {
               "sourceScenario": "FindPerson empty results recover to a new selection",
               "coreIds": [
-                "an empty lookup clears previous results and a later input still works"
+                "an empty lookup clears previous results and a later input still works",
+                {
+                  "projectName": "chromium",
+                  "title": "FindPerson empty results recover to a new selection",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
               ],
               "status": "mapped",
-              "note": "The native component contract proves a successful empty response clears old options and a later successful response restores options. It does not assert rendered validation or selection emission."
+              "note": "The browser route returns Taylor, an empty response and Morgan through the real Core FindAPersonService; it asserts each exact request payload, stale-option removal, recovery, keyboard selection and emitted selection history."
+            },
+            {
+              "sourceScenario": "SearchJudicials selects the visible result with a pointer action and records the exact model",
+              "coreIds": [
+                {
+                  "projectName": "chromium",
+                  "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
+                  "feature": "hearing-lookups",
+                  "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+                }
+              ],
+              "status": "mapped",
+              "note": "The browser route returns a pinned judicial model through the real Core service; a user pointer action selects it and the parent control and output history retain the exact object."
             },
             {
               "sourceScenario": "FindPerson HTTP 500 replaces stale results with the empty contract",
               "coreIds": [
-                "a failed lookup clears results and a later input still works"
+                "a failed lookup clears results and a later input still works",
+                {
+                  "projectName": "chromium",
+                  "title": "FindPerson HTTP 500 replaces stale results with the empty contract",
+                  "feature": "find-person",
+                  "file": "tests/browser/find-person/person.spec.mjs"
+                }
               ],
-              "status": "partial",
-              "note": "The Core native test now starts with a prior result, errors the next request observable and proves stale options clear before later recovery. It does not prove HTTP 500-to-error transport or rendered consumer behavior."
+              "status": "mapped",
+              "note": "The browser route returns Taylor through the real Core HttpClient service, then returns HTTP 500 for Nobody and verifies that the rendered list contains no stale or replacement option. Consumer endpoint/interceptor wiring remains an adoption gate."
             },
             {
               "sourceScenario": "SearchJudicials does not query or show suggestions below the minimum search length",
@@ -21239,6 +21264,33 @@
           }
         },
         {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindPerson empty results recover to a new selection",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
+            "feature": "hearing-lookups",
+            "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "FindPerson HTTP 500 replaces stale results with the empty contract",
+            "feature": "find-person",
+            "file": "tests/browser/find-person/person.spec.mjs"
+          }
+        },
+        {
           "lane": "unit",
           "id": "an empty lookup clears previous results and a later input still works"
         },
@@ -21256,7 +21308,7 @@
         "@hmcts/rpx-xui-core-lib/ui/search-judicials"
       ],
       "disposition": "reuse",
-      "rationale": "Core has a rendered fixture for empty-search validation plus native successful-empty and observable-error-after-stale-result transitions and the no-request short-query guard. The parent-form fixture does not prove real consumer wiring, and the HTTP 500 source case remains partial component evidence.",
+      "rationale": "Core maps all five pinned scenarios with browser-level parent validation, real-service HTTP empty/recovery and HTTP 500 behavior, pointer selection of the exact judicial model, and the native short-query no-request guard. The test-host routes and parent form prove Core behavior only; consumer configuration, routing and human acceptance remain separate gates.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/search.negative.spec.ts",
         "tests/find-person-component/stale.test.mjs",
@@ -21270,9 +21322,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Consumer parent-form wiring and pointer-based selection are not established by the Core gallery.",
-        "The Core native test errors a component request after a previously loaded result; HTTP 500-to-error mapping and rendered consumer behavior remain unproven.",
-        "One of five source cases remains unmapped (pointer-based selection); real consumer integration and human acceptance remain open."
+        "Real consumer parent-form and endpoint/interceptor wiring, consumer integration and human acceptance remain open."
       ]
     },
     {
