@@ -27709,15 +27709,19 @@
             },
             {
               "sourceScenario": "should substitute with empty value if page form field is matched and has null value",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+              ],
+              "status": "mapped",
+              "note": "Core directly proves a matched null value resolves empty alongside matched empty, unmatched, object and valid fields."
             },
             {
               "sourceScenario": "should substitute with empty value if page form field is matched and has empty value",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+              ],
+              "status": "mapped",
+              "note": "Core directly proves a matched empty string resolves empty alongside matched null, unmatched, object and valid fields."
             },
             {
               "sourceScenario": "should substitute with value if page form field is matched and has value",
@@ -27730,28 +27734,34 @@
             {
               "sourceScenario": "should substitute with multiple values multiple times if page form field is matched and has value",
               "coreIds": [
-                "Placeholder migration contract substitutes repeated values while leaving self-references empty"
+                "Placeholder migration contract substitutes several distinct fields more than once in source order"
               ],
               "status": "mapped",
-              "note": "Core uses the same value for repeated placeholders."
+              "note": "The exact two-field template proves distinct values resolve repeatedly in source order."
             },
             {
               "sourceScenario": "should only substitute with the values that are matched from page form fields",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+              ],
+              "status": "mapped",
+              "note": "The fixture distinguishes null and unmatched keys, a non-leaf object, and a valid document value."
             },
             {
               "sourceScenario": "should not substitute fields ids with special characters but _",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not resolve placeholder IDs containing unsupported special characters"
+              ],
+              "status": "mapped",
+              "note": "The exact placeholder IDs prove underscore is accepted while percent, question mark and dollar forms resolve empty."
             },
             {
               "sourceScenario": "should not substitute nested fields",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract clears nested placeholders while resolving their valid neighboring placeholder"
+              ],
+              "status": "mapped",
+              "note": "The exact nested-token template proves malformed nested placeholders clear while adjacent valid placeholders resolve."
             },
             {
               "sourceScenario": "should not substitute if value of a field to substitute refers itself",
@@ -27763,89 +27773,115 @@
             },
             {
               "sourceScenario": "should not substitute if placeholder is missing characters",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract preserves an incomplete placeholder and resolves a complete neighboring placeholder"
+              ],
+              "status": "mapped",
+              "note": "The exact malformed template preserves its incomplete token while resolving the complete neighboring token."
             },
             {
               "sourceScenario": "should substitute fields with multi select values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes multi-select codes with their display labels"
+              ],
+              "status": "mapped",
+              "note": "The exact code and -LABEL arrays produce the source display-label list."
             },
             {
               "sourceScenario": "should substitute complex nested field with simple type leaf value",
               "coreIds": [
-                "Placeholder migration contract allows one finite dotted lookup on a wide form"
+                "Placeholder migration contract resolves nested complex leaf values and leaves non-leaf values empty"
               ],
-              "status": "partial",
-              "note": "A dotted scalar resolves from a nested form value. The pinned complex fixture has a different depth and path."
+              "status": "mapped",
+              "note": "The exact nested fixture resolves scalar leaves and returns empty for the intermediate object."
             },
             {
               "sourceScenario": "should substitute if complex nested field refers existent field",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not resolve complex objects or incomplete dotted paths as leaf values"
+              ],
+              "status": "mapped",
+              "note": "The exact dotted-path matrix leaves object values and incomplete paths empty while resolving the complete leaf."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items (source line 148)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract resolves each nested complex collection row in order"
+              ],
+              "status": "mapped",
+              "note": "The exact topComplex.collection fixture renders all three rows in source order."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items with null values (source line 168)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract keeps null nested collection leaves empty without dropping the other row values"
+              ],
+              "status": "mapped",
+              "note": "The exact topComplex.collection fixture preserves row order and leaves the absent nested value empty."
             },
             {
               "sourceScenario": "should not resolve placeholders that do not point to a leaf value (source line 188)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not substitute nested collection placeholders that stop before a leaf"
+              ],
+              "status": "mapped",
+              "note": "The exact nested collection paths stop before a leaf and resolve empty."
             },
             {
               "sourceScenario": "should substitute fields with text collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes simple text and number collection values"
+              ],
+              "status": "mapped",
+              "note": "The source text-collection and number-collection fixtures are both exercised directly."
             },
             {
               "sourceScenario": "should substitute fields with number collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract substitutes simple text and number collection values"
+              ],
+              "status": "mapped",
+              "note": "The source text-collection and number-collection fixtures are both exercised directly."
             },
             {
               "sourceScenario": "should not substitute fields with complex collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract leaves complex and nested collection values empty while resolving simple siblings"
+              ],
+              "status": "mapped",
+              "note": "Complex-object collection values resolve empty while a simple sibling remains."
             },
             {
               "sourceScenario": "should not substitute fields with collection of collection values",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract leaves complex and nested collection values empty while resolving simple siblings"
+              ],
+              "status": "mapped",
+              "note": "Nested collection values resolve empty while a simple sibling remains."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items (source line 247)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract resolves direct collection-of-complex leaves in row order"
+              ],
+              "status": "mapped",
+              "note": "The exact root collection fixture renders all three complex rows in source order."
             },
             {
               "sourceScenario": "should iterate collection items when resolving placeholders referring to collection items with null values (source line 264)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract preserves empty direct collection leaves while keeping populated siblings"
+              ],
+              "status": "mapped",
+              "note": "The exact root collection fixture preserves rows and leaves the missing nested value empty."
             },
             {
               "sourceScenario": "should not resolve placeholders that do not point to a leaf value (source line 281)",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Placeholder migration contract does not resolve direct collection paths that end before a leaf value"
+              ],
+              "status": "mapped",
+              "note": "The exact root collection paths stop before a leaf and resolve empty."
             }
           ]
         },
@@ -28614,6 +28650,70 @@
         {
           "lane": "editorUnit",
           "id": "Complex field form binding keeps the complex title when the table has no child rows and builds its dummy path from the id prefix"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes matched null, empty, unmatched and object fields as empty values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes several distinct fields more than once in source order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not resolve placeholder IDs containing unsupported special characters"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract clears nested placeholders while resolving their valid neighboring placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract preserves an incomplete placeholder and resolves a complete neighboring placeholder"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes multi-select codes with their display labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract resolves nested complex leaf values and leaves non-leaf values empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not resolve complex objects or incomplete dotted paths as leaf values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract resolves each nested complex collection row in order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract keeps null nested collection leaves empty without dropping the other row values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not substitute nested collection placeholders that stop before a leaf"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract substitutes simple text and number collection values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract leaves complex and nested collection values empty while resolving simple siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract resolves direct collection-of-complex leaves in row order"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract preserves empty direct collection leaves while keeping populated siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Placeholder migration contract does not resolve direct collection paths that end before a leaf value"
         }
       ],
       "entryPoints": [
@@ -39077,45 +39177,57 @@
           "caseMappings": [
             {
               "sourceScenario": "should create component",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract renders service-provided linked cases after loading their details"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted Core component renders its heading and hydrated linked-case rows from the service-provided list."
             },
             {
               "sourceScenario": "should next button emit linked cases state",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The rendered host clicks Next with and without a selection and asserts the emitted blocked and advancing states."
             },
             {
               "sourceScenario": "should getLinkedCases populate linked cases",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract renders service-provided linked cases after loading their details"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component loads details for service-provided links, enriches both records, and renders their labels."
             },
             {
               "sourceScenario": "should getLinkedCases populate linked cases if there is challenged access cases",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component resolves the challenged-access id fallback, normalizes caseReference, and renders the linked case."
             },
             {
               "sourceScenario": "should fetch linked cases from case service when service is empty",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract hydrates and renders linked cases from the CaseLink field when service state is empty"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component selects the exact CaseLink field among sibling fields, fetches its linked details, updates service state, and renders the rows."
             },
             {
               "sourceScenario": "should update the unlink property of linked case with correct value",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract selects and clears the intended unlink case by its label or keyboard"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "Rendered user-level checkbox and keyboard interactions update only the selected linked case and the unlink selection."
             },
             {
               "sourceScenario": "should call onNext method when next is called",
@@ -39146,17 +39258,21 @@
             },
             {
               "sourceScenario": "should not set the journeyPageNumber if the linkedCasePage is not less than the journeyPageNumber",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The real component and MultipageComponentStateService clamp a later restored page but retain an earlier page."
             },
             {
               "sourceScenario": "should fetch and update linked case information",
-              "coreIds": [],
+              "coreIds": [
+                "Unlink case migration contract renders service-provided linked cases after loading their details"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "The mounted component fetches details for each existing linked case, enriches the list, and stores the updated records on LinkedCasesService."
             }
           ]
         },
@@ -39436,6 +39552,30 @@
         {
           "lane": "editorUnit",
           "id": "Linked-case validators migration contract accepts the exact reference length and finds a selected option in a nested FormArray"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract requires an unlink selection before continuing and clears the error after selecting a case"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract selects and clears the intended unlink case by its label or keyboard"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract clamps a restored journey page to the unlink page only when the saved page is later"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract renders service-provided linked cases after loading their details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract hydrates and renders linked cases from the CaseLink field when service state is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases"
         }
       ],
       "entryPoints": [
@@ -39457,6 +39597,7 @@
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/linked-cases/utils/validators.utils.spec.ts",
         "tests/editor/linked-cases-host.ts",
         "tests/editor/runner.spec.mjs",
+        "tests/editor/unlink-identifiers.spec.ts",
         "tests/contracts.json",
         "tests/editor/required-specs.json"
       ],
