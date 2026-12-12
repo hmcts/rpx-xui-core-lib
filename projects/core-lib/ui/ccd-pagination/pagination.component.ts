@@ -33,7 +33,7 @@ export class PaginationComponent {
     return this.pDirectionLinks;
   }
 
-  public set directionLinks(value: boolean) {
+  public set directionLinks(value: string | boolean) {
     this.pDirectionLinks = coerceToBoolean(value);
   }
 
@@ -42,7 +42,7 @@ export class PaginationComponent {
     return this.pAutoHide;
   }
 
-  public set autoHide(value: boolean) {
+  public set autoHide(value: string | boolean) {
     this.pAutoHide = coerceToBoolean(value);
   }
 
@@ -51,7 +51,7 @@ export class PaginationComponent {
     return this.pResponsive;
   }
 
-  public set responsive(value: boolean) {
+  public set responsive(value: string | boolean) {
     this.pResponsive = coerceToBoolean(value);
   }
 }

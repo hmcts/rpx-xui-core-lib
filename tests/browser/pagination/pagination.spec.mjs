@@ -1,4 +1,112 @@
 import { test, expect } from '@playwright/test';
+import { pageLinkLabels } from './contract-helpers.mjs';
+
+test('CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes', async ({ page }) => {
+  await page.goto('/pagination?toolkitSource=true');
+
+  const simple = page.getByRole('navigation', { name: 'Toolkit simple page controls' });
+  await expect(await pageLinkLabels(simple)).toEqual(['1', '2', '3', '4']);
+
+  const comma = page.getByRole('navigation', { name: 'Toolkit comma page controls' });
+  await expect(await pageLinkLabels(comma)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '1,000']);
+  const german = page.getByRole('navigation', { name: 'Toolkit German page controls' });
+  await expect(await pageLinkLabels(german)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '1.000']);
+
+  const edges = page.getByRole('navigation', { name: 'Toolkit end ellipsis controls' });
+  await expect(await pageLinkLabels(edges)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '10']);
+  await page.getByRole('button', { name: 'Set final edge page' }).click();
+  await expect(await pageLinkLabels(edges)).toEqual(['1', '...', '4', '5', '6', '7', '8', '9', '10']);
+  await page.getByRole('button', { name: 'Set first edge page' }).click();
+
+  const middle = page.getByRole('navigation', { name: 'Toolkit double ellipsis controls' });
+  await expect(await pageLinkLabels(middle)).toEqual(['1', '...', '48', '49', '50', '51', '52', '...', '100']);
+  await expect(middle.locator('ul.ngx-pagination > li.ellipsis')).toHaveCount(2);
+});
+
+test('CCD pagination tracks growing results and externally changed current pages', async ({ page }) => {
+  await page.goto('/pagination?toolkitSource=true');
+
+  const growing = page.getByRole('navigation', { name: 'Toolkit growing collection controls' });
+  await expect(await pageLinkLabels(growing)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '10']);
+  await page.getByRole('button', { name: 'Add one Toolkit item' }).click();
+  await expect(await pageLinkLabels(growing)).toEqual(['1', '2', '3', '4', '5', '6', '7', '...', '11']);
+
+  const current = page.getByRole('navigation', { name: 'Toolkit current page controls' });
+  await expect(current.locator('[aria-current="page"]')).toContainText('1');
+  await page.getByRole('button', { name: 'Set current page to number two' }).click();
+  await expect(page.getByTestId('toolkit-external-page')).toHaveText('2');
+  await expect(current.locator('[aria-current="page"]')).toContainText('2');
+  await page.getByRole('button', { name: 'Set current page to string two' }).click();
+  await expect(current.locator('[aria-current="page"]')).toContainText('2');
+});
+
+test('CCD pagination works before PaginatePipe and keeps multiple instances independent', async ({ page }) => {
+  await page.goto('/pagination?toolkitSource=true');
+
+  const beforePipe = page.getByRole('navigation', { name: 'Toolkit controls before pipe' });
+  await beforePipe.locator('[aria-label="Page2"]').click();
+  await expect(page.getByTestId('toolkit-before-pipe-page')).toHaveText('2');
+  await expect(beforePipe.locator('[aria-current="page"]')).toContainText('2');
+
+  const first = page.getByRole('navigation', { name: 'Toolkit first independent controls' });
+  const second = page.getByRole('navigation', { name: 'Toolkit second independent controls' });
+  await first.locator('[aria-label="Page2"]').click();
+  await expect(page.getByTestId('toolkit-first-independent-page')).toHaveText('2');
+  await expect(page.getByTestId('toolkit-second-independent-page')).toHaveText('1');
+  await expect(first.locator('[aria-current="page"]')).toContainText('2');
+  await expect(second.locator('[aria-current="page"]')).toContainText('1');
+  await second.locator('[aria-label="Page2"]').click();
+  await expect(page.getByTestId('toolkit-second-independent-page')).toHaveText('2');
+});
+
+test('CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state', async ({ page }) => {
+  await page.goto('/pagination?toolkitSource=true');
+  const section = page.getByRole('region', { name: 'Toolkit boolean pagination controls' });
+
+  const autoDefault = section.getByRole('navigation', { name: 'Toolkit auto-hide default' });
+  const autoLiteral = section.getByRole('navigation', { name: 'Toolkit auto-hide literal false' });
+  const autoState = section.getByRole('navigation', { name: 'Toolkit auto-hide state' });
+  await expect(autoDefault.getByRole('list')).toBeVisible();
+  await expect(autoDefault.locator('.pagination-previous')).toHaveClass(/disabled/);
+  await expect(autoDefault.locator('.pagination-next')).toHaveCount(1);
+  await expect(autoLiteral.getByRole('list')).toBeVisible();
+  await expect(autoState.getByRole('list')).toBeVisible();
+  await section.getByRole('button', { name: 'Toggle Toolkit auto-hide' }).click();
+  await expect(autoState.getByRole('list')).toHaveCount(0);
+  await section.getByRole('button', { name: 'Toggle Toolkit auto-hide' }).click();
+  await expect(autoState.getByRole('list')).toBeVisible();
+
+  const directionDefault = section.getByRole('navigation', { name: 'Toolkit direction default' });
+  const directionLiteral = section.getByRole('navigation', { name: 'Toolkit direction literal false' });
+  const responsiveLiteral = section.getByRole('navigation', { name: 'Toolkit responsive literal true' });
+  await expect(directionDefault.locator('.pagination-previous')).toHaveCount(1);
+  await expect(directionDefault.locator('.pagination-next')).toHaveCount(1);
+  await expect(directionLiteral.locator('.pagination-previous, .pagination-next')).toHaveCount(0);
+  await expect(responsiveLiteral.getByRole('list')).toHaveClass(/responsive/);
+});
+
+test('CCD pagination places custom labels and screen-reader names in Toolkit locations', async ({ page }) => {
+  await page.goto('/pagination?toolkitSource=true');
+  const navigation = page.getByRole('navigation', { name: 'Toolkit label navigation' });
+  const list = navigation.getByRole('list');
+
+  await expect(list).toHaveAccessibleName('Toolkit page list');
+  await expect(navigation.locator('.pagination-previous > span')).toContainText('Back record');
+  const nextAtStart = navigation.locator('.pagination-next > a');
+  await expect(nextAtStart).toContainText('Forward record');
+  await expect(nextAtStart).toHaveAttribute('aria-label', 'Next page');
+  const secondPage = navigation.locator('[aria-label="Page2"]');
+  await expect(secondPage).toContainText('record 2');
+
+  await secondPage.click();
+  const previousAtPageTwo = navigation.locator('.pagination-previous > a');
+  await expect(previousAtPageTwo).toContainText('Back record');
+  await expect(previousAtPageTwo).toHaveAttribute('aria-label', 'Previous page');
+  await expect(navigation.locator('[aria-current="page"]')).toContainText('Current Toolkit page 2');
+
+  await page.getByRole('button', { name: 'Set final custom label page' }).click();
+  await expect(navigation.locator('.pagination-next > span')).toContainText('Forward record');
+});
 
 test('CCD pagination shows the Toolkit labels and moves pages with the keyboard', async ({ page }) => {
   await page.goto('/pagination');

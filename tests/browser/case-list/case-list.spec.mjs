@@ -49,6 +49,48 @@ test('case list renders Toolkit en-GB dates and null fallbacks', async ({ page }
   await expect(formattedDateRow.getByRole('cell').nth(1)).toHaveText('14 Dec 2019 at 4:19 pm');
 });
 
+test('case list renders the pinned eight-column Toolkit fixture with first-column selection', async ({ page }) => {
+  await page.goto('/case-list');
+  const selectable = page.getByRole('table', { name: 'Toolkit source cases', exact: true });
+  const readonly = page.getByRole('table', { name: 'Toolkit source cases without selection', exact: true });
+  const expectedHeaders = [
+    'Case created date',
+    'Case due date',
+    'Case reference',
+    'Pet. First name',
+    'Pet. Last name',
+    'Resp. First name',
+    'Resp. Last name',
+    'Solicitor reference',
+  ];
+
+  await expect(selectable.getByRole('row')).toHaveCount(3);
+  await expect(selectable.locator('thead tr').locator('> *')).toHaveCount(9);
+  await expect(selectable.getByRole('columnheader')).toHaveText(expectedHeaders);
+  const firstSelectableRow = selectable.getByRole('row').nth(1);
+  const secondSelectableRow = selectable.getByRole('row').nth(2);
+  await expect(firstSelectableRow.locator('> *')).toHaveCount(9);
+  const selectCase = firstSelectableRow.getByRole('checkbox', { name: 'Select case d2e373c6-4e6a-4a01-88b1-983b4a6bdbd7' });
+  const unselectedCase = secondSelectableRow.getByRole('checkbox', { name: 'Select case 5f5f0779-a71f-49c7-991b-fb2bedd41a94' });
+  await expect(selectCase).toBeVisible();
+  await expect(selectCase).toBeChecked();
+  await expect(unselectedCase).not.toBeChecked();
+  await expect(firstSelectableRow.getByRole('cell').nth(1)).toHaveText('-');
+  await expect(firstSelectableRow.getByRole('cell').nth(2)).toHaveText('18 Apr 2021');
+  await expect(firstSelectableRow.getByRole('cell').nth(3)).toHaveText('d2e373c6-4e6a-4a01-88b1-983b4a6bdbd7');
+  await selectCase.uncheck();
+  await expect(selectCase).not.toBeChecked();
+  await expect(page.getByTestId('toolkit-selected-count')).toHaveText('0');
+  await selectCase.check();
+  await expect(selectCase).toBeChecked();
+  await expect(page.getByTestId('toolkit-selected-count')).toHaveText('1');
+
+  await expect(readonly.getByRole('row')).toHaveCount(3);
+  await expect(readonly.getByRole('columnheader')).toHaveText(expectedHeaders);
+  await expect(readonly.getByRole('checkbox')).toHaveCount(0);
+  await expect(readonly.getByRole('row').nth(1).getByRole('cell')).toHaveCount(8);
+});
+
 test('case list emits the page selection and displays the requested page', async ({ page }) => {
   await page.goto('/case-list');
   const table = page.getByRole('table', { name: 'Primary cases' });
@@ -61,7 +103,7 @@ test('case list emits the page selection and displays the requested page', async
 
 test('case list preserves legacy checkbox selectors and namespaces IDs across instances', async ({ page }) => {
   await page.goto('/case-list');
-  await expect(page.getByRole('checkbox', { name: 'Select all cases in this list' })).toHaveCount(4);
+  await expect(page.getByRole('checkbox', { name: 'Select all cases in this list' })).toHaveCount(5);
   await expect(page.getByRole('checkbox', { name: 'Select case case-2001' })).toBeVisible();
   await expect(page.locator('#select-case-1001')).toHaveCount(1);
   await expect(page.locator('#select-all')).toHaveCount(1);

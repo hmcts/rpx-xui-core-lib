@@ -787,7 +787,7 @@ addedBrowserJourneys.push('selected case removal can be cancelled and reflected 
 addedBrowserJourneys.push('user details shows roles and emits a suspend action', 'user details renders every configured permission and warning', 'user details shows edit and help links independently', 'details show only granted permissions and respect action visibility inputs', 'pending user hides permissions and emits a reinvite action', 'pending invitation explains resend restrictions and hides permissions', 'repeated native suspend actions emit only the newly selected user in order', 'recreated suspend action emits the current user once on Space', 'repeated native reinvite actions emit once each without suspending a user', 'user details actions work from the keyboard and pass an axe scan');
 addedBrowserJourneys.push('users without a route can be selected with the keyboard', 'users with a route retain a navigable link and emit selection');
 addedBrowserJourneys.push('user list pages through users and emits the chosen user', 'user list pages to the fifty-first user with exact bounds', 'pagination can be operated with the keyboard', 'user list and pagination have no automated accessibility violations');
-addedBrowserJourneys.push('CCD pagination shows the Toolkit labels and moves pages with the keyboard', 'CCD pagination corrects the current page when the result set shrinks', 'CCD pagination only hides one-page controls when autoHide is enabled', 'CCD pagination has no automated accessibility violations');
+addedBrowserJourneys.push('CCD pagination shows the Toolkit labels and moves pages with the keyboard', 'CCD pagination corrects the current page when the result set shrinks', 'CCD pagination only hides one-page controls when autoHide is enabled', 'CCD pagination has no automated accessibility violations', 'CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes', 'CCD pagination tracks growing results and externally changed current pages', 'CCD pagination works before PaginatePipe and keeps multiple instances independent', 'CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state', 'CCD pagination places custom labels and screen-reader names in Toolkit locations');
 addedBrowserJourneys.push('generic pagination preserves null events and exposes keyboard-operable page actions', 'HMCTS paginator is independently usable and keeps separate list state', 'pagination entries have no automated accessibility violations');
 addedBrowserJourneys.push(
   'address lookup uses the external endpoint and writes the selected public model',
@@ -805,6 +805,7 @@ addedBrowserJourneys.push(
   'case list preserves legacy checkbox selectors and namespaces IDs across instances',
   'case identifiers stay local when translating accessible selection labels',
   'case selection and select-all remain independent between list instances',
+  'case list renders the pinned eight-column Toolkit fixture with first-column selection',
   'case list renders Toolkit en-GB dates and null fallbacks',
 );
 addedBrowserJourneys.push('page wrapper renders its translated shell and projected content', 'page wrapper omits unset shell elements and passes a scoped accessibility scan');

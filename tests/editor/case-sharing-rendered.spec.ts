@@ -10,7 +10,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { SharedCase, UserDetails } from '@hmcts/rpx-xui-core-lib/case/sharing';
-import { SelectedCaseModule } from '@hmcts/rpx-xui-core-lib/case/selected-case';
+import { SelectedCaseComponent, SelectedCaseModule } from '@hmcts/rpx-xui-core-lib/case/selected-case';
 import { ShareCaseModule, ShareCaseComponent, ShareCaseConfirmComponent, UserSelectComponent } from '@hmcts/rpx-xui-core-lib/case/share-case';
 import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 
@@ -22,7 +22,7 @@ import { RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
       [shareCases$]="cases$"
       [users]="users"
       [showRemoveUsers]="showRemoveUsers"
-      [removeUserFromCaseToggleOn]="true"
+      [removeUserFromCaseToggleOn]="removeUserFromCaseToggleOn"
       [confirmLink]="'/confirm'"
       [cancelLink]="'/cancel'"
       (synchronizeStore)="synchronize($event)"
@@ -35,6 +35,7 @@ class ShareCaseHostComponent {
   public cases$ = new BehaviorSubject<SharedCase[]>([]);
   public users: UserDetails[] = [];
   public showRemoveUsers = false;
+  public removeUserFromCaseToggleOn = true;
   public unselected: SharedCase[] = [];
   public synchronizations: SharedCase[][] = [];
 
@@ -87,11 +88,17 @@ describe('case sharing rendered components', () => {
     document.title = originalTitle;
   });
 
-  async function mount(cases: SharedCase[], users: UserDetails[] = [], showRemoveUsers = false): Promise<ShareCaseHostComponent> {
+  async function mount(
+    cases: SharedCase[],
+    users: UserDetails[] = [],
+    showRemoveUsers = false,
+    removeUserFromCaseToggleOn = true
+  ): Promise<ShareCaseHostComponent> {
     fixture = TestBed.createComponent(ShareCaseHostComponent);
     fixture.componentInstance.cases$.next(cases);
     fixture.componentInstance.users = users;
     fixture.componentInstance.showRemoveUsers = showRemoveUsers;
+    fixture.componentInstance.removeUserFromCaseToggleOn = removeUserFromCaseToggleOn;
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -198,6 +205,50 @@ describe('case sharing rendered components', () => {
     await userEvent.click(fixture.nativeElement.querySelector('#share-btn-continue') as HTMLButtonElement);
     await settle();
     expect(navigate).toHaveBeenCalledWith(['/confirm']);
+  });
+
+  it('respects the removal toggle for an assigned user while preserving access details', async () => {
+    const existing = user('existing', 'Alex');
+    await mount([sharedCase('case-toggle-off', [existing])], [], false, false);
+
+    const row = fixture.nativeElement.querySelector('#share-user-full-name-0-case-toggle-off')?.closest('tr') as HTMLTableRowElement;
+    expect(row.textContent).toContain('Alex User');
+    expect(row.textContent).toContain('existing@example.test');
+    expect(row.querySelectorAll('a')).toHaveLength(0);
+    expect(fixture.nativeElement.querySelector('#share-access-info-has-users-case-toggle-off')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-access-info-no-user-case-toggle-off')).toBeNull();
+  });
+
+  it('cancels a pending share from its rendered case row', async () => {
+    const pending = user('pending', 'Bobby');
+    const host = await mount([{
+      ...sharedCase('case-pending-share'),
+      pendingShares: [pending]
+    }]);
+
+    const row = fixture.nativeElement.querySelector('#share-user-full-name-pendingShares-0-case-pending-share')?.closest('tr') as HTMLTableRowElement;
+    expect(row.textContent).toContain('Bobby User');
+    expect(row.textContent).toContain('To be added');
+    const cancel = Array.from(row.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>)
+      .find(anchor => anchor.textContent?.includes('Cancel')) as HTMLAnchorElement;
+    expect(cancel).toBeTruthy();
+    expect(cancel.textContent?.replace(/\s+/g, ' ').trim()).toBe('Cancel adding Bobby User to case');
+
+    await userEvent.click(cancel);
+    await settle();
+
+    expect(host.synchronizations).toHaveLength(1);
+    expect(host.synchronizations[0][0].pendingShares).toEqual([]);
+    expect(fixture.nativeElement.querySelector('#share-access-info-no-user-case-pending-share')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#share-name-heading-case-pending-share')).toBeNull();
+  });
+
+  it('tracks selected-case users by their IDAM identity', async () => {
+    const existing = user('idam-user-123', 'Alex');
+    await mount([sharedCase('case-track-user', [existing])]);
+
+    const selectedCase = fixture.debugElement.query(By.directive(SelectedCaseComponent)).componentInstance as SelectedCaseComponent;
+    expect(selectedCase.trackByUserId(existing)).toBe('idam-user-123');
   });
 
   it('renders and removes a deselected case through the host state contract', async () => {

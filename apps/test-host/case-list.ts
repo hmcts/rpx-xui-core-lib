@@ -11,6 +11,18 @@ interface CaseRow {
   created: string;
 }
 
+interface ToolkitCaseRow {
+  case_id: string;
+  caseCreatedDate: string | null;
+  caseDueDate: string;
+  caseRef: string;
+  petFirstName: string;
+  petLastName: string;
+  respFirstName: string;
+  respLastName: string;
+  sRef: string;
+}
+
 @Component({
   selector: 'core-test-host',
   imports: [CaseListModule],
@@ -30,6 +42,12 @@ interface CaseRow {
       (selection)="secondarySelected = $event"></ccd-case-list>
     <ccd-case-list [caption]="'Read-only cases'" [cases]="cases" [tableConfig]="tableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Toolkit date formats'" [cases]="formatCases" [tableConfig]="formatTableConfig"></ccd-case-list>
+    <ccd-case-list [caption]="'Toolkit source cases'" [cases]="toolkitCases" [tableConfig]="toolkitTableConfig"
+      [selectionEnabled]="true" [selectedCases]="toolkitSelected" idValue="toolkit-source"
+      (selection)="toolkitSelected = $event"></ccd-case-list>
+    <output data-testid="toolkit-selected-count">{{toolkitSelected.length}}</output>
+    <ccd-case-list [caption]="'Toolkit source cases without selection'" [cases]="toolkitCases"
+      [tableConfig]="toolkitTableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Empty cases'" [cases]="emptyCases" [tableConfig]="tableConfig"
       idValue="empty"
       [selectionEnabled]="true" [selectedCases]="emptySelected"
@@ -58,6 +76,30 @@ class CaseListGallery {
     { case_id: 'format-null', created: null, submittedAt: null, reference: 'NULL-DATES' },
     { case_id: 'format-values', created: '2021-04-17T12:00:00.000Z', submittedAt: '2019-12-14T16:19:29.379Z', reference: 'FORMATTED-DATES' },
   ];
+  readonly toolkitCases: ToolkitCaseRow[] = [
+    {
+      case_id: 'c111111',
+      caseCreatedDate: null,
+      caseDueDate: '2021-04-17T23:58:28.201Z',
+      caseRef: 'd2e373c6-4e6a-4a01-88b1-983b4a6bdbd7',
+      petFirstName: 'Vaughn',
+      petLastName: 'Nikolaus',
+      respFirstName: 'Nathen',
+      respLastName: 'Gusikowski',
+      sRef: 'a571547f-3e56-4905-aa57-d7870e18d1dd',
+    },
+    {
+      case_id: 'c222222',
+      caseCreatedDate: '2019-12-14T16:19:29.379Z',
+      caseDueDate: '2021-03-31T15:10:55.597Z',
+      caseRef: '5f5f0779-a71f-49c7-991b-fb2bedd41a94',
+      petFirstName: 'Tamara',
+      petLastName: 'Hodkiewicz',
+      respFirstName: 'Savannah',
+      respLastName: 'VonRueden',
+      sRef: '1160be3b-e7eb-4425-afc9-a8f42d0a000f',
+    },
+  ];
   readonly tableConfig: TableConfig = {
     idField: 'case_id',
     columnConfigs: [
@@ -74,9 +116,23 @@ class CaseListGallery {
       { header: 'Case reference', key: 'reference' },
     ],
   };
+  readonly toolkitTableConfig: TableConfig = {
+    idField: 'caseRef',
+    columnConfigs: [
+      { header: 'Case created date', key: 'caseCreatedDate', type: 'date' },
+      { header: 'Case due date', key: 'caseDueDate', type: 'date' },
+      { header: 'Case reference', key: 'caseRef' },
+      { header: 'Pet. First name', key: 'petFirstName' },
+      { header: 'Pet. Last name', key: 'petLastName' },
+      { header: 'Resp. First name', key: 'respFirstName' },
+      { header: 'Resp. Last name', key: 'respLastName' },
+      { header: 'Solicitor reference', key: 'sRef' },
+    ],
+  };
   page = 1;
   selected: CaseRow[] = [];
   secondarySelected: CaseRow[] = [];
+  toolkitSelected: ToolkitCaseRow[] = [this.toolkitCases[0]];
   emptySelected: CaseRow[] = [];
   undefinedSelected: CaseRow[] = [];
 }

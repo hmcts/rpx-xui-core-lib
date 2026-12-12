@@ -265,6 +265,11 @@ pagination|CCD pagination shows the Toolkit labels and moves pages with the keyb
 pagination|CCD pagination corrects the current page when the result set shrinks
 pagination|CCD pagination only hides one-page controls when autoHide is enabled
 pagination|CCD pagination has no automated accessibility violations
+pagination|CCD pagination mirrors Toolkit page windows, locale formatting and ellipsis classes
+pagination|CCD pagination tracks growing results and externally changed current pages
+pagination|CCD pagination works before PaginatePipe and keeps multiple instances independent
+pagination|CCD pagination preserves Toolkit boolean defaults, literal attributes and auto-hide state
+pagination|CCD pagination places custom labels and screen-reader names in Toolkit locations
 pagination|generic pagination preserves null events and exposes keyboard-operable page actions
 pagination|HMCTS paginator is independently usable and keeps separate list state
 pagination|pagination entries have no automated accessibility violations
@@ -299,6 +304,7 @@ hearing-lookups|duplicate exact judicial names stay visible without auto-selecti
 hearing-lookups|duplicate exact venue names stay visible without auto-selecting either venue
 hearing-lookups|venue filters selected, duplicate and nameless results, then recovers after empty results
 case-list|case list renders configured columns and selects a case once with the keyboard
+case-list|case list renders the pinned eight-column Toolkit fixture with first-column selection
 case-list|case list renders Toolkit en-GB dates and null fallbacks
 case-list|case list without selection renders its configured rows and no selection controls
 case-list|case list emits the page selection and displays the requested page
