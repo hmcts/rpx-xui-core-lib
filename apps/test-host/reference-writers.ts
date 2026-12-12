@@ -42,9 +42,9 @@ function personField(id: string, type: 'StaffUser' | 'JudicialUser', label: stri
   });
 }
 
-function addressField(): CaseField {
-  return Object.assign(new CaseField(), { id: 'home', label: 'Home address', display_context: 'OPTIONAL', value: null,
-    field_type: { id: 'AddressUK', type: 'Complex', complex_fields: [
+function addressField(id: 'home' | 'international', type: 'AddressUK' | 'AddressGlobalUK', label: string): CaseField {
+  return Object.assign(new CaseField(), { id, label, display_context: 'OPTIONAL', value: null,
+    field_type: { id: type, type: 'Complex', complex_fields: [
       textField('AddressLine1', 'Address line 1'), textField('AddressLine2', 'Address line 2'),
       textField('AddressLine3', 'Address line 3'), textField('PostTown', 'Town or city'),
       textField('County'), textField('PostCode', 'Postcode'), textField('Country')
@@ -67,6 +67,7 @@ class ReferenceWriterFixtures {
     emailId: 'judge@example.invalid', isJudge: 'Y', isMagistrate: 'N', isPanelMember: 'N', surname: 'Taylor', title: 'Judge'
   }];
   lastPostcode = '';
+  readonly requestedPostcodes: string[] = [];
 
   getSelectedJurisdiction() { return this.selectedJurisdiction; }
   getHmctsServiceDetailsByCaseType() { return of([{ service_code: 'AAA', ccd_service_name: 'Civil Service' }]); }
@@ -83,7 +84,8 @@ class ReferenceWriterFixtures {
   getMandatoryError() { return this.mandatoryAddress.asObservable(); }
   getAddressesForPostcode(postcode: string) {
     this.lastPostcode = postcode;
-    return of([Object.assign(new AddressModel(), {
+    this.requestedPostcodes.push(postcode);
+    return of(postcode === 'SW1A2AA' ? [] : [Object.assign(new AddressModel(), {
       AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom'
     })]);
   }
@@ -118,6 +120,8 @@ class ReferenceWriterFixtures {
         <h2 id="address-writer-heading">Address writer</h2>
         <ccd-field-write [caseField]="home" [caseFields]="fields" [formGroup]="form" idPrefix="reference_" />
         <output data-testid="reference-writer-postcode">{{ fixture.lastPostcode }}</output>
+        <output data-testid="reference-writer-requests">{{ fixture.requestedPostcodes | json }}</output>
+        <ccd-field-write [caseField]="international" [caseFields]="fields" [formGroup]="form" idPrefix="reference_international_" />
       </section>
       <button type="submit">Show submission</button>
     </form>
@@ -131,8 +135,9 @@ class ReferenceWritersGallery {
   readonly multi = dynamicField('choices', 'DynamicMultiSelectList', 'Restored checkboxes');
   readonly staff = personField('staff', 'StaffUser', 'Assigned staff');
   readonly judicial = personField('judicial', 'JudicialUser', 'Assigned judicial user');
-  readonly home = addressField();
-  readonly fields = [this.dropdown, this.radio, this.multi, this.staff, this.judicial, this.home, textField('safe')];
+  readonly home = addressField('home', 'AddressUK', 'Home address');
+  readonly international = addressField('international', 'AddressGlobalUK', 'International address');
+  readonly fields = [this.dropdown, this.radio, this.multi, this.staff, this.judicial, this.home, this.international, textField('safe')];
   readonly form = new FormGroup({ safe: new FormControl('Keep this note') });
   submission: object | null = null;
 

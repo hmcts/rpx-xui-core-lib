@@ -93,18 +93,71 @@ test('reference writers recover a judicial lookup error and submit both selected
 test('reference writers preserve manual and looked-up address values through the real complex child controls', async ({ page }) => {
   await openWriters(page);
   const address = page.getByRole('region', { name: 'Address writer', exact: true });
-  await address.getByRole('link', { name: "I can't enter a UK postcode", exact: true }).click();
-  await address.getByRole('textbox', { name: /^Address line 1/ }).fill('22 Manual Street');
-  await address.getByRole('textbox', { name: /^Town or city/ }).fill('Abertawe');
+  const home = address.locator('ccd-field-write').filter({ hasText: 'Home address' });
+  await home.getByRole('link', { name: "I can't enter a UK postcode", exact: true }).click();
+  await home.getByRole('textbox', { name: /^Address line 1/ }).fill('22 Manual Street');
+  await home.getByRole('textbox', { name: /^Town or city/ }).fill('Abertawe');
   await submit(page);
   await expect.poll(() => submission(page)).toMatchObject({ home: { AddressLine1: '22 Manual Street', PostTown: 'Abertawe' }, safe: 'Keep this note' });
-  await address.getByRole('textbox', { name: 'Enter a UK postcode', exact: true }).fill(' sw1a 1aa ');
-  await address.getByRole('button', { name: 'Find address', exact: true }).click();
-  await address.getByRole('combobox', { name: 'Select an address', exact: true }).selectOption({ label: '10 Test Street, Caerdydd' });
-  await expect(address.getByRole('textbox', { name: /^Address line 1/ })).toHaveValue('10 Test Street');
+  await home.getByRole('textbox', { name: 'Enter a UK postcode', exact: true }).fill(' sw1a 1aa ');
+  await home.getByRole('button', { name: 'Find address', exact: true }).click();
+  await home.getByRole('combobox', { name: 'Select an address', exact: true }).selectOption({ label: '10 Test Street, Caerdydd' });
+  await expect(home.getByRole('textbox', { name: /^Address line 1/ })).toHaveValue('10 Test Street');
   await expect(page.getByTestId('reference-writer-postcode')).toHaveText('SW1A1AA');
   await submit(page);
   await expect.poll(() => submission(page)).toMatchObject({
     home: { AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom' }, safe: 'Keep this note'
   });
+});
+
+
+test('reference writers submit UK and global addresses together through real complex child controls', async ({ page }) => {
+  await openWriters(page);
+  const address = page.getByRole('region', { name: 'Address writer', exact: true });
+  const ukWriter = address.locator('ccd-field-write').filter({ hasText: 'Home address' });
+  const globalWriter = address.locator('ccd-field-write').filter({ hasText: 'International address' });
+
+  await ukWriter.getByRole('textbox', { name: 'Enter a UK postcode', exact: true }).fill('SW1A 1AA');
+  await ukWriter.getByRole('button', { name: 'Find address', exact: true }).click();
+  await ukWriter.getByRole('combobox', { name: 'Select an address', exact: true }).selectOption({ label: '10 Test Street, Caerdydd' });
+  await globalWriter.getByRole('link', { name: "I can't enter a UK postcode", exact: true }).click();
+  await globalWriter.getByRole('textbox', { name: /^Address line 1/ }).fill('42 Global Road');
+  await globalWriter.getByRole('textbox', { name: /^Town or city/ }).fill('Paris');
+  await globalWriter.getByRole('textbox', { name: /^Country/ }).fill('France');
+  await submit(page);
+
+  await expect.poll(() => submission(page)).toMatchObject({
+    home: { AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom' },
+    international: { AddressLine1: '42 Global Road', PostTown: 'Paris', Country: 'France' },
+    safe: 'Keep this note'
+  });
+});
+
+test('reference writers recover from invalid and empty postcode searches before submitting a valid address', async ({ page }) => {
+  await openWriters(page);
+  const address = page.getByRole('region', { name: 'Address writer', exact: true });
+  const writer = address.locator('ccd-field-write').filter({ hasText: 'Home address' });
+  const postcode = writer.getByRole('textbox', { name: 'Enter a UK postcode', exact: true });
+  const lookup = writer.getByRole('button', { name: 'Find address', exact: true });
+
+  await lookup.click();
+  await expect(writer.getByText('Enter a Postcode', { exact: true })).toBeVisible();
+  await postcode.fill('!invalid!');
+  await lookup.click();
+  await expect(writer.getByText('Enter a valid Postcode', { exact: true })).toBeVisible();
+
+  await postcode.fill('SW1A 2AA');
+  await lookup.click();
+  await expect(writer.getByRole('combobox', { name: 'Select an address', exact: true })).toContainText('No address found');
+  await postcode.fill('SW1A 1AA');
+  await lookup.click();
+  await writer.getByRole('combobox', { name: 'Select an address', exact: true }).selectOption({ label: '10 Test Street, Caerdydd' });
+  await expect(writer.getByText('Enter a valid Postcode', { exact: true })).toBeHidden();
+  await submit(page);
+
+  await expect.poll(() => submission(page)).toMatchObject({
+    home: { AddressLine1: '10 Test Street', PostTown: 'Caerdydd', PostCode: 'SW1A 1AA', Country: 'United Kingdom' },
+    safe: 'Keep this note'
+  });
+  expect(JSON.parse(await page.getByTestId('reference-writer-requests').innerText())).toEqual(['SW1A2AA', 'SW1A1AA']);
 });

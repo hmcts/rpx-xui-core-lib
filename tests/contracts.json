@@ -3067,6 +3067,18 @@
         "title": "SearchJudicials selects the visible result with a pointer action and records the exact model",
         "feature": "hearing-lookups",
         "file": "tests/browser/hearing-lookups/hearing-lookups.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference writers submit UK and global addresses together through real complex child controls",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference writers recover from invalid and empty postcode searches before submitting a valid address",
+        "feature": "reference-writers",
+        "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
       }
     ]
   },

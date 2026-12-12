@@ -1193,6 +1193,8 @@ addedBrowserJourneys.push(
   'reference writers submit the replacement staff identity after real Material reselection',
   'reference writers recover a judicial lookup error and submit both selected identity fields',
   'reference writers preserve manual and looked-up address values through the real complex child controls',
+  'reference writers submit UK and global addresses together through real complex child controls',
+  'reference writers recover from invalid and empty postcode searches before submitting a valid address',
   'collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits',
   'collection editing adds and removes simple rows with unique input identities and exact submitted values',
   'collection permissions without create or delete access disable both actions',

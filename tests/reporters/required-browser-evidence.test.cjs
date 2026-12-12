@@ -403,6 +403,8 @@ reference-writers|reference writers restore formatted dynamic choices and submit
 reference-writers|reference writers submit the replacement staff identity after real Material reselection
 reference-writers|reference writers recover a judicial lookup error and submit both selected identity fields
 reference-writers|reference writers preserve manual and looked-up address values through the real complex child controls
+reference-writers|reference writers submit UK and global addresses together through real complex child controls
+reference-writers|reference writers recover from invalid and empty postcode searches before submitting a valid address
 collection-editor|collection editing cancels then confirms middle removal without losing surviving complex rows or sibling edits
 collection-editor|collection editing adds and removes simple rows with unique input identities and exact submitted values
 collection-editor|collection permissions without create or delete access disable both actions

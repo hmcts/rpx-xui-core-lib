@@ -34562,6 +34562,15 @@
                   }
                 },
                 {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "reference writers submit UK and global addresses together through real complex child controls",
+                    "feature": "reference-writers",
+                    "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                  }
+                },
+                {
                   "lane": "editorUnit",
                   "id": "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
                 },
@@ -34571,12 +34580,11 @@
                 }
               ],
               "coveredAssertions": [
-                "The Core browser writer exercises a rendered AddressUK child through manual entry and postcode lookup, and checks serialized case values.",
-                "The new Core rendered contract dispatches AddressGlobalUK through FieldWriteComponent and serializes AddressLine1, PostTown and Country without a postcode lookup."
+                "The Core rendered writer submits the UK postcode-selected address and a manually entered AddressGlobalUK in the same form, preserving both serialized values and an unrelated sibling."
               ],
               "unprovenAssertions": [
-                "The source combines both address variants in one page journey; Core splits them across the browser and TestBed host.",
-                "The source's exact shared address-document host configuration and route wiring are not reproduced in Core."
+                "Core uses a synthetic address lookup service and does not reproduce the Toolkit endpoint, consumer configuration, or exact shared address-document route wiring.",
+                "The Core rendered assertion does not verify the source's exact empty-string AddressLine2, AddressLine3, County, and PostCode values for AddressGlobalUK."
               ]
             },
             {
@@ -34743,13 +34751,22 @@
                     "feature": "reference-writers",
                     "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
                   }
+                },
+                {
+                  "lane": "browser",
+                  "id": {
+                    "projectName": "chromium",
+                    "title": "reference writers recover from invalid and empty postcode searches before submitting a valid address",
+                    "feature": "reference-writers",
+                    "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+                  }
                 }
               ],
               "coveredAssertions": [
-                "Core required coverage checks blank and malformed postcodes, empty-result non-selection, postcode lookup recovery, successful address selection and real AddressUK writer serialization."
+                "The rendered Core case-field writer rejects blank and malformed postcodes without a lookup, displays the empty-result state, then clears the error and submits a later selected address with its sibling preserved."
               ],
               "unprovenAssertions": [
-                "The Core browser address page is the UI address component; the malformed and valid case-writer behaviors use separate editor tests rather than reproducing this exact combined sequence with the Toolkit case field writer.",
+                "The rendered lookup uses a synthetic local service response rather than the Toolkit endpoint and consumer configuration.",
                 "The source has no scenario that cancels or aborts an address lookup. Core cancellation and stale-response protections are additional contracts, not source parity claims."
               ]
             }
@@ -34762,6 +34779,24 @@
           "id": {
             "projectName": "chromium",
             "title": "reference writers preserve manual and looked-up address values through the real complex child controls",
+            "feature": "reference-writers",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers submit UK and global addresses together through real complex child controls",
+            "feature": "reference-writers",
+            "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference writers recover from invalid and empty postcode searches before submitting a valid address",
             "feature": "reference-writers",
             "file": "tests/browser/reference-writers/reference-writers.spec.mjs"
           }
