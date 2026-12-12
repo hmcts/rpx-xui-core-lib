@@ -15,6 +15,10 @@ function fieldWithNullableType(type: string | null, id = 'AnID'): CaseField {
 
 describe('Search and editor field registry', () => {
   it('retains every scalar, complex, launcher and unsupported read and write constructor', async () => {
+    const collection = field('Collection', 'AnID');
+    Object.assign(collection.field_type, {
+      collection_field_type: { id: 'AnID', type: 'Collection' }
+    });
     const cases: [CaseField, Type<unknown>, Type<unknown>][] = [
       [field('Postcode'), palette.ReadTextFieldComponent, palette.WriteTextFieldComponent],
       [field('TextArea'), palette.ReadTextAreaFieldComponent, palette.WriteTextAreaFieldComponent],
@@ -36,7 +40,8 @@ describe('Search and editor field registry', () => {
       [field('Complex', 'Organisation'), palette.ReadOrganisationFieldComponent, palette.WriteOrganisationFieldComponent],
       [field('Complex', 'JudicialUser'), palette.ReadJudicialUserFieldComponent, palette.WriteJudicialUserFieldComponent],
       [field('Complex', 'StaffUser'), palette.ReadStaffUserFieldComponent, palette.WriteStaffUserFieldComponent],
-      [field('Collection'), palette.ReadCollectionFieldComponent, palette.WriteCollectionFieldComponent],
+      [field('Complex', 'AnID'), palette.ReadComplexFieldComponent, palette.WriteComplexFieldComponent],
+      [collection, palette.ReadCollectionFieldComponent, palette.WriteCollectionFieldComponent],
       [field('MultiSelectList'), palette.ReadMultiSelectListFieldComponent, palette.WriteMultiSelectListFieldComponent],
       [field('Document'), palette.ReadDocumentFieldComponent, palette.WriteDocumentFieldComponent],
       [field('FlagLauncher'), palette.ReadCaseFlagFieldComponent, palette.WriteCaseFlagFieldComponent],
@@ -47,6 +52,7 @@ describe('Search and editor field registry', () => {
       [field('Label'), palette.LabelFieldComponent, palette.LabelFieldComponent],
       [field('ComponentThatDoesNotExist'), palette.UnsupportedFieldComponent, palette.UnsupportedFieldComponent],
       [field('ComponentLauncher', '', '#ARGUMENT(READ,CaseFileView,UPDATE)'), palette.CaseFileViewFieldComponent, palette.CaseFileViewFieldComponent],
+      [field('ComponentLauncher', '', '#ARGUMENT(CaseFileView)'), palette.CaseFileViewFieldComponent, palette.CaseFileViewFieldComponent],
       [field('ComponentLauncher', '', '#ARGUMENT(READ,QueryManagement,UPDATE)'), palette.ReadQueryManagementFieldComponent, palette.ReadQueryManagementFieldComponent],
       [field('CasePaymentHistoryViewer'), palette.CasePaymentHistoryViewerFieldComponent, palette.CasePaymentHistoryViewerFieldComponent],
       [field('CaseHistoryViewer'), palette.CaseHistoryViewerFieldComponent, palette.CaseHistoryViewerFieldComponent],

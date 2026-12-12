@@ -249,6 +249,10 @@ user-details|repeated native reinvite actions emit once each without suspending 
 user-details|user details actions work from the keyboard and pass an axe scan
 user-list|users without a route can be selected with the keyboard
 user-list|users with a route retain a navigable link and emit selection
+user-list|selecting the first user navigates to and renders that user’s details
+user-list|selecting the fifty-first user navigates to and renders that user’s details
+user-list|user details route restores the selected record on direct entry
+user-list|changing the details route to an unknown user clears the previous record
 user-list|user list pages through users and emits the chosen user
 user-list|user list pages to the fifty-first user with exact bounds
 user-list|pagination can be operated with the keyboard

@@ -145,13 +145,51 @@ test('CommonLib user-management e2e crosswalk retains exact cases and owner-gate
   assert.equal(group?.disposition, 'redesign');
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
-  assert.ok(group?.gaps.some(gap => /51st user and navigating/.test(gap)));
+  assert.ok(!group?.gaps.some(gap => /51st user and navigating/.test(gap)));
   assert.ok(group?.gaps.some(gap => /permission\/action-visibility/.test(gap)));
   assert.ok(group?.core.some(ref => ref.id?.title === 'user list pages to the fifty-first user with exact bounds'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the fifty-first user navigates to and renders that user’s details'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the first user navigates to and renders that user’s details'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'user details route restores the selected record on direct entry'));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'changing the details route to an unknown user clears the previous record'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'selecting a user emits its exact record and navigates to its demo route'
+    && item.core.id.title === 'selecting the fifty-first user navigates to and renders that user’s details'
+    && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'selecting the first user updates the detail view and emits the selected record'
+    && item.core.id.title === 'selecting the first user navigates to and renders that user’s details'
+    && item.status === 'mapped'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'pending invitation explains resend restrictions and hides permissions'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native suspend actions emit only the newly selected user in order'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'recreated suspend action emits the current user once on Space'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'repeated native reinvite actions emit once each without suspending a user'));
+});
+
+test('CommonLib selected-case crosswalk binds pinned cases to eligibility and rendered action evidence', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts';
+  const group = ledger.groups.find(item => item.id === 'common-selected-case-scenario-parity');
+  const source = ledger.sources.common.testFiles.find(item => item.path === path);
+  const hash = '099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9';
+  const removal = 'selected case removal uses the requested case and IDAM identity and respects pending unshares';
+  const cancellation = 'selected case cancellation requires the matching IDAM user in that case pending changes';
+
+  assert.equal(source?.sourceSpecSha256, hash);
+  assert.deepEqual(source?.caseInventory, { active: 23, skipped: 0 });
+  assert.equal(group?.legacy[0]?.sourceSpecSha256, hash);
+  assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 23, skipped: 0 });
+  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === removal));
+  assert.ok(group?.core.some(item => item.lane === 'unit' && item.id === cancellation));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'a user with a pending unshare cannot be removed again'
+    && item.core.id === removal && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'canCancel permits cancellation for a pending share'
+    && item.core.id === cancellation && item.status === 'mapped'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'case removal is cancelled and the existing user remains available'
+    && item.core.id.title === 'selected case removal can be cancelled and reflected in confirmation'
+    && item.status === 'partial-subscenario'));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /23 active cases.*does not claim complete case-by-case parity/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Backend persistence, consumer wiring, and human acceptance remain open/i.test(gap)));
 });
 
 test('CommonLib Advanced Filter source cases map to exact required browser IDs with session work kept separate', () => {
@@ -1128,15 +1166,34 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     'Case flag priority migration contract keeps stable order within the active-PVP and non-PVP party groups',
     'Case flag priority migration contract preserves a single party when it has no flags',
     'Case flag priority migration contract preserves party order when multiple parties have no flags',
-    'Case flag priority migration contract sorts each party flags by date without changing party order'
+    'Case flag priority migration contract sorts each party flags by date without changing party order',
+    'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 47);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 47);
-  assert.equal(covered.filter(item => item.status === 'partial').length, 0);
+  assert.equal(covered.length, 52);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 51);
+  assert.equal(covered.filter(item => item.status === 'partial').length, 1);
   const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
   const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
+  const skippedCachedTitle = selectFlagTypeCases.find(item => item.sourceScenario ===
+    'should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently');
+  assert.equal(skippedCachedTitle?.status, 'partial');
+  assert.equal(skippedCachedTitle?.coreId,
+    'Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading');
+  const expectedRemainingSelectionMappings = [
+    ['should create component', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
+    ['should call super next method when errorMessages length is 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
+    ['should not call super next method when errorMessages length is not 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
+    ['should call super.previous when subJourneyIndex is less than or equal to 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
+    ['should not call super.previous when subJourneyIndex is greater than 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
+    ['should set the flagTypes property correctly', 'Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup'],
+    ['should set the cachedFlagType property correctly', 'Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page']
+  ];
+  for (const [sourceScenario, coreId] of expectedRemainingSelectionMappings) {
+    const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
+    assert.deepEqual([mapping?.status, mapping?.coreId], ['mapped', coreId], sourceScenario);
+  }
   const expectedSelectionMappings = [
     ['should set selected flag type if radio button selected for "Other"', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
     ['should set selected flag type if radio button selected but not for "Other"', 'Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags'],
@@ -1174,9 +1231,9 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 70);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 0);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 7);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 76);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 1);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 0);
   const pvpSource = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts';
   const pvpMappings = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === pvpSource);
   for (const [scenario, coreId] of [
@@ -2150,20 +2207,95 @@ test('Toolkit presentation batch pins all five source specs and links current Co
   assert.ok(group?.gaps.some(gap => /human acceptance/.test(gap)));
 });
 
-test('Toolkit palette registry crosswalk records only four pinned constructor scenarios', () => {
+test('Toolkit palette registry crosswalk maps every pinned constructor scenario', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts';
   const hash = '85f95c2facb1c8c174cf27e2694b0b8f9f1bfaaea580ba69f28c66ead1cb3779';
-  const id = 'Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments';
+  const ids = [
+    'Search and editor field registry retains every scalar, complex, launcher and unsupported read and write constructor',
+    'Search and editor field registry matches Toolkit palette source cases for null field types and exact launcher arguments'
+  ];
+  const focusedScenarios = new Set([
+    'should get UnsupportedField component class for unknown input',
+    'should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of "LinkedCases"',
+    'should get UnsupportedFieldComponent component class for ComponentLauncher field with unknown argument'
+  ]);
+  const sourceScenarios = [
+    'should get UnsupportedField component class for unknown input',
+    'should get ReadTextField component class for Text input',
+    'should get WriteTextField component class for Text input',
+    'should get ReadTextField component class for Postcode input',
+    'should get WriteTextField component class for Postcode input',
+    'should get ReadComplexField component class for ComplexType input',
+    'should get WriteComplexField component class for Complex input',
+    'should get ReadNumberField component class for Number input',
+    'should get WriteNumberField component class for Number input',
+    'should get ReadYesNoField component class for YesOrNo input',
+    'should get WriteYesNoField component class for Text input',
+    'should get ReadEmailField component class for Email input',
+    'should get WriteEmailField component class for Email input',
+    'should get ReadPhoneUKField component class for Phone UK input',
+    'should get WritePhoneUKField component class for Phone UK input',
+    'should get ReadDateField component class for Date input',
+    'should get WriteDateContainer component class for Date input',
+    'should get ReadDateTimeField component class for DateTime input',
+    'should get WriteDateTimeContainer component class for DateTime input',
+    'should get ReadFixedListField component class for FixedList input',
+    'should get WriteFixedListField component class for FixedList input',
+    'should get ReadMoneyGbpField component class for MoneyGBP input',
+    'should get WriteMoneyGbpField component class for MoneyGBP input',
+    'should get ReadCollectionField component class for Collection input',
+    'should get WriteCollectionField component class for Collection input',
+    'should get ReadTextAreaField component class for TextArea input',
+    'should get WriteTextAreaField component class for TextArea input',
+    'should get ReadRichTextAreaField component class for RichTextArea input',
+    'should get WriteRichTextAreaField component class for RichTextArea input',
+    'should get ReadMultiSelectListField component class for MultiSelectList input',
+    'should get WriteMultiSelectListField component class for MultiSelectList input',
+    'should get ReadDocumentField component class for Document input',
+    'should get WriteDocumentField component class for Document input',
+    'should get ReadComplexFieldComponent component class for Complex field with AddressUK complex type',
+    'should get WriteAddressFieldComponent component class for Complex field with AddressUK complex type',
+    'should get ReadComplexFieldComponent component class for Complex field with AddressGlobalUK complex type',
+    'should get WriteAddressFieldComponent component class for Complex field with AddressGlobalUK complex type',
+    'should get ReadOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type',
+    'should get WriteOrderSummaryFieldComponent component class for Complex field with OrderSummary complex type',
+    'should get ReadCaseLinkFieldComponent component class for Complex field with CaseLink complex type',
+    'should get WriteCaseLinkFieldComponent component class for Complex field with CaseLink complex type',
+    'should get ReadJudicialUserFieldComponent component class for Complex field with JudicialUser complex type',
+    'should get WriteJudicialUserFieldComponent component class for Complex field with JudicialUser complex type',
+    'should get ReadStaffUserFieldComponent component class for Complex field with StaffUser complex type',
+    'should get WriteStaffUserFieldComponent component class for Complex field with StaffUser complex type',
+    'should get CasePaymentHistoryViewerFieldComponent component class for CasePaymentHistoryViewer regardless of read/write',
+    'should get WriteDynamicMultiSelectList component class for input',
+    'should get ReadDynamicMultiSelectList component class for input',
+    'should get LabelFieldComponent component class for Label regardless of read/write',
+    'should get WaysToPayFieldComponent component class for WaysToPayFieldComponent regardless of read/write',
+    'should get CaseFileViewFieldComponent component class for ComponentLauncher field with argument of "CaseFileView"',
+    'should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of "LinkedCases"',
+    'should get LinkedCasesFieldComponent component class for ComponentLauncher field with argument of "LinkedCases"',
+    'should get UnsupportedFieldComponent component class for ComponentLauncher field with unknown argument',
+    'should get WriteCaseFlagFieldComponent component class for FlagLauncher input',
+    'should get ReadCaseFlagFieldComponent component class for FlagLauncher input'
+  ];
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-palette-registry-source-cases');
   const legacy = group?.legacy.find(item => item.path === path);
   assert.deepEqual([source?.disposition, source?.sourceSpecSha256, source?.caseInventory], ['mapped', hash, { active: 56, skipped: 0 }]);
   assert.equal(legacy?.sourceSpecSha256, hash);
-  assert.equal(legacy?.caseMappings.length, 4);
-  assert.ok(legacy.caseMappings.every(item => item.status === 'mapped' && item.coreIds.includes(id)));
-  assert.ok(group.gaps.some(gap => /52 remain unassessed/.test(gap)));
-  assert.ok(inventory.editorUnit.required.includes(id));
+  assert.deepEqual(source?.scenarios, sourceScenarios);
+  assert.deepEqual(legacy?.scenarios, sourceScenarios);
+  assert.deepEqual(legacy?.caseMappings, sourceScenarios.map(sourceScenario => ({
+    sourceScenario,
+    coreIds: [focusedScenarios.has(sourceScenario) ? ids[1] : ids[0]],
+    status: 'mapped'
+  })));
+  assert.equal(legacy?.caseMappings.filter(item => item.status === 'mapped').length, 56);
+  assert.ok(legacy?.caseMappings.every(item => item.coreIds.length > 0 && item.coreIds.every(id => ids.includes(id))));
+  assert.ok(group.core.every(item => ids.includes(item.id) && inventory.editorUnit.required.includes(item.id)));
+  assert.equal(group.gaps.some(gap => /remain unassessed/.test(gap)), false);
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
 });
 
 test('Toolkit MultipageComponentStateService source cases map to required Core journey state contracts', () => {
@@ -2233,7 +2365,7 @@ test('Toolkit ConvertHrefToRouterService source cases map to required Core Route
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
-test('Toolkit event-completion state-machine inventory maps only initialized state identifiers', () => {
+test('Toolkit event-completion state-machine inventory maps behavioral cases and qualifies weak transition checks', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/services/event-completion-state-machine.service.spec.ts';
   const sourceHash = 'ccaa37b4ff8a8b41213bf649dfd9a520ef9213d4abd5fabe027f83b53f28c05a';
@@ -2253,14 +2385,26 @@ test('Toolkit event-completion state-machine inventory maps only initialized sta
     'should add transition for state task unassigned'
   ];
   const id = 'Event completion state-machine branch contracts creates the six pinned Toolkit event-completion state identifiers';
+  const mappedCoreIds = [
+    id,
+    id,
+    'Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task',
+    'Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task',
+    'Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment',
+    'Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment',
+    'Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed',
+    'Event completion state-machine branch contracts routes a completed task to the cancelled-task state without permitting completion'
+  ];
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
   const group = ledger.groups.find(item => item.id === 'toolkit-event-completion-state-machine-identifiers');
   assert.equal(source?.disposition, 'mapped');
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 13, skipped: 0 });
   assert.deepEqual(source?.scenarios, sourceCases);
-  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases.slice(0, 2));
-  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), [id, id]);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.legacy), sourceCases.slice(0, 8));
+  assert.deepEqual(group?.scenarioMappings.map(item => item.core.id), mappedCoreIds);
+  assert.deepEqual(group?.scenarioMappings.map(item => item.status), ['mapped', 'mapped', 'partial', 'mapped', 'mapped', 'mapped', 'mapped', 'partial']);
+  assert.match(group?.gaps[0] ?? '', /#9-#13.*truthiness-only.*do not assert transition registration or outcome/);
   assert.equal(group?.gaps.length, 2);
   assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
   assert.equal(group?.owner.acceptance, 'pending');

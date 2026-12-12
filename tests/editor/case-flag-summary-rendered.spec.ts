@@ -78,6 +78,48 @@ describe('Case flag summary rendered contracts', () => {
     external.destroy();
   });
 
+  it('renders pinned Create Case Flag summary rows across six source cases', () => {
+    const englishOnly = { name_cy: '', otherDescription_cy: '', subTypeValue_cy: '', flagComment_cy: '' };
+    const standardFlag = { ...englishOnly, otherDescription: '', subTypeValue: '' };
+    const cases = [
+      {
+        source: 'Create with comments', mode: context.CREATE, header: 'Add flag to', overrides: standardFlag,
+        expected: ['Synthetic party', 'Support', 'Original comment', CaseFlagStatus.ACTIVE]
+      },
+      {
+        source: 'Create without comments', mode: context.CREATE, header: 'Add flag to', overrides: { ...standardFlag, flagComment: '' },
+        expected: ['Synthetic party', 'Support', CaseFlagStatus.ACTIVE]
+      },
+      {
+        source: 'Create Other with description', mode: context.CREATE, header: 'Add flag to',
+        overrides: { ...englishOnly, name: 'Other', otherDescription: 'A different flag', subTypeValue: '' },
+        expected: ['Synthetic party', 'Other - A different flag', 'Original comment', CaseFlagStatus.ACTIVE]
+      },
+      {
+        source: 'Create with subtype', mode: context.CREATE, header: 'Add flag to',
+        overrides: { ...englishOnly, name: 'Sign Language Interpreter', otherDescription: '', subTypeValue: 'British Sign Language (BSL)' },
+        expected: ['Synthetic party', 'Sign Language Interpreter - British Sign Language (BSL)', 'Original comment', CaseFlagStatus.ACTIVE]
+      },
+      {
+        source: 'External Create with comments', mode: context.CREATE_EXTERNAL, header: 'Add support to',
+        overrides: standardFlag,
+        expected: ['Synthetic party', 'Support', 'Original comment', CaseFlagStatus.ACTIVE]
+      },
+      {
+        source: 'v2.1 Create with comments', mode: context.CREATE_2_POINT_1, header: 'Add flag to',
+        overrides: standardFlag,
+        expected: ['Synthetic party', 'Support', 'Original comment', CaseFlagStatus.ACTIVE]
+      }
+    ];
+
+    for (const { source, mode, header, overrides, expected } of cases) {
+      const fixture = renderSummary(mode, overrides);
+      expect(fixture.nativeElement.querySelector('dt').textContent.trim(), source).toBe(header);
+      expect(Array.from(summaryRows(fixture.nativeElement).values()), source).toEqual(expected);
+      fixture.destroy();
+    }
+  });
+
   it('renders and emits the exact Change actions for create and manage flag versions', () => {
     const cases = [
       { mode: context.CREATE, bilingual: false, expected: [step.FLAG_LOCATION, step.FLAG_TYPE, step.FLAG_COMMENTS] },

@@ -336,7 +336,9 @@
       "work-type keyboard guard allows normal editing and autocomplete navigation keys",
       "work-type keyboard guard falls back to alphabetic and numeric key codes",
       "terms display delegates HTML sanitization with the HTML security context",
-      "selected case cannot remove a user with a pending unshare when removal is enabled"
+      "selected case cannot remove a user with a pending unshare when removal is enabled",
+      "selected case removal uses the requested case and IDAM identity and respects pending unshares",
+      "selected case cancellation requires the matching IDAM user in that case pending changes"
     ]
   },
   "browser": {
@@ -1581,6 +1583,30 @@
       {
         "projectName": "chromium",
         "title": "users with a route retain a navigable link and emit selection",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "selecting the first user navigates to and renders that user’s details",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "selecting the fifty-first user navigates to and renders that user’s details",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "user details route restores the selected record on direct entry",
+        "feature": "user-list",
+        "file": "tests/browser/user-list/user-list.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "changing the details route to an unknown user clears the previous record",
         "feature": "user-list",
         "file": "tests/browser/user-list/user-list.spec.mjs"
       },
@@ -6066,6 +6092,7 @@
       "Event completion state-machine branch contracts routes a terminated task to the cancelled-task state without permitting completion",
       "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task",
       "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment",
+      "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed",
       "Event completion state-machine branch contracts does not allow assigned or unassigned transitions when the client context has no task",
       "Specific access request branch contracts reports a blank reason once and clears the reason and title error when the form changes",
       "Specific access request branch contracts waits for the refreshed case before navigating after a valid request",
@@ -6904,7 +6931,9 @@
       "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code",
       "Case flag location and reference-data contracts requests case-level flag types for the selected case collection",
       "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded",
-      "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
+      "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed",
+      "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary",
+      "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases"
     ]
   },
   "cookieBannerUnit": {

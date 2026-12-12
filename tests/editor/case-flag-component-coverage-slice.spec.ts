@@ -244,6 +244,56 @@ describe('Case flag type selection contracts', () => {
       component.ngOnDestroy();
     }
   });
+
+  it('delegates valid and invalid Next and returns to the parent page only at the root selection boundary', () => {
+    const leaf = flagType('Hearing support', 'LEAF001', ['Root', 'Adjustments', 'Forms']);
+    const grandparent = flagType('Forms', 'FORMS001', ['Root', 'Adjustments'], [leaf]);
+    const parent = flagType('Adjustments', 'PARENT001', ['Root'], [grandparent]);
+    const root = flagType('Root', 'ROOT', [], [parent]);
+    const component = selectType(root, null, false);
+    const continueJourney = vi.fn();
+    component.journeyStartPageNumber = 0;
+    component.journeyEndPageNumber = 1;
+    component.journeyPageNumber = 0;
+    component.childJourney = { next: continueJourney } as never;
+
+    try {
+      component.formGroup.get(CaseFlagFormFields.FLAG_TYPE)?.setValue(parent);
+      component.next();
+      expect(component.flagTypes).toEqual([grandparent]);
+      expect(component.subJourneyIndex).toBe(1);
+      expect(continueJourney).toHaveBeenCalledOnce();
+
+      const invalid = selectType(root, null, false);
+      const invalidContinue = vi.fn();
+      invalid.journeyStartPageNumber = 0;
+      invalid.journeyEndPageNumber = 1;
+      invalid.journeyPageNumber = 0;
+      invalid.childJourney = { next: invalidContinue } as never;
+      try {
+        invalid.next();
+        expect(invalid.errorMessages).toHaveLength(1);
+        expect(invalidContinue).not.toHaveBeenCalled();
+      } finally {
+        invalid.ngOnDestroy();
+      }
+
+      component.formGroup.get(CaseFlagFormFields.FLAG_TYPE)?.setValue(grandparent);
+      component.next();
+      expect(component.subJourneyIndex).toBe(2);
+      component.journeyPageNumber = 2;
+      component.previous();
+      expect(component.subJourneyIndex).toBe(1);
+      expect(component.journeyPageNumber).toBe(2);
+
+      component.formGroup.get(CaseFlagFormFields.FLAG_TYPE)?.setValue(parent);
+      component.previous();
+      expect(component.subJourneyIndex).toBe(0);
+      expect(component.journeyPageNumber).toBe(1);
+    } finally {
+      component.ngOnDestroy();
+    }
+  });
 });
 
 describe('Case flag location and reference-data contracts', () => {

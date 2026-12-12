@@ -31,6 +31,10 @@ The same seven service-selection journeys now have a local three-engine matrix i
 
 The Core editor-date gallery now covers the Toolkit's mandatory and calendar-validity browser contracts: an incomplete date remains invalid until completed, a cleared mandatory date is rejected before a complete value is accepted, and an impossible date such as `2024-02-31` is rejected. These scenarios pass in the local Chromium lane and are registered as required browser evidence.
 
+At the pinned Toolkit revision `64356ad3baa57f6dbb5b40bd946eda80317e2f8a`, all 39 active `SelectFlagTypeComponent` source cases now map to direct required Core contracts. The added nested-navigation contract proves valid and invalid `Next` delegation and `Previous` behavior at and above the root-selection boundary. The focused Editor component slice passed 16/16 tests and the source-evidence/matrix checks passed 78/78. Toolkit's two skipped cases remain skipped; the Core title-cache analogue is classified as partial evidence and is excluded from the direct mapped count. This closes the active case-map gap for this component, not the service/provider, consuming-app or release acceptance gates.
+
+The pinned Toolkit `PaletteService` spec now maps all 56 active constructor cases to required Core registry assertions. The focused registry test uses the source's `Complex` id, nested collection field type, and bare `#ARGUMENT(CaseFileView)` launcher value; both duplicate LinkedCases rows remain visible in the source inventory. The focused Chromium Editor spec passed 3/3 tests and the source-evidence/matrix checks passed 78/78. Toolkit owner review and consuming-app acceptance remain open.
+
 
 For each supported capability, record:
 

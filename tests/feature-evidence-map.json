@@ -2316,6 +2316,7 @@
           "Event completion state-machine branch contracts routes a terminated task to the cancelled-task state without permitting completion",
           "Event completion state-machine branch contracts allows the existing assignee and unknown task states to continue when the session still owns a task",
           "Event completion state-machine branch contracts routes a reassigned task to its warning state unless the user explicitly overrides assignment",
+          "Event completion state-machine branch contracts allows an unassigned task with task data in client context and records assignment needed",
           "Event completion state-machine branch contracts does not allow assigned or unassigned transitions when the client context has no task",
           "Case edit task completion boundary contracts discards an unrelated task but preserves client language when its description does not identify this event",
           "Case edit task completion boundary contracts retains a matching task when completion metadata refers to another task id",
@@ -3494,6 +3495,7 @@
           "Case flag summary rendered contracts shows the internal v2.1 change reason in Welsh and leaves out an empty reason row",
           "Case flag summary rendered contracts keeps bilingual detail rows internal and shows only the update comment externally",
           "Case flag summary rendered contracts renders and emits the exact Change actions for create and manage flag versions",
+          "Case flag summary rendered contracts renders pinned Create Case Flag summary rows across six source cases",
           "Case flag summary migration contract uses the selected update flag and overlays the current status and form values",
           "Case flag summary migration contract uses the state service selection when the v2.1 update component has no selected flag",
           "Case flag translation form accepts the 200 character limit and advances after a clean submission",
@@ -3598,7 +3600,8 @@
           "Case flag interpreter parity renders the page title in the selected language and falls back when a translation is missing",
           "Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden",
           "Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries",
-          "Case flag interpreter parity renders an error when no interpreter language is selected"
+          "Case flag interpreter parity renders an error when no interpreter language is selected",
+          "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
         ]
       }
     },
@@ -3913,7 +3916,9 @@
           "selected case shows has-access information and the table when a shared user remains",
           "selected case canCancel allows cancelling a pending share",
           "selected case canCancel allows cancelling a pending unshare",
-          "list forwards selection and confirmation displays pending changes only"
+          "list forwards selection and confirmation displays pending changes only",
+          "selected case removal uses the requested case and IDAM identity and respects pending unshares",
+          "selected case cancellation requires the matching IDAM user in that case pending changes"
         ],
         "browser": [
           {
@@ -4166,6 +4171,26 @@
           {
             "projectName": "chromium",
             "title": "users with a route retain a navigable link and emit selection",
+            "feature": "user-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "selecting the first user navigates to and renders that user’s details",
+            "feature": "user-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "selecting the fifty-first user navigates to and renders that user’s details",
+            "feature": "user-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "user details route restores the selected record on direct entry",
+            "feature": "user-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "changing the details route to an unknown user clears the previous record",
             "feature": "user-list"
           },
           {
