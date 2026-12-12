@@ -68,18 +68,22 @@ test('case list renders the pinned eight-column Toolkit fixture with first-colum
   await expect(selectable.locator('thead tr').locator('> *')).toHaveCount(9);
   await expect(selectable.getByRole('columnheader')).toHaveText(expectedHeaders);
   const firstSelectableRow = selectable.getByRole('row').nth(1);
+  const secondSelectableRow = selectable.getByRole('row').nth(2);
   await expect(firstSelectableRow.locator('> *')).toHaveCount(9);
   const selectCase = firstSelectableRow.getByRole('checkbox', { name: 'Select case d2e373c6-4e6a-4a01-88b1-983b4a6bdbd7' });
+  const unselectedCase = secondSelectableRow.getByRole('checkbox', { name: 'Select case 5f5f0779-a71f-49c7-991b-fb2bedd41a94' });
   await expect(selectCase).toBeVisible();
+  await expect(selectCase).toBeChecked();
+  await expect(unselectedCase).not.toBeChecked();
   await expect(firstSelectableRow.getByRole('cell').nth(1)).toHaveText('-');
   await expect(firstSelectableRow.getByRole('cell').nth(2)).toHaveText('18 Apr 2021');
   await expect(firstSelectableRow.getByRole('cell').nth(3)).toHaveText('d2e373c6-4e6a-4a01-88b1-983b4a6bdbd7');
-  await selectCase.check();
-  await expect(selectCase).toBeChecked();
-  await expect(page.getByTestId('toolkit-selected-count')).toHaveText('1');
   await selectCase.uncheck();
   await expect(selectCase).not.toBeChecked();
   await expect(page.getByTestId('toolkit-selected-count')).toHaveText('0');
+  await selectCase.check();
+  await expect(selectCase).toBeChecked();
+  await expect(page.getByTestId('toolkit-selected-count')).toHaveText('1');
 
   await expect(readonly.getByRole('row')).toHaveCount(3);
   await expect(readonly.getByRole('columnheader')).toHaveText(expectedHeaders);

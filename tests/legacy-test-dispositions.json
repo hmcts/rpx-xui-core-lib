@@ -25782,18 +25782,18 @@
             {
               "sourceScenario": "should check the checkbox if a Case is selected",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "The pinned eight-column fixture preselects the first case and asserts its row checkbox renders checked."
             },
             {
               "sourceScenario": "should not check the checkbox if a Case is not selected",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders the pinned eight-column Toolkit fixture with first-column selection"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "A second case absent from selectedCases is asserted unchecked in the pinned eight-column fixture."
             },
             {
               "sourceScenario": "should select all Cases",

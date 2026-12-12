@@ -132,7 +132,7 @@ class CaseListGallery {
   page = 1;
   selected: CaseRow[] = [];
   secondarySelected: CaseRow[] = [];
-  toolkitSelected: ToolkitCaseRow[] = [];
+  toolkitSelected: ToolkitCaseRow[] = [this.toolkitCases[0]];
   emptySelected: CaseRow[] = [];
   undefinedSelected: CaseRow[] = [];
 }
