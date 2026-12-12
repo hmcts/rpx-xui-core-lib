@@ -20324,24 +20324,36 @@
       "legacy": [
         {
           "path": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
-          "runner": "Jasmine via ng test at CommonLib master 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "runner": "Jasmine via ng test at CommonLib source commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "sourceSpecSha256": "099b7fa50fdf26da57af4f3d3a63cd7cdcddc1c4222334fe68c8ea36ff906bf9",
           "caseInventory": {
             "active": 23,
             "skipped": 0
           },
           "scenarios": [
-            "case removal is cancelled and the existing user remains available",
-            "a user with a pending unshare cannot be removed again",
-            "pending additions and removals render their respective status labels",
-            "a shared user shows has-access information and the access table",
-            "an empty shared-user list shows no-user access information and hides the access table",
-            "all users pending unshare shows no-user access information while keeping the access table",
-            "an empty case shows no-user access information and an existing case renders its user row",
-            "canCancel permits cancellation for a pending unshare",
-            "canCancel permits cancellation for a pending share",
-            "shared and pending users are combined and sorted by first name",
-            "pending and existing users receive distinct generated row IDs"
+            "should create",
+            "should see page elements",
+            "should track by user id",
+            "should deselect",
+            "remove case is toggled off",
+            "case cannot be removed",
+            "case can be removed",
+            "case cannot be cancelled",
+            "case can be cancelled",
+            "checking for isToBeRemoved",
+            "should display Remove link to already shared user",
+            "should display Cancel link to pending unshare user",
+            "should call onCancel when when html link cancel clicked",
+            "should display Cancel link to pending share user",
+            "should call onRemove when when html link Remove clicked",
+            "should display label to be added for pending share user",
+            "should display label to be Removed for pending unshare user",
+            "should show \"All users with access to this case\" when a user is added to the case",
+            "should show \"No users currently have access to this case\" when no user is assigned to the case",
+            "should show \"No users currently have access to this case\" when all users are to be removed",
+            "should return a combined and sorted array",
+            "should set the correct id when pending",
+            "should set the correct id when not pending"
           ]
         }
       ],
@@ -20429,6 +20441,18 @@
         {
           "lane": "editorUnit",
           "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components cancels a pending share from its rendered case row"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "case sharing rendered components tracks selected-case users by their IDAM identity"
         }
       ],
       "entryPoints": [
@@ -20436,7 +20460,7 @@
         "@hmcts/rpx-xui-core-lib/case/sharing"
       ],
       "disposition": "redesign",
-      "rationale": "Core splits shared-case state, selected-case actions and rendered confirmation behavior across unit and browser contracts. Access-summary assertions cover the source-backed shared-user, empty-list and all-pending-unshare branches, including table visibility. Direct unit contracts cover canCancel for pending shares and unshares; the pending-unshare eligibility test strengthens the source case by proving the guard takes precedence over shared membership with removal enabled. This mapping is scenario-level and does not assert one-to-one file parity. New IDAM identity and case-eligibility assertions directly exercise canRemove and canCancel; rendered editor/browser assertions now check per-user action names and access-summary transitions. These additions map the cited subscenarios only; the 23-case source file remains partially reconciled.",
+      "rationale": "Core splits selected-case state, eligibility, rendering and confirmation across registered unit and rendered Editor contracts. All 23 active assertions from the pinned CommonLib component spec now have an explicit Core mapping. The rendered host verifies removal-toggle visibility, pending-share and pending-unshare actions and labels, access summaries, and user identity in row tracking; unit contracts cover eligibility and access-state branches. The source case 'case cannot be removed' sets removeUserFromCaseToggleOn=false and expects canRemove=false for a pending-unshare user; it maps to the rendered disabled-toggle contract, while the separate enabled-toggle pending-unshare guard proves a different rejection condition. This synthetic coverage does not establish consumer provider wiring, backend persistence, deployed behavior or human acceptance.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
         "tests/case-sharing/selected-case.test.mjs",
@@ -20452,53 +20476,240 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source's selected-case template fields and direct user actions require fuller rendered assertion parity; this scenario map does not establish consumer integration, backend behavior or human accessibility acceptance.",
-        "The source file has 23 active cases; this crosswalk remains summary-level and does not claim complete case-by-case parity. Backend persistence, consumer wiring, and human acceptance remain open."
+        "Synthetic Core tests do not establish consumer imports/provider wiring, backend persistence, deployed journeys or human accessibility acceptance; these remain separate adoption and acceptance gates."
       ],
       "scenarioMappings": [
         {
-          "legacy": "a user with a pending unshare cannot be removed again",
-          "core": {
-            "lane": "unit",
-            "id": "selected case removal uses the requested case and IDAM identity and respects pending unshares"
-          },
-          "status": "mapped"
-        },
-        {
-          "legacy": "canCancel permits cancellation for a pending unshare",
-          "core": {
-            "lane": "unit",
-            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
-          },
-          "status": "mapped"
-        },
-        {
-          "legacy": "canCancel permits cancellation for a pending share",
-          "core": {
-            "lane": "unit",
-            "id": "selected case cancellation requires the matching IDAM user in that case pending changes"
-          },
-          "status": "mapped"
-        },
-        {
-          "legacy": "case removal is cancelled and the existing user remains available",
-          "core": {
-            "lane": "browser",
-            "id": {
-              "projectName": "chromium",
-              "title": "selected case removal can be cancelled and reflected in confirmation",
-              "file": "tests/browser/selected-cases/selected-cases.spec.mjs"
-            }
-          },
-          "status": "partial-subscenario"
-        },
-        {
-          "legacy": "pending additions and removals render their respective status labels",
+          "legacy": "should create",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
           "core": {
             "lane": "editorUnit",
             "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
           },
-          "status": "partial-subscenario"
+          "status": "mapped"
+        },
+        {
+          "legacy": "should see page elements",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should track by user id",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components tracks selected-case users by their IDAM identity"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should deselect",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders and removes a deselected case through the host state contract"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "remove case is toggled off",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "case cannot be removed",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components respects the removal toggle for an assigned user while preserving access details"
+          },
+          "note": "The pinned source sets removeUserFromCaseToggleOn=false and expects canRemove=false for a pending-unshare user. The rendered Core contract proves that the disabled removal toggle suppresses removal for an assigned user while preserving access details; the enabled-toggle pending-unshare guard is a separate condition.",
+          "status": "mapped"
+        },
+        {
+          "legacy": "case can be removed",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "case cannot be cancelled",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "unit",
+            "id": "selected case canCancel allows cancelling a pending unshare"
+          },
+          "status": "mapped",
+          "note": "The pinned test title says cannot be cancelled, but its assertion expects true for a pending unshare; map the executable assertion, not the misleading title."
+        },
+        {
+          "legacy": "case can be cancelled",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "unit",
+            "id": "selected case canCancel allows cancelling a pending share"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "checking for isToBeRemoved",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display Remove link to already shared user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display Cancel link to pending unshare user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should call onCancel when when html link cancel clicked",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display Cancel link to pending share user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components cancels a pending share from its rendered case row"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should call onRemove when when html link Remove clicked",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display label to be added for pending share user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display label to be Removed for pending unshare user",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should show \"All users with access to this case\" when a user is added to the case",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should show \"No users currently have access to this case\" when no user is assigned to the case",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components renders and removes a deselected case through the host state contract"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should show \"No users currently have access to this case\" when all users are to be removed",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "unit",
+            "id": "selected case shows no-user access information but keeps the table when all users are pending unshare"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should return a combined and sorted array",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should set the correct id when pending",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should set the correct id when not pending",
+          "sourcePath": "projects/exui-common-lib/src/lib/components/selected-case/selected-case.component.spec.ts",
+          "sourceCommit": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "core": {
+            "lane": "editorUnit",
+            "id": "case sharing rendered components sorts shared and pending case users by first name and gives pending rows distinct ids"
+          },
+          "status": "mapped"
         }
       ]
     },

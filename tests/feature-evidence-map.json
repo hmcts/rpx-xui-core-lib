@@ -4012,6 +4012,9 @@
         ],
         "editorUnit": [
           "case sharing rendered components renders case access, rejects an unassigned removal, then adds a replacement through autocomplete",
+          "case sharing rendered components respects the removal toggle for an assigned user while preserving access details",
+          "case sharing rendered components cancels a pending share from its rendered case row",
+          "case sharing rendered components tracks selected-case users by their IDAM identity",
           "case sharing rendered components renders and removes a deselected case through the host state contract",
           "case sharing rendered components renders an empty case list and keeps Add disabled with no cases after user selection",
           "case sharing rendered components keeps same-first-name collaborators distinct in the rendered access table",
