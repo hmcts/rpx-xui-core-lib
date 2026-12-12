@@ -250,7 +250,7 @@
             "suspend emits the exact user once on Space",
             "reinvite emits the exact user once on Space"
           ],
-          "rationale": "The Common user-management journeys are partially mapped in common-user-management-e2e-parity. Exact 51-result pagination bounds and Previous transitions, pending-invitation resend warnings, and repeated native action emissions are covered; selection routes and permission/action-visibility differences remain explicit gaps."
+          "rationale": "The Common user-management journeys are mapped to cited Core browser evidence in common-user-management-e2e-parity. Pagination and Previous bounds, selected-user route results, granted-permission display, combined edit/suspend visibility, pending-invitation guidance, and repeated action emissions have source-linked assertions; owner and real-consumer acceptance remain pending."
         },
         {
           "path": "e2e/src/validator-contracts.spec.ts",
@@ -8045,7 +8045,7 @@
     {
       "id": "node-login-state-persistence-boundary",
       "family": "node",
-      "contract": "OAuth2 and OIDC login preserve saved state and forward only single-string login_hint values; the upstream no-sessionKey case is a weak Passport-call smoke check.",
+      "contract": "OAuth2 and OIDC login persist state before starting Passport and preserve single-string login_hint behavior; failed state persistence stops authentication, while the upstream no-sessionKey case remains a weak Passport-call smoke check.",
       "legacy": [
         {
           "path": "src/auth/oauth2/models/oauth2.class.spec.ts",
@@ -8118,13 +8118,21 @@
         {
           "lane": "nodeServerUnit",
           "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler waits for session persistence and sends the exact saved state"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/models/strategy.class.spec.ts loginHandler stops OAuth authentication when session state persistence fails"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication when session state persistence fails"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/node/server/auth"
       ],
       "disposition": "redesign",
-      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. Core-only safe error handling is additional security coverage, not source-equivalent behavior. Live IdAM and real session-store acceptance remain open.",
+      "rationale": "The pinned active source cases map to their existing Core assertions. Upstream OAuth2 “loginHandler with session and no sessionKey” actually sets sessionKey to test and only asserts Passport was called; it does not prove the no-key branch. Core keeps that case identity but repairs the fixture with sessionKey undefined and asserts no nested state is created while root session data is preserved. Delayed-save cases prove Passport waits for saved state. Non-string login_hint values are deliberately omitted. New Core-only failure-path cases prove Passport does not start when state persistence fails and the OIDC public error remains sanitized; these are additional security regression checks, not upstream parity evidence. Live IdAM and real session-store acceptance remain open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oauth2/models/oauth2.class.spec.ts",
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
@@ -21678,7 +21686,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The route-less anchor-to-button change is an intentional markup/accessibility redesign; CommonLib owner acceptance and real consumer wiring remain pending. The broader e2e/src/user-management.spec.ts journey is only partly mapped in common-user-management-e2e-parity; selected-user route outcomes and the permission/action-visibility scenario remain unresolved there."
+        "The route-less anchor-to-button change is an intentional markup/accessibility redesign; CommonLib owner acceptance and real consumer wiring remain pending. The broader e2e/src/user-management.spec.ts journey is mapped to source-linked Core gallery cases in common-user-management-e2e-parity; consumer route wiring and owner acceptance remain open."
       ]
     },
     {
@@ -32775,7 +32783,7 @@
     {
       "id": "common-user-management-e2e-parity",
       "family": "common",
-      "contract": "The user-management gallery preserves the 51-result page bounds and Previous transition, routes first and 51st user selections with the exact selected record, restores details on direct route entry, announces pending-invitation resend restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
+      "contract": "The user-management gallery preserves 51-result page bounds and Previous transitions, routes first and 51st selections with exact records, restores direct detail routes, renders only granted permissions, hides edit and suspend actions together when the caller disables them, announces pending-invitation restrictions, and emits distinct current-user suspend/reinvite events across repeated native activation and suspend-control recreation.",
       "legacy": [
         {
           "path": "e2e/src/user-management.spec.ts",
@@ -32880,6 +32888,14 @@
         {
           "lane": "unit",
           "id": "user details emits the original user for suspend and reinvite actions"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "details show only granted permissions and respect action visibility inputs",
+            "file": "tests/browser/user-details/user-details.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -32887,7 +32903,7 @@
         "@hmcts/rpx-xui-core-lib/ui/user-details"
       ],
       "disposition": "redesign",
-      "rationale": "The focused journeys use the actual public Core user-list and user-details components in the browser gallery. They assert both source list-to-detail routes with the complete selected record, restore the selected record on direct route entry, verify the source 51-record range and page sequence, check exact pending-invitation guidance, and cover repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. The permission/action-visibility redesign scenario remains separately unmapped.",
+      "rationale": "The focused journeys use the public Core user-list and user-details components in the browser gallery. They assert the source list-to-detail routes with complete selected records, restore direct detail routes, verify 51-result pagination, render only granted permissions, hide edit and suspend actions together when their caller-controlled inputs are disabled, check pending-invitation guidance, and cover repeated click/Enter/Space outputs with the opposite action remaining empty. Existing Core unit coverage separately verifies that suspend and reinvite emit the original User object. The route-less anchor-to-button redesign and consumer wiring remain open pending CommonLib owner acceptance; gallery evidence does not establish a live application integration.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/user-management.spec.ts",
         "apps/test-host/user-list.ts",
@@ -32907,7 +32923,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source permission/action-visibility case expects only granted roles and hides all account actions together; Core exposes configured access types and separate action inputs. Record the supported behavior and owner acceptance before claiming parity for that redesign boundary.",
+        "CommonLib owner acceptance of the route-less anchor-to-button redesign and consumer acceptance of the separate Core permission/action inputs remain pending; gallery behavior does not prove application-level wiring.",
         "Synthetic gallery proof does not establish consuming-application imports, backend persistence, deployed journeys or human acceptance."
       ],
       "scenarioMappings": [
@@ -32931,6 +32947,18 @@
               "projectName": "chromium",
               "title": "selecting the first user navigates to and renders that user’s details",
               "file": "tests/browser/user-list/user-list.spec.mjs"
+            }
+          },
+          "status": "mapped"
+        },
+        {
+          "legacy": "details show only granted permissions and respect action visibility inputs",
+          "core": {
+            "lane": "browser",
+            "id": {
+              "projectName": "chromium",
+              "title": "details show only granted permissions and respect action visibility inputs",
+              "file": "tests/browser/user-details/user-details.spec.mjs"
             }
           },
           "status": "mapped"

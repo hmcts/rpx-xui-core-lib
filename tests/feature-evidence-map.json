@@ -4157,6 +4157,12 @@
             "projectName": "chromium",
             "title": "user details actions work from the keyboard and pass an axe scan",
             "feature": "user-details"
+          },
+          {
+            "projectName": "chromium",
+            "title": "details show only granted permissions and respect action visibility inputs",
+            "feature": "user-details",
+            "file": "tests/browser/user-details/user-details.spec.mjs"
           }
         ],
         "package": [

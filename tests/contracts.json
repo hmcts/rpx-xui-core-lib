@@ -1546,6 +1546,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "details show only granted permissions and respect action visibility inputs",
+        "feature": "user-details",
+        "file": "tests/browser/user-details/user-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "pending user hides permissions and emits a reinvite action",
         "feature": "user-details",
         "file": "tests/browser/user-details/user-details.spec.mjs"
@@ -3433,6 +3439,7 @@
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler with session",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler waits for session persistence and sends the exact saved state",
+      "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler stops authentication when session state persistence fails",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler reports safe error details without returning raw credentials",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler passes single-string login_hint with generated state",
       "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC loginHandler ignores non-string login_hint values",
@@ -3600,6 +3607,7 @@
       "projects/core-lib/node/server/auth/oauth2/models/oauth2.class.spec.ts OAUTH2 Auth should handle no user returned",
       "projects/core-lib/node/server/auth/models/proxy-policy.spec.ts forwarded callback protocol respects host proxy policy false",
       "projects/core-lib/node/server/auth/models/proxy-policy.spec.ts forwarded callback protocol respects host proxy policy loopback",
+      "projects/core-lib/node/server/auth/models/strategy.class.spec.ts loginHandler stops OAuth authentication when session state persistence fails",
       "projects/core-lib/node/server/auth/models/strategy.class.spec.ts initialiseStrategy does not log option values",
       "projects/core-lib/node/server/auth/models/strategy.class.spec.ts callback logs do not include OAuth callback query parameters",
       "projects/core-lib/node/server/auth/models/strategy.class.spec.ts valid callbacks do not log authorization state values",

@@ -43,6 +43,30 @@ test('initialiseStrategy does not log option values', async () => {
     }
 })
 
+test('loginHandler stops OAuth authentication when session state persistence fails', async () => {
+    const logger = getMockLogger()
+    const strategy = new TestStrategy(logger)
+    Object.assign(strategy, { options: { sessionKey: 'auth' } })
+    const saveError = new Error('session storage failed with private backend details')
+    const session = {
+        auth: {},
+        save: jest.fn((callback: (error?: Error) => void) => callback(saveError)),
+    }
+    const request = { session, query: {} } as unknown as Request
+    const authenticate = jest.spyOn(passport, 'authenticate').mockReturnValue(jest.fn())
+    const next = jest.fn()
+
+    try {
+        await strategy.loginHandler(request, {} as Response, next)
+
+        expect(authenticate).not.toHaveBeenCalled()
+        expect(next).toHaveBeenCalledWith(saveError)
+        expect(JSON.stringify((logger.error as jest.Mock).mock.calls)).not.toContain(saveError.message)
+    } finally {
+        authenticate.mockRestore()
+    }
+})
+
 test('callback logs do not include OAuth callback query parameters', async () => {
     const logger = getMockLogger()
     const strategy = new TestStrategy(logger)
