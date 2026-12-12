@@ -143,12 +143,16 @@ export abstract class Strategy extends events.EventEmitter {
             state = generators.state()
             this.logger.log('state not found, generating state')
         }
-        const p = new Promise<boolean>((resolve) => {
+        const p = new Promise<boolean>((resolve, reject) => {
             if (reqSession && this.options?.sessionKey) {
                 // add the state to the current session object, this will then contain both nonce and state
                 reqSession[this.options?.sessionKey] = { ...reqSession[this.options.sessionKey], state }
                 this.logger.log('saving state in session')
-                reqSession.save(() => {
+                reqSession.save((error) => {
+                    if (error) {
+                        reject(error)
+                        return
+                    }
                     this.logger.log('state saved in session')
                     resolve(true)
                 })

@@ -241,6 +241,7 @@ selected-cases|sharing forms distinguish the same case in each accordion
 user-details|user details shows roles and emits a suspend action
 user-details|user details renders every configured permission and warning
 user-details|user details shows edit and help links independently
+user-details|details show only granted permissions and respect action visibility inputs
 user-details|pending user hides permissions and emits a reinvite action
 user-details|pending invitation explains resend restrictions and hides permissions
 user-details|repeated native suspend actions emit only the newly selected user in order
