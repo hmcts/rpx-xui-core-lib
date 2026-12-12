@@ -127,7 +127,7 @@ cookie|cookie service writes a strict cookie with the current default path and e
 cookie|cookie deletion requires the matching real browser path and domain
 cookie|cookie reads and prefix deletion preserve the legacy boundaries in a browser
 window|window provider injects the real browser global without copying it
-session-storage|session storage isolates independent tabs and supports remove-after-read
+session-storage|session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state
 feature-toggle-directive|feature directive shows at most one view and removes it when disabled
 feature-toggle-directive|feature directive retains view state on repeated enable and recreates the view after disable
 feature-toggle-directive|feature directive switches subscriptions and clears stale content while waiting

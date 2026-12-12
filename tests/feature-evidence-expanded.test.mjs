@@ -403,6 +403,8 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
       count: 7,
       groupId: 'common-session-service-event-lifecycle',
       mapped: [
+        'service-contract-a session storage persists, removes after read, and clears synthetic state',
+        'service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared',
         'service-contract-a session management maps warnings and preserves event order across failure signals',
         'service-contract-a timeout notifications expose countdown boundaries and close prevents later events'
       ]
@@ -438,7 +440,7 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.equal(display?.legacy[0].caseMappings.length, 13);
   assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
-  assert.ok(session.gaps.some(gap => /five of seven/i.test(gap)));
+  assert.ok(session.gaps.some(gap => /three of seven/i.test(gap)));
   assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));
 });
 

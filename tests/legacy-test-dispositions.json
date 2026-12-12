@@ -6920,7 +6920,7 @@
     {
       "id": "common-session-service-event-lifecycle",
       "family": "common",
-      "contract": "Session warning services preserve visible countdown, keepalive, signout and close-event ordering.",
+      "contract": "CommonLib session storage, warning services and Tag Manager preserve browser lifecycle and event ordering.",
       "legacy": [
         {
           "path": "e2e/src/service-contract-a.spec.ts",
@@ -6940,6 +6940,23 @@
             "service-contract-a LaunchDarkly exposes defaults, synthetic variation, and change notifications"
           ],
           "caseMappings": [
+            {
+              "sourceScenario": "service-contract-a session storage persists, removes after read, and clears synthetic state",
+              "coreIds": [
+                "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state"
+              ],
+              "status": "mapped",
+              "note": "The browser contract uses the public SessionStorageService to prove tab isolation, value persistence across reload, remove-after-read persistence, and clearing only synthetic values."
+            },
+            {
+              "sourceScenario": "service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared",
+              "coreIds": [
+                "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script",
+                "Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views"
+              ],
+              "status": "mapped",
+              "note": "Core contracts verify the emitted page/event payloads and confirm event and virtual-page calls remain no-ops when the host clears the data layer."
+            },
             {
               "sourceScenario": "service-contract-a session management maps warnings and preserves event order across failure signals",
               "coreIds": [
@@ -6961,6 +6978,22 @@
       ],
       "core": [
         {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state",
+            "file": "tests/browser/session-storage/session-storage.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views"
+        },
+        {
           "lane": "unit",
           "id": "Manage Session emits existing modal, signout and keepalive state values"
         },
@@ -6970,14 +7003,17 @@
         }
       ],
       "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/browser/session-storage",
+        "@hmcts/rpx-xui-core-lib/ui/google-tag-manager",
         "@hmcts/rpx-xui-core-lib/ui/manage-session",
         "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
       ],
       "disposition": "reuse",
-      "rationale": "Two stateful service journeys have direct native Core mappings. The other service-contract-a assertions are explicitly outside this tranche.",
+      "rationale": "The public browser storage lifecycle, two stateful session-service journeys and Tag Manager payload/no-op behavior have direct Core mappings. Role/guard, Analytics and LaunchDarkly assertions remain outside this tranche.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-a.spec.ts",
         "tests/session/session.test.mjs",
+        "tests/browser/session-storage/session-storage.spec.mjs",
         "tests/contracts.json"
       ],
       "owner": {
@@ -6987,7 +7023,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Five of seven source cases remain unmapped: role/guard, session-storage browser persistence, analytics, tag-manager and LaunchDarkly behavior.",
+        "Three of seven source cases remain unmapped: role/guard, Analytics and LaunchDarkly behavior.",
         "Native Core unit contracts do not establish consumer-level wiring or browser-host acceptance."
       ]
     },

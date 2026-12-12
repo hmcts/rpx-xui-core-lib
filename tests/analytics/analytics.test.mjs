@@ -131,6 +131,21 @@ test('Google Tag Manager preserves initial, navigation, event and virtual page-v
   ]);
 });
 
+test('Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views', () => {
+  const context = analyticsContext();
+  const service = new GoogleTagManagerService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
+
+  service.init('GTM-12345');
+  const dataLayer = context.window.dataLayer;
+  const entriesBeforeClear = dataLayer.slice();
+  delete context.window.dataLayer;
+
+  assert.doesNotThrow(() => service.event('case_opened', { caseId: 'case-1' }));
+  assert.doesNotThrow(() => service.virtualPageView('virtual_page', '/case/1', 'Case details'));
+  assert.equal('dataLayer' in context.window, false);
+  assert.deepEqual(dataLayer, entriesBeforeClear);
+});
+
 test('analytics loaders do not append external scripts when the host has no CSP nonce', () => {
   const analytics = analyticsContext();
   const tagManager = analyticsContext();
