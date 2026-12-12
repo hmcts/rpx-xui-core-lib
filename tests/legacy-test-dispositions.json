@@ -25743,18 +25743,20 @@
             {
               "sourceScenario": "should render required columns for each Case row, with a checkbox in the first column",
               "coreIds": [
-                "case list renders configured columns and selects a case once with the keyboard"
+                "case list renders configured columns and selects a case once with the keyboard",
+                "case list renders Toolkit en-GB dates and null fallbacks"
               ],
               "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "note": "Core verifies the first-column selection control and rendered configured values, including exact en-GB date/time output and null fallbacks. Its three-column synthetic fixture is not a one-for-one copy of the eight-column Toolkit fixture."
             },
             {
               "sourceScenario": "should allow a Case to be shared",
               "coreIds": [
+                "case sharing preserves the pinned Toolkit availability contract",
                 "case list renders configured columns and selects a case once with the keyboard"
               ],
-              "status": "partial",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "status": "mapped",
+              "note": "Core asserts the pinned canBeShared result directly and the rendered selection contract verifies the row checkbox is enabled. This preserves the API behavior without implying an authorization policy."
             },
             {
               "sourceScenario": "should enable the \"select all\" checkbox when there is at least one shareable Case",
@@ -25767,10 +25769,15 @@
             {
               "sourceScenario": "should disable the \"select all\" checkbox when there are no shareable Cases",
               "coreIds": [
-                "an empty case list is not reported as fully selected"
+                "an empty case list is not reported as fully selected",
+                {
+                  "projectName": "chromium",
+                  "title": "case selection and select-all remain independent between list instances",
+                  "file": "tests/browser/case-list/case-list.spec.mjs"
+                }
               ],
               "status": "mapped",
-              "note": "Core behavior is exercised by the linked contract; this cross-reference does not reproduce every pinned Toolkit TestBed assertion one-for-one."
+              "note": "Core directly checks the empty-list shareability result and rendered disabled select-all control."
             },
             {
               "sourceScenario": "should check the checkbox if a Case is selected",
@@ -25911,6 +25918,18 @@
         {
           "lane": "unit",
           "id": "case list emits the requested current page"
+        },
+        {
+          "lane": "unit",
+          "id": "case sharing preserves the pinned Toolkit availability contract"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "case list renders Toolkit en-GB dates and null fallbacks",
+            "file": "tests/browser/case-list/case-list.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
@@ -25932,8 +25951,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Toolkit canBeShared permission semantics are not independently represented; current coverage proves the rendered selection path.",
-        "Exact source en-GB date/time and null fallback assertions need stronger exact-value coverage; this slice checks one rendered date.",
         "Toolkit consumer route parity, package adoption, release/version gates and human acceptance remain open."
       ]
     },

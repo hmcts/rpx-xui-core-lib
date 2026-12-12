@@ -4806,6 +4806,7 @@
       "contracts": {
         "unit": [
           "case list retains its public table configuration and date formatting contract",
+          "case sharing preserves the pinned Toolkit availability contract",
           "an empty case list is not reported as fully selected",
           "an undefined cases input is normalized before selection and rendering",
           "case list emits the requested current page",
@@ -4846,6 +4847,11 @@
           {
             "projectName": "chromium",
             "title": "case list without selection renders its configured rows and no selection controls",
+            "feature": "case-list"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case list renders Toolkit en-GB dates and null fallbacks",
             "feature": "case-list"
           }
         ],

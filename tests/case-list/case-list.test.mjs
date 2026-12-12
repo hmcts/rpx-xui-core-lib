@@ -15,11 +15,23 @@ test('case list retains its public table configuration and date formatting contr
   assert.deepEqual(config.columnConfigs, []);
   assert.equal(DateTimeFormatUtils.formatDateAtTime(new Date('2019-12-14T16:19:29.379Z'), false), '14 Dec 2019 at 4:19 pm');
   assert.equal(component.formatDate(null), '-');
+  assert.equal(component.formatDateAtTime(null), '-');
+  assert.equal(component.formatDate(new Date('2021-04-17T12:00:00.000Z')), '17 Apr 2021');
+});
+
+test('case sharing preserves the pinned Toolkit availability contract', () => {
+  const component = new CaseListComponent(legacyBrowser);
+  const rows = [{ case_id: 'case-1' }, { case_id: 'case-2' }];
+  component.cases = rows;
+
+  assert.equal(component.canBeShared(rows[0]), true);
+  assert.equal(component.canAnyBeShared(), true);
 });
 
 test('an empty case list is not reported as fully selected', () => {
   const component = new CaseListComponent(legacyBrowser);
   component.cases = [];
+  assert.equal(component.canAnyBeShared(), false);
   assert.equal(component.allOnPageSelected(), false);
 });
 

@@ -190,6 +190,7 @@ unitNames.push('postcode parser preserves RD06 address line placement and countr
 unitNames.push('invitation form defaults missing errors and emits a submit event', 'invitation permissions retain legacy default flags');
 unitNames.push(
   'case list retains its public table configuration and date formatting contract',
+  'case sharing preserves the pinned Toolkit availability contract',
 
 
   'an empty case list is not reported as fully selected',
@@ -804,6 +805,7 @@ addedBrowserJourneys.push(
   'case list preserves legacy checkbox selectors and namespaces IDs across instances',
   'case identifiers stay local when translating accessible selection labels',
   'case selection and select-all remain independent between list instances',
+  'case list renders Toolkit en-GB dates and null fallbacks',
 );
 addedBrowserJourneys.push('page wrapper renders its translated shell and projected content', 'page wrapper omits unset shell elements and passes a scoped accessibility scan');
 const hmctsMainWrapperBrowserJourneys = [

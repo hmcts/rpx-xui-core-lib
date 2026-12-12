@@ -29,6 +29,7 @@ interface CaseRow {
       [selectionEnabled]="true" [selectedCases]="secondarySelected"
       (selection)="secondarySelected = $event"></ccd-case-list>
     <ccd-case-list [caption]="'Read-only cases'" [cases]="cases" [tableConfig]="tableConfig"></ccd-case-list>
+    <ccd-case-list [caption]="'Toolkit date formats'" [cases]="formatCases" [tableConfig]="formatTableConfig"></ccd-case-list>
     <ccd-case-list [caption]="'Empty cases'" [cases]="emptyCases" [tableConfig]="tableConfig"
       idValue="empty"
       [selectionEnabled]="true" [selectedCases]="emptySelected"
@@ -53,12 +54,24 @@ class CaseListGallery {
   ];
   readonly emptyCases: CaseRow[] = [];
   readonly undefinedCases: CaseRow[] | undefined;
+  readonly formatCases = [
+    { case_id: 'format-null', created: null, submittedAt: null, reference: 'NULL-DATES' },
+    { case_id: 'format-values', created: '2021-04-17T12:00:00.000Z', submittedAt: '2019-12-14T16:19:29.379Z', reference: 'FORMATTED-DATES' },
+  ];
   readonly tableConfig: TableConfig = {
     idField: 'case_id',
     columnConfigs: [
       { header: 'Case reference', key: 'reference' },
       { header: 'Name', key: 'name' },
       { header: 'Created', key: 'created', type: 'date' },
+    ],
+  };
+  readonly formatTableConfig: TableConfig = {
+    idField: 'case_id',
+    columnConfigs: [
+      { header: 'Case created date', key: 'created', type: 'date' },
+      { header: 'Case submitted time', key: 'submittedAt', type: 'dateAtTime' },
+      { header: 'Case reference', key: 'reference' },
     ],
   };
   page = 1;
