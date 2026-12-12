@@ -146,7 +146,10 @@ test('CommonLib user-management e2e crosswalk retains exact cases and owner-gate
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
   assert.ok(!group?.gaps.some(gap => /51st user and navigating/.test(gap)));
-  assert.ok(group?.gaps.some(gap => /permission\/action-visibility/.test(gap)));
+  assert.ok(group?.core.some(ref => ref.id?.title === 'details show only granted permissions and respect action visibility inputs'));
+  assert.ok(group?.scenarioMappings.some(item => item.legacy === 'details show only granted permissions and respect action visibility inputs'
+    && item.core.id.title === 'details show only granted permissions and respect action visibility inputs'
+    && item.status === 'mapped'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'user list pages to the fifty-first user with exact bounds'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the fifty-first user navigates to and renders that user’s details'));
   assert.ok(group?.core.some(ref => ref.id?.title === 'selecting the first user navigates to and renders that user’s details'));

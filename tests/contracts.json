@@ -1540,6 +1540,12 @@
       },
       {
         "projectName": "chromium",
+        "title": "details show only granted permissions and respect action visibility inputs",
+        "feature": "user-details",
+        "file": "tests/browser/user-details/user-details.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
         "title": "pending user hides permissions and emits a reinvite action",
         "feature": "user-details",
         "file": "tests/browser/user-details/user-details.spec.mjs"
