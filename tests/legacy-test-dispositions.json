@@ -25986,10 +25986,11 @@
               "sourceScenario": "should render required columns for each Case row, with a checkbox in the first column",
               "coreIds": [
                 "case list renders the pinned eight-column Toolkit fixture with first-column selection",
+                "case list renders configured columns and selects a case once with the keyboard",
                 "case list renders Toolkit en-GB dates and null fallbacks"
               ],
               "status": "mapped",
-              "note": "The pinned eight-column fixture asserts the first-column selection and first three values; the linked date-format contract also verifies the second source date-time instant, including the exact en-GB time output."
+              "note": "The new pinned eight-column fixture asserts all eight headers, both rows, the first-column checkbox and exact first-row values. The existing generic selection contract retains the checkbox behavior, and the linked date-format contract verifies the second source date-time instant with exact en-GB output."
             },
             {
               "sourceScenario": "should allow a Case to be shared",
