@@ -224,7 +224,7 @@
             "active": 7,
             "skipped": 0
           },
-          "rationale": "Two of seven active service journeys map to existing native session-warning and timeout-notification contracts. Role, storage, analytics, tag-manager and LaunchDarkly journeys remain unmapped."
+          "rationale": "All seven active service journeys map to registered Core contracts for roles, session storage and lifecycle, analytics, Tag Manager, and LaunchDarkly. These are library-level contract mappings and do not establish consumer application wiring or real external-provider behavior."
         },
         {
           "path": "e2e/src/service-contract-b.spec.ts",
@@ -6941,21 +6941,24 @@
           ],
           "caseMappings": [
             {
+              "sourceScenario": "service-contract-a role service and guard expose allow, all-role, and redirect outcomes",
+              "coreIds": [
+                "role state stores assigned roles and exposes them through the observable",
+                "role guard preserves the legacy creation, literal matching and denial contracts",
+                "role guard preserves ALL and default ANY matching and redirects denied routes",
+                "role guard waits for initialized roles and redirects routes without a match",
+                "role guard ALL mode requires every configured role"
+              ],
+              "status": "mapped",
+              "note": "Core role-unit contracts cover initial state, ANY and ALL allow outcomes, and denial redirects; registered browser contracts exercise initialized-role navigation and ALL matching. Consumer route/provider wiring remains a separate acceptance gate."
+            },
+            {
               "sourceScenario": "service-contract-a session storage persists, removes after read, and clears synthetic state",
               "coreIds": [
                 "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state"
               ],
               "status": "mapped",
               "note": "The browser contract uses the public SessionStorageService to prove tab isolation, value persistence across reload, remove-after-read persistence, and clearing only synthetic values."
-            },
-            {
-              "sourceScenario": "service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared",
-              "coreIds": [
-                "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script",
-                "Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views"
-              ],
-              "status": "mapped",
-              "note": "Core contracts verify the emitted page/event payloads and confirm event and virtual-page calls remain no-ops when the host clears the data layer."
             },
             {
               "sourceScenario": "service-contract-a session management maps warnings and preserves event order across failure signals",
@@ -6972,11 +6975,77 @@
               ],
               "status": "mapped",
               "note": "The native service contract checks minute-boundary countdowns, keepalive/signout events, duplicate suppression and no events after close."
+            },
+            {
+              "sourceScenario": "service-contract-a analytics uses a synthetic gtag and reports unavailable telemetry without throwing",
+              "coreIds": [
+                "Google Analytics shim queues Arguments objects for initialization, events and navigation",
+                "Google Analytics reports unavailable telemetry without throwing"
+              ],
+              "status": "mapped",
+              "note": "Core unit contracts verify a synthetic gtag shim queues the event and the no-stub path reports a warning without throwing. External script loading and consumer wiring remain separate."
+            },
+            {
+              "sourceScenario": "service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared",
+              "coreIds": [
+                "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script",
+                "Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views"
+              ],
+              "status": "mapped",
+              "note": "Core contracts verify the emitted page/event payloads and confirm event and virtual-page calls remain no-ops when the host clears the data layer."
+            },
+            {
+              "sourceScenario": "service-contract-a LaunchDarkly exposes defaults, synthetic variation, and change notifications",
+              "coreIds": [
+                "LaunchDarklyService supplies boolean and array defaults through the public convenience methods"
+              ],
+              "status": "mapped",
+              "note": "The Core contract checks boolean and array defaults, ready values, and change notifications using a synthetic SDK; the source’s synthetic values differ, and this does not prove real SDK or consumer UI integration."
             }
           ]
         }
       ],
       "core": [
+        {
+          "lane": "roleUnit",
+          "id": "role state stores assigned roles and exposes them through the observable"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves the legacy creation, literal matching and denial contracts"
+        },
+        {
+          "lane": "roleUnit",
+          "id": "role guard preserves ALL and default ANY matching and redirects denied routes"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "role guard waits for initialized roles and redirects routes without a match",
+            "file": "tests/browser/role-guard/role-guard.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "role guard ALL mode requires every configured role",
+            "file": "tests/browser/role-guard/role-guard.spec.mjs"
+          }
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics shim queues Arguments objects for initialization, events and navigation"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init"
+        },
+        {
+          "lane": "unit",
+          "id": "Google Analytics reports unavailable telemetry without throwing"
+        },
         {
           "lane": "browser",
           "id": {
@@ -6984,6 +7053,10 @@
             "title": "session storage isolates tabs, persists across reload, supports remove-after-read, and clears synthetic state",
             "file": "tests/browser/session-storage/session-storage.spec.mjs"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "LaunchDarklyService supplies boolean and array defaults through the public convenience methods"
         },
         {
           "lane": "unit",
@@ -7003,15 +7076,22 @@
         }
       ],
       "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/role-state",
+        "@hmcts/rpx-xui-core-lib/ui/role-guard",
         "@hmcts/rpx-xui-core-lib/browser/session-storage",
+        "@hmcts/rpx-xui-core-lib/ui/google-analytics",
         "@hmcts/rpx-xui-core-lib/ui/google-tag-manager",
         "@hmcts/rpx-xui-core-lib/ui/manage-session",
-        "@hmcts/rpx-xui-core-lib/ui/timeout-notifications"
+        "@hmcts/rpx-xui-core-lib/ui/timeout-notifications",
+        "@hmcts/rpx-xui-core-lib/ui/launch-darkly"
       ],
       "disposition": "reuse",
-      "rationale": "The public browser storage lifecycle, two stateful session-service journeys and Tag Manager payload/no-op behavior have direct Core mappings. Role/guard, Analytics and LaunchDarkly assertions remain outside this tranche.",
+      "rationale": "All seven pinned service-contract-a scenarios map to registered Core unit or browser contracts for roles, storage, session lifecycle, Analytics, Tag Manager and LaunchDarkly. Mappings establish library contract coverage only; consumer application wiring and real external-provider behavior remain open.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-a.spec.ts",
+        "tests/roles/role-guard.test.mjs",
+        "tests/analytics/analytics.test.mjs",
+        "tests/editor/feature-toggle/launch-darkly.spec.ts",
         "tests/session/session.test.mjs",
         "tests/browser/session-storage/session-storage.spec.mjs",
         "tests/contracts.json"
@@ -7023,8 +7103,9 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Three of seven source cases remain unmapped: role/guard, Analytics and LaunchDarkly behavior.",
-        "Native Core unit contracts do not establish consumer-level wiring or browser-host acceptance."
+        "Consumer application provider, route and UI wiring has not been accepted by consuming teams.",
+        "Synthetic SDK and browser-host contracts do not establish real Google Analytics or LaunchDarkly provider behavior.",
+        "Human acceptance of CommonLib service-contract parity remains pending."
       ]
     },
     {

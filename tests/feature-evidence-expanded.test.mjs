@@ -403,10 +403,13 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
       count: 7,
       groupId: 'common-session-service-event-lifecycle',
       mapped: [
+        'service-contract-a role service and guard expose allow, all-role, and redirect outcomes',
         'service-contract-a session storage persists, removes after read, and clears synthetic state',
-        'service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared',
         'service-contract-a session management maps warnings and preserves event order across failure signals',
-        'service-contract-a timeout notifications expose countdown boundaries and close prevents later events'
+        'service-contract-a timeout notifications expose countdown boundaries and close prevents later events',
+        'service-contract-a analytics uses a synthetic gtag and reports unavailable telemetry without throwing',
+        'service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared',
+        'service-contract-a LaunchDarkly exposes defaults, synthetic variation, and change notifications'
       ]
     }
   ];
@@ -440,8 +443,10 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.equal(display?.legacy[0].caseMappings.length, 13);
   assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
-  assert.ok(session.gaps.some(gap => /three of seven/i.test(gap)));
-  assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));
+  assert.equal(session.legacy[0].caseMappings.length, 7);
+  assert.ok(session.legacy[0].caseMappings.every(item => item.status === 'mapped'));
+  assert.ok(session.gaps.some(gap => /consumer application provider, route and UI wiring/i.test(gap)));
+  assert.ok(session.gaps.some(gap => /real Google Analytics or LaunchDarkly provider behavior/i.test(gap)));
 });
 
 test('Toolkit case viewer access crosswalk pins source inventories and keeps parity gaps explicit', () => {

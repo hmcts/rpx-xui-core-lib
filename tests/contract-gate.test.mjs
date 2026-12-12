@@ -1117,6 +1117,7 @@ test('Toolkit editor shell checks are assigned to their feature report', () => {
 unitNames.push(...[
   "Google Analytics initializes one external script and queues the original configuration without inline markup",
   "Google Analytics events and navigation use the injected window and do not duplicate listeners on repeated init",
+  "Google Analytics reports unavailable telemetry without throwing",
   "Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script",
   "Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views",
   "analytics script insertion failures are reported, leave services retryable, and do not duplicate initialization",

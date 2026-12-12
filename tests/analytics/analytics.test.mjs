@@ -98,6 +98,22 @@ test('Google Analytics events and navigation use the injected window and do not 
   }]);
 });
 
+test('Google Analytics reports unavailable telemetry without throwing', () => {
+  const context = analyticsContext();
+  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args);
+  try {
+    assert.doesNotThrow(() => service.event('service-contract-a-event', { synthetic: true }));
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.deepEqual(warnings, [['Google Analytics is not available.']]);
+  assert.equal('gtag' in context.window, false);
+});
+
 test('Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script', () => {
   const initialNavigation = new NavigationEnd(1, '/initial', '/redirected');
   const context = analyticsContext(new BehaviorSubject(initialNavigation));
