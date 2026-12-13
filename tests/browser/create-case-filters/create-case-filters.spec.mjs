@@ -37,6 +37,73 @@ test('Create Case gallery loads real definitions and resets ineligible selection
   await expect(page.getByRole('status')).toHaveText('No selection started.');
 });
 
+const resetScenarios = [
+  {
+    title: 'Create Case gallery clears a selected event when the case type is cleared',
+    control: 'Case type',
+    remainingJurisdiction: 'Family'
+  },
+  {
+    title: 'Create Case gallery clears dependent choices when the jurisdiction is cleared',
+    control: 'Jurisdiction',
+    remainingJurisdiction: ''
+  }
+];
+
+for (const { title, control, remainingJurisdiction } of resetScenarios) {
+  test(title, async ({ page }) => {
+    await page.goto('/create-case-filters');
+    const jurisdiction = page.getByRole('combobox', { name: 'Jurisdiction', exact: true });
+    const caseType = page.getByRole('combobox', { name: 'Case type', exact: true });
+    const event = page.getByRole('combobox', { name: 'Event', exact: true });
+    const start = page.getByRole('button', { name: 'Start', exact: true });
+    const placeholder = '--Select a value--';
+
+    await expect(jurisdiction.locator('option')).toHaveText([placeholder, 'Family', 'Tribunal']);
+    await expect(jurisdiction).toHaveValue('');
+    await expect(caseType).toBeDisabled();
+    await expect(caseType.locator('option')).toHaveText([placeholder]);
+    await expect(caseType).toHaveValue('');
+    await expect(caseType).toHaveJSProperty('selectedIndex', 0);
+    await expect(event).toBeDisabled();
+    await expect(event.locator('option')).toHaveText([placeholder]);
+    await expect(event).toHaveValue('');
+    await expect(event).toHaveJSProperty('selectedIndex', 0);
+    await jurisdiction.selectOption('Family');
+    await expect(jurisdiction).toHaveValue('Family');
+    await expect(caseType.locator('option')).toHaveText([placeholder, 'Applications', 'Unavailable']);
+    await expect(event).toBeDisabled();
+    await expect(event.locator('option')).toHaveText([placeholder]);
+    await expect(event).toHaveValue('');
+    await expect(event).toHaveJSProperty('selectedIndex', 0);
+
+    await caseType.selectOption('Applications');
+    await expect(caseType).toHaveValue('Applications');
+    await expect(event.locator('option')).toHaveText([
+      placeholder, 'First application', 'Later application', 'Unordered application'
+    ]);
+    await event.selectOption('LaterApplication');
+    await expect(event).toHaveValue('LaterApplication');
+    await expect(start).toBeEnabled();
+
+    await page.getByRole('combobox', { name: control, exact: true }).selectOption('');
+    await expect(jurisdiction).toHaveValue(remainingJurisdiction);
+    await expect(caseType).toHaveValue('');
+    if (remainingJurisdiction) {
+      await expect(caseType).toBeEnabled();
+      await expect(caseType.locator('option')).toHaveText([placeholder, 'Applications', 'Unavailable']);
+    } else {
+      await expect(caseType).toBeDisabled();
+      await expect(caseType.locator('option')).toHaveText([placeholder]);
+    }
+    await expect(event).toBeDisabled();
+    await expect(event).toHaveValue('');
+    await expect(event.locator('option')).toHaveText([placeholder]);
+    await expect(start).toBeDisabled();
+    await expect(page.getByRole('status')).toHaveText('No selection started.');
+  });
+}
+
 test('Create Case gallery submits the single eligible selection and shows shared jurisdiction state', async ({ page }) => {
   await page.goto('/create-case-filters');
   await page.getByRole('combobox', { name: 'Jurisdiction', exact: true }).selectOption('Tribunal');

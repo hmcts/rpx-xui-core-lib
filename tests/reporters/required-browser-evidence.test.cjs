@@ -397,6 +397,8 @@ search-results|search results gallery translates the Label heading while keeping
 search-results|search results gallery translates the FixedList heading while keeping case values unchanged
 create-case-filters|Create Case gallery loads real definitions and resets ineligible selections
 create-case-filters|Create Case gallery submits the single eligible selection and shows shared jurisdiction state
+create-case-filters|Create Case gallery clears a selected event when the case type is cleared
+create-case-filters|Create Case gallery clears dependent choices when the jurisdiction is cleared
 search-filters|Case Search gallery applies list choices and clears stored filters on Reset
 search-filters|Case Search gallery applies a collection item and focuses the chosen result heading
 search-filters|Case Search gallery recovers an unavailable saved jurisdiction and forwards its current selection
@@ -512,6 +514,8 @@ reviewedContracts.push(...[
   ['chromium', 'CommonLib user selection clears the selected user when the input is emptied', 'user-select'],
   ['chromium', 'CommonLib user selection offers no users for an unmatched query', 'user-select'],
   ['chromium', 'CommonLib user selection selects the filtered user with keyboard actions', 'user-select'],
+  ['chromium', 'CommonLib user selection exposes its hint and expanded suggestions', 'user-select'],
+  ['chromium', 'CommonLib user selection displays the keyboard-selected user and closes the suggestions', 'user-select'],
   ['chromium', 'generic pagination restores next navigation after leaving the final page', 'pagination'],
   ['chromium', 'success and warning banners render distinct messages and assistive labels', 'ui-primitives'],
   ['chromium', 'CommonLib coverage session dialog presents the source timeout content and offset', 'session-dialog']
