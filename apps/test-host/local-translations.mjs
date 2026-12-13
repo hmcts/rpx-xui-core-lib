@@ -97,7 +97,7 @@ export default {
         return '/';
       }
       if (path === '/translations/failure/cy') {
-        response.writeHead(503).end(JSON.stringify({ error: 'Simulated service failure' }));
+        response.writeHead(500).end(JSON.stringify({ error: 'Simulated service failure' }));
         return '/';
       }
       try {

@@ -2881,7 +2881,7 @@
       },
       {
         "projectName": "chromium",
-        "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+        "title": "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
         "feature": "i18n",
         "file": "tests/browser/i18n/parity.spec.mjs"
       },
@@ -3154,6 +3154,36 @@
         "title": "Toolkit date input renders the supported year bounds in the actual form",
         "feature": "date-input",
         "file": "tests/browser/editor-date/date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference data renders the intercepted region, service and location responses",
+        "feature": "commonlib-reference-data",
+        "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "malformed 4xx reference-data payloads render an explicit error state",
+        "feature": "commonlib-reference-data",
+        "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference data location cache is reused and resets after page reload",
+        "feature": "commonlib-reference-data",
+        "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference data location cache coalesces concurrent rendered requests",
+        "feature": "commonlib-reference-data",
+        "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "reference data location fallback renders successful results when another service code returns 4xx",
+        "feature": "commonlib-reference-data",
+        "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
       }
     ]
   },
@@ -3251,6 +3281,7 @@
       "package.strict-node-session-types",
       "package.node-security-optional-peer",
       "package.express-5_3_0-peer",
+      "package.node-public-consumer-auth-session-smoke",
       "package.strict-node-security-types",
       "package.node-security-consumer-contracts",
       "package.node-security-nonce-fault",
@@ -7222,7 +7253,17 @@
       "Collection real child form contracts normalizes a null initial collection value to an empty collection",
       "Editor date input legacy contracts Toolkit DateInput accepts the pinned 1900 boundary and rejects years outside its supported range",
       "Editor date input legacy contracts Toolkit DateInput distinguishes optional null from mandatory null validation",
-      "Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference"
+      "Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference",
+      "Address writer real form contracts renders address guidance after the heading with Markdown formatting",
+      "Address writer real form contracts renders address details without postcode lookup controls in expanded search mode",
+      "Address writer real form contracts renders the No address found option for a successful empty result",
+      "Address writer real form contracts renders the result count and ordered address descriptions for multiple matches",
+      "Address writer real form contracts clears a postcode validation error when a nonblank lookup starts",
+      "Address writer real form contracts refocuses the address selector on a subsequent postcode search",
+      "Address writer real form contracts shows the mandatory postcode error when the form requests validation",
+      "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles",
+      "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure",
+      "Address writer real form contracts omits address guidance when the field has no hint text"
     ]
   },
   "cookieBannerUnit": {

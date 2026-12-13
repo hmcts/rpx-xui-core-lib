@@ -15,7 +15,7 @@ test('local gallery translates through its own synthetic service', async ({ page
   await expect(page.getByTestId('translation')).toHaveText('Helo byd');
   const failure = page.waitForResponse('**/translations/failure/cy');
   await page.getByRole('link', { name: 'Try service failure' }).click();
-  expect((await failure).status()).toBe(503);
+  expect((await failure).status()).toBe(500);
   await expect(page.getByTestId('language')).toHaveText('cy');
   await expect(page.getByTestId('translation')).toHaveText('Service unavailable');
   expect(external).toEqual([]);
@@ -32,7 +32,7 @@ test('local gallery demonstrates a synthetic service failure', async ({ page, ba
   await expect(page.getByText('Simulated service failure')).toBeVisible();
   const response = page.waitForResponse('**/translations/failure/cy');
   await page.getByRole('button', { name: 'Cymraeg' }).click();
-  expect((await response).status()).toBe(503);
+  expect((await response).status()).toBe(500);
   await expect(page.getByTestId('translation')).toHaveText('Service unavailable');
   await expect.poll(() => cachedTranslations(page)).toEqual([]);
   expect(external).toEqual([]);

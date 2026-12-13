@@ -65,7 +65,7 @@ test('has no Axe violations in English and translated Welsh states', async ({ pa
   expect(welshEvidence, `Welsh Axe evidence: ${JSON.stringify(welshEvidence)}`).toEqual({ violations: [], incomplete: [] });
 });
 
-test('uses the test-mode fallback after an HTTP 503 without caching the fallback', async ({ page }) => {
+test('uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback', async ({ page, context }) => {
   await page.goto('/translation?scenario=test-mode');
   await expect(page.getByText('Simulated service failure')).toBeVisible();
   const cymraeg = page.getByRole('button', { name: 'Cymraeg' });
@@ -73,11 +73,12 @@ test('uses the test-mode fallback after an HTTP 503 without caching the fallback
   const requestPromise = page.waitForRequest('**/translations/failure/cy');
   await cymraeg.click();
   const [response, request] = await Promise.all([responsePromise, requestPromise]);
-  expect(response.status()).toBe(503);
+  expect(response.status()).toBe(500);
   expect(request.postDataJSON()).toEqual({ phrases: ['Service unavailable'] });
   await expect(page.getByTestId('language')).toHaveText('cy');
   await expect(page.getByTestId('translation')).toHaveText('[Test translation for Service unavailable]');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+  await expect.poll(async () => (await context.cookies()).find(cookie => cookie.name === 'exui-preferred-language')?.value).toBe('cy');
   await expect.poll(() => cachedTranslations(page)).toEqual([]);
 });
 

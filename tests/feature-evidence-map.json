@@ -648,7 +648,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+            "title": "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
             "feature": "i18n"
           },
           {
@@ -1902,6 +1902,7 @@
           "package.node-only-peer-install",
           "package.node-public-type-closure",
           "package.express-5_3_0-peer",
+          "package.node-public-consumer-auth-session-smoke",
           "package.strict-node-node-types",
           "package.strict-node-server-types",
           "package.strict-node-auth-types",
@@ -6440,7 +6441,17 @@
           "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling",
           "Address writer real form contracts removes one writer without cancelling another writer sharing the address service",
           "Address writer real form contracts retains the original two-argument constructor for direct callers",
-          "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values"
+          "Address writer real form contracts dispatches AddressGlobalUK through the real writer and serializes international values",
+          "Address writer real form contracts renders address guidance after the heading with Markdown formatting",
+          "Address writer real form contracts renders address details without postcode lookup controls in expanded search mode",
+          "Address writer real form contracts renders the No address found option for a successful empty result",
+          "Address writer real form contracts renders the result count and ordered address descriptions for multiple matches",
+          "Address writer real form contracts clears a postcode validation error when a nonblank lookup starts",
+          "Address writer real form contracts refocuses the address selector on a subsequent postcode search",
+          "Address writer real form contracts shows the mandatory postcode error when the form requests validation",
+          "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles",
+          "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure",
+          "Address writer real form contracts omits address guidance when the field has no hint text"
         ],
         "browser": [
           {
@@ -7765,6 +7776,33 @@
           "Migrated CallbackErrorsComponent Toolkit parity propagates the event ID from error details",
           "Migrated CallbackErrorsComponent Toolkit parity emits a non-ignorable context for invalid field data without callback messages",
           "Migrated CallbackErrorsComponent Toolkit parity retains an empty response without emitting a callback context"
+        ]
+      }
+    },
+    {
+      "feature": "commonlib-reference-data",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "reference data renders the intercepted region, service and location responses"
+          },
+          {
+            "projectName": "chromium",
+            "title": "malformed 4xx reference-data payloads render an explicit error state"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference data location cache is reused and resets after page reload"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference data location cache coalesces concurrent rendered requests"
+          },
+          {
+            "projectName": "chromium",
+            "title": "reference data location fallback renders successful results when another service code returns 4xx"
+          }
         ]
       }
     }

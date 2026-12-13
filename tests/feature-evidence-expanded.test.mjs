@@ -853,6 +853,66 @@ test('CommonLib GOV date and field controls map every pinned source case to requ
   assert.ok(inventory.package.required.includes(packageContract));
 });
 
+test('CommonLib reference-data browser journeys map to required rendered Core contracts without covering other service-contract-b cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const sourcePath = 'e2e/src/service-contract-b.spec.ts';
+  const sourceCommit = '880125eec3a561ba5e4938a4fed8a6077688fb0e';
+  const sourceHash = '2d05e33f729a95753994ee591164cf9ae2494fbe60bc0b489fc0c501d73c2f66';
+  const file = 'tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs';
+  const sourceScenarios = [
+    'reference-data services render the intercepted response bodies',
+    'malformed 4xx reference-data payloads produce an explicit error state',
+    'reference-data location cache is reused and resets for a new service instance',
+    'reference-data location cache coalesces concurrent requests',
+    'reference-data location fallback preserves successful results when one service code returns 4xx',
+    'task-name cache invalidation requests and renders fresh data',
+    'task-name timeout response preserves status and exposes the interceptor message',
+    'work-type search keeps the latest response when the earlier request is cancelled',
+    'HTTP interceptor exposes a message payload from a 4xx response',
+    'HTTP interceptor falls back to a stable state for a malformed 4xx payload',
+  ];
+  const browserTitles = [
+    'reference data renders the intercepted region, service and location responses',
+    'malformed 4xx reference-data payloads render an explicit error state',
+    'reference data location cache is reused and resets after page reload',
+    'reference data location cache coalesces concurrent rendered requests',
+    'reference data location fallback renders successful results when another service code returns 4xx',
+  ];
+  const group = ledger.groups.find(item => item.id === 'common-service-contract-b-reference-data-cache');
+  const source = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
+  assert.equal(ledger.sources.common.revision, sourceCommit);
+  assert.equal(source?.disposition, 'partial');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 10, skipped: 0 });
+  assert.match(source?.rationale ?? '', /remaining five task-name, work-type, and interceptor journeys remain (?:explicitly )?unassessed/i);
+  assert.deepEqual(source?.scenarios, sourceScenarios);
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
+  assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => item.sourceScenario), sourceScenarios);
+  assert.ok(group.legacy[0].caseMappings.slice(0, browserTitles.length).every(item => item.status === 'mapped' && item.coreIds.length));
+  assert.ok(group.legacy[0].caseMappings.slice(browserTitles.length).every(item => item.status === 'partial' && item.coreIds.length === 0
+    && /remains unassessed/.test(item.note)));
+  assert.ok(group.core.some(item => item.lane === 'refDataUnit' && item.id === 'reference data location cache resets for a new service instance'));
+  for (let i = 0; i < browserTitles.length; i += 1) {
+    const browser = { projectName: 'chromium', title: browserTitles[i], file };
+    assert.ok(contracts.browser.required.some(item => item.projectName === browser.projectName && item.title === browser.title
+      && item.file === browser.file && item.feature === 'commonlib-reference-data'));
+    assert.ok(group.core.some(item => item.lane === 'browser' && JSON.stringify(item.id) === JSON.stringify(browser)));
+    assert.ok(featureMap.features.some(feature => feature.feature === 'commonlib-reference-data'
+      && feature.contracts.browser?.some(item => item.projectName === browser.projectName && item.title === browser.title)));
+    assert.ok(group.legacy[0].caseMappings[i].coreIds.includes(browser.title));
+  }
+  assert.equal(group.owner.acceptance, 'pending');
+  assert.equal(group.consumerAcceptance, 'pending');
+  assert.ok(group.gaps.some(gap => /remaining five task-name, work-type, and interceptor scenarios/.test(gap)));
+  assert.ok(group.gaps.some(gap => /real consumer imports\/provider wiring/.test(gap)));
+  const hostRoute = readFileSync(new URL('../apps/test-host/main.ts', import.meta.url), 'utf8');
+  const hostIndex = readFileSync(new URL('../apps/test-host/index.html', import.meta.url), 'utf8');
+  assert.match(hostRoute, /path === '\/reference-data-contracts'.*reference-data-contracts/);
+  assert.match(hostIndex, /<core-reference-data-contracts-host><\/core-reference-data-contracts-host>/);
+});
+
 test('the pinned Node-lib test-file inventory is mapped or explicitly retired', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const expected = /** @type {Array<[string, string, number, number, 'mapped' | 'retired']>} */ ([

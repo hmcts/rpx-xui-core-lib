@@ -49,6 +49,7 @@ const galleries: Array<{ matches: (path: string) => boolean; start: () => Promis
   { matches: path => path === '/commonlib-shell' || path === '/commonlib-shell-no-back', start: () => import('./commonlib-shell').then(({ startCommonlibShellGallery }) => startCommonlibShellGallery()) },
   { matches: path => path === '/commonlib-checkbox', start: () => import('./commonlib-checkbox').then(({ startCommonlibCheckboxGallery }) => startCommonlibCheckboxGallery()) },
   { matches: path => path === '/runtime-services', start: () => import('./runtime-services').then(({ startRuntimeServicesGallery }) => startRuntimeServicesGallery()) },
+  { matches: path => path === '/reference-data-contracts', start: () => import('./reference-data-contracts').then(({ startReferenceDataContractsGallery }) => startReferenceDataContractsGallery()) },
   { matches: path => path === '/page-wrapper', start: () => import('./page-wrapper').then(({ startPageWrapperGallery }) => startPageWrapperGallery()) },
   { matches: path => path === '/hmcts-main-wrapper', start: () => import('./hmcts-main-wrapper').then(({ startHmctsMainWrapperGallery }) => startHmctsMainWrapperGallery()) },
   { matches: path => path === '/hmcts-primary-navigation', start: () => import('./hmcts-primary-navigation').then(({ startHmctsPrimaryNavigationGallery }) => startHmctsPrimaryNavigationGallery()) },
