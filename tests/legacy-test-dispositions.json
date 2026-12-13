@@ -2756,8 +2756,19 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All four active source scenarios map directly to rendered Core component contracts in toolkit-read-case-link-parity.",
+          "sourceSpecSha256": "4cc746867d565e15179c2a707c3b409931a08715588fe430a1efed75bed6701e",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render provided reference as link",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "should register readonly case field value with form group"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/write-case-link-field.component.spec.ts",
@@ -47736,6 +47747,98 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Synthetic Core unit tests do not replace consumer application integration, package release approval, or owner acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-read-case-link-parity",
+      "family": "toolkit",
+      "contract": "Core ReadCaseLinkFieldComponent renders a formatted case reference link, renders empty values safely, and registers its readonly value with the form group.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts",
+          "runner": "Jasmine TestBed component spec at pinned Toolkit revision",
+          "sourceSpecSha256": "4cc746867d565e15179c2a707c3b409931a08715588fe430a1efed75bed6701e",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render provided reference as link",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "should register readonly case field value with form group"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "render provided reference as link",
+              "coreIds": [
+                "Toolkit ReadCaseLinkFieldComponent parity render provided reference as link"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render undefined value as empty string",
+              "coreIds": [
+                "Toolkit ReadCaseLinkFieldComponent parity render undefined value as empty string"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render null value as empty string",
+              "coreIds": [
+                "Toolkit ReadCaseLinkFieldComponent parity render null value as empty string"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should register readonly case field value with form group",
+              "coreIds": [
+                "Toolkit ReadCaseLinkFieldComponent parity should register readonly case field value with form group"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadCaseLinkFieldComponent parity render provided reference as link"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadCaseLinkFieldComponent parity render undefined value as empty string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadCaseLinkFieldComponent parity render null value as empty string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit ReadCaseLinkFieldComponent parity should register readonly case field value with form group"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields",
+        "@hmcts/rpx-xui-core-lib/case/reference"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core already contains the reader and reference pipe; required Editor tests now exercise both together and map each active Toolkit scenario directly.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts",
+        "tests/editor/toolkit-read-case-link-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic Core component tests do not replace consumer application integration, package release approval, or owner acceptance."
       ]
     }
   ]

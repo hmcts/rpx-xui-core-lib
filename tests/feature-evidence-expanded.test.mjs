@@ -1886,6 +1886,41 @@ test('Toolkit field display pipe crosswalk maps every active source scenario to 
   assert.equal(group?.consumerAcceptance, 'pending');
 });
 
+test('Toolkit CaseLink reader crosswalk maps all four pinned source scenarios to Core component contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts';
+  const sourceHash = '4cc746867d565e15179c2a707c3b409931a08715588fe430a1efed75bed6701e';
+  const scenarios = [
+    'render provided reference as link',
+    'render undefined value as empty string',
+    'render null value as empty string',
+    'should register readonly case field value with form group'
+  ];
+  const coreIds = scenarios.map(scenario => `Toolkit ReadCaseLinkFieldComponent parity ${scenario}`);
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-read-case-link-parity');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.ok(legacy?.caseMappings.every((item, index) => item.status === 'mapped' && item.coreIds.length === 1 && item.coreIds[0] === coreIds[index]));
+  assert.deepEqual(group?.core.map(item => item.id), coreIds);
+  assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit CaseLink reader');
+  assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CasesService and CaseNotifier inventories pin every source title, skip and direct Core mapping', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));

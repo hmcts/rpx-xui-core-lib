@@ -2856,5 +2856,9 @@
   "Toolkit field display pipe parity IsCompoundPipe should identify Complex fields and CaseLink id as NOT compound",
   "Toolkit field display pipe parity IsCompoundPipe should identify Complex fields and JudicialUser as NOT compound",
   "Toolkit field display pipe parity EnumDisplayDescriptionPipe create an instance",
-  "Toolkit field display pipe parity EnumDisplayDescriptionPipe should transform enum to array of descriptions"
+  "Toolkit field display pipe parity EnumDisplayDescriptionPipe should transform enum to array of descriptions",
+  "Toolkit ReadCaseLinkFieldComponent parity render provided reference as link",
+  "Toolkit ReadCaseLinkFieldComponent parity render undefined value as empty string",
+  "Toolkit ReadCaseLinkFieldComponent parity render null value as empty string",
+  "Toolkit ReadCaseLinkFieldComponent parity should register readonly case field value with form group"
 ]
