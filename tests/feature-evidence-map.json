@@ -3796,7 +3796,8 @@
           "Unlink case migration contract hydrates the unlink list from the CaseLink field when service state is empty",
           "Unlink case migration contract renders service-provided linked cases after loading their details",
           "Unlink case migration contract hydrates and renders linked cases from the CaseLink field when service state is empty",
-          "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases"
+          "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases",
+          "Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference"
         ],
         "editorDrivers": [
           {

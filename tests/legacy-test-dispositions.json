@@ -39461,10 +39461,12 @@
             },
             {
               "sourceScenario": "should create UI with the case number error message ",
-              "coreIds": [],
+              "coreIds": [
+                "Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference"
+              ],
               "coreDrivers": [],
-              "status": "gap",
-              "note": "No required Core assertion directly proves this pinned source scenario."
+              "status": "mapped",
+              "note": "Core submits an empty case reference, verifies the validation message, and proves the case lookup is not called. The pinned source stubs a failing lookup but submits without a reference, so that lookup is not reached."
             },
             {
               "sourceScenario": "should check submitCaseInfo",
@@ -39532,20 +39534,20 @@
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "Core proves the actual transition boundary: Next remains on the current page with no selection and advances after a selection. This is stronger than the source spy, which does not assert the superclass call count."
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
               "coreIds": [
-                "Linked case reasons migration contract blocks advancing without a proposed case and persists selections when continuing"
+                "Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "The listed Core assertion proves only the named behavior; remaining source assertions in this scenario are not established."
+              "status": "mapped",
+              "note": "Core proves the actual transition boundary: Next remains on the current page with no selection and advances after a selection. This is stronger than the source spy, which does not assert the superclass call count."
             },
             {
               "sourceScenario": "should return true if the proposed case link is in the initial case links",
@@ -40249,6 +40251,14 @@
         {
           "lane": "editorUnit",
           "id": "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists"
         }
       ],
       "entryPoints": [
@@ -40281,7 +40291,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The pinned source case \"should call super.next when errorMessages length is not 0\" in LinkCases has no equivalent Core assertion proving the blocked navigation path.",
         "The exact hydration/fallback details and initial refdata failure behavior are only partially represented by listed Core assertions.",
         "The pinned skipped third-party missing-tag scenario remains skipped and is not claimed as covered.",
         "Real consumer wiring, live CCD provider behavior, release/adoption and human acceptance remain pending."
