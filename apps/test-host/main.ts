@@ -37,6 +37,7 @@ class ValidationGallery {
 }
 
 const galleries: Array<{ matches: (path: string) => boolean; start: () => Promise<unknown> }> = [
+  { matches: path => path === '/toolkit-field-controls', start: () => import('./toolkit-field-controls').then(({ startToolkitFieldControlsGallery }) => startToolkitFieldControlsGallery()) },
   { matches: path => path === '/typed-fields', start: () => import('./typed-fields').then(({ startTypedFieldsGallery }) => startTypedFieldsGallery()) },
   { matches: path => path === '/collection-editor', start: () => import('./collection-editor').then(({ startCollectionEditorGallery }) => startCollectionEditorGallery()) },
   { matches: path => path === '/collection-permissions', start: () => import('./collection-permissions').then(({ startCollectionPermissionsGallery }) => startCollectionPermissionsGallery()) },

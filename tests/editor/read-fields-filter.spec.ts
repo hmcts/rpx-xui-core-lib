@@ -38,6 +38,38 @@ describe('Read field filtering migration contract', () => {
     expect(pipe.transform(parent, true).map(item => item.id)).toEqual(['empty']);
   });
 
+  it('Core read field pipe omits a nested complex parent when its visible children are empty', () => {
+    const nested = Object.assign(new CaseField(), {
+      id: 'factorsParenting',
+      label: 'Factors affecting parenting',
+      value: { alcoholDrugAbuse: null, domesticViolence: null },
+      field_type: Object.assign(new FieldType(), {
+        id: 'FactorsParenting',
+        type: 'Complex',
+        complex_fields: [
+          Object.assign(new CaseField(), {
+            id: 'pageHeader', label: 'Parenting evidence', value: null,
+            field_type: Object.assign(new FieldType(), { id: 'Label', type: 'Label' })
+          }),
+          Object.assign(new CaseField(), {
+            id: 'alcoholDrugAbuse', label: 'Alcohol or drug abuse', value: null,
+            field_type: Object.assign(new FieldType(), { id: 'YesOrNo', type: 'YesOrNo' })
+          }),
+          Object.assign(new CaseField(), {
+            id: 'domesticViolence', label: 'Domestic violence', value: null,
+            field_type: Object.assign(new FieldType(), { id: 'YesOrNo', type: 'YesOrNo' })
+          })
+        ]
+      })
+    });
+    const parent = Object.assign(new CaseField(), {
+      id: 'ViewApplicationTab', value: { factorsParenting: nested.value },
+      field_type: Object.assign(new FieldType(), { id: 'ViewApplicationTab', type: 'Complex', complex_fields: [nested] })
+    });
+
+    expect(new CoreReadFieldsFilterPipe().transform(parent, false, undefined, true)).toEqual([]);
+  });
+
   it('Core read field pipe hydrates parent values and retains labels and always-null fields', () => {
     const field = (id: string, type: string, value: unknown, label = '') => Object.assign(new CaseField(), {
       id, label, value, field_type: Object.assign(new FieldType(), { id: type, type })

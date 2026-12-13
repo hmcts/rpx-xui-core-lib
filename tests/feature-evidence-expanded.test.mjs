@@ -2318,7 +2318,18 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
       assert.ok(item.coreIds.every(id => linked.has(id) && registered.has(id)), item.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 70, partial: 16, unmapped: 4 });
+  const newlyMapped = [
+    ['hides the parent if children are not defined', 'Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty'],
+    ['should render the legal adviser label alongside a nested StaffUser value', 'Complex field form binding renders the configured legal adviser label with a nested StaffUser value'],
+    ['should show child fields based on show conditions', 'Complex field form binding shows complex date children using their parent scoped show conditions'],
+    ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values']
+  ];
+  for (const [sourceScenario, coreId] of newlyMapped) {
+    const mapping = group.legacy.flatMap(source => source.caseMappings).find(item => item.sourceScenario === sourceScenario);
+    assert.equal(mapping?.status, 'mapped', sourceScenario);
+    assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
+  }
+  assert.deepEqual(counts, { mapped: 74, partial: 16, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -3479,10 +3490,66 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   }
   assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[16])?.status === 'mapped',
     'response author fallback is covered by the focused required Core payload assertion');
+  const respondCloseFalseId = "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker";
+  assert.deepEqual(
+    legacy?.caseMappings.find(item => item.sourceScenario === scenarios[15]),
+    { sourceScenario: scenarios[15], coreIds: [respondCloseFalseId], coreDrivers: [], status: 'mapped', note: 'The Core response payload contract asserts closeQuery false produces isClosed No while retaining RESPOND messageType.' },
+    'RESPOND with closeQuery false has its own required Core assertion'
+  );
+  assert.ok(inventory.editorUnit.required.includes(respondCloseFalseId), 'RESPOND close-false assertion is required');
+  assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === respondCloseFalseId), 'RESPOND close-false assertion is in the crosswalk');
   assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[19])?.status === 'gap',
     'unsupported messageType remains an explicit gap');
   assert.ok(group?.gaps.some(gap => /UID preference.*follow-up name fallback.*response name fallback is asserted/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /test names do not match.*Complex\/null fixtures/i.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenarios and preserves read-boundary gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-field-controls-browser-parity');
+  /** @type {Array<[string, string, number, 'mapped' | 'partial']>} */
+  const expectedSources = [
+    ['playwright_tests/tests/field-boundary.negative.spec.ts', '54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f', 2, 'partial'],
+    ['playwright_tests/tests/field-boundary.positive.spec.ts', '713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a', 4, 'partial'],
+    ['playwright_tests/tests/field-form.negative.spec.ts', '3517f1ed14691a1b3442b8fe75fa0ad20cdb318ee633e6482fff3eb00be8ad2e', 1, 'mapped'],
+    ['playwright_tests/tests/field-form.positive.spec.ts', '2763dd8f0787ca2f3c523fd655e5f1dd56bf78e70303e3a947920e074fde6ab5', 1, 'mapped'],
+    ['playwright_tests/tests/mandatory-fields.negative.spec.ts', '7c315b63da74d5cc4ac26fbb4cd0f441c79a1bef7896bfb4c623b7465f58a89a', 11, 'mapped'],
+    ['playwright_tests/tests/mandatory-fields.positive.spec.ts', 'c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0', 9, 'partial'],
+    ['playwright_tests/tests/money-field.negative.spec.ts', '5e7d613c35f0ae63dc9f214b42050123cf6f58f5ed02fe878d0e3642dd1c22c6', 2, 'mapped'],
+    ['playwright_tests/tests/money-field.positive.spec.ts', '199a20f24f02f43279e01cc912a27b46e29210e7586bc42b8b1eb8995cd94a18', 1, 'mapped']
+  ];
+  assert.equal(group?.legacy.length, expectedSources.length);
+  let total = 0;
+  for (const [path, hash, active, disposition] of expectedSources) {
+    const source = group?.legacy.find(item => item.path === path);
+    const file = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    assert.equal(source?.sourceSpecSha256, hash, `${path}: pinned source hash`);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, `${path}: pinned active cases`);
+    assert.equal(source?.scenarios.length, active, `${path}: ordered source scenarios`);
+    assert.equal(source?.caseMappings.length, active, `${path}: one mapping per active scenario`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: mapping order`);
+    assert.ok(source?.caseMappings.every(item => ['mapped', 'partial'].includes(item.status) && item.coreIds.length && item.note), `${path}: explicit status, evidence and rationale`);
+    assert.equal(file?.sourceSpecSha256, hash);
+    assert.equal(file?.caseInventory?.active, active);
+    assert.equal(file?.disposition, disposition);
+    total += active;
+  }
+  assert.equal(total, 31);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 24);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 7);
+  for (const ref of group?.core ?? []) {
+    const title = typeof ref.id === 'string' ? ref.id : ref.id.title;
+    const required = ref.lane === 'browser' ? inventory.browser.required.some(item => item.title === title && (typeof ref.id === 'string' || item.projectName === ref.id.projectName))
+      : ref.lane === 'editorDrivers' ? inventory.editorDrivers.required.some(item => item.title === title && (typeof ref.id === 'string' || item.projectName === ref.id.projectName))
+      : ref.lane === 'editorUnit' ? inventory.editorUnit.required.includes(ref.id)
+      : false;
+    assert.ok(required, `required Core contract exists: ${ref.lane} ${ref.id}`);
+  }
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.match(group?.gaps.join(' '), /Six read-boundary source scenarios remain partial/);
+  assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
 });

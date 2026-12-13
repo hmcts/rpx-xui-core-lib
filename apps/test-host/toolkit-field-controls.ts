@@ -1,0 +1,72 @@
+import { JsonPipe, NgFor, NgIf } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { Component, NgModule } from '@angular/core';
+import { AbstractControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { BrowserModule, platformBrowser } from '@angular/platform-browser';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { provideRouter, withDisabledInitialNavigation } from '@angular/router';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
+import { CaseField, SessionStorageService } from '@hmcts/rpx-xui-core-lib/case/notifier';
+import { CaseFieldService, PaletteModule } from '@hmcts/rpx-xui-core-lib/case/editor-source';
+import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
+
+function field(id: string, label: string, type: string, value: unknown = null, displayContext = 'MANDATORY'): CaseField {
+  const items = {
+    FixedList: [{ code: 'one', label: 'One', order: 1 }, { code: 'two', label: 'Two', order: 2 }],
+    FixedRadioList: [{ code: 'alpha', label: 'Alpha', order: 1 }, { code: 'beta', label: 'Beta', order: 2 }],
+    MultiSelectList: [{ code: 'red', label: 'Red', order: 1 }, { code: 'blue', label: 'Blue', order: 2 }]
+  }[type];
+  return Object.assign(new CaseField(), {
+    id, label, value, display_context: displayContext,
+    field_type: { id: type, type, ...(items ? { fixed_list_items: items } : {}) }
+  });
+}
+
+@Component({
+  selector: 'core-test-host', standalone: false,
+  template: `<main>
+    <h1>Toolkit field controls</h1>
+    <p>Use synthetic values only. This page exercises Core field writers and sends no case.</p>
+    <form [formGroup]="form">
+      <ng-container *ngFor="let field of fields">
+        <ccd-field-read *ngIf="field.display_context === 'READONLY'" [caseField]="field" [formGroup]="form" />
+        <ccd-field-write *ngIf="field.display_context !== 'READONLY'" [caseField]="field" [caseFields]="fields" [formGroup]="form" idPrefix="toolkit_" />
+      </ng-container>
+      <button type="button" (click)="form.markAllAsTouched()">Check values</button>
+    </form>
+    <output data-testid="field-status">{{ form.status }}</output>
+    <pre data-testid="field-values">{{ form.getRawValue() | json }}</pre>
+  </main>`
+})
+class ToolkitFieldControlsGallery {
+  readonly fields = [
+    field('mandatory-text', 'Text field', 'Text'),
+    field('mandatory-number', 'Number field', 'Number'),
+    field('mandatory-email', 'Email field', 'Email'),
+    field('mandatory-phone', 'Phone field', 'PhoneUK'),
+    field('mandatory-text-area', 'Text area field', 'TextArea'),
+    field('mandatory-yes-no', 'Yes or no field', 'YesOrNo'),
+    field('mandatory-fixed-list', 'Fixed list field', 'FixedList'),
+    field('mandatory-fixed-radio', 'Fixed radio field', 'FixedRadioList'),
+    field('mandatory-multi-select', 'Multi select field', 'MultiSelectList', []),
+    field('money-amount', 'Money amount', 'MoneyGBP'),
+    field('optional-note', 'Optional note', 'Text', null, 'OPTIONAL'),
+    field('read-only-note', 'Read-only note', 'Text', 'Read-only value', 'READONLY')
+  ];
+  readonly form = new FormGroup<Record<string, AbstractControl>>({});
+}
+
+@NgModule({
+  imports: [BrowserModule, JsonPipe, NgFor, NgIf, ReactiveFormsModule, NoopAnimationsModule, PaletteModule,
+    StoreModule.forRoot({}), EffectsModule.forRoot([]), RpxTranslationModule.forRoot({
+      baseUrl: '/translations', debounceTimeMs: 20, validity: { days: 1 }, testMode: false })],
+  declarations: [ToolkitFieldControlsGallery],
+  providers: [provideRouter([], withDisabledInitialNavigation()), provideHttpClient(), SessionStorageService, CaseFieldService],
+  bootstrap: [ToolkitFieldControlsGallery]
+})
+class ToolkitFieldControlsGalleryModule {}
+
+export function startToolkitFieldControlsGallery() {
+  return platformBrowser().bootstrapModule(ToolkitFieldControlsGalleryModule);
+}

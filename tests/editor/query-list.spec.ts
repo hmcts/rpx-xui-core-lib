@@ -22,10 +22,11 @@ describe('Query list migration contract', () => {
     expect(component.queryListData.queries.map(query => query.subject)).toEqual(['B', 'A']);
   });
   it.each([
-    { label: 'a new query', context: QueryCreateContext.NEW_QUERY, messageType: QueryCreateContext.FOLLOWUP },
-    { label: 'a response', context: QueryCreateContext.RESPOND, messageType: QueryCreateContext.RESPOND },
-    { label: 'a followup', context: QueryCreateContext.FOLLOWUP, messageType: QueryCreateContext.FOLLOWUP },
-  ])('writes the supported collection payload for $label and retains the historical staff marker', ({ context, messageType }) => {
+    { label: 'a new query', context: QueryCreateContext.NEW_QUERY, messageType: QueryCreateContext.FOLLOWUP, closeQuery: false },
+    { label: 'a response', context: QueryCreateContext.RESPOND, messageType: QueryCreateContext.RESPOND, closeQuery: true },
+    { label: 'a response with closeQuery false', context: QueryCreateContext.RESPOND, messageType: QueryCreateContext.RESPOND, closeQuery: false },
+    { label: 'a followup', context: QueryCreateContext.FOLLOWUP, messageType: QueryCreateContext.FOLLOWUP, closeQuery: false },
+  ])('writes the supported collection payload for $label and retains the historical staff marker', ({ context, messageType, closeQuery }) => {
     const isNew = context === QueryCreateContext.NEW_QUERY;
     const user: Record<string, unknown> = { id: 'staff-user', name: 'Staff author', roles: ['caseworker-example'] };
     const session = { getItem: (key: string) => key === 'userDetails' ? JSON.stringify(user) : null };
@@ -41,7 +42,7 @@ describe('Query list migration contract', () => {
     const form = new FormGroup({
       subject: new FormControl(' New subject '), body: new FormControl(' New body '),
       isHearingRelated: new FormControl(true), hearingDate: new FormControl('2026-12-03'),
-      closeQuery: new FormControl(context === QueryCreateContext.RESPOND),
+      closeQuery: new FormControl(closeQuery),
       attachments: new FormControl([{
         originalDocumentName: 'attachment.txt',
         _links: { self: { href: 'https://example.invalid/document' }, binary: { href: 'https://example.invalid/document/binary' } },
@@ -75,7 +76,7 @@ describe('Query list migration contract', () => {
       createdOn: expect.any(Date),
       createdBy: 'staff-user',
       messageType,
-      ...(isNew ? {} : { parentId: original.id, isClosed: context === QueryCreateContext.RESPOND ? 'Yes' : 'No' }),
+      ...(isNew ? {} : { parentId: original.id, isClosed: closeQuery ? 'Yes' : 'No' }),
     });
 
     if (context === QueryCreateContext.RESPOND) {

@@ -576,6 +576,17 @@ const validationJourneys = [
   'validator states retain semantic headings and keyboard-accessible transitions',
 ];
 addedBrowserJourneys.push('nested checkbox validator updates the diagnostic parent form validity and submitted errors');
+addedBrowserJourneys.push(
+  "Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct",
+  "Core required writer controls show field errors when cleared and recover after correction",
+  "Core MoneyGBP writer rejects malformed and empty mandatory amounts then accepts valid pence",
+  "Core mandatory Yes or no field remains invalid until a choice is selected",
+  "Core mandatory Fixed list field remains invalid until a choice is selected",
+  "Core mandatory Fixed radio field remains invalid until a choice is selected",
+  "Core mandatory Multi select field remains invalid until a choice is selected",
+  "Core text field trims both the visible and bound values on blur",
+  "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
+);
 const packageIds = [
   'package.physical-secondary-declaration', 'package.strict-node', 'package.strict-bundler',
   'package.installed-runtime', 'package.missing-declaration-fault', 'package.restored-node',

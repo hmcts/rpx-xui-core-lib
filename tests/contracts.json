@@ -3244,6 +3244,60 @@
         "title": "service selection restores matching suggestions after a no-match search",
         "feature": "filter-renderers",
         "file": "tests/browser/service-selection/service-selection.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core required writer controls show field errors when cleared and recover after correction",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core MoneyGBP writer rejects malformed and empty mandatory amounts then accepts valid pence",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core mandatory Yes or no field remains invalid until a choice is selected",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core mandatory Fixed list field remains invalid until a choice is selected",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core mandatory Fixed radio field remains invalid until a choice is selected",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core mandatory Multi select field remains invalid until a choice is selected",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core text field trims both the visible and bound values on blur",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
+        "feature": "toolkit-field-controls",
+        "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
       }
     ]
   },
@@ -5163,6 +5217,7 @@
       "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker",
       "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
       "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker",
+      "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker",
       "Manage case flags labels and keyboard selection renders English flag text literally while preserving the styled label span",
       "Manage case flags labels and keyboard selection renders the translated case level and Welsh description with the literal fallback comment",
       "Manage case flags labels and keyboard selection returns null for a null label input",
@@ -7370,7 +7425,11 @@
       "DateFormatter Toolkit parity should handle non-ISO GMT dates",
       "DateFormatter Toolkit parity should handle already formatted BST date",
       "DateFormatter Toolkit parity should handle already formatted GMT date",
-      "DateFormatter Toolkit parity should handle invalid dates"
+      "DateFormatter Toolkit parity should handle invalid dates",
+      "Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty",
+      "Complex field form binding renders the configured legal adviser label with a nested StaffUser value",
+      "Complex field form binding shows complex date children using their parent scoped show conditions",
+      "CYA label filtering keeps a root Label field while filtering Label children from complex values"
     ]
   },
   "cookieBannerUnit": {
