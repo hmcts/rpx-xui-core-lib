@@ -7424,7 +7424,11 @@
       "DateFormatter Toolkit parity should handle non-ISO GMT dates",
       "DateFormatter Toolkit parity should handle already formatted BST date",
       "DateFormatter Toolkit parity should handle already formatted GMT date",
-      "DateFormatter Toolkit parity should handle invalid dates"
+      "DateFormatter Toolkit parity should handle invalid dates",
+      "Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty",
+      "Complex field form binding renders the configured legal adviser label with a nested StaffUser value",
+      "Complex field form binding shows complex date children using their parent scoped show conditions",
+      "CYA label filtering keeps a root Label field while filtering Label children from complex values"
     ]
   },
   "cookieBannerUnit": {

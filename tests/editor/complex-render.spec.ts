@@ -158,6 +158,80 @@ describe('Complex field form binding', () => {
     expect(rendered.context).toBe(PaletteContext.CHECK_YOUR_ANSWER);
   });
 
+  it('renders the configured legal adviser label with a nested StaffUser value', async () => {
+    await configureComplexFieldTest();
+    const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);
+    const selectedUser = { idamId: 'test-staff-user-id' };
+    const legalAdviser = Object.assign(new CaseField(), {
+      id: 'legalAdviser', label: 'Enter name of a legal adviser', value: null,
+      display_context: 'OPTIONAL', display_context_parameter: '#ARGUMENT(CATEGORY-LEGAL-OPS)',
+      field_type: { id: 'StaffUser', type: 'Complex', complex_fields: [
+        Object.assign(new CaseField(), {
+          id: 'idamId', label: 'Enter name of a legal adviser', value: null,
+          display_context: 'OPTIONAL', field_type: { id: 'Text', type: 'Text' }
+        })
+      ] }
+    });
+    const parent = Object.assign(new CaseField(), {
+      id: 'sendMessageObject', label: '', value: { legalAdviser: selectedUser },
+      field_type: { id: 'Message', type: 'Complex', complex_fields: [legalAdviser] }
+    });
+    const root = new FormGroup({ data: new FormGroup({}) });
+    fixture.componentRef.setInput('caseField', parent);
+    fixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(Array.from(element.querySelectorAll('tr.complex-panel-simple-field th'), header => header.textContent?.trim()))
+      .toEqual(['Enter name of a legal adviser']);
+    expect(element.querySelectorAll('tr.complex-panel-compound-field')).toHaveLength(0);
+    const renderedFields = fixture.debugElement.queryAll(By.directive(FieldStub));
+    expect(renderedFields).toHaveLength(1);
+    const rendered = renderedFields[0].componentInstance as FieldStub;
+    expect((rendered.caseField as CaseField).value).toEqual(selectedUser);
+    expect((rendered.caseField as CaseField).field_type.complex_fields?.map(field => field.id)).toEqual(['idamId']);
+  });
+
+  it('shows complex date children using their parent scoped show conditions', async () => {
+    await configureComplexFieldTest();
+    const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);
+    const child = (id: string, type: string, value: unknown, showCondition?: string) => Object.assign(new CaseField(), {
+      id, value, show_condition: showCondition, display_context: 'MANDATORY', field_type: { id: type, type }
+    });
+    const createParent = (values: { unavailableDateType: string; date: string | null; fromDate: string | null; toDate: string | null }) => Object.assign(new CaseField(), {
+      id: 'unavailableDatesForMediation', label: 'Unavailable dates 1', value: values,
+      field_type: { id: 'MediationUnavailableDate', type: 'Complex', complex_fields: [
+        child('unavailableDateType', 'FixedRadioList', values.unavailableDateType),
+        child('date', 'Date', values.date, 'parent.unavailableDatesForMediation.unavailableDateType="SINGLE_DATE"'),
+        child('fromDate', 'Date', values.fromDate, 'parent.unavailableDatesForMediation.unavailableDateType="DATE_RANGE"'),
+        child('toDate', 'Date', values.toDate, 'parent.unavailableDatesForMediation.unavailableDateType="DATE_RANGE"')
+      ] }
+    });
+    const rangeValues: { unavailableDateType: string; date: string | null; fromDate: string | null; toDate: string | null } = {
+      unavailableDateType: 'DATE_RANGE', date: null, fromDate: '2025-01-02', toDate: '2025-01-03'
+    };
+    const parent = createParent(rangeValues);
+    const root = new FormGroup({ data: new FormGroup({ unavailableDatesForMediation: new FormGroup({
+      unavailableDateType: new FormControl(rangeValues.unavailableDateType), date: new FormControl(rangeValues.date),
+      fromDate: new FormControl(rangeValues.fromDate), toDate: new FormControl(rangeValues.toDate)
+    }) }) });
+    fixture.componentRef.setInput('caseField', parent);
+    fixture.componentRef.setInput('topLevelFormGroup', root.controls.data);
+    fixture.detectChanges();
+
+    const renderedFieldIds = () => fixture.debugElement.queryAll(By.directive(FieldStub)).map(debugElement =>
+      ((debugElement.componentInstance as FieldStub).caseField as CaseField).id);
+    expect(renderedFieldIds()).toEqual(['unavailableDateType', 'fromDate', 'toDate']);
+
+    const singleDateValues: { unavailableDateType: string; date: string | null; fromDate: string | null; toDate: string | null } = {
+      unavailableDateType: 'SINGLE_DATE', date: '2025-01-04', fromDate: null, toDate: null
+    };
+    fixture.componentRef.setInput('caseField', createParent(singleDateValues));
+    (root.controls.data.get('unavailableDatesForMediation') as FormGroup).setValue(singleDateValues);
+    fixture.detectChanges();
+    expect(renderedFieldIds()).toEqual(['unavailableDateType', 'date']);
+  });
+
   it('keeps the complex title when the table has no child rows and builds its dummy path from the id prefix', async () => {
     await configureComplexFieldTest();
     const fixture = TestBed.createComponent(ReadComplexFieldTableComponent);

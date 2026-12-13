@@ -29120,7 +29120,7 @@
     {
       "id": "toolkit-complex-field-render-and-filter-parity",
       "family": "toolkit",
-      "contract": "Raw complex fields preserve order, labels, value origins and empty-field handling. Shared filters preserve meaningful falsy values.",
+      "contract": "Complex read fields preserve labels, nested values, ordering and empty-field rules while honoring parent-scoped visibility and filtering nested labels.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/directives/substitutor/services/placeholder.service.spec.ts",
@@ -29443,9 +29443,11 @@
             },
             {
               "sourceScenario": "hides the parent if children are not defined",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty"
+              ],
+              "status": "mapped",
+              "note": "The source fixture with a Label heading and empty YesOrNo children is exercised through Core ReadFieldsFilterPipe; the nested parent is omitted."
             },
             {
               "sourceScenario": "should evaluate showcondition and set the hidden property of field to false when value doesn't match within complex field",
@@ -29794,9 +29796,11 @@
             },
             {
               "sourceScenario": "should render the legal adviser label alongside a nested StaffUser value",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding renders the configured legal adviser label with a nested StaffUser value"
+              ],
+              "status": "mapped",
+              "note": "The table renders exactly one child value using the configured legal-adviser label and retains the nested StaffUser value."
             },
             {
               "sourceScenario": "should render a table with a row containing 1 column for each compound type",
@@ -29848,9 +29852,11 @@
             },
             {
               "sourceScenario": "should show child fields based on show conditions",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "Complex field form binding shows complex date children using their parent scoped show conditions"
+              ],
+              "status": "mapped",
+              "note": "Both DATE_RANGE and SINGLE_DATE fixtures render only the matching child fields under the parent-scoped show conditions."
             },
             {
               "sourceScenario": "should render a table with a row containing 2 columns for each simple type (source line 614)",
@@ -30009,9 +30015,11 @@
             },
             {
               "sourceScenario": "should not filter out the label",
-              "coreIds": [],
-              "status": "unmapped",
-              "note": "This source assertion has no verified matching Core behavior in this batch."
+              "coreIds": [
+                "CYA label filtering keeps a root Label field while filtering Label children from complex values"
+              ],
+              "status": "mapped",
+              "note": "A root Label is retained while nested Label children are removed from the complex field metadata."
             }
           ]
         }
@@ -30180,6 +30188,22 @@
         {
           "lane": "editorUnit",
           "id": "Placeholder migration contract does not resolve direct collection paths that end before a leaf value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding renders the configured legal adviser label with a nested StaffUser value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding shows complex date children using their parent scoped show conditions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CYA label filtering keeps a root Label field while filtering Label children from complex values"
         }
       ],
       "entryPoints": [
@@ -30208,7 +30232,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Exact legacy table compound rows, nested StaffUser values, metadata-controlled display and additional collection substitutions are outside the linked assertions.",
+        "Other exact legacy table compound rows, metadata-controlled display and additional collection substitutions remain outside the linked assertions.",
         "Application wiring, actual consumer data and release acceptance remain pending."
       ]
     },

@@ -2318,7 +2318,18 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
       assert.ok(item.coreIds.every(id => linked.has(id) && registered.has(id)), item.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 70, partial: 16, unmapped: 4 });
+  const newlyMapped = [
+    ['hides the parent if children are not defined', 'Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty'],
+    ['should render the legal adviser label alongside a nested StaffUser value', 'Complex field form binding renders the configured legal adviser label with a nested StaffUser value'],
+    ['should show child fields based on show conditions', 'Complex field form binding shows complex date children using their parent scoped show conditions'],
+    ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values']
+  ];
+  for (const [sourceScenario, coreId] of newlyMapped) {
+    const mapping = group.legacy.flatMap(source => source.caseMappings).find(item => item.sourceScenario === sourceScenario);
+    assert.equal(mapping?.status, 'mapped', sourceScenario);
+    assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
+  }
+  assert.deepEqual(counts, { mapped: 74, partial: 16, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
