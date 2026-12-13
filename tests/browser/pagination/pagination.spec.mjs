@@ -287,6 +287,18 @@ test('HMCTS contract pagination exposes first, middle and final ranges', async (
   await expect(navigation.getByRole('button', { name: /previous/i })).toBeVisible();
 });
 
+test('HMCTS contract pagination renders the records for the selected page', async ({ page }) => {
+  await page.goto('/pagination?hmctsContract=true');
+  const section = page.getByRole('region', { name: 'HMCTS contract list paging' });
+  const navigation = section.getByRole('navigation', { name: 'HMCTS contract list pagination' });
+  const records = section.locator(':scope > p');
+  await expect(records).toHaveText(Array.from({ length: 10 }, (_, index) => `HMCTS contract item ${index + 1}`));
+  await navigation.getByRole('button', { name: /page 2/i }).click();
+  await expect(records).toHaveText(Array.from({ length: 10 }, (_, index) => `HMCTS contract item ${index + 11}`));
+  await navigation.getByRole('button', { name: /page 3/i }).click();
+  await expect(records).toHaveText(Array.from({ length: 5 }, (_, index) => `HMCTS contract item ${index + 21}`));
+});
+
 test('HMCTS contract display flags preserve multi-page navigation independently', async ({ page }) => {
   await page.goto('/pagination?hmctsContract=true');
   const section = page.getByRole('region', { name: 'HMCTS contract list paging' });

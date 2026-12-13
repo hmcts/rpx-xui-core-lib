@@ -800,6 +800,10 @@ test('Toolkit case flag read workflow renders grouped internal party flags and c
 
   const workflow = page.getByTestId('case-flags-workflow');
   await expect(workflow.getByRole('heading', { name: 'Case flags' })).toBeVisible();
+  await expect(workflow.getByRole('table').nth(0)).toHaveAccessibleName('Respondent One');
+  await expect(workflow.getByRole('table').nth(0)).toContainText('POTENTIALLY VIOLENT PERSON');
+  await expect(workflow.getByRole('table', { name: 'Applicant One' })).toContainText('Active non-PVP flag');
+  await expect(workflow.getByRole('table', { name: 'Applicant One' })).toContainText('Inactive PVP flag');
   const partyTable = workflow.getByRole('table', { name: 'Witness One' });
   await expect(partyTable).toHaveCount(1);
   await expect(partyTable).toContainText('POTENTIALLY VIOLENT PERSON');

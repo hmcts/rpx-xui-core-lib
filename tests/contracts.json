@@ -3202,6 +3202,48 @@
         "title": "work-type search cancels a stale request and keeps the latest result",
         "feature": "commonlib-task-contracts",
         "file": "tests/browser/common-task-contracts/common-task-contracts.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "fieldsets render plain and page-heading legends with their own projected content",
+        "feature": "gov-date",
+        "file": "tests/browser/gov-date/gov-date.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "GOV.UK table toggles first-cell row headers while preserving links and formatted dates",
+        "feature": "commonlib-primitives",
+        "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "event-only back and configured wrapper action count each pointer activation once",
+        "feature": "hmcts-main-wrapper",
+        "file": "tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "HMCTS contract pagination renders the records for the selected page",
+        "feature": "pagination",
+        "file": "tests/browser/pagination/pagination.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "parent radio and checkbox values remain intact while the whole form is disabled",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "GOV.UK checkbox options preserve insertion order and remove only the unchecked value",
+        "feature": "gov-controls",
+        "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+      },
+      {
+        "projectName": "chromium",
+        "title": "service selection restores matching suggestions after a no-match search",
+        "feature": "filter-renderers",
+        "file": "tests/browser/service-selection/service-selection.spec.mjs"
       }
     ]
   },
@@ -7282,7 +7324,53 @@
       "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles",
       "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure",
       "Address writer real form contracts omits address guidance when the field has no hint text",
-      "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
+      "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent",
+      "Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid",
+      "Organisation writer public parity contracts inherits the parent hidden-value policy for both organisation child fields",
+      "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms",
+      "YesNo service migration contracts returns Yes for true",
+      "YesNo service migration contracts returns Yes for the Yes string",
+      "YesNo service migration contracts returns Yes for the lowercase yes string",
+      "YesNo service migration contracts returns Yes for the uppercase YES string",
+      "YesNo service migration contracts returns Yes for mixed-case yeS",
+      "YesNo service migration contracts returns Yes for the y string",
+      "YesNo service migration contracts returns Yes for the uppercase Y string",
+      "YesNo service migration contracts returns No for false",
+      "YesNo service migration contracts returns No for the No string",
+      "YesNo service migration contracts returns No for the lowercase no string",
+      "YesNo service migration contracts returns No for the uppercase NO string",
+      "YesNo service migration contracts returns No for the n string",
+      "YesNo service migration contracts returns No for the uppercase N string",
+      "YesNo service migration contracts returns null for undefined",
+      "YesNo service migration contracts returns null for null",
+      "YesNo service migration contracts returns null for unsupported values",
+      "Organisation writer public parity contracts applies the two-character search threshold through onSearchOrg",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-dd format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddZ format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-dd format and format is short",
+      "DateFormatter Toolkit parity should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh only",
+      "DateFormatter Toolkit parity should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh and mm only",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format",
+      "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format",
+      "DateFormatter Toolkit parity should render correct date if short format specified for UTC date with time",
+      "DateFormatter Toolkit parity should render correct date for local zone with time",
+      "DateFormatter Toolkit parity should render correct date if short format specified for UTC date without time",
+      "DateFormatter Toolkit parity should format dates according to format",
+      "DateFormatter Toolkit parity should format times according to format 12h",
+      "DateFormatter Toolkit parity should format times according to format 24h",
+      "DateFormatter Toolkit parity should format date times according to format",
+      "DateFormatter Toolkit parity should handle null dates",
+      "DateFormatter Toolkit parity should handle non-ISO BST dates",
+      "DateFormatter Toolkit parity should handle non-ISO GMT dates",
+      "DateFormatter Toolkit parity should handle already formatted BST date",
+      "DateFormatter Toolkit parity should handle already formatted GMT date",
+      "DateFormatter Toolkit parity should handle invalid dates"
     ]
   },
   "cookieBannerUnit": {

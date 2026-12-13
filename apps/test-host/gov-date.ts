@@ -18,6 +18,7 @@ import type {ErrorMessagesModel,GovUiConfigModel} from '@hmcts/rpx-xui-core-lib/
  <xuilib-gov-select [group]="selection" [config]="selectConfig" [items]="items" [errorMessage]="selectError" />
  <output data-testid="selection">{{selection.controls.service.value}}</output>
  <xuilib-gov-uk-fieldset [config]="fieldsetConfig"><span>Projected content</span></xuilib-gov-uk-fieldset>
+ <xuilib-gov-uk-fieldset [config]="headingFieldsetConfig"><span>Second projected content</span></xuilib-gov-uk-fieldset>
  <button type="button" (click)="toggleHeading()">Toggle heading</button>
  </main>`})
 class GovDateGallery {
@@ -34,6 +35,7 @@ class GovDateGallery {
  clearMessages() { this.dateError = {isInvalid:true,messages:[]}; this.secondError = {isInvalid:true,messages:[]}; this.selectError = {isInvalid:true,messages:[]}; }
  selectConfig: GovUiConfigModel = {id:'service',name:'service',label:'Synthetic service'};
  fieldsetConfig: GovUiConfigModel = {id:'group',legend:'Synthetic group',hint:'Group hint'};
+ headingFieldsetConfig: GovUiConfigModel = {id:'heading-group',legend:'Heading group',hint:'Heading hint',isPageHeading:true};
  items = [{id:'one',value:'one',label:'First'},{id:'two',value:'two',label:'Second'}];
  toggleHeading() { this.fieldsetConfig = {...this.fieldsetConfig,isPageHeading:!this.fieldsetConfig.isPageHeading}; }
  optional = false;

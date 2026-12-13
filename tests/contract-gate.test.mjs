@@ -758,6 +758,15 @@ addedBrowserJourneys.push(...[
   'GOV.UK table translates its labels, formats date cells once and keeps row links',
   'GOV.UK table preserves custom classes and renders data cells when row headers are disabled',
 ]);
+addedBrowserJourneys.push(...[
+  'fieldsets render plain and page-heading legends with their own projected content',
+  'GOV.UK table toggles first-cell row headers while preserving links and formatted dates',
+  'event-only back and configured wrapper action count each pointer activation once',
+  'HMCTS contract pagination renders the records for the selected page',
+  'parent radio and checkbox values remain intact while the whole form is disabled',
+  'GOV.UK checkbox options preserve insertion order and remove only the unchecked value',
+  'service selection restores matching suggestions after a no-match search',
+]);
 packageIds.push('package.commonlib-primitives-types', 'package.commonlib-primitives-graphs', 'package.commonlib-primitives-packed-browser');
 
 unitNames.push("task-name retries corrupt cache without writing on a failed uncached request");

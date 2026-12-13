@@ -17,8 +17,11 @@ describe('Case field predicates migration contract', () => {
   });
 
   it('matches each display context without case sensitivity', () => {
+    expect(service.isOptional(Object.assign(new CaseField(), { display_context: 'OPTIONAL' }))).toBe(true);
     expect(service.isOptional(Object.assign(new CaseField(), { display_context: 'optional' }))).toBe(true);
+    expect(service.isReadOnly(Object.assign(new CaseField(), { display_context: 'READONLY' }))).toBe(true);
     expect(service.isReadOnly(Object.assign(new CaseField(), { display_context: 'readonly' }))).toBe(true);
+    expect(service.isMandatory(Object.assign(new CaseField(), { display_context: 'MANDATORY' }))).toBe(true);
     expect(service.isMandatory(Object.assign(new CaseField(), { display_context: 'mandatory' }))).toBe(true);
   });
 

@@ -55,7 +55,7 @@
       ],
       "emitted_by": [],
       "classification": "peerDependency",
-      "selection": "20.3.35",
+      "selection": "20.3.36",
       "decision": "framework / host-visible provider or integration identity; exact initial cohort, not a support-range promise"
     },
     {
@@ -1940,8 +1940,8 @@
         }
       ],
       "classification": "dependency",
-      "selection": "0.1.14",
-      "decision": "candidate uses Toolkit root cohort 0.1.14; consumer runtime compatibility remains unproven"
+      "selection": "0.2.2",
+      "decision": "Core candidate selects 0.2.2 while pinned Toolkit resolves 0.1.14 from its root lock; consumer runtime compatibility remains unproven"
     },
     {
       "name": "rpx-xui-translation",

@@ -529,6 +529,16 @@ reviewedContracts.push(...[
   ['chromium', 'work-type search cancels a stale request and keeps the latest result', 'commonlib-task-contracts']
 ]);
 
+reviewedContracts.push(...[
+  ['chromium', 'fieldsets render plain and page-heading legends with their own projected content', 'gov-date'],
+  ['chromium', 'GOV.UK table toggles first-cell row headers while preserving links and formatted dates', 'commonlib-primitives'],
+  ['chromium', 'event-only back and configured wrapper action count each pointer activation once', 'hmcts-main-wrapper'],
+  ['chromium', 'HMCTS contract pagination renders the records for the selected page', 'pagination'],
+  ['chromium', 'parent radio and checkbox values remain intact while the whole form is disabled', 'gov-controls'],
+  ['chromium', 'GOV.UK checkbox options preserve insertion order and remove only the unchecked value', 'gov-controls'],
+  ['chromium', 'service selection restores matching suggestions after a no-match search', 'filter-renderers']
+]);
+
 test('all required browser contracts are independently mapped', () => {
   const inventory = require('../contracts.json').browser.required;
   const triples = inventory.map(({projectName, title, feature}) => [projectName, title, feature]);

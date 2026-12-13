@@ -268,7 +268,7 @@ test('the frozen MC profile preserves its declared and locked marked requirement
 
 test('the refreshed MC profile preserves current telemetry, proxy, webpack and host resolution selections', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
-  assert.equal(profile.gitHead, '041d54a03f1d319e12f6f2334acba0fd221d99ca');
+  assert.equal(profile.gitHead, 'e4a726d1fdc044b3c389b2bdaae08e481fa18526');
   assert.equal(profile.actual_requirements.applicationinsights, '^3.17.1');
   assert.equal(profile.locked_peer_versions.applicationinsights, '3.17.1');
   assert.equal(profile.actual_requirements['global-agent'], '^4.1.3');
@@ -292,10 +292,10 @@ test('compatibility snapshots pin the latest reviewed application cohorts', () =
   const profiles = fixture('profiles.json');
   const source = fixture('source-contract.json');
   const expectedHeads = {
-    core: 'aace1190805d037bc7b5c9b4cb14f42fa24a8b1f',
-    'rpx-xui-webapp': '041d54a03f1d319e12f6f2334acba0fd221d99ca',
-    'rpx-xui-manage-organisations': '2ab9f69f7d060b72ded86dfc75d821a6c921441c',
-    'rpx-xui-approve-org': '34e8b402f61ccf8705007488f774709bb4944f09',
+    core: 'cfa0d49879841989425cf58e955f02dadccb199a',
+    'rpx-xui-webapp': 'e4a726d1fdc044b3c389b2bdaae08e481fa18526',
+    'rpx-xui-manage-organisations': '110265f6990611372540217d382852277cbcbe83',
+    'rpx-xui-approve-org': '156d0585552f6333c33c624667969c1a839de80b',
   };
   for (const [id, sha] of Object.entries(expectedHeads)) {
     const profile = id === 'core' ? profiles.core : profiles.profiles.find((entry) => entry.id === id);
@@ -313,7 +313,7 @@ test('compatibility snapshots pin the latest reviewed application cohorts', () =
 
 test('standalone MC API retains declared runtime dependencies and explicit inherited-lock provenance', () => {
   const profile = fixture('profiles.json').standalone_mc_api;
-  assert.equal(profile.gitHead, '041d54a03f1d319e12f6f2334acba0fd221d99ca');
+  assert.equal(profile.gitHead, 'e4a726d1fdc044b3c389b2bdaae08e481fa18526');
   assert.deepEqual(profile.actual_requirements, { applicationinsights: '^3.17.1', express: '^5.3.0' });
   assert.deepEqual(profile.locked_peer_versions, { applicationinsights: '3.17.1', express: '5.3.0' });
   assert.equal(profile.lock_source, 'yarn.lock (root); no api/yarn.lock exists');
@@ -357,7 +357,7 @@ test('only frozen source-owned MC resolutions enter the generated root and peer 
 test('MC root seeds the exact committed host lock before resolving prospective additions', () => {
   const profile = fixture('profiles.json').profiles.find((entry) => entry.id === 'rpx-xui-webapp');
   const source = fixture('source-contract.json');
-  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/041d54a03f1d319e12f6f2334acba0fd221d99ca/yarn.lock');
+  assert.equal(profile.lock_source_url, 'https://raw.githubusercontent.com/hmcts/rpx-xui-webapp/e4a726d1fdc044b3c389b2bdaae08e481fa18526/yarn.lock');
   assert.equal(profile.lock_sha256, source.sources['rpx-xui-webapp'].files['yarn.lock']);
   assert.equal(profile.host_resolutions['@opentelemetry/core'], undefined);
 });
@@ -621,8 +621,8 @@ test('source verification requires every fixed repository and mandatory file', (
 
 test('Core translation identity derives its compiler pin from the manifest and lock', () => {
   const source = fixture('source-contract.json');
-  const coreManifest = { devDependencies: { '@angular/compiler': '20.3.35' } };
-  const coreLock = { '@angular/compiler@npm:20.3.35': { version: '20.3.35' } };
+  const coreManifest = { devDependencies: { '@angular/compiler': '20.3.36' } };
+  const coreLock = { '@angular/compiler@npm:20.3.36': { version: '20.3.36' } };
   const toolchain = sourceVerification.deriveCoreToolchain(coreManifest, coreLock);
   assert.deepEqual(toolchain, source.profiles.core.locked_toolchain);
   sourceVerification.compareSourceProjection(fixture('profiles.json').core, source.profiles.core, { locked_toolchain: toolchain });
@@ -640,7 +640,11 @@ test('prospective exact dependency must satisfy the declared current core range'
   const supported = structuredClone(manifest);
   supported.dependencies['reflect-metadata'] = '0.2.2';
   compatibility.validateCurrentCore(actual, current, supported);
-  assert.throws(() => compatibility.validateCurrentCore(actual, current, manifest), /Prospective dependency.*reflect-metadata/);
+  assert.equal(manifest.dependencies['reflect-metadata'], '0.2.2');
+  assert.doesNotThrow(() => compatibility.validateCurrentCore(actual, current, manifest));
+  const staleToolkitVersion = structuredClone(supported);
+  staleToolkitVersion.dependencies['reflect-metadata'] = '0.1.14';
+  assert.throws(() => compatibility.validateCurrentCore(actual, current, staleToolkitVersion), /Prospective dependency.*reflect-metadata/);
   for (const version of ['1.19.99', '2.0.0', '1.21.0-beta.1', 'latest', '^1.20.0']) {
     const incompatible = structuredClone(supported);
     incompatible.dependencies.axios = version;

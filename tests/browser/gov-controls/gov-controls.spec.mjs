@@ -59,6 +59,18 @@ test('remaining GOV.UK controls update their reactive form values through real b
   await expect(page.getByTestId('file-value')).toContainText('synthetic.txt');
 });
 
+test('GOV.UK checkbox options preserve insertion order and remove only the unchecked value', async ({ page }) => {
+  await page.goto('/gov-controls');
+  await page.getByRole('button', { name: 'Seed second choice' }).click();
+  await expect(page.getByTestId('choices-value')).toHaveText('second');
+  await page.getByRole('checkbox', { name: 'First choice' }).check();
+  await expect(page.getByTestId('choices-value')).toHaveText('second,first');
+  await page.getByRole('checkbox', { name: 'Second choice' }).uncheck();
+  await expect(page.getByTestId('choices-value')).toHaveText('first');
+  await page.getByRole('checkbox', { name: 'First choice' }).uncheck();
+  await expect(page.getByTestId('choices-value')).toHaveText('');
+});
+
 test('GOV.UK controls preserve CommonLib raw labels when the language changes', async ({ page }) => {
   let phrases = [];
   await page.route('**/translations/cy', async route => {
