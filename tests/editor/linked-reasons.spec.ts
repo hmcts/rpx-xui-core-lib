@@ -178,6 +178,25 @@ describe('Linked case reasons migration contract', () => {
     vi.restoreAllMocks();
   });
 
+  it('keeps the case-number error visible on submit without looking up an invalid reference', () => {
+    const { component, casesService } = createLinkCases();
+    casesService.getCaseViewV2.mockReturnValue(throwError(() => new Error('lookup should not run')) as never);
+    component.linkCaseForm.controls.caseNumber.setValue('');
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+    component.submitCaseInfo();
+
+    expect(casesService.getCaseViewV2).not.toHaveBeenCalled();
+    expect(component.caseNumberError).toBe(LinkedCasesErrorMessages.CaseNumberError);
+    expect(component.errorMessages).toContainEqual({
+      title: 'dummy-case-number',
+      description: LinkedCasesErrorMessages.CaseNumberError,
+      fieldId: 'caseNumber'
+    });
+    expect(scroll).toHaveBeenCalledWith(0, 0);
+    vi.restoreAllMocks();
+  });
+
   it('normalizes proposed and initial references before matching them', () => {
     const { component } = createLinkCases({ initialRefs: ['1234567812345678'] });
     component.linkCaseForm.controls.caseNumber.setValue('1234-5678-1234-5678');

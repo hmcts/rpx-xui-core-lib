@@ -33,6 +33,8 @@ async function main() {
       }
     });
     page.on('pageerror', (error) => errors.push(error.message));
+    const reportLoadStartedAt = performance.now();
+    console.log(`[Odhín check] phase report-load start ${new Date().toISOString()}`);
     await page.goto(pathToFileURL(report).href);
     const testListLength = page.locator('#test-list-table_length select');
     await testListLength.waitFor({ state: 'attached' });
@@ -73,6 +75,8 @@ async function main() {
     assert.equal(await coverage.count(), withCoverage ? 1 : 0);
     assert.equal(await requiredEvidence.count(), cache ? 0 : 1);
     assert.equal(await matrix.count(), withMatrix ? 1 : 0);
+    console.log(`[Odhín check] phase report-load complete ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - reportLoadStartedAt)}`);
+    const browserContractsStartedAt = performance.now();
     if (!cache) {
       assert.equal(await requiredEvidence.isVisible(), false);
       await dashboard.focus();
@@ -104,6 +108,8 @@ async function main() {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
       }
     }
+    if (!cache) console.log(`[Odhín check] phase browser-contracts complete ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - browserContractsStartedAt)}`);
+    const featureMatrixStartedAt = performance.now();
     if (withMatrix) {
       await page.setViewportSize({ width: 1280, height: 720 });
       await tabs.getByRole('tab', { name: 'Feature evidence' }).click();
@@ -162,6 +168,8 @@ async function main() {
       assert.ok(after.left + after.width >= after.content - 2, 'last column is reachable with keyboard');
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    if (withMatrix) console.log(`[Odhín check] phase feature-matrix complete ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - featureMatrixStartedAt)}`);
+    const sourceCoverageStartedAt = performance.now();
     if (withCoverage) {
       await tabs.getByRole('tab', { name: 'Source coverage', exact: true }).click();
       assert.equal(await page.getByRole('tabpanel', { name: 'Source coverage' }).locator('#source-coverage-evidence').isVisible(), true);
@@ -196,6 +204,8 @@ async function main() {
         await page.goBack();
       }
     }
+    if (withCoverage) console.log(`[Odhín check] phase source-coverage complete ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - sourceCoverageStartedAt)}`);
+    const dashboardStartedAt = performance.now();
     await page.setViewportSize({ width: 1280, height: 720 });
     await dashboard.click();
     const returnedMetrics = await metrics.boundingBox();
@@ -220,6 +230,7 @@ async function main() {
       Math.max(visibleRows, reportedRows) >= total,
       'test rows cover final results and possible retries'
     );
+    console.log(`[Odhín check] phase dashboard complete ${new Date().toISOString()} elapsedMs=${Math.round(performance.now() - dashboardStartedAt)}`);
     await verifyFeatureDrilldowns(page, reportedRows);
     await page.locator('#feature-tests-0 .feature-test-steps').first().click();
     const modal = page.locator('.modal.show').last();

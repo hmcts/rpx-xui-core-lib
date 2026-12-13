@@ -28,7 +28,6 @@ export class RefDataService {
       if (!this.locationsByServiceCodesCache[serviceCode]) {
         this.locationsByServiceCodesCache[serviceCode] = this.refDataDataAccessService.getLocationsByServiceCode(serviceCode).pipe(
           catchError(() => {
-            delete this.locationsByServiceCodesCache[serviceCode];
             return of({ court_venues: [] });
           }),
           map(responseData => responseData.court_venues),

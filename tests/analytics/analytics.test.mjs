@@ -98,6 +98,22 @@ test('Google Analytics events and navigation use the injected window and do not 
   }]);
 });
 
+test('Google Analytics reports unavailable telemetry without throwing', () => {
+  const context = analyticsContext();
+  const service = new GoogleAnalyticsService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args);
+  try {
+    assert.doesNotThrow(() => service.event('service-contract-a-event', { synthetic: true }));
+  } finally {
+    console.warn = originalWarn;
+  }
+
+  assert.deepEqual(warnings, [['Google Analytics is not available.']]);
+  assert.equal('gtag' in context.window, false);
+});
+
 test('Google Tag Manager preserves initial, navigation, event and virtual page-view payloads with one script', () => {
   const initialNavigation = new NavigationEnd(1, '/initial', '/redirected');
   const context = analyticsContext(new BehaviorSubject(initialNavigation));
@@ -129,6 +145,21 @@ test('Google Tag Manager preserves initial, navigation, event and virtual page-v
       qualifyingQuestionName: 'Example question'
     }
   ]);
+});
+
+test('Google Tag Manager does not recreate a cleared data layer when sending events or virtual page views', () => {
+  const context = analyticsContext();
+  const service = new GoogleTagManagerService(context.router, /** @type {import('@angular/platform-browser').Title} */ (/** @type {unknown} */ (context.title)), /** @type {Window} */ (/** @type {unknown} */ (context.window)), /** @type {Document} */ (/** @type {unknown} */ (context.document)), context.cspNonce);
+
+  service.init('GTM-12345');
+  const dataLayer = context.window.dataLayer;
+  const entriesBeforeClear = dataLayer.slice();
+  delete context.window.dataLayer;
+
+  assert.doesNotThrow(() => service.event('case_opened', { caseId: 'case-1' }));
+  assert.doesNotThrow(() => service.virtualPageView('virtual_page', '/case/1', 'Case details'));
+  assert.equal('dataLayer' in context.window, false);
+  assert.deepEqual(dataLayer, entriesBeforeClear);
 });
 
 test('analytics loaders do not append external scripts when the host has no CSP nonce', () => {

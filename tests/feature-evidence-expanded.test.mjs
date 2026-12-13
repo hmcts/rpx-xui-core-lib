@@ -403,8 +403,13 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
       count: 7,
       groupId: 'common-session-service-event-lifecycle',
       mapped: [
+        'service-contract-a role service and guard expose allow, all-role, and redirect outcomes',
+        'service-contract-a session storage persists, removes after read, and clears synthetic state',
         'service-contract-a session management maps warnings and preserves event order across failure signals',
-        'service-contract-a timeout notifications expose countdown boundaries and close prevents later events'
+        'service-contract-a timeout notifications expose countdown boundaries and close prevents later events',
+        'service-contract-a analytics uses a synthetic gtag and reports unavailable telemetry without throwing',
+        'service-contract-a tag manager emits page and event payloads and safely no-ops after its layer is cleared',
+        'service-contract-a LaunchDarkly exposes defaults, synthetic variation, and change notifications'
       ]
     }
   ];
@@ -438,8 +443,10 @@ test('CommonLib lifecycle and session event mappings preserve pinned inventories
   assert.equal(display?.legacy[0].caseMappings.length, 13);
   assert.equal(display?.legacy[0].caseMappings.filter(item => item.status === 'mapped').length, 13);
   const session = ledger.groups.find(item => item.id === 'common-session-service-event-lifecycle');
-  assert.ok(session.gaps.some(gap => /five of seven/i.test(gap)));
-  assert.ok(session.gaps.some(gap => /consumer-level wiring/.test(gap)));
+  assert.equal(session.legacy[0].caseMappings.length, 7);
+  assert.ok(session.legacy[0].caseMappings.every(item => item.status === 'mapped'));
+  assert.ok(session.gaps.some(gap => /consumer application provider, route and UI wiring/i.test(gap)));
+  assert.ok(session.gaps.some(gap => /real Google Analytics or LaunchDarkly provider behavior/i.test(gap)));
 });
 
 test('Toolkit case viewer access crosswalk pins source inventories and keeps parity gaps explicit', () => {
@@ -1024,6 +1031,12 @@ test('the pinned CommonLib and Toolkit test-file inventories expose unmapped and
       else if (record.disposition === 'unassessed') {
         assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain why it remains unassessed`);
         assert.ok(!mapped.has(record.path), `${family}/${record.path}: mapped file cannot be marked unassessed`);
+      } else if (record.disposition === 'partial') {
+        const partialMappings = groups.flatMap(group => group.legacy
+          .filter(legacy => legacy.path === record.path)
+          .flatMap(legacy => legacy.caseMappings ?? []));
+        assert.ok(record.rationale?.trim(), `${family}/${record.path}: explain partial coverage`);
+        assert.ok(partialMappings.some(mapping => mapping.status === 'partial'), `${family}/${record.path}: partial file needs an explicitly partial scenario mapping`);
       } else {
         assert.equal(family, 'toolkit', `${family}/${record.path}: only reviewed supporting Toolkit specs may be outside behavior mapping`);
         assert.equal(record.disposition, 'supporting', `${family}/${record.path}: unsupported inventory disposition`);
@@ -2681,6 +2694,21 @@ test('Toolkit linked-cases inventory preserves pinned source counts and assertio
     ), `missing browser contract: ${item.id.title}`);
   }
   assert.ok(group?.gaps.some(gap => /skipped third-party missing-tag scenario remains skipped/i.test(gap)));
+  const linkCases = group?.legacy.find(source => source.path.endsWith('/link-cases/link-cases.component.spec.ts'));
+  const caseNumberError = linkCases?.caseMappings.find(item => item.sourceScenario === 'should create UI with the case number error message ');
+  assert.deepEqual([caseNumberError?.status, caseNumberError?.coreIds], ['mapped', [
+    'Linked case reasons migration contract keeps the case-number error visible on submit without looking up an invalid reference'
+  ]]);
+  for (const scenario of [
+    'should call super next method when errorMessages length is 0',
+    'should not call super next method when errorMessages length is not 0'
+  ]) {
+    const mapping = linkCases?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.deepEqual([mapping?.status, mapping?.coreIds], ['mapped', [
+      'Linked case reasons migration contract keeps a direct Next action on the current page until the selection exists'
+    ]]);
+  }
+  assert.ok(!group?.gaps.some(gap => gap.includes('should call super.next when errorMessages length is not 0')));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
