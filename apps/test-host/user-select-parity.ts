@@ -9,6 +9,8 @@ import { RpxTranslationModule } from '@hmcts/rpx-xui-core-lib/i18n';
   imports: [ShareCaseModule],
   template: `<main>
     <h1>CommonLib user selection</h1>
+    <label for="add-user-control" class="govuk-label">Select a user</label>
+    <p id="add-user-hint" class="govuk-hint">Start typing a name or email address</p>
     <xuilib-user-select [users]="users" label="Select a user" (selected)="selectedUser = $event" />
     <output data-testid="selected-user">{{ selectedUser?.email ?? 'No user selected' }}</output>
   </main>`,
