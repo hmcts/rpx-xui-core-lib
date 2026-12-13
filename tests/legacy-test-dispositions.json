@@ -234,7 +234,7 @@
             "active": 10,
             "skipped": 0
           },
-          "rationale": "Two source scenarios have partial Core reference-data service contracts for per-instance cache reset and preserving successful results across a per-code 4xx. The Core unit tests do not cover the source demo's rendered states; the other eight active scenarios remain unassessed."
+          "rationale": "Five pinned reference-data journeys and two task lookup journeys map to rendered Core browser contracts. The task-name 408 path checks public TaskService error propagation while the synthetic host renders its error state; it does not expose the source interceptor message. The two interceptor-specific payload/fallback journeys remain partial because Core has no corresponding public interceptor contract. Synthetic Core evidence does not establish real consumer wiring or backend behavior."
         },
         {
           "path": "e2e/src/service-selection.spec.ts",
@@ -2245,8 +2245,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/address/write-address-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "The corrected source audit counts 24 active it declarations (not the preliminary 22-case undercount; this includes both nested loading cases) and reconciles all 24 in toolkit-address-writer-parity. Individual mappings preserve partials for source-only setup states and weak error-redaction evidence.",
+          "sourceSpecSha256": "caa701a7e378b7fd699f9cacdda36fe8408b2be8697ae65703941446e8470351",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/base-field/field-read-label.component.spec.ts",
@@ -2338,8 +2343,14 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both active Expand All and Collapse All source cases map to required Core component contracts.",
+          "sourceSpecSha256": "b8a50263f34d620116f1a17c810359909514581b3d06578cc3741c1985300495",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "should emit expandAll event when Expand All action is triggered",
+            "should emit collapseAll event when Collapse All action is triggered"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
@@ -2347,8 +2358,19 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All seven active overlay-menu source cases map to required Core contracts covering rendering, selected action closure and open-state output.",
+          "sourceSpecSha256": "96a17bf96eda766f0e07b492575970a1ff4febbab36ef38d907a9cfb57323706",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "should create",
+            "should display title if it exists",
+            "should display all menuItems",
+            "should call actionFn and close on clicking one of the buttons",
+            "should set isOpen to false and emit isOpenChange false when calling closeOverlay",
+            "should toggle isOpen from false to true",
+            "should toggle isOpen from true to false"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
@@ -3397,8 +3419,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "All 40 active source cases have an individual Core crosswalk. Most map to registered Core editor contracts; three cases remain partial where timing or source setup differs. Core uses synthetic providers, so real consumer identity and service integration remain open.",
+          "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
+          "caseInventory": {
+            "active": 40,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/text-area/read-text-area-field.component.spec.ts",
@@ -5496,7 +5523,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback"
+            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback"
           }
         }
       ],
@@ -7527,7 +7554,7 @@
     {
       "id": "common-service-contract-b-reference-data-cache",
       "family": "common",
-      "contract": "Reference-data location cache resets with a new service instance, and per-code 4xx failures cache an empty fallback without discarding another code's successful locations.",
+      "contract": "Reference-data responses, error state, location cache reuse and reset, concurrent request coalescing, and mixed per-code 4xx fallback render through the public Core service.",
       "legacy": [
         {
           "path": "e2e/src/service-contract-b.spec.ts",
@@ -7538,26 +7565,56 @@
             "skipped": 0
           },
           "scenarios": [
+            "reference-data services render the intercepted response bodies",
+            "malformed 4xx reference-data payloads produce an explicit error state",
             "reference-data location cache is reused and resets for a new service instance",
+            "reference-data location cache coalesces concurrent requests",
             "reference-data location fallback preserves successful results when one service code returns 4xx"
           ],
           "caseMappings": [
             {
+              "sourceScenario": "reference-data services render the intercepted response bodies",
+              "coreIds": [
+                "reference data renders the intercepted region, service and location responses"
+              ],
+              "status": "mapped",
+              "note": "A Core test-host invokes the public RefDataService and asserts the intercepted response bodies and rendered ready values."
+            },
+            {
+              "sourceScenario": "malformed 4xx reference-data payloads produce an explicit error state",
+              "coreIds": [
+                "malformed 4xx reference-data payloads render an explicit error state"
+              ],
+              "status": "mapped",
+              "note": "A Core test-host invokes the public RefDataService and proves the malformed regions response produces an explicit error state."
+            },
+            {
               "sourceScenario": "reference-data location cache is reused and resets for a new service instance",
               "coreIds": [
+                "reference data location cache resets for a new service instance",
                 "reference data shares duplicate codes, retains input order and reuses successful cache",
-                "reference data location cache resets for a new service instance"
+                "reference data location cache is reused and resets after page reload"
               ],
-              "status": "partial",
-              "note": "Core directly verifies cache reuse and new-instance reset through its public service API; the pinned source also exercises the demo browser across page reload, which these unit tests do not cover."
+              "status": "mapped",
+              "note": "The browser verifies a cache hit before reload and a fresh response after reload creates a new app and service instance; direct unit contracts also verify per-instance cache scope."
+            },
+            {
+              "sourceScenario": "reference-data location cache coalesces concurrent requests",
+              "coreIds": [
+                "reference data shares one in-flight HTTP request across concurrent consumers",
+                "reference data location cache coalesces concurrent rendered requests"
+              ],
+              "status": "mapped",
+              "note": "Two rendered consumers subscribe concurrently through the public service; the browser asserts one HTTP request and both rendered results."
             },
             {
               "sourceScenario": "reference-data location fallback preserves successful results when one service code returns 4xx",
               "coreIds": [
-                "reference data caches a failed-code fallback and keeps successful locations when another code returns 4xx"
+                "reference data caches a failed-code fallback and keeps successful locations when another code returns 4xx",
+                "reference data location fallback renders successful results when another service code returns 4xx"
               ],
-              "status": "partial",
-              "note": "Core verifies the cached per-code fallback and successful result through the public service API; the pinned browser scenario's rendered ready state is not covered."
+              "status": "mapped",
+              "note": "The browser asserts the successful result remains rendered after the other code returns 404 and that both outcomes are cached for the service instance."
             }
           ]
         }
@@ -7578,13 +7635,53 @@
         {
           "lane": "refDataUnit",
           "id": "reference data service-code errors cache the empty fallback for the service instance"
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference data renders the intercepted region, service and location responses",
+            "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "malformed 4xx reference-data payloads render an explicit error state",
+            "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference data location cache is reused and resets after page reload",
+            "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference data location cache coalesces concurrent rendered requests",
+            "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "reference data location fallback renders successful results when another service code returns 4xx",
+            "file": "tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs"
+          }
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/reference/ref-data"
       ],
       "disposition": "redesign",
-      "rationale": "These focused Core service tests establish per-instance cache scope, cached empty fallbacks on per-code 4xx responses, and preservation of successful results from other codes, matching the pinned service semantics. They are partial evidence for the source browser journeys because they do not exercise the demo UI's loading, ready, error, or page-reload wiring; the remaining eight service-contract-b scenarios are not covered by this row.",
+      "rationale": "Five pinned CommonLib browser journeys are mapped to required Core browser contracts. The Core test-host exercises the public RefDataService with deterministic intercepted responses and a synthetic presentation, while direct service tests provide supporting cache evidence. These proofs do not establish the source consumer demo or any production consumer integration. The remaining task-name, work-type, and interceptor cases are tracked separately.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-b.spec.ts",
         "tests/ref-data/ref-data.test.mjs",
@@ -7597,7 +7694,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Rendered demo state and page-reload lifecycle are not exercised by the Core unit contracts."
+        "Synthetic Core host tests do not establish real consumer imports/provider wiring, backend persistence, deployed journeys, or human accessibility acceptance.",
+        "The task-name, work-type, and interceptor scenarios in service-contract-b.spec.ts are tracked in the separate task-contracts group."
       ]
     },
     {
@@ -13341,7 +13439,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback"
+            "title": "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback"
           }
         }
       ],
@@ -21063,7 +21161,15 @@
             "should navigate to next page when next is called and clear hidden collection form field",
             "should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true",
             "should navigate to previous page when previous is called and clear hidden complex form field",
-            "should navigate to previous page when previous is called and clear hidden collection form field"
+            "should navigate to previous page when previous is called and clear hidden collection form field",
+            "should navigate to next page when next is called and do not clear READONLY hidden field value",
+            "should navigate to next page when next is called and do not clear visible field",
+            "should navigate to previous page when previous is called and do not clear READONLY hidden field value",
+            "should navigate to previous page when previous is called and do not clear visible field",
+            "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+            "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+            "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+            "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined"
           ]
         }
       ],
@@ -21091,13 +21197,37 @@
         {
           "lane": "editorUnit",
           "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The native Core contract invokes CaseEditComponent.next or previous with a real Wizard, FieldsUtils and FieldsPurger, then asserts the mutated FormGroup data and selected route. It cross-references only the six named source scenarios; this is method-level evidence, not a rendered Manage Cases journey.",
+      "rationale": "The native Core contract invokes CaseEditComponent.next or previous with a real Wizard, FieldsUtils and FieldsPurger, then asserts mutated form data and the selected route. It covers six retained-value scenarios, READONLY/visible preservation in both directions, and safe handling when Complex or Collection parents cannot be resolved. Other weak shape-only source cases remain unassessed; this is method-level evidence, not a rendered Manage Cases journey.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
@@ -21112,6 +21242,68 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open."
+      ],
+      "scenarioMappings": [
+        {
+          "legacy": "should navigate to next page when next is called and do not clear READONLY hidden field value",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to next page when next is called and do not clear visible field",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to previous page when previous is called and do not clear READONLY hidden field value",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to previous page when previous is called and do not clear visible field",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case."
+        },
+        {
+          "legacy": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case."
+        },
+        {
+          "legacy": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case."
+        },
+        {
+          "legacy": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case."
+        }
       ]
     },
     {
@@ -34758,19 +34950,19 @@
             },
             {
               "sourceScenario": "S4 falls back to test-mode text when the translation API fails",
-              "status": "partial",
+              "status": "mapped",
               "core": [
                 {
                   "lane": "browser",
                   "id": {
                     "projectName": "chromium",
-                    "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+                    "title": "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
                     "feature": "i18n",
                     "file": "tests/browser/i18n/parity.spec.mjs"
                   }
                 }
               ],
-              "boundary": "Core checks the test-mode fallback on HTTP 503 and that no fallback is cached. The pinned fixture returns 500 and checks its cookie."
+              "boundary": "Core matches the pinned S4 HTTP 500 failure, verifies the test-mode fallback and persisted Welsh preference cookie, and additionally checks that the fallback is not cached. The separate delayed-failure cache-policy difference remains owner-gated."
             },
             {
               "sourceScenario": "switches both languages with the keyboard after the language control is replaced",
@@ -34857,7 +35049,7 @@
                   "lane": "browser",
                   "id": {
                     "projectName": "chromium",
-                    "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+                    "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
                     "feature": "i18n",
                     "file": "tests/browser/i18n/parity.spec.mjs"
                   }
@@ -35042,7 +35234,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+            "title": "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
             "feature": "i18n",
             "file": "tests/browser/i18n/parity.spec.mjs"
           }
@@ -35086,7 +35278,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
             "feature": "i18n",
             "file": "tests/browser/i18n/parity.spec.mjs"
           }
@@ -35336,19 +35528,25 @@
           "caseMappings": [
             {
               "sourceScenario": "should edit case with sanitised data when form submitted",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped",
               "note": "Maps DTO forwarding to createEvent. The source and Core contracts do not prove sanitization itself."
             },
             {
               "sourceScenario": "should edit case with sanitised data when form validated",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped",
               "note": "Maps DTO forwarding and the page ID to validateCase. The source and Core contracts do not prove sanitization itself."
             },
             {
               "sourceScenario": "should navigate to case view upon successful event creation",
-              "coreIds": ["Case event lifecycle navigates to the parent case after a successful event submission"],
+              "coreIds": [
+                "Case event lifecycle navigates to the parent case after a successful event submission"
+              ],
               "status": "mapped"
             },
             {
@@ -35362,43 +35560,59 @@
             },
             {
               "sourceScenario": "should alert success message after navigation upon successful event creation and call back",
-              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "coreIds": [
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
               "status": "mapped",
               "note": "The Core outcome contract exercises the same non-incomplete branch with status happy; the source test does not invoke its createEvent spy or a callback."
             },
             {
               "sourceScenario": "should alert warning message after task completion error available and set to true in session storage",
-              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "coreIds": [
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should alert warning message after navigation upon successful event creation but incomplete call back",
-              "coreIds": ["Case event lifecycle reports task-completion, incomplete callback and successful outcomes"],
+              "coreIds": [
+                "Case event lifecycle reports task-completion, incomplete callback and successful outcomes"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should verify cancel navigate to the correct url",
-              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "coreIds": [
+                "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should bypass validation if the eventTrigger case fields contain a FlagLauncher field",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should not bypass validation if the eventTrigger case fields do not contain a FlagLauncher field",
-              "coreIds": ["Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"],
+              "coreIds": [
+                "Case event lifecycle delegates event writes and validation, bypassing FlagLauncher fields"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should not bypass validation if the eventTrigger has no case fields",
-              "coreIds": ["Case event lifecycle validates the case when the event trigger has no case fields"],
+              "coreIds": [
+                "Case event lifecycle validates the case when the event trigger has no case fields"
+              ],
               "status": "mapped"
             },
             {
               "sourceScenario": "should not bypass validation if the eventTrigger is falsy",
-              "coreIds": ["Case event lifecycle validates the case when the event trigger is absent"],
+              "coreIds": [
+                "Case event lifecycle validates the case when the event trigger is absent"
+              ],
               "status": "mapped"
             },
             {
@@ -35415,13 +35629,17 @@
             },
             {
               "sourceScenario": "cancel should navigate to url with fragment if previousUrl contains #",
-              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "coreIds": [
+                "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
+              ],
               "status": "mapped",
               "note": "Maps the same previous-URL fragment behavior already asserted by the ordinary cancel scenario; no additional behavior is counted."
             },
             {
               "sourceScenario": "getNavigationUrl should transform url if it matches /case-details/:id",
-              "coreIds": ["Case event lifecycle preserves prior query parameters and fragments when cancelling an event"],
+              "coreIds": [
+                "Case event lifecycle preserves prior query parameters and fragments when cancelling an event"
+              ],
               "status": "mapped",
               "note": "The public cancel path proves route normalization from /case-details/:id without testing the private helper directly."
             }
@@ -39402,6 +39620,129 @@
       ]
     },
     {
+      "id": "toolkit-case-file-view-folder-menu",
+      "family": "toolkit",
+      "contract": "Case-file folder toggle and overlay menu preserve action labels, icons, visibility, selected action, and open-state events.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b8a50263f34d620116f1a17c810359909514581b3d06578cc3741c1985300495",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "should emit expandAll event when Expand All action is triggered",
+            "should emit collapseAll event when Collapse All action is triggered"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "96a17bf96eda766f0e07b492575970a1ff4febbab36ef38d907a9cfb57323706",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "should create",
+            "should display title if it exists",
+            "should display all menuItems",
+            "should call actionFn and close on clicking one of the buttons",
+            "should set isOpen to false and emit isOpenChange false when calling closeOverlay",
+            "should toggle isOpen from false to true",
+            "should toggle isOpen from true to false"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Expand All action" },
+        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Collapse All action" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts creates the overlay menu component" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders the configured title" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders every menu action with icon and text" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/file-view-read"],
+      "disposition": "reuse",
+      "rationale": "Core renders the public CaseFileViewOverlayMenuComponent through Angular TestBed and verifies the title, action labels, icon paths, selection closure and emitted open state; the folder-toggle contracts verify the two action outputs. Source actions are exercised against the same Core component exported from case/file-view-read.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+        "tests/editor/folder-menu-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CCD Toolkit File View maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should emit expandAll event when Expand All action is triggered",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Expand All action" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should emit collapseAll event when Collapse All action is triggered",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Collapse All action" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should create",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts creates the overlay menu component" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display title if it exists",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders the configured title" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display all menuItems",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders every menu action with icon and text" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should call actionFn and close on clicking one of the buttons",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should set isOpen to false and emit isOpenChange false when calling closeOverlay",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should toggle isOpen from false to true",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should toggle isOpen from true to false",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated" },
+          "status": "mapped"
+        }
+      ],
+      "gaps": [
+        "Toolkit and Core unit fixtures do not prove the Manage Cases route, production consuming configuration or deployed accessibility acceptance. Core's keyboard-navigation assertions are additional coverage, not claims of Toolkit source parity."
+      ]
+    },
+    {
       "id": "common-invitation-form-submit-and-error-defaults",
       "family": "common",
       "contract": "Invitation form button submission reaches validation, undefined errorMessages produce an empty invalid-state map, and submit notification has no payload.",
@@ -41564,6 +41905,948 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Synthetic host evidence does not prove consumer routing, package adoption, release, deployment or human acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-staff-user-writer-parity",
+      "family": "toolkit",
+      "contract": "StaffUser writer registration, validation, saved identity hydration, staff/judicial search, selection, blur and teardown preserve the pinned Toolkit contracts in Core.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "13cd8eab2ce40344acbc601e68f4bf6dde5611ca54f475f9917b69ba3b0a5ef3",
+          "caseInventory": {
+            "active": 40,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should register the StaffUser control and its case-field references",
+            "should use selected jurisdiction context until an open case is announced",
+            "should retain existing context when case notifier contains missing values",
+            "should clear the idamId validator",
+            "should apply required validation when the field is mandatory",
+            "should not apply required validation when the field is optional",
+            "should load an existing caseworker by idamId",
+            "should load a judicial user when no caseworker is found",
+            "should fall back to judicial lookup when caseworker lookup fails",
+            "should use knownAs when a judicial user has no fullName",
+            "should not perform a lookup when idamId is empty",
+            "should resolve the first service code using the base case type",
+            "should return the first service detail",
+            "should fall back to service-name lookup when case-type lookup fails",
+            "should strip the suffix from the case type",
+            "should wait for more than two characters and 300ms before searching",
+            "should ignore StaffUser object values emitted by the control",
+            "should update the search term",
+            "should show autocomplete after a successful search",
+            "should show no results for a successful empty search",
+            "should not show noResults when the search is invalid",
+            "should search staff users for staff categories",
+            "should search the judicial source for CATEGORY-JUDICIAL",
+            "should merge source results by idamId without duplicates",
+            "should map judicial users without an email address",
+            "should show an invalid search state for invalid configuration and skip requests",
+            "should show an invalid search state when the staff source fails",
+            "should show an invalid search state when the judicial source fails",
+            "should use display context parameter from caseFields when absent from caseField",
+            "should return the display name",
+            "should return undefined when there is no staff user",
+            "should store the selected user idamId in the case field and complex group",
+            "should clear an unselected value on blur",
+            "should not clear the control when focus moves to an autocomplete option",
+            "should preserve a selected user on blur",
+            "should clear persisted values when the control has no value",
+            "should unsubscribe from the jurisdiction subscription",
+            "should stop responding to jurisdiction changes after destroy",
+            "should stop responding to case notifier changes after destroy"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+              ],
+              "note": "The Core contract mounts the public writer and asserts its registered auxiliary control; it covers the source smoke case through a stronger direct assertion."
+            },
+            {
+              "sourceScenario": "should register the StaffUser control and its case-field references",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+              ],
+              "note": "Core asserts the real registered auxiliary control, saved nested identity and serialized case-field payload."
+            },
+            {
+              "sourceScenario": "should use selected jurisdiction context until an open case is announced",
+              "status": "partial",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails",
+                "Staff-user writer constructor boundary coverage retains the selected context when case-view details omit jurisdiction and case-type IDs"
+              ],
+              "note": "Core verifies context resolution from case-view data and retention when notifier values are missing, but does not replay the complete initial-jurisdiction-to-open-case sequence from the source case."
+            },
+            {
+              "sourceScenario": "should retain existing context when case notifier contains missing values",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer constructor boundary coverage retains the selected context when case-view details omit jurisdiction and case-type IDs"
+              ],
+              "note": "The Core boundary contract sends a case view without jurisdiction or case-type IDs and asserts the selected context is retained."
+            },
+            {
+              "sourceScenario": "should clear the idamId validator",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+              ],
+              "note": "The Core mandatory-field contract directly asserts that the nested idamId control has no validator."
+            },
+            {
+              "sourceScenario": "should apply required validation when the field is mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+              ],
+              "note": "The Core contract asserts the missing mandatory StaffUser is invalid before and after unmatched text is cleared."
+            },
+            {
+              "sourceScenario": "should not apply required validation when the field is optional",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys does not require an empty optional StaffUser value"
+              ],
+              "note": "The new Core contract asserts an empty optional StaffUser remains valid and has no required error."
+            },
+            {
+              "sourceScenario": "should load an existing caseworker by idamId",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys hydrates a saved staff identity for display while keeping the submitted id and sibling unchanged"
+              ],
+              "note": "Core hydrates the saved staff identity, asserts the displayed identity and confirms the serialized case payload remains the original idamId."
+            },
+            {
+              "sourceScenario": "should load a judicial user when no caseworker is found",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys falls back to judicial hydration when the caseworker lookup returns no user"
+              ],
+              "note": "The new Core contract returns null from the caseworker lookup and asserts the judicial identity fallback, display and serialized id."
+            },
+            {
+              "sourceScenario": "should fall back to judicial lookup when caseworker lookup fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity"
+              ],
+              "note": "Core makes the caseworker lookup fail, then asserts judicial fallback by ID and the known-as display value."
+            },
+            {
+              "sourceScenario": "should use knownAs when a judicial user has no fullName",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity"
+              ],
+              "note": "The Core hydration contract asserts knownAs is used when the judicial fullName is empty."
+            },
+            {
+              "sourceScenario": "should not perform a lookup when idamId is empty",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys does not look up an identity when the saved idamId is empty"
+              ],
+              "note": "The new Core contract mounts a field with an empty persisted idamId and asserts neither identity provider is called."
+            },
+            {
+              "sourceScenario": "should resolve the first service code using the base case type",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "The new Core contract sets a suffixed case type and asserts lookup uses only its base type."
+            },
+            {
+              "sourceScenario": "should return the first service detail",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "The new Core contract returns two service details and asserts the first detail supplies the staff service name and judicial service code."
+            },
+            {
+              "sourceScenario": "should fall back to service-name lookup when case-type lookup fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails"
+              ],
+              "note": "Core forces case-type lookup failure and asserts the service-name lookup is used for the configured jurisdiction."
+            },
+            {
+              "sourceScenario": "should strip the suffix from the case type",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "The Core contract directly asserts CIVIL-CASE is resolved through the CIVIL case-type lookup."
+            },
+            {
+              "sourceScenario": "should wait for more than two characters and 300ms before searching",
+              "status": "partial",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+              ],
+              "note": "Core proves two characters do not trigger a request after 330ms and a longer query eventually searches after the debounce; the exact 300ms threshold is not asserted."
+            },
+            {
+              "sourceScenario": "should ignore StaffUser object values emitted by the control",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys ignores StaffUser object values emitted by the search control"
+              ],
+              "note": "The new Core contract sets the selected StaffUser object on the real control and asserts no staff or judicial search request is made."
+            },
+            {
+              "sourceScenario": "should update the search term",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+              ],
+              "note": "Core uses the real input helper, which waits for and asserts the component searchTerm equals the typed value."
+            },
+            {
+              "sourceScenario": "should show autocomplete after a successful search",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values"
+              ],
+              "note": "Core resolves real Material options after a successful search and selects the returned option."
+            },
+            {
+              "sourceScenario": "should show no results for a successful empty search",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+              ],
+              "note": "Core asserts the empty-result state, noResults flag and rendered no-results option after a successful empty response."
+            },
+            {
+              "sourceScenario": "should not show noResults when the search is invalid",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings",
+                "Staff-user writer ownership and reference journeys rejects an invalid role configuration without requesting reference data or clearing saved form values"
+              ],
+              "note": "Core asserts failed and invalid configuration states set invalidSearchTerm without setting noResults."
+            },
+            {
+              "sourceScenario": "should search staff users for staff categories",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+              ],
+              "note": "Core asserts the configured ADMIN role and service name are passed to staff search."
+            },
+            {
+              "sourceScenario": "should search the judicial source for CATEGORY-JUDICIAL",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails",
+                "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+              ],
+              "note": "Core configures the judicial category, verifies the judicial request and confirms no staff request is sent."
+            },
+            {
+              "sourceScenario": "should merge source results by idamId without duplicates",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+              ],
+              "note": "Core asserts duplicate staff/judicial IDs are emitted once and preserves the first source result."
+            },
+            {
+              "sourceScenario": "should map judicial users without an email address",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+              ],
+              "note": "The expected merged result includes a judicial user with no email field, proving no undefined email property is added."
+            },
+            {
+              "sourceScenario": "should show an invalid search state for invalid configuration and skip requests",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys rejects an invalid role configuration without requesting reference data or clearing saved form values"
+              ],
+              "note": "Core asserts invalidSearchTerm and verifies the reference-data, staff and judicial providers are not called."
+            },
+            {
+              "sourceScenario": "should show an invalid search state when the staff source fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
+              ],
+              "note": "Core rejects the first staff request, asserts invalid state, and then accepts a later successful request."
+            },
+            {
+              "sourceScenario": "should show an invalid search state when the judicial source fails",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys shows an invalid search state when the judicial source fails"
+              ],
+              "note": "The new Core contract makes the judicial search fail and asserts empty results, invalid state and no-results=false."
+            },
+            {
+              "sourceScenario": "should use display context parameter from caseFields when absent from caseField",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails"
+              ],
+              "note": "Core sets the child field without a parameter and asserts the matching context field supplies the judicial role configuration."
+            },
+            {
+              "sourceScenario": "should return the display name",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys returns the display name for a user and undefined when the user is absent"
+              ],
+              "note": "The new Core contract directly asserts displayStaffUser returns the staff display name."
+            },
+            {
+              "sourceScenario": "should return undefined when there is no staff user",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys returns the display name for a user and undefined when the user is absent"
+              ],
+              "note": "The new Core contract directly asserts displayStaffUser returns undefined when the user is absent."
+            },
+            {
+              "sourceScenario": "should store the selected user idamId in the case field and complex group",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values",
+                "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+              ],
+              "note": "Core selects a real Material option and asserts the selected id is written into nested case data while preserving sibling values."
+            },
+            {
+              "sourceScenario": "should clear an unselected value on blur",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys clears a selected identity when later text is not selected from the autocomplete"
+              ],
+              "note": "Core selects a persisted identity, replaces its text without selecting a result, blurs the input, and asserts that the submitted identity is cleared."
+            },
+            {
+              "sourceScenario": "should not clear the control when focus moves to an autocomplete option",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer constructor boundary coverage preserves the selected value when focus moves into an autocomplete option"
+              ],
+              "note": "The Core boundary contract moves focus into a real autocomplete option and asserts the selected identity remains intact."
+            },
+            {
+              "sourceScenario": "should preserve a selected user on blur",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values"
+              ],
+              "note": "Core selects a real option, dispatches the input blur, and asserts the selected identity remains in serialized case data."
+            },
+            {
+              "sourceScenario": "should clear persisted values when the control has no value",
+              "status": "partial",
+              "coreIds": [],
+              "note": "The source case starts with an already-empty control and checks persisted-value cleanup; Core has no direct contract for that starting state yet."
+            },
+            {
+              "sourceScenario": "should unsubscribe from the jurisdiction subscription",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+              ],
+              "note": "Core destroys the writer and asserts later selected-jurisdiction changes do not alter its context."
+            },
+            {
+              "sourceScenario": "should stop responding to jurisdiction changes after destroy",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+              ],
+              "note": "Core destroys the writer, publishes a new jurisdiction and asserts the component retains its prior context."
+            },
+            {
+              "sourceScenario": "should stop responding to case notifier changes after destroy",
+              "status": "mapped",
+              "coreIds": [
+                "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+              ],
+              "note": "Core destroys the writer and asserts a later case-notifier event cannot change its case context."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys registers the real auxiliary control without changing the saved identity or sibling payload"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys uses the context field configuration and service-name fallback after a case-type lookup fails"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer constructor boundary coverage retains the selected context when case-view details omit jurisdiction and case-type IDs"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys marks a missing mandatory value invalid and clears unmatched text on blur without clearing its sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys does not require an empty optional StaffUser value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys hydrates a saved staff identity for display while keeping the submitted id and sibling unchanged"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys falls back to judicial hydration when the caseworker lookup returns no user"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys recovers failed staff hydration through the judicial known-as name without changing its persisted identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys does not look up an identity when the saved idamId is empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys resolves the base case type and uses the first matching service detail"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys keeps the inherited more-than-two-character search boundary and exposes an empty-result state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys ignores StaffUser object values emitted by the search control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys shows an invalid search state when the judicial source fails"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys uses the real Material choice to replace the submitted identity while preserving sibling values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys clears a selected identity when later text is not selected from the autocomplete"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys shows a failed-search state and accepts a later real Material selection without clearing siblings"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys rejects an invalid role configuration without requesting reference data or clearing saved form values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys combines configured staff and judicial results using the first occurrence of each identity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys returns the display name for a user and undefined when the user is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys reports unselected nested StaffUser text through its containing Complex form group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer constructor boundary coverage preserves the selected value when focus moves into an autocomplete option"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Staff-user writer ownership and reference journeys unsubscribes pending template searches and context streams on destroy while keeping parent form values"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "This is a source-to-Core behavior crosswalk for the pinned writer spec. It includes direct Core assertions for empty saved identity, null/error hydration fallback, optional validation, first service detail, failed search and display behavior. Three source scenarios retain explicit partial status because Core does not reproduce the exact context sequence, debounce boundary or already-empty starting state. Synthetic provider evidence does not establish live consumer wiring.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/staff-user/write-staff-user-field.component.spec.ts",
+        "tests/editor/staff-user-writer.spec.ts",
+        "tests/contracts.json",
+        "tests/editor/required-specs.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Three source scenarios remain partial: initial-to-case-view context sequence, exact 300ms debounce boundary, and clearing an already-empty control.",
+        "Real IDAM/judicial provider integration, consumer route/form wiring, package adoption and human acceptance are not established by synthetic Core fixtures."
+      ]
+    },
+    {
+      "id": "toolkit-address-writer-parity",
+      "family": "toolkit",
+      "contract": "Address writer lookup rendering, postcode validation, result selection, manual entry and loading lifecycle preserve the pinned Toolkit assertions in Core.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/address/write-address-field.component.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "caa701a7e378b7fd699f9cacdda36fe8408b2be8697ae65703941446e8470351",
+          "caseInventory": {
+            "active": 24,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render only title, lookup component and manual link when address not set",
+            "should not render address guidance when hint text is absent",
+            "should render address guidance below the address heading",
+            "should render bold markdown in address guidance",
+            "should render only address lines if field is search",
+            "should render only title, lookup component and manual link when writeComplexFieldComponent is null",
+            "should render only title, lookup component and address when address set",
+            "should render a single option of 'No address found' when no addresses are returned from AddressesService",
+            "should render a default 'summary item' and 3 address options when 3 addresses are returned from AddressesService",
+            "should populate the address with the option selected, removing the 'manual link'",
+            "should populate a blank address when the 'manual link' is clicked",
+            "should render an error when postcode is blank",
+            "should clear the error when postcode is not blank",
+            "should call focus directive for subsequent postcode searches",
+            "should update on value change of mandatory error",
+            "should render an error when postcode is invalid",
+            "should initialize loadingAddresses as false",
+            "should set loadingAddresses to true when findAddress is called with valid postcode",
+            "should set loadingAddresses to false when address service returns successfully",
+            "should set loadingAddresses to false when address service returns an error",
+            "should not set loadingAddresses to true when postcode is missing",
+            "should not set loadingAddresses to true when postcode is invalid",
+            "should disable the find address button when loadingAddresses is true",
+            "should enable the find address button when loadingAddresses is false"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render only title, lookup component and manual link when address not set",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts keeps an initially empty address collapsed with its lookup available"
+              ],
+              "note": "Core asserts heading, lookup availability and visible manual link for the empty address state."
+            },
+            {
+              "sourceScenario": "should not render address guidance when hint text is absent",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts omits address guidance when the field has no hint text"
+              ],
+              "note": "Core asserts the absent-hint state."
+            },
+            {
+              "sourceScenario": "should render address guidance below the address heading",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts renders address guidance after the heading with Markdown formatting"
+              ],
+              "note": "Core asserts the configured hint follows the heading in rendered DOM order."
+            },
+            {
+              "sourceScenario": "should render bold markdown in address guidance",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts renders address guidance after the heading with Markdown formatting"
+              ],
+              "note": "Core asserts rendered Markdown strong emphasis."
+            },
+            {
+              "sourceScenario": "should render only address lines if field is search",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts renders address details without postcode lookup controls in expanded search mode"
+              ],
+              "note": "Core asserts expanded search mode shows address details and removes postcode lookup controls."
+            },
+            {
+              "sourceScenario": "should render only title, lookup component and manual link when writeComplexFieldComponent is null",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
+              ],
+              "note": "Core sets the public child ViewChild reference to null and asserts the heading, postcode lookup, manual link and hidden address detail fields."
+            },
+            {
+              "sourceScenario": "should render only title, lookup component and address when address set",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts mounts through the real palette and preserves the initial address and sibling"
+              ],
+              "note": "Core asserts the populated address first line is displayed, the address and sibling serialize unchanged, the address heading is rendered, the postcode lookup is visible, no selection list is shown, and the address detail fields remain visible."
+            },
+            {
+              "sourceScenario": "should render a single option of 'No address found' when no addresses are returned from AddressesService",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts renders the No address found option for a successful empty result"
+              ],
+              "note": "Core asserts that the postcode is sent to the address service, the single No address found option is rendered, and the manual-entry link remains available."
+            },
+            {
+              "sourceScenario": "should render a default 'summary item' and 3 address options when 3 addresses are returned from AddressesService",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts renders the result count and ordered address descriptions for multiple matches"
+              ],
+              "note": "Core asserts summary count and all three ordered option descriptions."
+            },
+            {
+              "sourceScenario": "should populate the address with the option selected, removing the 'manual link'",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address"
+              ],
+              "note": "Core asserts selected address updates the real form and removes the manual link."
+            },
+            {
+              "sourceScenario": "should populate a blank address when the 'manual link' is clicked",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling"
+              ],
+              "note": "Core asserts blank address controls when manual entry opens and serializes typed data."
+            },
+            {
+              "sourceScenario": "should render an error when postcode is blank",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change"
+              ],
+              "note": "Core asserts blank postcode error and no request."
+            },
+            {
+              "sourceScenario": "should clear the error when postcode is not blank",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts clears a postcode validation error when a nonblank lookup starts"
+              ],
+              "note": "Core asserts a valid nonblank search clears the prior blank-postcode error."
+            },
+            {
+              "sourceScenario": "should call focus directive for subsequent postcode searches",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts refocuses the address selector on a subsequent postcode search"
+              ],
+              "note": "Core spies the focus directive and asserts refocus on the next search."
+            },
+            {
+              "sourceScenario": "should update on value change of mandatory error",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts shows the mandatory postcode error when the form requests validation"
+              ],
+              "note": "Core emits mandatory=true and asserts the required postcode error."
+            },
+            {
+              "sourceScenario": "should render an error when postcode is invalid",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change"
+              ],
+              "note": "Core asserts invalid postcode error and no request."
+            },
+            {
+              "sourceScenario": "should initialize loadingAddresses as false",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles"
+              ],
+              "note": "Core asserts initial loading is false."
+            },
+            {
+              "sourceScenario": "should set loadingAddresses to true when findAddress is called with valid postcode",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles"
+              ],
+              "note": "Core asserts loading true and button disabled while response is pending."
+            },
+            {
+              "sourceScenario": "should set loadingAddresses to false when address service returns successfully",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles"
+              ],
+              "note": "Core asserts successful response clears loading and enables the button."
+            },
+            {
+              "sourceScenario": "should set loadingAddresses to false when address service returns an error",
+              "status": "partial",
+              "coreIds": [
+                "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure"
+              ],
+              "note": "Core asserts loading clears and expected structured error is logged. The generic source error does not prove arbitrary error-detail postcode redaction."
+            },
+            {
+              "sourceScenario": "should not set loadingAddresses to true when postcode is missing",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change"
+              ],
+              "note": "Core asserts missing postcode leaves loading false and sends no request."
+            },
+            {
+              "sourceScenario": "should not set loadingAddresses to true when postcode is invalid",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change"
+              ],
+              "note": "Core asserts invalid postcode leaves loading false and sends no request."
+            },
+            {
+              "sourceScenario": "should disable the find address button when loadingAddresses is true",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles"
+              ],
+              "note": "Core asserts find button disabled during loading."
+            },
+            {
+              "sourceScenario": "should enable the find address button when loadingAddresses is false",
+              "status": "mapped",
+              "coreIds": [
+                "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles"
+              ],
+              "note": "Core asserts find button enabled after successful response."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts keeps an initially empty address collapsed with its lookup available"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts renders address guidance after the heading with Markdown formatting"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts renders address details without postcode lookup controls in expanded search mode"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts renders the No address found option for a successful empty result"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts renders the result count and ordered address descriptions for multiple matches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts shows the mandatory postcode error when the form requests validation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts clears a postcode validation error when a nonblank lookup starts"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts refocuses the address selector on a subsequent postcode search"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts omits address guidance when the field has no hint text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
+        }
+      ],
+      "requiredCoreIds": [
+        "Address writer real form contracts keeps an initially empty address collapsed with its lookup available",
+        "Address writer real form contracts renders address guidance after the heading with Markdown formatting",
+        "Address writer real form contracts renders address details without postcode lookup controls in expanded search mode",
+        "Address writer real form contracts renders the No address found option for a successful empty result",
+        "Address writer real form contracts renders the result count and ordered address descriptions for multiple matches",
+        "Address writer real form contracts normalizes an accepted padded postcode and writes a real selected address",
+        "Address writer real form contracts opens manual entry and serializes real text input without clearing a sibling",
+        "Address writer real form contracts shows the mandatory postcode error when the form requests validation",
+        "Address writer real form contracts clears a postcode validation error when a nonblank lookup starts",
+        "Address writer real form contracts refocuses the address selector on a subsequent postcode search",
+        "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change",
+        "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles",
+        "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure",
+        "Address writer real form contracts omits address guidance when the field has no hint text",
+        "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core test mounts the shipped address writer through the real palette and asserts rendered controls and lookup lifecycle with controlled responses. Source scenario mappings are assertion-level; error-detail redaction remains partial because the pinned generic error fixture does not exercise postcode-bearing error details.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/address/write-address-field.component.spec.ts",
+        "tests/editor/address-writer-controls.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The source generic error fixture does not establish redaction of postcode values embedded in arbitrary error details.",
+        "Synthetic host evidence does not prove consumer routing, package adoption, release, deployment or human acceptance."
+      ]
+    },
+    {
+      "id": "common-service-contract-b-task-lookups-and-interceptor",
+      "family": "common",
+      "contract": "Task-name cache invalidation, work-type stale-request cancellation, and service-level error state through public Core APIs; preserve explicit partial status for source interceptor message handling not represented by a public Core contract.",
+      "legacy": [
+        {
+          "path": "e2e/src/service-contract-b.spec.ts",
+          "runner": "Pinned CommonLib Playwright browser suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "2d05e33f729a95753994ee591164cf9ae2494fbe60bc0b489fc0c501d73c2f66",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "task-name cache invalidation requests and renders fresh data",
+            "task-name timeout response preserves status and exposes the interceptor message",
+            "work-type search keeps the latest response when the earlier request is cancelled",
+            "HTTP interceptor exposes a message payload from a 4xx response",
+            "HTTP interceptor falls back to a stable state for a malformed 4xx payload"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "task-name cache invalidation requests and renders fresh data",
+              "coreIds": [
+                "task-name cache invalidation requests and renders fresh data"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core host calls the public TaskService with the exact pinned first/second task-name fixture bodies, clears the public session-storage cache entry, and verifies two requests and the refreshed rendered value."
+            },
+            {
+              "sourceScenario": "task-name timeout response preserves status and exposes the interceptor message",
+              "coreIds": [
+                "TaskService propagates task-name 408 to its caller"
+              ],
+              "status": "partial",
+              "note": "The browser confirms the public TaskService propagates HTTP 408 to the host callback. The synthetic host renders the error state, and Core does not expose the pinned interceptor-converted message; the test intentionally does not claim message parity."
+            },
+            {
+              "sourceScenario": "work-type search keeps the latest response when the earlier request is cancelled",
+              "coreIds": [
+                "work-type search cancels a stale request and keeps the latest result"
+              ],
+              "status": "mapped",
+              "note": "The rendered public SearchWorkType component sends both pinned search terms, aborts the stale request after switchMap replaces it, and retains only the latest rendered result."
+            },
+            {
+              "sourceScenario": "HTTP interceptor exposes a message payload from a 4xx response",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The pinned scenario calls a private CommonLib HttpGlobalInterceptor path at /service-contract-b/interceptor; Core has no equivalent public interceptor contract or consumer endpoint, so a host shim would duplicate source logic rather than test Core."
+            },
+            {
+              "sourceScenario": "HTTP interceptor falls back to a stable state for a malformed 4xx payload",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Malformed interceptor payload fallback is part of the same private CommonLib interceptor path and has no corresponding public Core contract; no synthetic fallback is introduced."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "task-name cache invalidation requests and renders fresh data",
+            "feature": "CommonLib service-contract-b task contracts and cancellation",
+            "file": "tests/browser/common-task-contracts/common-task-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "TaskService propagates task-name 408 to its caller",
+            "feature": "CommonLib service-contract-b task contracts and cancellation",
+            "file": "tests/browser/common-task-contracts/common-task-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "work-type search cancels a stale request and keeps the latest result",
+            "feature": "CommonLib service-contract-b task contracts and cancellation",
+            "file": "tests/browser/common-task-contracts/common-task-contracts.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/task-data",
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type",
+        "@hmcts/rpx-xui-core-lib/browser/session-storage"
+      ],
+      "disposition": "redesign",
+      "rationale": "Two of the five task lookup/cancellation scenarios map to public Core browser behavior. A third browser check records the public TaskService 408 error state but remains partial because it does not expose the source interceptor message. The two interceptor payload/fallback scenarios remain partial; implementing their private source interceptor in a synthetic Core host would not validate a public Core API.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-b.spec.ts",
+        "tests/browser/common-task-contracts/common-task-contracts.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The task-name 408 source assertion expects an interceptor-transformed payload message, while the public Core TaskService exposes only the HTTP error; consumer-level message parity remains open.",
+        "The source HTTP interceptor 400 message and malformed 422 fallback cases have no corresponding public Core interceptor contract and remain partial.",
+        "Synthetic Core host tests do not establish real consumer imports/provider wiring, backend behavior, deployed journeys, or human acceptance."
       ]
     }
   ]

@@ -65,7 +65,7 @@ test('has no Axe violations in English and translated Welsh states', async ({ pa
   expect(welshEvidence, `Welsh Axe evidence: ${JSON.stringify(welshEvidence)}`).toEqual({ violations: [], incomplete: [] });
 });
 
-test('uses the test-mode fallback after an HTTP 503 without caching the fallback', async ({ page }) => {
+test('uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback', async ({ page, context }) => {
   await page.goto('/translation?scenario=test-mode');
   await expect(page.getByText('Simulated service failure')).toBeVisible();
   const cymraeg = page.getByRole('button', { name: 'Cymraeg' });
@@ -73,11 +73,12 @@ test('uses the test-mode fallback after an HTTP 503 without caching the fallback
   const requestPromise = page.waitForRequest('**/translations/failure/cy');
   await cymraeg.click();
   const [response, request] = await Promise.all([responsePromise, requestPromise]);
-  expect(response.status()).toBe(503);
+  expect(response.status()).toBe(500);
   expect(request.postDataJSON()).toEqual({ phrases: ['Service unavailable'] });
   await expect(page.getByTestId('language')).toHaveText('cy');
   await expect(page.getByTestId('translation')).toHaveText('[Test translation for Service unavailable]');
   await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
+  await expect.poll(async () => (await context.cookies()).find(cookie => cookie.name === 'exui-preferred-language')?.value).toBe('cy');
   await expect.poll(() => cachedTranslations(page)).toEqual([]);
 });
 
@@ -104,11 +105,11 @@ test('restores the Welsh preference from a cookie and fetches when IndexedDB is 
   }
 });
 
-test('keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback', async ({ page }) => {
+test('keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback', async ({ page }) => {
   const requests = [];
   const release = await delayWelshTranslation(page, async route => {
     requests.push(route.request().postDataJSON());
-    await route.fulfill({ status: 503, json: { error: 'Synthetic unavailable' } });
+    await route.fulfill({ status: 500, json: { error: 'Synthetic unavailable' } });
   });
 
   try {
@@ -127,7 +128,7 @@ test('keeps English after a delayed HTTP 503 and does not cache the failed Welsh
     const failedResponse = page.waitForResponse('**/translations/cy');
     release();
     const response = await failedResponse;
-    expect(response.status()).toBe(503);
+    expect(response.status()).toBe(500);
     expect(await response.finished()).toBeNull();
     await page.evaluate(async () => {
       if (!window.whenTranslationStable) throw new Error('Translation gallery did not expose its stability probe');
@@ -138,6 +139,16 @@ test('keeps English after a delayed HTTP 503 and does not cache the failed Welsh
     await expect(page.getByTestId('translation')).toHaveAttribute('lang', 'en');
     await expect.poll(() => cachedTranslations(page)).toEqual([]);
     expect(requests).toEqual([{ phrases: ['Hello world'] }]);
+
+    const retryResponse = page.waitForResponse('**/translations/cy');
+    await page.getByRole('button', { name: 'Cymraeg' }).click();
+    expect((await retryResponse).status()).toBe(500);
+    await page.evaluate(async () => {
+      if (!window.whenTranslationStable) throw new Error('Translation gallery did not expose its stability probe');
+      await window.whenTranslationStable();
+    });
+    await expect.poll(() => cachedTranslations(page)).toEqual([]);
+    expect(requests).toEqual([{ phrases: ['Hello world'] }, { phrases: ['Hello world'] }]);
   } finally {
     release();
     await page.unrouteAll({ behavior: 'wait' });

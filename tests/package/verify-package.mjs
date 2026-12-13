@@ -340,6 +340,11 @@ try {
 
   await check('package.express-5_3_0-peer', () => checkPackedExpress('node-server', nodeOnlyConsumer, ''));
 
+  await check('package.node-public-consumer-auth-session-smoke', async () => {
+    await cp(join(root, 'tests/package/node-public-consumer-smoke.cjs'), join(nodeOnlyConsumer, 'node-public-consumer-smoke.cjs'));
+    await run('node-public-consumer-auth-session-smoke', ['node-public-consumer-smoke.cjs'], nodeOnlyConsumer, 0, 30_000);
+  });
+
   await check('package.angular-20_3_31-cohort-build', async () => {
     const uiConsumer = join(scratch, 'angular-20.3.31-consumer');
     await mkdir(uiConsumer, { recursive: true });

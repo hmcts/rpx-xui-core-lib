@@ -15,7 +15,7 @@ import {
 } from '@hmcts/rpx-xui-core-lib/case/read-fields';
 import { RpxTranslationPipeModule, RpxTranslationService } from '@hmcts/rpx-xui-core-lib/i18n';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 export const registered = true;
 
@@ -123,8 +123,12 @@ describe('Address writer real form contracts', () => {
     expect(serialise(fixture.componentInstance)).toEqual({
       safe: 'Cadw’r testun', home: { ...address(), AddressLine2: null, AddressLine3: null, County: null }
     });
-    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!.value)
-      .toBe('10 Test Street');
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!.value).toBe('10 Test Street');
+    expect(element.querySelector('h2.heading-h2')?.textContent).toContain('Home address');
+    expect(element.querySelector('.postcodeLookup')).not.toBeNull();
+    expect(element.querySelector('#selectAddress')).toBeNull();
+    expect(element.querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(false);
   });
 
   it('accepts the public component input before its child view exists', async () => {
@@ -137,9 +141,55 @@ describe('Address writer real form contracts', () => {
   it('keeps an initially empty address collapsed with its lookup available', async () => {
     const { fixture, writer } = await mount({ empty: true });
     expect(writer.shouldShowDetailFields()).toBe(false);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h2.heading-h2')?.textContent).toContain('Home address');
     expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input.postcodeinput')!.hidden).toBe(false);
     expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(true);
+    expect(element.querySelector<HTMLAnchorElement>('a.manual-link')).not.toBeNull();
     expect(fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+
+  it('omits address guidance when the field has no hint text', async () => {
+    const { fixture } = await mount({ empty: true });
+    expect((fixture.nativeElement as HTMLElement).querySelector('.form-hint')).toBeNull();
+  });
+
+  it('renders address guidance after the heading with Markdown formatting', async () => {
+    const { fixture } = await mount({ empty: true, configure: host => {
+      host.field.hint_text = '**Please enter address details**';
+    } });
+    await fixture.whenStable();
+    render(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    const heading = element.querySelector('h2.heading-h2')!;
+    const hint = element.querySelector('.form-hint')!;
+    expect(hint.textContent).toContain('Please enter address details');
+    expect(hint.querySelector('strong')?.textContent).toBe('Please enter address details');
+    expect(heading.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('renders address details without postcode lookup controls in expanded search mode', async () => {
+    const { fixture, writer } = await mount({ empty: true });
+    writer.isExpanded = true;
+    render(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h2.heading-h2')).not.toBeNull();
+    expect(element.querySelector('.postcodeLookup')).toBeNull();
+    expect(element.querySelector('#selectAddress')).toBeNull();
+    expect(element.querySelector('a.manual-link')).toBeNull();
+    expect(element.querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(false);
+  });
+
+  it('keeps lookup and manual entry visible when the public child reference is absent', async () => {
+    const { fixture, writer } = await mount({ empty: true });
+    writer.writeComplexFieldComponent = null!;
+    render(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h2.heading-h2')?.textContent).toContain('Home address');
+    expect(element.querySelector('.postcodeLookup')).not.toBeNull();
+    expect(element.querySelector('#selectAddress')).toBeNull();
+    expect(element.querySelector('a.manual-link')).not.toBeNull();
+    expect(element.querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(true);
   });
 
   it('renders a metadata default through the real child without a view-check error', async () => {
@@ -176,13 +226,48 @@ describe('Address writer real form contracts', () => {
   });
 
   it('rejects blank and malformed postcodes without a request or sibling change', async () => {
-    const { fixture, requests } = await mount({ empty: true });
+    const { fixture, requests, writer } = await mount({ empty: true });
     lookup(fixture, '');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Enter a Postcode');
+    expect(writer.loadingAddresses).toBe(false);
     lookup(fixture, 'not a postcode');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Enter a valid Postcode');
+    expect(writer.loadingAddresses).toBe(false);
     expect(requests).toHaveLength(0);
     expect(fixture.componentInstance.form.controls.safe.value).toBe('Cadw’r testun');
+  });
+
+  it('renders the No address found option for a successful empty result', async () => {
+    const { fixture, requests } = await mount({ empty: true });
+    lookup(fixture, 'SW1A 1AA');
+    expect(requests).toHaveLength(1);
+    expect(requests[0].postcode).toBe('SW1A1AA');
+    requests[0].response.next([]);
+    requests[0].response.complete();
+    render(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    const options = Array.from(element.querySelectorAll('select.addressList option'));
+    expect(options.map(option => option.textContent?.trim())).toEqual(['No address found']);
+    expect(element.querySelector('a.manual-link')).not.toBeNull();
+  });
+
+  it('renders the result count and ordered address descriptions for multiple matches', async () => {
+    const { fixture, requests } = await mount({ empty: true });
+    lookup(fixture, 'SW1A 1AA');
+    requests[0].response.next([
+      Object.assign(address('AddressLine1-1'), { AddressLine2: 'AddressLine2-1', AddressLine3: 'AddressLine3-1', PostTown: 'PostTown-1' }),
+      Object.assign(address('AddressLine1-2'), { AddressLine2: '', AddressLine3: 'AddressLine3-2', PostTown: 'PostTown-2' }),
+      Object.assign(address('AddressLine1-3'), { AddressLine2: 'AddressLine2-3', AddressLine3: '', PostTown: 'PostTown-3' })
+    ]);
+    requests[0].response.complete();
+    render(fixture);
+    const options = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('select.addressList option'));
+    expect(options.map(option => option.textContent?.trim())).toEqual([
+      '3 addresses found',
+      'AddressLine1-1, AddressLine2-1, AddressLine3-1, PostTown-1',
+      'AddressLine1-2, AddressLine3-2, PostTown-2',
+      'AddressLine1-3, AddressLine2-3, PostTown-3'
+    ]);
   });
 
   it('normalizes an accepted padded postcode and writes a real selected address', async () => {
@@ -199,6 +284,75 @@ describe('Address writer real form contracts', () => {
     expect(serialise(fixture.componentInstance)).toEqual({
       safe: 'Cadw’r testun', home: address('20 Selected Road')
     });
+    expect((fixture.nativeElement as HTMLElement).querySelector('a.manual-link')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(false);
+  });
+
+  it('clears a postcode validation error when a nonblank lookup starts', async () => {
+    const { fixture } = await mount({ empty: true });
+    lookup(fixture, '');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Enter a Postcode');
+    lookup(fixture, 'SW1A 1AA');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Enter a Postcode');
+  });
+
+  it('refocuses the address selector on a subsequent postcode search', async () => {
+    const { fixture, requests, writer } = await mount({ empty: true });
+    lookup(fixture, 'SW1A 1AA');
+    requests[0].response.next([address()]);
+    requests[0].response.complete();
+    render(fixture);
+    const focus = vi.spyOn(writer.focusElementDirectives.first, 'focus');
+    lookup(fixture, 'CF10 1AA');
+    expect(focus).toHaveBeenCalledOnce();
+  });
+
+  it('shows the mandatory postcode error when the form requests validation', async () => {
+    const { fixture, mandatory } = await mount({ empty: true });
+    mandatory.next(true);
+    render(fixture);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Enter a Postcode');
+  });
+
+  it('keeps lookup pending and disables repeat submission until the address response settles', async () => {
+    const { fixture, requests, writer } = await mount({ empty: true });
+    expect(writer.loadingAddresses).toBe(false);
+    lookup(fixture, 'SW1A 1AA');
+    const element = fixture.nativeElement as HTMLElement;
+    const button = element.querySelector<HTMLButtonElement>('.postcodeLookup button')!;
+    expect(writer.loadingAddresses).toBe(true);
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain('Finding addresses');
+    requests[0].response.next([address()]);
+    requests[0].response.complete();
+    render(fixture);
+    expect(writer.loadingAddresses).toBe(false);
+    expect(button.disabled).toBe(false);
+    expect(button.textContent).toContain('Find address');
+  });
+
+  it('clears lookup loading after a service error and records the address lookup failure', async () => {
+    const { fixture, requests, writer } = await mount({ empty: true });
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      lookup(fixture, 'SW1A 1AA');
+      expect(writer.loadingAddresses).toBe(true);
+      requests[0].response.error(new Error('Service error'));
+      render(fixture);
+      expect(writer.loadingAddresses).toBe(false);
+      expect(errorLog).toHaveBeenCalledOnce();
+      const entry = errorLog.mock.calls[0][0] as { level?: string; message?: string };
+      expect(entry).toMatchObject({
+        level: 'error',
+        message: 'An error occurred retrieving addresses for postcode.'
+      });
+      // The pinned Toolkit failure fixture contains only "Service error"; this
+      // assertion does not prove that a postcode embedded in arbitrary error
+      // details is redacted.
+      expect(JSON.stringify(errorLog.mock.calls[0][0])).not.toContain('SW1A1AA');
+    } finally {
+      errorLog.mockRestore();
+    }
   });
 
   it('releases the shared mandatory-error subscription and pending lookup when removed', async () => {
@@ -224,6 +378,9 @@ describe('Address writer real form contracts', () => {
     (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.manual-link')!.click();
     render(fixture);
     expect(writer.shouldShowDetailFields()).toBe(true);
+    expect(fixture.componentInstance.form.get('home')?.getRawValue()).toEqual({
+      AddressLine1: '', AddressLine2: '', AddressLine3: '', PostTown: '', County: '', PostCode: '', Country: ''
+    });
     const line = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!;
     line.value = 'Manual address';
     line.dispatchEvent(new Event('input', { bubbles: true }));

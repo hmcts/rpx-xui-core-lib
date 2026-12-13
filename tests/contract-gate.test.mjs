@@ -462,9 +462,9 @@ const i18nJourneys = [
   "local translation endpoint validates requests",
   "switches English and Welsh with the keyboard after replacing the language control",
   "has no Axe violations in English and translated Welsh states",
-  "uses the test-mode fallback after an HTTP 503 without caching the fallback",
+  "uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback",
   "restores the Welsh preference from a cookie and fetches when IndexedDB is empty",
-  "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback"
+  "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback"
 ];
 const dueDateJourneys = [
   'due-date displays urgency, date and accessible labels at cutoff boundaries',
@@ -524,6 +524,13 @@ const addedBrowserJourneys = [
   "FindPerson HTTP 500 replaces stale results with the empty contract",
   "SearchJudicials selects the visible result with a pointer action and records the exact model"
 ];
+addedBrowserJourneys.push(
+  'reference data renders the intercepted region, service and location responses',
+  'malformed 4xx reference-data payloads render an explicit error state',
+  'reference data location cache is reused and resets after page reload',
+  'reference data location cache coalesces concurrent rendered requests',
+  'reference data location fallback renders successful results when another service code returns 4xx',
+);
 addedBrowserJourneys.push(
   'typed dynamic choices bind source options and preserve selected option objects',
   'typed mandatory dynamic dropdown stays invalid at its placeholder and recovers after selection',
@@ -764,6 +771,7 @@ unitNames.push(...["task-name uses the cached result for an unaffected service a
 
 packageIds.push('package.node-only-peer-install', 'package.node-public-type-closure', 'package.angular-20_3_31-cohort-build', 'package.strict-node-node-types', 'package.strict-node-server-types', 'package.strict-node-auth-types', 'package.strict-node-session-types');
 packageIds.push('package.express-5_3_0-peer');
+packageIds.push('package.node-public-consumer-auth-session-smoke');
 addedBrowserJourneys.push(
   'CSP enforcement runs nonce scripts and styles while blocking unapproved inline code',
   'CSP report-only emits its header and allows the identical unapproved script to execute',
@@ -1256,6 +1264,11 @@ addedBrowserJourneys.push(...[
 
 unitNames.push(...["address service encodes postcode delimiters as a query parameter value", "address component removes all postcode whitespace before lookup", "address component ignores a stale postcode response after a newer lookup starts", "postcode formatter capitalizes each word token without changing later substrings", "analytics loaders do not append external scripts when the host has no CSP nonce", "case selection uses the configured row ID when case_id is absent", "an invalid role pattern skips only its own message", "null and later valid emissions clear stale banners and validation errors", "work-type disable state honors the field-level flag regardless of input binding order"]);
 addedBrowserJourneys.push(...["due-date counts calendar days instead of elapsed 24-hour periods", "legacy error-summary focus id remains stable after a previous picker is removed", "GOV.UK controls preserve CommonLib raw labels when the language changes", "HMCTS paginator reports a zero range for an empty result set", "CCD pagination exposes the current page as non-interactive current-page text", "location search accepts punctuation, digits and Welsh characters and supports editing keys", "task-name legacy focus id remains stable after the component is recreated"]);
+addedBrowserJourneys.push(...[
+  'task-name cache invalidation requests and renders fresh data',
+  'TaskService propagates task-name 408 to its caller',
+  'work-type search cancels a stale request and keeps the latest result'
+]);
 addedBrowserJourneys.push(...[
   'standalone radios update the parent form value',
   'radio errors use the fieldset association and clear with the error state',
