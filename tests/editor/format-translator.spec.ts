@@ -18,6 +18,10 @@ describe('FormatTranslatorService migration contract', () => {
   it('maps remaining tokens and skips quoted date tokens', () => {
     expect(service.translate('ecFKkaVOxX')).toBe('EEWHhAzzZZ');
     expect(service.translate("'quoted d' d")).toBe(' D');
+    expect(service.translate("dd MMM yyyy' cool date format bro dd MMM yyyy'")).toBe('DD MMM YYYY');
+    expect(service.translate("dd MMM ' cool date format bro dd MMM yyyy'yyyy")).toBe('DD MMM YYYY');
+    expect(service.translate("dd MMM yyyy' cool' 'date' 'format bro dd MMM yyyy'")).toBe('DD MMM YYYY  ');
+    expect(service.translate("dd MMM ''yyyy''")).toBe('DD MMM YYYY');
   });
 
   it('removes time tokens while retaining the date portion', () => {

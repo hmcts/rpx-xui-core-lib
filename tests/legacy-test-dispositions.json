@@ -2346,7 +2346,10 @@
           "disposition": "mapped",
           "rationale": "Both active Expand All and Collapse All source cases map to required Core component contracts.",
           "sourceSpecSha256": "b8a50263f34d620116f1a17c810359909514581b3d06578cc3741c1985300495",
-          "caseInventory": { "active": 2, "skipped": 0 },
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
           "scenarios": [
             "should emit expandAll event when Expand All action is triggered",
             "should emit collapseAll event when Collapse All action is triggered"
@@ -2361,7 +2364,10 @@
           "disposition": "mapped",
           "rationale": "All seven active overlay-menu source cases map to required Core contracts covering rendering, selected action closure and open-state output.",
           "sourceSpecSha256": "96a17bf96eda766f0e07b492575970a1ff4febbab36ef38d907a9cfb57323706",
-          "caseInventory": { "active": 7, "skipped": 0 },
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
           "scenarios": [
             "should create",
             "should display title if it exists",
@@ -3177,8 +3183,44 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 29 active pinned assertions map to registered Core contracts covering prepopulation, validation, search normalization and fields, result ordering, selection, and hidden-value inheritance.",
+          "sourceSpecSha256": "3a54cb7c247c94e84602df483d0153361692b0d0a2f4cf8d7336d24b39880532",
+          "caseInventory": {
+            "active": 29,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should be invalid control if organisation ID is null when OrganisationID is MANDATORY",
+            "should be valid control if organisation ID is set when OrganisationID is MANDATORY",
+            "should be valid control if organisation ID is null when OrganisationID is OPTIONAL",
+            "should pre-select organisation when PrepopulateToUsersOrganisationControl is YES",
+            "should pre-select organisation when PrepopulateToUsersOrganisationControl is NO but it has selected the org",
+            "should not pre-select organisation when PrepopulateToUsersOrganisationControl is NO",
+            "should not search org if enter characters less than 2",
+            "should search org if enter characters equal and greater than 2",
+            "should replace space",
+            "should search organisation with post code",
+            "should search organisation using post code without space",
+            "should search organisation using post code with/without space",
+            "should search organisation using post code and org name",
+            "should search organisation using org name",
+            "should search organisation using address 1",
+            "should search organisation using address 2",
+            "should search organisation using address 3",
+            "should search organisation using town city",
+            "should search organisation using county",
+            "should search organisation using country",
+            "should search organisation using both org name and postcode",
+            "should search organisation using both org name and postcode split with n space",
+            "should search organisation if search text is end with space",
+            "should bring the exact match in the top order when there are other partial matches of org exist",
+            "should return organisation if nothing match",
+            "should select organisation",
+            "should deselect organisation",
+            "should set retain_hidden_value to true for all sub-fields that are part of an Organisation field"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/palette.service.spec.ts",
@@ -3304,8 +3346,46 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "All 31 active assertions are mapped; Core has direct submission, task, error, collection-resolution and identity tests, but response/follow-up summary columns and source form-validity assertions remain partial.",
+          "sourceSpecSha256": "0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621",
+          "caseInventory": {
+            "active": 31,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should emit back clicked event",
+            "should display correct columns for raise a query",
+            "should display correct columns for respond to a query",
+            "should display correct columns for following up a query",
+            "should navigate to service-down page on event creation error",
+            "should navigate to service-down page on error during submission",
+            "should set querySubmitted to true when submit is called",
+            "should set fieldId to undefined when eventData is unavailable",
+            "should call setCaseQueriesCollectionData on init",
+            "should be invalid when form controls are empty",
+            "should be valid when form controls are filled",
+            "should set caseQueriesCollections and fieldId correctly when case_fields are present",
+            "should set caseQueriesCollections and fieldId correctly for multiple QmCaseQueriesCollection to the first collection for CIVIL jurisdiction",
+            "should show console error for multiple QmCaseQueriesCollection for other jurisdiction",
+            "should show console error if Jurisdiction is undefined",
+            "should set fieldId based on messageId when found",
+            "should return undefined when case_fields is empty",
+            "should return undefined when wizard_page_fields is missing in wizard_pages",
+            "should initialize newQueryData correctly when fieldId is set",
+            "should create a new query data structure when no existing collection matches",
+            "should filter tasks by tid and complete task when query is submitted",
+            "should return early and not call createEvent if isSubmitting is true",
+            "should emit error on callbackErrorsSubject on non-auth error",
+            "should return true if error has callbackErrors",
+            "should return false if error has no callbackErrors",
+            "should call errorNotifierService.announceError on non-auth error",
+            "should call alertService.error on non-auth error in task fetch",
+            "should filter tasks by tid when multiple tasks returned and tid is present",
+            "should log error, set errorMessages and stop submitting when no task to complete is found for RESPOND",
+            "should emit createEventResponse with data[fieldId] when createEvent returns data containing that field"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-confirmation/query-confirmation.component.spec.ts",
@@ -3487,8 +3567,41 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/date.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Each of the 26 pinned active assertions maps to a required Core DateFormatter contract. Local-time outputs and non-ISO formatted-date parsing are partial because other host timezones and locale/runtime combinations are not exercised.",
+          "sourceSpecSha256": "ce1a9db4cb51f4e33291ff5fd9bd379d56318ae431168c3e509fe61bb43fa3b9",
+          "caseInventory": {
+            "active": 26,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render correct date if UTC date in yyyy-mm-dd format",
+            "should render correct date if UTC date in yyyy-mm-ddZ format",
+            "should render correct date if UTC date in yyyy-mm-dd format and format is short",
+            "should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh only",
+            "should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh and mm only",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format",
+            "should render correct date if short format specified for UTC date with time",
+            "should render correct date for local zone with time",
+            "should render correct date if short format specified for UTC date without time",
+            "should format dates according to format",
+            "should format times according to format 12h",
+            "should format times according to format 24h",
+            "should format date times according to format",
+            "should handle null dates",
+            "should handle non-ISO BST dates",
+            "should handle non-ISO GMT dates",
+            "should handle already formatted BST date",
+            "should handle already formatted GMT date",
+            "should handle invalid dates"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/field-label.pipe.spec.ts",
@@ -3577,8 +3690,31 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/yes-no.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 16 active format assertions map one-to-one to registered public Core YesNoService tests, including booleans, case variants, short forms and unsupported/null inputs.",
+          "sourceSpecSha256": "b1a7ced6a0f958c1a82c6312e2902eb42a165d5941cffc2e8a6c0d002415f046",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return \"Yes\" when value is `true`",
+            "should return \"Yes\" when value is \"Yes\"",
+            "should return \"Yes\" when value is \"yes\"",
+            "should return \"Yes\" when value is \"YES\"",
+            "should return \"Yes\" when value is \"yeS\"",
+            "should return \"Yes\" when value is \"y\"",
+            "should return \"Yes\" when value is \"Y\"",
+            "should return \"No\" when value is `false`",
+            "should return \"No\" when value is \"No\"",
+            "should return \"No\" when value is \"no\"",
+            "should return \"No\" when value is \"NO\"",
+            "should return \"No\" when value is \"n\"",
+            "should return \"No\" when value is \"N\"",
+            "should return null when value is undefined",
+            "should return null when value is null",
+            "should return null when value is not a supported value"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/search-filters/search-filters.component.spec.ts",
@@ -3807,13 +3943,60 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/case-field.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 18 active predicate assertions map to direct Core CaseFieldService contracts covering absent, unknown, OPTIONAL, MANDATORY and READONLY values.",
+          "sourceSpecSha256": "84749209abba1e23f23fe86d79ee4dba4da5e05762caf9d5a1d16a4347ac4400",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should identify null field as NOT optional",
+            "should identify undefined display_context as NOT optional",
+            "should identify unknown display_context value as NOT optional",
+            "should identify OPTIONAL display_context field as optional",
+            "should identify MANDATORY display_context field as NOT optional",
+            "should identify READONLY display_context field as NOT optional",
+            "should identify null field as NOT readOnly",
+            "should identify undefined display_context as NOT readOnly",
+            "should identify unknown display_context value as NOT readOnly",
+            "should identify OPTIONAL display_context field as NOT readOnly",
+            "should identify MANDATORY display_context field as NOT readOnly",
+            "should identify READONLY display_context field as NOT readOnly",
+            "should identify null field as NOT mandatory",
+            "should identify undefined display_context as NOT mandatory",
+            "should identify unknown display_context value as NOT mandatory",
+            "should identify OPTIONAL display_context field as NOT mandatory",
+            "should identify MANDATORY display_context field as NOT mandatory",
+            "should identify READONLY display_context field as NOT mandatory"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/format-translator.service.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All 15 active token and classifier assertions map to registered Core FormatTranslatorService contracts, including quoted-string edge cases.",
+          "sourceSpecSha256": "d8168c5256b6fb01a099b35d17c6dbf1997e531eb1029cb9e6b92fd4b82ba6bf",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should pass through normal date strings",
+            "should translate unhandled characters",
+            "should reject AnN",
+            "should ignore the contents of quoted strings",
+            "should ignore quoted strings in the middle",
+            "should ignore multiple quoted strings",
+            "should ignore escaped single quotes",
+            "should remove time",
+            "should check if date present",
+            "should check if 24 hour time",
+            "should check if there is no day present",
+            "should check if there is no day and no month present",
+            "should check if there are hours present",
+            "should check if there are minutes present",
+            "should check if there are seconds present"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-file-view/case-file-view.service.spec.ts",
@@ -21248,35 +21431,50 @@
           "legacy": "should navigate to next page when next is called and do not clear READONLY hidden field value",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should navigate to next page when next is called and do not clear visible field",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should navigate to previous page when previous is called and do not clear READONLY hidden field value",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should navigate to previous page when previous is called and do not clear visible field",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next"
+          },
           "status": "mapped",
           "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case."
         },
@@ -21284,7 +21482,10 @@
           "legacy": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next"
+          },
           "status": "mapped",
           "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case."
         },
@@ -21292,7 +21493,10 @@
           "legacy": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back"
+          },
           "status": "mapped",
           "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case."
         },
@@ -21300,7 +21504,10 @@
           "legacy": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back"
+          },
           "status": "mapped",
           "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case."
         }
@@ -39628,7 +39835,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
           "runner": "CCD Toolkit Angular/Jasmine at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
           "sourceSpecSha256": "b8a50263f34d620116f1a17c810359909514581b3d06578cc3741c1985300495",
-          "caseInventory": { "active": 2, "skipped": 0 },
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
           "scenarios": [
             "should emit expandAll event when Expand All action is triggered",
             "should emit collapseAll event when Collapse All action is triggered"
@@ -39638,7 +39848,10 @@
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "runner": "CCD Toolkit Angular/Jasmine at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
           "sourceSpecSha256": "96a17bf96eda766f0e07b492575970a1ff4febbab36ef38d907a9cfb57323706",
-          "caseInventory": { "active": 7, "skipped": 0 },
+          "caseInventory": {
+            "active": 7,
+            "skipped": 0
+          },
           "scenarios": [
             "should create",
             "should display title if it exists",
@@ -39651,17 +39864,46 @@
         }
       ],
       "core": [
-        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Expand All action" },
-        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Collapse All action" },
-        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts creates the overlay menu component" },
-        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders the configured title" },
-        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders every menu action with icon and text" },
-        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false" },
-        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false" },
-        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated" },
-        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated" }
+        {
+          "lane": "editorUnit",
+          "id": "Case-file folder menu migration contracts emits only the selected Expand All action"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file folder menu migration contracts emits only the selected Collapse All action"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file overlay menu migration contracts creates the overlay menu component"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file overlay menu migration contracts renders the configured title"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file overlay menu migration contracts renders every menu action with icon and text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated"
+        }
       ],
-      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/file-view-read"],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/file-view-read"
+      ],
       "disposition": "reuse",
       "rationale": "Core renders the public CaseFileViewOverlayMenuComponent through Angular TestBed and verifies the title, action labels, icon paths, selection closure and emitted open state; the folder-toggle contracts verify the two action outputs. Source actions are exercised against the same Core component exported from case/file-view-read.",
       "evidence": [
@@ -39671,70 +39913,101 @@
         "tests/contracts.json",
         "tests/feature-evidence-map.json"
       ],
-      "owner": { "role": "CCD Toolkit File View maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "owner": {
+        "role": "CCD Toolkit File View maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
       "consumerAcceptance": "pending",
       "scenarioMappings": [
         {
           "legacy": "should emit expandAll event when Expand All action is triggered",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Expand All action" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file folder menu migration contracts emits only the selected Expand All action"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should emit collapseAll event when Collapse All action is triggered",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Collapse All action" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file folder menu migration contracts emits only the selected Collapse All action"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should create",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts creates the overlay menu component" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file overlay menu migration contracts creates the overlay menu component"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should display title if it exists",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders the configured title" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file overlay menu migration contracts renders the configured title"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should display all menuItems",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders every menu action with icon and text" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file overlay menu migration contracts renders every menu action with icon and text"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should call actionFn and close on clicking one of the buttons",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should set isOpen to false and emit isOpenChange false when calling closeOverlay",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should toggle isOpen from false to true",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated"
+          },
           "status": "mapped"
         },
         {
           "legacy": "should toggle isOpen from true to false",
           "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
           "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
-          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated" },
+          "core": {
+            "lane": "editorUnit",
+            "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated"
+          },
           "status": "mapped"
         }
       ],
@@ -42847,6 +43120,1744 @@
         "The task-name 408 source assertion expects an interceptor-transformed payload message, while the public Core TaskService exposes only the HTTP error; consumer-level message parity remains open.",
         "The source HTTP interceptor 400 message and malformed 422 fallback cases have no corresponding public Core interceptor contract and remain partial.",
         "Synthetic Core host tests do not establish real consumer imports/provider wiring, backend behavior, deployed journeys, or human acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-organisation-writer-parity",
+      "family": "toolkit",
+      "contract": "Organisation writer prepopulation, validation, postcode and multi-term search, selection, and hidden-value behavior match the pinned Toolkit assertions through Core editor contracts.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-field.component.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "3a54cb7c247c94e84602df483d0153361692b0d0a2f4cf8d7336d24b39880532",
+          "caseInventory": {
+            "active": 29,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should be invalid control if organisation ID is null when OrganisationID is MANDATORY",
+            "should be valid control if organisation ID is set when OrganisationID is MANDATORY",
+            "should be valid control if organisation ID is null when OrganisationID is OPTIONAL",
+            "should pre-select organisation when PrepopulateToUsersOrganisationControl is YES",
+            "should pre-select organisation when PrepopulateToUsersOrganisationControl is NO but it has selected the org",
+            "should not pre-select organisation when PrepopulateToUsersOrganisationControl is NO",
+            "should not search org if enter characters less than 2",
+            "should search org if enter characters equal and greater than 2",
+            "should replace space",
+            "should search organisation with post code",
+            "should search organisation using post code without space",
+            "should search organisation using post code with/without space",
+            "should search organisation using post code and org name",
+            "should search organisation using org name",
+            "should search organisation using address 1",
+            "should search organisation using address 2",
+            "should search organisation using address 3",
+            "should search organisation using town city",
+            "should search organisation using county",
+            "should search organisation using country",
+            "should search organisation using both org name and postcode",
+            "should search organisation using both org name and postcode split with n space",
+            "should search organisation if search text is end with space",
+            "should bring the exact match in the top order when there are other partial matches of org exist",
+            "should return organisation if nothing match",
+            "should select organisation",
+            "should deselect organisation",
+            "should set retain_hidden_value to true for all sub-fields that are part of an Organisation field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract preselects the user organisation when configured and inherits the parent hidden-value policy"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract preselects the user organisation when configured and inherits the parent hidden-value policy” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should be invalid control if organisation ID is null when OrganisationID is MANDATORY",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should be valid control if organisation ID is set when OrganisationID is MANDATORY",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should be valid control if organisation ID is null when OrganisationID is OPTIONAL",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should pre-select organisation when PrepopulateToUsersOrganisationControl is YES",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract preselects the user organisation when configured and inherits the parent hidden-value policy"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract preselects the user organisation when configured and inherits the parent hidden-value policy” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should pre-select organisation when PrepopulateToUsersOrganisationControl is NO but it has selected the org",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should not pre-select organisation when PrepopulateToUsersOrganisationControl is NO",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should not search org if enter characters less than 2",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts applies the two-character search threshold through onSearchOrg"
+              ],
+              "note": "Registered Core contract asserts one-character input returns no results and exactly two characters publishes matches through the component onSearchOrg flow."
+            },
+            {
+              "sourceScenario": "should search org if enter characters equal and greater than 2",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts applies the two-character search threshold through onSearchOrg"
+              ],
+              "note": "Registered Core contract asserts one-character input returns no results and exactly two characters publishes matches through the component onSearchOrg flow."
+            },
+            {
+              "sourceScenario": "should replace space",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation with post code",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using post code without space",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using post code with/without space",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using post code and org name",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using org name",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using address 1",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using address 2",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using address 3",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using town city",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using county",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using country",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using both org name and postcode",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation using both org name and postcode split with n space",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should search organisation if search text is end with space",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should bring the exact match in the top order when there are other partial matches of org exist",
+              "status": "partial",
+              "coreIds": [],
+              "note": "The pinned Toolkit test fixture returns the exact phrase but contains no competing partial match, so it does not establish exact-result ordering."
+            },
+            {
+              "sourceScenario": "should return organisation if nothing match",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract matches searches across every supported organisation address and identity field"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract matches searches across every supported organisation address and identity field” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should select organisation",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract selects and clears an organisation while keeping both model and form values aligned"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract selects and clears an organisation while keeping both model and form values aligned” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should deselect organisation",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation search migration contract selects and clears an organisation while keeping both model and form values aligned"
+              ],
+              "note": "Registered Core contract “Organisation search migration contract selects and clears an organisation while keeping both model and form values aligned” asserts this source behavior through the editor component or its directly paired converter contract."
+            },
+            {
+              "sourceScenario": "should set retain_hidden_value to true for all sub-fields that are part of an Organisation field",
+              "status": "mapped",
+              "coreIds": [
+                "Organisation writer public parity contracts inherits the parent hidden-value policy for both organisation child fields"
+              ],
+              "note": "Registered Core contract “Organisation writer public parity contracts inherits the parent hidden-value policy for both organisation child fields” asserts this source behavior through the editor component or its directly paired converter contract."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Organisation search migration contract preselects the user organisation when configured and inherits the parent hidden-value policy"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Organisation writer public parity contracts restores a saved organisation when prepopulation is NO and leaves an empty mandatory organisation invalid"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Organisation search migration contract returns no search results for short input and publishes matching results for a longer query"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Organisation writer public parity contracts normalises postcode spacing and searches combined, repeated and trailing-space terms"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Organisation search migration contract matches searches across every supported organisation address and identity field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Organisation search migration contract selects and clears an organisation while keeping both model and form values aligned"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Organisation writer public parity contracts inherits the parent hidden-value policy for both organisation child fields"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Twenty-eight source scenarios have assertion-level crosswalks; the exact-result-ordering scenario is partial because its pinned fixture has no competing partial match. Added contracts exercise the public editor entry with the NO-prepopulation and required/optional branches, both hidden-value children, the real OrganisationConverter, postcode spacing, and multi-word searches. Existing registered tests cover YES prepopulation, every searchable field, query boundaries, and selection/clear.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/organisation/write-organisation-field.component.spec.ts",
+        "tests/editor/organisation-search.spec.ts",
+        "tests/editor/organisation-writer-parity.spec.ts",
+        "tests/editor/organisation-converter-coverage.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer application routing, real organization-service identity, package adoption and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-query-check-your-answers-parity",
+      "family": "toolkit",
+      "contract": "Query Check Your Answers submission, collection resolution, response task handling and errors are reconciled with the pinned Toolkit suite, with rendered and form-validity gaps explicit.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621",
+          "caseInventory": {
+            "active": 31,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create",
+            "should emit back clicked event",
+            "should display correct columns for raise a query",
+            "should display correct columns for respond to a query",
+            "should display correct columns for following up a query",
+            "should navigate to service-down page on event creation error",
+            "should navigate to service-down page on error during submission",
+            "should set querySubmitted to true when submit is called",
+            "should set fieldId to undefined when eventData is unavailable",
+            "should call setCaseQueriesCollectionData on init",
+            "should be invalid when form controls are empty",
+            "should be valid when form controls are filled",
+            "should set caseQueriesCollections and fieldId correctly when case_fields are present",
+            "should set caseQueriesCollections and fieldId correctly for multiple QmCaseQueriesCollection to the first collection for CIVIL jurisdiction",
+            "should show console error for multiple QmCaseQueriesCollection for other jurisdiction",
+            "should show console error if Jurisdiction is undefined",
+            "should set fieldId based on messageId when found",
+            "should return undefined when case_fields is empty",
+            "should return undefined when wizard_page_fields is missing in wizard_pages",
+            "should initialize newQueryData correctly when fieldId is set",
+            "should create a new query data structure when no existing collection matches",
+            "should filter tasks by tid and complete task when query is submitted",
+            "should return early and not call createEvent if isSubmitting is true",
+            "should emit error on callbackErrorsSubject on non-auth error",
+            "should return true if error has callbackErrors",
+            "should return false if error has no callbackErrors",
+            "should call errorNotifierService.announceError on non-auth error",
+            "should call alertService.error on non-auth error in task fetch",
+            "should filter tasks by tid when multiple tasks returned and tid is present",
+            "should log error, set errorMessages and stop submitting when no task to complete is found for RESPOND",
+            "should emit createEventResponse with data[fieldId] when createEvent returns data containing that field"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create",
+              "status": "mapped",
+              "coreIds": [
+                "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should emit back clicked event",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should display correct columns for raise a query",
+              "status": "partial",
+              "coreIds": [
+                "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should display correct columns for respond to a query",
+              "status": "partial",
+              "coreIds": [
+                "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should display correct columns for following up a query",
+              "status": "partial",
+              "coreIds": [
+                "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should navigate to service-down page on event creation error",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should navigate to service-down page on error during submission",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should set querySubmitted to true when submit is called",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should set fieldId to undefined when eventData is unavailable",
+              "status": "partial",
+              "coreIds": [
+                "Query-management case-isolation contract skips field resolution and keeps the legacy fallback when event data is absent"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should call setCaseQueriesCollectionData on init",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should be invalid when form controls are empty",
+              "status": "partial",
+              "coreIds": [],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should be valid when form controls are filled",
+              "status": "partial",
+              "coreIds": [],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should set caseQueriesCollections and fieldId correctly when case_fields are present",
+              "status": "mapped",
+              "coreIds": [
+                "Query-management service boundary coverage extracts the selected collection and its existing message data",
+                "Query-management case-isolation contract chooses the earliest eligible collection on a civil new-query journey"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should set caseQueriesCollections and fieldId correctly for multiple QmCaseQueriesCollection to the first collection for CIVIL jurisdiction",
+              "status": "mapped",
+              "coreIds": [
+                "Query-management service boundary coverage falls back safely when a civil event has multiple query collections but no first-page fields",
+                "Query-management case-isolation contract chooses the earliest eligible collection on a civil new-query journey"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should show console error for multiple QmCaseQueriesCollection for other jurisdiction",
+              "status": "mapped",
+              "coreIds": [
+                "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should show console error if Jurisdiction is undefined",
+              "status": "mapped",
+              "coreIds": [
+                "Query-management service boundary coverage does not select an unrelated collection when jurisdiction information is absent"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should set fieldId based on messageId when found",
+              "status": "partial",
+              "coreIds": [
+                "Query-management case-isolation contract resolves a response by message identity before applying jurisdiction rules"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should return undefined when case_fields is empty",
+              "status": "mapped",
+              "coreIds": [
+                "Query-management case-isolation contract clears prior-case state and reports failure when the new field cannot be resolved",
+                "Query-management service boundary coverage rejects events without an editable query collection and clears stale case state"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should return undefined when wizard_page_fields is missing in wizard_pages",
+              "status": "partial",
+              "coreIds": [
+                "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should initialize newQueryData correctly when fieldId is set",
+              "status": "partial",
+              "coreIds": [
+                "Query-management service boundary coverage uses the supplied author name when creating a collection without existing messages"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should create a new query data structure when no existing collection matches",
+              "status": "partial",
+              "coreIds": [
+                "Query-management service boundary coverage extracts the selected collection and its existing message data",
+                "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+              ],
+              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+            },
+            {
+              "sourceScenario": "should filter tasks by tid and complete task when query is submitted",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should return early and not call createEvent if isSubmitting is true",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should emit error on callbackErrorsSubject on non-auth error",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts maps attachments only when present and identifies callback errors",
+                "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should return true if error has callbackErrors",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts maps attachments only when present and identifies callback errors",
+                "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should return false if error has no callbackErrors",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts maps attachments only when present and identifies callback errors",
+                "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should call errorNotifierService.announceError on non-auth error",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should call alertService.error on non-auth error in task fetch",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should filter tasks by tid when multiple tasks returned and tid is present",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should log error, set errorMessages and stop submitting when no task to complete is found for RESPOND",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            },
+            {
+              "sourceScenario": "should emit createEventResponse with data[fieldId] when createEvent returns data containing that field",
+              "status": "mapped",
+              "coreIds": [
+                "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response"
+              ],
+              "note": "Registered Core query component/service assertions exercise the corresponding behavior at the component or service boundary."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts maps attachments only when present and identifies callback errors"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts routes authorization failures away and returns callback errors to the caller"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts ignores duplicate submits and emits the successful create-event response"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts rejects a response without a matching task and completes the task when one exists"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts loads the response trigger, filters matching tasks and emits back navigation"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts keeps response-task authorization failures local and reports other request errors"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query check-your-answers contracts retries task completion after a saved response without creating the response again"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage rejects events without an editable query collection and clears stale case state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage falls back safely when a civil event has multiple query collections but no first-page fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage extracts the selected collection and its existing message data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage uses the explicit first-page order ahead of a collection omitted from that page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage does not select an unrelated collection when jurisdiction information is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage logs the jurisdiction context and fails closed for unsupported multiple collections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management case-isolation contract resolves a response by message identity before applying jurisdiction rules"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management case-isolation contract clears prior-case state and reports failure when the new field cannot be resolved"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management case-isolation contract skips field resolution and keeps the legacy fallback when event data is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage uses the supplied author name when creating a collection without existing messages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage rejects payload generation when no field was resolved and routes to service down"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/query-read"
+      ],
+      "disposition": "redesign",
+      "rationale": "The Core suite covers most direct component and service paths. The pinned source fixture still lacks same-context Core assertions for RESPOND/FOLLOWUP rendered summary columns and query-form empty/valid states, while several field-resolution behaviors are tested through the adjacent QueryManagementService boundary.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
+        "tests/editor/query-qualification.spec.ts",
+        "tests/editor/query-management-service-boundary-coverage.spec.ts",
+        "tests/editor/query-management-state.spec.ts",
+        "tests/editor/query-write-respond-to-query-coverage.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "No rendered Core comparison for RESPOND or FOLLOWUP summary columns; current rendered CYA proof is NEW_QUERY.",
+        "No direct Core assertion mirrors the source empty and filled query-form validity cases.",
+        "Some field-resolution cases map through the QueryManagementService or QueryWriteRespondToQuery contracts, not through QueryCheckYourAnswers itself."
+      ]
+    },
+    {
+      "id": "toolkit-field-service-parity",
+      "family": "toolkit",
+      "contract": "CaseFieldService predicates, YesNoService normalization and FormatTranslator date-token behavior are reconciled against the pinned Toolkit service assertions.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/case-field.service.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "84749209abba1e23f23fe86d79ee4dba4da5e05762caf9d5a1d16a4347ac4400",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should identify null field as NOT optional",
+            "should identify undefined display_context as NOT optional",
+            "should identify unknown display_context value as NOT optional",
+            "should identify OPTIONAL display_context field as optional",
+            "should identify MANDATORY display_context field as NOT optional",
+            "should identify READONLY display_context field as NOT optional",
+            "should identify null field as NOT readOnly",
+            "should identify undefined display_context as NOT readOnly",
+            "should identify unknown display_context value as NOT readOnly",
+            "should identify OPTIONAL display_context field as NOT readOnly",
+            "should identify MANDATORY display_context field as NOT readOnly",
+            "should identify READONLY display_context field as NOT readOnly",
+            "should identify null field as NOT mandatory",
+            "should identify undefined display_context as NOT mandatory",
+            "should identify unknown display_context value as NOT mandatory",
+            "should identify OPTIONAL display_context field as NOT mandatory",
+            "should identify MANDATORY display_context field as NOT mandatory",
+            "should identify READONLY display_context field as NOT mandatory"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should identify null field as NOT optional",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify undefined display_context as NOT optional",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify unknown display_context value as NOT optional",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify OPTIONAL display_context field as optional",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract matches each display context without case sensitivity"
+              ],
+              "note": "Core contract “Case field predicates migration contract matches each display context without case sensitivity” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify MANDATORY display_context field as NOT optional",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract does not match a field against a different display context"
+              ],
+              "note": "Core contract “Case field predicates migration contract does not match a field against a different display context” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify READONLY display_context field as NOT optional",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract does not match a field against a different display context"
+              ],
+              "note": "Core contract “Case field predicates migration contract does not match a field against a different display context” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify null field as NOT readOnly",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify undefined display_context as NOT readOnly",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify unknown display_context value as NOT readOnly",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify OPTIONAL display_context field as NOT readOnly",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract does not match a field against a different display context"
+              ],
+              "note": "Core contract “Case field predicates migration contract does not match a field against a different display context” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify MANDATORY display_context field as NOT readOnly",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract does not match a field against a different display context"
+              ],
+              "note": "Core contract “Case field predicates migration contract does not match a field against a different display context” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify READONLY display_context field as NOT readOnly",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract matches each display context without case sensitivity"
+              ],
+              "note": "Core contract “Case field predicates migration contract matches each display context without case sensitivity” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify null field as NOT mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify undefined display_context as NOT mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify unknown display_context value as NOT mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract returns false when field or display context is absent"
+              ],
+              "note": "Core contract “Case field predicates migration contract returns false when field or display context is absent” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify OPTIONAL display_context field as NOT mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract does not match a field against a different display context"
+              ],
+              "note": "Core contract “Case field predicates migration contract does not match a field against a different display context” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify MANDATORY display_context field as NOT mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract matches each display context without case sensitivity"
+              ],
+              "note": "Core contract “Case field predicates migration contract matches each display context without case sensitivity” asserts the same CaseFieldService outcome."
+            },
+            {
+              "sourceScenario": "should identify READONLY display_context field as NOT mandatory",
+              "status": "mapped",
+              "coreIds": [
+                "Case field predicates migration contract does not match a field against a different display context"
+              ],
+              "note": "Core contract “Case field predicates migration contract does not match a field against a different display context” asserts the same CaseFieldService outcome."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/yes-no/yes-no.service.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b1a7ced6a0f958c1a82c6312e2902eb42a165d5941cffc2e8a6c0d002415f046",
+          "caseInventory": {
+            "active": 16,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return \"Yes\" when value is `true`",
+            "should return \"Yes\" when value is \"Yes\"",
+            "should return \"Yes\" when value is \"yes\"",
+            "should return \"Yes\" when value is \"YES\"",
+            "should return \"Yes\" when value is \"yeS\"",
+            "should return \"Yes\" when value is \"y\"",
+            "should return \"Yes\" when value is \"Y\"",
+            "should return \"No\" when value is `false`",
+            "should return \"No\" when value is \"No\"",
+            "should return \"No\" when value is \"no\"",
+            "should return \"No\" when value is \"NO\"",
+            "should return \"No\" when value is \"n\"",
+            "should return \"No\" when value is \"N\"",
+            "should return null when value is undefined",
+            "should return null when value is null",
+            "should return null when value is not a supported value"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return \"Yes\" when value is `true`",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns Yes for true"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"Yes\" when value is \"Yes\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns Yes for the Yes string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"Yes\" when value is \"yes\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns Yes for the lowercase yes string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"Yes\" when value is \"YES\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns Yes for the uppercase YES string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"Yes\" when value is \"yeS\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns Yes for mixed-case yeS"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"Yes\" when value is \"y\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns Yes for the y string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"Yes\" when value is \"Y\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns Yes for the uppercase Y string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"No\" when value is `false`",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns No for false"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"No\" when value is \"No\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns No for the No string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"No\" when value is \"no\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns No for the lowercase no string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"No\" when value is \"NO\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns No for the uppercase NO string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"No\" when value is \"n\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns No for the n string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return \"No\" when value is \"N\"",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns No for the uppercase N string"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return null when value is undefined",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns null for undefined"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return null when value is null",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns null for null"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            },
+            {
+              "sourceScenario": "should return null when value is not a supported value",
+              "status": "mapped",
+              "coreIds": [
+                "YesNo service migration contracts returns null for unsupported values"
+              ],
+              "note": "The registered Core YesNoService public API test uses this exact input and normalized output."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/services/case-fields/format-translator.service.spec.ts",
+          "runner": "Pinned CCD Case UI Toolkit Jasmine suite at 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "d8168c5256b6fb01a099b35d17c6dbf1997e531eb1029cb9e6b92fd4b82ba6bf",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should pass through normal date strings",
+            "should translate unhandled characters",
+            "should reject AnN",
+            "should ignore the contents of quoted strings",
+            "should ignore quoted strings in the middle",
+            "should ignore multiple quoted strings",
+            "should ignore escaped single quotes",
+            "should remove time",
+            "should check if date present",
+            "should check if 24 hour time",
+            "should check if there is no day present",
+            "should check if there is no day and no month present",
+            "should check if there are hours present",
+            "should check if there are minutes present",
+            "should check if there are seconds present"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should pass through normal date strings",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract translates date tokens and preserves literal handling"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract translates date tokens and preserves literal handling” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should translate unhandled characters",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should reject AnN",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract marks unsupported nanosecond tokens"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract marks unsupported nanosecond tokens” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should ignore the contents of quoted strings",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should ignore quoted strings in the middle",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should ignore multiple quoted strings",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should ignore escaped single quotes",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should remove time",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract removes time tokens while retaining the date portion"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract removes time tokens while retaining the date portion” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should check if date present",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should check if 24 hour time",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should check if there is no day present",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should check if there is no day and no month present",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should check if there are hours present",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should check if there are minutes present",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary” asserts this token or classifier behavior."
+            },
+            {
+              "sourceScenario": "should check if there are seconds present",
+              "status": "mapped",
+              "coreIds": [
+                "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+              ],
+              "note": "Core contract “FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary” asserts this token or classifier behavior."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Case field predicates migration contract returns false when field or display context is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case field predicates migration contract matches each display context without case sensitivity"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case field predicates migration contract does not match a field against a different display context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case field predicates migration contract recognises label fields and safely rejects absent or non-label field types"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns Yes for true"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns Yes for the Yes string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns Yes for the lowercase yes string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns Yes for the uppercase YES string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns Yes for mixed-case yeS"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns Yes for the y string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns Yes for the uppercase Y string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns No for false"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns No for the No string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns No for the lowercase no string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns No for the uppercase NO string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns No for the n string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns No for the uppercase N string"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns null for undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns null for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "YesNo service migration contracts returns null for unsupported values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormatTranslatorService migration contract translates date tokens and preserves literal handling"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormatTranslatorService migration contract marks unsupported nanosecond tokens"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormatTranslatorService migration contract maps remaining tokens and skips quoted date tokens"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormatTranslatorService migration contract removes time tokens while retaining the date portion"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "FormatTranslatorService migration contract classifies date and time formats at both sides of each token boundary"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "All 49 active pinned service assertions (18 CaseFieldService, 16 YesNoService and 15 FormatTranslatorService) have assertion-level mappings. YesNo tests call the public Core entry point; CaseFieldService and FormatTranslatorService tests exercise their Core implementations directly.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/tree/64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+        "tests/editor/case-field-service-contracts.spec.ts",
+        "tests/editor/yes-no-service-parity.spec.ts",
+        "tests/editor/format-translator.spec.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer application adoption, package release and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-date-pipe-formatting-parity",
+      "family": "toolkit",
+      "contract": "Core public DateFormatter preserves the pinned Toolkit DatePipe formatting behavior for ISO dates and timestamps, explicit formats, local-time rendering, non-ISO inputs, idempotent formatted dates, and invalid values.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/date.pipe.spec.ts",
+          "runner": "CCD Case UI Toolkit Jasmine unit spec at pinned revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ce1a9db4cb51f4e33291ff5fd9bd379d56318ae431168c3e509fe61bb43fa3b9",
+          "caseInventory": {
+            "active": 26,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render correct date if UTC date in yyyy-mm-dd format",
+            "should render correct date if UTC date in yyyy-mm-ddZ format",
+            "should render correct date if UTC date in yyyy-mm-dd format and format is short",
+            "should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh only",
+            "should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh and mm only",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format",
+            "should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format",
+            "should render correct date if short format specified for UTC date with time",
+            "should render correct date for local zone with time",
+            "should render correct date if short format specified for UTC date without time",
+            "should format dates according to format",
+            "should format times according to format 12h",
+            "should format times according to format 24h",
+            "should format date times according to format",
+            "should handle null dates",
+            "should handle non-ISO BST dates",
+            "should handle non-ISO GMT dates",
+            "should handle already formatted BST date",
+            "should handle already formatted GMT date",
+            "should handle invalid dates"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-dd format",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-dd format"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddZ format",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddZ format"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-dd format and format is short",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-dd format and format is short"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh only",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh only"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh and mm only",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh and mm only"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if short format specified for UTC date with time",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if short format specified for UTC date with time"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should render correct date for local zone with time",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date for local zone with time"
+              ],
+              "note": "The public Core assertion checks this source case using the current editor runner timezone. Other timezone offsets and date-boundary transitions are not covered."
+            },
+            {
+              "sourceScenario": "should render correct date if short format specified for UTC date without time",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should render correct date if short format specified for UTC date without time"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should format dates according to format",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should format dates according to format"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should format times according to format 12h",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should format times according to format 12h"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should format times according to format 24h",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should format times according to format 24h"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should format date times according to format",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should format date times according to format"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should handle null dates",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should handle null dates"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            },
+            {
+              "sourceScenario": "should handle non-ISO BST dates",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should handle non-ISO BST dates"
+              ],
+              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+            },
+            {
+              "sourceScenario": "should handle non-ISO GMT dates",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should handle non-ISO GMT dates"
+              ],
+              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+            },
+            {
+              "sourceScenario": "should handle already formatted BST date",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should handle already formatted BST date"
+              ],
+              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+            },
+            {
+              "sourceScenario": "should handle already formatted GMT date",
+              "status": "partial",
+              "coreIds": [
+                "DateFormatter Toolkit parity should handle already formatted GMT date"
+              ],
+              "note": "The public Core assertion checks this source case in the current runtime locale; Date.parse and toLocaleDateString behavior for other locale/runtime combinations is not established."
+            },
+            {
+              "sourceScenario": "should handle invalid dates",
+              "status": "mapped",
+              "coreIds": [
+                "DateFormatter Toolkit parity should handle invalid dates"
+              ],
+              "note": "A required Core DateFormatter assertion exercises the public case/notifier entry point for this exact source scenario."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-dd format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddZ format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-dd format and format is short"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh only"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh and mm only"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if short format specified for UTC date with time"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date for local zone with time"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should render correct date if short format specified for UTC date without time"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should format dates according to format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should format times according to format 12h"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should format times according to format 24h"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should format date times according to format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should handle null dates"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should handle non-ISO BST dates"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should handle non-ISO GMT dates"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should handle already formatted BST date"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should handle already formatted GMT date"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit parity should handle invalid dates"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/notifier"
+      ],
+      "disposition": "reuse",
+      "rationale": "All 26 active source assertions have one-to-one required Core DateFormatter contracts through the public notifier entry point. The local-time and locale-sensitive mappings remain partial outside the current runner environment.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/date.pipe.spec.ts",
+        "tests/editor/date-formatter-parity.spec.ts",
+        "tests/editor/date-formatter-parity-support.ts",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "Toolkit maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Local-time output depends on host timezone; only the current editor runner timezone is exercised.",
+        "Non-ISO parsing uses host Date.parse and toLocaleDateString; other runtime locale implementations are unproven.",
+        "Consumer adoption, package release and human acceptance remain separate gates."
       ]
     }
   ]

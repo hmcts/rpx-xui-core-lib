@@ -3189,3 +3189,73 @@ test('Toolkit CaseEventTrigger crosswalk accounts for each source assertion and 
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Toolkit DatePipe parity maps all pinned formatting cases and retains timezone and locale gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/date.pipe.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-date-pipe-formatting-parity');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const revision = '64356ad3baa57f6dbb5b40bd946eda80317e2f8a';
+  const sourceHash = 'ce1a9db4cb51f4e33291ff5fd9bd379d56318ae431168c3e509fe61bb43fa3b9';
+  const scenarios = [
+    'should render correct date if UTC date in yyyy-mm-dd format',
+    'should render correct date if UTC date in yyyy-mm-ddZ format',
+    'should render correct date if UTC date in yyyy-mm-dd format and format is short',
+    'should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh only',
+    'should render yyyy-mm-dd only if UTC date in incomplete yyyy-mm-ddThh:mm:ss format with hh and mm only',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format',
+    'should render correct date if short format specified for UTC date with time',
+    'should render correct date for local zone with time',
+    'should render correct date if short format specified for UTC date without time',
+    'should format dates according to format',
+    'should format times according to format 12h',
+    'should format times according to format 24h',
+    'should format date times according to format',
+    'should handle null dates',
+    'should handle non-ISO BST dates',
+    'should handle non-ISO GMT dates',
+    'should handle already formatted BST date',
+    'should handle already formatted GMT date',
+    'should handle invalid dates'
+  ];
+  const contractIds = scenarios.map(scenario => `DateFormatter Toolkit parity ${scenario}`);
+  const partialScenarios = new Set([
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss AM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss noon format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss PM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss midnight format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm AM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ss+hh:mm PM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ AM format',
+    'should render correct date if UTC date in yyyy-mm-ddThh:mm:ssZ format',
+    'should render correct date for local zone with time',
+    'should handle non-ISO BST dates',
+    'should handle non-ISO GMT dates',
+    'should handle already formatted BST date',
+    'should handle already formatted GMT date'
+  ]);
+
+  assert.equal(source?.disposition, 'partial');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 26, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.deepEqual(legacy?.caseInventory, { active: 26, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.match(legacy?.runner ?? '', new RegExp(revision));
+  assert.deepEqual(legacy?.scenarios, scenarios);
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.ok(legacy?.caseMappings.every((item, index) => item.status === (partialScenarios.has(item.sourceScenario) ? 'partial' : 'mapped') && item.coreIds.length === 1 && item.coreIds[0] === contractIds[index]));
+  assert.deepEqual(group?.core.map(item => item.id), contractIds);
+  assert.ok(contractIds.every(id => inventory.editorUnit.required.includes(id)));
+  assert.ok(group?.entryPoints.includes('@hmcts/rpx-xui-core-lib/case/notifier'));
+  assert.ok(group?.gaps.some(gap => /host timezone/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /Date\.parse.*toLocaleDateString/i.test(gap)));
+});
