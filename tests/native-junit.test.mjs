@@ -1,5 +1,6 @@
 import { evidenceContext } from '../scripts/check-contracts.mjs';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -101,6 +102,24 @@ test('native JUnit readback detects changed artifact bytes and stale run identit
   receipt.runId += '-stale';
   write(root, preparation.receipt, JSON.stringify(receipt));
   assert.throws(() => verifyNativeJUnitReceipt(root, 'refDataUnit'), /Stale native JUnit receipt/);
+});
+
+test('policy-bound native replay rejects substituted paths and rehashed skipped results', t => {
+  const root = fixture(t), preparation = prepareNativeJUnit(root, 'refDataUnit');
+  produce(root);
+  const original = recordNativeJUnit(root, preparation);
+  const inventory = { report: preparation.native, required: [title] };
+  assert.deepEqual(verifyNativeJUnitReceipt(root, 'refDataUnit', undefined, inventory), original);
+
+  write(root, preparation.receipt, JSON.stringify({ ...original, junit: { ...original.junit, path: '/unrelated.xml' } }));
+  assert.throws(() => verifyNativeJUnitReceipt(root, 'refDataUnit', undefined, inventory), /Unexpected native JUnit path/);
+
+  const skipped = readFileSync(join(root, preparation.xml), 'utf8').replace('/>', '><skipped/></testcase>');
+  write(root, preparation.xml, skipped);
+  write(root, preparation.receipt, JSON.stringify({
+    ...original, junit: { ...original.junit, sha256: createHash('sha256').update(skipped).digest('hex') },
+  }));
+  assert.throws(() => verifyNativeJUnitReceipt(root, 'refDataUnit', undefined, inventory), /failed or skipped/);
 });
 
 test('Jest native JUnit retains actual failure diagnostics and XML-safe astral text', t => {

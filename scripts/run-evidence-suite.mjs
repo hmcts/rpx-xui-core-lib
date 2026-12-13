@@ -9,7 +9,8 @@ import { withEvidenceRunLock } from './evidence-run-lock.mjs';
 import { assertEditorCoverageTarget, attachSourceCoverageSection } from './source-coverage-report.mjs';
 
 await withEvidenceRunLock(process.cwd(), async execute => {
-const runId = randomUUID();
+const runId = process.env.CORE_EVIDENCE_RUN_ID ?? randomUUID();
+if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(runId)) throw new Error('Invalid Core evidence invocation ID');
 process.env.CORE_EVIDENCE_RUN_ID = runId;
 process.env.CORE_SOURCE_COVERAGE = '1';
 rmSync('test-results', { recursive: true, force: true });

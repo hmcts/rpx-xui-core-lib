@@ -2,6 +2,8 @@
 
 ## Keeping the migration current
 
+The [migration factory](migration-factory.md) records pinned upstream changes and verifies Core evidence for a shadow delivery attempt.
+
 The source libraries evolve alongside Core. Check the latest `master` in CommonLib, CCD Case UI Toolkit, Translation and Node at the start of each work session, at least a few times during an active workday, and again before opening or updating a Core PR. Record each repository and commit SHA in the migration handover. Compare changes with the migrated implementation, contracts, dependencies and consumer-facing behavior; bring relevant changes into Core with focused tests and update the migration evidence. A missing checkout or failed fetch is an explicit gap, not a clean upstream check.
 
 ### Source master sync — 2026-12-02

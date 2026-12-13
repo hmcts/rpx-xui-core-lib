@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SaxesParser } from 'saxes';
@@ -87,6 +87,20 @@ function regular(root, path) {
   return readFileSync(file);
 }
 
+/** @param {string} lane @param {Buffer} reportBytes @param {Buffer} xmlBytes @param {string[]} required */
+function verifyNativeCases(lane, reportBytes, xmlBytes, required) {
+  const kind = nativeKind(lane);
+  const outcomes = nativeOutcomes(kind, reportBytes.toString());
+  assert.ok(outcomes.every(item => item.passed), 'Native test outcomes did not pass');
+  assert.deepEqual(sorted(outcomes.map(item => item.id)), sorted(required), 'Native executed cases differ from contract');
+  const cases = junitCases(xmlBytes.toString());
+  assert.ok(cases.every(item => item.passed), 'Native JUnit contains failed or skipped cases');
+  const expected = kind === 'vitest' ? vitestJUnitNames(JSON.parse(reportBytes.toString())) : outcomes.map(item => item.id);
+  const actual = cases.map(item => kind === 'jest' ? `${item.classname} ${item.name}` : item.name);
+  assert.deepEqual(sorted(actual), sorted(expected), 'Native JUnit cases differ from executed native cases');
+  return cases.length;
+}
+
 export function recordNativeJUnit(root, preparation) {
   const { lane, native, xml, receipt } = preparation;
   assert.ok(!existsSync(resolve(root, receipt)), 'Native JUnit already recorded');
@@ -95,17 +109,9 @@ export function recordNativeJUnit(root, preparation) {
   assert.equal(sourceSnapshot(root), preparation.sourceSnapshot, 'Source changed during native JUnit run');
   const reportBytes = regular(root, native), xmlBytes = regular(root, xml);
   const inventory = JSON.parse(readFileSync(resolve(root, 'tests/contracts.json'), 'utf8'))[lane];
-  const kind = nativeKind(lane);
-  const outcomes = nativeOutcomes(kind, reportBytes.toString());
-  assert.ok(outcomes.every(item => item.passed), 'Native test outcomes did not pass');
-  assert.deepEqual(sorted(outcomes.map(item => item.id)), sorted(inventory.required), 'Native executed cases differ from contract');
-  const cases = junitCases(xmlBytes.toString());
-  assert.ok(cases.every(item => item.passed), 'Native JUnit contains failed or skipped cases');
-  const expected = kind === 'vitest' ? vitestJUnitNames(JSON.parse(reportBytes.toString())) : outcomes.map(item => item.id);
-  const actual = cases.map(item => kind === 'jest' ? `${item.classname} ${item.name}` : item.name);
-  assert.deepEqual(sorted(actual), sorted(expected), 'Native JUnit cases differ from executed native cases');
+  const cases = verifyNativeCases(lane, reportBytes, xmlBytes, inventory.required);
   const result = { schemaVersion: 1, completed: true, lane, ...identity, sourceSnapshot: preparation.sourceSnapshot,
-    cases: cases.length, native: { path: native, sha256: hash(reportBytes) }, junit: { path: xml, sha256: hash(xmlBytes) } };
+    cases, native: { path: native, sha256: hash(reportBytes) }, junit: { path: xml, sha256: hash(xmlBytes) } };
   mkdirSync(dirname(resolve(root, receipt)), { recursive: true });
   writeFileSync(resolve(root, receipt), JSON.stringify(result, null, 2) + '\n');
   return result;
@@ -155,7 +161,10 @@ export function writeJestJUnit(root, native, xml) {
   writeFileSync(resolve(root, xml), `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites>${suites}${interrupted}</testsuites>\n`);
 }
 
-export function verifyNativeJUnitReceipt(root, lane, expectedIdentity) {
+/** @param {string} root @param {string} lane @param {any} [expectedIdentity]
+ * @param {{report: string, required: string[]}} [inventory]
+ */
+export function verifyNativeJUnitReceipt(root, lane, expectedIdentity, inventory) {
   const path = `test-results/native-junit/${lane}.receipt.json`;
   const receipt = JSON.parse(regular(root, path).toString());
   const identity = expectedIdentity ?? currentIdentity(root);
@@ -167,8 +176,19 @@ export function verifyNativeJUnitReceipt(root, lane, expectedIdentity) {
   assert.equal(receipt.lane, lane, 'Native JUnit lane differs');
   for (const key of identityKeys) assert.equal(receipt[key], identity[key], `Stale native JUnit receipt: ${key}`);
   assert.equal(receipt.sourceSnapshot, expectedIdentity?.sourceSnapshot ?? sourceSnapshot(root), 'Stale native JUnit source snapshot');
-  for (const artifact of [receipt.native, receipt.junit]) assert.equal(hash(regular(root, artifact.path)), artifact.sha256, 'Native JUnit artifact changed');
-  assert.equal(junitCases(regular(root, receipt.junit.path).toString()).length, receipt.cases, 'Native JUnit case count changed');
+  if (inventory) {
+    assert.equal(receipt.native.path, inventory.report, 'Unexpected native report path');
+    assert.equal(receipt.junit.path, nativeJUnitPath(lane, inventory.report), 'Unexpected native JUnit path');
+    for (const file of [path, receipt.native.path, receipt.junit.path]) {
+      const canonical = resolve(realpathSync(root), file);
+      assert.equal(realpathSync(canonical), canonical, 'Unexpected symlink in native evidence path');
+    }
+  }
+  const native = regular(root, receipt.native.path), xml = regular(root, receipt.junit.path);
+  assert.equal(hash(native), receipt.native.sha256, 'Native JUnit artifact changed');
+  assert.equal(hash(xml), receipt.junit.sha256, 'Native JUnit artifact changed');
+  const cases = inventory ? verifyNativeCases(lane, native, xml, inventory.required) : junitCases(xml.toString()).length;
+  assert.equal(cases, receipt.cases, 'Native JUnit case count changed');
   return receipt;
 }
 
@@ -179,9 +199,15 @@ export function nativeJUnitSupport(root, path) {
   return { scope: 'Build/watch tooling support; separate from registered native product cases', path, sha256: hash(xml), cases: cases.length };
 }
 
-export function verifyNativeJUnitReceipts(root, expectedIdentity) {
+/** @param {string} root @param {any} expectedIdentity
+ * @param {Record<string, {report: string, required: string[]}>} [inventory]
+ */
+export function verifyNativeJUnitReceipts(root, expectedIdentity, inventory) {
   const lanes = [...tapLanes, 'nodeServerUnit', 'i18nUnit', 'editorUnit'];
-  for (const lane of lanes) verifyNativeJUnitReceipt(root, lane, expectedIdentity);
+  for (const lane of lanes) {
+    if (inventory) assert.ok(inventory[lane], `Missing native lane policy: ${lane}`);
+    verifyNativeJUnitReceipt(root, lane, expectedIdentity, inventory?.[lane]);
+  }
   nativeJUnitSupport(root, 'test-results/native-junit/build-watch-support.xml');
   return lanes.length;
 }
