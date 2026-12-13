@@ -4,7 +4,7 @@ import { mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { compareSource, requireExpectedIdentity } from '../scripts/migration-factory.mjs';
+import { compareSource, parseRemoteMaster, requireExpectedIdentity } from '../scripts/migration-factory.mjs';
 
 test('source discovery compares exact commits, preserving unusual names and renames', context => {
   const root = mkdtempSync(join(tmpdir(), 'core-factory-source-'));
@@ -34,6 +34,27 @@ test('source discovery compares exact commits, preserving unusual names and rena
   assert.throws(() => compareSource(root, head, baseline));
   assert.throws(() => compareSource(root, baseline, '3'.repeat(40)));
   assert.throws(() => compareSource(root, baseline, 'HEAD'));
+});
+
+test('remote discovery requires one full commit for the exact master ref', () => {
+  const head = 'a'.repeat(40);
+  const record = `${head}\trefs/heads/master\n`;
+  assert.equal(parseRemoteMaster(record), head);
+
+  for (const invalid of [
+    '',
+    head,
+    record.trimEnd(),
+    record + record,
+    record + '\n',
+    record.replace('master', 'master-preview'),
+    record.replace('heads', 'tags'),
+    record.replace('\t', ' '),
+    record.replace(head, head.slice(1)),
+    record.replace(head, head.toUpperCase()),
+  ]) {
+    assert.throws(() => parseRemoteMaster(invalid), /Expected exactly one remote master ref/);
+  }
 });
 
 test('verification requires a complete independently captured attempt identity', () => {

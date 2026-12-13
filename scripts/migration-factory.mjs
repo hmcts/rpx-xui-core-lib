@@ -15,6 +15,7 @@ const repositories = {
   translation: 'rpx-xui-translation',
   node: 'rpx-xui-node-lib',
 };
+const masterRef = 'refs/heads/master';
 const sha = /^[a-f0-9]{40}$/;
 const digest = /^[a-f0-9]{64}$/;
 const invocation = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -58,6 +59,13 @@ export function compareSource(checkout, from, to) {
   return changes;
 }
 
+/** @param {string} output */
+export function parseRemoteMaster(output) {
+  const commit = output.slice(0, 40);
+  assert.ok(sha.test(commit) && output === `${commit}\t${masterRef}\n`, 'Expected exactly one remote master ref');
+  return commit;
+}
+
 /** @param {string} sourceRoot */
 function discover(sourceRoot) {
   const ledgerPath = resolve(core, 'tests/legacy-test-dispositions.json');
@@ -70,10 +78,14 @@ function discover(sourceRoot) {
     try {
       assert.equal(ledger.sources?.[key]?.repository, `https://github.com/${repository}`, 'Ledger source repository differs');
       assert.ok(sha.test(baseline), 'Missing source baseline');
-      head = execFileSync('gh', ['api', '--hostname', 'github.com', `repos/${repository}/branches/master`, '--jq', '.commit.sha'], {
-        encoding: 'utf8', timeout: 30000,
-      }).trim();
-      assert.ok(sha.test(head), 'Missing remote source commit');
+      // Query the public source without inheriting local Git configuration or credentials.
+      const remoteHead = execFileSync('/usr/bin/git', ['ls-remote', '--exit-code', '--refs', `https://github.com/${repository}`, masterRef], {
+        cwd: '/',
+        encoding: 'utf8',
+        env: { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_TERMINAL_PROMPT: '0' },
+        timeout: 30000,
+      });
+      head = parseRemoteMaster(remoteHead);
       const changes = compareSource(resolve(sourceRoot, name), baseline, head);
       return { repository, branch: 'master', baseline, head, status: head === baseline ? 'unchanged' : 'review-required', changes };
     } catch {
