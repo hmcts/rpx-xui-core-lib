@@ -7387,6 +7387,31 @@
             "projectName": "chromium",
             "title": "renders the default Submit label when the event has no custom button label",
             "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case edit submit hides event notes when disabled by false",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case edit submit hides event notes when disabled by null",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case edit submit hides event notes when show_event_notes is undefined",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case edit submit hides event notes for a solicitor",
+            "file": "tests/editor/runner.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "case edit submit hides event notes for a case-flag submission",
+            "file": "tests/editor/runner.spec.mjs"
           }
         ]
       }
