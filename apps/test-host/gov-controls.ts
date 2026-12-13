@@ -9,7 +9,7 @@ import { GovRadioModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radio';
 import { GovRadiosModule } from '@hmcts/rpx-xui-core-lib/ui/gov-radios';
 import { GovFileUploadModule } from '@hmcts/rpx-xui-core-lib/ui/gov-file-upload';
 @Component({ selector: 'core-test-host', imports: [GovTextareaModule, GovCheckboxModule, GovCheckboxesModule, GovRadioModule, GovRadiosModule, GovFileUploadModule], template: `
-@if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button><button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
+@if (!radioOwner) {<main><h1>Form control migration</h1><button type="button" (click)="showErrors()">Show errors</button><button type="button" (click)="clearErrors()">Clear errors</button><button type="button" (click)="emptyErrors()">Empty errors</button><button type="button" (click)="form.reset()">Reset form</button><button type="button" (click)="form.controls.choices.setValue(['second'])">Seed second choice</button><button type="button" (click)="translations.language = 'cy'">Cymraeg</button>
 <xuilib-gov-uk-textarea [group]="form" [config]="notes" [errorMessage]="error" />
 <xuilib-gov-uk-textarea [group]="form" [config]="otherNotes" [errorMessage]="error" />
 <xuilib-gov-uk-textarea [group]="form" [config]="missingHintNotes" [errorMessage]="error" />

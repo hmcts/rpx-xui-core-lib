@@ -35,8 +35,9 @@ import { TabItem, TabsModule } from '@hmcts/rpx-xui-core-lib/ui/tabs';
       caption="Synthetic cases"
       [columnConfig]="tableColumns"
       [rows]="tableRows"
-      [firstCellIsHeader]="true"
+      [firstCellIsHeader]="tableRowHeaders"
     />
+    <button type="button" (click)="tableRowHeaders = !tableRowHeaders">Toggle table row headers</button>
     <xuilib-gov-uk-table
       caption="Synthetic flat cases"
       classes="core-flat-table"
@@ -48,6 +49,7 @@ import { TabItem, TabsModule } from '@hmcts/rpx-xui-core-lib/ui/tabs';
 })
 class CommonLibPrimitivesGallery {
   value = 'first';
+  tableRowHeaders = true;
   selectedIndex = '';
   selectedLabel = '';
   identityContent: { name?: string | null } | null | undefined = { name: '' };

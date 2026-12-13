@@ -24,6 +24,17 @@ test('service selection filters mixed case and adds the keyboard-selected servic
   await expect(page.getByTestId('services-changes')).toHaveText('1');
 });
 
+test('service selection restores matching suggestions after a no-match search', async ({ page }) => {
+  await page.goto('/service-selection?directSearch=true');
+  const search = page.getByRole('combobox', { name: 'Search service' });
+  await search.fill('unknown');
+  const noResults = page.getByRole('option', { name: 'No results found', exact: true });
+  await expect(noResults).toBeVisible();
+  await search.fill('Family');
+  await expect(noResults).toHaveCount(0);
+  await expect(page.getByRole('option', { name: 'Family', exact: true })).toBeVisible();
+});
+
 test('service selection adds a pointer-selected service and clears the search', async ({ page }) => {
   await page.goto('/service-selection');
   const search = page.getByRole('combobox', { name: 'Choose services' });

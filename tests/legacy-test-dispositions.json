@@ -99,8 +99,13 @@
         },
         {
           "path": "e2e/src/extended-coverage.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All active scenarios are enumerated in commonlib-primitives-rendered-parity. The crosswalk distinguishes directly asserted behavior from partial sequences and public-API gaps; synthetic-host and consumer gates remain separate.",
+          "sourceSpecSha256": "1d9f7f88f746c0beffcc9732a6ebd09b148178bc7ac728d9a45930160e9cfefb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          }
         },
         {
           "path": "e2e/src/form-controls.spec.ts",
@@ -154,8 +159,13 @@
         },
         {
           "path": "e2e/src/primitives.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All active scenarios are enumerated in commonlib-primitives-rendered-parity. The crosswalk distinguishes directly asserted behavior from partial sequences and public-API gaps; synthetic-host and consumer gates remain separate.",
+          "sourceSpecSha256": "487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          }
         },
         {
           "path": "e2e/src/public-contracts.spec.ts",
@@ -163,8 +173,13 @@
         },
         {
           "path": "e2e/src/remaining-component-contracts.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All active scenarios are enumerated in commonlib-primitives-rendered-parity. The crosswalk distinguishes directly asserted behavior from partial sequences and public-API gaps; synthetic-host and consumer gates remain separate.",
+          "sourceSpecSha256": "d12af9a4fdecba535c619f9aeaf04de32a455386271d738e8a71b59b7e91ef66",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "e2e/src/remaining-coverage.spec.ts",
@@ -2420,8 +2435,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; all 12 active cases have scenario-level mappings. Core proves statuses/dates, Welsh name/subtype/comment values, update-reason visibility and inactive PF0021 behavior; source-specific residuals, including Welsh Other-description selection, remain partial.",
+          "sourceSpecSha256": "241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/confirm-flag-status/confirm-flag-status.component.spec.ts",
@@ -2659,8 +2679,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Pinned at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 17 active cases and one disabled case have scenario-level mappings. Core provides partial evidence for grouping, active-PVP order, launcher instance selection and flag selection; exact residual source behaviors remain partial.",
+          "sourceSpecSha256": "5d22c46f724b957564eb7100f8a951ea10184891dc63a64ca62839e145e86685",
+          "caseInventory": {
+            "active": 17,
+            "skipped": 1
+          },
+          "skippedScenarios": [
+            "should map a Flags case field to a Flags object even if it has no flag details"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts",
@@ -3475,8 +3503,16 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/utils/query-management.utils.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Pinned to Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a; 20 active cases and one disabled staff-marker case are mapped individually. Core covers attachment conversion, query payloads, valid close states, id fallback, selected collection extraction, new-query author fallback and response author name fallback. UID precedence, follow-up author fallback and object-extraction boundaries remain explicit partials or gaps; two source fixtures do not match their test names.",
+          "sourceSpecSha256": "7ef0f3e08dd5636ef51bb2470a5e7c923b455bc5d258a9e62bbd0c79e2db024a",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 1
+          },
+          "skippedScenarios": [
+            "should return case message data for new query for HMCTS staff"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/rich-text-area/read-rich-text-area-field.component.spec.ts",
@@ -5929,12 +5965,87 @@
       "legacy": [
         {
           "path": "src/common/util/userTimeout.spec.ts",
-          "runner": "Jest --env node",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+          "sourceSpecSha256": "1a7beec1c0757ba321e2a456fe1dd811be7530cec97e9cd7253cede4e868da91",
+          "caseInventory": {
+            "active": 8,
+            "skipped": 0
+          },
           "scenarios": [
             "should return the FIRST matching Session Timeout, if one of a User's Roles matches that Session Timeout's pattern.",
             "should return the LAST MATCHING Session Timeout, if there are NO User Role's that match the previous reg ex patterns ie.",
+            "should return the SECOND matching Session Timeout, if the Session Timeout reg ex pattern DOES NOT matchthe FIRST Session Timeout pattern.",
             "should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally sets an incorrect default reg ex pattern.",
-            "should return the DEFAULT_SESSION_TIMEOUT if there are no User Roles."
+            "should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally does not set a DEFAULT Session Timeout via theconfiguration.",
+            "should return the DEFAULT_SESSION_TIMEOUT if there are no User Roles.",
+            "should give preference to Session Timeout patterns in a PRIORITY ORDER. A pattern nearer to the top of the list is higher priority.",
+            "should sort the User's Roles alphabetically, so that a priority order can be given to the Session Timeoutconfiguration list."
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the FIRST matching Session Timeout, if one of a User's Roles matches that Session Timeout's pattern.",
+              "coreIds": [
+                "getUserSessionTimeout matches configuration order and sorts roles in place"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the configured first match is returned when the role matches its pattern."
+            },
+            {
+              "sourceScenario": "should return the LAST MATCHING Session Timeout, if there are NO User Role's that match the previous reg ex patterns ie.",
+              "coreIds": [
+                "getUserSessionTimeout matches configuration order and sorts roles in place"
+              ],
+              "status": "mapped",
+              "note": "Core asserts that earlier nonmatching configuration falls through to the matching final wildcard default."
+            },
+            {
+              "sourceScenario": "should return the SECOND matching Session Timeout, if the Session Timeout reg ex pattern DOES NOT matchthe FIRST Session Timeout pattern.",
+              "coreIds": [
+                "getUserSessionTimeout matches configuration order and sorts roles in place"
+              ],
+              "status": "mapped",
+              "note": "Core asserts that a role failing the first configured pattern returns the matching second configured timeout."
+            },
+            {
+              "sourceScenario": "should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally sets an incorrect default reg ex pattern.",
+              "coreIds": [
+                "getUserSessionTimeout returns the same mutable fallback for unmatched and empty roles"
+              ],
+              "status": "mapped",
+              "note": "Core asserts unmatched roles return the shared default fallback when no configured pattern matches."
+            },
+            {
+              "sourceScenario": "should return the DEFAULT_SESSION_TIMEOUT if the XUI team accidentally does not set a DEFAULT Session Timeout via theconfiguration.",
+              "coreIds": [
+                "getUserSessionTimeout returns the same mutable fallback for unmatched and empty roles"
+              ],
+              "status": "mapped",
+              "note": "Core asserts an empty configuration returns the same fallback object for a nonempty role list."
+            },
+            {
+              "sourceScenario": "should return the DEFAULT_SESSION_TIMEOUT if there are no User Roles.",
+              "coreIds": [
+                "getUserSessionTimeout returns the same mutable fallback for unmatched and empty roles"
+              ],
+              "status": "mapped",
+              "note": "Core asserts an empty role list with configured timeouts returns the same fallback object."
+            },
+            {
+              "sourceScenario": "should give preference to Session Timeout patterns in a PRIORITY ORDER. A pattern nearer to the top of the list is higher priority.",
+              "coreIds": [
+                "getUserSessionTimeout matches configuration order and sorts roles in place"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the first matching configured timeout wins when multiple user roles match different entries."
+            },
+            {
+              "sourceScenario": "should sort the User's Roles alphabetically, so that a priority order can be given to the Session Timeoutconfiguration list.",
+              "coreIds": [
+                "getUserSessionTimeout matches configuration order and sorts roles in place"
+              ],
+              "status": "mapped",
+              "note": "Core asserts the role array is sorted in place before matching."
+            }
           ]
         }
       ],
@@ -5952,7 +6063,7 @@
         "@hmcts/rpx-xui-core-lib/node"
       ],
       "disposition": "redesign",
-      "rationale": "The existing tests consolidate configuration precedence and mutation examples. The Core test covers the source case where earlier role patterns fail but the later wildcard matches, and the fallback case checks shared-object identity for nonempty roles with empty configuration.",
+      "rationale": "All eight pinned active source scenarios are individually mapped to the two existing required Core assertions. The consolidated Core tests directly prove configuration order, later matching entries, wildcard fallback, empty configuration and role-list fallback, plus in-place sorting. The mappings are assertion-level links to existing tests; source execution, Node maintainer acceptance and consumer acceptance remain separate gates.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/common/util/userTimeout.spec.ts",
         "tests/node/userTimeout.spec.ts"
@@ -17935,6 +18046,313 @@
             "Renders internal grouped party flags and case-level flags.",
             "Renders the external support view without case-level flags or change controls."
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
+          "runner": "Jasmine Angular unit at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "5d22c46f724b957564eb7100f8a951ea10184891dc63a64ca62839e145e86685",
+          "caseInventory": {
+            "active": 17,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should create component",
+            "should set whether the user is external or not, from the display_context_parameter",
+            "should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId",
+            "should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId",
+            "should order parties by active PVP first, and not prioritise inactive PVP-only parties",
+            "should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null",
+            "should extract the correct flags-related data for a given FlagLauncher field instance",
+            "should not map a Flags case field to a Flags object when the case field value is falsy",
+            "should select the correct (i.e. new) flag to display on the summary page, as part of the Create Case Flag journey v1",
+            "should select the correct (i.e. new) flag to display on the summary page, as part of the Create Case Flag journey v2.1",
+            "should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps",
+            "should select the correct (i.e. new) flag to display on the summary page, when the flag is contained in a Complex field",
+            "should show nothing on the summary page if the flag's CaseField object has no value",
+            "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v1",
+            "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v2.1",
+            "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Support journey for legal reps",
+            "should navigate back to form with field state"
+          ],
+          "skippedScenarios": [
+            "should map a Flags case field to a Flags object even if it has no flag details"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [
+                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+              ],
+              "coreDrivers": [
+                "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
+              ],
+              "status": "mapped",
+              "note": "Real FlagsReadModule browser flow and internal field grouping contract instantiate and exercise the read component."
+            },
+            {
+              "sourceScenario": "should set whether the user is external or not, from the display_context_parameter",
+              "coreIds": [
+                "Case flag summary migration contract keeps external party groups separate and marks the external read context"
+              ],
+              "coreDrivers": [
+                "Toolkit case flag read workflow renders external support without case-level flags or change controls"
+              ],
+              "status": "mapped",
+              "note": "The unit contract verifies display-context handling; the browser flow verifies the external rendered route."
+            },
+            {
+              "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, grouping flags by groupId",
+              "coreIds": [
+                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+              ],
+              "coreDrivers": [
+                "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
+              ],
+              "status": "partial",
+              "note": "The Core contract proves a matching grouped internal party, case-level separation and exclusion of an unrelated tab, but not the source fixture’s complete multi-group/internal-external merge matrix."
+            },
+            {
+              "sourceScenario": "should extract all flags-related data from the CaseView object in the snapshot data, not grouping flags by groupId",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "No Core test covers the Toolkit no-groupId branch directly."
+            },
+            {
+              "sourceScenario": "should order parties by active PVP first, and not prioritise inactive PVP-only parties",
+              "coreIds": [],
+              "coreDrivers": [
+                "Toolkit case flag read workflow renders grouped internal party flags and case-level flags"
+              ],
+              "status": "partial",
+              "note": "The rendered contract proves the active-PVP party precedes an earlier inactive-PVP-only party; it does not prove the source scenario’s per-party flag-date ordering assertions."
+            },
+            {
+              "sourceScenario": "should extract all flags-related data from the CaseView object, grouping flags by groupId, where flags.details is null",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Null flags.details merge behavior is not directly asserted in Core."
+            },
+            {
+              "sourceScenario": "should extract the correct flags-related data for a given FlagLauncher field instance",
+              "coreIds": [
+                "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core checks the selected launcher’s matching tab and excludes another tab, but not the source scenario’s multiple launcher-instance selection."
+            },
+            {
+              "sourceScenario": "should not map a Flags case field to a Flags object when the case field value is falsy",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Falsy Flags-field values are not directly asserted in Core."
+            },
+            {
+              "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Create Case Flag journey v1",
+              "coreIds": [
+                "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core verifies new-flag extraction in create context, but not the source v1 journey configuration."
+            },
+            {
+              "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Create Case Flag journey v2.1",
+              "coreIds": [
+                "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core verifies new-flag extraction in create context, but not the source v2.1 journey configuration."
+            },
+            {
+              "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, as part of the Request Support journey for legal reps",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The legal-representative Request Support new-flag selection context has no direct Core assertion."
+            },
+            {
+              "sourceScenario": "should select the correct (i.e. new) flag to display on the summary page, when the flag is contained in a Complex field",
+              "coreIds": [
+                "Case flag summary migration contract selects the newly added flag from a nested location"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core nested-location contract verifies selection of the newly created nested flag."
+            },
+            {
+              "sourceScenario": "should show nothing on the summary page if the flag's CaseField object has no value",
+              "coreIds": [
+                "Case flag summary migration contract leaves summary display values unset when no flag has been selected"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core verifies no selected flag leaves summary values unset; it does not cover a CaseField with no value."
+            },
+            {
+              "sourceScenario": "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v1",
+              "coreIds": [
+                "Case flag summary migration contract uses the selected update flag and overlays the current status and form values"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core verifies selected update data in v2.1 context, not the source v1 journey."
+            },
+            {
+              "sourceScenario": "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Case Flags journey v2.1",
+              "coreIds": [
+                "Case flag summary migration contract uses the selected update flag and overlays the current status and form values"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core verifies selected update data and overlays current status/form values, but not the full source selection matrix for the v2.1 journey."
+            },
+            {
+              "sourceScenario": "should select the correct (i.e. selected) flag to display on the summary page, as part of the Manage Support journey for legal reps",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Manage Support legal-representative selected-flag behavior has no direct Core assertion."
+            },
+            {
+              "sourceScenario": "should navigate back to form with field state",
+              "coreIds": [
+                "Case flag summary migration contract navigates to the case flag form and stores the requested field state"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core navigation contract stores the requested field state and returns to the form."
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
+          "runner": "Jasmine Angular unit at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "241c72645ca2a50d9d0f97bafdd2dfd736235ef0ac411dd9e5cf2f1cf6180ee7",
+          "caseInventory": {
+            "active": 12,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should create component",
+            "should display case flag table if there is case flag data",
+            "should not display case flag table if there is no case flag data",
+            "should not display the blank column when displaying case flags",
+            "should display the sub-type value (i.e. language name) when displaying a \"language interpreter\" case flag type",
+            "should display the flag update comment for internal users if the case flag status is \"Not approved\" or \"Inactive\"",
+            "should not display the flag update comment for external users even if the case flag status is \"Not approved\" or \"Inactive\"",
+            "should not display \"Update Reason: \" for internal users if no flag update comment for \"Not approved\" or \"Inactive\" flag",
+            "should display English values for flag name, \"Other\" description, sub-type value, and comments if in default language",
+            "should display Welsh values for flag name, \"Other\" description, sub-type value, and comments if in Welsh language mode",
+            "should render active PF0021 with icon and uppercase & bold PVP prefix label",
+            "should not render PF0021 override label/icon when the PVP flag is inactive"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create component",
+              "coreIds": [
+                "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The rendered contract creates the real table with supplied caption and column heading."
+            },
+            {
+              "sourceScenario": "should display case flag table if there is case flag data",
+              "coreIds": [
+                "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The rendered contract verifies table rows are present for supplied flag data."
+            },
+            {
+              "sourceScenario": "should not display case flag table if there is no case flag data",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The Core table contract renders a None row for absent details; it does not verify omission of the table when flagData itself is null."
+            },
+            {
+              "sourceScenario": "should not display the blank column when displaying case flags",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "No Core assertion verifies omission of the blank field-label column."
+            },
+            {
+              "sourceScenario": "should display the sub-type value (i.e. language name) when displaying a \"language interpreter\" case flag type",
+              "coreIds": [
+                "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core renders subtype values and Welsh fallback, but does not exercise the language-interpreter flag case specifically."
+            },
+            {
+              "sourceScenario": "should display the flag update comment for internal users if the case flag status is \"Not approved\" or \"Inactive\"",
+              "coreIds": [
+                "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The rendered contract checks internal reasons for both statuses and hides both from external users."
+            },
+            {
+              "sourceScenario": "should not display the flag update comment for external users even if the case flag status is \"Not approved\" or \"Inactive\"",
+              "coreIds": [
+                "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The same rendered contract asserts external visibility restrictions for both statuses."
+            },
+            {
+              "sourceScenario": "should not display \"Update Reason: \" for internal users if no flag update comment for \"Not approved\" or \"Inactive\" flag",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "No Core assertion checks omission of the Update Reason label when its comment is empty."
+            },
+            {
+              "sourceScenario": "should display English values for flag name, \"Other\" description, sub-type value, and comments if in default language",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core checks Welsh values and English fallback fields, but not all four English fields in default-language mode."
+            },
+            {
+              "sourceScenario": "should display Welsh values for flag name, \"Other\" description, sub-type value, and comments if in Welsh language mode",
+              "coreIds": [
+                "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core verifies Welsh flag name, subtype and comment values and English fallback when Welsh text is absent; it does not verify a Welsh Other description value."
+            },
+            {
+              "sourceScenario": "should render active PF0021 with icon and uppercase & bold PVP prefix label",
+              "coreIds": [
+                "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core verifies the active override text, icon and bold comment; it does not assert every source label markup/capitalization detail."
+            },
+            {
+              "sourceScenario": "should not render PF0021 override label/icon when the PVP flag is inactive",
+              "coreIds": [
+                "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The rendered contract verifies inactive PF0021 keeps its ordinary label and has no override icon."
+            }
+          ]
         }
       ],
       "core": [
@@ -17951,6 +18369,50 @@
             "projectName": "chromium",
             "title": "Toolkit case flag read workflow renders external support without case-level flags or change controls"
           }
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract groups internal flags by party and separates case-level flags from matching tab fields"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract keeps external party groups separate and marks the external read context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract cleans unsaved navigation additions and displays the newly added nested flag in create context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract selects the newly added flag from a nested location"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract leaves summary display values unset when no flag has been selected"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract uses the selected update flag and overlays the current status and form values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag summary migration contract navigates to the case flag form and stores the requested field state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag table rendered contracts renders the supplied caption and column heading with all four translated status tags and formatted dates"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag table rendered contracts renders Welsh flag values and falls back to supplied English fields when Welsh text is absent"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag table rendered contracts shows update reasons to internal users for Inactive and Not approved flags but hides them externally"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag table rendered contracts uses the PVP override only for active PF0021 and retains its ordinary name when inactive"
         }
       ],
       "entryPoints": [
@@ -17958,9 +18420,11 @@
         "@hmcts/rpx-xui-core-lib/case/notifier"
       ],
       "disposition": "reuse",
-      "rationale": "The Core browser host uses the real FlagsReadModule and ReadCaseFlagFieldComponent with the pinned Toolkit route-data shapes, then verifies the rendered internal and external user journeys.",
+      "rationale": "This crosswalk maps the Toolkit browser workflow and both pinned read-field/table unit specs to the required Core unit and browser contracts. Every active source case has an assertion-level disposition; one disabled source case remains recorded as skipped. Unproven source behavior and consumer acceptance stay explicit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/playwright_tests/tests/case-flags-workflow.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/read-case-flag-field.component.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/case-flag-table/case-flag-table.component.spec.ts",
         "tests/editor/case-flags-read-host.ts",
         "tests/editor/runner.spec.mjs",
         "tests/contracts.json"
@@ -17972,7 +18436,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Real application roles, backend data and consumer accessibility acceptance remain separate gates."
+        "Read-field source cases for no-groupId grouping, null flags.details merging and falsy Flags-field values have no exact Core assertion; v1 and legal-representative selection variants remain partial.",
+        "Table source cases for whole-table absence, blank-column omission, empty-comment omission, complete default-English values, Welsh Other-description selection and the specific language-interpreter row remain partial."
       ]
     },
     {
@@ -32316,6 +32781,218 @@
           "scenarios": [
             "The service tests cover creation, selection get/set and reset-to-null behavior."
           ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/utils/query-management.utils.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a (pinned source evidence; not executed in this Core check)",
+          "sourceSpecSha256": "7ef0f3e08dd5636ef51bb2470a5e7c923b455bc5d258a9e62bbd0c79e2db024a",
+          "caseInventory": {
+            "active": 20,
+            "skipped": 1
+          },
+          "scenarios": [
+            "should return a FormDocument",
+            "should return case message data for new query",
+            "should return case message data for respond or followup query",
+            "should return \"Yes\" for isClosed when closeQuery is true",
+            "should fallback to \"id\" if uid is not present",
+            "should fallback to forename + surname if name is not provided",
+            "should return value for Complex type field when id matches caseLevelCaseFieldId",
+            "should return value for Complex type field when value is a non-empty object",
+            "should return null for Collection type field",
+            "should return true for non-empty object",
+            "should return false for empty object",
+            "should return false for non-object types",
+            "should use uid and name if available",
+            "should fallback to id and forename + surname",
+            "should set isClosed to Yes when closeQuery is true",
+            "should set isClosed to No when closeQuery is false",
+            "should fallback to forename + surname when name is missing",
+            "should set messageType as RESPOND if passed as RESPOND",
+            "should set messageType as FOLLOWUP if passed as FOLLOWUP",
+            "should set messageType as undefined if invalid type is passed"
+          ],
+          "skippedScenarios": [
+            "should return case message data for new query for HMCTS staff"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return a FormDocument",
+              "coreIds": [
+                "Query attachment migration contract preserves document links and filename in the CCD collection format"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The direct Core conversion test checks the collection attachment identifier, filename and both document URLs."
+            },
+            {
+              "sourceScenario": "should return case message data for new query",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core checks the new-query collection payload, but its fixture uses id/name rather than the source uid/name identity path."
+            },
+            {
+              "sourceScenario": "should return case message data for respond or followup query",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker",
+                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core checks response and follow-up payloads; this source case passes an undefined type and does not assert the messageType field."
+            },
+            {
+              "sourceScenario": "should return \"Yes\" for isClosed when closeQuery is true",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The response payload contract asserts closeQuery true produces isClosed Yes."
+            },
+            {
+              "sourceScenario": "should fallback to \"id\" if uid is not present",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core fixture has id and no uid and asserts createdBy uses the id fallback."
+            },
+            {
+              "sourceScenario": "should fallback to forename + surname if name is not provided",
+              "coreIds": [
+                "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core checks forename/surname fallback on new-query creation, but the source case also asserts createdBy from a uid."
+            },
+            {
+              "sourceScenario": "should return value for Complex type field when id matches caseLevelCaseFieldId",
+              "coreIds": [
+                "Query-management service boundary coverage extracts the selected collection and its existing message data"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core boundary test extracts the eligible Complex CaseQueriesCollection and its existing messages."
+            },
+            {
+              "sourceScenario": "should return value for Complex type field when value is a non-empty object",
+              "coreIds": [
+                "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The source title says non-empty object but its fixture supplies null; Core exercises a null collection value, not a non-empty value in this case."
+            },
+            {
+              "sourceScenario": "should return null for Collection type field",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "The source fixture is Complex with null value, not a Collection field; no Collection-type behavior is claimed."
+            },
+            {
+              "sourceScenario": "should return true for non-empty object",
+              "coreIds": [
+                "Query-management service boundary coverage extracts the selected collection and its existing message data"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The Core selected-collection test proves a non-empty collection value is accepted."
+            },
+            {
+              "sourceScenario": "should return false for empty object",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "No required Core assertion checks an empty object through the utility extraction guard."
+            },
+            {
+              "sourceScenario": "should return false for non-object types",
+              "coreIds": [
+                "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core covers a null field value only; undefined, string, number and empty-array predicate inputs remain unproven."
+            },
+            {
+              "sourceScenario": "should use uid and name if available",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core checks new-query identity with id/name but does not prove that uid takes precedence when both uid and id are present."
+            },
+            {
+              "sourceScenario": "should fallback to id and forename + surname",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
+                "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+              ],
+              "coreDrivers": [],
+              "status": "partial",
+              "note": "Core separately covers id/name payload and forename/surname name fallback, but not the combined id-plus-name fallback input."
+            },
+            {
+              "sourceScenario": "should set isClosed to Yes when closeQuery is true",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The response payload contract asserts closeQuery true produces isClosed Yes."
+            },
+            {
+              "sourceScenario": "should set isClosed to No when closeQuery is false",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The follow-up payload contract asserts closeQuery false produces isClosed No."
+            },
+            {
+              "sourceScenario": "should fallback to forename + surname when name is missing",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The existing required response contract now also asserts that missing name falls back to forename/surname and preserves uid in createdBy."
+            },
+            {
+              "sourceScenario": "should set messageType as RESPOND if passed as RESPOND",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The response payload contract verifies RESPOND is preserved as messageType."
+            },
+            {
+              "sourceScenario": "should set messageType as FOLLOWUP if passed as FOLLOWUP",
+              "coreIds": [
+                "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
+              ],
+              "coreDrivers": [],
+              "status": "mapped",
+              "note": "The follow-up payload contract verifies FOLLOWUP is preserved as messageType."
+            },
+            {
+              "sourceScenario": "should set messageType as undefined if invalid type is passed",
+              "coreIds": [],
+              "coreDrivers": [],
+              "status": "gap",
+              "note": "An invalid internal messageType has no supported public query journey or required Core contract; keep the source case visible without claiming parity."
+            }
+          ]
         }
       ],
       "core": [
@@ -32418,6 +33095,34 @@
         {
           "lane": "editorUnit",
           "id": "Query qualification keeps independent qualification module selections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query attachment migration contract preserves document links and filename in the CCD collection format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage extracts the selected collection and its existing message data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
         }
       ],
       "entryPoints": [
@@ -32425,7 +33130,7 @@
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "This is an assertion-level crosswalk for five pinned Toolkit native specs (85 active source cases). It maps only the specific behaviors shown by existing required Core tests; it does not assert complete file-level parity. One neighboring Query Management utility spec (20 active, 1 disabled) remains unassessed to avoid mixing the writer/payload tranche.",
+      "rationale": "This assertion-level crosswalk covers six pinned Toolkit Query Management specs (105 active source cases, one disabled) across thread derivation, list/read state, confirmation ownership, qualifying-question selection and utility payload/extraction behavior. Each utility case is linked only to existing required Core assertions; exact uncovered helper edges and source fixture defects remain explicit.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/models/query-list/query-list-item/query-list-item.model.spec.ts",
         "tests/editor/query-list-item-model.spec.ts",
@@ -32446,7 +33151,10 @@
         "Query confirmation tests are class-level only. The Core contracts do not prove all six source-visible detail variants or full rendered confirmation content.",
         "The 32-case QueryListItem source matrix is only partially matched by the ten mapped Core contracts; some child-type permutations, nested closure and fallback branches remain unproved.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
-        "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open."
+        "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
+        "QueryManagementUtils UID preference, follow-up name fallback and empty/non-object extraction boundaries are only partially or not directly covered; response name fallback is asserted in the required Core response payload contract. Invalid messageType has no supported public journey.",
+        "The source non-empty-object and Collection-type test names do not match their Complex/null fixtures; do not interpret them as proof of those named cases.",
+        "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates."
       ],
       "sourceCaseCrosswalk": [
         {
@@ -44858,6 +45566,820 @@
         "Local-time output depends on host timezone; only the current editor runner timezone is exercised.",
         "Non-ISO parsing uses host Date.parse and toLocaleDateString; other runtime locale implementations are unproven.",
         "Consumer adoption, package release and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "commonlib-primitives-rendered-parity",
+      "family": "common",
+      "contract": "The pinned CommonLib rendered component scenarios are reconciled individually with Core browser assertions, with partial sequences and unavailable public behavior identified per case.",
+      "legacy": [
+        {
+          "path": "e2e/src/primitives.spec.ts",
+          "runner": "Playwright Chromium at pinned CommonLib commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "487a1144acea5a96c53d9f135fba075677c795e29794d83ed0858bc75d89d124",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "binds parent form values, preserves edits, and selects checkbox and radio options",
+            "replacing a radio selection updates the parent control without changing other values",
+            "clears supplied errors without losing edits and re-enables a disabled control",
+            "renders each supplied error against its configured control id",
+            "renders projected fieldset content with and without a page-heading variant",
+            "switches table row headers to cells while retaining links and exact formatted dates",
+            "toggles identity visibility and emits the main-wrapper back event",
+            "calls the supplied main-wrapper action exactly once for each click",
+            "supports next, previous, last, bounds correction, and display toggling",
+            "renders the records belonging to the selected page"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "binds parent form values, preserves edits, and selects checkbox and radio options",
+              "coreIds": [
+                "remaining GOV.UK controls update their reactive form values through real browser input",
+                "parent radio and checkbox values remain intact while the whole form is disabled"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "replacing a radio selection updates the parent control without changing other values",
+              "coreIds": [
+                "standalone radios update the parent form value"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "clears supplied errors without losing edits and re-enables a disabled control",
+              "coreIds": [
+                "textarea instances have unique existing hint and error targets",
+                "disabled checkbox and radio values persist and controls remain editable after re-enabling"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "renders each supplied error against its configured control id",
+              "coreIds": [
+                "textarea instances have unique existing hint and error targets",
+                "radio group error descriptions follow the rendered error message state"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "renders projected fieldset content with and without a page-heading variant",
+              "coreIds": [
+                "fieldsets render plain and page-heading legends with their own projected content"
+              ],
+              "status": "mapped",
+              "note": "Direct rendered Core assertions cover the source behavior in a synthetic host; consumer wiring remains separate."
+            },
+            {
+              "sourceScenario": "switches table row headers to cells while retaining links and exact formatted dates",
+              "coreIds": [
+                "GOV.UK table toggles first-cell row headers while preserving links and formatted dates",
+                "GOV.UK table translates its labels, formats date cells once and keeps row links"
+              ],
+              "status": "mapped",
+              "note": "Direct rendered Core assertions cover the source behavior in a synthetic host; consumer wiring remains separate."
+            },
+            {
+              "sourceScenario": "toggles identity visibility and emits the main-wrapper back event",
+              "coreIds": [
+                "identity bar translates the supplied name and disappears when the identity is cleared",
+                "event-only navigation and configured actions use keyboard-operable buttons"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "calls the supplied main-wrapper action exactly once for each click",
+              "coreIds": [
+                "event-only back and configured wrapper action count each pointer activation once"
+              ],
+              "status": "mapped",
+              "note": "Direct rendered Core assertions cover the source behavior in a synthetic host; consumer wiring remains separate."
+            },
+            {
+              "sourceScenario": "supports next, previous, last, bounds correction, and display toggling",
+              "coreIds": [
+                "HMCTS contract pagination exposes first, middle and final ranges",
+                "HMCTS contract display flags preserve multi-page navigation independently",
+                "HMCTS contract pagination reports the corrected page after its list shrinks"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "renders the records belonging to the selected page",
+              "coreIds": [
+                "HMCTS contract pagination renders the records for the selected page"
+              ],
+              "status": "mapped",
+              "note": "Direct rendered Core assertions cover the source behavior in a synthetic host; consumer wiring remains separate."
+            }
+          ]
+        },
+        {
+          "path": "e2e/src/extended-coverage.spec.ts",
+          "runner": "Playwright Chromium at pinned CommonLib commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "1d9f7f88f746c0beffcc9732a6ebd09b148178bc7ac728d9a45930160e9cfefb",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "binds a GovUK input to the parent form and exposes its supplied error state",
+            "preserves checkbox insertion order, removes only unchecked values and clears every selection",
+            "filters service autocomplete options and records the selected service",
+            "shows the service autocomplete no-results state and restores remaining options",
+            "renders UK address-input validation and switches to the international contract"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "binds a GovUK input to the parent form and exposes its supplied error state",
+              "coreIds": [
+                "GOV.UK input connects its label and hint and updates the reactive form",
+                "GOV.UK input associates an error and restores hint-only state"
+              ],
+              "status": "mapped",
+              "note": "Direct rendered Core assertions cover the source behavior in a synthetic host; consumer wiring remains separate."
+            },
+            {
+              "sourceScenario": "preserves checkbox insertion order, removes only unchecked values and clears every selection",
+              "coreIds": [
+                "GOV.UK checkbox options preserve insertion order and remove only the unchecked value"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "filters service autocomplete options and records the selected service",
+              "coreIds": [
+                "service selection filters mixed case and adds the keyboard-selected service",
+                "service selection adds a pointer-selected service and clears the search"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            },
+            {
+              "sourceScenario": "shows the service autocomplete no-results state and restores remaining options",
+              "coreIds": [
+                "service selection restores matching suggestions after a no-match search"
+              ],
+              "status": "mapped",
+              "note": "The public Core SearchService component is rendered directly with showAutocomplete enabled; the browser test observes the no-results option and its removal when matching suggestions return. This does not claim parent FindService wrapper parity."
+            },
+            {
+              "sourceScenario": "renders UK address-input validation and switches to the international contract",
+              "coreIds": [
+                "manual international entry updates the form and switches country and postcode fields",
+                "blank postcode shows an error without issuing a lookup"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            }
+          ]
+        },
+        {
+          "path": "e2e/src/remaining-component-contracts.spec.ts",
+          "runner": "Playwright Chromium at pinned CommonLib commit 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "d12af9a4fdecba535c619f9aeaf04de32a455386271d738e8a71b59b7e91ef66",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "isolates the HTML terms display and sanitises executable markup",
+            "isolates the plain and unsupported terms display variants",
+            "isolates the GOV.UK form-group wrapper contract",
+            "exercises SearchWorkType directly rather than only through FindWorkType"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "isolates the HTML terms display and sanitises executable markup",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Core has no equivalent public terms display API; do not synthesize a private implementation."
+            },
+            {
+              "sourceScenario": "isolates the plain and unsupported terms display variants",
+              "coreIds": [],
+              "status": "unmapped",
+              "note": "Core has no equivalent public terms display API; do not synthesize a private implementation."
+            },
+            {
+              "sourceScenario": "isolates the GOV.UK form-group wrapper contract",
+              "coreIds": [
+                "GOV.UK form-group wrapper exposes its group and described-by contract"
+              ],
+              "status": "mapped",
+              "note": "Direct rendered Core assertions cover the source behavior in a synthetic host; consumer wiring remains separate."
+            },
+            {
+              "sourceScenario": "exercises SearchWorkType directly rather than only through FindWorkType",
+              "coreIds": [
+                "SearchWorkType waits for the minimum term and prevents numeric input",
+                "work-type empty results recover to a new keyboard selection"
+              ],
+              "status": "partial",
+              "note": "Related public Core browser assertions cover only the named controls/states; omitted source sequences and fixture details remain a parity gap."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "remaining GOV.UK controls update their reactive form values through real browser input",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "parent radio and checkbox values remain intact while the whole form is disabled",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "standalone radios update the parent form value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "textarea instances have unique existing hint and error targets",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "disabled checkbox and radio values persist and controls remain editable after re-enabling",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/additional-coverage.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "radio group error descriptions follow the rendered error message state",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "fieldsets render plain and page-heading legends with their own projected content",
+            "feature": "gov-date",
+            "file": "tests/browser/gov-date/gov-date.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK table toggles first-cell row headers while preserving links and formatted dates",
+            "feature": "commonlib-primitives",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "identity bar translates the supplied name and disappears when the identity is cleared",
+            "feature": "commonlib-primitives",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "event-only navigation and configured actions use keyboard-operable buttons",
+            "feature": "hmcts-main-wrapper",
+            "file": "tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "event-only back and configured wrapper action count each pointer activation once",
+            "feature": "hmcts-main-wrapper",
+            "file": "tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination exposes first, middle and final ranges",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract display flags preserve multi-page navigation independently",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination reports the corrected page after its list shrinks",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "HMCTS contract pagination renders the records for the selected page",
+            "feature": "pagination",
+            "file": "tests/browser/pagination/pagination.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK input connects its label and hint and updates the reactive form",
+            "feature": "gov-input",
+            "file": "tests/browser/gov-input/gov-input.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK input associates an error and restores hint-only state",
+            "feature": "gov-input",
+            "file": "tests/browser/gov-input/gov-input.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK checkbox options preserve insertion order and remove only the unchecked value",
+            "feature": "gov-controls",
+            "file": "tests/browser/gov-controls/gov-controls.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection filters mixed case and adds the keyboard-selected service",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection adds a pointer-selected service and clears the search",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "service selection restores matching suggestions after a no-match search",
+            "feature": "filter-renderers",
+            "file": "tests/browser/service-selection/service-selection.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "manual international entry updates the form and switches country and postcode fields",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "blank postcode shows an error without issuing a lookup",
+            "feature": "address",
+            "file": "tests/browser/address/address.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK form-group wrapper exposes its group and described-by contract",
+            "feature": "ui-primitives",
+            "file": "tests/browser/primitives/primitives.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "SearchWorkType waits for the minimum term and prevents numeric input",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "work-type empty results recover to a new keyboard selection",
+            "feature": "task-lookups",
+            "file": "tests/browser/task-lookups/task-lookups.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "GOV.UK table translates its labels, formats date cells once and keeps row links",
+            "feature": "commonlib-primitives",
+            "file": "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/gov-textarea",
+        "@hmcts/rpx-xui-core-lib/ui/gov-checkboxes",
+        "@hmcts/rpx-xui-core-lib/ui/gov-radios",
+        "@hmcts/rpx-xui-core-lib/ui/gov-date",
+        "@hmcts/rpx-xui-core-lib/ui/gov-uk-table",
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-identity-bar",
+        "@hmcts/rpx-xui-core-lib/ui/hmcts-main-wrapper",
+        "@hmcts/rpx-xui-core-lib/ui/pagination",
+        "@hmcts/rpx-xui-core-lib/ui/gov-input",
+        "@hmcts/rpx-xui-core-lib/ui/find-service",
+        "@hmcts/rpx-xui-core-lib/ui/address",
+        "@hmcts/rpx-xui-core-lib/ui/form-group",
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type",
+        "@hmcts/rpx-xui-core-lib/ui/search-service"
+      ],
+      "disposition": "reuse",
+      "rationale": "17 of 19 pinned scenarios have at least partial Core browser counterparts; two terms display scenarios remain unmapped because Core exposes no equivalent public display API. Per-case statuses preserve partial assertion and sequence gaps. The gallery is synthetic; consumer wiring, adoption, release and human acceptance remain separate.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/primitives.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/extended-coverage.spec.ts",
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/remaining-component-contracts.spec.ts",
+        "tests/browser/gov-controls/gov-controls.spec.mjs",
+        "tests/browser/gov-date/gov-date.spec.mjs",
+        "tests/browser/commonlib-primitives/commonlib-primitives.spec.mjs",
+        "tests/browser/hmcts-main-wrapper/hmcts-main-wrapper.spec.mjs",
+        "tests/browser/pagination/pagination.spec.mjs",
+        "tests/browser/service-selection/service-selection.spec.mjs",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "Core UI/CommonLib maintainers and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The two terms display scenarios have no equivalent public Core display API and remain unmapped.",
+        "Several form, error, checkbox, identity, pagination and address scenarios have partial sequences or fixture differences; the precise residual is recorded per case.",
+        "The gallery is synthetic. Real consumer wiring, compatibility, adoption, release, owner review and human acceptance remain pending."
+      ]
+    },
+    {
+      "id": "node-oidc-disabled-source-case-crosswalk",
+      "family": "node",
+      "contract": "Cross-reference the 20 currently ungrouped disabled OIDC source cases to existing Core OIDC contracts while preserving their source-skipped state.",
+      "legacy": [
+        {
+          "path": "src/auth/oidc/models/openid.class.spec.ts",
+          "runner": "Jest --env node at Node Lib ebcdb88c8d8fdb819d035d1942d380ea0b647ec9; these selected cases are disabled xtest declarations (0 active, 20 skipped in this selection)",
+          "sourceSpecSha256": "26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7",
+          "caseInventory": {
+            "active": 0,
+            "skipped": 20
+          },
+          "scenarios": [
+            "OIDC authenticate when authenticated but session and client initialised",
+            "OIDC initialiseStrategy",
+            "test createNewStrategy",
+            "Should return an object from getClientFromIssuer()",
+            "makeAuthorization() Should make an authorisation string",
+            "urlFromToken ",
+            "getAuthorization",
+            "getEvents ",
+            "emitIfListenersExist with no listeners",
+            "emitIfListenersExist with listeners",
+            "configure with useRoutes",
+            "configure without useRoutes",
+            "getClient",
+            "getUrlFromOptions",
+            "getRequestBody",
+            "getUrlFromOptions without routeCredential",
+            "getRequestBody without routeCredential",
+            "generateToken",
+            "isRouteCredentialNeeded true",
+            "isRouteCredentialNeeded false"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "OIDC authenticate when authenticated but session and client initialised",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC authenticate accepts an authenticated passport session"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; the active Core authenticated-session assertion is a related counterpart, but the source case is not executed and its distinct setup/assertion scope is not proven equivalent."
+            },
+            {
+              "sourceScenario": "OIDC initialiseStrategy",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC initialiseStrategy"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "test createNewStrategy",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts test createNewStrategy"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "Should return an object from getClientFromIssuer()",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts Should return an object from getClientFromIssuer()"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "makeAuthorization() Should make an authorisation string",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts makeAuthorization() Should make an authorisation string"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "urlFromToken ",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts urlFromToken "
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "getAuthorization",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getAuthorization"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "getEvents ",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getEvents "
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "emitIfListenersExist with no listeners",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts emitIfListenersExist with no listeners"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "emitIfListenersExist with listeners",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts emitIfListenersExist with listeners"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "configure with useRoutes",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts configure with useRoutes"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "configure without useRoutes",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts configure without useRoutes"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "getClient",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getClient"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "getUrlFromOptions",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getUrlFromOptions"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "getRequestBody",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getRequestBody"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "getUrlFromOptions without routeCredential",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getUrlFromOptions without routeCredential"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "getRequestBody without routeCredential",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getRequestBody without routeCredential"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "generateToken",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts generateToken"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "isRouteCredentialNeeded true",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts isRouteCredentialNeeded true"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            },
+            {
+              "sourceScenario": "isRouteCredentialNeeded false",
+              "coreIds": [
+                "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts isRouteCredentialNeeded false"
+              ],
+              "status": "partial",
+              "note": "Disabled xtest at the pinned Node-lib revision; this links the existing active Core assertion by scenario intent only and does not claim the source test ran or establish assertion-level equivalence."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC authenticate accepts an authenticated passport session"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts OIDC initialiseStrategy"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts test createNewStrategy"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts Should return an object from getClientFromIssuer()"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts makeAuthorization() Should make an authorisation string"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts urlFromToken "
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getAuthorization"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getEvents "
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts emitIfListenersExist with no listeners"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts emitIfListenersExist with listeners"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts configure with useRoutes"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts configure without useRoutes"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getClient"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getUrlFromOptions"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getRequestBody"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getUrlFromOptions without routeCredential"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts getRequestBody without routeCredential"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts generateToken"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts isRouteCredentialNeeded true"
+        },
+        {
+          "lane": "nodeServerUnit",
+          "id": "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts isRouteCredentialNeeded false"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/node/server/auth"
+      ],
+      "disposition": "reference",
+      "rationale": "This is inventory and cross-reference evidence only. The 20 selected Node-lib declarations remain skipped at the pinned source revision. Existing Core assertions are already active and required; no duplicate tests or active source parity claim is introduced.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-node-lib/blob/ebcdb88c8d8fdb819d035d1942d380ea0b647ec9/src/auth/oidc/models/openid.class.spec.ts",
+        "projects/core-lib/node/server/auth/oidc/models/openid.class.spec.ts"
+      ],
+      "owner": {
+        "role": "Node library maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "All 20 selected upstream cases remain skipped as disabled xtest declarations at the pinned Node-lib revision; this crosswalk does not activate or execute them.",
+        "Each case points to an already active Core required assertion, but source-skipped cases are not evidence of executed Node-lib parity.",
+        "The source authenticate case has a distinct title and weaker/different assertions than the Core authenticated-session contract; it remains a partial conceptual mapping.",
+        "Several other cases have matching titles but this record does not establish assertion-by-assertion equivalence because the upstream declarations are disabled."
       ]
     }
   ]

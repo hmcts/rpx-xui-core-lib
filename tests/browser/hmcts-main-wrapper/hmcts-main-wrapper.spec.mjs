@@ -43,6 +43,20 @@ test('event-only navigation and configured actions use keyboard-operable buttons
   await expect(page.getByTestId('action-count')).toHaveText('1');
 });
 
+test('event-only back and configured wrapper action count each pointer activation once', async ({ page }) => {
+  await page.goto('/hmcts-main-wrapper');
+  const wrapper = page.locator('xuilib-hmcts-main-wrapper');
+  await page.getByRole('button', { name: 'Use event back action' }).click();
+  const back = wrapper.getByRole('button', { name: 'Back' });
+  await back.click();
+  await expect(page.getByTestId('back-count')).toHaveText('1');
+  const action = wrapper.getByRole('button', { name: 'Refresh' });
+  await action.click();
+  await expect(page.getByTestId('action-count')).toHaveText('1');
+  await action.click();
+  await expect(page.getByTestId('action-count')).toHaveText('2');
+});
+
 test('HMCTS main wrapper forwards summary errors and warning mode, and omits unset content accessibly', async ({ page }) => {
   await page.goto('/hmcts-main-wrapper');
   const wrapper = page.locator('xuilib-hmcts-main-wrapper');

@@ -27,7 +27,7 @@ describe('Query list migration contract', () => {
     { label: 'a followup', context: QueryCreateContext.FOLLOWUP, messageType: QueryCreateContext.FOLLOWUP },
   ])('writes the supported collection payload for $label and retains the historical staff marker', ({ context, messageType }) => {
     const isNew = context === QueryCreateContext.NEW_QUERY;
-    const user = { id: 'staff-user', name: 'Staff author', roles: ['caseworker-example'] };
+    const user: Record<string, unknown> = { id: 'staff-user', name: 'Staff author', roles: ['caseworker-example'] };
     const session = { getItem: (key: string) => key === 'userDetails' ? JSON.stringify(user) : null };
     const service = new QueryManagementService(...[{}, session] as unknown as ConstructorParameters<typeof QueryManagementService>);
     expect(service.isInternalUser()).toBe(true);
@@ -77,5 +77,13 @@ describe('Query list migration contract', () => {
       messageType,
       ...(isNew ? {} : { parentId: original.id, isClosed: context === QueryCreateContext.RESPOND ? 'Yes' : 'No' }),
     });
+
+    if (context === QueryCreateContext.RESPOND) {
+      Object.assign(user, { uid: 'response-author-id', name: undefined, forename: 'Response', surname: 'Author' });
+      const fallbackCollection = service.generateCaseQueriesCollectionData(form, context, original, original.id).caseQueries;
+      const fallbackMessage = fallbackCollection.caseMessages.at(-1)?.value;
+
+      expect(fallbackMessage).toMatchObject({ name: 'Response Author', createdBy: 'response-author-id' });
+    }
   });
 });
