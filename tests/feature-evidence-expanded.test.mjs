@@ -2251,7 +2251,7 @@ test('CommonLib form and invitation crosswalk covers source journeys and preserv
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
-test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger outcomes', () => {
+test('Toolkit CaseEdit maps hidden-field navigation and unresolved parent cases to Core outcomes', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts';
   const sourceSha256 = 'b262754321436961fc9acc171477aada9daa2865c5fe29a05a5711be29210763';
@@ -2261,8 +2261,17 @@ test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger
     'should navigate to next page when next is called and clear hidden collection form field',
     'should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true',
     'should navigate to previous page when previous is called and clear hidden complex form field',
-    'should navigate to previous page when previous is called and clear hidden collection form field'
+    'should navigate to previous page when previous is called and clear hidden collection form field',
+    'should navigate to next page when next is called and do not clear READONLY hidden field value',
+    'should navigate to next page when next is called and do not clear visible field',
+    'should navigate to previous page when previous is called and do not clear READONLY hidden field value',
+    'should navigate to previous page when previous is called and do not clear visible field',
+    'should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined',
+    'should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined',
+    'should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined',
+    'should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined'
   ];
+  const newlyMappedScenarios = sourceScenarios.slice(6);
   const group = ledger.groups.find(item => item.id === 'toolkit-case-edit-hidden-navigation-purge');
   const sourceRecord = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
 
@@ -2270,9 +2279,29 @@ test('Toolkit CaseEdit maps six hidden-page navigation cases to Core real-purger
   assert.deepEqual(sourceRecord?.caseInventory, { active: 63, skipped: 0 });
   assert.deepEqual(group?.legacy[0]?.caseInventory, { active: 63, skipped: 0 });
   assert.equal(group?.legacy[0]?.sourceSpecSha256, sourceSha256);
-  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios);
-  assert.equal(group?.core.length, sourceScenarios.length);
+  assert.deepEqual(group?.legacy[0]?.scenarios, sourceScenarios.slice(0, 6).concat(newlyMappedScenarios));
+  assert.equal(group?.core.length, 12);
   assert.ok(group?.core.every(contract => inventory.editorUnit.required.includes(contract.id)));
+  assert.deepEqual(group?.scenarioMappings.map(mapping => mapping.legacy), newlyMappedScenarios);
+  assert.ok(group?.scenarioMappings.every(mapping => mapping.status === 'mapped' && mapping.core.lane === 'editorUnit'));
+  assert.deepEqual(group?.scenarioMappings.slice(-4).map(mapping => [mapping.note, mapping.core.id]), [
+    [
+      'The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case.',
+      'CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next'
+    ],
+    [
+      'The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case.',
+      'CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next'
+    ],
+    [
+      'The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case.',
+      'CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back'
+    ],
+    [
+      'The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case.',
+      'CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back'
+    ]
+  ]);
   assert.ok(group?.gaps.includes('The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open.'));
 });
 
@@ -2648,6 +2677,48 @@ test('Toolkit CaseFileViewField source cases map individually to required Core c
   assert.ok(group.gaps.some(gap => /unknown-status coverage only exercises the generic fallback at 500/i.test(gap)));
   assert.equal(group.owner.acceptance, 'pending');
   assert.equal(group.consumerAcceptance, 'pending');
+});
+
+test('Toolkit case-file folder menu source assertions map to rendered Core overlay contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const expected = [
+    [
+      'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts',
+      'b8a50263f34d620116f1a17c810359909514581b3d06578cc3741c1985300495',
+      2,
+      ['should emit expandAll event when Expand All action is triggered', 'should emit collapseAll event when Collapse All action is triggered']
+    ],
+    [
+      'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts',
+      '96a17bf96eda766f0e07b492575970a1ff4febbab36ef38d907a9cfb57323706',
+      7,
+      [
+        'should create',
+        'should display title if it exists',
+        'should display all menuItems',
+        'should call actionFn and close on clicking one of the buttons',
+        'should set isOpen to false and emit isOpenChange false when calling closeOverlay',
+        'should toggle isOpen from false to true',
+        'should toggle isOpen from true to false'
+      ]
+    ]
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-file-view-folder-menu');
+  const sources = ledger.sources.toolkit.testFiles.filter(item => expected.some(([path]) => path === item.path));
+  const mappings = group?.scenarioMappings ?? [];
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(sources.length, expected.length);
+  assert.deepEqual(sources.map(item => [item.path, item.sourceSpecSha256, item.caseInventory.active, item.scenarios]),
+    expected.map(([path, hash, active, scenarios]) => [path, hash, active, scenarios]));
+  assert.ok(sources.every(item => item.disposition === 'mapped' && item.caseInventory.skipped === 0));
+  assert.deepEqual(group?.legacy.map(item => [item.path, item.sourceSpecSha256, item.caseInventory.active, item.scenarios]), expected);
+  assert.equal(mappings.length, 9);
+  assert.ok(mappings.every(item => item.status === 'mapped' && item.core.lane === 'editorUnit'));
+  assert.ok(group?.core.every(item => inventory.editorUnit.required.includes(item.id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.ok(group?.gaps.some(gap => /Manage Cases route|deployed accessibility acceptance/i.test(gap)));
 });
 
 test('Toolkit linked-cases inventory preserves pinned source counts and assertion-accurate Core mappings', () => {

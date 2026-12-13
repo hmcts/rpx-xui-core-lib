@@ -1,4 +1,4 @@
-import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { CaseEventTrigger, CaseField, FieldType, FieldsUtils, ShowCondition, WizardPage, WizardPageField } from '@hmcts/rpx-xui-core-lib/case/notifier';
@@ -611,4 +611,107 @@ describe('CaseEdit navigation with real hidden-field purging', () => {
   it('purges hidden Complex Collection fields while retaining row identity on Back', async () => {
     await navigateWithRealHiddenFieldPurger('previous', 'collection');
   });
+
+  it('preserves hidden READONLY and visible field values on Next', async () => {
+    await navigateWithReadonlyHiddenField('next');
+  });
+
+  it('preserves hidden READONLY and visible field values on Back', async () => {
+    await navigateWithReadonlyHiddenField('previous');
+  });
+
+  it('keeps retained Complex data when its parent FormGroup cannot be resolved on Next', async () => {
+    await navigateWithMissingRetainedParent('complex', 'next');
+  });
+
+  it('keeps retained Collection data when its parent FormArray cannot be resolved on Next', async () => {
+    await navigateWithMissingRetainedParent('collection', 'next');
+  });
+
+  it('keeps retained Complex data when its parent FormGroup cannot be resolved on Back', async () => {
+    await navigateWithMissingRetainedParent('complex', 'previous');
+  });
+
+  it('keeps retained Collection data when its parent FormArray cannot be resolved on Back', async () => {
+    await navigateWithMissingRetainedParent('collection', 'previous');
+  });
 });
+
+async function navigateWithReadonlyHiddenField(direction: NavigationDirection): Promise<void> {
+  const choice = caseField('Choice');
+  const hiddenReadonly = caseField('HiddenReadonly');
+  hiddenReadonly.display_context = 'READONLY';
+  hiddenReadonly.show_condition = 'Choice="Yes"';
+  const visible = caseField('Visible');
+  const fields = [choice, hiddenReadonly, visible];
+  const current = wizardPage('current', direction === 'next' ? 1 : 3, fields);
+  const adjacent = wizardPage(direction === 'next' ? 'next' : 'previous', direction === 'next' ? 3 : 1);
+  const wizard = new Wizard(direction === 'next' ? [current, adjacent] : [adjacent, current]);
+  const eventTrigger = Object.assign(new CaseEventTrigger(), { case_fields: fields, show_summary: true });
+  const form = new FormGroup({ data: new FormGroup({
+    Choice: new FormControl('No'), HiddenReadonly: new FormControl('server value'), Visible: new FormControl('visible value')
+  }) });
+  const route = {};
+  const navigate = vi.fn().mockResolvedValue(true);
+  const fieldsUtils = new FieldsUtils();
+  const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+    wizard, eventTrigger, form, fieldsUtils, fieldsPurger: new FieldsPurger(fieldsUtils),
+    registrarService: { reset: vi.fn() }, router: { url: '/cases/CASE-8/event/Update', navigate },
+    route, navigationOrigin: 'worklist', sessionStorageService: { getItem: vi.fn(() => 'saved-url'), setItem: vi.fn() }
+  }) as CaseEditComponent;
+
+  await component[direction]('current');
+
+  expect(form.getRawValue()).toEqual({ data: { Choice: 'No', HiddenReadonly: 'server value', Visible: 'visible value' } });
+  expect(navigate).toHaveBeenCalledExactlyOnceWith(
+    [direction === 'next' ? 'next' : 'previous'], { queryParams: { origin: 'worklist' }, relativeTo: route }
+  );
+}
+
+async function navigateWithMissingRetainedParent(shape: 'complex' | 'collection', direction: NavigationDirection): Promise<void> {
+  const choice = caseField('Choice');
+  const middleName = caseField('PersonMiddleName');
+  const field = caseField(shape === 'complex' ? 'PersonLastName' : 'PersonLastNameCollection', shape === 'complex' ? 'Complex' : 'Collection', true);
+  if (shape === 'complex') {
+    field.field_type.complex_fields = [middleName];
+  } else {
+    field.field_type.collection_field_type = Object.assign(new FieldType(), {
+      id: 'PersonName', type: 'Complex', complex_fields: [middleName]
+    });
+  }
+  const hidden = wizardPage('hidden', 2, [field], 'Choice="Yes"');
+  const current = wizardPage('current', direction === 'next' ? 1 : 3, [choice]);
+  const adjacent = wizardPage(direction === 'next' ? 'next' : 'previous', direction === 'next' ? 3 : 1);
+  const wizard = new Wizard(direction === 'next' ? [current, hidden, adjacent] : [adjacent, hidden, current]);
+  const eventTrigger = Object.assign(new CaseEventTrigger(), { case_fields: [choice, field], show_summary: true });
+  const wrongParentValue = shape === 'complex'
+    ? { PersonFamilyName: { PersonMiddleName: 'John' } }
+    : { AddressList: [{ id: 'row-1', value: { AddressLine1: 'Street' } }] };
+  const data = new FormGroup({ Choice: new FormControl('No') } as Record<string, AbstractControl>);
+  if (shape === 'complex') {
+    data.addControl('PersonFamilyName', new FormGroup({ PersonMiddleName: new FormControl('John') }));
+  } else {
+    data.addControl('AddressList', new FormArray([new FormGroup({
+      id: new FormControl('row-1'), value: new FormGroup({ AddressLine1: new FormControl('Street') })
+    })]));
+  }
+  const form = new FormGroup({ data });
+  const route = {};
+  const navigate = vi.fn().mockResolvedValue(true);
+  const fieldsUtils = new FieldsUtils();
+  const fieldsPurger = new FieldsPurger(fieldsUtils);
+  const deleteFieldValue = vi.spyOn(fieldsPurger, 'deleteFieldValue');
+  const component = Object.assign(Object.create(CaseEditComponent.prototype), {
+    wizard, eventTrigger, form, fieldsUtils, fieldsPurger, registrarService: { reset: vi.fn() },
+    router: { url: '/cases/CASE-8/event/Update', navigate }, route, navigationOrigin: 'worklist',
+    sessionStorageService: { getItem: vi.fn(() => 'saved-url'), setItem: vi.fn() }
+  }) as CaseEditComponent;
+
+  await component[direction]('current');
+
+  expect(deleteFieldValue).not.toHaveBeenCalled();
+  expect(form.getRawValue().data).toMatchObject(wrongParentValue);
+  expect(navigate).toHaveBeenCalledExactlyOnceWith(
+    [direction === 'next' ? 'next' : 'previous'], { queryParams: { origin: 'worklist' }, relativeTo: route }
+  );
+}

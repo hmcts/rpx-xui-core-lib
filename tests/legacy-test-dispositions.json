@@ -2338,8 +2338,14 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "Both active Expand All and Collapse All source cases map to required Core component contracts.",
+          "sourceSpecSha256": "b8a50263f34d620116f1a17c810359909514581b3d06578cc3741c1985300495",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "should emit expandAll event when Expand All action is triggered",
+            "should emit collapseAll event when Collapse All action is triggered"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder.component.spec.ts",
@@ -2347,8 +2353,19 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All seven active overlay-menu source cases map to required Core contracts covering rendering, selected action closure and open-state output.",
+          "sourceSpecSha256": "96a17bf96eda766f0e07b492575970a1ff4febbab36ef38d907a9cfb57323706",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "should create",
+            "should display title if it exists",
+            "should display all menuItems",
+            "should call actionFn and close on clicking one of the buttons",
+            "should set isOpen to false and emit isOpenChange false when calling closeOverlay",
+            "should toggle isOpen from false to true",
+            "should toggle isOpen from true to false"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/add-comments/add-comments.component.spec.ts",
@@ -21068,7 +21085,15 @@
             "should navigate to next page when next is called and clear hidden collection form field",
             "should navigate to previous page when previous is called and retain hidden simple form fields with retain_hidden_value = true",
             "should navigate to previous page when previous is called and clear hidden complex form field",
-            "should navigate to previous page when previous is called and clear hidden collection form field"
+            "should navigate to previous page when previous is called and clear hidden collection form field",
+            "should navigate to next page when next is called and do not clear READONLY hidden field value",
+            "should navigate to next page when next is called and do not clear visible field",
+            "should navigate to previous page when previous is called and do not clear READONLY hidden field value",
+            "should navigate to previous page when previous is called and do not clear visible field",
+            "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+            "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+            "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+            "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined"
           ]
         }
       ],
@@ -21096,13 +21121,37 @@
         {
           "lane": "editorUnit",
           "id": "CaseEdit navigation with real hidden-field purging purges hidden Complex Collection fields while retaining row identity on Back"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back"
         }
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "reuse",
-      "rationale": "The native Core contract invokes CaseEditComponent.next or previous with a real Wizard, FieldsUtils and FieldsPurger, then asserts the mutated FormGroup data and selected route. It cross-references only the six named source scenarios; this is method-level evidence, not a rendered Manage Cases journey.",
+      "rationale": "The native Core contract invokes CaseEditComponent.next or previous with a real Wizard, FieldsUtils and FieldsPurger, then asserts mutated form data and the selected route. It covers six retained-value scenarios, READONLY/visible preservation in both directions, and safe handling when Complex or Collection parents cannot be resolved. Other weak shape-only source cases remain unassessed; this is method-level evidence, not a rendered Manage Cases journey.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
         "tests/editor/case-edit-navigation.spec.ts",
@@ -21117,6 +21166,68 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "The pinned CaseEdit assertions outside the mapped behavior groups still need assessment. Consumer application integration, release and human acceptance remain open."
+      ],
+      "scenarioMappings": [
+        {
+          "legacy": "should navigate to next page when next is called and do not clear READONLY hidden field value",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to next page when next is called and do not clear visible field",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Next" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to previous page when previous is called and do not clear READONLY hidden field value",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should navigate to previous page when previous is called and do not clear visible field",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging preserves hidden READONLY and visible field values on Back" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Next" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case."
+        },
+        {
+          "legacy": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Next" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Next case."
+        },
+        {
+          "legacy": "should not delete sub-field value if the FormGroup for the parent Complex hidden field cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Complex data when its parent FormGroup cannot be resolved on Back" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case."
+        },
+        {
+          "legacy": "should not delete sub-field values if the FormArray for Complex hidden field parents collection cannot be determined",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/case-editor/case-edit/case-edit.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "CaseEdit navigation with real hidden-field purging keeps retained Collection data when its parent FormArray cannot be resolved on Back" },
+          "status": "mapped",
+          "note": "The pinned source repeats this title for its Next and Back cases; this mapping occurrence is the Back case."
+        }
       ]
     },
     {
@@ -39430,6 +39541,129 @@
       ],
       "gaps": [
         "Toolkit unknown-status coverage only exercises the generic fallback at 500; Core also tests 418 as additive behavior, not a source parity claim."
+      ]
+    },
+    {
+      "id": "toolkit-case-file-view-folder-menu",
+      "family": "toolkit",
+      "contract": "Case-file folder toggle and overlay menu preserve action labels, icons, visibility, selected action, and open-state events.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b8a50263f34d620116f1a17c810359909514581b3d06578cc3741c1985300495",
+          "caseInventory": { "active": 2, "skipped": 0 },
+          "scenarios": [
+            "should emit expandAll event when Expand All action is triggered",
+            "should emit collapseAll event when Collapse All action is triggered"
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "runner": "CCD Toolkit Angular/Jasmine at pinned source commit 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "96a17bf96eda766f0e07b492575970a1ff4febbab36ef38d907a9cfb57323706",
+          "caseInventory": { "active": 7, "skipped": 0 },
+          "scenarios": [
+            "should create",
+            "should display title if it exists",
+            "should display all menuItems",
+            "should call actionFn and close on clicking one of the buttons",
+            "should set isOpen to false and emit isOpenChange false when calling closeOverlay",
+            "should toggle isOpen from false to true",
+            "should toggle isOpen from true to false"
+          ]
+        }
+      ],
+      "core": [
+        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Expand All action" },
+        { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Collapse All action" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts creates the overlay menu component" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders the configured title" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders every menu action with icon and text" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated" },
+        { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated" }
+      ],
+      "entryPoints": ["@hmcts/rpx-xui-core-lib/case/file-view-read"],
+      "disposition": "reuse",
+      "rationale": "Core renders the public CaseFileViewOverlayMenuComponent through Angular TestBed and verifies the title, action labels, icon paths, selection closure and emitted open state; the folder-toggle contracts verify the two action outputs. Source actions are exercised against the same Core component exported from case/file-view-read.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+        "tests/editor/folder-menu-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": { "role": "CCD Toolkit File View maintainer and Core SDET", "acceptance": "pending", "reference": null },
+      "consumerAcceptance": "pending",
+      "scenarioMappings": [
+        {
+          "legacy": "should emit expandAll event when Expand All action is triggered",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Expand All action" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should emit collapseAll event when Collapse All action is triggered",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/case-file-view-folder/case-file-view-folder-toggle/case-file-view-folder-toggle.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file folder menu migration contracts emits only the selected Collapse All action" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should create",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts creates the overlay menu component" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display title if it exists",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders the configured title" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should display all menuItems",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts renders every menu action with icon and text" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should call actionFn and close on clicking one of the buttons",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts runs the selected action, closes and emits false" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should set isOpen to false and emit isOpenChange false when calling closeOverlay",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closeOverlay closes and emits false" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should toggle isOpen from false to true",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts opens from the closed state when the trigger is activated" },
+          "status": "mapped"
+        },
+        {
+          "legacy": "should toggle isOpen from true to false",
+          "sourcePath": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-file-view/components/shared/case-file-view-overlay-menu/case-file-view-overlay-menu.component.spec.ts",
+          "sourceCommit": "64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "core": { "lane": "editorUnit", "id": "Case-file overlay menu migration contracts closes from the open state when the trigger is activated" },
+          "status": "mapped"
+        }
+      ],
+      "gaps": [
+        "Toolkit and Core unit fixtures do not prove the Manage Cases route, production consuming configuration or deployed accessibility acceptance. Core's keyboard-navigation assertions are additional coverage, not claims of Toolkit source parity."
       ]
     },
     {
