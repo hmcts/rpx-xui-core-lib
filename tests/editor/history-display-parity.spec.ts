@@ -76,6 +76,9 @@ describe('Case history display migration contract', () => {
     const headers = Array.from(table.querySelectorAll('thead th')).map(cell => cell.textContent?.trim());
     const rows = Array.from(table.querySelectorAll('tbody tr')) as HTMLTableRowElement[];
     const eventLog = fixture.debugElement.query(By.directive(EventLogComponent)).componentInstance as EventLogComponent;
+    const eventLogTable = fixture.debugElement.query(By.directive(EventLogTableComponent)).componentInstance as EventLogTableComponent;
+    const selectedEvents: CaseViewEvent[] = [];
+    eventLogTable.onSelect.subscribe(event => selectedEvents.push(event));
     const select = vi.spyOn(eventLog, 'select');
 
     expect(headers).toEqual(['Event', 'Date', 'Author']);
@@ -103,6 +106,8 @@ describe('Case history display migration contract', () => {
     expect(rows[1].classList.contains('EventLogTable-Selected')).toBe(true);
     expect(eventLog.selected).toBe(historyEvents[1]);
     expect(select).toHaveBeenCalledExactlyOnceWith(historyEvents[1]);
+    expect(selectedEvents).toEqual([historyEvents[1]]);
+    expect(selectedEvents[0]).toBe(historyEvents[1]);
     const keyboardDetails = Array.from(fixture.nativeElement.querySelectorAll('table.EventLogDetails tbody tr')) as HTMLTableRowElement[];
     expect(keyboardDetails.slice(4).map(row => row.querySelector('td')?.textContent?.trim())).toEqual(['Owner changed', 'Assigned to the triage team']);
 
@@ -112,6 +117,8 @@ describe('Case history display migration contract', () => {
     expect(eventLog.selected).toBe(historyEvents[0]);
     expect(select).toHaveBeenCalledTimes(2);
     expect(select).toHaveBeenNthCalledWith(2, historyEvents[0]);
+    expect(selectedEvents).toEqual([historyEvents[1], historyEvents[0]]);
+    expect(selectedEvents[1]).toBe(historyEvents[0]);
 
     const detailRows = Array.from(fixture.nativeElement.querySelectorAll('table.EventLogDetails tbody tr')) as HTMLTableRowElement[];
     expect(detailRows).toHaveLength(6);

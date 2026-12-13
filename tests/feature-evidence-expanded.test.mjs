@@ -923,7 +923,6 @@ test('CommonLib reference-data browser journeys map to required rendered Core co
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const sourcePath = 'e2e/src/service-contract-b.spec.ts';
-  const sourceCommit = '880125eec3a561ba5e4938a4fed8a6077688fb0e';
   const sourceHash = '2d05e33f729a95753994ee591164cf9ae2494fbe60bc0b489fc0c501d73c2f66';
   const file = 'tests/browser/reference-data-contracts/reference-data-contracts.spec.mjs';
   const sourceScenarios = [
@@ -942,7 +941,7 @@ test('CommonLib reference-data browser journeys map to required rendered Core co
   ];
   const group = ledger.groups.find(item => item.id === 'common-service-contract-b-reference-data-cache');
   const source = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
-  assert.equal(ledger.sources.common.revision, sourceCommit);
+  assert.equal(ledger.sources.common.revision, 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e');
   assert.equal(source?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 10, skipped: 0 });
@@ -976,7 +975,6 @@ test('CommonLib task lookup scenarios map only public Core behavior and preserve
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const sourcePath = 'e2e/src/service-contract-b.spec.ts';
-  const sourceCommit = '880125eec3a561ba5e4938a4fed8a6077688fb0e';
   const sourceHash = '2d05e33f729a95753994ee591164cf9ae2494fbe60bc0b489fc0c501d73c2f66';
   const feature = 'commonlib-task-contracts';
   const file = 'tests/browser/common-task-contracts/common-task-contracts.spec.mjs';
@@ -994,7 +992,7 @@ test('CommonLib task lookup scenarios map only public Core behavior and preserve
   ];
   const group = ledger.groups.find(item => item.id === 'common-service-contract-b-task-lookups-and-interceptor');
   const source = ledger.sources.common.testFiles.find(item => item.path === sourcePath);
-  assert.equal(ledger.sources.common.revision, sourceCommit);
+  assert.equal(ledger.sources.common.revision, 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e');
   assert.equal(source?.disposition, 'partial');
   assert.equal(source?.sourceSpecSha256, sourceHash);
   assert.deepEqual(source?.caseInventory, { active: 10, skipped: 0 });
@@ -1046,7 +1044,7 @@ test('the pinned Node-lib test-file inventory is mapped or explicitly retired', 
   ]);
   const records = ledger.sources.node.testFiles;
   assert.ok(Array.isArray(records), 'Node source inventory must be recorded');
-  assert.equal(ledger.sources.node.revision, 'ebcdb88c8d8fdb819d035d1942d380ea0b647ec9');
+  assert.equal(ledger.sources.node.revision, '1e404174151e4c341f527a71d13b61c705cfe039');
   assert.deepEqual(records.map(record => record.path).sort(), expected.map(([path]) => path).sort());
 
   const nodeGroups = ledger.groups.filter(group => group.family === 'node');
@@ -1077,7 +1075,6 @@ test('Node OIDC disabled source cases remain skipped in the pinned crosswalk', (
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
   const sourcePath = 'src/auth/oidc/models/openid.class.spec.ts';
   const sourceHash = '26424394ca33298795f661f5d44a27fa96992cddbe5eb99eb506382d253163b7';
-  const sourceRevision = 'ebcdb88c8d8fdb819d035d1942d380ea0b647ec9';
   const scenarios = [
     'OIDC authenticate when authenticated but session and client initialised',
     'OIDC initialiseStrategy',
@@ -1105,7 +1102,7 @@ test('Node OIDC disabled source cases remain skipped in the pinned crosswalk', (
   const legacy = group?.legacy.find(item => item.path === sourcePath);
   const required = new Set(contracts.nodeServerUnit.required);
 
-  assert.equal(ledger.sources.node.revision, sourceRevision);
+  assert.equal(ledger.sources.node.revision, '1e404174151e4c341f527a71d13b61c705cfe039');
   assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], [sourceHash, { active: 20, skipped: 29 }, 'mapped']);
   assert.deepEqual([legacy?.sourceSpecSha256, legacy?.caseInventory], [sourceHash, { active: 0, skipped: 20 }]);
   assert.deepEqual(legacy?.scenarios, scenarios);
@@ -1448,9 +1445,9 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 43);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 79);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 4);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 17);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 106);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 3);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 14);
@@ -1553,28 +1550,49 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 52);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 51);
-  assert.equal(covered.filter(item => item.status === 'partial').length, 1);
+  assert.equal(covered.length, 47);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 47);
+  assert.equal(covered.filter(item => item.status === 'partial').length, 0);
   const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
   const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
   const skippedCachedTitle = selectFlagTypeCases.find(item => item.sourceScenario ===
     'should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently');
-  assert.equal(skippedCachedTitle?.status, 'partial');
-  assert.equal(skippedCachedTitle?.coreId,
-    'Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading');
+  assert.equal(skippedCachedTitle?.status, 'skipped');
+  assert.equal(skippedCachedTitle?.coreId, null);
+  const selectFlagTypeSkipped = selectFlagTypeCases.filter(item => item.status === 'skipped').map(item => item.sourceScenario).sort();
+  assert.deepEqual(selectFlagTypeSkipped, [
+    'should emit to parent with a list of values if a flag type that has a list of values is selected',
+    'should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently'
+  ].sort());
+  const workflowGroup = ledger.groups.find(item => item.id === 'toolkit-case-flag-workflow-parity');
+  const workflowSelect = workflowGroup.legacy.find(item => item.path === selectFlagTypeSpec);
+  assert.deepEqual([...workflowSelect.skippedScenarios].sort(), selectFlagTypeSkipped);
+  for (const nativeMapping of selectFlagTypeCases.filter(item => item.status !== 'skipped')) {
+    const workflowMapping = workflowSelect.caseMappings.find(item => nativeMapping.sourceScenario.includes(item.sourceScenario));
+    assert.equal(workflowMapping?.status, nativeMapping.status === 'unmapped' ? 'gap' : nativeMapping.status, nativeMapping.sourceScenario);
+    assert.deepEqual(workflowMapping?.coreIds, nativeMapping.coreId ? [nativeMapping.coreId] : [], nativeMapping.sourceScenario);
+  }
   const expectedRemainingSelectionMappings = [
-    ['should create component', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
     ['should call super next method when errorMessages length is 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
     ['should not call super next method when errorMessages length is not 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
-    ['should call super.previous when subJourneyIndex is less than or equal to 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
-    ['should not call super.previous when subJourneyIndex is greater than 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
     ['should set the flagTypes property correctly', 'Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup'],
     ['should set the cachedFlagType property correctly', 'Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page']
   ];
   for (const [sourceScenario, coreId] of expectedRemainingSelectionMappings) {
     const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
     assert.deepEqual([mapping?.status, mapping?.coreId], ['mapped', coreId], sourceScenario);
+  }
+  for (const sourceScenario of [
+    'should create component',
+    'should not display "Other" flag type if user is external',
+    'should fail validation if no flag type is selected',
+    'should fail validation if "Other" flag type selected and description not entered',
+    'should call super.previous when subJourneyIndex is less than or equal to 0',
+    'should not call super.previous when subJourneyIndex is greater than 0',
+    'should handle previous flag type selection correctly when path > 1'
+  ]) {
+    const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
+    assert.deepEqual([mapping?.status, mapping?.coreId], ['unmapped', null], sourceScenario);
   }
   const expectedSelectionMappings = [
     ['should set selected flag type if radio button selected for "Other"', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
@@ -1583,7 +1601,8 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     ['should retrieve the list of party-level flag types if selected flags location is of type "Party"', 'Case flag selection parity resolves party flag types using the case-type service code'],
     ['should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh', 'Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen'],
     ['should set flag selection title using the stored English value for a flag name if none is available in Welsh', 'Case flag writer rendered journey falls back to the English flag title when Welsh text is missing'],
-    ['should not change flag selection title if the user changes flag type selection but does not click "Next"', 'Case flag writer rendered journey keeps the flag selection title unchanged until Next']
+    ['should not change flag selection title if the user changes flag type selection but does not click "Next"', 'Case flag writer rendered journey keeps the flag selection title unchanged until Next'],
+    ['should handle previous flag type selection correctly when path == 1', 'Case flag type selection contracts restores a saved child after navigating back to the parent flag type']
   ];
   for (const [sourceScenario, coreId] of expectedSelectionMappings) {
     const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
@@ -1613,9 +1632,14 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 76);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 68);
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 1);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 0);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 7);
+  const skippedInventory = group.legacy.flatMap(source => source.skippedScenarios.map(sourceScenario => `${source.path}\n${sourceScenario}`)).sort();
+  const skippedCrosswalk = group.sourceCaseCrosswalk.filter(item => item.status === 'skipped')
+    .map(item => `${item.sourceSpec}\n${item.sourceScenario}`).sort();
+  assert.equal(skippedCrosswalk.length, 3);
+  assert.deepEqual(skippedCrosswalk, skippedInventory);
   const pvpSource = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts';
   const pvpMappings = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === pvpSource);
   for (const [scenario, coreId] of [
@@ -1812,6 +1836,149 @@ test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts a
     assert.ok(group?.core.length, `${id}: Core evidence links`);
     assert.ok(group?.gaps.length, `${id}: scope limitations remain explicit`);
   }
+});
+
+test('Toolkit field display pipe crosswalk maps every active source scenario to a required Core contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const suites = [
+    {
+      role: 'FieldLabelPipe',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/field-label.pipe.spec.ts',
+      hash: 'a509b3cd279053aa6f140b830683b5f3377b7e15d2447010187a2b9078f83627',
+      scenarios: [
+        'should return empty string for null values',
+        'should return empty string for undefined label',
+        'should return label for undefined display_context',
+        'should add OPTIONAL label if display_context field is OPTIONAL',
+        'should return label if display_context field is NOT OPTIONAL',
+        'should return translated label for non-translated field',
+        'should return original label for already translated field',
+        'should handle null display_context gracefully',
+        'should handle empty display_context gracefully',
+        'should handle undefined display_context gracefully'
+      ]
+    },
+    {
+      role: 'IsCompoundPipe',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-compound.pipe.spec.ts',
+      hash: '96e5de2c5a58412b28b5261d46a6f30642bef6206fbe1beaec9aa4ec584ccfb0',
+      scenarios: [
+        'should identify null field as NOT compound',
+        'should identify undefined field_type as NOT compound',
+        'should identify undefined field_type.type as NOT compound',
+        'should identify Text field as NOT compound',
+        'should identify Complex field as compound',
+        'should identify Label fields as compound',
+        'should identify AddressGlobal fields as compound',
+        'should identify Complex fields and CaseLink id as NOT compound',
+        'should identify Complex fields and JudicialUser as NOT compound'
+      ]
+    },
+    {
+      role: 'EnumDisplayDescriptionPipe',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/generic/enum-display-description/enum-display-description.pipe.spec.ts',
+      hash: '7d9104845edb85c57ee2d5e00c0d2cd9a043da343ad2c6cb90bf2e3e1d6defd9',
+      scenarios: ['create an instance', 'should transform enum to array of descriptions']
+    }
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-field-display-pipes-parity');
+  const coreIds = suites.flatMap(suite => suite.scenarios.map(scenario =>
+    `Toolkit field display pipe parity ${suite.role} ${scenario}`
+  ));
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  for (const suite of suites) {
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === suite.path);
+    const legacy = group?.legacy.find(item => item.path === suite.path);
+    assert.equal(source?.disposition, 'mapped');
+    assert.equal(source?.sourceSpecSha256, suite.hash);
+    assert.deepEqual(source?.caseInventory, { active: suite.scenarios.length, skipped: 0 });
+    assert.deepEqual(source?.scenarios, suite.scenarios);
+    assert.equal(legacy?.sourceSpecSha256, suite.hash);
+    assert.deepEqual(legacy?.caseInventory, { active: suite.scenarios.length, skipped: 0 });
+    assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), suite.scenarios);
+    assert.ok(legacy?.caseMappings.every(item => item.status === 'mapped' && item.coreIds.length === 1));
+  }
+  assert.deepEqual(group?.core.map(item => item.id), coreIds);
+  assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit field display pipes');
+  assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit CaseLink reader crosswalk maps all four pinned source scenarios to Core component contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-link/read-case-link-field.component.spec.ts';
+  const sourceHash = '4cc746867d565e15179c2a707c3b409931a08715588fe430a1efed75bed6701e';
+  const scenarios = [
+    'render provided reference as link',
+    'render undefined value as empty string',
+    'render null value as empty string',
+    'should register readonly case field value with form group'
+  ];
+  const coreIds = scenarios.map(scenario => `Toolkit ReadCaseLinkFieldComponent parity ${scenario}`);
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-read-case-link-parity');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 4, skipped: 0 });
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.ok(legacy?.caseMappings.every((item, index) => item.status === 'mapped' && item.coreIds.length === 1 && item.coreIds[0] === coreIds[index]));
+  assert.deepEqual(group?.core.map(item => item.id), coreIds);
+  assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit CaseLink reader');
+  assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit Date reader crosswalk maps all five pinned source scenarios to Core component contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/date/read-date-field.component.spec.ts';
+  const sourceHash = '0e1e19da5c7991646a335d14a2a0edb09aae9c0561079d699a024d7b347e6c66';
+  const scenarios = [
+    "should render output with date pipe formatting",
+    "should render empty string value as empty string",
+    "should render undefined value as empty string",
+    "should render null value as empty string",
+    "should register readonly case field value with form group"
+  ];
+  const coreIds = scenarios.map(scenario => `Toolkit ReadDateFieldComponent parity ${scenario}`);
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-read-date-field-parity');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.disposition, 'mapped');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(source?.scenarios, scenarios);
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(legacy?.caseInventory, { active: 5, skipped: 0 });
+  assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
+  assert.ok(legacy?.caseMappings.every((item, index) => item.status === 'mapped' && item.coreIds.length === 1 && item.coreIds[0] === coreIds[index]));
+  assert.deepEqual(group?.core.map(item => item.id), coreIds);
+  assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit Date reader');
+  assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
 
 test('Toolkit CasesService and CaseNotifier inventories pin every source title, skip and direct Core mapping', () => {
@@ -2362,11 +2529,17 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
       assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 22, partial: 3, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 23, partial: 2, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
-  assert.ok(group.gaps.some(gap => /selection output payload/.test(gap)));
-  assert.ok(group.gaps.some(gap => /object identity/.test(gap)));
+  assert.ok(group.gaps.every(gap => !/selection output payload|object identity/.test(gap)));
+  const tableSource = group.legacy.find(source => source.path.endsWith('/event-log-table.component.spec.ts'));
+  const selectedOutput = tableSource.caseMappings.find(mapping => mapping.sourceScenario === 'should fire onSelect event when another row is clicked');
+  const selectedContract = 'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection';
+  assert.equal(selectedOutput?.status, 'mapped');
+  assert.deepEqual(selectedOutput?.coreIds, [selectedContract]);
+  assert.ok(readFileSync(new URL('./editor/history-display-parity.spec.ts', import.meta.url), 'utf8').includes('selectedEvents[0]).toBe(historyEvents[1]'));
+  assert.ok(readFileSync(new URL('./editor/history-display-parity.spec.ts', import.meta.url), 'utf8').includes('selectedEvents[1]).toBe(historyEvents[0]'));
   assert.ok(group.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.sourceScenario === 'should emit event if hyperlink clicked').every(mapping => mapping.status === 'mapped'));
 });
 
@@ -3477,6 +3650,23 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   assert.deepEqual(legacy?.skippedScenarios, disabled);
   assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
   assert.equal(legacy?.caseMappings.length, 20);
+  const utilityMappings = [
+    [scenarios[9], 'mapped', 'Query management utility migration contract rejects empty objects and non-object values as non-empty query collections'],
+    [scenarios[10], 'mapped', 'Query management utility migration contract rejects empty objects and non-object values as non-empty query collections'],
+    [scenarios[11], 'mapped', 'Query management utility migration contract rejects empty objects and non-object values as non-empty query collections'],
+    [scenarios[12], 'mapped', 'Query management utility migration contract prefers uid over id when both user identifiers are present'],
+    [scenarios[13], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
+    [scenarios[5], 'mapped', 'Query management utility migration contract uses the forename and surname when display name is missing'],
+    [scenarios[4], 'mapped', 'Query management utility migration contract falls back to id when uid is missing and display name is unavailable'],
+  ];
+  for (const [scenario, status, coreId] of utilityMappings) {
+    const mapping = legacy?.caseMappings.find(item => item.sourceScenario === scenario);
+    assert.equal(mapping?.status, status, scenario);
+    assert.ok(mapping?.coreIds.includes(coreId), `${scenario}: direct utility contract`);
+    assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === coreId), `${scenario}: registered Core evidence`);
+  }
+  assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[7])?.status === 'partial',
+    'mislabeled non-empty extraction fixture remains partial');
   for (const item of legacy?.caseMappings ?? []) {
     assert.ok(['mapped', 'partial', 'gap'].includes(item.status), item.sourceScenario);
     assert.ok(Array.isArray(item.coreIds) && Array.isArray(item.coreDrivers), item.sourceScenario);
@@ -3500,8 +3690,49 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === respondCloseFalseId), 'RESPOND close-false assertion is in the crosswalk');
   assert.ok(legacy?.caseMappings.find(item => item.sourceScenario === scenarios[19])?.status === 'gap',
     'unsupported messageType remains an explicit gap');
-  assert.ok(group?.gaps.some(gap => /UID preference.*follow-up name fallback.*response name fallback is asserted/i.test(gap)));
-  assert.ok(group?.gaps.some(gap => /test names do not match.*Complex\/null fixtures/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /fallback when both uid and id are absent.*follow-up name fallback.*invalid messageType/i.test(gap)));
+  assert.ok(group?.gaps.some(gap => /source Complex\/non-empty-object and Collection-type fixture mismatches/i.test(gap)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit QueryCheckYourAnswers rendered and form cases map to required Core contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const group = ledger.groups.find(item => item.id === 'toolkit-query-check-your-answers-parity');
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const feature = mapping.features.find(item => item.feature === 'Query qualification');
+  const renderedSpec = readFileSync(new URL('./editor/query-check-your-answers-rendered.spec.ts', import.meta.url), 'utf8');
+  const respondId = 'QueryCheckYourAnswers rendered migration contracts renders the RESPOND heading and submitted-query, response, attachment and close rows';
+  const followupId = 'QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows';
+  const validityId = 'QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled';
+  const expected = [
+    ['should display correct columns for respond to a query', respondId],
+    ['should display correct columns for following up a query', followupId],
+    ['should be invalid when form controls are empty', validityId],
+    ['should be valid when form controls are filled', validityId]
+  ];
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.disposition, 'partial');
+  assert.equal(source?.sourceSpecSha256, '0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621');
+  assert.deepEqual(source?.caseInventory, { active: 31, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, source?.sourceSpecSha256);
+  assert.deepEqual(legacy?.caseInventory, { active: 31, skipped: 0 });
+  for (const [scenario, id] of expected) {
+    const item = legacy?.caseMappings.find(candidate => candidate.sourceScenario === scenario);
+    assert.equal(item?.status, 'mapped', scenario);
+    assert.deepEqual(item?.coreIds, [id], scenario);
+    assert.ok(inventory.editorUnit.required.includes(id), `${scenario}: required Core contract`);
+    assert.ok(group?.core.some(core => core.lane === 'editorUnit' && core.id === id), `${scenario}: crosswalk Core contract`);
+    assert.ok(feature?.contracts.editorUnit.includes(id), `${scenario}: feature attribution`);
+  }
+  assert.equal((renderedSpec.match(/root\.querySelector\('\.govuk-caption-l'\)\)\.toBeNull\(\)/g) ?? []).length, 2,
+    'RESPOND and FOLLOWUP contracts both assert the source caption absence');
+  assert.equal(legacy?.caseMappings.find(item => item.sourceScenario === 'should display correct columns for raise a query')?.status, 'partial');
+  assert.ok(group?.gaps.some(gap => /NEW_QUERY summary columns/.test(gap)));
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -3552,4 +3783,129 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   assert.equal(group?.consumerAcceptance, 'pending');
   assert.match(group?.gaps.join(' '), /Six read-boundary source scenarios remain partial/);
   assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
+});
+
+test('Toolkit Case Flag location crosswalk records rendered party and case-level radio selection parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-location/select-flag-location.component.spec.ts';
+  const sourceHash = '29704cf4e095687b0861f5cf58224b8483db65e3e4a30eb03c40bc0d7e5fc6e1';
+  const sourceScenario = 'should display a radio button for each party (no duplicates) and one for case level';
+  const coreId = 'Case flag location rendered contracts renders one radio per party group plus the case-level option and selects the corresponding source entry';
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-workflow-parity');
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const mapping = legacy?.caseMappings.find(item => item.sourceScenario === sourceScenario);
+  const featureContracts = featureMap.features.flatMap(feature => feature.contracts?.editorUnit ?? []);
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 9, skipped: 0 });
+  assert.deepEqual(legacy?.caseInventory, { active: 9, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(mapping, {
+    sourceScenario,
+    coreIds: [
+      'Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group',
+      coreId
+    ],
+    status: 'mapped',
+    note: 'Core verifies the source component\'s party-group deduplication and case-level option, renders the three labelled radio controls, and clicks each control to verify the exact selected source entry.'
+  });
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(inventory.editorUnit.required.includes(coreId));
+  assert.ok(featureContracts.includes(coreId));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit DocumentUrlPipe maps four unique behaviors and records its duplicate source case', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-document-url-pipe-formatting-crosswalk');
+  const ids = [
+    'Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint',
+    'Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint',
+    'Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Document Management origin',
+    'Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin',
+  ];
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a', { active: 5, skipped: 0 }, 'partial']);
+  assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => item.status), ['mapped', 'mapped', 'partial', 'mapped', 'mapped']);
+  assert.match(group?.legacy[0]?.caseMappings[2]?.note ?? '', /duplicate HRS rewrite assertion/i);
+  assert.deepEqual(group?.core.map(item => item.id), ids);
+  assert.ok(ids.every(id => contracts.editorUnit.required.includes(id)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('CommonLib accessibility demo assesses only the three cookie-choice scenarios', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const path = 'e2e/accessibility/demo.spec.ts';
+  const source = ledger.sources.common.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'commonlib-accessibility-cookie-choice-crosswalk');
+  const expected = [
+    ['cookies — choice banner', 'cookie consent banner has a translated accessible name and a working details link'],
+    ['cookies — accept persisted after reload', 'accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent'],
+    ['cookies — reject persisted after reload', 'rejecting analytics consent persists false and does not enable Dynatrace'],
+  ];
+  assert.equal(ledger.sources.common.revision, 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e');
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083', { active: 15, skipped: 0 }, 'partial']);
+  assert.deepEqual(group?.legacy[0]?.caseMappings.map(item => [item.sourceScenario, item.coreIds[0], item.status]), expected.map(([scenario, id]) => [scenario, id, 'partial']));
+  assert.ok(group?.legacy[0]?.caseMappings.every(item => /Axe\/WAVE\/screen-reader/i.test(item.note)));
+  assert.deepEqual(group?.gaps?.filter(gap => /remaining 12/i.test(gap)).length, 1);
+  assert.ok(group?.core.every(item => contracts.browser.required.some(required => required.projectName === item.id.projectName && required.title === item.id.title && required.file === item.id.file)));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('CommonLib and Node source revisions record reviewed workflow-only deltas', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  for (const [family, revision] of [['common', 'eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e'], ['node', '1e404174151e4c341f527a71d13b61c705cfe039']]) {
+    const source = ledger.sources[family];
+    assert.equal(source.revision, revision);
+    assert.deepEqual(source.reviewedChanges[0].files, ['.github/workflows/codex-review.yml']);
+    assert.match(source.reviewedChanges[0].assessment, /workflow-only.*no library behavior changes/i);
+    assert.match(source.reviewedChanges[0].assessment, /pull_request_target.*permissions.*secret/i);
+  }
+  assert.deepEqual(Object.keys(ledger.sources).sort(), ['common', 'node', 'toolkit', 'translation']);
+});
+
+
+test('Toolkit DateTimePicker source cases map rendered date-time, seconds and valid focusOut contracts', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const path = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts';
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+  const group = ledger.groups.find(item => item.id === 'toolkit-datetime-picker-rendered-parity');
+  const mappings = group?.legacy[0]?.caseMappings ?? [];
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const renderedId = 'DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control';
+  const focusOutId = 'DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value';
+  const spec = readFileSync(new URL('./editor/datetime-picker-rendered-parity.spec.ts', import.meta.url), 'utf8');
+  assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.disposition], ['25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50', { active: 18, skipped: 2 }, 'partial']);
+  assert.deepEqual([mappings[1].status, mappings[5].status, mappings[7].status, mappings[8].status, mappings[9].status, mappings[12].status],
+    ['mapped', 'mapped', 'mapped', 'mapped', 'mapped', 'mapped']);
+  assert.ok([1, 5, 7, 8, 9, 12].every(index => mappings[index].coreIds.includes(renderedId)));
+  assert.equal(mappings[16].status, 'mapped');
+  assert.deepEqual(mappings[16].coreIds, [focusOutId]);
+  assert.equal(mappings[17].status, 'partial');
+  assert.deepEqual(mappings[17].coreIds, []);
+  assert.equal(mappings.filter(item => item.status === 'gap').length, 10);
+  assert.equal(mappings.filter(item => item.status === 'skipped').length, 2);
+  assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === renderedId));
+  assert.ok(group.core.some(item => item.lane === 'editorUnit' && item.id === focusOutId));
+  assert.ok(contracts.editorUnit.required.includes(renderedId));
+  assert.ok(contracts.editorUnit.required.includes(focusOutId));
+  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(renderedId));
+  assert.ok(mapping.features.find(item => item.feature === 'Toolkit date-time field')?.contracts.editorUnit.includes(focusOutId));
+  assert.match(spec, /input\[formControlName="second"\]/);
+  assert.match(spec, /button\[aria-label="expand_less icon"\]/);
+  assert.match(spec, /debounces form value changes by 300 ms/);
+  assert.match(group?.rationale ?? '', /Monday-first weekday labels, date and seconds selection.*valid focusOut/i);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
