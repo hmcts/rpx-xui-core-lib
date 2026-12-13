@@ -3691,8 +3691,25 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/field-label.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All active source scenarios have direct Core editor-unit contract mappings in toolkit-field-display-pipes-parity.",
+          "sourceSpecSha256": "a509b3cd279053aa6f140b830683b5f3377b7e15d2447010187a2b9078f83627",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return empty string for null values",
+            "should return empty string for undefined label",
+            "should return label for undefined display_context",
+            "should add OPTIONAL label if display_context field is OPTIONAL",
+            "should return label if display_context field is NOT OPTIONAL",
+            "should return translated label for non-translated field",
+            "should return original label for already translated field",
+            "should handle null display_context gracefully",
+            "should handle empty display_context gracefully",
+            "should handle undefined display_context gracefully"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/first-error.pipe.spec.ts",
@@ -3706,8 +3723,24 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-compound.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All active source scenarios have direct Core editor-unit contract mappings in toolkit-field-display-pipes-parity.",
+          "sourceSpecSha256": "96e5de2c5a58412b28b5261d46a6f30642bef6206fbe1beaec9aa4ec584ccfb0",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should identify null field as NOT compound",
+            "should identify undefined field_type as NOT compound",
+            "should identify undefined field_type.type as NOT compound",
+            "should identify Text field as NOT compound",
+            "should identify Complex field as compound",
+            "should identify Label fields as compound",
+            "should identify AddressGlobal fields as compound",
+            "should identify Complex fields and CaseLink id as NOT compound",
+            "should identify Complex fields and JudicialUser as NOT compound"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-mandatory.pipe.spec.ts",
@@ -3986,8 +4019,17 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/generic/enum-display-description/enum-display-description.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All active source scenarios have direct Core editor-unit contract mappings in toolkit-field-display-pipes-parity.",
+          "sourceSpecSha256": "7d9104845edb85c57ee2d5e00c0d2cd9a043da343ad2c6cb90bf2e3e1d6defd9",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "create an instance",
+            "should transform enum to array of descriptions"
+          ]
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/link-cases-from-reason-code/ccd-link-cases-from-reason-code.pipe.spec.ts",
@@ -47370,6 +47412,330 @@
         "The pinned text-field blur case retains surrounding spaces in the Toolkit form value; Core trims both the rendered and submitted value under its existing required contract.",
         "Six read-boundary source scenarios remain partial as identified in their case mappings.",
         "Consumer application adoption, package release and human acceptance remain separate gates."
+      ]
+    },
+    {
+      "id": "toolkit-field-display-pipes-parity",
+      "family": "toolkit",
+      "contract": "Toolkit field label translation, compound field classification, and enum description utilities preserve their active source test contracts.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/field-label.pipe.spec.ts",
+          "runner": "Jasmine TestBed unit spec at pinned Toolkit revision",
+          "sourceSpecSha256": "a509b3cd279053aa6f140b830683b5f3377b7e15d2447010187a2b9078f83627",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return empty string for null values",
+            "should return empty string for undefined label",
+            "should return label for undefined display_context",
+            "should add OPTIONAL label if display_context field is OPTIONAL",
+            "should return label if display_context field is NOT OPTIONAL",
+            "should return translated label for non-translated field",
+            "should return original label for already translated field",
+            "should handle null display_context gracefully",
+            "should handle empty display_context gracefully",
+            "should handle undefined display_context gracefully"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return empty string for null values",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should return empty string for null values"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return empty string for undefined label",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should return empty string for undefined label"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return label for undefined display_context",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should return label for undefined display_context"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should add OPTIONAL label if display_context field is OPTIONAL",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should add OPTIONAL label if display_context field is OPTIONAL"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return label if display_context field is NOT OPTIONAL",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should return label if display_context field is NOT OPTIONAL"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return translated label for non-translated field",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should return translated label for non-translated field"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return original label for already translated field",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should return original label for already translated field"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should handle null display_context gracefully",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should handle null display_context gracefully"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should handle empty display_context gracefully",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should handle empty display_context gracefully"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should handle undefined display_context gracefully",
+              "coreIds": [
+                "Toolkit field display pipe parity FieldLabelPipe should handle undefined display_context gracefully"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-compound.pipe.spec.ts",
+          "runner": "Jasmine TestBed unit spec at pinned Toolkit revision",
+          "sourceSpecSha256": "96e5de2c5a58412b28b5261d46a6f30642bef6206fbe1beaec9aa4ec584ccfb0",
+          "caseInventory": {
+            "active": 9,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should identify null field as NOT compound",
+            "should identify undefined field_type as NOT compound",
+            "should identify undefined field_type.type as NOT compound",
+            "should identify Text field as NOT compound",
+            "should identify Complex field as compound",
+            "should identify Label fields as compound",
+            "should identify AddressGlobal fields as compound",
+            "should identify Complex fields and CaseLink id as NOT compound",
+            "should identify Complex fields and JudicialUser as NOT compound"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should identify null field as NOT compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify null field as NOT compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify undefined field_type as NOT compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify undefined field_type as NOT compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify undefined field_type.type as NOT compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify undefined field_type.type as NOT compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify Text field as NOT compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify Text field as NOT compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify Complex field as compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify Complex field as compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify Label fields as compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify Label fields as compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify AddressGlobal fields as compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify AddressGlobal fields as compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify Complex fields and CaseLink id as NOT compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify Complex fields and CaseLink id as NOT compound"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should identify Complex fields and JudicialUser as NOT compound",
+              "coreIds": [
+                "Toolkit field display pipe parity IsCompoundPipe should identify Complex fields and JudicialUser as NOT compound"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/generic/enum-display-description/enum-display-description.pipe.spec.ts",
+          "runner": "Jasmine TestBed unit spec at pinned Toolkit revision",
+          "sourceSpecSha256": "7d9104845edb85c57ee2d5e00c0d2cd9a043da343ad2c6cb90bf2e3e1d6defd9",
+          "caseInventory": {
+            "active": 2,
+            "skipped": 0
+          },
+          "scenarios": [
+            "create an instance",
+            "should transform enum to array of descriptions"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "create an instance",
+              "coreIds": [
+                "Toolkit field display pipe parity EnumDisplayDescriptionPipe create an instance"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should transform enum to array of descriptions",
+              "coreIds": [
+                "Toolkit field display pipe parity EnumDisplayDescriptionPipe should transform enum to array of descriptions"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should return empty string for null values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should return empty string for undefined label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should return label for undefined display_context"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should add OPTIONAL label if display_context field is OPTIONAL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should return label if display_context field is NOT OPTIONAL"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should return translated label for non-translated field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should return original label for already translated field"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should handle null display_context gracefully"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should handle empty display_context gracefully"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity FieldLabelPipe should handle undefined display_context gracefully"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify null field as NOT compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify undefined field_type as NOT compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify undefined field_type.type as NOT compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify Text field as NOT compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify Complex field as compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify Label fields as compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify AddressGlobal fields as compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify Complex fields and CaseLink id as NOT compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity IsCompoundPipe should identify Complex fields and JudicialUser as NOT compound"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity EnumDisplayDescriptionPipe create an instance"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Toolkit field display pipe parity EnumDisplayDescriptionPipe should transform enum to array of descriptions"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source",
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core already contains these production utilities; required editor-unit tests now map each active Toolkit scenario directly. The compound-positive contract also exercises the remaining supported Core compound types.",
+      "evidence": [
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/field-label.pipe.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-compound.pipe.spec.ts",
+        "projects/ccd-case-ui-toolkit/src/lib/shared/pipes/generic/enum-display-description/enum-display-description.pipe.spec.ts",
+        "tests/editor/toolkit-field-display-pipes-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json",
+        "test-results/editor/vitest.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Synthetic Core unit tests do not replace consumer application integration, package release approval, or owner acceptance."
       ]
     }
   ]

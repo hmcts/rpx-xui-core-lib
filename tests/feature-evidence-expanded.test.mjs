@@ -1814,6 +1814,78 @@ test('Toolkit HTTP and notifier crosswalks retain exact pinned source receipts a
   }
 });
 
+test('Toolkit field display pipe crosswalk maps every active source scenario to a required Core contract', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const requiredSpecs = JSON.parse(readFileSync(new URL('./editor/required-specs.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const suites = [
+    {
+      role: 'FieldLabelPipe',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/field-label.pipe.spec.ts',
+      hash: 'a509b3cd279053aa6f140b830683b5f3377b7e15d2447010187a2b9078f83627',
+      scenarios: [
+        'should return empty string for null values',
+        'should return empty string for undefined label',
+        'should return label for undefined display_context',
+        'should add OPTIONAL label if display_context field is OPTIONAL',
+        'should return label if display_context field is NOT OPTIONAL',
+        'should return translated label for non-translated field',
+        'should return original label for already translated field',
+        'should handle null display_context gracefully',
+        'should handle empty display_context gracefully',
+        'should handle undefined display_context gracefully'
+      ]
+    },
+    {
+      role: 'IsCompoundPipe',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/is-compound.pipe.spec.ts',
+      hash: '96e5de2c5a58412b28b5261d46a6f30642bef6206fbe1beaec9aa4ec584ccfb0',
+      scenarios: [
+        'should identify null field as NOT compound',
+        'should identify undefined field_type as NOT compound',
+        'should identify undefined field_type.type as NOT compound',
+        'should identify Text field as NOT compound',
+        'should identify Complex field as compound',
+        'should identify Label fields as compound',
+        'should identify AddressGlobal fields as compound',
+        'should identify Complex fields and CaseLink id as NOT compound',
+        'should identify Complex fields and JudicialUser as NOT compound'
+      ]
+    },
+    {
+      role: 'EnumDisplayDescriptionPipe',
+      path: 'projects/ccd-case-ui-toolkit/src/lib/shared/pipes/generic/enum-display-description/enum-display-description.pipe.spec.ts',
+      hash: '7d9104845edb85c57ee2d5e00c0d2cd9a043da343ad2c6cb90bf2e3e1d6defd9',
+      scenarios: ['create an instance', 'should transform enum to array of descriptions']
+    }
+  ];
+  const group = ledger.groups.find(item => item.id === 'toolkit-field-display-pipes-parity');
+  const coreIds = suites.flatMap(suite => suite.scenarios.map(scenario =>
+    `Toolkit field display pipe parity ${suite.role} ${scenario}`
+  ));
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  for (const suite of suites) {
+    const source = ledger.sources.toolkit.testFiles.find(item => item.path === suite.path);
+    const legacy = group?.legacy.find(item => item.path === suite.path);
+    assert.equal(source?.disposition, 'mapped');
+    assert.equal(source?.sourceSpecSha256, suite.hash);
+    assert.deepEqual(source?.caseInventory, { active: suite.scenarios.length, skipped: 0 });
+    assert.deepEqual(source?.scenarios, suite.scenarios);
+    assert.equal(legacy?.sourceSpecSha256, suite.hash);
+    assert.deepEqual(legacy?.caseInventory, { active: suite.scenarios.length, skipped: 0 });
+    assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), suite.scenarios);
+    assert.ok(legacy?.caseMappings.every(item => item.status === 'mapped' && item.coreIds.length === 1));
+  }
+  assert.deepEqual(group?.core.map(item => item.id), coreIds);
+  assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
+  const feature = featureMap.features.find(item => item.feature === 'Toolkit field display pipes');
+  assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
 test('Toolkit CasesService and CaseNotifier inventories pin every source title, skip and direct Core mapping', () => {
   const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
   const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
