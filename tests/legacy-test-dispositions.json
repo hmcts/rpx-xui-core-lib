@@ -25573,15 +25573,17 @@
             },
             {
               "sourceScenario": "should set selected flag type if radio button selected for \"Other\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should set selected flag type if radio button selected but not for \"Other\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should not display \"Other\" flag type if user is external",
@@ -25591,33 +25593,38 @@
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds and a parent flag type is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; location-selection event coverage does not establish flag-type parent emission."
+              "coreIds": [
+                "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds and a non-parent flag type is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should emit \"flag comments optional\" event to parent if comments for the selected flag type are optional",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should not emit \"flag comments optional\" event to parent if an intermediate (non-child) flag type is selected",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should not emit \"flag comments optional\" event to parent if comments for the selected flag type are mandatory",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should fail validation if no flag type is selected",
@@ -25627,9 +25634,10 @@
             },
             {
               "sourceScenario": "should fail if a flag type with children is selected and then no option is selected on next screen",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag type selection contracts distinguishes a missing external support type from a missing child option"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should fail validation if \"Other\" flag type selected and description not entered",
@@ -25639,15 +25647,17 @@
             },
             {
               "sourceScenario": "should fail validation if \"Other\" flag type selected and description entered is more than 80 characters",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should load the list of child flag types and reset current selection if selected flag type is a parent",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract loads children for a selected parent and emits its current subjourney state"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified HMCTS Service ID",
@@ -25659,9 +25669,10 @@
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified case type ID",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity resolves party flag types using the case-type service code"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should retrieve the list of flag types for the specified jurisdiction if lookup by case type ID failed",
@@ -25673,9 +25684,10 @@
             },
             {
               "sourceScenario": "should retrieve the list of party-level flag types if selected flags location is of type \"Party\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity resolves party flag types using the case-type service code"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should retrieve the list of case-level flag types if selected flags location is of type \"Case\"",
@@ -25703,27 +25715,31 @@
             },
             {
               "sourceScenario": "should subscribe to the valueChanges of flagTypeControlName control",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should set flag selection title using the stored English value for a flag name if none is available in Welsh",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer rendered journey falls back to the English flag title when Welsh text is missing"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should not change flag selection title if the user changes flag type selection but does not click \"Next\"",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer rendered journey keeps the flag selection title unchanged until Next"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should change flag selection title if the user has previously selected a flag type and changes the page language",
@@ -25735,45 +25751,52 @@
             },
             {
               "sourceScenario": "should not display flag visibility checkbox for support request (external user)",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should not display flag visibility checkbox for case-level flag",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should display flag visibility checkbox for party-level flag if Case Flags v2.1 is enabled",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should not display flag visibility checkbox for party-level flag if Case Flags v2.1 is not enabled",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should set the correct FormControl value when the flag visibility checkbox is checked",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should call super next method when errorMessages length is 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should not call super next method when errorMessages length is not 0",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should call super.previous when subJourneyIndex is less than or equal to 0",
@@ -25795,21 +25818,24 @@
             },
             {
               "sourceScenario": "should handle previous flag type selection correctly when path == 1",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag type selection contracts restores a saved child after navigating back to the parent flag type"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should set the flagTypes property correctly",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
+              ],
+              "status": "mapped"
             },
             {
               "sourceScenario": "should set the cachedFlagType property correctly",
-              "coreIds": [],
-              "status": "gap",
-              "note": "No exact Core assertion mapping is recorded yet; adjacent workflow coverage is not counted as this scenario."
+              "coreIds": [
+                "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
+              ],
+              "status": "mapped"
             }
           ]
         },
@@ -26109,6 +26135,58 @@
         {
           "lane": "editorUnit",
           "id": "Case flag writer migration contract restores cached form controls only for the same selection and advances a valid journey"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity emits parent state and optional-comment decisions for eligible selected flags"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts distinguishes a missing external support type from a missing child option"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract loads children for a selected parent and emits its current subjourney state"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag selection parity resolves party flag types using the case-type service code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey falls back to the English flag title when Welsh text is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer rendered journey keeps the flag selection title unchanged until Next"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag type selection contracts restores a saved child after navigating back to the parent flag type"
         }
       ],
       "entryPoints": [
@@ -30885,8 +30963,8 @@
               "coreIds": [
                 "Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection"
               ],
-              "status": "partial",
-              "note": "The public path observes the result of pointer selection but does not directly assert the table output payload."
+              "status": "mapped",
+              "note": "The required Core rendered contract subscribes to EventLogTableComponent.onSelect and verifies each clicked row emits the same CaseViewEvent reference."
             },
             {
               "sourceScenario": "should set aria-label attribute for non selected row date column",
@@ -31098,7 +31176,6 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The EventLogTable selection output payload and direct selected-event object identity are not asserted; tests verify rendered selection outcomes instead.",
         "The internal historyDetails subscriber-count assertions are not reproduced.",
         "Real application identity, provider wiring, deployed consumer behavior, release acceptance and owner review remain pending."
       ]
@@ -32203,7 +32280,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "SelectFlagType: every active pinned source case has a direct Core contract mapping. Two source cases are skipped in Toolkit and remain recorded as skipped; the partial cached-title Core case is only analogous evidence. Service/provider and consumer acceptance remain external.",
+        "SelectFlagType: 31 of 39 active pinned source cases map directly to Core contracts, one is partial, and seven remain unmapped; two Toolkit xit cases are skipped. Service/provider and consumer acceptance remain external.",
         "SearchLanguageInterpreter: rendered Core contracts verify bilingual autocomplete options and fallback, disabled no-results options, the three-character panel threshold, locale-selected page titles with missing-translation fallbacks, no-selection and manual-entry errors, and clearing manual values. Remaining gaps cover sign-language-specific title/hint. The one disabled title/hint source case remains skipped.",
         "Core unit evidence does not establish consuming-app module/provider identity, reference-data service wiring, route-level flag journey, translations, live CCD persistence or owner acceptance."
       ],
@@ -32211,8 +32288,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should create component",
-          "status": "mapped",
-          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+          "status": "unmapped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32229,8 +32306,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not display \"Other\" flag type if user is external",
-          "status": "mapped",
-          "coreId": "Case flag selection parity filters Other and enforces party visibility checkbox rules"
+          "status": "unmapped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32265,8 +32342,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should fail validation if no flag type is selected",
-          "status": "mapped",
-          "coreId": "Case flag writer migration contract emits the flag-type validation contract when no flag type is selected"
+          "status": "unmapped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32277,8 +32354,8 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should fail validation if \"Other\" flag type selected and description not entered",
-          "status": "mapped",
-          "coreId": "Case flag writer migration contract requires a description for Other and rejects descriptions longer than the public limit"
+          "status": "unmapped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32296,7 +32373,7 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should retrieve the list of flag types for the specified HMCTS Service ID",
           "status": "mapped",
-          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+          "coreId": "Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32308,7 +32385,7 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should retrieve the list of flag types for the specified jurisdiction if lookup by case type ID failed",
           "status": "mapped",
-          "coreId": "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request"
+          "coreId": "Case flag location and reference-data contracts falls back from case-type lookup failure to the jurisdiction service code"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32320,19 +32397,19 @@
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should retrieve the list of case-level flag types if selected flags location is of type \"Case\"",
           "status": "mapped",
-          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+          "coreId": "Case flag location and reference-data contracts requests case-level flag types for the selected case collection"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should set an error condition if an error occurs retrieving the list of flag types",
           "status": "mapped",
-          "coreId": "Case flag writer migration contract falls back to service-name lookup and reports a failed flag reference-data request"
+          "coreId": "Case flag location and reference-data contracts emits the reference-data error and blocks type selection when flag types cannot be loaded"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should unsubscribe from any Observables when the component is destroyed",
-          "status": "mapped",
-          "coreId": "Case flag writer migration contract initializes flag lookup, clears dependent controls and releases lookup subscriptions"
+          "status": "partial",
+          "coreId": "Case flag location and reference-data contracts releases lookup and form-change subscriptions when the type component is destroyed"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32410,26 +32487,26 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should call super.previous when subJourneyIndex is less than or equal to 0",
-          "status": "mapped",
-          "coreId": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+          "status": "unmapped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should not call super.previous when subJourneyIndex is greater than 0",
-          "status": "mapped",
-          "coreId": "Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary"
+          "status": "unmapped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should handle previous flag type selection correctly when path > 1",
-          "status": "mapped",
-          "coreId": "Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page"
+          "status": "unmapped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should handle previous flag type selection correctly when path == 1",
           "status": "mapped",
-          "coreId": "Case flag writer migration contract handles the back button for the start page and the flag-type subjourney boundary"
+          "coreId": "Case flag type selection contracts restores a saved child after navigating back to the parent flag type"
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
@@ -32446,8 +32523,14 @@
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
           "sourceScenario": "should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently",
-          "status": "partial",
-          "coreId": "Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading"
+          "status": "skipped",
+          "coreId": null
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts",
+          "sourceScenario": "should emit to parent with a list of values if a flag type that has a list of values is selected",
+          "status": "skipped",
+          "coreId": null
         },
         {
           "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
@@ -32670,6 +32753,12 @@
           "sourceScenario": "should detect active PF0021 in details not wrapped in value objects in hasActivePvpFlagInCaseFields",
           "status": "mapped",
           "coreId": "Case flag priority migration contract finds direct flags fields and excludes flag launchers and empty fields"
+        },
+        {
+          "sourceSpec": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/search-language-interpreter/search-language-interpreter.component.spec.ts",
+          "sourceScenario": "should show the correct page title and hint text depending on whether the flag type is sign language or not",
+          "status": "skipped",
+          "coreId": null
         }
       ]
     },

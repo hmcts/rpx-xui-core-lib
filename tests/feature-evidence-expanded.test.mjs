@@ -1445,8 +1445,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   }
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 43);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 80);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 17);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 106);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 3);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
@@ -1550,28 +1550,49 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
   ];
   const covered = group.sourceCaseCrosswalk.filter(item => expectedContracts.includes(item.coreId));
   assert.deepEqual(group.core.filter(item => expectedContracts.includes(item.id)).map(item => item.id), expectedContracts);
-  assert.equal(covered.length, 52);
-  assert.equal(covered.filter(item => item.status === 'mapped').length, 51);
-  assert.equal(covered.filter(item => item.status === 'partial').length, 1);
+  assert.equal(covered.length, 47);
+  assert.equal(covered.filter(item => item.status === 'mapped').length, 47);
+  assert.equal(covered.filter(item => item.status === 'partial').length, 0);
   const selectFlagTypeSpec = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-type/select-flag-type.component.spec.ts';
   const selectFlagTypeCases = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === selectFlagTypeSpec);
   const skippedCachedTitle = selectFlagTypeCases.find(item => item.sourceScenario ===
     'should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently');
-  assert.equal(skippedCachedTitle?.status, 'partial');
-  assert.equal(skippedCachedTitle?.coreId,
-    'Case flag writer rendered journey uses each previously selected nested flag as the localized next-step heading');
+  assert.equal(skippedCachedTitle?.status, 'skipped');
+  assert.equal(skippedCachedTitle?.coreId, null);
+  const selectFlagTypeSkipped = selectFlagTypeCases.filter(item => item.status === 'skipped').map(item => item.sourceScenario).sort();
+  assert.deepEqual(selectFlagTypeSkipped, [
+    'should emit to parent with a list of values if a flag type that has a list of values is selected',
+    'should cache selected flag type from the FormControl on every onNext() call and display its name as title subsequently'
+  ].sort());
+  const workflowGroup = ledger.groups.find(item => item.id === 'toolkit-case-flag-workflow-parity');
+  const workflowSelect = workflowGroup.legacy.find(item => item.path === selectFlagTypeSpec);
+  assert.deepEqual([...workflowSelect.skippedScenarios].sort(), selectFlagTypeSkipped);
+  for (const nativeMapping of selectFlagTypeCases.filter(item => item.status !== 'skipped')) {
+    const workflowMapping = workflowSelect.caseMappings.find(item => nativeMapping.sourceScenario.includes(item.sourceScenario));
+    assert.equal(workflowMapping?.status, nativeMapping.status === 'unmapped' ? 'gap' : nativeMapping.status, nativeMapping.sourceScenario);
+    assert.deepEqual(workflowMapping?.coreIds, nativeMapping.coreId ? [nativeMapping.coreId] : [], nativeMapping.sourceScenario);
+  }
   const expectedRemainingSelectionMappings = [
-    ['should create component', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
     ['should call super next method when errorMessages length is 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
     ['should not call super next method when errorMessages length is not 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
-    ['should call super.previous when subJourneyIndex is less than or equal to 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
-    ['should not call super.previous when subJourneyIndex is greater than 0', 'Case flag type selection contracts delegates valid and invalid Next and returns to the parent page only at the root selection boundary'],
     ['should set the flagTypes property correctly', 'Case flag location and reference-data contracts uses an explicit HMCTS service ID for party flags and skips the service lookup'],
     ['should set the cachedFlagType property correctly', 'Case flag writer migration contract restores a nested selected flag path when returning to the earlier wizard page']
   ];
   for (const [sourceScenario, coreId] of expectedRemainingSelectionMappings) {
     const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
     assert.deepEqual([mapping?.status, mapping?.coreId], ['mapped', coreId], sourceScenario);
+  }
+  for (const sourceScenario of [
+    'should create component',
+    'should not display "Other" flag type if user is external',
+    'should fail validation if no flag type is selected',
+    'should fail validation if "Other" flag type selected and description not entered',
+    'should call super.previous when subJourneyIndex is less than or equal to 0',
+    'should not call super.previous when subJourneyIndex is greater than 0',
+    'should handle previous flag type selection correctly when path > 1'
+  ]) {
+    const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
+    assert.deepEqual([mapping?.status, mapping?.coreId], ['unmapped', null], sourceScenario);
   }
   const expectedSelectionMappings = [
     ['should set selected flag type if radio button selected for "Other"', 'Case flag selection parity filters Other and enforces party visibility checkbox rules'],
@@ -1580,7 +1601,8 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     ['should retrieve the list of party-level flag types if selected flags location is of type "Party"', 'Case flag selection parity resolves party flag types using the case-type service code'],
     ['should set flag selection title using the stored Welsh value for a flag name if the selected language is Welsh', 'Case flag writer rendered journey renders the stored Welsh flag title when Welsh is selected before the flag is chosen'],
     ['should set flag selection title using the stored English value for a flag name if none is available in Welsh', 'Case flag writer rendered journey falls back to the English flag title when Welsh text is missing'],
-    ['should not change flag selection title if the user changes flag type selection but does not click "Next"', 'Case flag writer rendered journey keeps the flag selection title unchanged until Next']
+    ['should not change flag selection title if the user changes flag type selection but does not click "Next"', 'Case flag writer rendered journey keeps the flag selection title unchanged until Next'],
+    ['should handle previous flag type selection correctly when path == 1', 'Case flag type selection contracts restores a saved child after navigating back to the parent flag type']
   ];
   for (const [sourceScenario, coreId] of expectedSelectionMappings) {
     const mapping = selectFlagTypeCases.find(item => item.sourceScenario === sourceScenario);
@@ -1610,9 +1632,14 @@ test('Toolkit case-flag selection and interpreter parity registers only directly
     interpreterCases[index].coreId === 'Case flag interpreter parity renders manual entry errors at 81 characters and clears them at the limit or when hidden'));
   assert.ok(interpreterCases.slice(20, 23).every(item => item.status === 'mapped' &&
     item.coreId === 'Case flag interpreter parity validates before advancing and rejects simultaneous reference and manual entries'));
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 76);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'mapped').length, 68);
   assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'partial').length, 1);
-  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 0);
+  assert.equal(group.sourceCaseCrosswalk.filter(item => item.status === 'unmapped').length, 7);
+  const skippedInventory = group.legacy.flatMap(source => source.skippedScenarios.map(sourceScenario => `${source.path}\n${sourceScenario}`)).sort();
+  const skippedCrosswalk = group.sourceCaseCrosswalk.filter(item => item.status === 'skipped')
+    .map(item => `${item.sourceSpec}\n${item.sourceScenario}`).sort();
+  assert.equal(skippedCrosswalk.length, 3);
+  assert.deepEqual(skippedCrosswalk, skippedInventory);
   const pvpSource = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/utils/case-flag-priority.utils.spec.ts';
   const pvpMappings = group.sourceCaseCrosswalk.filter(item => item.sourceSpec === pvpSource);
   for (const [scenario, coreId] of [
@@ -2502,11 +2529,17 @@ test('Toolkit case history display maps the pinned event-log assertions with exp
       assert.ok(mapping.coreIds.every(id => linked.has(id) && registered.has(id)), mapping.sourceScenario);
     }
   }
-  assert.deepEqual(counts, { mapped: 22, partial: 3, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 23, partial: 2, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
   assert.ok(group.gaps.some(gap => /subscriber-count/.test(gap)));
-  assert.ok(group.gaps.some(gap => /selection output payload/.test(gap)));
-  assert.ok(group.gaps.some(gap => /object identity/.test(gap)));
+  assert.ok(group.gaps.every(gap => !/selection output payload|object identity/.test(gap)));
+  const tableSource = group.legacy.find(source => source.path.endsWith('/event-log-table.component.spec.ts'));
+  const selectedOutput = tableSource.caseMappings.find(mapping => mapping.sourceScenario === 'should fire onSelect event when another row is clicked');
+  const selectedContract = 'Case history display migration contract renders the event list and updates the visible details after pointer and keyboard selection';
+  assert.equal(selectedOutput?.status, 'mapped');
+  assert.deepEqual(selectedOutput?.coreIds, [selectedContract]);
+  assert.ok(readFileSync(new URL('./editor/history-display-parity.spec.ts', import.meta.url), 'utf8').includes('selectedEvents[0]).toBe(historyEvents[1]'));
+  assert.ok(readFileSync(new URL('./editor/history-display-parity.spec.ts', import.meta.url), 'utf8').includes('selectedEvents[1]).toBe(historyEvents[0]'));
   assert.ok(group.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.sourceScenario === 'should emit event if hyperlink clicked').every(mapping => mapping.status === 'mapped'));
 });
 
