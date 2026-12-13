@@ -8,7 +8,7 @@
   "sources": {
     "common": {
       "repository": "https://github.com/hmcts/rpx-xui-common-lib",
-      "revision": "880125eec3a561ba5e4938a4fed8a6077688fb0e",
+      "revision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
       "testFiles": [
         {
           "path": "e2e/accessibility/accessibility-shell.spec.ts",
@@ -18,7 +18,7 @@
         {
           "path": "e2e/accessibility/demo.spec.ts",
           "disposition": "partial",
-          "rationale": "Two UserSelect scenarios have a Core browser cross-reference.",
+          "rationale": "Three cookie-choice scenarios are cross-referenced to existing Core cookie-banner contracts. Core evidence does not reproduce the source full-page Axe/WAVE/screen-reader checks; the remaining 12 scenarios are unassessed.",
           "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
           "caseInventory": {
             "active": 15,
@@ -933,6 +933,15 @@
           "path": "src/app/app.component.spec.ts",
           "disposition": "unassessed",
           "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+        }
+      ],
+      "reviewedChanges": [
+        {
+          "revision": "eb3300b6ea5f8a120ca3b72ba5d00cb8593b0d5e",
+          "files": [
+            ".github/workflows/codex-review.yml"
+          ],
+          "assessment": "Workflow-only upstream delta; no library behavior changes. pull_request_target, permissions, and secret handling require separate security ownership review."
         }
       ]
     },
@@ -2890,13 +2899,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Seven pinned source scenarios map to required rendered Core DateTime assertions for initial value, toggle-open overlay, date selection, Monday-first headings, seconds selection and valid focusOut. Remaining cases and the weak duplicate empty-focusOut assertion remain partial or gaps; two xit scenarios stay skipped.",
+          "sourceSpecSha256": "25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 2
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "partial",
+          "rationale": "Four unique source behaviors map to existing required Core formatting contracts; the second identical HRS rewrite case is explicitly recorded as duplicate. No additional runtime contract is needed.",
+          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/file-upload-progress.guard.spec.ts",
@@ -3448,7 +3467,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
           "disposition": "partial",
-          "rationale": "All 31 active assertions are mapped; Core has direct submission, task, error, collection-resolution and identity tests, but response/follow-up summary columns and source form-validity assertions remain partial.",
+          "rationale": "All 31 active assertions are cross-referenced. Core now has same-context rendered RESPOND/FOLLOWUP summary checks and required-name/body form-validity checks; new-query summary parity and several field-resolution assertions remain partial.",
           "sourceSpecSha256": "0037d42b7d106915c2ad6b6a0a294773846128fd771e69b265a1285580e4b621",
           "caseInventory": {
             "active": 31,
@@ -4392,7 +4411,7 @@
     },
     "node": {
       "repository": "https://github.com/hmcts/rpx-xui-node-lib",
-      "revision": "ebcdb88c8d8fdb819d035d1942d380ea0b647ec9",
+      "revision": "1e404174151e4c341f527a71d13b61c705cfe039",
       "testFiles": [
         {
           "path": "src/auth/models/strategy.class.spec.ts",
@@ -4549,6 +4568,15 @@
             "active": 19,
             "skipped": 0
           }
+        }
+      ],
+      "reviewedChanges": [
+        {
+          "revision": "1e404174151e4c341f527a71d13b61c705cfe039",
+          "files": [
+            ".github/workflows/codex-review.yml"
+          ],
+          "assessment": "Workflow-only upstream delta; no library behavior changes. pull_request_target, permissions, and secret handling require separate security ownership review."
         }
       ]
     }
@@ -33062,7 +33090,7 @@
               ],
               "coreDrivers": [],
               "status": "partial",
-              "note": "Core checks the new-query collection payload, but its fixture uses id/name rather than the source uid/name identity path."
+              "note": "Core checks the new-query payload and the required utility contract directly verifies the source uid/name identity path."
             },
             {
               "sourceScenario": "should return case message data for respond or followup query",
@@ -33086,7 +33114,8 @@
             {
               "sourceScenario": "should fallback to \"id\" if uid is not present",
               "coreIds": [
-                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
+                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
+                "Query management utility migration contract falls back to id when uid is missing and display name is unavailable"
               ],
               "coreDrivers": [],
               "status": "mapped",
@@ -33095,11 +33124,12 @@
             {
               "sourceScenario": "should fallback to forename + surname if name is not provided",
               "coreIds": [
-                "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+                "Query-management service boundary coverage uses the forename and surname when a new user has no display name",
+                "Query management utility migration contract uses the forename and surname when display name is missing"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core checks forename/surname fallback on new-query creation, but the source case also asserts createdBy from a uid."
+              "status": "mapped",
+              "note": "The required Core utility contract checks forename/surname name fallback while asserting createdBy from a uid."
             },
             {
               "sourceScenario": "should return value for Complex type field when id matches caseLevelCaseFieldId",
@@ -33113,11 +33143,12 @@
             {
               "sourceScenario": "should return value for Complex type field when value is a non-empty object",
               "coreIds": [
-                "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
+                "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object",
+                "Query management utility migration contract extracts only a populated editable case-level Complex query collection"
               ],
               "coreDrivers": [],
               "status": "partial",
-              "note": "The source title says non-empty object but its fixture supplies null; Core exercises a null collection value, not a non-empty value in this case."
+              "note": "The pinned source fixture is null despite its title; the added required Core contract verifies the supported populated editable case-level value and its empty, null and readonly boundaries."
             },
             {
               "sourceScenario": "should return null for Collection type field",
@@ -33129,46 +33160,52 @@
             {
               "sourceScenario": "should return true for non-empty object",
               "coreIds": [
-                "Query-management service boundary coverage extracts the selected collection and its existing message data"
+                "Query-management service boundary coverage extracts the selected collection and its existing message data",
+                "Query management utility migration contract rejects empty objects and non-object values as non-empty query collections"
               ],
               "coreDrivers": [],
               "status": "mapped",
-              "note": "The Core selected-collection test proves a non-empty collection value is accepted."
+              "note": "The required Core utility contract directly verifies that a populated object passes the non-empty-object predicate."
             },
             {
               "sourceScenario": "should return false for empty object",
-              "coreIds": [],
+              "coreIds": [
+                "Query management utility migration contract rejects empty objects and non-object values as non-empty query collections"
+              ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "No required Core assertion checks an empty object through the utility extraction guard."
+              "status": "mapped",
+              "note": "The required Core utility contract directly checks that an empty object is rejected by the non-empty-object guard."
             },
             {
               "sourceScenario": "should return false for non-object types",
               "coreIds": [
-                "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
+                "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object",
+                "Query management utility migration contract rejects empty objects and non-object values as non-empty query collections"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core covers a null field value only; undefined, string, number and empty-array predicate inputs remain unproven."
+              "status": "mapped",
+              "note": "The required Core utility contract checks null, undefined, string, number and empty-array inputs against the non-empty-object guard."
             },
             {
               "sourceScenario": "should use uid and name if available",
               "coreIds": [
-                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
+                "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
+                "Query management utility migration contract prefers uid over id when both user identifiers are present"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core checks new-query identity with id/name but does not prove that uid takes precedence when both uid and id are present."
+              "status": "mapped",
+              "note": "The required Core utility contract checks that uid takes precedence over id when both identifiers are present."
             },
             {
               "sourceScenario": "should fallback to id and forename + surname",
               "coreIds": [
                 "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker",
-                "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
+                "Query-management service boundary coverage uses the forename and surname when a new user has no display name",
+                "Query management utility migration contract falls back to id when uid is missing and display name is unavailable"
               ],
               "coreDrivers": [],
-              "status": "partial",
-              "note": "Core separately covers id/name payload and forename/surname name fallback, but not the combined id-plus-name fallback input."
+              "status": "mapped",
+              "note": "The required Core utility contract checks the combined id fallback and forename/surname name input."
             },
             {
               "sourceScenario": "should set isClosed to Yes when closeQuery is true",
@@ -33228,7 +33265,27 @@
       "core": [
         {
           "lane": "editorUnit",
-          "id": "Query list item migration contract resolves latest nested submission, last author and staff status"
+          "id": "Query attachment migration contract preserves document links and filename in the CCD collection format"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract does not construct a query list when the event response is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract resolves follow-up ownership by the selected message and returns null for unknown messages"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query confirmation migration contract resolves response ownership through its parent and warns when no child matches"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes"
         },
         {
           "lane": "editorUnit",
@@ -33236,7 +33293,7 @@
         },
         {
           "lane": "editorUnit",
-          "id": "Query list item migration contract derives closed, responded and awaiting states from the thread before legacy indexes"
+          "id": "Query list item migration contract resolves latest nested submission, last author and staff status"
         },
         {
           "lane": "editorUnit",
@@ -33272,11 +33329,55 @@
         },
         {
           "lane": "editorUnit",
-          "id": "QueryListComponent rendered contracts renders only parent queries with their visible values and emits the selected query"
+          "id": "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
         },
         {
           "lane": "editorUnit",
-          "id": "QueryListComponent rendered contracts sorts subject, submission and response dates, and submitter through rendered headers in both directions"
+          "id": "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract extracts only a populated editable case-level Complex query collection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract falls back to id when uid is missing and display name is unavailable"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract prefers uid over id when both user identifiers are present"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract rejects empty objects and non-object values as non-empty query collections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query management utility migration contract uses the forename and surname when display name is missing"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query qualification keeps independent qualification module selections"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage extracts the selected collection and its existing message data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
         },
         {
           "lane": "editorUnit",
@@ -33284,11 +33385,19 @@
         },
         {
           "lane": "editorUnit",
+          "id": "QueryListComponent rendered contracts renders only parent queries with their visible values and emits the selected query"
+        },
+        {
+          "lane": "editorUnit",
           "id": "QueryListComponent rendered contracts replaces rendered query rows when the collection input changes"
         },
         {
           "lane": "editorUnit",
-          "id": "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups"
+          "id": "QueryListComponent rendered contracts sorts subject, submission and response dates, and submitter through rendered headers in both directions"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
         },
         {
           "lane": "editorUnit",
@@ -33300,63 +33409,11 @@
         },
         {
           "lane": "editorUnit",
+          "id": "ReadQueryManagementFieldComponent migrated contracts loads the case query collection for the matching launcher and enables configured multi-followups"
+        },
+        {
+          "lane": "editorUnit",
           "id": "ReadQueryManagementFieldComponent migrated contracts resolves the final child message type, toggles the selected query view and returns to its list"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "ReadQueryManagementFieldComponent migrated contracts classifies internal and judiciary roles from current session storage values"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query confirmation migration contract does not construct a query list when the event response is missing"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query confirmation migration contract initializes case identity and resolves staff status from judiciary or internal-user access"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query confirmation migration contract resolves follow-up ownership by the selected message and returns null for unknown messages"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query confirmation migration contract resolves response ownership through its parent and warns when no child matches"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query qualification keeps independent qualification module selections"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query attachment migration contract preserves document links and filename in the CCD collection format"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query list migration contract writes the supported collection payload for 'a new query' and retains the historical staff marker"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query list migration contract writes the supported collection payload for 'a response' and retains the historical staff marker"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query list migration contract writes the supported collection payload for 'a response with closeQuery false' and retains the historical staff marker"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query list migration contract writes the supported collection payload for 'a followup' and retains the historical staff marker"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query-management service boundary coverage uses the forename and surname when a new user has no display name"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query-management service boundary coverage extracts the selected collection and its existing message data"
-        },
-        {
-          "lane": "editorUnit",
-          "id": "Query-management service boundary coverage accepts the single eligible field but leaves its collection empty when the value is not a collection object"
         }
       ],
       "entryPoints": [
@@ -33372,7 +33429,8 @@
         "tests/editor/query-list-rendered-coverage.spec.ts",
         "tests/editor/read-query-management-field.spec.ts",
         "tests/editor/query-confirmation-coverage.spec.ts",
-        "tests/editor/query-qualification.spec.ts"
+        "tests/editor/query-qualification.spec.ts",
+        "tests/editor/query-management-utils-boundaries.spec.ts"
       ],
       "owner": {
         "role": "Toolkit Query Management maintainer and SDET",
@@ -33386,8 +33444,7 @@
         "The 32-case QueryListItem source matrix is only partially matched by the ten mapped Core contracts; some child-type permutations, nested closure and fallback branches remain unproved.",
         "The read wrapper source behaviors are mapped only to the listed Core state contracts; actual Toolkit consumer routes, templates, permissions and translations remain outside this proof.",
         "The qualifying-question test demonstrates Core module-scoped selection behavior, not Toolkit/Core provider identity in a consuming application. CCD persistence, owner acceptance and consumer cutover remain open.",
-        "QueryManagementUtils UID preference, follow-up name fallback and empty/non-object extraction boundaries are only partially or not directly covered; response name fallback is asserted in the required Core response payload contract. Invalid messageType has no supported public journey.",
-        "The source non-empty-object and Collection-type test names do not match their Complex/null fixtures; do not interpret them as proof of those named cases.",
+        "QueryManagementUtils fallback when both uid and id are absent, follow-up name fallback, and invalid messageType remain only partially covered or unsupported. The source Complex/non-empty-object and Collection-type fixture mismatches do not prove populated-object or Collection behavior.",
         "The disabled HMCTS-staff marker test remains skipped; session/provider identity, consumer migration and owner acceptance are separate gates."
       ],
       "sourceCaseCrosswalk": [
@@ -44649,7 +44706,7 @@
     {
       "id": "toolkit-query-check-your-answers-parity",
       "family": "toolkit",
-      "contract": "Query Check Your Answers submission, collection resolution, response task handling and errors are reconciled with the pinned Toolkit suite, with rendered and form-validity gaps explicit.",
+      "contract": "Query Check Your Answers submission, collection resolution, response task handling, rendered RESPOND/FOLLOWUP summaries and form validity are reconciled with the pinned Toolkit suite, with remaining gaps explicit.",
       "legacy": [
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
@@ -44719,19 +44776,19 @@
             },
             {
               "sourceScenario": "should display correct columns for respond to a query",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+                "QueryCheckYourAnswers rendered migration contracts renders the RESPOND heading and submitted-query, response, attachment and close rows"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "The required Core rendered contract checks the RESPOND heading, absent caption, submitted-query, response, attachment and close rows."
             },
             {
               "sourceScenario": "should display correct columns for following up a query",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Query qualification shares Palette selection with Check Your Answers and clears only after successful submission"
+                "QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows"
               ],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "note": "The required Core rendered contract checks the FOLLOWUP heading, absent caption, query-detail and attachment rows."
             },
             {
               "sourceScenario": "should navigate to service-down page on event creation error",
@@ -44775,15 +44832,19 @@
             },
             {
               "sourceScenario": "should be invalid when form controls are empty",
-              "status": "partial",
-              "coreIds": [],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "status": "mapped",
+              "coreIds": [
+                "QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled"
+              ],
+              "note": "The required Core component contract checks the form is invalid with empty required name/body values."
             },
             {
               "sourceScenario": "should be valid when form controls are filled",
-              "status": "partial",
-              "coreIds": [],
-              "note": "Related public Core behavior exists, but the exact source form or rendered context is not yet asserted."
+              "status": "mapped",
+              "coreIds": [
+                "QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled"
+              ],
+              "note": "The required Core component contract checks the form becomes valid after required name/body values are filled."
             },
             {
               "sourceScenario": "should set caseQueriesCollections and fieldId correctly when case_fields are present",
@@ -44954,6 +45015,18 @@
         },
         {
           "lane": "editorUnit",
+          "id": "QueryCheckYourAnswers rendered migration contracts renders the RESPOND heading and submitted-query, response, attachment and close rows"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled"
+        },
+        {
+          "lane": "editorUnit",
           "id": "Query check-your-answers contracts maps attachments only when present and identifies callback errors"
         },
         {
@@ -45038,10 +45111,11 @@
         "@hmcts/rpx-xui-core-lib/case/query-read"
       ],
       "disposition": "redesign",
-      "rationale": "The Core suite covers most direct component and service paths. The pinned source fixture still lacks same-context Core assertions for RESPOND/FOLLOWUP rendered summary columns and query-form empty/valid states, while several field-resolution behaviors are tested through the adjacent QueryManagementService boundary.",
+      "rationale": "The Core suite now covers the pinned RESPOND/FOLLOWUP rendered summary rows and empty/filled query-form validity states. The new-query summary remains partial, and several field-resolution behaviors are exercised through the adjacent QueryManagementService boundary.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/query-management/components/query-check-your-answers/query-check-your-answers.component.spec.ts",
         "tests/editor/query-qualification.spec.ts",
+        "tests/editor/query-check-your-answers-rendered.spec.ts",
         "tests/editor/query-management-service-boundary-coverage.spec.ts",
         "tests/editor/query-management-state.spec.ts",
         "tests/editor/query-write-respond-to-query-coverage.spec.ts",
@@ -45054,8 +45128,7 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "No rendered Core comparison for RESPOND or FOLLOWUP summary columns; current rendered CYA proof is NEW_QUERY.",
-        "No direct Core assertion mirrors the source empty and filled query-form validity cases.",
+        "No rendered Core comparison for NEW_QUERY summary columns; source caption absence and summary rows for RESPOND/FOLLOWUP are covered.",
         "Some field-resolution cases map through the QueryManagementService or QueryWriteRespondToQuery contracts, not through QueryCheckYourAnswers itself."
       ]
     },
@@ -47954,6 +48027,410 @@
       "consumerAcceptance": "pending",
       "gaps": [
         "Core component tests do not establish full date/timezone parity, consumer application integration, package release approval, or owner acceptance."
+      ]
+    },
+    {
+      "id": "toolkit-document-url-pipe-formatting-crosswalk",
+      "family": "toolkit",
+      "contract": "DocumentUrlPipe preserves configured endpoint replacement and leaves unmatched origins unchanged.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
+          "runner": "Karma/Jasmine at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "7cc251a47f6eff68d32f54b3de0985838e41c204648d743f35b645832d3685a",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should be replaced with a relative HRS URL",
+            "should be replaced with the Document Management endpoint URL of the API Gateway",
+            "should be replaced with a relative HRS URL (duplicate source case)",
+            "should be left unchanged (Document Management URL does not match configured origin)",
+            "should be left unchanged (HRS URL does not match configured origin)"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should be replaced with a relative HRS URL",
+              "coreIds": [
+                "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be replaced with the Document Management endpoint URL of the API Gateway",
+              "coreIds": [
+                "Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be replaced with a relative HRS URL (duplicate source case)",
+              "coreIds": [
+                "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
+              ],
+              "status": "partial",
+              "note": "Duplicate HRS rewrite assertion repeats the same input and expected output; counted in the five active cases but adds no unique behavior."
+            },
+            {
+              "sourceScenario": "should be left unchanged (Document Management URL does not match configured origin)",
+              "coreIds": [
+                "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Document Management origin"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should be left unchanged (HRS URL does not match configured origin)",
+              "coreIds": [
+                "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Document URL pipe migration contracts preserves the legacy formatting contract for Hearing Recording endpoint"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document URL pipe migration contracts preserves the legacy formatting contract for Document Management endpoint"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Document Management origin"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Document URL pipe migration contracts preserves the legacy formatting contract for unmatched Hearing Recording origin"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reuse",
+      "rationale": "The four unique Toolkit pipe behaviors map directly to existing required Core formatting contracts. The repeated HRS rewrite assertion is documented as a duplicate; the pipe is covered without new runtime behavior.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/document/document-url.pipe.spec.ts",
+        "tests/editor/document-url-pipe-parity.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit document rendering maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Consumer configuration and deployed document endpoint behavior remain subject to owner and consumer acceptance."
+      ]
+    },
+    {
+      "id": "commonlib-accessibility-cookie-choice-crosswalk",
+      "family": "common",
+      "contract": "CommonLib accessibility demo cookie-choice scenarios exercise banner choice rendering and persisted accept or reject behavior.",
+      "legacy": [
+        {
+          "path": "e2e/accessibility/demo.spec.ts",
+          "runner": "Pinned CommonLib Playwright accessibility suite at revision 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "7f751ff0a42d0c7eb07459c31c278c6f2d1af592272eca599de443de4a196083",
+          "caseInventory": {
+            "active": 15,
+            "skipped": 0
+          },
+          "scenarios": [
+            "cookies — choice banner",
+            "cookies — accept persisted after reload",
+            "cookies — reject persisted after reload"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "cookies — choice banner",
+              "coreIds": [
+                "cookie consent banner has a translated accessible name and a working details link"
+              ],
+              "status": "partial",
+              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+            },
+            {
+              "sourceScenario": "cookies — accept persisted after reload",
+              "coreIds": [
+                "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent"
+              ],
+              "status": "partial",
+              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+            },
+            {
+              "sourceScenario": "cookies — reject persisted after reload",
+              "coreIds": [
+                "rejecting analytics consent persists false and does not enable Dynatrace"
+              ],
+              "status": "partial",
+              "note": "Core covers the consent or visible-choice behavior. The source full-page Axe/WAVE/screen-reader checks are not reproduced by this Core case."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "cookie consent banner has a translated accessible name and a working details link",
+            "file": "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "accepting analytics consent stores it for a year and enables opted-in Dynatrace after consent",
+            "file": "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "rejecting analytics consent persists false and does not enable Dynatrace",
+            "file": "tests/browser/cookie-banner/cookie-banner.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/cookie-banner"
+      ],
+      "disposition": "reuse",
+      "rationale": "Only the three cookie-choice scenarios from demo.spec.ts are assessed. Existing Core browser contracts cover consent and choice behavior, while source accessibility scanner checks remain unproven; the other 12 source scenarios remain unassessed.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/accessibility/demo.spec.ts",
+        "tests/browser/cookie-banner/cookie-banner.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib cookie-banner maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "Full-page Axe/WAVE/screen-reader source checks are not reproduced by the Core consent journeys.",
+        "The remaining 12 active demo.spec.ts scenarios are unassessed."
+      ]
+    },
+    {
+      "id": "toolkit-datetime-picker-rendered-parity",
+      "family": "toolkit",
+      "contract": "Core renders the DateTime overlay with Monday-first headers, changes and saves seconds with a selected date, and normalizes a valid focusOut value; other pinned source cases remain gaps.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts",
+          "runner": "Karma/Jasmine via ng test ccd-case-ui-toolkit-lib at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "25c0efe97df7f90b1c8540cfa94cc0f7a697674e96613687d088a30a95640d50",
+          "caseInventory": {
+            "active": 18,
+            "skipped": 2
+          },
+          "scenarios": [
+            "should create with no issuee via constructor",
+            "should initialize with a date value",
+            "should set datetime format when input clicked",
+            "should set datetime format when datetime picker opened",
+            "should open view when datetime picker opened",
+            "should open view when toggle clicked",
+            "should be able to change the format via caseField",
+            "should be able to confirm the selected datetime",
+            "should be able to change the selected date",
+            "should render weekday headings from Monday to Sunday",
+            "should be able to confirm datepicker concurs with formatting",
+            "should be able to confirm datepicker concurs with formatting for field_type Date",
+            "should be able to change the selected time (seconds)",
+            "should be able to change the selected year, month and date",
+            "should set the correct maximum and minimum",
+            "should be able to confirm datepicker formatting is wrong",
+            "should set the correct formatted value in dateControl on focusOut",
+            "should set the correct formatted value in dateControl on focusOut"
+          ],
+          "skipped": [
+            "should be able to change the selected time (hours and minutes)",
+            "should be able to change the selected time (hours) via AM and PM button"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "should create with no issuee via constructor",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should initialize with a date value",
+              "coreIds": [
+                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+              ],
+              "status": "mapped",
+              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+            },
+            {
+              "sourceScenario": "should set datetime format when input clicked",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should set datetime format when datetime picker opened",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should open view when datetime picker opened",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should open view when toggle clicked",
+              "coreIds": [
+                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+              ],
+              "status": "mapped",
+              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+            },
+            {
+              "sourceScenario": "should be able to change the format via caseField",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should be able to confirm the selected datetime",
+              "coreIds": [
+                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+              ],
+              "status": "mapped",
+              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+            },
+            {
+              "sourceScenario": "should be able to change the selected date",
+              "coreIds": [
+                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+              ],
+              "status": "mapped",
+              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+            },
+            {
+              "sourceScenario": "should render weekday headings from Monday to Sunday",
+              "coreIds": [
+                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+              ],
+              "status": "mapped",
+              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+            },
+            {
+              "sourceScenario": "should be able to confirm datepicker concurs with formatting",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should be able to confirm datepicker concurs with formatting for field_type Date",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should be able to change the selected time (seconds)",
+              "coreIds": [
+                "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+              ],
+              "status": "mapped",
+              "note": "The retained DateTime overlay contract directly opens the picker and proves the initial value, selected calendar date, Monday-first headings, seconds adjustment and saved form value."
+            },
+            {
+              "sourceScenario": "should be able to change the selected year, month and date",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should set the correct maximum and minimum",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should be able to confirm datepicker formatting is wrong",
+              "coreIds": [],
+              "status": "gap",
+              "note": "No retained Core rendered assertion proves this pinned DateTimePicker source behavior."
+            },
+            {
+              "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
+              "coreIds": [
+                "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+              ],
+              "status": "mapped",
+              "note": "The retained Core component contract passes a valid date-time through focusOut and asserts the normalized ISO value in the registered form control."
+            },
+            {
+              "sourceScenario": "should set the correct formatted value in dateControl on focusOut",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The source case calls component.focusOut but asserts only a separately computed Moment invalid-date string; it does not assert the component value or prove empty-input focusOut parity."
+            },
+            {
+              "sourceScenario": "should be able to change the selected time (hours and minutes)",
+              "coreIds": [],
+              "status": "skipped",
+              "note": "The pinned Toolkit source case is xit and is not counted among the 18 active scenarios."
+            },
+            {
+              "sourceScenario": "should be able to change the selected time (hours) via AM and PM button",
+              "coreIds": [],
+              "status": "skipped",
+              "note": "The pinned Toolkit source case is xit and is not counted among the 18 active scenarios."
+            }
+          ],
+          "rationale": "Two required rendered Core contracts now cover initial DateTime value, toggle-open overlay, Monday-first weekday labels, date and seconds selection with form save, and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open."
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "Editor datetime component renders the real editor template and opens the calendar"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/editor-source"
+      ],
+      "disposition": "reference",
+      "rationale": "Two required rendered Core contracts now cover initial DateTime value, toggle-open overlay, Monday-first weekday labels, date and seconds selection with form save, and valid focusOut normalization. Other source cases, the weak empty-focusOut assertion, owner acceptance and consumer acceptance remain open.",
+      "evidence": [
+        "tests/editor/datetime-editor.spec.ts",
+        "tests/contracts.json",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/datetime-picker/datetime-picker-component.spec.ts"
+      ],
+      "owner": {
+        "role": "Toolkit DateTimePicker maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "No direct retained Core contract covers constructor-only creation, explicit open() separate from toggle, or setDateTimeFormat calls on focus/open.",
+        "The source changes formats through multiple CaseField instances and includes a separate Date-field format case; those transitions are not asserted by the new contract.",
+        "Year/month navigation and configured min/max bound behavior remain unproven in Core.",
+        "The malformed-format source case checks a locally computed value and does not prove component behavior.",
+        "The duplicate empty-input focusOut source case only checks a local Moment result; Core empty focusOut behavior remains unproven."
       ]
     }
   ]

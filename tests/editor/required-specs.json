@@ -2756,7 +2756,6 @@
   "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases",
   "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group",
   "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available",
-  "Case flag location rendered contracts renders one radio per party group plus the case-level option and selects the corresponding source entry",
   "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes",
   "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location",
   "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected",
@@ -2836,6 +2835,7 @@
   "Complex field form binding renders the configured legal adviser label with a nested StaffUser value",
   "Complex field form binding shows complex date children using their parent scoped show conditions",
   "CYA label filtering keeps a root Label field while filtering Label children from complex values",
+  "Case flag location rendered contracts renders one radio per party group plus the case-level option and selects the corresponding source entry",
   "Toolkit field display pipe parity FieldLabelPipe should return empty string for null values",
   "Toolkit field display pipe parity FieldLabelPipe should return empty string for undefined label",
   "Toolkit field display pipe parity FieldLabelPipe should return label for undefined display_context",
@@ -2865,5 +2865,15 @@
   "Toolkit ReadDateFieldComponent parity should render empty string value as empty string",
   "Toolkit ReadDateFieldComponent parity should render undefined value as empty string",
   "Toolkit ReadDateFieldComponent parity should render null value as empty string",
-  "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group"
+  "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group",
+  "Query management utility migration contract prefers uid over id when both user identifiers are present",
+  "Query management utility migration contract uses the forename and surname when display name is missing",
+  "Query management utility migration contract falls back to id when uid is missing and display name is unavailable",
+  "Query management utility migration contract rejects empty objects and non-object values as non-empty query collections",
+  "Query management utility migration contract extracts only a populated editable case-level Complex query collection",
+  "QueryCheckYourAnswers rendered migration contracts renders the RESPOND heading and submitted-query, response, attachment and close rows",
+  "QueryCheckYourAnswers rendered migration contracts renders the FOLLOWUP heading and query-detail and attachment rows",
+  "QueryCheckYourAnswers rendered migration contracts keeps an empty query form invalid and accepts the required name and body when filled",
+  "DateTimePicker rendered migration contracts opens the real picker, renders Monday-first dates, and saves selected date and seconds to the form control",
+  "DateTimePicker rendered migration contracts normalizes a valid focusOut value to the saved ISO date-time form value"
 ]
