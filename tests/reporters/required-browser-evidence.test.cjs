@@ -465,7 +465,7 @@ i18n|switches English and Welsh with the keyboard after replacing the language c
 i18n|has no Axe violations in English and translated Welsh states
 i18n|uses the test-mode fallback after HTTP 500 and persists the Welsh preference without caching the fallback
 i18n|restores the Welsh preference from a cookie and fetches when IndexedDB is empty
-i18n|keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback
+i18n|keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback
 selected-cases|sharing can remove one assignee when another remains assigned
 selected-cases|sharing confirmation shows an empty-state message and hides the case list and confirm action
 pagination|HMCTS contract pagination caps the visible page window at maxSize
@@ -523,7 +523,10 @@ reviewedContracts.push(...[
   ['chromium', 'malformed 4xx reference-data payloads render an explicit error state', 'commonlib-reference-data'],
   ['chromium', 'reference data location cache is reused and resets after page reload', 'commonlib-reference-data'],
   ['chromium', 'reference data location cache coalesces concurrent rendered requests', 'commonlib-reference-data'],
-  ['chromium', 'reference data location fallback renders successful results when another service code returns 4xx', 'commonlib-reference-data']
+  ['chromium', 'reference data location fallback renders successful results when another service code returns 4xx', 'commonlib-reference-data'],
+  ['chromium', 'task-name cache invalidation requests and renders fresh data', 'commonlib-task-contracts'],
+  ['chromium', 'TaskService propagates task-name 408 to its caller', 'commonlib-task-contracts'],
+  ['chromium', 'work-type search cancels a stale request and keeps the latest result', 'commonlib-task-contracts']
 ]);
 
 test('all required browser contracts are independently mapped', () => {

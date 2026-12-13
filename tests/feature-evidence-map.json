@@ -658,7 +658,7 @@
           },
           {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
             "feature": "i18n"
           }
         ]
@@ -6451,7 +6451,8 @@
           "Address writer real form contracts shows the mandatory postcode error when the form requests validation",
           "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles",
           "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure",
-          "Address writer real form contracts omits address guidance when the field has no hint text"
+          "Address writer real form contracts omits address guidance when the field has no hint text",
+          "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
         ],
         "browser": [
           {
@@ -7802,6 +7803,25 @@
           {
             "projectName": "chromium",
             "title": "reference data location fallback renders successful results when another service code returns 4xx"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "commonlib-task-contracts",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "task-name cache invalidation requests and renders fresh data"
+          },
+          {
+            "projectName": "chromium",
+            "title": "TaskService propagates task-name 408 to its caller"
+          },
+          {
+            "projectName": "chromium",
+            "title": "work-type search cancels a stale request and keeps the latest result"
           }
         ]
       }

@@ -2782,5 +2782,6 @@
   "Address writer real form contracts shows the mandatory postcode error when the form requests validation",
   "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles",
   "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure",
-  "Address writer real form contracts omits address guidance when the field has no hint text"
+  "Address writer real form contracts omits address guidance when the field has no hint text",
+  "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
 ]

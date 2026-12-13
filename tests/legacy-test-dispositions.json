@@ -234,19 +234,7 @@
             "active": 10,
             "skipped": 0
           },
-          "scenarios": [
-            "reference-data services render the intercepted response bodies",
-            "malformed 4xx reference-data payloads produce an explicit error state",
-            "reference-data location cache is reused and resets for a new service instance",
-            "reference-data location cache coalesces concurrent requests",
-            "reference-data location fallback preserves successful results when one service code returns 4xx",
-            "task-name cache invalidation requests and renders fresh data",
-            "task-name timeout response preserves status and exposes the interceptor message",
-            "work-type search keeps the latest response when the earlier request is cancelled",
-            "HTTP interceptor exposes a message payload from a 4xx response",
-            "HTTP interceptor falls back to a stable state for a malformed 4xx payload"
-          ],
-          "rationale": "Five pinned reference-data journeys now map to rendered Core browser contracts for response display, malformed 4xx state, cache reuse and reset after reload, concurrent request coalescing, and mixed per-code 4xx fallback. The remaining five task-name, work-type, and interceptor journeys remain explicitly unassessed; synthetic Core evidence does not establish real consumer wiring or backend behavior."
+          "rationale": "Five pinned reference-data journeys and two task lookup journeys map to rendered Core browser contracts. The task-name 408 path checks public TaskService error propagation while the synthetic host renders its error state; it does not expose the source interceptor message. The two interceptor-specific payload/fallback journeys remain partial because Core has no corresponding public interceptor contract. Synthetic Core evidence does not establish real consumer wiring or backend behavior."
         },
         {
           "path": "e2e/src/service-selection.spec.ts",
@@ -5535,7 +5523,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback"
+            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback"
           }
         }
       ],
@@ -7581,12 +7569,7 @@
             "malformed 4xx reference-data payloads produce an explicit error state",
             "reference-data location cache is reused and resets for a new service instance",
             "reference-data location cache coalesces concurrent requests",
-            "reference-data location fallback preserves successful results when one service code returns 4xx",
-            "task-name cache invalidation requests and renders fresh data",
-            "task-name timeout response preserves status and exposes the interceptor message",
-            "work-type search keeps the latest response when the earlier request is cancelled",
-            "HTTP interceptor exposes a message payload from a 4xx response",
-            "HTTP interceptor falls back to a stable state for a malformed 4xx payload"
+            "reference-data location fallback preserves successful results when one service code returns 4xx"
           ],
           "caseMappings": [
             {
@@ -7632,36 +7615,6 @@
               ],
               "status": "mapped",
               "note": "The browser asserts the successful result remains rendered after the other code returns 404 and that both outcomes are cached for the service instance."
-            },
-            {
-              "sourceScenario": "task-name cache invalidation requests and renders fresh data",
-              "coreIds": [],
-              "status": "partial",
-              "note": "This source behavior remains unassessed in the reference-data batch; no Core browser mapping is claimed."
-            },
-            {
-              "sourceScenario": "task-name timeout response preserves status and exposes the interceptor message",
-              "coreIds": [],
-              "status": "partial",
-              "note": "This source behavior remains unassessed in the reference-data batch; no Core browser mapping is claimed."
-            },
-            {
-              "sourceScenario": "work-type search keeps the latest response when the earlier request is cancelled",
-              "coreIds": [],
-              "status": "partial",
-              "note": "This source behavior remains unassessed in the reference-data batch; no Core browser mapping is claimed."
-            },
-            {
-              "sourceScenario": "HTTP interceptor exposes a message payload from a 4xx response",
-              "coreIds": [],
-              "status": "partial",
-              "note": "This source behavior remains unassessed in the reference-data batch; no Core browser mapping is claimed."
-            },
-            {
-              "sourceScenario": "HTTP interceptor falls back to a stable state for a malformed 4xx payload",
-              "coreIds": [],
-              "status": "partial",
-              "note": "This source behavior remains unassessed in the reference-data batch; no Core browser mapping is claimed."
             }
           ]
         }
@@ -7728,7 +7681,7 @@
         "@hmcts/rpx-xui-core-lib/reference/ref-data"
       ],
       "disposition": "redesign",
-      "rationale": "Five pinned CommonLib browser journeys are mapped to required Core browser contracts. The Core test-host exercises the public RefDataService with deterministic intercepted responses and a synthetic presentation, while direct service tests provide supporting cache evidence. These proofs do not establish the source consumer demo or any production consumer integration. Five other service-contract-b scenarios remain unassessed.",
+      "rationale": "Five pinned CommonLib browser journeys are mapped to required Core browser contracts. The Core test-host exercises the public RefDataService with deterministic intercepted responses and a synthetic presentation, while direct service tests provide supporting cache evidence. These proofs do not establish the source consumer demo or any production consumer integration. The remaining task-name, work-type, and interceptor cases are tracked separately.",
       "evidence": [
         "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-b.spec.ts",
         "tests/ref-data/ref-data.test.mjs",
@@ -7741,8 +7694,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The remaining five task-name, work-type, and interceptor scenarios in service-contract-b.spec.ts are outside this reference-data batch.",
-        "Synthetic Core host tests do not establish real consumer imports/provider wiring, backend persistence, deployed journeys, or human accessibility acceptance."
+        "Synthetic Core host tests do not establish real consumer imports/provider wiring, backend persistence, deployed journeys, or human accessibility acceptance.",
+        "The task-name, work-type, and interceptor scenarios in service-contract-b.spec.ts are tracked in the separate task-contracts group."
       ]
     },
     {
@@ -35096,7 +35049,7 @@
                   "lane": "browser",
                   "id": {
                     "projectName": "chromium",
-                    "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+                    "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
                     "feature": "i18n",
                     "file": "tests/browser/i18n/parity.spec.mjs"
                   }
@@ -35325,7 +35278,7 @@
           "lane": "browser",
           "id": {
             "projectName": "chromium",
-            "title": "keeps English after a delayed HTTP 503 and does not cache the failed Welsh fallback",
+            "title": "keeps English after a delayed HTTP 500 and does not cache the failed Welsh fallback",
             "feature": "i18n",
             "file": "tests/browser/i18n/parity.spec.mjs"
           }
@@ -42529,19 +42482,19 @@
             },
             {
               "sourceScenario": "should render only title, lookup component and manual link when writeComplexFieldComponent is null",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
-                "Address writer real form contracts renders address details without postcode lookup controls in expanded search mode"
+                "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
               ],
-              "note": "Core covers expanded mode, but does not reproduce the source null-child assignment state."
+              "note": "Core sets the public child ViewChild reference to null and asserts the heading, postcode lookup, manual link and hidden address detail fields."
             },
             {
               "sourceScenario": "should render only title, lookup component and address when address set",
-              "status": "partial",
+              "status": "mapped",
               "coreIds": [
                 "Address writer real form contracts mounts through the real palette and preserves the initial address and sibling"
               ],
-              "note": "Core asserts the saved first address line is displayed and the serialized address and sibling are preserved. It does not separately assert the title or lookup controls for this populated-address state, so the mapping remains partial."
+              "note": "Core asserts the populated address first line is displayed, the address and sibling serialize unchanged, the address heading is rendered, the postcode lookup is visible, no selection list is shown, and the address detail fields remain visible."
             },
             {
               "sourceScenario": "should render a single option of 'No address found' when no addresses are returned from AddressesService",
@@ -42738,6 +42691,10 @@
         {
           "lane": "editorUnit",
           "id": "Address writer real form contracts omits address guidance when the field has no hint text"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
         }
       ],
       "requiredCoreIds": [
@@ -42754,13 +42711,14 @@
         "Address writer real form contracts rejects blank and malformed postcodes without a request or sibling change",
         "Address writer real form contracts keeps lookup pending and disables repeat submission until the address response settles",
         "Address writer real form contracts clears lookup loading after a service error and records the address lookup failure",
-        "Address writer real form contracts omits address guidance when the field has no hint text"
+        "Address writer real form contracts omits address guidance when the field has no hint text",
+        "Address writer real form contracts keeps lookup and manual entry visible when the public child reference is absent"
       ],
       "entryPoints": [
         "@hmcts/rpx-xui-core-lib/case/editor-source"
       ],
       "disposition": "redesign",
-      "rationale": "The Core test mounts the shipped address writer through the real palette and asserts rendered controls and lookup lifecycle with controlled responses. Source scenario mappings are assertion-level; setup/null-child and error-detail redaction limits remain partial.",
+      "rationale": "The Core test mounts the shipped address writer through the real palette and asserts rendered controls and lookup lifecycle with controlled responses. Source scenario mappings are assertion-level; error-detail redaction remains partial because the pinned generic error fixture does not exercise postcode-bearing error details.",
       "evidence": [
         "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/address/write-address-field.component.spec.ts",
         "tests/editor/address-writer-controls.spec.ts",
@@ -42774,9 +42732,121 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "The source setup smoke and null-child assignment are not fully reproduced.",
         "The source generic error fixture does not establish redaction of postcode values embedded in arbitrary error details.",
         "Synthetic host evidence does not prove consumer routing, package adoption, release, deployment or human acceptance."
+      ]
+    },
+    {
+      "id": "common-service-contract-b-task-lookups-and-interceptor",
+      "family": "common",
+      "contract": "Task-name cache invalidation, work-type stale-request cancellation, and service-level error state through public Core APIs; preserve explicit partial status for source interceptor message handling not represented by a public Core contract.",
+      "legacy": [
+        {
+          "path": "e2e/src/service-contract-b.spec.ts",
+          "runner": "Pinned CommonLib Playwright browser suite at 880125eec3a561ba5e4938a4fed8a6077688fb0e",
+          "sourceSpecSha256": "2d05e33f729a95753994ee591164cf9ae2494fbe60bc0b489fc0c501d73c2f66",
+          "caseInventory": {
+            "active": 10,
+            "skipped": 0
+          },
+          "scenarios": [
+            "task-name cache invalidation requests and renders fresh data",
+            "task-name timeout response preserves status and exposes the interceptor message",
+            "work-type search keeps the latest response when the earlier request is cancelled",
+            "HTTP interceptor exposes a message payload from a 4xx response",
+            "HTTP interceptor falls back to a stable state for a malformed 4xx payload"
+          ],
+          "caseMappings": [
+            {
+              "sourceScenario": "task-name cache invalidation requests and renders fresh data",
+              "coreIds": [
+                "task-name cache invalidation requests and renders fresh data"
+              ],
+              "status": "mapped",
+              "note": "The rendered Core host calls the public TaskService with the exact pinned first/second task-name fixture bodies, clears the public session-storage cache entry, and verifies two requests and the refreshed rendered value."
+            },
+            {
+              "sourceScenario": "task-name timeout response preserves status and exposes the interceptor message",
+              "coreIds": [
+                "TaskService propagates task-name 408 to its caller"
+              ],
+              "status": "partial",
+              "note": "The browser confirms the public TaskService propagates HTTP 408 to the host callback. The synthetic host renders the error state, and Core does not expose the pinned interceptor-converted message; the test intentionally does not claim message parity."
+            },
+            {
+              "sourceScenario": "work-type search keeps the latest response when the earlier request is cancelled",
+              "coreIds": [
+                "work-type search cancels a stale request and keeps the latest result"
+              ],
+              "status": "mapped",
+              "note": "The rendered public SearchWorkType component sends both pinned search terms, aborts the stale request after switchMap replaces it, and retains only the latest rendered result."
+            },
+            {
+              "sourceScenario": "HTTP interceptor exposes a message payload from a 4xx response",
+              "coreIds": [],
+              "status": "partial",
+              "note": "The pinned scenario calls a private CommonLib HttpGlobalInterceptor path at /service-contract-b/interceptor; Core has no equivalent public interceptor contract or consumer endpoint, so a host shim would duplicate source logic rather than test Core."
+            },
+            {
+              "sourceScenario": "HTTP interceptor falls back to a stable state for a malformed 4xx payload",
+              "coreIds": [],
+              "status": "partial",
+              "note": "Malformed interceptor payload fallback is part of the same private CommonLib interceptor path and has no corresponding public Core contract; no synthetic fallback is introduced."
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "task-name cache invalidation requests and renders fresh data",
+            "feature": "CommonLib service-contract-b task contracts and cancellation",
+            "file": "tests/browser/common-task-contracts/common-task-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "TaskService propagates task-name 408 to its caller",
+            "feature": "CommonLib service-contract-b task contracts and cancellation",
+            "file": "tests/browser/common-task-contracts/common-task-contracts.spec.mjs"
+          }
+        },
+        {
+          "lane": "browser",
+          "id": {
+            "projectName": "chromium",
+            "title": "work-type search cancels a stale request and keeps the latest result",
+            "feature": "CommonLib service-contract-b task contracts and cancellation",
+            "file": "tests/browser/common-task-contracts/common-task-contracts.spec.mjs"
+          }
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/ui/task-data",
+        "@hmcts/rpx-xui-core-lib/ui/search-work-type",
+        "@hmcts/rpx-xui-core-lib/browser/session-storage"
+      ],
+      "disposition": "redesign",
+      "rationale": "Two of the five task lookup/cancellation scenarios map to public Core browser behavior. A third browser check records the public TaskService 408 error state but remains partial because it does not expose the source interceptor message. The two interceptor payload/fallback scenarios remain partial; implementing their private source interceptor in a synthetic Core host would not validate a public Core API.",
+      "evidence": [
+        "https://github.com/hmcts/rpx-xui-common-lib/blob/880125eec3a561ba5e4938a4fed8a6077688fb0e/e2e/src/service-contract-b.spec.ts",
+        "tests/browser/common-task-contracts/common-task-contracts.spec.mjs",
+        "tests/contracts.json"
+      ],
+      "owner": {
+        "role": "CommonLib capability maintainer and SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The task-name 408 source assertion expects an interceptor-transformed payload message, while the public Core TaskService exposes only the HTTP error; consumer-level message parity remains open.",
+        "The source HTTP interceptor 400 message and malformed 422 fallback cases have no corresponding public Core interceptor contract and remain partial.",
+        "Synthetic Core host tests do not establish real consumer imports/provider wiring, backend behavior, deployed journeys, or human acceptance."
       ]
     }
   ]

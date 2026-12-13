@@ -123,8 +123,12 @@ describe('Address writer real form contracts', () => {
     expect(serialise(fixture.componentInstance)).toEqual({
       safe: 'Cadw’r testun', home: { ...address(), AddressLine2: null, AddressLine3: null, County: null }
     });
-    expect((fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!.value)
-      .toBe('10 Test Street');
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector<HTMLInputElement>('input[id$="AddressLine1"]')!.value).toBe('10 Test Street');
+    expect(element.querySelector('h2.heading-h2')?.textContent).toContain('Home address');
+    expect(element.querySelector('.postcodeLookup')).not.toBeNull();
+    expect(element.querySelector('#selectAddress')).toBeNull();
+    expect(element.querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(false);
   });
 
   it('accepts the public component input before its child view exists', async () => {
@@ -174,6 +178,18 @@ describe('Address writer real form contracts', () => {
     expect(element.querySelector('#selectAddress')).toBeNull();
     expect(element.querySelector('a.manual-link')).toBeNull();
     expect(element.querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(false);
+  });
+
+  it('keeps lookup and manual entry visible when the public child reference is absent', async () => {
+    const { fixture, writer } = await mount({ empty: true });
+    writer.writeComplexFieldComponent = null!;
+    render(fixture);
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h2.heading-h2')?.textContent).toContain('Home address');
+    expect(element.querySelector('.postcodeLookup')).not.toBeNull();
+    expect(element.querySelector('#selectAddress')).toBeNull();
+    expect(element.querySelector('a.manual-link')).not.toBeNull();
+    expect(element.querySelector<HTMLElement>('ccd-write-complex-type-field')!.hidden).toBe(true);
   });
 
   it('renders a metadata default through the real child without a view-check error', async () => {
