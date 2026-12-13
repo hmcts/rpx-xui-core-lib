@@ -7920,6 +7920,67 @@
           }
         ]
       }
+    },
+    {
+      "feature": "Toolkit field controls",
+      "contracts": {
+        "browser": [
+          {
+            "projectName": "chromium",
+            "title": "Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core required writer controls show field errors when cleared and recover after correction",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core MoneyGBP writer rejects malformed and empty mandatory amounts then accepts valid pence",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core mandatory Yes or no field remains invalid until a choice is selected",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core mandatory Fixed list field remains invalid until a choice is selected",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core mandatory Fixed radio field remains invalid until a choice is selected",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core mandatory Multi select field remains invalid until a choice is selected",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core text field trims both the visible and bound values on blur",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          },
+          {
+            "projectName": "chromium",
+            "title": "Core mandatory multi select becomes invalid when its selection is removed and recovers when restored",
+            "feature": "toolkit-field-controls",
+            "file": "tests/browser/toolkit-field-controls/toolkit-field-controls.spec.mjs"
+          }
+        ]
+      }
     }
   ],
   "suiteGroups": [

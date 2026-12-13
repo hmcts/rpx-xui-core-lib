@@ -19,7 +19,6 @@ test('filtered, skipped, failed and duplicate required tests remain distinct', (
   assert.equal(mixed.get('validation').duplicate, 1);
   assert.equal(mixed.get('contact').failed, 1);
 });
-
 test('retries and unrun tests cannot appear passed; inventory snapshot is immutable', () => {
   const snapshot = snapshotInventory(contracts, config);
   const retry = scenario('first', 'passed', 'flaky');
@@ -536,7 +535,16 @@ reviewedContracts.push(...[
   ['chromium', 'HMCTS contract pagination renders the records for the selected page', 'pagination'],
   ['chromium', 'parent radio and checkbox values remain intact while the whole form is disabled', 'gov-controls'],
   ['chromium', 'GOV.UK checkbox options preserve insertion order and remove only the unchecked value', 'gov-controls'],
-  ['chromium', 'service selection restores matching suggestions after a no-match search', 'filter-renderers']
+  ['chromium', 'service selection restores matching suggestions after a no-match search', 'filter-renderers'],
+  ['chromium', 'Core field writers bind mandatory Toolkit control values and keep optional and read-only states distinct', 'toolkit-field-controls'],
+  ['chromium', 'Core required writer controls show field errors when cleared and recover after correction', 'toolkit-field-controls'],
+  ['chromium', 'Core MoneyGBP writer rejects malformed and empty mandatory amounts then accepts valid pence', 'toolkit-field-controls'],
+  ['chromium', 'Core mandatory Yes or no field remains invalid until a choice is selected', 'toolkit-field-controls'],
+  ['chromium', 'Core mandatory Fixed list field remains invalid until a choice is selected', 'toolkit-field-controls'],
+  ['chromium', 'Core mandatory Fixed radio field remains invalid until a choice is selected', 'toolkit-field-controls'],
+  ['chromium', 'Core mandatory Multi select field remains invalid until a choice is selected', 'toolkit-field-controls'],
+  ['chromium', 'Core text field trims both the visible and bound values on blur', 'toolkit-field-controls'],
+  ['chromium', 'Core mandatory multi select becomes invalid when its selection is removed and recovers when restored', 'toolkit-field-controls']
 ]);
 
 test('all required browser contracts are independently mapped', () => {

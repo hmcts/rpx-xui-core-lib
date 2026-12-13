@@ -3486,3 +3486,51 @@ test('Toolkit QueryManagementUtils source cases map to required Core contracts w
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
+
+test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenarios and preserves read-boundary gaps', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-field-controls-browser-parity');
+  /** @type {Array<[string, string, number, 'mapped' | 'partial']>} */
+  const expectedSources = [
+    ['playwright_tests/tests/field-boundary.negative.spec.ts', '54d1353a3678af3bd968103cc131cb88681ad15056200c63013665616cd64e4f', 2, 'partial'],
+    ['playwright_tests/tests/field-boundary.positive.spec.ts', '713dc86a93adf781a94e26ce7a9d28274a62e7e4ba729e213d45f60f04ba6a4a', 4, 'partial'],
+    ['playwright_tests/tests/field-form.negative.spec.ts', '3517f1ed14691a1b3442b8fe75fa0ad20cdb318ee633e6482fff3eb00be8ad2e', 1, 'mapped'],
+    ['playwright_tests/tests/field-form.positive.spec.ts', '2763dd8f0787ca2f3c523fd655e5f1dd56bf78e70303e3a947920e074fde6ab5', 1, 'mapped'],
+    ['playwright_tests/tests/mandatory-fields.negative.spec.ts', '7c315b63da74d5cc4ac26fbb4cd0f441c79a1bef7896bfb4c623b7465f58a89a', 11, 'mapped'],
+    ['playwright_tests/tests/mandatory-fields.positive.spec.ts', 'c0bb12b9ad7e066b58ea66e9e89290d47007c37efa9d61241bf427c334edd8b0', 9, 'partial'],
+    ['playwright_tests/tests/money-field.negative.spec.ts', '5e7d613c35f0ae63dc9f214b42050123cf6f58f5ed02fe878d0e3642dd1c22c6', 2, 'mapped'],
+    ['playwright_tests/tests/money-field.positive.spec.ts', '199a20f24f02f43279e01cc912a27b46e29210e7586bc42b8b1eb8995cd94a18', 1, 'mapped']
+  ];
+  assert.equal(group?.legacy.length, expectedSources.length);
+  let total = 0;
+  for (const [path, hash, active, disposition] of expectedSources) {
+    const source = group?.legacy.find(item => item.path === path);
+    const file = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    assert.equal(source?.sourceSpecSha256, hash, `${path}: pinned source hash`);
+    assert.deepEqual(source?.caseInventory, { active, skipped: 0 }, `${path}: pinned active cases`);
+    assert.equal(source?.scenarios.length, active, `${path}: ordered source scenarios`);
+    assert.equal(source?.caseMappings.length, active, `${path}: one mapping per active scenario`);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, `${path}: mapping order`);
+    assert.ok(source?.caseMappings.every(item => ['mapped', 'partial'].includes(item.status) && item.coreIds.length && item.note), `${path}: explicit status, evidence and rationale`);
+    assert.equal(file?.sourceSpecSha256, hash);
+    assert.equal(file?.caseInventory?.active, active);
+    assert.equal(file?.disposition, disposition);
+    total += active;
+  }
+  assert.equal(total, 31);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'mapped').length, 24);
+  assert.equal(group?.legacy.flatMap(item => item.caseMappings).filter(item => item.status === 'partial').length, 7);
+  for (const ref of group?.core ?? []) {
+    const title = typeof ref.id === 'string' ? ref.id : ref.id.title;
+    const required = ref.lane === 'browser' ? inventory.browser.required.some(item => item.title === title && (typeof ref.id === 'string' || item.projectName === ref.id.projectName))
+      : ref.lane === 'editorDrivers' ? inventory.editorDrivers.required.some(item => item.title === title && (typeof ref.id === 'string' || item.projectName === ref.id.projectName))
+      : ref.lane === 'editorUnit' ? inventory.editorUnit.required.includes(ref.id)
+      : false;
+    assert.ok(required, `required Core contract exists: ${ref.lane} ${ref.id}`);
+  }
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+  assert.match(group?.gaps.join(' '), /Six read-boundary source scenarios remain partial/);
+  assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
+});
