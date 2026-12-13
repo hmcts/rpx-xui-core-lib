@@ -1973,10 +1973,12 @@ test('Toolkit Date reader crosswalk maps all five pinned source scenarios to Cor
   assert.deepEqual(legacy?.caseInventory, { active: 5, skipped: 0 });
   assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
   assert.ok(legacy?.caseMappings.every((item, index) => item.status === 'mapped' && item.coreIds.length === 1 && item.coreIds[0] === coreIds[index]));
-  assert.deepEqual(group?.core.map(item => item.id), coreIds);
+  assert.deepEqual(group?.core.map(item => item.id), [...coreIds,
+    'ReadDateField Toolkit timezone portability keeps the rendered UTC wall time stable across browser timezones']);
   assert.ok(coreIds.every(id => contracts.editorUnit.required.includes(id) && requiredSpecs.includes(id)));
   const feature = featureMap.features.find(item => item.feature === 'Toolkit Date reader');
-  assert.deepEqual(feature?.contracts.editorUnit, coreIds);
+  assert.deepEqual(feature?.contracts.editorUnit, [...coreIds,
+    'ReadDateField Toolkit timezone portability keeps the rendered UTC wall time stable across browser timezones']);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });
@@ -2489,14 +2491,18 @@ test('Toolkit complex field crosswalk retains all pinned assertions and links on
     ['hides the parent if children are not defined', 'Read field filtering migration contract Core read field pipe omits a nested complex parent when its visible children are empty'],
     ['should render the legal adviser label alongside a nested StaffUser value', 'Complex field form binding renders the configured legal adviser label with a nested StaffUser value'],
     ['should show child fields based on show conditions', 'Complex field form binding shows complex date children using their parent scoped show conditions'],
-    ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values']
+    ['should not filter out the label', 'CYA label filtering keeps a root Label field while filtering Label children from complex values'],
+    ['should return blank array if we sent blank array for complex field type', 'Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list'],
+    ['retains Label fields with a label when keepEmpty is true', 'Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested'],
+    ['should NOT filter out Complex which has a great-grand-child with value', 'Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild'],
+    ['should omit child fields with empty values (source line 392)', 'Complex field form binding renders populated parent-owned raw children and omits a child with no parent value']
   ];
   for (const [sourceScenario, coreId] of newlyMapped) {
     const mapping = group.legacy.flatMap(source => source.caseMappings).find(item => item.sourceScenario === sourceScenario);
     assert.equal(mapping?.status, 'mapped', sourceScenario);
     assert.deepEqual(mapping?.coreIds, [coreId], sourceScenario);
   }
-  assert.deepEqual(counts, { mapped: 74, partial: 16, unmapped: 0 });
+  assert.deepEqual(counts, { mapped: 78, partial: 12, unmapped: 0 });
   assert.equal(group.consumerAcceptance, 'pending');
 });
 
@@ -3494,6 +3500,7 @@ test('Toolkit DatePipe parity maps all pinned formatting cases and retains timez
   const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
   const group = ledger.groups.find(item => item.id === 'toolkit-date-pipe-formatting-parity');
   const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
   const revision = '64356ad3baa57f6dbb5b40bd946eda80317e2f8a';
   const sourceHash = 'ce1a9db4cb51f4e33291ff5fd9bd379d56318ae431168c3e509fe61bb43fa3b9';
   const scenarios = [
@@ -3551,8 +3558,12 @@ test('Toolkit DatePipe parity maps all pinned formatting cases and retains timez
   assert.deepEqual(legacy?.scenarios, scenarios);
   assert.deepEqual(legacy?.caseMappings.map(item => item.sourceScenario), scenarios);
   assert.ok(legacy?.caseMappings.every((item, index) => item.status === (partialScenarios.has(item.sourceScenario) ? 'partial' : 'mapped') && item.coreIds.length === 1 && item.coreIds[0] === contractIds[index]));
-  assert.deepEqual(group?.core.map(item => item.id), contractIds);
+  assert.deepEqual(group?.core.map(item => item.id), [...contractIds,
+    'DateFormatter Toolkit timezone portability renders local timestamps using the active timezone and its seasonal offset']);
   assert.ok(contractIds.every(id => inventory.editorUnit.required.includes(id)));
+  const timezoneId = 'DateFormatter Toolkit timezone portability renders local timestamps using the active timezone and its seasonal offset';
+  assert.ok(inventory.editorUnit.required.includes(timezoneId));
+  assert.deepEqual(featureMap.features.find(item => item.feature === 'Toolkit DatePipe timezone portability')?.contracts.editorUnit, [timezoneId]);
   assert.ok(group?.entryPoints.includes('@hmcts/rpx-xui-core-lib/case/notifier'));
   assert.ok(group?.gaps.some(gap => /host timezone/i.test(gap)));
   assert.ok(group?.gaps.some(gap => /Date\.parse.*toLocaleDateString/i.test(gap)));
@@ -3906,6 +3917,44 @@ test('Toolkit DateTimePicker source cases map rendered date-time, seconds and va
   assert.match(spec, /button\[aria-label="expand_less icon"\]/);
   assert.match(spec, /debounces form value changes by 300 ms/);
   assert.match(group?.rationale ?? '', /Monday-first weekday labels, date and seconds selection.*valid focusOut/i);
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
+});
+
+test('Toolkit dynamic read-field inventory maps all 22 pinned pipe and renderer cases', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const contracts = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureEvidence = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const group = ledger.groups.find(item => item.id === 'toolkit-dynamic-choice-read-parity');
+  const expected = /** @type {const} */ ([
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/dynamic-list.pipe.spec.ts', '4662f5c2c80e51123e352c7a36ae47e479e770006821e8c01bbe430bb873abf4', 4],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/read-dynamic-list-field.component.spec.ts', 'ae26dc59615e953714ae2f3b70916e8a4709e93cacfa1e76ef188fdd90b56fe1', 4],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.spec.ts', '07e5d527a9375d6b962027fd6e6b80d2a5c36491d84dc328fa9f25a2eee534b8', 5],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/dynamic-radio-list.pipe.spec.ts', '42ff6dc93b4dc5cfaed8bb8e3f783c1a60252c28b180b0227c5fddb001fd53aa', 4],
+    ['projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/read-dynamic-radio-list-field.component.spec.ts', 'b5d5332d1c9629c66dab0cfccae0d2eec6d20e112ef1762e0aadf3f366b7127e', 5]
+  ]);
+  const ids = group?.core.map(item => item.id) ?? [];
+  const feature = featureEvidence.features.find(item => item.feature === 'Toolkit dynamic read fields');
+  let activeCases = 0;
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(group?.legacy.length, expected.length);
+  for (const [path, hash, active] of expected) {
+    const inventorySource = ledger.sources.toolkit.testFiles.find(item => item.path === path);
+    const source = group.legacy.find(item => item.path === path);
+    assert.deepEqual([inventorySource?.sourceSpecSha256, inventorySource?.caseInventory, inventorySource?.disposition],
+      [hash, { active, skipped: 0 }, 'mapped'], path);
+    assert.deepEqual([source?.sourceSpecSha256, source?.caseInventory, source?.scenarios.length, source?.caseMappings.length],
+      [hash, { active, skipped: 0 }, active, active], path);
+    assert.deepEqual(source?.caseMappings.map(item => item.sourceScenario), source?.scenarios, path);
+    assert.ok(source?.caseMappings.every(item => item.status === 'mapped' && item.coreIds.length === 1 && ids.includes(item.coreIds[0])), path);
+    activeCases += active;
+  }
+  assert.equal(activeCases, 22);
+  assert.equal(new Set(ids).size, 22);
+  assert.ok(ids.every(id => contracts.editorUnit.required.includes(id)));
+  assert.deepEqual(feature?.contracts.editorUnit, ids);
+  assert.match(group?.gaps.join(' '), /overwrite.*caseField\.value.*`F` before the assertion/i);
+  assert.match(group?.gaps.join(' '), /truthy formatted value/i);
   assert.equal(group?.owner.acceptance, 'pending');
   assert.equal(group?.consumerAcceptance, 'pending');
 });

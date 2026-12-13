@@ -2958,13 +2958,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/dynamic-list.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All pinned active source assertions have direct required Core Editor contracts in toolkit-dynamic-choice-read-parity.",
+          "sourceSpecSha256": "4662f5c2c80e51123e352c7a36ae47e479e770006821e8c01bbe430bb873abf4",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/read-dynamic-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All pinned active source assertions have direct required Core Editor contracts in toolkit-dynamic-choice-read-parity.",
+          "sourceSpecSha256": "ae26dc59615e953714ae2f3b70916e8a4709e93cacfa1e76ef188fdd90b56fe1",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/write-dynamic-list-field.component.spec.ts",
@@ -2973,8 +2983,13 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All pinned active source assertions have direct required Core Editor contracts in toolkit-dynamic-choice-read-parity.",
+          "sourceSpecSha256": "07e5d527a9375d6b962027fd6e6b80d2a5c36491d84dc328fa9f25a2eee534b8",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/write-dynamic-multi-select-list-field.component.spec.ts",
@@ -2983,13 +2998,23 @@
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/dynamic-radio-list.pipe.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All pinned active source assertions have direct required Core Editor contracts in toolkit-dynamic-choice-read-parity.",
+          "sourceSpecSha256": "42ff6dc93b4dc5cfaed8bb8e3f783c1a60252c28b180b0227c5fddb001fd53aa",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/read-dynamic-radio-list-field.component.spec.ts",
-          "disposition": "unassessed",
-          "rationale": "No exact Core behavior mapping is recorded yet; inspect the source assertions before assigning parity or retirement."
+          "disposition": "mapped",
+          "rationale": "All pinned active source assertions have direct required Core Editor contracts in toolkit-dynamic-choice-read-parity.",
+          "sourceSpecSha256": "b5d5332d1c9629c66dab0cfccae0d2eec6d20e112ef1762e0aadf3f366b7127e",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          }
         },
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/write-dynamic-radio-list-field.component.spec.ts",
@@ -3696,7 +3721,7 @@
         {
           "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/utils/date.pipe.spec.ts",
           "disposition": "partial",
-          "rationale": "Each of the 26 pinned active assertions maps to a required Core DateFormatter contract. Local-time outputs and non-ISO formatted-date parsing are partial because other host timezones and locale/runtime combinations are not exercised.",
+          "rationale": "All 26 pinned active assertions map to required Core DateFormatter contracts. A supplemental Core timezone matrix covers UTC, Europe/London and America/Los_Angeles; remaining partial source cases are non-ISO/already-formatted parsing and locale/runtime combinations.",
           "sourceSpecSha256": "ce1a9db4cb51f4e33291ff5fd9bd379d56318ae431168c3e509fe61bb43fa3b9",
           "caseInventory": {
             "active": 26,
@@ -29692,10 +29717,10 @@
             {
               "sourceScenario": "retains Label fields with a label when keepEmpty is true",
               "coreIds": [
-                "Read field filtering migration contract Core read field pipe hydrates parent values and retains labels and always-null fields"
+                "Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested"
               ],
-              "status": "partial",
-              "note": "Core retains a labelled heading with the default filter. The explicitly true flag is not isolated here."
+              "status": "mapped",
+              "note": "The Core contract passes the explicit keepEmpty flag against a labelled empty Label child."
             },
             {
               "sourceScenario": "retains Label fields without a label when keepEmpty is true",
@@ -29748,10 +29773,10 @@
             {
               "sourceScenario": "should return blank array if we sent blank array for complex field type",
               "coreIds": [
-                "Read field filtering migration contract Core read field pipe rejects missing complex input and can retain empty child fields"
+                "Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list"
               ],
-              "status": "partial",
-              "note": "Core rejects missing complex metadata. This assertion does not supply a literal empty complex field list."
+              "status": "mapped",
+              "note": "The source fixture uses an explicitly empty child list, Text type, and scalar value; the Core contract reproduces that case."
             },
             {
               "sourceScenario": "should evaluate showcondition and set the hidden property of field to true when value doesn't match within complex field even Formgroup passed",
@@ -30004,10 +30029,10 @@
             {
               "sourceScenario": "should NOT filter out Complex which has a great-grand-child with value",
               "coreIds": [
-                "Editor field utility branch contracts drops a complex field when all descendants are empty and retains it when a child has a value"
+                "Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild"
               ],
-              "status": "partial",
-              "note": "Core retains a populated nested child. Great-grandchild depth is not reproduced by this check."
+              "status": "mapped",
+              "note": "The Core contract asserts the full three-level parent-owned value path."
             },
             {
               "sourceScenario": "should deal with Array based values",
@@ -30226,10 +30251,10 @@
             {
               "sourceScenario": "should omit child fields with empty values (source line 392)",
               "coreIds": [
-                "Complex field form binding renders ordered raw field labels and values and omits empty fields"
+                "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value"
               ],
-              "status": "partial",
-              "note": "The Core check omits an empty raw child and keeps both siblings. The exact entirely parent-owned empty fixture is outstanding."
+              "status": "mapped",
+              "note": "The Core contract renders populated parent-owned children in source order and omits the child with no parent value."
             }
           ]
         },
@@ -30476,6 +30501,22 @@
         {
           "lane": "editorUnit",
           "id": "CYA label filtering keeps a root Label field while filtering Label children from complex values"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value"
         }
       ],
       "entryPoints": [
@@ -46189,6 +46230,10 @@
         {
           "lane": "editorUnit",
           "id": "DateFormatter Toolkit parity should handle invalid dates"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DateFormatter Toolkit timezone portability renders local timestamps using the active timezone and its seasonal offset"
         }
       ],
       "entryPoints": [
@@ -46211,7 +46256,8 @@
       "gaps": [
         "Local-time output depends on host timezone; only the current editor runner timezone is exercised.",
         "Non-ISO parsing uses host Date.parse and toLocaleDateString; other runtime locale implementations are unproven.",
-        "Consumer adoption, package release and human acceptance remain separate gates."
+        "Consumer adoption, package release and human acceptance remain separate gates.",
+        "Supplemental Core DateFormatter timezone matrix runs local-time output in UTC, Europe/London and America/Los_Angeles, including a winter date boundary; remaining partial source cases concern non-ISO/already-formatted parser and locale combinations."
       ]
     },
     {
@@ -48094,6 +48140,10 @@
         {
           "lane": "editorUnit",
           "id": "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "ReadDateField Toolkit timezone portability keeps the rendered UTC wall time stable across browser timezones"
         }
       ],
       "entryPoints": [
@@ -48115,7 +48165,8 @@
       },
       "consumerAcceptance": "pending",
       "gaps": [
-        "Core component tests do not establish full date/timezone parity, consumer application integration, package release approval, or owner acceptance."
+        "Core component tests do not establish full date/timezone parity, consumer application integration, package release approval, or owner acceptance.",
+        "Supplemental Core ReadDateField matrix verifies rendered UTC wall time remains stable in UTC, Europe/London and America/Los_Angeles; this adds portability assurance without changing the five source-case inventory."
       ]
     },
     {
@@ -48520,6 +48571,378 @@
         "Year/month navigation and configured min/max bound behavior remain unproven in Core.",
         "The malformed-format source case checks a locally computed value and does not prove component behavior.",
         "The duplicate empty-input focusOut source case only checks a local Moment result; Core empty focusOut behavior remains unproven."
+      ]
+    },
+    {
+      "id": "toolkit-dynamic-choice-read-parity",
+      "family": "toolkit",
+      "contract": "Core DynamicList, DynamicMultiSelectList and DynamicRadioList read fields resolve configured labels, render nullish and empty values safely, and restore the pinned formatted/list-item fallbacks.",
+      "legacy": [
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/dynamic-list.pipe.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "4662f5c2c80e51123e352c7a36ae47e479e770006821e8c01bbe430bb873abf4",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the associated label",
+            "should return an empty string for unknown value",
+            "should return an empty string for undefined value",
+            "should return an empty string for null value"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the associated label",
+              "coreIds": [
+                "DynamicListPipe read parity returns matching list item labels"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for unknown value",
+              "coreIds": [
+                "DynamicListPipe read parity returns empty for unknown code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for undefined value",
+              "coreIds": [
+                "DynamicListPipe read parity returns empty for undefined"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for null value",
+              "coreIds": [
+                "DynamicListPipe read parity returns empty for null"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/read-dynamic-list-field.component.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "ae26dc59615e953714ae2f3b70916e8a4709e93cacfa1e76ef188fdd90b56fe1",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "render label associated to the value provided",
+            "render undefined value as empty string",
+            "render null value as empty string",
+            "render label associated to the dynamic list value provided"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "render label associated to the value provided",
+              "coreIds": [
+                "DynamicList read-field parity renders fixed-list value label"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render undefined value as empty string",
+              "coreIds": [
+                "DynamicList read-field parity renders undefined value as empty"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render null value as empty string",
+              "coreIds": [
+                "DynamicList read-field parity renders null value as empty"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "render label associated to the dynamic list value provided",
+              "coreIds": [
+                "DynamicList read-field parity resolves a DynamicList code from list_items"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "07e5d527a9375d6b962027fd6e6b80d2a5c36491d84dc328fa9f25a2eee534b8",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should NOT render anything when value is undefined",
+            "should NOT render anything when value is null",
+            "should NOT render anything when value is empty array",
+            "should render formatted list items when list_items is null",
+            "should set formatted list value when value is not set"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should NOT render anything when value is undefined",
+              "coreIds": [
+                "DynamicMultiSelect read-field parity omits undefined value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should NOT render anything when value is null",
+              "coreIds": [
+                "DynamicMultiSelect read-field parity omits null value"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should NOT render anything when value is empty array",
+              "coreIds": [
+                "DynamicMultiSelect read-field parity omits empty selection"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render formatted list items when list_items is null",
+              "coreIds": [
+                "DynamicMultiSelect read-field parity restores formatted list items when list_items is null"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should set formatted list value when value is not set",
+              "coreIds": [
+                "DynamicMultiSelect read-field parity restores formatted value when case value is null"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/dynamic-radio-list.pipe.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "42ff6dc93b4dc5cfaed8bb8e3f783c1a60252c28b180b0227c5fddb001fd53aa",
+          "caseInventory": {
+            "active": 4,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should return the associated label",
+            "should return an empty string for unknown value",
+            "should return an empty string for undefined value",
+            "should return an empty string for null value"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should return the associated label",
+              "coreIds": [
+                "DynamicRadioListPipe read parity returns matching list item labels"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for unknown value",
+              "coreIds": [
+                "DynamicRadioListPipe read parity returns empty for unknown code"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for undefined value",
+              "coreIds": [
+                "DynamicRadioListPipe read parity returns empty for undefined"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should return an empty string for null value",
+              "coreIds": [
+                "DynamicRadioListPipe read parity returns empty for null"
+              ],
+              "status": "mapped"
+            }
+          ]
+        },
+        {
+          "path": "projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/read-dynamic-radio-list-field.component.spec.ts",
+          "runner": "Jasmine TestBed specs at Toolkit revision 64356ad3baa57f6dbb5b40bd946eda80317e2f8a",
+          "sourceSpecSha256": "b5d5332d1c9629c66dab0cfccae0d2eec6d20e112ef1762e0aadf3f366b7127e",
+          "caseInventory": {
+            "active": 5,
+            "skipped": 0
+          },
+          "scenarios": [
+            "should render label associated to the value provided",
+            "should render label associated to the formatted value provided",
+            "should populate list_items when formatted value is empty",
+            "should render undefined value as empty string",
+            "should render null value as empty string"
+          ],
+          "skippedScenarios": [],
+          "caseMappings": [
+            {
+              "sourceScenario": "should render label associated to the value provided",
+              "coreIds": [
+                "DynamicRadioList read-field parity resolves raw code to its label"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render label associated to the formatted value provided",
+              "coreIds": [
+                "DynamicRadioList read-field parity restores list_items from formatted data"
+              ],
+              "status": "mapped",
+              "note": "The source fixture overwrites the wrapped value with the raw code before asserting; this mapping covers list_items restoration only."
+            },
+            {
+              "sourceScenario": "should populate list_items when formatted value is empty",
+              "coreIds": [
+                "DynamicRadioList read-field parity restores list_items from wrapped value"
+              ],
+              "status": "mapped",
+              "note": "The source fixture overwrites the wrapped value with the raw code before asserting; this mapping covers list_items restoration only."
+            },
+            {
+              "sourceScenario": "should render undefined value as empty string",
+              "coreIds": [
+                "DynamicRadioList read-field parity renders undefined value as empty"
+              ],
+              "status": "mapped"
+            },
+            {
+              "sourceScenario": "should render null value as empty string",
+              "coreIds": [
+                "DynamicRadioList read-field parity renders null value as empty"
+              ],
+              "status": "mapped"
+            }
+          ]
+        }
+      ],
+      "core": [
+        {
+          "lane": "editorUnit",
+          "id": "DynamicListPipe read parity returns matching list item labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicListPipe read parity returns empty for unknown code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicListPipe read parity returns empty for undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicListPipe read parity returns empty for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicList read-field parity renders fixed-list value label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicList read-field parity renders undefined value as empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicList read-field parity renders null value as empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicList read-field parity resolves a DynamicList code from list_items"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicMultiSelect read-field parity omits undefined value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicMultiSelect read-field parity omits null value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicMultiSelect read-field parity omits empty selection"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicMultiSelect read-field parity restores formatted list items when list_items is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicMultiSelect read-field parity restores formatted value when case value is null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioListPipe read parity returns matching list item labels"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioListPipe read parity returns empty for unknown code"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioListPipe read parity returns empty for undefined"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioListPipe read parity returns empty for null"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioList read-field parity resolves raw code to its label"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioList read-field parity restores list_items from formatted data"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioList read-field parity restores list_items from wrapped value"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioList read-field parity renders undefined value as empty"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "DynamicRadioList read-field parity renders null value as empty"
+        }
+      ],
+      "entryPoints": [
+        "@hmcts/rpx-xui-core-lib/case/read-fields"
+      ],
+      "disposition": "reuse",
+      "rationale": "Core already implements these public read components and pipes. The new TestBed specs exercise the five pinned Toolkit component and pipe specs directly; no production behavior change is indicated.",
+      "evidence": [
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/dynamic-list.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-list/read-dynamic-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-multi-select-list/read-dynamic-multi-select-list-field.component.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/dynamic-radio-list.pipe.spec.ts",
+        "https://github.com/hmcts/ccd-case-ui-toolkit/blob/64356ad3baa57f6dbb5b40bd946eda80317e2f8a/projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/dynamic-radio-list/read-dynamic-radio-list-field.component.spec.ts",
+        "tests/editor/dynamic-choice-read-pipes-parity.spec.ts",
+        "tests/editor/dynamic-choice-read-renderers-parity.spec.ts",
+        "tests/contracts.json",
+        "tests/feature-evidence-map.json"
+      ],
+      "owner": {
+        "role": "CCD Toolkit dynamic-field capability maintainer and Core SDET",
+        "acceptance": "pending",
+        "reference": null
+      },
+      "consumerAcceptance": "pending",
+      "gaps": [
+        "The two Radio source fixtures wrap `formatted_value.code` or `value.code` in an object, then overwrite `caseField.value` with `F` before the assertion. This mapping proves list_items restoration only; it does not claim support for those wrapped code values.",
+        "MultiSelect formatted fallback is exercised only with a truthy formatted value; an empty formatted array fallback is not established.",
+        "Consumer readonly field rendering, package release and human acceptance remain separate gates."
       ]
     }
   ]

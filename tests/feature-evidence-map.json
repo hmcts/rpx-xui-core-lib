@@ -8067,7 +8067,56 @@
           "Toolkit ReadDateFieldComponent parity should render empty string value as empty string",
           "Toolkit ReadDateFieldComponent parity should render undefined value as empty string",
           "Toolkit ReadDateFieldComponent parity should render null value as empty string",
-          "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group"
+          "Toolkit ReadDateFieldComponent parity should register readonly case field value with form group",
+          "ReadDateField Toolkit timezone portability keeps the rendered UTC wall time stable across browser timezones"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit dynamic read fields",
+      "contracts": {
+        "editorUnit": [
+          "DynamicListPipe read parity returns matching list item labels",
+          "DynamicListPipe read parity returns empty for unknown code",
+          "DynamicListPipe read parity returns empty for undefined",
+          "DynamicListPipe read parity returns empty for null",
+          "DynamicList read-field parity renders fixed-list value label",
+          "DynamicList read-field parity renders undefined value as empty",
+          "DynamicList read-field parity renders null value as empty",
+          "DynamicList read-field parity resolves a DynamicList code from list_items",
+          "DynamicMultiSelect read-field parity omits undefined value",
+          "DynamicMultiSelect read-field parity omits null value",
+          "DynamicMultiSelect read-field parity omits empty selection",
+          "DynamicMultiSelect read-field parity restores formatted list items when list_items is null",
+          "DynamicMultiSelect read-field parity restores formatted value when case value is null",
+          "DynamicRadioListPipe read parity returns matching list item labels",
+          "DynamicRadioListPipe read parity returns empty for unknown code",
+          "DynamicRadioListPipe read parity returns empty for undefined",
+          "DynamicRadioListPipe read parity returns empty for null",
+          "DynamicRadioList read-field parity resolves raw code to its label",
+          "DynamicRadioList read-field parity restores list_items from formatted data",
+          "DynamicRadioList read-field parity restores list_items from wrapped value",
+          "DynamicRadioList read-field parity renders undefined value as empty",
+          "DynamicRadioList read-field parity renders null value as empty"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit Complex read fields",
+      "contracts": {
+        "editorUnit": [
+          "Read field filtering migration contract Core read field pipe returns no fields for an explicitly empty child metadata list",
+          "Read field filtering migration contract Core read field pipe retains a labelled empty Label child when keepEmpty is requested",
+          "Read field filtering migration contract Editor field filter retains a Complex with an externally populated great-grandchild",
+          "Complex field form binding renders populated parent-owned raw children and omits a child with no parent value"
+        ]
+      }
+    },
+    {
+      "feature": "Toolkit DatePipe timezone portability",
+      "contracts": {
+        "editorUnit": [
+          "DateFormatter Toolkit timezone portability renders local timestamps using the active timezone and its seasonal offset"
         ]
       }
     }
