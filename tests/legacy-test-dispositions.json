@@ -25368,10 +25368,11 @@
             {
               "sourceScenario": "should display a radio button for each party (no duplicates) and one for case level",
               "coreIds": [
-                "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group"
+                "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group",
+                "Case flag location rendered contracts renders one radio per party group plus the case-level option and selects the corresponding source entry"
               ],
-              "status": "partial",
-              "note": "Core verifies eligible locations, party-group deduplication, and the case-level option in component state; rendered radio parity remains open."
+              "status": "mapped",
+              "note": "Core verifies the source component's party-group deduplication and case-level option, renders the three labelled radio controls, and clicks each control to verify the exact selected source entry."
             },
             {
               "sourceScenario": "should emit to parent if the validation succeeds",
@@ -25955,6 +25956,10 @@
         {
           "lane": "editorUnit",
           "id": "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group"
+        },
+        {
+          "lane": "editorUnit",
+          "id": "Case flag location rendered contracts renders one radio per party group plus the case-level option and selects the corresponding source entry"
         },
         {
           "lane": "editorUnit",

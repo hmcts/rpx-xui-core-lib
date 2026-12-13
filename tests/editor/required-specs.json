@@ -2756,6 +2756,7 @@
   "Unlink case migration contract normalizes challenged-access IDs before rendering the linked cases",
   "Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group",
   "Case flag location and reference-data contracts reports a configuration error and emits the blocked parent state when no flag locations are available",
+  "Case flag location rendered contracts renders one radio per party group plus the case-level option and selects the corresponding source entry",
   "Case flag location and reference-data contracts emits the selected location and clears dependent draft controls when the location changes",
   "Case flag location and reference-data contracts emits a selection error when Next is pressed without a location",
   "Case flag location and reference-data contracts uses the external-user title and advances only after a location is selected",

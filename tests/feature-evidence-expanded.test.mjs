@@ -1449,8 +1449,8 @@ test('Toolkit case-flag workflow inventory pins eight source specs and accounts 
   assert.equal(expected.reduce((total, [, , active]) => total + active, 0), 126);
   assert.equal(expected.reduce((total, [, , , skipped]) => total + skipped, 0), 3);
   assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'gap').length, 43);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 79);
-  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 4);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'mapped').length, 80);
+  assert.equal(group?.legacy.flatMap(source => source.caseMappings).filter(mapping => mapping.status === 'partial').length, 3);
   const noFlagsSource = group?.legacy.find(source => source.path.endsWith('/manage-case-flags/manage-case-flags.component.spec.ts'));
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'gap').length, 4);
   assert.equal(noFlagsSource?.caseMappings.filter(mapping => mapping.status === 'mapped').length, 14);
@@ -3552,4 +3552,39 @@ test('Toolkit field-control crosswalk accounts for all 31 pinned browser scenari
   assert.equal(group?.consumerAcceptance, 'pending');
   assert.match(group?.gaps.join(' '), /Six read-boundary source scenarios remain partial/);
   assert.match(group?.gaps.join(' '), /text-field blur case retains surrounding spaces/);
+});
+
+test('Toolkit Case Flag location crosswalk records rendered party and case-level radio selection parity', () => {
+  const ledger = JSON.parse(readFileSync(new URL('./legacy-test-dispositions.json', import.meta.url), 'utf8'));
+  const inventory = JSON.parse(readFileSync(new URL('./contracts.json', import.meta.url), 'utf8'));
+  const featureMap = JSON.parse(readFileSync(new URL('./feature-evidence-map.json', import.meta.url), 'utf8'));
+  const sourcePath = 'projects/ccd-case-ui-toolkit/src/lib/shared/components/palette/case-flag/components/select-flag-location/select-flag-location.component.spec.ts';
+  const sourceHash = '29704cf4e095687b0861f5cf58224b8483db65e3e4a30eb03c40bc0d7e5fc6e1';
+  const sourceScenario = 'should display a radio button for each party (no duplicates) and one for case level';
+  const coreId = 'Case flag location rendered contracts renders one radio per party group plus the case-level option and selects the corresponding source entry';
+  const group = ledger.groups.find(item => item.id === 'toolkit-case-flag-workflow-parity');
+  const source = ledger.sources.toolkit.testFiles.find(item => item.path === sourcePath);
+  const legacy = group?.legacy.find(item => item.path === sourcePath);
+  const mapping = legacy?.caseMappings.find(item => item.sourceScenario === sourceScenario);
+  const featureContracts = featureMap.features.flatMap(feature => feature.contracts?.editorUnit ?? []);
+
+  assert.equal(ledger.sources.toolkit.revision, '64356ad3baa57f6dbb5b40bd946eda80317e2f8a');
+  assert.equal(source?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(source?.caseInventory, { active: 9, skipped: 0 });
+  assert.deepEqual(legacy?.caseInventory, { active: 9, skipped: 0 });
+  assert.equal(legacy?.sourceSpecSha256, sourceHash);
+  assert.deepEqual(mapping, {
+    sourceScenario,
+    coreIds: [
+      'Case flag location and reference-data contracts excludes unnamed non-case collections and keeps one option per party group',
+      coreId
+    ],
+    status: 'mapped',
+    note: 'Core verifies the source component\'s party-group deduplication and case-level option, renders the three labelled radio controls, and clicks each control to verify the exact selected source entry.'
+  });
+  assert.ok(group?.core.some(item => item.lane === 'editorUnit' && item.id === coreId));
+  assert.ok(inventory.editorUnit.required.includes(coreId));
+  assert.ok(featureContracts.includes(coreId));
+  assert.equal(group?.owner.acceptance, 'pending');
+  assert.equal(group?.consumerAcceptance, 'pending');
 });
